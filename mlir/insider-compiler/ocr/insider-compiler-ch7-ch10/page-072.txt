@@ -1,0 +1,38 @@
+第9章 优化方言
+199
+口 buffer-deallocation-simplification： 聚焦于 dealloc 操作本身，旨在实现高效的代码
+生成。dealloc 操作包含3类操作数：待释放的 memref对象列表、条件列表以及确
+定要保存的 memref 对象列表。在某些情况下，dealloc 操作并非最简形式，可借助
+静态分析方法对这3类操作数进行优化。注意，在部分场景中，此优化必不可少，
+它能够避免出现 memref对象已被释放却再次释放并使用该对象的错误情况。
+buffer-hoisting：将 alloc 操作置于定义者与使用者的公共支配位置。由于支配
+操作的位置处于 alloc操作外部，故称之为缓存提升。实际上，该优化旨在修正
+alloc 操作位置不当的问题，常见情况是使用者超出了 alloc操作所在位置的作用
+域，进而导致访问了无效的 memref对象。
+口 buffer-loop-hoisting：若 alloc 操作位于循环内部，此优化会将其提升至循环外部，
+以优化 alloc 操作的位置。
+口
+buffer-results-to-out-params：用于对返回值为 memref类型的函数进行优化，将
+其返回值转变为函数参数。这种优化方式可减少函数内部的内存分配，从而提升
+执行效率。该优化包含两个关键要素：一是给这类变化的参数添加一个额外的属
+性表示；二是与函数的调用者、被调用者共同优化 alloc、copy 操作，进一步减
+少内存分配。不过，此优化仅适用于返回值中 memref类型对象形状已知的情况，
+因为要求函数的调用者承担内存分配的职责。通常，该优化应在缓存优化（特
+指 one-shot-bufferize）完成后即刻执行，以便将所有 tensor 类型的结果都转变为
+memref类型的参数。
+口 bufferization-lower-deallocations： 将 dealloc 操作降级为 memref 方言中的dealloc
+操作。一般而言，该优化是缓存优化的最后一个 Pass。
+口 drop-equivalent-buffer-results：当函数返回值与函数参数相同时，此优化会移除
+函数的返回值，即通过函数参数来传递返回值。该优化主要针对 memref 类型的返
+回值，不过目前的代码实现对此要求并不严格。
+eliminate-empty-tensors： 首先分析 module 操作或 func 操作中操作数是tensor 类
+型的情况，通过计算 Def-Use 链判断其操作是否符合 DPS风格的缓存条件。如果
+整个链条中最顶部定义tensor 类型对象的是 tensor 方言中的 empty 操作，则可消
+除该操作，并用tensor 方言中的 extract_slice 操作替代。此优化 Pass 通常在缓存
+执行（特指 one-shot-bufferize）之前执行。
+empty-tensor-to-alloc-tensor：将 tensor 方言中的 empty 操作降级为 bufferization
+方言中的alloc_tensor 操作，以便分配缓存区。因此，该优化通常在 climinate-
+empty-tensors 之后、one-shot-bufferize 之前执行。
+one-shot-bufferize：对函数中所有实现接口 BufferizableOpInterface的操作进行缓
+存处理，尽可能采用 DPS风格的缓存。若无法采用，则开辟新的缓存区。
+口 optimize-allocation-liveness： 针对 func 方言中 func 操作内所有存在分配行为的

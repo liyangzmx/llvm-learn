@@ -1,0 +1,180 @@
+306
+必
+第三部分 MLIR 实战项目剖析
+享内存中，则A［0,0］~A［0,15］会依次映射到 banko~bank15，A［1L,0J~A［1，15］会依次映射
+到 bank16~bank31。如果一个线程束中的32个线程按行访问该张量，如 threado访问A10.0］，
+thread1 访问A［0，1］，以此类推，则不会发生bank冲突。但是如果线程束按照列来访问该张
+量，如threado 访问 A［0, 0］，threadl 访问 A［2，0］，thread2 访问A［4,0］，thread3 访问 A［6,0］，
+此时4个线程会同时访问 bank0，则会产生严重的bank冲突。假设有一个待进行共享内存布
+局的张量A如表13-4所示。
+Aoo
+Alo
+．⋯••••
+Ao：
+Al
+Ao2
+A12
+Aos
+Aus
+Aos
+Ais
+表13-4
+待进行共享内存布局的张量 A
+Aos
+Ais
+Aos
+Als
+Ao？
+Aiz
+•••••
+Aos
+Al8
+Aog
+Als
+•⋯•。
+Ao.o
+Al.o
+Ao.l
+Ao:12
+Al.2
+Aon
+Al.
+Ao.1s
+Ao,s
+Al.a
+Als
+AIso
+Alsi
+Aisz
+Alss
+AlsA
+Alss
+Ais6
+Als，
+Aisa
+Aisg
+Als.o
+AIs.I！
+Als.：2
+AIs.
+Aisia」
+Aisis
+对于张量A，如果设置 perPhase =2，maxPhase =8，vec =2，则该张量被划分成每2行
+一个 phase，共8个 phase，
+一行中每2个元素为一个整体，结果如表 13-5所示。
+0
+Ao.。
+Alo
+0
+Ao1
+A.！
+表13-5 张量A进行 vec、phase 划分后的内存布局结果
+1
+A02
+A.z
+••••••
+1
+Aos
+Ais
+2
+A04
+Als
+2
+Aos
+Als
+…••
+…•••
+………
+7
+Ao.Is
+Al.s
+vec编号
+0
+0
+Ais.：o
+Ais.：1
+A1$2
+A1S3
+A1sA
+Ais.s
+……
+Ais.is
+7
+地址重排的计算方法为：
+col_swizzling =（col/vec）^phase*vec
+其中，col_swizzling 表示 swizzling 之后的列索引，col 为元素的原始列坐标，^为按位异
+或运算，phase 为元素所在的 phase 索引。例如，原始位置 A［2,0］ 中的元素，经计算后从第0
+列被映射至第2列，代入上述公式可得col_swizzling-（0/2）~1×2=2。张量A进行布局调整后
+的数据存储情况如表13-6所示。
+表13-6 张量A进行布局调整后的数据存储情况
+bank O bank 1 bank 2 bank3 bank 4 bank5 bank 6 bank 7 bank 8
+⋯••••bank30 bank31 phase 编号
+Ao.。
+A22
+Aus
+A6.s
+……•
+Aia
+Ao.：
+A2J
+Aas
+Aoz
+………
+Aoz
+420
+Aas
+Aon
+Aos
+Aos
+Aos
+Aos
+Ao？
+Aos
+Az.1
+A20
+A27
+Az4
+Azs
+A2.10
+Aaj
+Aao
+Aa1
+Aa2
+Aaz
+Aa12
+Aas
+162
+Aos
+A6.0
+Ao1
+A614
+Al.4
+A3.2
+As.1o
+A7.8
+Ais
+A.
+As.u
+A19
+0
+1
+2
+3
+……•
+……•
+………
+………
+…••
+•⋯••••
+•••
+A14.1S
+A14.12
+Al4.
+A1s.10
+Aia.n
+A14.8
+A149
+Aldo
+Aiso
+AIs.1
+7

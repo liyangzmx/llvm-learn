@@ -1,0 +1,62 @@
+第13章
+Triton DSL 的设计与编译优化
+必 313
+换为%14可接受的旧的数据布局。因此，这里需要为代码清单 13-23中的%11增加数据布局变
+换操作，如代码清单 13-24所示。
+代码清单 13-24 为指令%11的结果增加布局变换操作
+812 = triton_gPu.oonvert_layout 811 :tensor<1024xf32，#tr1ton_gpu.
+blocked<lsizeRerThread = ［8］，threadsPerWarp = ［32］， warpsPerCTA
+= ［4］，
+order = 1011>> -> tensor<1024xf32， #tziton_gpu.blocked<（s1zePerThread = ［1］，
+threadsPerWarp = ［32］，warpsPerCTA = ［4］，order = ［0］）>>
+变换后，%12就可以替换代码清单13-22 中%14对%9的引用。至此，针对单条指令的数
+据布局变换就完成了。按照同样的方式继续处理剩余的内存操作指令：tt.load 和 tt.store，代码
+清单 13-20中的代码经处理后得到的最终结果如代码清单 13-25所示。
+代码清单 13-25 布局变换后的最终结果
+#blocked= #riton_gpu.blocked<（sizePerrhread = ［11，threadsPerWarP = ［32］，
+warpsPerCTA = ［4］，order = ［01）>
+#blockedl= #triton_gpu.blocked<（sizePerThread = ［8］， threadsPerWarp = ［32］，
+warpsPerCTA = ［4］，order = ［011>
+module attributes（"triton_gpu.num-ctas"
+= 1
+：132，"triton_gpu.num-warps" = 4：
+i32，"triton_gpu.threads-per-warp" = 32 :132）（
+tt.func public @load
+tensors_'
+two_types （%argo：！tt.Ptr<f32> （tt.divisibility = 16：
+132），
+%argl：！tt.ptr<f16> （tt.divisibility = 16 ： 132），%arg2: Itt.ptr<£16> （tt.
+divisibility = 16 :132），%arg3:132）
+attributes（noinline = false）（
+%c1024_132 - arith.constant 1024 :132
+%0 = tt.get_program_id x:132
+%1 = arith.mu1i %0，%c1024_
+132:132
+%2 = tt.make_range （end = 1024:132,start = 0:132）：tensor<1024x132，#blocked>
+%3 = tt.splat %1
+：132 -> tensor<1024xi32，#blocked>
+%4 = arith.addi %3，%2:tensor<1024x132，
+%5 = tt.splat %arg3:132 -> tensor<1024xi32，#blocked>
+%6 = arith.cmpi slt，%4，%5:tensor<1024x132，#blocked>
+%7 = tt.splat %argo：！tt.ptr<f32>
+-> tensor<1024x!tt.Ptr<f32>，#blocked>
+= tt.addptr %7，%4:tensor<1024x!tt.ptr<f32>，#locked>，
+tensor<1024×132，
+#blocked>
+89 = triton_gpu.convert_1ayout 88：tensor1024x!tt.Ptr<f32>，#locked〉 ->
+tensor<1024x!tt.Ptrsf32>，#b1ocked1>
+810 = triton_gpu.convert_layout 86:tensor<1024x11，#locked）->
+tensor<1024xi1，#blocked1>
+811 = tt.load 89,810:tensor<1024x!tt.Ptrs£32>，#blocked1>
+812 = triton_gpu.convert_layout 811:tensor<1024xf32，#lockedl>->
+tensor<1024x£32，#blocked>
+%13 = tt.splat %argl ：！tt.ptr<f16> -> tensor<1024xltt.ptz<£16>，#blocked>
+%14 = tt.addptr %13，%4
+：tensor<1024xltt.ptr<f16>，#blocked>，tensor<1024x132，
+#blocked>
+815 = triton_gpu.convert_layout 814 : tensor<1024xl tt.Ptr<f16>，
+#blocked>->
+tensor<1024xltt.Ptr<£16>，#blocked1>
+816 = triton_gpu.convert_layout 86
+：tenaor<1024xi1，#locked->
+tensor<1024x11，#blocked1>

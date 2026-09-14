@@ -1,0 +1,35 @@
+278
+第二部分 MLIR 方言详解
+pdl.replace %root with（%inputOperand）
+代码清单 12-7的功能是使用操作的第一个操作数替换原来的操作。
+pdl方言定义了15个操作，具体说明如下。
+口
+apply_native_constraint：将通过C++代码定义的约東条件应用于指定对象。
+口
+apply_native_rewrite：把C++代码定义的重写规则应用于特定对象。
+口 attribute：用于定义属性常量。
+口 erase：用于删除对象，等同于 C++代码中由 PatternRewriter 类型的对象执行 erase
+操作。
+口 operand：用于定义外部输人的操作数。
+口 operands：用于定义由一组外部输人构成的操作数。
+口 operation：用于定义模式内的操作节点，通常用于描述待匹配的操作。
+口 pattern：定义一个完整的匹配与重写规则。
+口 range：对一组对象进行批量操作。
+replace：用于操作替换，可用一个操作或一组值替换原操作，类似于C++代码中由
+PattemRewriter 类型的对象执行 replace 操作。
+result：从模式或重写区域内的 operation 对象中提取一个结果。
+口
+results：从模式或重写区域内的 operation 对象中提取一组或全部结果。
+rewrite：用于定义模式重写规则的操作，嵌套在 pattern操作内，一般由一组重写
+规则构成。
+口 type：用于定义单个类型的操作。
+口 types：用于定义一组类型的操作。
+12.2.2 pdl_interp 方言
+在 MLIR 方言体系中，pdl_interp 方言的层次比pdl 方言更低，它的主要作用是优化由pdl
+方言生成的代码。pdl_interp 方言采用字节码存储模式，这使得生成的代码在性能和存储效率
+方面都得到了显著优化。具体来说，与用C++编写的模式相比，使用pdl_interp 方言生成的
+代码在执行性能上可以提升15倍，编译后的二进制代码量可減少90%。为何使用 pdl_interp
+方言后性能表现如此出色？原因可以简单总结如下。
+口 自动转换机制：从pdl方言到pdl_interp 方言的转换由专用 Pass 在FrozenRewrie
+PatterSet 阶段自动完成，将由pdl方言定义的模式转换为由 pdl_interp 方言定义的
+模式。

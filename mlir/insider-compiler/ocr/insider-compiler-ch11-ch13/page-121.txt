@@ -1,0 +1,42 @@
+第13章 Triton DSL 的设计与编译优化 必357
+tt.func @apply_swizzle （%arg0: tensor<16x256x£16，#b1ocked>）1
+80 = triton_gpu.convert_layout &argo :tensor<16x256x£16，#locked）-> tensor
+<16x256x£16，#triton_gpu.dot_op<（opIdx= 0,Parent = #rma,kwidth = 4）2>
+tt.retuzn
+〕
+对代码清单13-50中的代码执行命令 triton-opt 13-50.mlir -split-input-file-tritongpu-reduce-
+data-duplication，得到优化后的结果如代码清单 13-51 所示。
+代码清单 13-51 经过 TritonGPUReduceDataDuplication 优化后的结果
+#blocked = #tziton_gpu.blocked<lsizeRerThread - ［1、1］，threadsPerNarp = ［16, 2］，
+warpsPerCTA = ［1,41,order = ［0,11）>
+tmma= &triton_gpu.nvidta_ma<（verslonMajor = 2, versloninor = 0, warpsReICTA = ［1，
+4］，Instrshape = ［16,81）>
+#shared = #triton_gpu.shared<（vec - 8, perPhase - 8,maxPhase = 2, order = ［0,1］，
+hasLeadingoffset = false）>
+module attributes（"triton_gpu.num-ctas" = 1 :132，"triton_gpu.num-varps" = 4 ：
+132，triton_gpu.target = "cuda:80"，"triton_gpu.threads-per-warp" = 32:132） （
+tt.func @apply_swizzle （%argo: tensor<16x256xf16，#blocked>）（
+80 = triton_gPu.local_alloc 8arg0：（tensor<16x256xf16，#blocked〉）-> ltt.
+memdesc<16x256xf16，#shared，#triton_gPu.shared_memory>
+81 = triton_gpu.1oca1_load 80 ：！tt.memdesc<16x256xf16，#shared，#triton_gpu.
+_memory>-> tensor16x256xf16，#triton_gpu.dot_opslopIdx = 0,Parent = #ana，
+tt.return
+10. TritonGPURecorderlnstructions 优化
+TritonGPURecorderInstructions 优化属于指令调度优化，用于对当前的 MLIR 指令进行
+重排，从而提升代码的性能。TritonGPURecorderInstructions 优化支持以下几种场景的指令
+重排。
+1）将triton_gpu.convert_layout 操作推迟至其值被使用前，并紧接在 triton_gpu.local_
+dealloc 操作之后，以压缩共享内存碎片，其重排示意如表13-9所示。
+表13-9 convert_layout 和 local_dealloc 组合的重排示意
+重排前的示例代码
+重排后的示例代码
+%l=triton_gpu.convert_layout%0
+XXX
+triton_gpu.local_dealloc%2
+%3=triton_gpu.convert_layout %1
+XXX
+triton_Bpu.local_dealloc %2
+%l=triton_gpu.convert_layout %0
+%3=triton_Bpu.convert _layout %1
+2）如果指令triton_gpu.local_load 或tt.dot 的输出只被循环体中的语句使用，则将其移到
+循环体中，以减小寄存器的分配压力。重排示意如表13-10所示。

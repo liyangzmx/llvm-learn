@@ -11,15 +11,11 @@
 
 在编译器中，将高级语言映射到目标架构指令的过程称为指令选择。无论是简单的编译器（直接将高级语言转为目标架构指令），还是优化能力较强的编译器（通过 IR 进行优化后再转化为目标架构指令）都会有这样一个阶段。这是因为高级语言（或者中间表示语言）与目标架构指令之间存在着语义差异，需要通过一定的规则才能将高级语言指令转化为对应的目标架构指令。其中的转化规则有可能很简单，也可能很复杂。简单的指令选择规则可以是一对一的映射（见图 7-1），如一条高级语言的加法操作直接对应到一条目标架构的加法指令。
 
-![图 7-1 一对一示意图](assets/figures/p104-7-1.png)
-
-**图 7-1 一对一示意图**
+![图 7-1](assets/figures/p104-7-1.png)
 
 再如，一个复杂的规则可以将多条高级语言操作生成为一条目标架构指令，如图 7-2所示。一条高级语言的“乘法”指令和一条高级语言的“加法”指令可以对应到一条目标架构的“乘加”复合指令（假设某后端存在一条乘加复合指令 mac）。此外，还有一条高级语言指令对应到多条目标架构指令等复杂情况。
 
-![图 7-2 多对一示意图](assets/figures/p104-7-2.png)
-
-**图 7-2 多对一示意图**
+![图 7-2](assets/figures/p104-7-2.png)
 
 通过上述 2 个例子，我们可以看到指令选择的大致过程。
 
@@ -49,7 +45,7 @@
 
 在 LLVM 中指令选择模块是在后端实现的。但它并不是后端的第一个 Pass，在做指令选择之前有一些基于 LLVM IR 的准备工作要做：一方面是进一步降低 LLVM IR 与后端 IR的语义差异，方便后续进行后端 IR 的变换；另一方面是一些功能的处理，如异常处理和intrinsic（LLVM 内置函数）处理。另外，在指令选择执行完成之后，还有一个 Finalize Isel的过程来完成指令选择相关的一些事情。指令选择的整体流程图如图 7-3 所示，可以将其分为 3 个阶段：指令选择预处理阶段、指令选择阶段、指令选择后处理阶段，这 3 个阶段包含了众多 Pass，此处仅仅演示几个重要的 Pass。
 
-**图 7-3 展示的几个 Pass 是指令选择中较为重要的 Pass，下面简单介绍一下它们的功能。**
+图 7-3 展示的几个 Pass 是指令选择中较为重要的 Pass，下面简单介绍一下它们的功能。
 
 1）PreISelIntrinsicLowering ：将两类 intrinsic 指令（LLVM 内部定义的特殊指令），以及 llvm.load.relative 和 llvm.objc.*（* 表示默认）分别转换为相应的 LLVM IR 指令。
 
@@ -61,9 +57,7 @@
 
 <!-- PDF page 106; printed page 93 -->
 
-![图 7-3 指令选择 3 个阶段重要 Pass 示意图](assets/figures/p106-7-3.png)
-
-**图 7-3 指令选择 3 个阶段重要 Pass 示意图**
+![图 7-3](assets/figures/p106-7-3.png)
 
 2）ExpandLargeDivRem ：将超过目标架构可用位数长度的除法或者取余指令展开，转换成可用位数范围内的除法或者取余替代指令。当前支持的最小除法或取余指令是 32位的。
 
@@ -83,9 +77,7 @@
 
 的中间表示（SelectionDAGIsel 的中间表示为 DAG IR，GlobalISel 的中间表示为 GMIR）将指令选择分为两个阶段：第一个阶段主要将 LLVM IR 展开成中间表示；第二个阶段将中间表示翻译成 MIR。如其名字一样，FastISel 是为了减少指令选择的时间而设计的，因此它减少了中间转化的过程，直接将 LLVM IR 展开成了 MIR。与上述两个算法相比，FastISel 相当于只做了第一阶段的展开工作。3 种指令选择算法的工作流程如图 7-4 所示。
 
-![图 7-4 3 种指令选择算法的工作流程](assets/figures/p107-7-4.png)
-
-**图 7-4 3 种指令选择算法的工作流程**
+![图 7-4](assets/figures/p107-7-4.png)
 
 对 SelectionDAGISel 和 GlobalISel 来说，第一阶段主要使用宏展开算法进行指令生成，而第二阶段主要使用了树匹配算法进行指令生成（SelectionDAGISel 是在 DAG 上完成的树匹配，而 GlobalISel 是在函数图上完成的树匹配）。宏展开（macro expansion）算法是一种简单的指令选择算法，它每次只处理一条 IR，让一条 IR 生成一条或多条更低阶的 IR 指令或机器指令。这个过程通常会产生多条指令，因此它生成的代码质量比较差。树匹配算法扩大了匹配范围，利用指令间的数据流关系，以指令树的形式处理多条 IR，让它们生成一条或多条更低阶的 IR 指令或机器指令—这个过程通常只产生一条指令，而且生成的代码质量较好。关于两个基本算法的原理，读者可以进一步阅读相关指令选择论文○一，下面将展开介绍 3 种 LLVM 算法实现的详细过程。
 
@@ -107,9 +99,7 @@ SelectionDAGIsel 算法是一种局部指令选择算法，它以函数中的基
 
 在指令选择过程中，基本块中每一条 LLVM IR 都会被初始化为 DAG IR，然后经过数据类型合法化、向量合法化、操作合法化等流程，进入指令选择环节和调度环节，最后被转换成 MIR。SelectionDAGISel 针对基本块进行指令选择的流程如图 7-5 所示。
 
-![图 7-5 SelectionDAGISel 针对基本块进行指令选择的流程](assets/figures/p108-7-5.png)
-
-**图 7-5 SelectionDAGISel 针对基本块进行指令选择的流程**
+![图 7-5](assets/figures/p108-7-5.png)
 
 注 在图 7-5 中可以看到，从 LLVM IR 生成 MIR 的过程中有多个合并优化环节。这些环
 
@@ -153,9 +143,7 @@ SDNode 作为 DAG 的基本单位，包含了节点的编号、操作数信息�
 
 标识数据流的 SDNode 值是数据运算产生的结果，比如零元运算（如常数赋值节点）、一元运算（如取反操作 neg、符号零扩展操作 sign_extend、位截断 truncate）、二元运算（如加、减、乘、除、左右位移）、多元运算（如条件选择 select）等产生的输出。如图 7-6 所示，标识数据流的 SDNode 值由数据运算操作产生，这些操作节点接收多个参数作为入参。参数可以是数据流类型的值，也可以是控制流类型的值。
 
-![图 7-6 标识数据流的 SDNode](assets/figures/p109-7-6.png)
-
-**图 7-6 标识数据流的 SDNode**
+![图 7-6](assets/figures/p109-7-6.png)
 
 <!-- PDF page 110; printed page 97 -->
 
@@ -165,9 +153,7 @@ SDNode 作为 DAG 的基本单位，包含了节点的编号、操作数信息�
 
 如图 7-7○一所示是一个 64 位内存空间的写（store）操作对应的 SDNode。其中 ch 为表示依赖顺序关系的 chain，是一个用于标识控制流的节点。图中其他字段在 7.2.2 节会进一步介绍。
 
-![图 7-7 64 位写操作的 SDNode](assets/figures/p110-7-7.png)
-
-**图 7-7 64 位写操作的 SDNode**
+![图 7-7](assets/figures/p110-7-7.png)
 
 为什么 SDNode 要引入控制流关系描述？读者可以想象这样的场景：代码片段中同时存在 load 和 store 指令，并且 load 和 store 指令总是顺序执行，如果没有 chain 的话，load和 store 都接收内存地址信息作为入参，两者之间并不存在数据上的依赖冲突。但如果要求对内存先写后读，就必须是写内存指令先被运行，然后读内存指令才能执行，否则会出现内存读取错误，所以编译器使用了参数 chain 来约束两个指令之间的顺序关系。读 / 写操作既可以使用 chain 作为入参，也会产生一个 chain 作为输出。在先写后读的指令序列中，store 指令输出的 chain 会被用作后续 load 指令的输入。像内存读写这一类对其他同类指令存在控制流顺序依赖的操作指令，必须按照固定的顺序被执行（顺序中可以插入其他无关的指令），否则会导致程序运行偏离原本的语意。这一类操作指令也被称为具有边界效应（side effect）的操作。除了内存读写外，还有函数调用、函数返回等也是类似情况。
 
@@ -269,15 +255,13 @@ entry:
 
 1. 运算类 IR 到 SDNode 的转换
 
-**代码清单 7-1 的函数 callee 中有一个加法运算：**
+代码清单 7-1 的函数 callee 中有一个加法运算：c = a + b，它对应的 LLVM IR 为：%add = add nsw i64 %0, %1。其中 %add 与 c 对应，%0 与 a 对应，%1与 b 对应；add 为该条 IR 的操作符，表示加法运算；nsw 是一个符号扩展标记，表示需要进行有符号数溢出检查。
 
-c = a + b，它对应的 LLVM IR 为：%add = add nsw i64 %0, %1。其中 %add 与 c 对应，%0 与 a 对应，%1与 b 对应；add 为该条 IR 的操作符，表示加法运算；nsw 是一个符号扩展标记，表示需要进行有符号数溢出检查。
+运算类 IR 的转换比较简单，只需要把 LLVM IR 指令的操作数替换成相应 SDNode 值，把指令操作码映射为 SDNode 的指令操作码即可。在 DAG
 
-运算类 IR 的转换比较简单，只需要把 LLVM IR 指令的操作数替换成相应 SDNode 值，把指令操
+![图 7-8](assets/figures/p112-7-8.png)
 
-**图 7-8 add 运算 SDNode 示意图**
-
-作码映射为 SDNode 的指令操作码即可。在 DAG中用 t 指代节点序号，上述 IR 片段对应的 SDNode 表达为：t13: i64 = add nsw t11, t12，运算示意图如图 7-8 所示。
+中用 t 指代节点序号，上述 IR 片段对应的 SDNode 表达为：t13: i64 = add nsw t11, t12，运算示意图如图 7-8 所示。
 
 在图 7-8 中，t13 表示 add 操作的序号，结果为 i64 类型，它接收的 2 个参数分别是 a
 
@@ -293,13 +277,9 @@ c = a + b，它对应的 LLVM IR 为：%add = add nsw i64 %0, %1。其中 %add �
 
 2. 类型转换类 IR 到 SDNode 的转换
 
-在程序中经常涉及类型转换，如 LLVM IR 中有显式的 truncate 指令进行类型截断或者 bitcast 进行位转换。对于这类显式类型转换指令，在 SDNode 中也存在对应的节点用于映射 LLVM IR。例如在 caller 函数中调用 callee，callee 的返回值为 i64 类型，但是 caller使用 i32 类型进行返回值接收，此时 LLVM IR 会使用一个 truncate 指令将返回值进行截断：%conv = trunc i64 %call to i32。对于这样的指令，SDNode 会映射 truncate 节点与之对应。故该 IR 对应的 SDNode 为 t24: i32 = truncate t23。truncate 操作对应的 SDNode 表示如
+在程序中经常涉及类型转换，如 LLVM IR 中有显式的 truncate 指令进行类型截断或者 bitcast 进行位转换。对于这类显式类型转换指令，在 SDNode 中也存在对应的节点用于映射 LLVM IR。例如在 caller 函数中调用 callee，callee 的返回值为 i64 类型，但是 caller使用 i32 类型进行返回值接收，此时 LLVM IR 会使用一个 truncate 指令将返回值进行截断：%conv = trunc i64 %call to i32。对于这样的指令，SDNode 会映射 truncate 节点与之对应。故该 IR 对应的 SDNode 为 t24: i32 = truncate t23。truncate 操作对应的 SDNode 表示如图 7-9 所示。
 
-**图 7-9 所示。**
-
-![图 7-9 truncate 操作对应的 SDNode](assets/figures/p113-7-9.png)
-
-**图 7-9 truncate 操作对应的 SDNode**
+![图 7-9](assets/figures/p113-7-9.png)
 
 在这里我们仅仅关注 trunc 这条 IR 到 SDNode 的转换，暂时不关注 t23 这个节点，下面的函数调用会介绍为什么会存在 t23。可以看到显式类型到 SDNode 的转换也是一一对应的。
 
@@ -307,15 +287,13 @@ c = a + b，它对应的 LLVM IR 为：%add = add nsw i64 %0, %1。其中 %add �
 
 <!-- PDF page 114; printed page 101 -->
 
-![图 7-10 any_extend 指令对应的 SDNode](assets/figures/p114-7-10.png)
-
-**图 7-10 any_extend 指令对应的 SDNode**
+![图 7-10](assets/figures/p114-7-10.png)
 
 在这里我们仅关注 any_extend 这个节点，暂时不关注 t27 相关的 load 节点如何生成以及后续如何使用 t28。可以看到，t27 类型为 i32，而 t28 类型为 i64，所以使用 any_extend进行了类型提升（7.2.3 节会继续介绍）。
 
 3. 访存类 IR 到 SDNode 的转换
 
-在 LLVM IR 中访存指令为 load、store，这里以 store 指令为例进行介绍。以 callee 中第 一 条 store 指 令 为 例：store i64 %a, ptr %a.addr, align 8， 它 对 应 的 SDNode 为 t8: ch = store<(store (s64) into %ir.a.addr)> t0, t2, FrameIndex:i64<0>, undef:i64。store 指 令 对 应 的SDNode 如图 7-11 所示。
+在 LLVM IR 中访存指令为 load、store，这里以 store 指令为例进行介绍。以 callee 中第 一 条 store 指 令 为 例：store i64 %a, ptr %a.addr, align 8， 它 对 应 的 SDNode 为 t8: ch = store&lt;(store (s64) into %ir.a.addr)&gt; t0, t2, FrameIndex:i64&lt;0&gt;, undef:i64。store 指 令 对 应 的SDNode 如图 7-11 所示。
 
 可以看出图 7-11 中序号为 t8 的 SDNode 节点对应着 LLVM IR 中的 store 指令，它有 4个输入：0、1、2、3，其中：
 
@@ -335,15 +313,13 @@ r0 中读取。此处引入 t2 这样的赋值指令可将物理寄存器赋值�
 
 后端架构差异，这将更有利于指令选择、指令调度和寄存器分配的执行。
 
-3）输入 2 是 store 指令的目的地址，对应 LLVM IR 中的 ptr %a.addr，因为 ptr %a.addr是一个栈变量，所以会被直接转换为 FrameIndex<0> 节点，表示栈中第 0 个槽位。
+3）输入 2 是 store 指令的目的地址，对应 LLVM IR 中的 ptr %a.addr，因为 ptr %a.addr是一个栈变量，所以会被直接转换为 FrameIndex&lt;0&gt; 节点，表示栈中第 0 个槽位。
 
 4）输入 3 是 Undef 节点，它描述的是相对目的地址（输入 2）的偏移量。默认情况下store 和 load 节点的最后一个输入都是 Undef，它仅仅是一个占位符。
 
 <!-- PDF page 115; printed page 102 -->
 
-![图 7-11 store 指令对应的 SDNode](assets/figures/p115-7-11.png)
-
-**图 7-11 store 指令对应的 SDNode**
+![图 7-11](assets/figures/p115-7-11.png)
 
 注 引入 Undef 节点是为了在指令选择中对 store 和 load 进行优化。例如，在一些后端
 
@@ -373,9 +349,7 @@ r0 中读取。此处引入 t2 这样的赋值指令可将物理寄存器赋值�
 
 （1）callee 被调用前
 
-需要准备参数给 callee，要将待传递参数存放在适当的寄存器或者栈单元中。使用物理寄存器来传递参数可以保证过程调用的高效性，但寄存器并不是无限的，也就不可能被随意使用，一般后端调用约定都会规定可用于传参的寄存器个数，超过寄存器个数的参数会被放到栈上。代码 7-2.ll 中的函数调用对应的 LLVM IR 为 %call = call i64 @callee(i64 noundef %0, i64 noundef %1)，它传递 %0 和 %1 两个 64 位变量作为参数（%0和 %1 分别对应源码中的 d 和 e）。其 SDNode 表达为通过 CopyToReg 节点将两个变量的值分别复制到物理寄存器 r1 和 r2 中（引入 CopyToReg 节点就是为了处理调用约定），然后将 r1、r2 作为 BPFISD::CALL（BPF 架构定义的函数调用 SDNode 节点）的参数。该 call指 令 对 应 的 SDNode 表 达 为 t20: ch,glue = BPFISD::CALL t18, TargetGlobalAddress:i64<ptr @callee> 0, Register:i64 $r1, Register:i64 $r2, t18:1， 可 以 看 出 该 SDNode 节 点 直 接 依 赖TargetGlobalAddress、$r1、$r2、t18 这 4 个节点。实际上 call 类型的 SDNode 节点还会引入 TokenFactor、callseq_start、callseq_end 等伪指令节点。call 指令调用对应的 SDNode 如
-
-**图 7-12 所示。**
+需要准备参数给 callee，要将待传递参数存放在适当的寄存器或者栈单元中。使用物理寄存器来传递参数可以保证过程调用的高效性，但寄存器并不是无限的，也就不可能被随意使用，一般后端调用约定都会规定可用于传参的寄存器个数，超过寄存器个数的参数会被放到栈上。代码 7-2.ll 中的函数调用对应的 LLVM IR 为 %call = call i64 @callee(i64 noundef %0, i64 noundef %1)，它传递 %0 和 %1 两个 64 位变量作为参数（%0和 %1 分别对应源码中的 d 和 e）。其 SDNode 表达为通过 CopyToReg 节点将两个变量的值分别复制到物理寄存器 r1 和 r2 中（引入 CopyToReg 节点就是为了处理调用约定），然后将 r1、r2 作为 BPFISD::CALL（BPF 架构定义的函数调用 SDNode 节点）的参数。该 call指 令 对 应 的 SDNode 表 达 为 t20: ch,glue = BPFISD::CALL t18, TargetGlobalAddress:i64&lt;ptr @callee&gt; 0, Register:i64 $r1, Register:i64 $r2, t18:1， 可 以 看 出 该 SDNode 节 点 直 接 依 赖TargetGlobalAddress、$r1、$r2、t18 这 4 个节点。实际上 call 类型的 SDNode 节点还会引入 TokenFactor、callseq_start、callseq_end 等伪指令节点。call 指令调用对应的 SDNode 如图 7-12 所示。
 
 在该图中有 3 类节点值得读者注意。
 
@@ -397,9 +371,7 @@ nvptx（英伟达后端）就会发现几乎没有相同的 SDNode 节点。在 
 
 <!-- PDF page 117; printed page 104 -->
 
-![图 7-12 call 指令调用对应的 SDNode](assets/figures/p117-7-12.png)
-
-**图 7-12 call 指令调用对应的 SDNode**
+![图 7-12](assets/figures/p117-7-12.png)
 
 （2）callee 被调用执行
 
@@ -413,9 +385,7 @@ callee 执行结束时需要按照调用约定将返回值存放在相应的寄�
 
 要在 LowerReturn 函数中实现）。本例在 BPF 后端中定义了 BPFISD::RET_FLAG 类型，生成的 SDNode 表达为 t20: ch = BPFISD::RET_GLUE t19, Register:i64 $r0, t19:1，函数调用返回对应的 SDNode 形式如图 7-13 所示。
 
-![图 7-13 函数调用返回对应的 SDNode](assets/figures/p118-7-13.png)
-
-**图 7-13 函数调用返回对应的 SDNode**
+![图 7-13](assets/figures/p118-7-13.png)
 
 从图 7-13 可以看出，callee 的返回值需要存放在物理寄存器 r0 中（BPF 后端调用约定的要求），而计算结果 f 需要从栈（%ir.f）中进行加载（节点 t17），加载后需要将其转存到r0 中（节点 t18），所以引入了 CopyToReg 节点（节点 t19）。最后还可以看到 t19 和 t17 都依赖于 t16（chain 依赖），说明访问内存之前必须先完成写操作。
 
@@ -427,9 +397,7 @@ caller 重新获得控制权，从返回值寄存器单元中获取返回值，�
 
 <!-- PDF page 119; printed page 106 -->
 
-![图 7-14 函数调用结束后继续执行时涉及的 SDNode](assets/figures/p119-7-14.png)
-
-**图 7-14 函数调用结束后继续执行时涉及的 SDNode**
+![图 7-14](assets/figures/p119-7-14.png)
 
 5. Phi 指令处理
 
@@ -454,43 +422,13 @@ if.end:           ; preds = %if.else, %if.then
 
 <!-- PDF page 120; printed page 107 -->
 
-**图 7-15 callee 对应的 DAG 图（图中文字转写）**
-
-> 本页没有普通正文。以下忠实转写图中节点文字，保留原图的 `EntryToken` 输出 glue、`RET_FLAG` 和 `%ir.c.addr` 等写法；这些写法是否正确在校订稿处理。
-
-| 节点 | 操作或标签 | 输出类型 |
-|---|---|---|
-| t0 | EntryToken | ch, glue |
-| t1 | Register %0 | i64 |
-| t2 | CopyFromReg | i64, ch |
-| t3 | Register %1 | i64 |
-| t4 | CopyFromReg | i64, ch |
-| t5 | FrameIndex <0> | i64 |
-| t7 | undef | i64 |
-| t8 | store<(store(s64) into %ir.a.addr)> | ch |
-| t9 | FrameIndex <1> | i64 |
-| t10 | store<(store (s64) into %ir.b.addr)> | ch |
-| t11 | load<(dereferenceable load (s64) from %ir.a.addr)> | i64, ch |
-| t12 | load<(dereferenceable load (s64) from %ir.b.addr)> | i64, ch |
-| t13 | add nsw | i64 |
-| t14 | FrameIndex <2> | i64 |
-| t15 | TokenFactor | ch |
-| t16 | store<(store (s64) into %ir.c)> | ch |
-| t17 | load<(dereferenceable load (s64) from %ir.c.addr)> | i64, ch |
-| t18 | Register $r0 | i64 |
-| t19 | CopyToReg | ch, glue |
-| t20 | BPFISD::RET_FLAG | ch |
-| — | GraphRoot | — |
-
-图中黑实线表示数据输入，蓝虚线表示 chain，蓝实线表示 glue。输入索引从 0 开始：t2=[t0,t1]；t4=[t0,t3]；t8=[t0,t2,t5,t7]；t10=[t8,t4,t9,t7]；t11=[t10,t5,t7]；t12=[t10,t9,t7]；t13=[t11,t12]；t15=[t11:ch,t12:ch]；t16=[t15,t13,t14,t7]；t17=[t16,t14,t7]；t19=[t16,t18,t17]；t20=[t19:ch,t18,t19:glue]。GraphRoot 指向 t20。
+![图 7-15](assets/figures/p120-7-15.png)
 
 <!-- PDF page 121; printed page 108 -->
 
 以处理基本块 if.else 为例，当基本块中的指令处理完毕后，发现后继基本块 if.end 有 φ函数，会创建一个虚拟寄存器用于存放与之对应的 φ 函数中的操作数。在代码清单 7-3 中，φ 函数的前驱基本块 if.else 对应 φ 函数的操作数为常量 77，所以在 if.else 基本块中会生成 CopyToReg 节点，表现为将 φ 函数的操作数（常量 77）赋值到分配的虚拟寄存器（例如为 %5），示意图如图 7-16 所示。
 
-![图 7-16 基本块 if.else 为后继基本块的 φ 函数插入额外 CopyToReg](assets/figures/p121-7-16.png)
-
-**图 7-16 基本块 if.else 为后继基本块的 φ 函数插入额外 CopyToReg**
+![图 7-16](assets/figures/p121-7-16.png)
 
 当所有的基本块都完成指令选择后，再对 φ 函数进行处理。首先为 φ 函数确定位置（位置信息是确定的，因为 LLVM IR 已经包含了 φ 函数的位置信息），然后为 φ 函数添加寄存器和对应的基本块作为操作数。处理完代码清单 7-3 中的 φ 函数后生成的结果如代码清单 7-4 所示。在代码清单 7-4 中，φ 函数的操作数 %bb.0 与 %bb.1 分别与代码清单 7-3 中的 %if .then 和 %if.else 基本块对应，%2 和 %5 分别是两个基本块为 φ 函数的操作数分配的虚拟寄存器（gpr 表示通用寄存器）。
 
@@ -538,9 +476,7 @@ SDNode 合法化是 DAG 生成过程中很重要的一个环节。合法化主�
 
 2）Promote ：当操作数类型小于目标架构的最小合法类型，类型需要提升至最小合法类型。考虑有 IR 片段 %add = add nsw i32 %0, %1，其中 add 指令的两个操作数 %0 和 %1（从相应内存中通过 load 指令读取出来使用）为 32 位，经过 add 操作输出的 %add 的数据类型也是 i32，所以在初始化为 SDNode 的时候会产生 any_extend 节点，即将 %add 扩展为 i64 后再使用（any_extend 表示扩展后的数据的高 32 位是未定义的，只有低 32 位的数据存在意义），如图 7-17a 所示。提升的方法是，32 位操作数原本需要被存入 32 位长度内存，提升后会强制转变成存入 64 位长度内存，所以新的 64 位长度内存的高 32 位也是未定义的，然后进行 add 操作获得 i64 的输出，如图 7-17b 所示。比较图 7-17a 和图 7-17b 可以看到，经过这一合法化操作，图 7-17b 还可以“省去”图 7-17a 中的 any_extend 节点。
 
-![图 7-17 类型合法化之 Promote 示例](assets/figures/p123-7-17.png)
-
-**图 7-17 类型合法化之 Promote 示例**
+![图 7-17](assets/figures/p123-7-17.png)
 
 3）Expand ：当操作数类型大于目标架构最大合法类型时，需要进行扩展操作，用多个合法类型的组合来表示该类型。考虑有 IR 片段 %add = add nsw i128 %0, %1，其中 add 指令的两个操作数 %0 和 %1 都是 i128 类型，经过 add 操作后获得的数据类型也为 i128，转换前对应的 SDNode 节点序列如图 7-18a 所示。在类型合法化过程中，会使用两个内存上连续的 i64 类型来表示原来的 i128 操作数。在图 7-18b 中可以看到 add 的两个操作数 t17、t18被拆成了高 64 位（t17:1、t18:1）和低 64 位（t17:0、t18:0），高低位各自进行 add 操作（低位如果产生了进位操作，需要加到高 64 位的和中），获得的两个 i64 类型数据依然被存储到内存相邻的两个 i64 长度空间中，共同组成 i128 类型的输出—t19。
 
@@ -550,13 +486,9 @@ SDNode 合法化是 DAG 生成过程中很重要的一个环节。合法化主�
 
 故而在类型合法化操作时，发现 f32 类型的合法化方式为 Soften，故而又会进行相应处理，将 f32 类型转换为同长度的 i32 类型。因为 i32 类型也不是 BPF64 架构中的合法类型，所以会再触发 Promote 操作，将 i32 类型提升为 i64 类型，之后将获得的两个 i64 操作数作为参数。对这两个参数会再调用 LLVM 内嵌（builtin-in）的浮点加法运算（__addsf3 函数，该函数在 LLVM 已经声明，但是需要在架构后端中有对应的实现，否则会抛出找不到该函数的错误）进行处理。类型合法化 Soften 得到的结果如图 7-19b 所示。
 
-![图 7-18 类型合法化之 Expand 示例图](assets/figures/p124-7-18.png)
+![图 7-18](assets/figures/p124-7-18.png)
 
-**图 7-18 类型合法化之 Expand 示例图**
-
-![图 7-19 类型合法化之 Soften 示例](assets/figures/p124-7-19.png)
-
-**图 7-19 类型合法化之 Soften 示例**
+![图 7-19](assets/figures/p124-7-19.png)
 
 <!-- PDF page 125; printed page 112 -->
 
@@ -599,21 +531,15 @@ double b = a / 4;
 
 这个节点被替换成了对 LLVM 内嵌函数 __divf3 的调用。同时因为 a 的数据类型为 double（f64），不是 BPF64 支持的合法数据类型，所以也被转变成了合法类型 i64 再使用，结果如图 7-21b 所示。
 
-![图 7-20 操作合法化之 Expand 示例](assets/figures/p126-7-20.png)
+![图 7-20](assets/figures/p126-7-20.png)
 
-**图 7-20 操作合法化之 Expand 示例**
-
-![图 7-21 操作合法化 LibCall 示意图](assets/figures/p126-7-21.png)
-
-**图 7-21 操作合法化 LibCall 示意图**
+![图 7-21](assets/figures/p126-7-21.png)
 
 <!-- PDF page 127; printed page 114 -->
 
-5）Custom ：使用目标架构自定义的实现来完成该操作，这些实现可以是上述几种合法化操作的组合，也可以是用户自己编写的代码。在图 7-18 所示的例子 %add = add nsw i128 %0, %1 中，在合法化 128 位数据时，会将“进位标志”的处理映射成一个 setcc 节点，如图 7-22a 所示。在该节点中，t43 是两个低 64 位值的和（t40 代表了其中一个低 64位），若 t43 的值小于 t40（判断条件 t45），说明在进行加法操作的过程中发生了翻转，需要将进位标志置 1。BPF64 后端首先会将 setcc 节点扩展为 select_cc○一，得到的结果如图 7-22b所示。然后对 select_cc 进行 Custom 转换，最后得到的结果如图 7-22c 所示。可以看到，图 7-22b 和图 7-22c 转换前后的输入存在两个区别：一是将 setult 节点（见图 7-22b）替换成Constant<10> 这个常量（见图 7-22c），这是因为在 BPF64 架构中将 setult 判断条件换成了枚举序号 10（10 在 BPF 后端表示 ult 操作的序号）来处理；二是操作数 0 和 1 的位置发生
+5）Custom ：使用目标架构自定义的实现来完成该操作，这些实现可以是上述几种合法化操作的组合，也可以是用户自己编写的代码。在图 7-18 所示的例子 %add = add nsw i128 %0, %1 中，在合法化 128 位数据时，会将“进位标志”的处理映射成一个 setcc 节点，如图 7-22a 所示。在该节点中，t43 是两个低 64 位值的和（t40 代表了其中一个低 64位），若 t43 的值小于 t40（判断条件 t45），说明在进行加法操作的过程中发生了翻转，需要将进位标志置 1。BPF64 后端首先会将 setcc 节点扩展为 select_cc○一，得到的结果如图 7-22b所示。然后对 select_cc 进行 Custom 转换，最后得到的结果如图 7-22c 所示。可以看到，图 7-22b 和图 7-22c 转换前后的输入存在两个区别：一是将 setult 节点（见图 7-22b）替换成Constant&lt;10&gt; 这个常量（见图 7-22c），这是因为在 BPF64 架构中将 setult 判断条件换成了枚举序号 10（10 在 BPF 后端表示 ult 操作的序号）来处理；二是操作数 0 和 1 的位置发生
 
-![图 7-22 操作合法化之 Custom 示例图](assets/figures/p127-7-22.png)
-
-**图 7-22 操作合法化之 Custom 示例图**
+![图 7-22](assets/figures/p127-7-22.png)
 
 ○一 select_cc 的含义为，当 t43（操作数 0）和 t40（操作数 1）节点满足 t45（操作数 4）的判断条件时，返
 
@@ -629,9 +555,7 @@ double b = a / 4;
 
 LLVM 还实现了向量合法化。主要是因为一些 CPU 架构为了加速数据处理能力，推出了可以并行处理多个数据的指令—SIMD（Single Instruction Multiple Data，单指令多数据）指令。这些指令的特点在于，一条指令可以处理多个数据。如图 7-23 所示，要完成 4 组A、B 变量的加法，获得结果 C。如果使用普通加法指令，一条指令只能对两个操作数进行一次加法操作，需要 4 条加法指令才可以完成操作。而使用 SIMD 加法指令后，一条指令可以对两个向量进行加法操作，只需要一条指令即可完成操作，此时的操作数类型为 v4i64（是向量类型）。
 
-![图 7-23 向量操作示意图](assets/figures/p128-7-23.png)
-
-**图 7-23 向量操作示意图**
+![图 7-23](assets/figures/p128-7-23.png)
 
 为了使能 CPU 的 SIMD 功能，在编译器中也增加了对向量数据类型的处理。与普通数据类型类似，编译器处理过程不可避免地会产生后端无法支持的向量数据类型，因此也需要对向量类型进行合法化处理。
 
@@ -645,9 +569,7 @@ LLVM 还实现了向量合法化。主要是因为一些 CPU 架构为了加速�
 
 程后，其 DAG 不会产生变化。而 caller 将调用 callee 函数的返回值（64 位）并赋值给一个32 位的变量 f，f 又会作为 caller 的返回值，这一过程就出现了对 BPF64 架构而言不合法的数据类型，需要进行合法化处理。图 7-24 展示了 caller 函数中的合法化操作。
 
-![图 7-24 caller 合法化处理前后的 DAG 图](assets/figures/p129-7-24.png)
-
-**图 7-24 caller 合法化处理前后的 DAG 图**
+![图 7-24](assets/figures/p129-7-24.png)
 
 在图 7-24a 中，callseq_end 标志着调用 callee 函数的结束，在这之后由于函数 callee 的返回值是 64 位数据，会从物理寄存器 r0 中将返回值复制到 64 位的变量。而用于装载返回值的变量 f 的数据类型是 32 位，所以会生成截断节点 truncate，将 64 位变量截断为 32 位后，存入变量 f 的内存区域中。之后还需要将 32 位的 f 从内存中读取出来用于返回，因为BPF64 的返回类型应为 64 位，所以会生成扩展节点 any_extend，将 f 扩展为 64 位后再存入寄存器 r0 中用于返回。注意，这些节点是在初始化 DAG 时生成的。
 
@@ -760,11 +682,11 @@ void DAGISEL_CLASS_COLONCOLON SelectCode(SDNode *N)
 
 3）/*36 cases */：表示该 SDNode 的匹配有 36 种情况。
 
-4）21|128,1/*149*/：表示当前匹配表的大小，大小为 (1 << 7) + 21 = 149（字节）；上述MatcherTable 的位置 1 与位置 2 的值分别为 21|128 和 1，后面的注释信息为 149。实际上这是一种用变长的编码存储数据的方式，用最高位来表示下一个数据是否属于当前的数据一部分。比如，21|128 的最高位为 1，表示后面的数据 1 也是属于当前的数据，最终的数据为(1 << 7) + 21 = 149，刚好是注释中的内容。
+4）21|128,1/*149*/：表示当前匹配表的大小，大小为 (1 &lt;&lt; 7) + 21 = 149（字节）；上述MatcherTable 的位置 1 与位置 2 的值分别为 21|128 和 1，后面的注释信息为 149。实际上这是一种用变长的编码存储数据的方式，用最高位来表示下一个数据是否属于当前的数据一部分。比如，21|128 的最高位为 1，表示后面的数据 1 也是属于当前的数据，最终的数据为(1 &lt;&lt; 7) + 21 = 149，刚好是注释中的内容。
 
 5）TARGET_VAL(ISD::INTRINSIC_W_CHAIN) ：表示当前匹配表处理的 SDNode 节点为 ISD::INTRINSIC_W_CHAIN) ；它前面的 TARGET_VAL 是一个宏（占两个字节），含义是将值展开为低 8 位和高 8 位，由于 ISD::INTRINSIC_W_CHAIN 的值大于 1 字节的数据范围，因此做了展开。
 
-6）// ->154 ：LLVM 会记录每个 SDNode 对应的匹配片段在整张匹配表中的起始位置，当指令选择流程遍历到某个 SDNode 时，就会直接跳转到其对应的匹配表中的位置并开始进行匹配。例如上述匹配表第一行的尾部给出的 154，表示从 154 字节处开始定义一个新的匹配节点。根据 154 字节处的内容得知：从 154 字节开始是针对 STORE 节点的匹配规则描述（MatcherTable 中第二部分）。代码清单 7-7 中从 2449 字节开始是针对 ADD 节点的匹配规则描述（MatcherTable 中第三部分）。
+6）// -&gt;154 ：LLVM 会记录每个 SDNode 对应的匹配片段在整张匹配表中的起始位置，当指令选择流程遍历到某个 SDNode 时，就会直接跳转到其对应的匹配表中的位置并开始进行匹配。例如上述匹配表第一行的尾部给出的 154，表示从 154 字节处开始定义一个新的匹配节点。根据 154 字节处的内容得知：从 154 字节开始是针对 STORE 节点的匹配规则描述（MatcherTable 中第二部分）。代码清单 7-7 中从 2449 字节开始是针对 ADD 节点的匹配规则描述（MatcherTable 中第三部分）。
 
 7）OPC_xxx：对应着匹配流程中的行为，如 OPC_RecordNode 用于记录当前节点，OPC_
 
@@ -778,9 +700,7 @@ CheckChild1Integer 用于校验当前节点的第一个子节点是不是为整�
 
 可以发现，整个匹配过程本质上是一个有限状态自动机（Deterministic Finite Automation，DFA），根据当前节点的状态，依次判断各种信息（类型、匹配模式等），所以可以直观地将 ADD 节点的匹配过程描述为如图 7-25 所示的状态机示意图（图中省略了匹配 ADD_rr、ADD_ri 等指令所需要进行的操作数校验动作）。
 
-**图 7-25 中还有一个特别值得注意的地方：和一般简单的 DFA 不同，匹配表构成的**
-
-DFA 中存储了额外的信息，用于标记当前节点匹配失败后下一个匹配的起始位置，而不像传统的 DFA 匹配失败就会依次回退。例如 2452 这个节点记录的下一个匹配位置是 2468，即从 2452 开始匹配，如果发现不匹配，无论是匹配到 2454、2455、2457、2460 中的哪一个位置，都直接从 2468 开始新的匹配。这是因为匹配表非常大，通过这样的方式可以加速指令的匹配过程。
+图 7-25 中还有一个特别值得注意的地方：和一般简单的 DFA 不同，匹配表构成的DFA 中存储了额外的信息，用于标记当前节点匹配失败后下一个匹配的起始位置，而不像传统的 DFA 匹配失败就会依次回退。例如 2452 这个节点记录的下一个匹配位置是 2468，即从 2452 开始匹配，如果发现不匹配，无论是匹配到 2454、2455、2457、2460 中的哪一个位置，都直接从 2468 开始新的匹配。这是因为匹配表非常大，通过这样的方式可以加速指令的匹配过程。
 
 ○一 这里指令 ADD_ 后面的 r 表示寄存器，i 表示立即数，32 表示使用的寄存器为 32 位；rr 表示两个操作
 
@@ -788,15 +708,7 @@ DFA 中存储了额外的信息，用于标记当前节点匹配失败后下一�
 
 <!-- PDF page 134; printed page 121 -->
 
-**图 7-25 ADD 指令匹配过程对应的 DFA 示意图（图中文字转写）**
-
-> 本页没有普通正文，原图为横排流程图。以下转写原图的路径与标签，不在原文中纠正匹配次序或 `rr` / `ri` 标签。
-
-1. 开始 → ISD::ADD → `/*2452*/ OPC_Scope` → `OPC_RecordNode` → `OPC_CheckType` → `OPC_CheckComplexPat` → 成功：BPF::FI_ri。
-2. 上述匹配失败 → `/*2468*/ OPC_Scope` → `OPC_RecordChild0` → `OPC_RecordChild1` → 匹配 ri。
-3. 匹配 ri 失败 → 匹配 ADD_rr → 成功：BPF::ADD_rr；失败 → 匹配 ADD_rr_32 → 成功：BPF::ADD_rr_32；失败 → 匹配失败。
-4. 匹配 ri 成功 → 匹配 ADD_ri → 原图成功终点标签为 BPF::ADD_rr；失败 → 匹配 ADD_ri_32 → 成功：BPF::ADD_ri_32；失败 → 匹配失败。
-5. 图中 OPC_RecordChild0 / OPC_RecordChild1 附近还画有通向“匹配失败”的失败路径。
+![图 7-25](assets/figures/p134-7-25.png)
 
 <!-- PDF page 135; printed page 122 -->
 
@@ -817,17 +729,15 @@ t37: i64 = add nsw t35, t36
 
 匹配流程如下。
 
-1）根据操作数偏移表（OpcodeOffset）中的记录，找到 ISD::ADD 节点的匹配起始位置为 2449，从这里开始进行当前路径的匹配处理；在下一行中，/*->2468*/ 字段表明，若当前匹配路径因失败中断，需要跳转至序号 2468 进行下一路径的匹配。
+1）根据操作数偏移表（OpcodeOffset）中的记录，找到 ISD::ADD 节点的匹配起始位置为 2449，从这里开始进行当前路径的匹配处理；在下一行中，/*-&gt;2468*/ 字段表明，若当前匹配路径因失败中断，需要跳转至序号 2468 进行下一路径的匹配。
 
-2）2452、2454、2455 匹配成功，但在 2457 匹配时失败，因为第 0 个操作数 t37 不是FrameIndex 类型，就跳转至 2468 继续；在下一行中，/*->2534*/ 字段会更新下一路径的起始位置，若当前匹配路径失败，则下一次需要跳转至 2534 继续尝试匹配。
+2）2452、2454、2455 匹配成功，但在 2457 匹配时失败，因为第 0 个操作数 t37 不是FrameIndex 类型，就跳转至 2468 继续；在下一行中，/*-&gt;2534*/ 字段会更新下一路径的起始位置，若当前匹配路径失败，则下一次需要跳转至 2534 继续尝试匹配。
 
 3）2469、2470、2471、2473 匹配成功（在匹配路径执行到 2471 时，失败后的下一跳位置将从 2534 更新为 2511），在 2474 匹配失败后，因为第二个入参 t36 不是 Constant 常数类型，因此跳转至 2511 继续匹配。若失败，则跳转至 2522 继续匹配。
 
 4）2512 匹配成功，紧接着在 2514 遇到 OPC_MorphNodeTo1，表明该节点模式匹配成功。当前匹配路径的终点是机器指令 BPF::ADD_rr，原 IR 中的 SDNode ISD::ADD 被匹配为 BPF::ADD_rr 指令，若当前节点的指令匹配成功并结束，则可以准备开始下一节点的匹配。
 
-通过 debug 模式下编译器的处理日志，可以验证上述匹配流程。t37: i64 = add nsw t35, t36 这一节点的匹配是从匹配表的 2452 开始的，在 2457 失败后则从 2468 继续匹配，在2474 失败后又从 2511 处继续匹配，并成功匹配到 ADD_rr 指令。匹配 ADD 节点的日志如
-
-**代码清单 7-9 所示。**
+通过 debug 模式下编译器的处理日志，可以验证上述匹配流程。t37: i64 = add nsw t35, t36 这一节点的匹配是从匹配表的 2452 开始的，在 2457 失败后则从 2468 继续匹配，在2474 失败后又从 2511 处继续匹配，并成功匹配到 ADD_rr 指令。匹配 ADD 节点的日志如代码清单 7-9 所示。
 
 **代码清单 7-9 匹配 ADD 节点的日志**
 
@@ -850,9 +760,7 @@ ISEL: Match complete!
 
 指令选择结束后，几乎所有的 SDNode 节点都会和目标机器指令关联起来。例如代码清单 7-8 中的节点 add、store、load 等，分别被成功匹配到了 BPF 架构指令集中的 ADD_ rr、STD、LDD 指令。但需要注意的是，还有部分节点（伪指令）并没有被匹配为真实的后端指令，例如 EntryToken、CopyFromReg、TokenFactor、CopyToReg 等节点并未发生任何变化，仍然是 SDNode 节点的形式。换句话说，此时的 DAG 中同时存在 SDNode 节点和Machine SDNode 节点：一方面是因为当前阶段编译器仍无法得知这些伪节点如何被硬件执行；另一方面是因为使用部分伪指令（例如 COPY）有利于后续的工作（寄存器分配、编译优化）。这些节点一般会保留在 MIR 中，在后续的流程中被处理，例如在寄存器分配后会将 COPY 指令变成真实的硬件指令，具体请参见第 11 章的介绍。
 
-仍然以图 7-15 中的 callee 为例看一下经过指令匹配流程后被转换成的 DAG 图，如
-
-**图 7-26 所示。**
+仍然以图 7-15 中的 callee 为例看一下经过指令匹配流程后被转换成的 DAG 图，如图 7-26 所示。
 
 可以看出，图 7-15 中的 add、store、load 节点，分别被成功匹配到了 BPF 架构指令集中的 ADD_rr、STD、LDD 指令。由此说明指令选择完成。
 
@@ -874,41 +782,13 @@ ISEL: Match complete!
 
 <!-- PDF page 137; printed page 124 -->
 
-**图 7-26 callee 指令匹配后的 DAG（图中文字转写）**
-
-> 本页没有普通正文。以下转写原图标签；原图 `EntryToken` 标注 ch、glue，保持原样。
-
-| 节点 | 操作或标签 | 输出类型 |
-|---|---|---|
-| t0 | EntryToken | ch, glue |
-| t1 | Register %0 | i64 |
-| t2 | CopyFromReg | i64, ch |
-| t3 | Register %1 | i64 |
-| t4 | CopyFromReg | i64, ch |
-| t8 | STD<Mem:(store (s64) into %ir.a.addr)> | ch |
-| t10 | STD<Mem:(store (s64) into %ir.b.addr)> | ch |
-| t11 | LDD<Mem:(dereferenceable load (s64) from %ir.a.addr)> | i64, ch |
-| t12 | LDD<Mem:(dereferenceable load (s64) from %ir.b.addr)> | i64, ch |
-| t13 | ADD_rr nsw | i64 |
-| t15 | TokenFactor | ch |
-| t16 | STD<Mem:(store (s64) into %ir.c)> | ch |
-| t17 | LDD<Mem:(dereferenceable load (s64) from %ir.c)> | i64, ch |
-| t18 | Register $r0 | i64 |
-| t19 | CopyToReg | ch, glue |
-| t20 | RET | ch |
-| t21 | TargetFrameIndex <2> | i64 |
-| t22 | TargetConstant <0> | i64 |
-| t23 | TargetFrameIndex <0> | i64 |
-| t24 | TargetFrameIndex <1> | i64 |
-| — | GraphRoot | — |
-
-相对图 7-15，store / load / add / 返回节点分别选成 STD / LDD / ADD_rr / RET，FrameIndex 选成 TargetFrameIndex，地址偏移使用 TargetConstant <0>。图中其余 CopyFromReg、CopyToReg、TokenFactor 和相关 chain / glue 边仍然保留。机器 store 的输入顺序为值、地址、偏移、chain；机器 load 的输入顺序为地址、偏移、chain；图中的 RET 输入顺序为返回寄存器、chain、glue。
+![图 7-26](assets/figures/p137-7-26.png)
 
 <!-- PDF page 138; printed page 125 -->
 
 7.2.2 节提到为基本块更新 φ 函数，即为 φ 函数添加寄存器，也是在这一阶段进行处理的。
 
-从 SDNode 生成 MIR 过程比较简单，例如一个 SDNode 为 t8: ch = STD<Mem:(store (s64) into %ir.a.addr)> t2, TargetFrameIndex:i64<0>, TargetConstant:i64<0>, t0，则它对应的MIR 为 STD %0:gpr, %stack.0.a.addr, 0 :: (store (s64) into %ir.a.addr)。可以看出，两者几乎是一一对应翻译的，所以不再详细展开。
+从 SDNode 生成 MIR 过程比较简单，例如一个 SDNode 为 t8: ch = STD&lt;Mem:(store (s64) into %ir.a.addr)&gt; t2, TargetFrameIndex:i64&lt;0&gt;, TargetConstant:i64&lt;0&gt;, t0，则它对应的MIR 为 STD %0:gpr, %stack.0.a.addr, 0 :: (store (s64) into %ir.a.addr)。可以看出，两者几乎是一一对应翻译的，所以不再详细展开。
 
 仍以代码清单 7-2 中的 callee 函数为例，经过指令选择后的 DAG 表达如代码清单 7-10所示。
 
@@ -1086,9 +966,7 @@ SelectionDAGISel 经过了多年的发展，功能完善且可靠性高，但是
 
 目前 LLVM 实现将全局指令选择所必需的基本功能划分为 4 个 Pass，其中第一阶段包含 3 个 Pass，第二阶段包含 1 个 Pass。还有窥孔类的优化也会以独立 Pass 进行实现，并可以放置在 4 个基础 Pass 之间的任意位置，不同的架构可以根据需要配置一到多个这种优化Pass，全局指令选择 Pass 如图 7-27 所示。
 
-![图 7-27 全局指令选择 Pass 示意图](assets/figures/p142-7-27.png)
-
-**图 7-27 全局指令选择 Pass 示意图**
+![图 7-27](assets/figures/p142-7-27.png)
 
 第一个阶段的 3 个基础 Pass 分别如下。
 
@@ -1116,9 +994,7 @@ GMIR 生成是全局指令选择第一阶段的第一个 Pass，主要功能是�
 
 目标架构需要各自实现这部分代码）。如图 7-28 所示，GMIR 生成指令可以分为架构无关和架构相关两部分，像算术运算、逻辑运算等指令都是架构无关的；而像形式参数处理、函数调用等就是架构相关的，因为它们必须知道目标架构的调用约定才能处理。
 
-![图 7-28 GMIR 生成的概览图](assets/figures/p143-7-28.png)
-
-**图 7-28 GMIR 生成的概览图**
+![图 7-28](assets/figures/p143-7-28.png)
 
 上面简单介绍了 GMIR 生成的基本功能，下面介绍 GMIR 生成的执行过程。GMIR 生成的执行过程是以函数为粒度进行的（和 SelectionDAGISel 是以基本块为粒度不同），因为函数可以分为函数头（形参信息）和函数体，函数体又有基本块等表示，所以我们按处理的函数信息不同，将执行过程分为 4 个主要的阶段。
 
@@ -1257,9 +1133,7 @@ bb.1.entry:
 
 4. 控制流更新
 
-**代码清单 7-22 中的用例没有额外的新增基本块，故不需要进行函数体控制流的调整。**
-
-但是 bb.0 到下一个基本块（bb.1.entry）没有分支，所以可以将 bb.0 直接合并到下一个基本块，最后得到的 GMIR 如代码清单 7-23 所示。
+代码清单 7-22 中的用例没有额外的新增基本块，故不需要进行函数体控制流的调整。但是 bb.0 到下一个基本块（bb.1.entry）没有分支，所以可以将 bb.0 直接合并到下一个基本块，最后得到的 GMIR 如代码清单 7-23 所示。
 
 **代码清单 7-23 基本块合并**
 
@@ -1413,9 +1287,7 @@ bb.1.entry:
 %6:_(s32) = G_ANYEXT %1:_(s16)
 ```
 
-在代码清单 7-26 中，先将 32 位类型截断为 16 位类型，再将 16 位类型提升至 32 位类型，就是冗余操作，可以进行合并。合并删除这些冗余指令后，可以得到合法化的输出。
-
-**代码清单 7-25 所示的代码经过类型合法化处理后得到的结果如代码清单 7-27 所示。**
+在代码清单 7-26 中，先将 32 位类型截断为 16 位类型，再将 16 位类型提升至 32 位类型，就是冗余操作，可以进行合并。合并删除这些冗余指令后，可以得到合法化的输出。代码清单 7-25 所示的代码经过类型合法化处理后得到的结果如代码清单 7-27 所示。
 
 **代码清单 7-27 冗余指令优化后**
 
@@ -1454,17 +1326,22 @@ bb.1.entry:
 
 架构寄存器进行简单的划分，因此一个 RegisterBank 表示的寄存器类型可能会对应一到多个 RegisterClass 表示的寄存器类型。以 AArch64 架构的寄存器信息为例（见表 7-1），RegBank 表示的寄存器类型只被分为三类，而 RegisterClass 表示的寄存器类型则超过了十几种（目前代码中共有 46 类）。
 
-**表 7-1 AArch64 的寄存器分类**
+![表 7-1 AArch64 的寄存器分类](assets/figures/p151-table-7-1.png)
 
-寄存器类型 寄存器分类
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-RegBank GPRRegBank、FPRRegBank、CCRegBank
+```text
+表7-1 AArch64的寄存器分类
 
-GPR32common、 GPR64common、 GPR32、 GPR64、 GPR32sp、 GPR64sp、
+   寄存器类型                       寄存器分类
+  RegBank    GPRRegBank、FPRRegBank、CCRegBank
+             GPR32common、GPR64common、GPR32、GPR64、GPR32sp、GPR64sp、
+  RegisterClass
+            GPR32sponly、GPR64sponly、GPR32arg、FPR64arg、FPR8、FPR16、CCR等
+```
 
-RegisterClass
-
-GPR32sponly、GPR64sponly、GPR32arg、FPR64arg、FPR8、FPR16、CCR 等
+</details>
 
 寄存器类型管理模块 RegBankSelect 不直接使用 RegisterClass，因为 GMIR 和 MIR 对寄存器类型的要求是不同的。GMIR 期望寄存器类型简单，这样可以做到相对架构无关，能够匹配与架构无关的 GMIR 操作码，避免因为寄存器类型而限制了 GMIR 指令可转换的MIR 指令类型，保证后面生成的 MIR 指令质量。而 MIR 的指令基本是架构相关的，不同指令使用的寄存器可能是不相同的，因此需要更细致的寄存器类型，保证指令的寄存器操作数使用的寄存器类型所包含的寄存器都是指令可用的。故而，通过新增 RegBank 来表示GMIR 的寄存器类型，可以解决 GMIR 与 MIR 在需求上的矛盾。本节中的“寄存器类型”都特指 RegBank 表示的类型。
 
@@ -1516,9 +1393,7 @@ bb.1.entry:
 # End machine code for function test.
 ```
 
-**代码清单 7-29 里有三个变量（%0、%1、%2）需要分配寄存器类型。首先需要知道**
-
-AArch64 里有哪些寄存器组可以用。AArch64 根据数据类型不同进行寄存器组区分，定义的寄存器组有 3 个，分别用于表示整型、浮点和标志寄存器。因为没有区分数据大小，所以不同数据大小的虚拟寄存器只要数据类型相同，就可以使用同一个寄存器组进行表示，比如 GPRRegBank 既可以表示 32 位也可以表示 64 位的整型寄存器。GPRRegBank 等寄存器对应的 TD 描述如代码清单 7-30 所示。
+代码清单 7-29 里有三个变量（%0、%1、%2）需要分配寄存器类型。首先需要知道AArch64 里有哪些寄存器组可以用。AArch64 根据数据类型不同进行寄存器组区分，定义的寄存器组有 3 个，分别用于表示整型、浮点和标志寄存器。因为没有区分数据大小，所以不同数据大小的虚拟寄存器只要数据类型相同，就可以使用同一个寄存器组进行表示，比如 GPRRegBank 既可以表示 32 位也可以表示 64 位的整型寄存器。GPRRegBank 等寄存器对应的 TD 描述如代码清单 7-30 所示。
 
 **代码清单 7-30 GPRRegBank 等寄存器的 TD 描述**
 
@@ -1533,9 +1408,7 @@ def FPRRegBank : RegisterBank<"FPR", [QQQQ]>;
 def CCRegBank : RegisterBank<"CC", [CCR]>;
 ```
 
-**代码清单 7-29 中的三个虚拟寄存器都是 s32 类型的，可以被映射到 GPRRegBank，也**
-
-可以被映射到 FPRRegBank，所以接下来要确定每个虚拟寄存器具体可以使用的类型。虚
+代码清单 7-29 中的三个虚拟寄存器都是 s32 类型的，可以被映射到 GPRRegBank，也可以被映射到 FPRRegBank，所以接下来要确定每个虚拟寄存器具体可以使用的类型。虚
 
 <!-- PDF page 153; printed page 140 -->
 
@@ -1620,7 +1493,9 @@ bb.1.entry:
 
 下面看一下机器指令选择的执行过程。首先，对于一个给定函数的 GMIR，它会按逆序的方式从函数底部开始依次遍历函数中的每个基本块，在基本块里自底向上处理每一条 GMIR 指令。然后，判断待处理的GMIR 指令是否已经生成过 MIR 指令：如果已经生成过则不再处理，否则就以这条指令为根节点，执行上述的自动匹配模块和手动匹配模块，进行树覆盖匹配。匹配成功后就生成 MIR 指令，匹配失败则报错。最后，迭代执行直到报错或者所有的GMIR 指令都被转换成功为止。
 
-在模式匹配的过程中，自动匹配模块和手动匹配模块都可以生成 MIR 指令，但是只需要一个生成 MIR 指令即可。两个模块的执行顺序是由目标架构设定的，比如AArch64 会将手动匹配模块拆分为两个子模块，构成如图 7-29 所示的执行顺序。在匹配时会先执行手动匹配模块一，如果匹配不成功再执行自动匹配模块，如果还不成功就再执行手动匹配模块二。 图 7-29 AArch64 全局指令选择中的指令匹配流程
+在模式匹配的过程中，自动匹配模块和手动匹配模块都可以生成 MIR 指令，但是只需要一个生成 MIR 指令即可。两个模块的执行顺序是由目标架构设定的，比如AArch64 会将手动匹配模块拆分为两个子模块，构成如图 7-29 所示的执行顺序。在匹配时会先执行手动匹配模块一，如果匹配不成功再执行自动匹配模块，如果还不成功就再执行手动匹配模块二。
+
+![图 7-29](assets/figures/p155-7-29.png)
 
 1. 自动匹配模块
 
@@ -1683,15 +1558,21 @@ T 优化模式重写：将待优化的指令改写成特定优化模式对应的
 
 1）Aarch64PreLegalizerCombiner ：是基于工作链表优化框架实现的，该 Pass 实现了 3个主要的优化模式（见表 7-2），还有一些小优化不再一一列举。此外，它还使用了一些公共的优化模式。
 
-**表 7-2 合法化前的指令合并优化**
+![表 7-2 合法化前的指令合并优化](assets/figures/p157-table-7-2.png)
 
-优化模式 原始指令 优化后的指令
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-将向量指令转换为标量指令 G_FCONSTANT G_CONSTANT
+```text
+表7-2 合法化前的指令合并优化
 
-消除冗余的 G_TRUNC G_ICMP(G_TRUNC, 0) G_ICMP(reg, 0)
+       优化模式                 原始指令              优化后的指令
+  将向量指令转换为标量指令       G_FCONSTANT            G_CONSTANT
+  消除冗余的G_TRUNC       G_ICMP(G_TRUNC, 0)     G_ICMP(reg, 0)
+  全局地址偏移折叠           G_GLOBAL_VALUE/G_PTR_ADD G_GLOBAL_VALUE
+```
 
-全局地址偏移折叠 G_GLOBAL_VALUE/G_PTR_ADD G_GLOBAL_VALUE
+</details>
 
 2）LoadStoreOpt ：基于 Pass 框架的优化，该 Pass 遍历函数的每条指令，例如将多条store 指令合并成一条 store 指令的合并优化。
 
@@ -1699,9 +1580,7 @@ T 优化模式重写：将待优化的指令改写成特定优化模式对应的
 
 <!-- PDF page 158; printed page 145 -->
 
-![图 7-30 AArch64 指令选择全部 Pass 示意图](assets/figures/p158-7-30.png)
-
-**图 7-30 AArch64 指令选择全部 Pass 示意图**
+![图 7-30](assets/figures/p158-7-30.png)
 
 4）Aarch64PostLegalizerLowering ：是基于工作链表来优化框架的，目前实现了 14 种优 化 模 式， 主 要 针 对 G_SHUFFLE_VECTOR、G_EXT、G_ASHR、G_LSHR、G_ICMP、G_BUILD_VECTOR 和 G_STORE 这 7 类指令进行优化。
 
@@ -1725,25 +1604,27 @@ T 优化模式重写：将待优化的指令改写成特定优化模式对应的
 
 其次是不同点。由于算法本身的复杂度和应用场景的多样性，可以比较的维度是比较多的，我们选取了实现和使用编译器时比较常用的 8 个维度进行简单比较，如表 7-3 所示。
 
-**表 7-3 LLVM 中实现的三种指令选择算法比较**
+![表 7-3 LLVM 中实现的三种指令选择算法比较](assets/figures/p159-table-7-3.png)
 
-指令选择算法 中间表示 匹配范围 覆盖方式 执行方式
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-编译 生成代 开发 可维
+```text
+表7-3 LLVM中实现的三种指令选择算法比较
 
-时间 码质量 周期 护性
+                                      编译   生成代  开发   可维
+  指令选择算法   中间表示  匹配范围  覆盖方式   执行方式
+                                      时间   码质量  周期   护性
+ FastISel  无     单指令  单指令覆盖   手动匹配     快   差    短    一般
+                              自动匹配和
+ SelectionDAGISel DAGIR 基本块 树覆盖○二      慢   极好   长    一般
+                             手动匹配
+                              自动匹配和
+ GlobalISel GMIR 函数   树覆盖              慢   好    极长   好
+                             手动匹配
+```
 
-FastISel 无 单指令 单指令覆盖 手动匹配 快 差 短 一般
-
-SelectionDAGISel DAGIR 基本块 树覆盖○二 自动匹配和 慢 极好 长 一般
-
-手动匹配
-
-自动匹配和
-
-GlobalISel GMIR 函数 树覆盖 慢 好 极长 好
-
-手动匹配
+</details>
 
 最后是使用场景。根据笔者个人经验，对于编译时间有高要求的场景，一般优先使用FastISel ；对于性能和开发周期有要求的场景，一般优先使用 SelectionDAGISel 算法；从发展的角度看，使用 GlobalISel 算法可能同时具有 FastISel 和 SelectionDAGISel 的优点。
 

@@ -1,0 +1,37 @@
+272
+必
+第二部分 MLIR 方言详解
+在遍历过程中存在副作用，同样需要保留此类副作用。
+12.1.4 关键操作
+transform 方言提供的操作可分为以下几类。
+（1） 发现操作
+发现操作主要包括 match.operation_empty（用于匹配一个空的操作）、match.operation_
+name（依据字符申类型的操作名字匹配对应操作）、match.param.cmpi（对两个操作列表中的
+元素进行比较运算后，返回符合条件的操作）、get_consumers_of_result（查找使用指定操作结
+果的消费者操作）、get_defining_op（查找定义目标操作的操作）、get_operand（获取目标操作
+的操作数）、get_parent_op（获取目标操作的父操作）、get_producer_ of_ operand（查找生成目
+标操作的操作数的操作）、get_result（获取目标操作的句柄）、get_type（获取目标操作的类型）、
+collect_matching（在目标操作内部查找满足匹配条件的负载操作）、select（根据名字对目标操
+作的负载操作进行筛选）。
+（2）优化操作
+优化操作主要包括 foreach_match（对匹配操作执行自定义优化序列）、foreach（对匹配
+操作的负载操作执行自定义优化序列）、apply_patterns.canonicalization（对指定的目标操作执
+行归一化）、apply_cse（对目标操作的负载操作执行公共子表达式优化）、apply-conversion_
+patters（针对目标操作的负载操作执行方言降级）、apply_dce（对目标操作的负载操作执行
+死代码消除）、apply_licm（对循环操作中的不变量进行外提）、apply_patterns（以贪婪模式对
+给定目标操作的负载操作执行模式匹配和重写）、apply_registered_pass（对目标操作执行指定
+的 Pass 或 PassPipeline 优化）、apply_conversion_patterns.dialect_to_Jlvm（将操作降级为 Ilvmn
+方言）。
+（3） 转换序列操作
+转换序列操作主要包括 alteratives（提供多个转换序列，要求至少一个转换执行成功）、
+include（引用一个转换序列并定义错误处理方式）、named_sequence（定义一个带名字的转换
+序列）、sequence（定义一个转换序列）。
+（4）句柄操作
+句柄操作主要包括 annotate（目标操作提供一个额外的属性值）、cast（对目标操作执行
+类型转换）、merge_handles（将多个句柄合并成一个）、split_handle（将一个句柄列表拆分成
+多个句柄）、num_associations（返回目标操作或类型关联的操作个数）、replicate（对目标句柄
+进行复制）。
+（5） 其他操作
+其他操作主要包括 param.constant（生成一个常量操作对象）、print（生成目标操作对应的
+负载操作信息）、verify（对目标操作进行验证）、yield（作为转換操作区域的终止操作）。
+这些操作被视作 transform 方言的核心操作，它们提供了锚点操作发现、负载操作处

@@ -1,0 +1,56 @@
+第13章 Triton DSL 的设计与编译优化
+必 327
+warpsPerCTA = ［4,1］，order = ［1,01）>
+#blockedl = #triton_gpu.blocked<｛sizePerThread = ［1,4］，threadsPerWarp = ［4,81，
+warpsPerCTA =［4,1］，order = ［1,01）>
+#mma = #triton_gpu.nvidla_mma<lversionMajor = 2, versionMinor = 0,warpsPerCTA =［4，
+1］，instrshape = ［］）>
+#shared = #triton_gpu.shared<（vec = 2,perPhase = 2,maxPhase = 4,order = ［1,01，
+hasleadingoffset = false）>
+module attributes ｛"triton_gpu.num-warps" = 4 :132）（
+tt.func @matmu1_100p_mixed（%argo:index，%arg1 :index，%arg2:index，%arg3： ！tt.
+ptr<E8E5M2>，%arg4:Itt.ptr<f16>） -> tensor<128x128xf32，#mma>（
+%C0_132 - arith.constant 0:132
+%cst = arith.constant dense<4>：tensor<16x128x132，#blocked>
+%cst_0 = arith.constant dense<4>：tensor<128x16x132，#blocked1>
+%cst_1 = arith.constant dense<0.000000e+00>：tensor<128×128xf32，#mma>
+%o = tt.splat %arg3： ！tt.ptr<f8E5M2> -> tensor<128x16xltt.ptz<E8E5M2>，
+%1 = tt.splat %arga ：！tt.ptr<f16> -> tensor<16x128x!tt.ptr<£16>，#blocked>
+%2 = tt.load %0：tensor<128x16xltt.ptrsE8E5M2>，#blocked1>
+%3 = triton_gpu.1ocal.
+_alloc %2：（tensor<128x16xE8E5M2，
+#blocked1>）-> Itt.
+memdesc<128x16xE8E5M2，#shared>
+%4 = tt.load %1：tensor<16x128xltt.ptr<£16>，#blocked>
+%5 = triton_gpu.1ocal_alloc %4：（tensor<16x128xf16，#blocked>）->！tt.memdesc
+<16x128xf16，#shared>
+86 = tziton_gpu.mendesc_subview 83 ［8c0_132,8c0_1321 :Itt.memdesc<128x168£BE5M2，
+#shared> -> ！tt.memde8c<128x16xf8E5M2，#shared>
+87 = triton_gpu.1ocal_load 86：！tt.memdesc<128x16xf8E5M2，#shared〉->tensor
+<128×16xEBE5M2，#triton_gpu.dot_ops（opIdx = 0,Parent = #a,kWidth = 2）2>
+88 = tt.FP_
+to_fp 87:tensor128x16xEBE5M2，#triton_gPu.dot_ops （opIdx = 0,Parent
+= 2）2>-> tensor<128x16xf16，#triton_gPu.dot_op<lopIdx = 0,Parent =
+#rna,kWidth = 2）2>
+89 = triton_gpu.mendesc_subview 85［8c0_132,8c0_132］：！tt.memdesc<16x128xf16，
+#shared> -> ！tt.memdesC<16x128x£16，#shared
+810 = triton_gpu.local_load 89 ：！tt.memdesc<16x128x£16，
+#shared> -> tensor
+<16x128xf16，#tr1ton_gpu.dot_op<LopIdx = 1, Parent = #mma,kWidth = 2）2>
+%11:5 - scf.for %arg5 = %argo to %argl step %arg2 iter_args （8arg6 = 80,8arg
+=81,8arg8 = 8cst_1,8arg9 = 88,8arg10 =. 810） -> （tensor<128x16x!tt.Ptr<f8E5M2>，
+#blockedl>，tensor<16x128x!tt.Ptr<f16，#blocked>，tensor<128x128xt32，#mma>，
+tensor<128x16xt16，#triton_gpu.dot_opslopIdx = 0, parent #nma, kWidth -2）2>，
+tensor<16x128xf16，#triton_gpu.dot_op<lopIdx = 1, Parent = #mma,kwidth = 2）2>）1
+%12 = tt.addptr %arg6，
+%cst_O： tensor<128x16x!tt.ptr<fBE5M2>，#blocked1>，
+tensor<128x16x132，#blocked1>
+%13 = tt.addptr %arg7，%cst : tensor<16x128x!tt.ptr<f16>，#locked>，tensor
+<16x128×132，#blocked>
+%14 = tt.load %12:tensor<128x16x!tt.ptrsE8E5M2>，#blocked1>
+%15 = triton_gpu.loca1_a1loc %14：（tensor<128×16xf8E5M2，#1ocked1>）-> ！tt
+memdesC<128x16xf8E5M2，#shared>
+%16 = triton_gpu.local_a1l0c %4：（tensor<16×128xf16， #b1ocked>）->！tt.
+memdesc<16x128xf16，#shared>
+817 = triton_gpu.memdesc_aubview 815［8c0_132,8c0_132］：ltt.memdesc
+<128x16xE8E5M2，#shared> -> ！tt.memdesc<128x16xf8E5M2，#shared>

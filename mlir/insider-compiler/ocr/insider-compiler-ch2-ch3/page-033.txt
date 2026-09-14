@@ -1,0 +1,36 @@
+48 第一部分 MLIR 基础知识
+RegisteredOperationName 类的实例化对象会被存储到 MLIRContext 中。当需要实例化操作对
+象时，系统会通过 RegisteredOperationName类判断操作是否已注册，若已注册，则可实例化
+操作对象。
+3.3.2 内存布局
+1. create（ 函数
+MLIR 框架自动生成的代码表面上看较为简单，然而对读者来说理解起来并非易事。要完
+全理解这些自动生成的代码，必须结合 MLIR 框架的实现逻辑来看。例如，操作类自动生成
+的buildO函数看似用于生成操作对象，但实际上它仅产生了一个 OperationState 对象，而非真
+实的操作对象，真正的操作对象是由 MILIR 框架借助 OperationState 对象生成的。这部分实现
+代码位于 OpBuilder 的 createO 函数中，其定义如代码清单 3-23所示。
+代码清单3-23 通过调用 build（）函数生成操作对象
+template <typename OpTy, typename... Args>
+Opry create （Location location,Args 6&...args）（
+OperationState state （location，
+getCheckRegisteredInfo<OpTy> （1ocation.getContext （）））；
+1/这里的bu11d就是代码清单3-20中的budld（）函数，会返回state对象
+OpTy： ：build（*this, state, std： ：forward<Args>（args） ...）；
+1/调用Operation：：create （）函数，通过state对象构造AddI对象
+auto *op = create （state） ；
+//将operation*类型动态转换到AddI类型
+auto result = dyn_cast<OpIy>（0p）；
+assert （result && "builder didn't return the right type"）；
+return resulti
+图3-2 和图3-3分别展示了 AddIOp 类和 Operation 类（AddIOp 成员变量实际的存储结
+构）的继承关系。Operation 类借助 TrailingObjects 结构来管理AddIOp 操作的具体信息，如区
+域个数、是否包含操作数等。
+通常情况下，类定义完成后，其实例化对象的大小是固定的。但这不满足 MLIR 框架对
+操作对象的要求，因不同操作对象的操作数、返回结果、属性等各不相同，即Operation类
+本身的静态大小无法反映具体操作对象的实际大小。因此，Operation 实例化对象的大小应动
+态变化，以体现操作对象的实际情况。
+为此，MLIR 框架提供了buildO 函数。buildO函数会生成 OperationState 对象。该对象既
+可以由 mlir-tblgen 工具依据buildO 函数原型生成，也可由开发者自行提供。此对象用于存储
+操作数、返回结果类型、属性等信息。之后，MLIR 框架会依据 OperationState 对象动态实例
+化真正的操作对象。
+实际上，代码清单3-23中的 createO 函数就体现了上述设计思路。create（函数会调用

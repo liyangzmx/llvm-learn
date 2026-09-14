@@ -1,0 +1,36 @@
+第9章 优化方言
+163
+］
+〕
+linalggeneric 的语法如代码清单9-10所示。
+代码清单9-10 linalg.generic 的语法
+Linalg.generic #trait_attribute
+ins （%A，%B：memref<2x?xf32,stride_specification>，
+memref<？x?xf32, Stride_specification>）
+outs （%C :memref<？x2xf32,stride_specification>）
+attrs = lother-optional-attributes）
+｛region）
+其中，#rait_attribute 中可以包含以下信息。
+口 doc：文档字符串，可选。
+口 indexing_map: AffineMapAttr 列表。每个输人/ 输出操作数都有一个 AffineMapAtt，
+用于指示每次循环时如何读取操作数中的元素。
+口 library_call：库调用，可选。一个字符串，表示该 linalg.generic 操作所映射的外
+部库函数。在通过 convert-linalg-to-std 选项进行降级时，系统会将 linalg.generic
+降级为对该库的调用。如果没有提供相应的链接库，也可通过 convert-linalg-to-
+loop将 linalg.generic降级为循环。
+口 iterator_types：迭代类型列表，每个输人/ 输出操作数都对应一个循环类型。可以
+是以下3种之一：并行、归约、滑窗。
+2. 二维矩阵乘法
+linalg.matmul 用于计算两个二维矩阵的乘积，并输出二维矩阵结果。例如，给定两个二维
+输人矩阵，其中A是m ×k矩阵，B是K ×n矩阵，则运算后的结果矩阵C的形状为m X n，
+且矩阵C中行序号为i、列序号为j的元素的计算方式为
+Cu=
+1=1
+式中，t是求和索引。
+linalg.matmul 操作的语法如代码清单9-11所示。linalg.matmul 的左右矩阵和结果矩阵均
+以人参的形式传递，数据的类型可以是tensor，也可以是 memref。其中，indexing_map 属性
+支持对每个操作数进行单独处理后再执行矩阵乘法运算。
+代码清单 9-11 linalg.matmul 操作的语法
+1inalg.matmul indexing_maps =［map1,map2,map3］
+ins （%argo，%argl ：［tensor/memref］）
+outs （%arg2： ［tensor/memref］）

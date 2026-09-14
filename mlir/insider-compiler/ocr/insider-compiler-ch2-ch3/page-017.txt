@@ -1,0 +1,35 @@
+32
+必
+第一部分 MLIR 基础知识
+IntegerType：：SlgnednessSemantics signedness）（
+1/ 首先从级存中获取类型对象
+if （auto cached = getCachedIntegerType （width,signedness，
+context））
+return cached；
+//调用storageuserBase中的get（）函数获取对象
+return Base：：get （context, width,signedness）；
+关于如何通过 StorageUserBase 类中的get0函数获取类型对象，将在3.1.3 节展开说明。
+综上所述，在 MLIR 框架中，为方便管理类型对象，其实现被分为两部分。
+1）类型（Type）：提供常见的API。例如，getO 函数用于获取类型对象；getChecked0函
+数用于返回验证通过的类型对象，若验证不通过则返回空对象。
+2）类型存储（TypeStorage）：多数情况下，类型对象只需一个。这种情况相对简单，一
+般无需额外信息存储，即不需要类型存储。然而，对于需要多个类型对象的类型，则需要借
+助参数加以区分。针对此类情况，可以为类型设计一个具体的类型存储对象，在该存储对象
+中保存具体参数，并依据类型存储的信息实例化不同对象；随后，根据类型存储对象获取对
+应的类型，再通过类型中提供的统一API 来访问不同的类型对象。
+通过上述代码可以得到 integer 类型在 C++ 中的表示：IntegerType。IntegerIype 类的结构
+如图3-1所示。
+Type
+TypeStorage
+StorageUser Base<Integer Type, Type, IntegerIypeStorage〉
+IntegerTypeStorage
+IntegerType
+图 3-1 IntegerType 类的结构图
+注：图中的菱形箭头表示关联关系。
+类型定义完成后，需要将类型注册到方言中，这样类型才能被使用。
+4. 将类型注册到方言中
+假设我们在 Types.td 文件中定义了自定义类型并在 MyDialect方言中使用。通过 mli-tblgen
+工具自动生成 C++代码后，Types.td 默认会生成 Types.cpp.inc 文件（开发者可通过 mlir-tblgen I
+具的相关参数指定其他文件名）。在 MyDialect 中，我们通常会定义一个初始化方法 initializeO，
+并在这个方法中调用 addTypes0函数，将类型注册到方言中。需要注意的是，方言的 initialize
+方法会在方言初始化时被自动调用。MyDialect方言的initialize 方法如代码清单3-9所示。

@@ -1,0 +1,53 @@
+182
+第二部分 MLIR 方言详解
+I affine-expr‘ceildiv、integer-1iteral
+affine-expr'floordiv、integer-1iteral
+affine-expr‘mod、integer-literal
+'-'affine-expr
+1 bare-id
+1'-'？ integer-literal
+1/多维仿射表达式，每一维都是线性表达式
+multi-dim-affine-expr ：：= （）、
+1、（affine-expr（'、
+affine-expr）*、），
+/*匿名仿射映射，其中key是循环归约变量或者符号交量，value可以看作多维伤射表达式。仿射表达式描述了
+数据的访问方式，value中的bare-id来自key，相当于value对key进行了线性组合*/
+affine-map-inline
+：：= dim-and-symbo1-value-lists ‘->'multi-dim-affine-expr
+affine-map-id ：：=#、suffix-id
+1/命名仿射映射
+affine-map-def
+：：= affine-map-id'='affine-map-inline
+//定义仿射映射
+affine-map：：=
+affine-map-id l affine-map-inline
+11仿射表达的映射属性由关键字affine-map和仿射映射构成
+afine-map-attribute ：：= ^affne_map’<'afine-map，>、
+例如，存在一个仿射映射，其属性表示为 affine_map<（do, di）-> （do + dl, dh + 16, 32）>。该
+示例定义了一个从二维空间到三维空间的仿射变换，其中二维输人分别为d、d，经变换后得
+到的三维输出依次为 do +d、d + 16、32。由此可见，三维输出的每一维均是输人的仿射变换，
+即线性变换与常量偏移的组合。
+2. 半仿射表达式
+MLIR框架中还存在半仿射表达式。它与仿射表达式最大的区别在于：在仿射表达式中，
+参与运算的值仅整数常量；而在半仿射表达式中，运算可以涉及符号变量。半仿射表达式
+的语法定义如代码清单9-29所示。
+代码清单 9-29 半仿射表达式的语法定义
+11半仿射表达式，mod、ceildiv、floordiv的第2个参数为符号变量或者常量
+semi-affine-expr ：：= 、（’semi-affine-expr，）、
+semi-affine-expr‘+、semi-affine-expr
+semi-affine-expr
+•-、semi-affine-expr
+symbol-or-const
+•*semi-affine-expr
+semi-affine-expr‘ceildiv、symbol-or-const
+semi-affine-exprfloordiv、symbol-or-const
+semi-affine-expr‘mod'symbol-or-const
+bare-id
+'-'？ integer-literal
+1/符号变量或者常量
+symbol-or-const
+：：=
+'-'？ integer-literal | symbol-id
+//多维半仿射表达式
+multi-dim-semi-affine-expr ：：= '（’semi-affine-expr（’，、semi-affine-expr）*‘）、
+//匿名半仿射映射

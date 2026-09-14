@@ -1,0 +1,44 @@
+第3章 类型、属性、操作和方言详解 心•33
+代码清单3-9 MyDialect 方自的 initialize 方法
+void MyDialect：：initialize （）
+｛
+1/将已经定义的类型类添加到方盲中。这里的addIypes（）是一个模板函数，用于添加类型类
+addTypes<
+/*这里的GBT_TYPBDBF_LIST是mlir-tblgen工具生成的宏定义。在生成的类型文件Tvpes.cpp.inc中
+通过宏GET_TYPEDEF_LIST将所有类型类抓取出来，其实就是所有类型的前向声明*/
+#define GET_TYPEDEF_LIST
+#include "MyDialect/Types.cpp.inc"
+>0；
+〕
+addlypesO 带有一个模板参数，它能够接收多个类型，并将这些类型全部注册到方言中。
+方言最终借助一个 map 对象来存储类型对象（具体的存储方式将在3.4节详述）。
+由于所有内建类型都可被所有操作共享，所以内建类型对象会被放置在 ML.IRContext中。
+这里的 MLIRContext 是一个在 MLIR 编译过程中“全局”唯一的对象，起着管理各类资源的
+关键作用。
+3.1.2 文法
+代码清单3-3中有两个字段，分别是 assemblyFormat 和 hasCustomAssemblyFormat。 assembly
+Format 用于定义类型对应的标准汇编格式，hasCustomAssemblyFormat 则用于确定是否采用自
+定义汇编格式。通过对汇编格式的解析，系统能够生成类型对象；反之，也可将类型对象序
+列化为汇编格式。
+MLIR 框架类型、属性和操作定义了默认的汇编格式。若开发者觉得默认的汇编格式不
+符合需求，也可以自定义汇编格式。通常，自定义格式是为了提高代码的可读性。
+integer 类型中并未设置自定义汇编格式。为了精确表述格式定义，MLIR 框架采用 EBNF
+（Extended Backus-Naur Form，扩展巴斯科-诺尔范式）来进行形式化定义。MLIR 中类型的
+文法定义如代码清单3-10所示。
+代码清单3-10 MLIR 中类型的文法定义
+//MLIR框架中的类型分为3类：别名、方盲类型、内建类型
+type ：：= type-alias | dialect-type | builtin-type
+1/类型列表的定义，表示多个类型时通过“
+'，”隔开
+type-1ist-no-parens ：：= type（、
+•type）*
+type-1ist-parens ：：=
+，（’'）’一'（’type-1ist-no-parens‘），
+//变量和类型通过符号“：”隔开
+ssa-use-and-type ：：= ssa-use
+‘：’type
+ssa-use ：：= value-use
+11一个非空变量和类型的列表，其中的元素通过符号“，”隔开
+ssa-use-and-type-list：：=
+ssa-use-and-type
+（''asa-use-and-type） *

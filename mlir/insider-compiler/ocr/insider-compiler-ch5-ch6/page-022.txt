@@ -1,0 +1,51 @@
+112
+必
+第一部分 MLIR 基础知识
+let arguments = （ins I32,I32）；
+let results = （outs I32）；
+］
+11定义OpP操作，它包括6个工32类型的操作数，输出为I32类型
+def OpR :TEST_Op<"OP_P">/
+let arguments =（ins I32，I32，I32,132,132,I32）；
+let results = （outs I32）；
+〕
+/*定义一个匹配模式，以匹配操作OpN。第1个操作数为变量b；第2个操作数为OpP操作定义的交量，因为OpP的
+输出为I32类型，所以OPP可以作为OpN操作的输入。OPP包含的6个操作数分别是变量a、b、c、d、e、E。匹配模式
+的重写规则为使用变量b替换整个OpN操作的结果*/
+def TestNestedOpEqualArgsPattern：
+Pat<（OpN Sb，（OpP Sa,Sb, Sc, Sd,Se, Sf）），（replaceWithValue Sb）>；
+通过 mlir-tblgen 工具将代码清单6-2编译为C++代码，如代码清单6-3所示。
+代码清单6-3 代码清单6-2编译后对应的C++代码片段
+/*定义模式restNestedOpEqualArgsPattern，并继承RewriteRattern。该模式的匹配目标是test.Op_n，
+即OpN操作，并设置优先级为2，原因是OpN包含子操作OpP。若没有包含子操作，则默认优先级为1。优先领高的
+操作一般会先匹配*/
+struct TestNestedOpEqualArgsPattern :public：：mlir：：RewritePattern｛
+TestNestedOpEqualArgsPattern（：：mlir：：MLIRContext *context）
+：
+：：mlir：：RewritePattern（"test.op_n"， 2, context，（J）｛J
+//重写matchAndRewrite（）函数
+：：mlir：：LogicalResult matchAndRewrite （：：mlir：：0peration *op0，
+：：mlir：：PatternRewriter &rewriter） const override｛
+11创建7个临时变量，用于存储OpN和OpP的操作数
+：：mlir：：Operation：：operana_range f（op0->getOperands （））；
+：：mlir：：Operation：：operand_range b （op0->getOperands （））；
+：：mlir：：Operation： ：operand_range b0 （op0->getOperands （））；
+：：11vm：：Smal1Vector<： ：mlir：：Operation *，4> tblgen_ops；
+/*定义匹配操作的图结构，需满足以下条件：OpP操作是OpN的第二个操作数，OpN的第一个操作数b和OpP
+的第二个操作数相同*/
+tblgen_ops.push_back （opO）；
+//0pN操作对象
+auto casted0p0 = ：：11vm： ：dyn_cast<：：test ：：0pN> （op0）；（void） castedOp0；
+1/获取第一个操作数，记为b0
+b0 = castedOp0.getODSOperands （0）；
+｛
+11获取第二个操作数，记为Op1，并验证其类型是否为OpP
+auto *op1 = （*castedOp0.getODSOperands （1）.begin （））•getDefiningOp （）；
+⋯
+auto castedOp1 = ：：11vm： ：dyn_cast<：：test ：：OpP> （0p1）；（void）casted0p1；
+if（！（castedOp1））｛
+return rewriter.notifyMatchFailure （op1， ［&］ （：：mlir：：Diagnostic &diag）
+diag << "casted0pl is not ：：test：：OpP type"；
+））；
+｝
+a = castedOp1.getODSOperands （0）；

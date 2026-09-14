@@ -1,0 +1,37 @@
+184
+第二部分 MLIR 方言详解
+2. 仿射映射处理
+仿射映射处理操作用于对仿射映射进行运算与变换，包括如下5种操作。
+口 apply：将仿射映射应用到一组变量上，实现对变量的仿射变换。
+linearize_index：把多维索引按仿射映射规则线性化为一维索引值。
+口 delinearize_index：逆线性化操作，即把一维索引值转变为多维仿射映射。
+口 max：计算变量经仿射映射处理后的最大值。
+min：计算变量经仿射映射处理后的最小值。
+3. 面向 memref 和 vector 类型的仿射存取
+面向 memref 和 vector 类型的仿射存取操作主要用于对此类对象进行基于仿射映射的读写
+与数据传输，主要包括如下7类操作。
+口
+load：从memref对象中加载一个元素，通过仿射表达式描述访问的索引。
+口
+prefetch：从 memref对象中预取数据，与load 操作类似。
+store：将元素写人 memref 对象中，利用仿射表达式描述访问的索引。
+口
+vector
+_load：从memref对象中加载一个 vector 类型的数据，借助仿射表达式描述
+访同的索引，是load操作的向量化版本。
+vector_store：将 vector 对象写人 memref对象中，通过仿射表达式描述访问的索
+引，是 store 操作的向量化版本。
+口 dma_start：启动非阻塞的 DMA （Direct Memory Access，
+直接内存访问）传输，
+实现从一个 memref 对象到另一个 memref对象的数据传输。
+口 dma_wait：等待 DMA 操作完成的指令。
+9.2.4 上下游关系
+affine 方言的上游通常为 linalg 方言（在某些情形下，外部程序的循环也能够直接与 affine 方
+言对接），其下游包括 vector、scf、 memref 以及 arith 方言。affine 方言的上下游关系如图9-6所示。
+linalg
+affine
+vector
+scf
+memref
+图9-6 affine 方言的上下游关系
+arith

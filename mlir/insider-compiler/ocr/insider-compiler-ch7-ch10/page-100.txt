@@ -1,0 +1,34 @@
+第10章 结构方盲与数据方言
+227
+用，MLIR 框架希望参考 TACO 实现稀疏张量的高效处理。
+在设计 sparse_tensor 方言时，有两件重要的事情需要考虑：一方面，要考虑张量的压缩
+方式，目前存在多种压缩方式，如COO（Coordinate，坐标）格式、CSB（Compressed Sparse
+Block，压缩稀疏块）、CSR（Compressed Sparse Row，压缩稀疏行）等；另一方面，则是相关
+的运算与优化。
+当前，sparse_tensor 方言中定义的操作主要围绕如何构建稀疏张量以及稀疏张量如何变换
+（如压缩、链接、数据提取等）。不过，sparse_tensor 方言并未定义针对稀疏张量的运算，目前
+运算需依赖 arith 方言。但因为 arith 方言并不支持稀疏张量的计算，所以实际上是先获取稀疏
+张量的元素，然后进行计算。
+sparse_tensor 方言提供了一系列优化措施，还提供了针对其方言中操作的降级功能（通过
+优化 sparse-tensor-codegen 实现）。但鉴于 sparse_tensor 方言仅适用于特定场景，本节不再对
+该方言展开详细介绍。然而，这并不意味着该方言不重要，感兴趣的读者可参考稀疏张量编
+译器相关的文献9。
+10.2.7 memref 方言
+memref方言定义了与内存操作相关的指令，其操作对象主要是 memref类型。memref 类型
+与 tensor 类型类似，且可细分为 memref 和 unranked_memref 两种类型。尽管它们统一以 memref
+进行表述，但语法存在差异。其中，memref类型所使用的维度是确定的，如星现二维或三维的
+内存形式，每一维的长度既可以确定，也可以不确定；而 unranked_memref类型的维度不确定，
+用“*”表示。之所以引入 unranked_
+Lmemref类型，目的是与外部应用进行交互。比如，当外部
+应用不关心内存是二维还是三维时，只需提供未知维度版本的内存形式，便可实现统一对接。
+注意：MLIR 内部项目中仅允许使用 memref 类型，不允许使用 unranked_memref 类型。
+1.分类
+（1）原子操作
+截至本书写作时，memref方言总计包含31个操作，可分为如下几类。
+atomic_rmw：对 memref 对象执行原子性的读一修改—写操作。
+generic_atomic_rmw：在指定区域对代码执行原子操作，相当于一个临界区。
+atomic_yield：作为区域原子操作的终止操作。
+（2）内存分配与访问
+口 copy：实现从一个 memref对象到另一个 memref对象的复制。
+©參见 Fredrik Berg Kjolstad 于2020年发表的 “Sparse Tensor Algebra Compilation”一文，地址为 http://ensor：
+compiler.org/fles/kjolstad-phd-thesis-taco-compiler.pdf, 2025年3月访问。

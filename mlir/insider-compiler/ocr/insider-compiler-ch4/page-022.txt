@@ -1,0 +1,37 @@
+第4章谓词、特质和接口 心•87
+现 ExtemalModel 将其注册到具体操作上。
+所以，通常由 ExteralModel 为操作动态注册或延迟注册接口（可能存在接口尚未实现的
+情况）。但这存在一个潜在风险，即开发者可能忘记为接口注册这些需要动态注册的接口，从
+而在运行时出错。在规范开发过程中，可以为具体操作调用 declarePromisedInterface（）函数，
+将需要实现但尚未实现的接口注册到方言的 unresolvedPromisedInterfaces 结构中。这样，发生
+错误时便能准确指出哪些接口尚未实现。
+（3）操作接口的使用
+当接口定义完成后，便可以在操作定义过程中运用此接口。假设Conv2D1、Conv2D2 和
+Conv2D3这三个操作需要使用接口 ComputationCostlnterface，其实现方式如代码清单4-19所
+示。关于操作定义更详尽的介绍，可参考3.3节。
+代码清单 4-19 在操作定义中使用接口 ComputationCostlnterface
+1/定义操作Conv2D1、Conv2D2和Conv2D3，假设方盲为Uniform
+1/第一种接口使用方式：将接口ComputationCostInterface作为特质使用
+def Uniform_Conv2D10p:Uniform_Op<"Conv2D1"，［ComputationCostInterface］>
+1/第二种接口使用方式：使用DeclareOpInterfaceMethods记录修饰接口
+def Uniform_Conv2D20p:Uniform_Op<"Conv2D2"，［DeclareOpInterfaceMethods<Computation
+CostInterface>］>
+/*第三种接口使用方式：使用DeclareopInterfaceMethods记录修饰接口，并指明接口重載的方法*/
+def Uniform_Conv2D30p: Uniform_Op<"Conv2D3"，［DeclareOpInterfaceMethods<Computat
+ioncostInterface，"getComputationCost">］>
+代码清单4-19定义了3种不同的接口使用方式，这3种方式所产生的效果略有差异。
+第一种使用方式是将接口当作特质来使用，本质上调用的是接口中定义的特质
+ComputationCostInterface Traits，而非真正的接口。这种使用方式实际上使接口功能退化，仅
+作为特质使用，操作并未对接口中的成员函数进行重载。
+第二种使用方式通过 DeclareOpInterfaceMethods 修饰接口，表示操作生成的C++代码
+中包含接口中成员函数的声明，但这些成员函数的实现需要开发者自己完成。需要注意的
+是，对于接口中已通过 methodBody 和 defaultimplementation 字段实现的成员函数则不会重新
+声明。
+第三种使用方式在通过 DeclareOpInterfaceMethods 修饰接口的同时还指定了接口的成员
+函数列表，列表中的函数均为有默认实现的成员函数，即由 defaultlmplementation 字段指定了
+默认实现。采用这种方式时，mlir-tblgen 工具为具体操作生成的C++代码中不仅包含接口成
+员函数的声明，还会包含重载函数的声明，开发者需要自行实现这些函数。关于接口更详尽
+的使用方法，可参考官网°。
+5. 常见的操作、属性和类型接口
+MLIR 框架中定义了众多接口。目前，可跨多个方言使用的接口约有21个。除此之外，
+接口使用介绍可参考官网 https:/mlir.llvm.org/docs/Interfaces/，2024年8月访问。

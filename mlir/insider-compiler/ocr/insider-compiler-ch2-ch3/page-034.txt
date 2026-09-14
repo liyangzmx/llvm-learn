@@ -1,0 +1,45 @@
+第3章 类型、属性、操作和方言详解
+必
+49
+Operation:createO函效；Operation：：create（ 函数会先分配内存，然后依次初始化 Operation 对
+象的各个字段。createO函数的具体实现如代码清单3-24所示。
+代码清单 3-24 create（）函数的具体实现
+Operation *Operation：：create （Location location,OperationName name，
+TypeRange resultrypes, ValueRange operands，
+NamedAttrList &&attributes,BlockRange successors，
+unsigned numRegions）｛
+/*获取操作返回值占有的空间。当返回值个数小于或等于6时，使用内联存储（inlineResult），返回值个数超
+过6的部分使用外联存储（outofLineResult）*/
+unsigned numTrailingResults = OpResult ：：getNumTrailing （resultTypes.size （））；
+unsigned numInlineResults = OpResult：：getNumInline （resultrypes.size （））；
+//获取操作基本块数量
+unsigned numSuccessors = succesSOrS.size （）；
+//获取操作数数量
+unsigned numoperands = operands.size （）；
+/*通过Trailingobjects中的totalSizeToA11oc计算实际需要分配的内存空间大小，该函数传递的参数是
+5类成员变量（图3-5中OperandStorage、OpProperties、BlockOperand、Region、OpOperand）的个
+数，当个数为0时不分配空间*/
+size_t bytesize =
+totalSizeToAlloc<detail：：OperandStorage,BlockOperand, Region,OpOperand>（
+needsOperandStorage ?1 :0,numSuccessors,numRegions,numOperands）；
+//计算返回值所占有的内存空间
+size_t prefixByteSize = 11vm：：alignro（
+Operation：：prefixA11ocSize （numTrailingResults, numInlineResults），
+alignof （Operation））；
+1/总的分配空间包括返回值空间、operation本身空间以及5类成员变量空间
+char *mallocMem = reinterpret_cast<char *>（malloc（byteSize + prefixBytesize））；
+//这里返回的内存起始地址是Operation结构开始的位置
+void *rawMem = mal10cMem + prefixByteSize；
+11使用new初始化Operation结构
+Operation *op = ：：nev（rawMem） Operation（
+location,name, numResults,numSuccessors,numRegions，
+attributes.getDictionary （location.getContext （）），needsOperandStorage）；
+…..
+1/对返回值进行初始化，注意返回值存放的是value类型
+auto resultTypeIt = resultTypes.begin （）；
+for （unsigned i = 0;i < numInlineResults； ++i， ++resultTypeIt）
+new （op->getInlineOpResult（i））detail：：InlineOpResult （*resultTypeIt,i）；
+for （unsigned i = 0;i < numTrailingResults； +ti， ++resultTypeIt）｛
+new （op->getOutOfLineOpResult （i））
+detai1：：OutofLineOpResult （*resultTypeIt, 1）；
+//初始化区域空间

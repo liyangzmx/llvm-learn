@@ -1,0 +1,57 @@
+第13章 Triton DSL 的设计与编译优化 341
+%cat - arith.conatant densestrue>：tenaor<128x32x11，#r1ton_gpu.
+blocked<（sizePerrhread - ［1,4］，threadsPerWarp = 14,81, warpsPeICTA = ［A，
+1〕
+order - ［1,011>>
+arith.constant dense<0.000000e+00>：tensor<128x32xf16，#tr1ton_gPu.
+blocked<lalzePerThread = ［1,41,threadsPerWarp = ［4,81,warpsPerCTA = ［4、 11、
+%cst_1 = arith.constant densestrue>：tengor<32x128xi1，#riton_gpu.
+blocked<（sizePerThread =［1, 4］，threadsPerWarp = ［1、32］、warpsPerCTA = ［4, 1］，
+order = ［1,0］）2>
+%cst_2 = arith.constant dense<0.000000e+00>：tensor<32x128xf16，#triton_gpu.
+blocked<（slzePerThread - ［1, 4］， threadsPerWarp = ［1, 32］，warpsPerCTA = ［4,1］，
+%cst_3 = arith.constant dense<0.000000e+00>：tensor<128x128xf32，#triton_gpu.
+nvidda_mmas（versionMajor = 2, verslonlinor = 0,warpsPerCTA = ［4,1］，InstrShape =
+I1>>
+%cst_4 = arith.constant dense<4>：tensor<128x32x132，#triton_gpu.
+blockeds（sizePerThread - ［1、 4］，threadsPerWarp = ［4，
+8］，warpsPerCTA= ［4,11、
+order = ［1,0112>
+%cst 5 = arith.constant dense<4>：tensor<32×128x132，#triton_gpu.
+blocked<（s1zePerThread - ［1, 4］，threadsPerWarp = ［1, 32］， warpsPerCTA = ［4，1］，
+order = ［1,01）2>
+X10 = triton_gpu.1ocal_a1loc ：（）-> Itt.memdesc<2×128x32xf16，#triton_gPu.
+sharedslvec = 8,perPhase = 2,maxPhase = 4,order = ［1,0］，hasLeadingoffset =
+falseJ>，#triton_gpu.shared_memory,mutable>
+%11 = triton_gpu.10ca1_a11oc
+：（）-> Itt.memdesc<2x32x128xf16，#triton_gPu
+shared<（vec = 8, perPhase
+= 1,maxPhase - 8, order = ［1,0］，hasLeadingoffset =
+falsel>，#triton_gpu.shared_memory, mutable>
+%c-1_132 - arith.constant -1 :132
+%c0_132 = arith.constant 0:132
+%c1
+_132 = arith.constant 1 :132
+8C2_132 - arith.constant 2:132
+%c0_132_6 = arith.constant 0
+：132
+%c0
+132_7 = arith.constant 0:132
+%12:5 = scf.for %arg5 = %argo to argl step arg2 1ter_arg （%ar 6 = %9，%arg
+-%9，%arg8 - %cst_3，%arg9 - %c-1_132，%arg10 - %c-1_132）-> （tensor<128x32x!tt.
+Ptrs£16>，#tziton_gpu.blocked<（sizePerThread - ［1,4］，threadsRerWarp = ［4, 8］，
+warpsPerCTA = ［4,1］，order = ［1,01）>>，tensor<32x128x!tt.ptr<f16>， #triton_gpu.
+blocked<（sizePerThread = ［1, 4］， threadsPerWarp = ［1,32］、warpsPerCTA =［4、11、
+order = ［1, 011>>，tensor<128x128xf32，#triton_gpu.nvidia_ma<（versionMajor - 2，
+versionMinor = 0, warpsPerCTA = ［4,11,instrshape = ［］1>>，132,132）（
+%14 = arith.addi %arg9，%c1_132:132
+%15 = arith.cmpi slt，%14，%c2_132:132
+%16 = arith.select %15，%14，%00_132:132
+%17 = arith.addi %arg10，%c1_132:132
+%18 = arith.cmpislt，%17，%c2_132：132
+%19 = arith.select %18，%17，%c0_132:132
+%20 = triton_gpu.memdesc_subvlew %10［%16，%c0_132_6，%c0_132_6］：Itt.
+memdesc<2×128x32x£16，
+#triton_gpu.shared<（vec = 8,perPhase = 2,maxPhase = 4，
+order - ［1,01,hasLeadingoffset = false）>，#triton_gpu.shared_memory, mutable> ->
+！tt.memdesc<128x32x£16，#tr1ton_gpu.shareds（vec 8, perPhase = 2, maxPhase = 4，

@@ -1,0 +1,42 @@
+第一部分 MLIR 基础知识
+111定义键类型，用于标识HasMap中对象的唯一性
+using KeyTy = std：：tuplecunsigned, IntegerType： ：SignednessSemantics>；
+//忽略部分代码
+11 定义构造函数
+static IntegerTypestorage *construct （TypeStorageAllocator &allocator,KeyTy key）（
+return new （allocator.allocate<IntegerTypeStorage> （））
+IntegerTypeStorage （std： ：get<0>（key），std： ：get<1>（key））；
+Keyry getAsKey （）const （ return KeyTy（width,signedness）；）
+/*IntegerType类型包含2个信息：整数长度和符号。为了节约空间，这里使用伪定义，这也是不要自动生成
+存储类的原因，因为使用32位即可。如果自动生成存储类，会占用两个32位的存储长度*/
+unsigned width:30；
+IntegerType：：SignednessSemantics signedness : 2；
+Integer TypeStorage 类的主要作用是存储 integer 类型的成员变量，使 integer 类型更为简
+洁，并将其所有成员变量都移至 IntegerIypeStorage 类中。
+mlir-tblgen 工具生成的 integer 类型对应的C++代码如代码清单3-5所示。
+代码清单 3-5 integer 类型对应的C++代码
+：public ：：mlir：：Type：：TypeBase<IntegerType，：：mlII：：Type，
+detail：：IntegerTypeStorage>（
+Base：： Basei
+//来自extraClassDeclaration成员函数和成员变量，这里忽略
+．••
+/*自动生成代码。其中，get（）函数获取Integer类型对象，getChecked（）函数获取Integer类型对象，
+并对Integer类型对象进行验证，这两个函数中的最后两个参数都来自parameters的输入字段*/
+using
+Base：：getChecked；
+static IntegerType get（：：mlir：：MLIRContext *context, unsigned width，
+SignednessSemantics signedness = Signless）；
+static IntegerType getChecked （：：11vm： ：function_ref<：：mlIr：：InF1ight Diagnostic（）>
+emitError，
+：：mlir：：MLIRContext *context, unsigned width, signednessSemantics
+signedness = Signless）：
+/*自动生成代码，用于对构造的Integer对象进行验证。verify（）函数中的最后两个参数都来自parameters
+的输入字段。对parameters进行验证，如果对象的参数合法，则返回成功，否则返回失败*/
+static：：mlir：：LogicalResult verify （：：1lvm：：function_ref<： ：mlir：： InFlightDiagnostic（）>
+emitError,unsigned width, signednessSemantics signedness）；
+11自动生成代码，用于获取Parameter的相应字段
+unsigned getWidth （）
+const；
+SignednessSemantics getSignedness （）
+const；
+如代码清单3-6 所示。

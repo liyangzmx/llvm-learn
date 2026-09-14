@@ -1,0 +1,348 @@
+{
+  "mlir_checks": [
+    {
+      "chapter": "part4-structured/16-linalg.md",
+      "mlir_block": 1,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/16-linalg-block1.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/16-linalg-block1-check0.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/16-linalg.md",
+      "mlir_block": 1,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/16-linalg-block1.mlir --convert-linalg-to-affine-loops",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/16-linalg-block1-check1.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/16-linalg.md",
+      "mlir_block": 1,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/16-linalg-block1.mlir --convert-linalg-to-loops",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/16-linalg-block1-check2.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/16-linalg.md",
+      "mlir_block": 3,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/16-linalg-block3.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/16-linalg-block3-check0.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/16-linalg.md",
+      "mlir_block": 4,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/16-linalg-block4.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/16-linalg-block4-check0.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/16-linalg.md",
+      "mlir_block": 5,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/16-linalg-block5.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/16-linalg-block5-check0.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/16-linalg.md",
+      "mlir_block": 5,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/16-linalg-block5.mlir --linalg-fuse-elementwise-ops",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/16-linalg-block5-check1.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/17-affine.md",
+      "mlir_block": 2,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/17-affine-block2.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/17-affine-block2-check0.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/17-affine.md",
+      "mlir_block": 3,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/17-affine-block3.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/17-affine-block3-check0.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/17-affine.md",
+      "mlir_block": 3,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/17-affine-block3.mlir --lower-affine",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/17-affine-block3-check1.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/18-tiling-fusion.md",
+      "mlir_block": 1,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/18-tiling-fusion-block1.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/18-tiling-fusion-block1-check0.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/18-tiling-fusion.md",
+      "mlir_block": 2,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/18-tiling-fusion-block2.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/18-tiling-fusion-block2-check0.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/18-tiling-fusion.md",
+      "mlir_block": 2,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/18-tiling-fusion-block2.mlir --affine-loop-fusion",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/18-tiling-fusion-block2-check1.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/18-tiling-fusion.md",
+      "mlir_block": 2,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/18-tiling-fusion-block2.mlir --affine-loop-fusion --affine-scalrep",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/18-tiling-fusion-block2-check2.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/19-vector.md",
+      "mlir_block": 1,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/19-vector-block1.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/19-vector-block1-check0.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/19-vector.md",
+      "mlir_block": 3,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/19-vector-block3.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/19-vector-block3-check0.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/19-vector.md",
+      "mlir_block": 4,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/19-vector-block4.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/19-vector-block4-check0.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/19-vector.md",
+      "mlir_block": 5,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/19-vector-block5.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/19-vector-block5-check0.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/19-vector.md",
+      "mlir_block": 6,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/19-vector-block6.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/19-vector-block6-check0.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/19-vector.md",
+      "mlir_block": 6,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/19-vector-block6.mlir --convert-vector-to-scf",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/19-vector-block6-check1.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/19-vector.md",
+      "mlir_block": 6,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/19-vector-block6.mlir --convert-vector-to-scf=full-unroll",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/19-vector-block6-check2.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/20-transform.md",
+      "mlir_block": 1,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/20-transform-block1.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/20-transform-block1-check0.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/20-transform.md",
+      "mlir_block": 1,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/20-transform-block1.mlir --transform-interpreter",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/20-transform-block1-check1.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/20-transform.md",
+      "mlir_block": 2,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/20-transform-block2.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/20-transform-block2-check0.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/20-transform.md",
+      "mlir_block": 2,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/20-transform-block2.mlir --convert-pdl-to-pdl-interp",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/20-transform-block2-check1.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/20-transform.md",
+      "mlir_block": 3,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/20-transform-block3.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/20-transform-block3-check0.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/20-transform.md",
+      "mlir_block": 4,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/20-transform-block4.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/20-transform-block4-check0.out.mlir"
+    },
+    {
+      "chapter": "part4-structured/20-transform.md",
+      "mlir_block": 4,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/20-transform-block4.mlir --transform-interpreter",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/20-transform-block4-check1.out.mlir"
+    },
+    {
+      "chapter": "part5-targets/21-gpu.md",
+      "mlir_block": 1,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/21-gpu-block1.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/21-gpu-block1-check0.out.mlir"
+    },
+    {
+      "chapter": "part5-targets/21-gpu.md",
+      "mlir_block": 1,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/21-gpu-block1.mlir --gpu-kernel-outlining",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/21-gpu-block1-check1.out.mlir"
+    },
+    {
+      "chapter": "part5-targets/21-gpu.md",
+      "mlir_block": 2,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/21-gpu-block2.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/21-gpu-block2-check0.out.mlir"
+    },
+    {
+      "chapter": "part5-targets/21-gpu.md",
+      "mlir_block": 2,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/21-gpu-block2.mlir '--pass-pipeline=builtin.module(gpu.module(convert-gpu-to-nvvm))'",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/21-gpu-block2-check1.out.mlir"
+    },
+    {
+      "chapter": "part5-targets/21-gpu.md",
+      "mlir_block": 3,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/21-gpu-block3.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/21-gpu-block3-check0.out.mlir"
+    },
+    {
+      "chapter": "part5-targets/21-gpu.md",
+      "mlir_block": 3,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/21-gpu-block3.mlir '--pass-pipeline=builtin.module(gpu.module(convert-gpu-to-nvvm))'",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/21-gpu-block3-check1.out.mlir"
+    },
+    {
+      "chapter": "part5-targets/22-nvgpu-nvvm.md",
+      "mlir_block": 1,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/22-nvgpu-nvvm-block1.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/22-nvgpu-nvvm-block1-check0.out.mlir"
+    },
+    {
+      "chapter": "part5-targets/22-nvgpu-nvvm.md",
+      "mlir_block": 1,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/22-nvgpu-nvvm-block1.mlir --convert-vector-to-gpu=use-nvgpu",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/22-nvgpu-nvvm-block1-check1.out.mlir"
+    },
+    {
+      "chapter": "part5-targets/22-nvgpu-nvvm.md",
+      "mlir_block": 1,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/22-nvgpu-nvvm-block1.mlir --convert-vector-to-gpu=use-nvgpu --canonicalize",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/22-nvgpu-nvvm-block1-check2.out.mlir"
+    },
+    {
+      "chapter": "part5-targets/22-nvgpu-nvvm.md",
+      "mlir_block": 2,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/22-nvgpu-nvvm-block2.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/22-nvgpu-nvvm-block2-check0.out.mlir"
+    },
+    {
+      "chapter": "part5-targets/22-nvgpu-nvvm.md",
+      "mlir_block": 2,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/22-nvgpu-nvvm-block2.mlir --convert-nvgpu-to-nvvm",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/22-nvgpu-nvvm-block2-check1.out.mlir"
+    },
+    {
+      "chapter": "part5-targets/22-nvgpu-nvvm.md",
+      "mlir_block": 2,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/22-nvgpu-nvvm-block2.mlir --convert-nvgpu-to-nvvm --convert-func-to-llvm --reconcile-unrealized-casts",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/22-nvgpu-nvvm-block2-check2.out.mlir"
+    },
+    {
+      "chapter": "part5-targets/22-nvgpu-nvvm.md",
+      "mlir_block": 3,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/22-nvgpu-nvvm-block3.mlir",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/22-nvgpu-nvvm-block3-check0.out.mlir"
+    },
+    {
+      "chapter": "part5-targets/22-nvgpu-nvvm.md",
+      "mlir_block": 3,
+      "command": "/opt/llvm-project/build/bin/mlir-opt /tmp/fusion-depth-structured-root/22-nvgpu-nvvm-block3.mlir --convert-nvgpu-to-nvvm",
+      "status": 0,
+      "diagnostic": "",
+      "output": "/tmp/fusion-depth-structured-root/22-nvgpu-nvvm-block3-check1.out.mlir"
+    }
+  ],
+  "output_checks": 19,
+  "math_checks": 14,
+  "llvm_translation": {
+    "command": "/opt/llvm-project/build/bin/mlir-translate /tmp/fusion-depth-structured-root/22-nvgpu-nvvm-block2-check2.out.mlir --mlir-to-llvmir",
+    "status": 0
+  },
+  "gpu_executed": false,
+  "output_directory": "/tmp/fusion-depth-structured-root"
+}

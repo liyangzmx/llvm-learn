@@ -1,0 +1,20 @@
+第5章
+Pass 系统的工作流程
+Chgpdcss
+ML.IR 中引入了变换与分析这两个重要概念。所谓变换，指的是对IR 进行优化处理，从
+而生成新的 IR。需要注意的是，它与方言降级有所区别，方言降级一般不涉及优化过程，只
+是简单地将某一操作转变为一个或多个其他类型的操作。而分析则是为优化过程提供相关
+信息。
+本章将重点探讨变换 Pass，并简要介绍 Pass 的分析与管理机制。
+注意：MLIR 中的分析与LLVM 中的分析存在显著区别。在LIVM 中，分析以 Pass的形式存在，并且能够穿
+插于各种变换之间。同时，LLVM 还提供了一套相对完善的使用方法，如可以缓存分析结果等。但在
+MLIR 中很难提供类似于LLVM 的分析Pass。这是因为 ML.IR 中的IR并不统一，基于某一种 IR所进行
+的分析很难直接应用于其他类型的 IR。这就导致难以构建一套既能在多种 IR 间共享数据，又能同时对
+多种IR进行分析的框架。所以，在 MIL.IR 中，分析是以类的形式呈现的，仅提供在多种 IR 间共享数据
+的能力。
+5.1 Pass、PassManager 与 Pass Pipeline 的应用
+MLIR 框架提供了 Pass、Pass Pipeline、OpPassManager 以及 PassManager 等功能，方便
+开发者进行优化工作或IR变换操作。其中，Pass 主要用于定义针对操作的具体变换；Pass
+Pipeline 则侧重于将多个 Pass 进行合理组合与排布，进而按序执行；PassManager 承担着管理
+Pass 和 Pass Pipeline的职责。
+为实现对 Pass 和 Pass Pipeline 的统一管理，MLIR 将 Pass Pipeline 设计为针对单个操作的

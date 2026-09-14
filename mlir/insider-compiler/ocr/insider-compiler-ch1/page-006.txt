@@ -1,0 +1,33 @@
+第1章绪论 必7
+本书的后续章节会对这些概念展开详细介绍，本章先借助一个例子，让读者初步感受一下
+MLIR 的相关概念。
+1.3 MLIR 使用示例
+本节将借助一个具体的示例来展示 MLIR 的基本操作流程：首先提供一个由Python语言
+编写的PyTorch模型，然后运用相关工具对该模型进行转换，使其依次转变为 tosa（Tensor
+Operator Set Architecture，张量操作集架构）、linalg、affine 以及 Ilvm 等不同的方言形式。通
+过这个示例，读者可以直观地看到从高层 PyTorch 模型如何逐步降级至LLVM IR 的整个过程，
+进而深人了解使用 MLIR 所带来的诸多优势。
+1.3.1 高层抽象模型
+假设我们有一个 PyTorch 模型，如代码清单1-1 所示。
+代码清单 1-1 PyTorch 模型示例
+class Linear （nn.Module）：
+def _init—（self）：
+super （Linear,self）_init_（）
+self.linear = nn.Linear （16,10）
+def forward（self,x）：
+return self.linear（x）
+1inear = Linear（）
+mlir.module = torch_mlir.compile （1inear，
+torch.ones（1,16），output_type=torch_
+mlir.OutputType.TOSA）
+代码清单1-1 中运用Linear 类构建了一个全连接的神经网络。该神经网络所执行的任务
+十分简洁，它针对输人的变量x进行运算，通过公式y=x•A'+B的计算获得输出y。其中，矩
+阵A与偏置向量6作为网络的模型参数（在本例中，A是10x16的二维矩阵，6是1 × 10
+的向量）。神经网络在训练阶段会通过学习获得这些参数的具体取值，而在推理阶段则会运用
+这些已确定的参数来完成相应的计算任务。
+而编译器开发者期望模型能够以足够快的速度执行，因此可以采用编译的方式来生成可
+执行代码（Python代码默认为逐行解释执行），并在编译过程中实施优化操作。像 PyTorch 这
+样的AI框架，通常会先将代码转换为 HIIR（High-Level IR，高层中间表示）和LIR （Low-Level
+IR，低层中间表示），分别针对计算图和算子进行优化处理，随后生成最终的可执行代码。正
+如在图1-2中所提及的那样，除了编译和优化工作之外，这类框架还需要考虑为不同的后端
+设备生成适配的代码。

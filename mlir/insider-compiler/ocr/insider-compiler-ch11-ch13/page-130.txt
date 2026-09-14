@@ -1,0 +1,15 @@
+366 第三部分 MLIR 实战项目剖析
+值得关注的是，Intel公司的研究人员近期发布的一篇论文。提出了一种基于GPU 硬件层
+次结构的优化方法，即沿工作组、线程束、硬件单元大小进行逐层优化。结果显示，针对大
+语言模型的部分算子，其性能可以达到 Intel 算子库 XeTLA性能的95%。这告诉我们，如果持
+续对 Triton 进行优化，未来在某些场景下也许可以完全不用进行传统算子库的开发。
+13.5 本章小结
+Triton 为开发者提供了一套基于Python 的DSL，并通过MILIR 框架将其编译成高性能的AI
+算子。在优化层面，Triton 除了提供一些通用的优化（如 cse、symboldce、canonicalizer、licm 等）
+外，还针对GPU微架构层面提供了3类优化：①面向 GPU体系结构的张量分析和切片优化，如
+TntonGP UCoalesce、TritonGPUPlanCTA、TritonGPUOptimize ThreadLocality 等；②计算操作的融合
+与变换优化，如 TritonGPURemoveL ayoutConversions、TritonGPUOptimizeDotOperands 等；③调度、
+计算与数据加载的流水线优化，如 TritonGPUPrefetch、Pipeline、TritonGPURecorderInstructions
+等。当前 Triton 的编译优化主要是基于函数和基本块粒度的局部优化，全局计算图的优化几乎
+不涉及。
+e参见 https://arxiv.org/pdf/2503.14985，2025年5月访问。

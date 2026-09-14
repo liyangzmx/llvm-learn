@@ -1,0 +1,52 @@
+Triton DSL 的设计与编译优化
+---- Ops in stage 1
+cluster:0：
+815 = tt.dot 812,814,8arg8:tensor<128x32xf16，#tr1ton_gpu.dot_op<lopIdx = 0，
+parent = #triton_gpu.nvidia_mna<（versionMajor = 2, versionMinor = 0, warpsPezCTA
+=［4,1］，
+instrShape = ［］）>，kWidth
+= 2）2> *tensor<32×128xf16，#tziton_gpu.dot_
+= 1, parent = #triton_gpu.nvidia_mma<（verslonMajor = 2, verslonMinor =
+0,warpsPerCTA = ［4,1］，instrShape = ［］1>，kWidth = 2）>> -> tensor<128x128xf32，
+#triton_gpu.nvidia_mma<（versionajor = 2, versionMinor = 0,warpsPezCTA = ［4,1］，
+第2步：为第1步中的tload 指令创建 triton gpu.local_alloc 指令，用于将数据预取到 shared
+布局的缓存中，如代码清单13-41 所示。
+代码清单 13-41 为tt.load 指令创建 triton_gpu.local_alloc 指令后的代码
+module|
+attributes（"triton_gpu.num-ctas"= 1 ：132， "triton_gpu.num-warps" = 4
+132〕｛
+tt.func @matmul_1oop（%argo: index，%argl:index，%arg2:index，%arg3： ！tt.ptr<f16>
+（tt.divisibility = 16 :132），%arga：！tt.ptr<f16> （tt.divisibility = 16 :132）） 1
+%0 = tt.splat %arg3：！tt.ptr<f16> -2 tensor<128x32x!tt.ptr<f16>，#triton_gpu.
+blocked<（sizePerThread =［1,4］， threadsPerWarp =［4、8］，warPsPerCTA = ［A, 1］，
+order = ［1,01）>>
+%1= tt.make_range （end = 32:132,start = 0:132）：tensor<32x132，#triton_
+gpu.slicesldim = 0, parent = #triton_gpu.blocked<（sizeRerThread = ［1, 41，
+threadsPerWarp = ［4,81,warpsPerCTA = ［4,11,order =［1,0112）>>
+%2 = tt.expand_dims %1 （axis = 0:132）：tensor<32x132，#triton_gpu.slices（dim
+= 0,parent = #triton_gpu.blocked<（sizePerThread = ［1, 41, threadsPerWarp = I4，
+8］，warpsPerCTA = ［4，
+1］，order = ［1,01）>］>> -> tensor<1x32x132，#triton_gpu.
+blocked<｛sizePerThread =［1、4］，threadsPerWarp = ［4,81,warpsPerCTA =［4,1］、
+order = ［1,01］>>
+%3 = tt.broadcast %2:tensor<1x32x132，#triton_gpu.blocked<（sizeRerThread
+=［1,4］，threadsPerWarp = ［4,8］，
+warpsPerCTA = ［4,11,order = ［1,0112>->
+tensor<128x32xi32，
+#triton_gpu.blocked<｛sizeRerThread - ［1, 4］，threadsPerWarp=
+［4,8］，warpsPerCTA = ［4,1］，order = ［1,01）>>
+%4= tt.addptr %0，%3:tensor<128x32x!tt.Ptr<f16>，#riton_gpu.
+blocked<（sizePerThread = ［1、 4］，threadsPerWarp = ［4,8］， warpsPerCTA = ［A, 1］、
+order = ［1,0］）>>，tensor<128×32xi32，#triton_gpu.blocked<（sizePerrhread = ［1, 4］，
+threadsPerWarp = ［4,81,warpsPerCTA = ［4,1］，order = ［1,01）2>
+%5 = tt.splat %arga： ！tt.ptz<f16> -> tensor<32×128x!tt.ptr<f16>，#triton_gpu.
+blocked<（sizePerThread = ［1,4］，threadsPerWarp = ［1, 32］，warpsPeICTA = ［4,1］，
+order = ［1,01）2>
+%6 = tt.make_range lend = 128 :132,start = 0:132）：tensor<128x132，
+#tr1ton_gpu.slicesldim = 0,parent = #triton_gpu.blocked<（sizePermhread - ［1, 4］，
+threadsPerWarp = ［1,32］，warpsPerCTA =［4,11,order = ［1,0112）>>
+%7 = tt.expand_dims %6 （axis = 0:132）：tensor<128x132，#triton_gpu.slice<（dim
+=0,parent = #triton_gpu.blocked<（sizePerThread - ［1,4］，threadsPerNarp =［1，
+32］，warpsPerCTA = ［4，
+1］，order - 〔1,011>1>> -> tensor<1×128x132，#triton_gpu.
+blocked<（sizePerThread =〔1、4］， threadsPerWarp = ［1,32］，warpsPerCTA = ［4,1］、

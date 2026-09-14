@@ -1,0 +1,45 @@
+300
+必
+第三部分 MLIR 实战项目剖析
+87 = arith.exta1 8c0_132 : 132 to 164
+88 = arith. addi 8arg3,87:164
+）
+sct.y1eld %6， %8:164,164
+tt.return
+在代码清单13-4中，make_tensor_ptr 和 advance操作对应的张量偏移是二维整数，这意
+味着偏移信息通过两次操作才能完全获取。因此，在代码清单 13-5中，%1 和%2对应的是
+make_tensor_ptr 操作对应的张量偏移信息；%5 和%7分别对应 advance 操作的操作数的张量偏
+移信息；%6 和%8则是 advance操作语义处理的结果，即对张量进行再次偏移后获取的新数据。
+最后补充一点，目前 Triton 仅支持在 scf.for 操作中使用张量偏移信息，尚未对while 換作
+提供支持。如果代码中涉及 while 操作，建议首先尝试将 while 操作转换为for操作，以便更
+好地利用 Titon 的优化特性。
+2. TritonCombineOps 优化
+TritonCombineOps 优化旨在将符合特定模式的 Triton 指令进行合并，从而减少执行的指
+令数量。当前优化过程支持5种匹配模式，如表13-1 所示。
+表13-1 TritonCombineOps 优化中的5种匹配模式
+匹配楧式
+DotAddPattern
+SclectMaskedLoadPattern
+AddPtrPattern
+BroadcastConstantPatter
+BroadcastMulReducePattern
+描述
+将 dot操作和 add操作合并成 dot 操作
+将load 操作和 select操作合并成load 操作
+将多个 addptr操作合并成一个 addptr操作
+将 constant 和 broadcast 操作合并成 constant操作
+将 reduce、mul、broadcast 组合操作合井成dot 換作
+下面以 DotAddPatter匹配模式为例简单介绍其实现的优化功能，示例如代码清单13-6
+所示。
+代码清单 13-6 DotAddPattern 匹配模式示例
+tt.func @test_combine_dot_add_pattern（）->（tensor<128x128x£32>）1
+%a = arith.constant dense<1.0>： tensor<128×128xf32>
+%b = arith.constant dense<2.0>： tensor<128x128xf32>
+%zero = arith.constant dense<0.0> ：tensor<128×128xE32>
+%d = arith.constant dense<3.0>： tensor<128x128xf32>
+&dot_out = tt.dot 8a，8b，&zez0
+：tensor<128x128x£32>*tensor<128x128xf32>->
+tensor<128×128x£32>
+&res = azith.addf &dot_out,8d :tensor<128x128x£32>
+tt.return %res:tensor<128x128xf32>
+）

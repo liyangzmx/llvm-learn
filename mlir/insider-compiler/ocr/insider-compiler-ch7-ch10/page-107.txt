@@ -1,0 +1,34 @@
+234
+第二部分 MLIR 方言详解
+math
+llvm
+libm
+图10-10 math 方言的上下游关系
+2. 优化
+math 方言提供了两种优化方式，具体说明如下。
+口 math-extend-to-supported-types：该优化Pass 旨在使低精度浮点数上的浮点数
+学运算合法化。在众多目标架构中，数学函数通常并不支持低于IBBB 单精度
+（float32）的浮点类型，如float16、bfl6或b88。该优化通过在相关操作中插人
+arith 方言中的 extf/truncf操作对，来实现这些低精度数据类型运算的合法化。不
+过，math 方言中的fma 等操作并不会受到此优化的影响，因为其自身已考虑了低
+精度情况。
+math-uplift-to-fma：用于将算术运算提升为math 方言中的fma操作。
+3. 降级示例
+math 方言可以降级为 Ilvm 方言和 libm 库，待降级的示例代码如代码清单10-18所示。
+代码清单 10-18 待降级的示例代码
+func.func @loglp （%argO:f32） -> E32（
+%0 = math.loglp %argo ： £32
+func.return %O:f32
+假设执行环境提供了 libm 库，则可以将 math 方言中的操作降级为对libm的调用。使用
+convert-math-to-libm 参数对代码清单10-18进行降级处理后，所得到的结果如代码清单10-19
+所示。
+代码清单 10-19 代码清单 10-18中的代码降级为 libm 库后的结果
+module｛
+func.func private @loglpf （f32） -> £32 attributes （11vm.readnone）
+func.func @loglp （%argo: f32）-> £32 （
+1/1og1pf定义在1ibm中
+80 = cal1 Bloglpf（8argo）：（£32）-> £32
+return %O：£32
+｝
+如果执行环境没有 Libm 库，则可以将 math 方言中的操作降级为 Ilvm 方言中的操作。使
+用 mlir-opt 工具并传人 convert-math-to-llvm 参数对代码清单 10-18中的代码进行降级处理后，

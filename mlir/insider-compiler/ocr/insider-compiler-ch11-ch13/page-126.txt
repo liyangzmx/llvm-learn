@@ -1,0 +1,47 @@
+362 必 第三部分 MLIR 实战项目剖析
+Ptr<f32>，枇r1ton_gpu.blocked<（sizePerThread =［1］， threadsPerWarp = ［32］，
+warPsPerCTA = ［4］，order = 101）>>，%arg2: 11）：
+%0 = "arith.constant"（）<（value = dense<0.000000e+00>：tensor<64x£32，#tr1ton_
+gPu.blocked<（sizePerThread = ［1］， threadsPerWarp = ［32］， warpsPerCTA = ［4］，order
+=［011>>）>：（）-> tensor<64xt32，#triton_gpu.blocked<（slzePerThread = ［1］，
+threadsPerWarp = ［32］，warpsPerCTA = ［4］，order = ［0］）>>
+%1 = "arith.constant"（）<（value = dense<1.000000e+00>：tensor<64x£32，#triton_
+gpu.blocked<（sizePerThread = ［1］， threadsPerWarp = ［32］， warpsPerCTA = 〔4］，order
+=［0J>2）>：（）-> tensor<64x£32，
+#triton_gpu.blockeds（sizePerThread = ［1］，
+threadsPerWarp =［32］，warpsPerCTA - ［4］，order -［01）>>
+%2 = "arith.select"（%arg2，%0，%1）：（11,tensor<64x£32，#riton_gPu.
+blocked<（sizePerThread = ［1］， threadsPerWarp =〔32］、 warpsPerCTA = ［4］， order
+［011>>，tensor<64xf32，#triton_gPu.blocked<（sizePerThread ［11, threadsPerWarP
+warpsPerCTA = ［4］，order =［011>>） -> tengors64xf32，#triton_gpu.
+blocked<（sizePerThread =［1］、 threadsPerWarp =［32］， warpsPerCTA =［4］， order =
+%3 = "scf.if" （%arg2） （1
+"tt.store" （%argl，%argO）<（boundaryCheck = array<132>，cache = 1 :132,evict
+=1：132）>：（tensor<64x!tt.Ptr<f32>，#triton_gPu.blocked<（sizePerThread =［1］，
+threadsPerNarp =［32］，warpsPerCTA ［41,order = ［01）>>，tensor<64xf32，#triton_
+gpu.blocked<（sizePerThread =［1］，threadsPerWarp =［32］， warpsPerCTA = ［4］，order -
+"'scf.Yield" （80）：（tensor<64x£32，#tziton_gpu.blocked<（sizePerThread = ［1］、
+threadsPerWarP =［32］，warPsPerCTA = ［4］，order = ［01）>>） -> （）
+''acf.yield"（81）：（tensor<64xf32，#triton_gpu.blocked<｛sizePerrhread = ［1］、
+threadsPerWarP =［32］，warpsPerCTA = ［4］、order = ［01）>>） -> （）
+）：（11） -> tensor<64xf32，#riton_gpu.blockeds（sizePerThread = ［1］，
+threadsPerWarp =［32］，warpsPerCTA =［4］，order = ［01）>>
+"scf.if" （%arg2）（（
+］）： （11）-> （）
+"tt.store" （%argl，%2）<（boundaryCheck = array<132>，cache = 1:132,evict =
+1：132）>：（tensor<64xltt.ptrsf32>，#triton_gpu.blocked<（sizePerrhread = ［1］，
+threadsPerWarp -［32］，WarpsPerCTA =［4］，order =［01）>>，tensor<64xf32，#triton_
+gpu.blocked<（sizePerThread = ［1］，threadsPerWarp = ［32］，warpsPerCTA = ［4］，order -
+［0］）>>） -> （）
+"tt.return"（）：（）-> （）
+））（noinline = false）：（）-> （）
+（"tziton_gpu.num-ctas" = 1:132，"tziton_gpu.num-warps" = 4 :132,tziton_
+gpu.target - "cuda: 90"，"triton_gpu.threads-per-warp" = 32 :132）：（）->（）
+4）删除原有的scf相关操作和tt.select 操作后得到最终的优化结果，如代码清单13-57
+所示。
+代码清单 13-57 删除原有的scf 相关操作和 tt.select 操作后的优化结果
+#blocked = #tr1ton_gpu.blocked<（sizePerThread = ［1］，threadsPerWarp = ［32］，
+warpsPerCTA = ［4］，order = ［0］）>
+module attributes
+（"triton_gpu.nun-ctas"= 1 ：132，"triton_gpu.num-warps" = 4：
+132，triton_gpu.target = "cuda:90"，"triton_gpu.threads-per-warp" = 32 ：132）1

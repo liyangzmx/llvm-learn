@@ -1,0 +1,56 @@
+第13章
+Triton DSL 的设计与编译优化
+359
+代码清单 13-52 DecomposeUnsupportedNVIDIAConversions 优化示例
+#C- #triton_gpu.nvidla_mma<（verslonMajor = 2,warpsPerCTA = ［4,111>
+#shared = #triton_gpu.shared<（vec = 8, perPhase = 1,maxPhase = 8,order = ［1,01，
+hasLeadingoffset = true）>
+#dot_op = #triton_gpu.dot_op<lopIdx - 0,Parent - #C,kWidth= 2）>
+#blocked1 = #triton_gpu.blocked<｛sizePerThread = ［1,1］，threadsPerWarp = ［2, 16］，
+warpsPerCTA = ［4, 1］，order = ［1,01）>
+module attributes（"triton_gpu.target"= "cuda:80"，"triton_gpu.num-ctas" = 1：
+132，"triton_gpu.num-warps" = 4 ：132，
+"triton_gpu.threads-per-warp" = 32 :132）（
+tt.func public @kernel_（）-> tensor<16x16xf32，#dot_Op>1
+%cst_0= arith.constant dense<0.000000e+00>：tensor<16x16xf32，#blocked1>
+%1 = triton_gpu.local_alloc %cst_0：（tensor<16x16xf32，#b1ocked1>） -> ！tt.
+memdesc<16x16xf32，#shared，#triton_gpu.shared_memory>
+82 = triton_gpu.1ocal.
+_load 81：！tt.memdesc<16x16x£32，
+#shared，#triton_gpu.
+shared
+_memory> -> tensor<16x16xf32，#dot_op>
+tt.return %2:tensor<16x16xf32，#dot_op>
+经过 DecomposeUnsupportedNVIDIA Conversions 优化后，代码清单 13-52 中加粗的 triton_
+8pu.local_load 指令分解的结果如代码清单 13-53 所示。
+代码清单 13-53 DecomposeUnsupportedNVIDIAConversions 优化后的结果
+module attributes（"triton_gpu.num-ctas"= 1 ：132，"tziton_gpu.num-warps"
+= 4
+：
+132，triton_gpu.target = "cuda:80"，"triton_gpu.threads-per-warp" = 32 :132） 1
+tt.func public @kernel_（） -> tensor<16x16xf32，#triton_gpu.dot_op<lopIdx = 0，
+parent = #triton_gpu.nvidia_mma<（verslonajor = 2, versionMinor = 0, warpsPerCTA =
+［4,1］，instrShape = ［1）>，kWidth = 2）>> （
+%cst = arith.constant dense<0.000000e+00>：tensor<16x16xf32，#triton_gpu.
+blocked<（sizePerrhread = ［1,1］，threadsPerWarp = ［2,16］，warpsPerCTA = ［4,11、
+order = ［1,0］］>>
+%0 = triton_gpu.local_alloc %cst：（tensor<16x16xf32，#tr1ton_gpu.blocked
+<IsizePerThread - ［1, 11，
+threadsPerWarp = ［2,16］，warpsPerCTA = ［4,1］，order =
+［1,01）2>） -> ！tt.memdesc<16x16xf32，
+#triton_gpu.shared<（vec= 8,perPhase = 1，
+maxPhase = 8, order = ［1,0］，hasLeadingoffset = true）>，#triton_gpu.shared_memory>
+%1 = triton_gpu.1ocal_1oad %0：！tt.memdesc<16x16xf32，#triton_gpu.shared<（vec =
+8，perPhase = 1,maxPhase = 8,order = ［1,01,hasleadingoffset = true）>，#triton_
+gpu.shared_memory>-> tensor<16x16xf32，#triton_gPu.blocked<（sizePerThread = ［1,1］，
+threadsPerWarp = ［2,161,warpsPerCTA = ［4,1］，order = ［1,01）2>
+82 = triton_gpu.1ocal_alloc 81： （tensor16x16x£32，#triton_gP1.blocked
+<｛aizePerThread =［1、1］、 threadaPerWarp =［2,16］， warpsPerCTA = ［4,1］，order
+=【1,01）>>） -> Itt.memdesc<16x16xf32，#triton_gPu.shared<（vec = 8,PerPhase =
+4,maxPhase = 2,order = ［1,01,hasleadingoffset = false）>， #triton_gpu.shared_
+memory〉
+83 = triton_gpu.local_load 82 ：！tt.memdesc<16x16x£32，#tziton_gpu.shared<（vec =
+8,perPhase = 4,maxPhase = 2,order = ［1,0］，hasleadingoffset = false）>，#triton_
+gpu.shazed_memory>-> tensor<16x16x£32，#tr1ton_gPu.dot_ops｛opIdx = 0,Parent
+#tziton_gPu.nvidia_mna<（versionMajor = 2, veraionMinor = 0,wazpBRerCTA = ［4,1］、
+inatrshape = ［1）>，kwidth = 2）>>

@@ -1,0 +1,26 @@
+Chprve'？
+口
+•.
+口口
+口口
+口
+第7章
+MLIR 中常见的通用优化技术
+一般而言，优化是针对具体的IR展开的。鉴于 MLIR 框架采用多层IR设计，各层取存
+在差异，故需要为每一层 IR 制定不同的优化策略。然而，确实存在部分优化方法『仅与IR的
+结构相关，而与 IR 的内容并无关联，这些优化方法共同构成了ML.IR 的通用优化集合。常
+见的通用优化包括 canonicalize（IR 归一化）、control-flow-sink（控制流下沉）、cse、remove.
+dead-values（删除死值）、inliner（内联）、snapshot-op-locations（生成IR 位置信息）、licm（循
+环不变量外提）、lo0p-invariant-subset-hoisting（循环不变操作集外提）、mem2reg（内存到寄
+存器转换）、print-op-stats（操作统计输出）、SCCP（稀疏常量条件传播）、sroa（聚合类型的
+标量替换）、strip-debuginfo（调试信息削减）、symbol-dce（死符号删除）、symbol-privatize
+（符号私有化）、view-op-graph（生成操作图）、topological-sort（拓扑排序）、composite-fixed-
+point-pass（复合不动点传递）。
+此外，MLIR 框架中还存在一些有重要意义但尚未正式以 Pass形式对外提供的优化方法，
+如操作数位置排序。
+本章简要介绍部分优化方法。
+7.1 操作数位置排序
+当操作指定 Commutative特质时，表明其操作数可相互交换，但操作数位置并不固定。
+为此，MILIR 框架提供了一个用于操作数排序的辅助函数。此函数要求操作数按照基本块参数、
+变量、常量的顺序排列。若依据上述方法仍无法确定顺序，则会对操作数进行进一步处理，
+e 本章讲解提及的优化方法名为优化 Pass 控制选项名，为小写形式。

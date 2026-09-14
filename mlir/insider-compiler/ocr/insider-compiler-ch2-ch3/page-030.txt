@@ -1,0 +1,39 @@
+第3章 类型、属性、操作和方言详解心45
+odsState.addOperands （1hs）；
+odsstate.addOperands （rhs） ：
+odsState.addTypes （result）；
+/*用于构建AddIOp操作对象。从代码上看，构建并没有真正完成，而是把操作数以及返回类型设置到
+Operationstate对象中暂存。该例更为特殊，因为返回类型未知，所以调用了inferReturnrypes推断返
+回类型*/
+void AddIOp：：build（：：mlir：：OpBuilder &odsBuilder，：：mlir： ：Operationstate &odsState，
+：：mlir：：Value 1hs，：：mlir：：Value rhs）（
+odsState.addOperands （1hs） ；
+odsState.addOperands （rhs）；
+：：11vm：：Smal1Vector<：：mlir：：Type,2> inferredReturnTypes；
+11 推断结果的类型，这里调用了inferReturnrypes接口
+if （：：mlir：：succeeded （AddIOp：：inferReturnTypes （
+odsBuilder.getContext （），odsState.location,odsState.operands，
+odsState.attributes .getDictionary （odsState.getContext （））、
+odsState.getRawProperties （），
+odsState.regions, inferredReturnTypes）））
+odsState.addTypes （inferredReturnTypes）；
+else
+：：11vm：：report_fatal_error （"Failed to infer result type （s） . "）；
+1/用于验证AddI Op操作对象的函数，在构造完AddIOp对象后被ML.IR框架调用
+：：mlir：：LogicalResult AddIOp：：verifyInvariantsImp1（）｛
+unsigned index = 0； （void） index；
+auto valueGroup0 = getODSOperands （0）；
+for （auto v: valueGroup0）｛
+/* 函数
+mliz_ods_1ocal_type_constraint_ArithOps1也是自动生成的代码。
+它用于验证操作数0的
+类型是否满足要求。AddI Op的定义要求操作数和返回值均为类似整数类型，这里会对操作数的类型进行判断，
+如果合法则说明对象构建成功，否则对象构造失败*/
+if （：：mlir：：failed（_mlir_ods_local_type_constraint_Arithopsl（*this，
+v.getType （），"operand"，index++）））
+return ：：mlir：：failure （）；
+〕
+•••
+•••
+addi操作（在C++中用AddIOp 类描述）继承自 Op类，而Op类又继承自 OpState 以及
+多种特质。此处不再展示详细代码，直接给出类结构图，如图3-2所示。

@@ -1,0 +1,44 @@
+328
+必 第三部分 MLIR 实战项目剖析
+818 = triton_gpu.local_load 817 ：Itt.memdesc<128x16x£BE5M2，#shared>->
+tensoz<128×16xfBE5M2，#triton_gPu.dot_op<（opIdx = 0,parent = #ama,kwidth = 2）2>
+819= tt.Ep_to_Ep 818:tensor<128x16xE8E5M2，#triton_gPu.dot_opslopidx = 0，
+parent = #uma,kWidth = 2）2> -> teneor<128x16x£16，#triton_gpu.dot_op<lopidx = 0，
+Parent = #mma,kWidth = 2｝>>
+820 = triton_gPu.memdesc_aubviev &16［8c0_132,8c0_1321
+：！七七．
+memdesC<16x128x£16，#shared->Itt.memdesc<16x128x£16，#shared>
+821 = triton_gPu.1ocal_load 820：：1tt.memdesc<1 6x128x£16，
+#shared>->
+tensor<16x128xf16，#triton_gPu.dot_ops｛opIdx = 1,Parent = #ma,kWidth = 2）2>
+%22 = tt.dot %arg9，%argl0，%arg8: tensor<128×16xf16，#riton_gpu.dot_
+op<lopIdx = 0,parent = #nna,kwidth = 2）2> *tensor<16×128x£16，#tr1ton_gpu.dot_
+op<lopIdx = 1,parent = #mma,kwidth = 2）>> -> tensor<128×128xf32，#mma>
+scf.yield 812,813,822,819,821 :tensor<128x16xltt.ptr<E8E5M2>，#blocked1>，
+tensor<16x128xltt.ptr<f16>，#blocked>，tensor<128×128xf32，#mma>，tensOr<128×16xf16，
+#triton_gpu.dot_op<lopIdx
+= 0,parent= #mma,kwidth = 2）2>，
+tensor<16×128×£16，
+#triton_gpu.dot_opslopIdx = 1,parent = #nma,kWidth = 2）2>
+tt.return %11#2:tensor<128x128xf32，#mma>
+7. Pipeline 优化
+Pipeline 优化通过对循环体内的指令进行精细化调度与重组，实现计算与内存操作的深度
+重叠，从而提升指令并行度与硬件利用率。具体优化过程如下所示。
+1）对循环语句的指令进行调度规划：
+① 扫描并识别循环体的tt.dot指令及其操作数直接或间接由tt.load 定义的情形，以为
+tt.dot 与tt.load 设定调度阶段。
+② 为步骤①中每条 ttload 指令创建对应的 triton_gpu.local_alloc 指令，用于在共享内存中
+分配 N-Buffer 的shared 布局缓存，供预取操作使用。
+③ 将步骤①中的tt.load 降级异步内存操作及预取指令，包括triton_gPu.async_copy-
+global_to_local、triton._gpu.async_commit_group、triton_gpu.async_wait、triton_gpu.memdesc_
+subview 等，并为新生成的指令分配合适的调度阶段。
+④ 为与步骤③中已调度指令存在 Use-Def依赖的其余指令设定调度阶段。
+⑤ 为循环中尚未调度的剩余指令设定调度阶段。
+⑥ 为步骤②中创建的triton_gpu.local_alloc 指令生成对应的 triton_8pu.local_dealloc 指令，
+以释放预取缓存。
+2）生成前言（Prologue）代码：将调度阶段小于 maxstage 的循环体指令复制到循环
+体外。
+3）依据步骤①建立的调度规划，调整循环体内的指令顺序。
+4）生成后序（Epilogue）代码：处理循环体后继基本块中的指令。
+假设调度最大阶段数为3，Pipeline 优化前的指令形式如代码清单 13-37 所示，其中S0CD）
+表示循环第I次迭代中调度阶段为0的指令集。

@@ -1,0 +1,44 @@
+第9章优化方言 171
+式、消费者和生产者的输出操作数、输出操作数的类型。
+4）创建一个空白的 linalg.generic 操作，作为融合后的算子。
+5）由于消费者和生产者的循环层数可能不同，需要在两者之间建立映射，以构建统一循
+环结构。
+6）根据第2、3、5中获取的信息，确定融合后算子的操作数和操作数访问模式（这个过
+程中使用 map 作为存储结构，以消除重复的操作数），将消费者和生产者中的指令复制到融合
+后的算子内，并创建算子融合后的返回结果。
+（1） 基础融合
+代码清单9-18为一个算子基础融合的示例，其中存在两个 linalg-generic 操作：第一个
+linalg.generic 操作执行逐元素加法（addf运算）；第二个 linalg.generic操作执行逐元素乘法
+（mulf运算）。在这种情况下，第一个 linalg.generic（作为生产者）操作的返回结果仅被第二个
+linalg.generic（作为消费者）操作使用。
+代码清单 9-18 linalg 算子基础融合示例
+#map = affine_maps （d0, dl）-> （d0,d1）>
+module一
+func.func @add_mul_fusion （%argo: tensor<？x?xf32>，%arg1: tensor<？x?xf32>，%arg2：
+tensor<？x?xf32>）-> tensor<？x?xf32>｛
+%c0 = arith.constant 0: index
+%cl = arith.constant 1 :index
+%dim = tensor.dim %argo，%c0 ：tensor<？x?xf32>
+%dim_0 = tensor.dim %argo，%c1 :tensor<？x?xf32>
+%0 = tensor.empty （%dim，%dim_O）：tensor<？x?x£32>
+81 = 1inalg.generic ｛indexing_maps =［#map， #map， #map］，iterator_types =
+［"parallel"，"parallel"］） ins （%arg0， %argl
+：tensor<？x?xf32>，tensor<？x?xf32>）
+outs （%0:tensor<？x?xf32>）｛
+^bb0（%in:f32，%in_1: f32，%out ：£32）：
+%3 = arith.addf %in，%in_1：£32
+linalg.yield %3:f32
+〕-> tensor<？x?xf32>
+%2 = 1inalg.generic ｛indexing_maps = ［#map，
+#map，
+#mapl,iterator_types =
+［"parallel"，"paralle1"］）ins （81，%arg2 :tensor<？x?xf32>，tensor<？x?xf32>） outs （%0
+：tensor<？x?xf32>）｛
+^DbO（%in：£32，%in_1：£32，%out： £32）：
+%3 = azith.mulf %in，%in_1：£32
+linalg.yield %3:f32
+〕-> tensor<？x?xf32>
+return %2: tensor<？x?xf32>
+通过调用 mlir-opt 工具并传人 linalg-fuse-elementwise-ops 参数对代码清单9-18中的代码
+进行融合后，得到的结果如代码清单9-19所示。可以看到，两个 linalg-generic 操作被合并成
+了一个大的generic 操作，该操作中的运算为先加后乘。

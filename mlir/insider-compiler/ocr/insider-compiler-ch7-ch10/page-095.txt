@@ -1,0 +1,39 @@
+222
+必
+第二部分 MLIR 方言详解
+代码清单 10-8 index 方盲到 Ilvm 方盲的待降级代码
+func.func Btrivial_ops （%a:index，%b:Index）1
+%0 = index.add %a，%b
+return
+使用 mlir-opt 工具并传入 convert-index-to-livm 参数对代码清单10-8中的代码进行降级处
+理后，所得到的结果如代码清单 10-9所示。
+代码清单 10-9 代码清单 10-8中的代码降级后的结果
+module ｛
+func.func @trivial_ops （%argo:index，%argl:index）（
+%0 = builtin.unrealized_conversion_cast %argl :index to 164
+%1 = builtin.unrealized_conversion_cast %argo : index to 164
+%2 = 11vm.add %1，%0:i64
+return
+对比代码清单10-9不难发现，代码清单10-8中的 index.add 操作已降级为 1Ivm.add 操
+作。然而，由于原代码中仍存在 index 类型，所以代码清单 10-8 中出现了 builtin.unrealized_
+conversion_cast操作，该操作用于处理类型转换。通过使用 mlir-opt 工具并传人 convert-to-
+Ilvm、reconcile-unrealized-casts 参数消除 builtin.unrealized
+L_conversion_cast操作。
+在index 方言里，大部分操作与Ilvm 方言中的操作一一对应。但 ceildivs、ceildivu、
+floordivs等部分操作（主要用于仿射映射）的降级过程较为复杂，这是为了确保有符号与无
+符号除法的语义正确性。
+10.2.4
+complex 万言
+针对 complex 类型，MLIR 社区提供了 complex 方言。该方言定义了一系列针对复数的操
+作，其中包括 add、sub、mul、div 等运算操作，以及 abs、1og、exp、sin、cos、tan 等函数操作。
+1. 上下游关系
+complex 方言是MLIR 方言体系中一个较为高级的方言，它通常直接对接应用中的复数类
+型，故而不显式标识其上下游。complex 方言的下游方言有4种，分别是Ilvm、spirv、math
+和 arith 方言。其中，math 和 arith 方言常配合使用。此外，complex 方言还能够降级为libm
+（这并不是一个方言）库。complex 方言的上下游关系如图 10-6所示。
+complex
+libm
+llvm
+spirv
+mathtarith
+图 10-6 complex 方言的上下游关系

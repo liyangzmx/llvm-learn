@@ -1,0 +1,40 @@
+第4章 谓词、特质和接口 心73
+1/为具体操作重载f01dTrait，用于执行操作折登
+static OpFoldResult foldTrait（Operation *op,ArrayRef<Attribute> operands）（
+•..
+//不同foldTrait的签名
+static LogicalResult foldrrait （Operation *op, ArrayRef<Attribute> operands，
+SmallvectorImp1<OpFoldResult> &results）
+••
+］；
+//特质MyParametricrrait的实现
+template <int Parameter>
+class MyParametricrrait （
+public：
+template <typename ConcreteType>
+class Imp1 :public TraitBase<Concreterype,Imp1> ｛
+//通过参数Imp1可以自由访问模板参数
+］；
+1；
+2. 关联特质
+特质定义完成后即可投入使用，既可以在TD 中直接使用，也可以在C++代码中直接使
+用。下面给出在TD 和C++代码中使用特质的示例。
+（1）在TD中使用特质
+在TD 中使用特质较为简便。ML.IR中的操作、类型、属性等均有参数，用于传递特质。
+例如，定义一个操作 OpWithInferTypelnterfaceOp，该操作使用MyTrait 和 MyParametricTrait
+两种特质，它在 TD 中对应的记录类如代码清单4-8所示。
+代码清单 4-8 OpWithInferTypelnterfaceOp 在TD 中对应的记录类
+def OpwithInferTypeInterfaceOp :Op<...［MyTrait, MyParametricTrait<10>］> （ •• ）
+（2）在C++代码中使用特质
+在C++ 中使用特质也极便捷。当在C++中定义属性、操作和类型时，它们同样都能够继
+承模板类，并且每个模板类中都包含一个参数列表，用于接收特质。属性MyAtt、操作MyOp
+和类型 MyIype 的定义如代码清单4-9所示，其中使用了特质 My Trait 和 MyParameticTrait。
+代码清单 4-9
+属性 MyAttr、操作 MyOp 和类型 MyType 的定义
+11定义属性MyAtt工，其C++基类AttrBase包一个变长模板参数，用于接收多个特质
+class MyAttr ：public Attribute：：AttrBase<MyAttr、 ••. MyTrait,MyParametrioTrait<10>：：
+Imp1> 1）；
+1/定义操作MyOP，其C++基类Op包含一个变长模板参数，用于接收多个特质
+class MyOp :public Op<MyOp,MyTrait,MyParametricTrait<10>：：Imp1> （）；
+1/定义类型MyType，其C++基类TvpeBase包含一个变长模板参数，用于接收多个特质
+class MyType :public Type： ：TypeBaseMyType， •. MyTrait,MyParametricTrait<10>：：Imp1> （］；

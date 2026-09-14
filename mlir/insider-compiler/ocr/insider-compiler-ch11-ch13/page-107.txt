@@ -1,0 +1,47 @@
+第13單
+Triton DSL 的设计与编译优化
+% 343
+834 = tt.dot %26，%33，%arg8:tensor<128x32xf16，#triton_gpu.dot_opslopIdx =
+0,parent = #triton_gpu.nvidla_mmas（verslonMajor = 2, versionMinor - 0,warpsPerCTA
+instrhape = ［］J>，kWidth = 2）>> * tensor<32×128xf16，#triton_gpu.dot_
+op<lopIdx - 1, parent - #triton_gpu.nvidia_mma<（verslonlajor 2, versionMinor
+0,warpsPerCTA = ［4,11,instrshape = ［］）>，kwidth = 2）>> -> tensor<128x128xf32，
+#triton_gpu.nvidla_mma<（verslonMajor
+= 2, versionMinor = 0, warpsPerCTA = ［4,1］，
+%35 = tt.addptr %arg6，%cst_4:tensor<128x32x!tt.ptr<f16>，#riton_gpu.
+blocked<｛sizePerThread - ［1, 4］，threadsPerWarp = ［4,8］，warpsPerCTA =［4,1］、
+order = ［1,0］）>>，tensor<128x32x132，#triton_gpu.blocked<（sizePerThread = ［1,4］、
+threadsPerWarp = ［4,81,warpsPerCTA - ［4,11,order - ［1,01）2>
+%36 = tt.addptr %arg7，%cst_5:tensor<32x128x!tt.ptr<£16>，#triton_gpu.
+blocked<（sizePerThread = ［1,4］，threadsPerWarp = ［1, 32］，warpsPerCTA = ［4,1］、
+order = ［1,01）>>，tensor<32×128x132，#triton_gpu.blocked<（sizeRerThread = ［1,4］、
+threadsPerWarp = ［1,321,warpsPerCTA = ［4,11,order =［1、01）>>
+acf.yield %35，%36，%34，%16，%19：tensor<128x32x!tt.Ptr<£16>，#triton_gpu.
+blocked<（sizePerrhread =［1,4］， threadsPerWarp =［4,8］， warpsPerCTA =［4,1］，
+order =［1,01）>>，tensor<32x128x!tt.Ptrsf16>，#triton_gpu.blocked<（sizeRerrhread
+= ［1,4］，threadsPerWarp = ［1,32］，warpsPerCTA = ［4,1］，order = ［1,01）>>，
+tensor<128x128xf32，#triton_gpu.nvidia_mma<lversionMajor = 2, versionMinor = 0，
+warpsPerCTA = ［4,11,instrShape = ［］）>>，132,132
+813 = triton_gpu.async_wait （num = 0:132）
+triton_gpu.local_dealloc 810：！tt.mende8c<2x128x32xf16，#tr1ton_gPu.shared<（vec
+= 8,perPhase = 2,maxPhase = 4, order = ［1,01,hasleadingoffset = false）>，#triton_
+gPu.shared_memory,mtable>
+triton_gpu.local_dealloc 811 :Itt.memdesc<2x32x128x£16，#triton_gPu.ahared<（vec
+=8,perPhase = 1，
+= 8,order = ［1,01,hasleadingoffset = false）>，
+#triton_gpu.shared_memory,mitable>
+第6步：生成前言代码，即将循环体中的部分指令（其调度阶段小于 maxstage，此时
+maxstage 为2）复制到循环体外，其过程是：先复制调度阶段为。的指令集，然后复制调度阶
+段为0和1的指令集，结果如代码清单13-46所示。
+代码清单 13-46 生成前言后的代码
+module attributes （"triton_gpu.num-ctas" = 1 :132， "triton_gpu.num-warps" = 4 ：
+tt.func @matmu1_1oop （%argo:index，%arg1: index，%arg2:index，%arg3:Itt.Ptr<f16>
+（tt.divisibility = 16 ：132），%arg4：！tt.ptrsf16> （tt.divisibility = 16:132］）【
+%0 = tt.splat %arg3 ：！tt.ptr<£16> -> tensor<128x32x!tt.Ptr<£16>，
+#triton_gpu.
+blocked<（sizePerrhread =［1、 4］，threadsPerNarp = ［4, 81,warPsPerCTA=［4, 1］、
+order = ［1,0］）>>
+%l = tt.make_range lend = 32:132,start = 0:132）：tensor<32x132，#triton_
+gpu.slicesldim = 0, parent = #riton_gpu.blocked<｛sizeRerThread - ［1, 4］，
+threadsPerWarp = ［4,8］，warpsPerCTA =［4,1］，order =［1,01）2）>>
+%2 = tt.expand_dims %1 laxis = 0:132）：tensor<32x132，#triton_gpu.slices（dim

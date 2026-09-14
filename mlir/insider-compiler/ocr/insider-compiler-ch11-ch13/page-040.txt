@@ -1,0 +1,36 @@
+第12章 元编程方言必275
+函数用于在方言降级时收集匹配模式。
+口 TypeConverter Builder OpInterface： 要求实现 getTypeConverter（）、getTypeConverter
+Iype（）等函数，这些函数用于方言降级时的类型转换。
+12.1.7 方言扩展说明
+在实际使用过程中，实现 ML.IR 方言的扩展有3种途径：①为方言添加新的操作、属性
+和类型，如对 transfor 方言的扩展就来用这种方式；②为方言添加接口；③为方言中的已知
+操作的接口实现多态。下面对这3种情况进行具体说明。
+1. 为方言添加新的操作、属性和类型
+当需要 irdl 方言增加变換操作支持时，可通过扩展 transform 方言来实现，如添加操作、
+属性，其扩展实现如代码清单 12-4所示。
+代码清单 12-4 irdl 方言的扩展实现
+1/定义扩展类，需继承自TransformDialectExtensions>
+class IRDLExtension
+：public transform：：TransformDialectExtension<IRDLExtension> ｛
+public：
+MLIR_DEFINE_EXPLICIT_INTERNAL_INLINE_TYPE_ID（IRDLBxtension）
+//该类需要调用registerTransformops，将自定义的操作注册到transform方盲中
+void init （）｛
+registerTransformOps<
+#define GET_OP_LIST
+#include "mlir/Dialect/rransform/IRDLExtension/IRDLExtensionOps.cpp.inc"
+>（）；
+11定义该transform方言的依赖方言
+declareDependentDialect<ird1：：IRDLDialect>（）；
+〕；
+〕 // namespace
+1/将扩展类注册到MLIR框架中，就完成了对transform方言的扩展
+void mlir：：transform：：registerIRDLExtension （DialectRegistry &dialectRegistry）｛
+dialectRegistry.addExtensions<IRDLExtension>（）；
+）
+2.为方言添加接口
+在11.1节已经介绍过，任何需要降级Ilvm 方言的方言，只要实现 Convert TOLLVM
+Patteminterface 接口中的方法，就可以借助 MLIR 框架完成降级。因为 arith 方言需要直接降
+级为 1lvm 方言，所以也可以采用这一方案实现。在 arith 方言中添加方言接口的实现如代码清
+单 12-5所示。

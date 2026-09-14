@@ -1,0 +1,36 @@
+192
+第二部分 MLIR 方言详解
+转置方式与矩阵转置一致。
+（7）读写
+读写操作包括 compressstore、maskedload、maskedstore、load、store、transfer_read、transter_
+write、expandload、scatter 等。
+compressstore：根据掩码的定义，有选择地往向量中写人元素。
+口 maskedload： 从 memref对象中加载一个向量对象，加载时需提供 mask 向量和
+pass_through 向量。仅当 mask 向量的对应位为 true 时才进行加载，否则直接从
+pass_through 中加载。加载结果必须是一维向量。
+口
+maskedstore：向 memref对象中写人一个向量对象，写人时需提供 mask 向量和
+pass_through 向量。仅当 mask 向量对应位为 true 时才从向量中读取数据，否则
+直接从 pass_through 中读取，并将读取结果写人 memref对象中。待写人向量、
+mask 向量、pass_through 向量均为一维向量。
+口 load： 从 memref 对象中加载一个向量对象，结果类型可以是标量或向量。
+口 store：间 memref 对象中写人一个向量对象，写人类型可以是标量或向量。
+transfer_read： 从 memref 或tensor 对象中加载一个向量对象，支持使用仿射映射
+控制访存方式。
+口 transfer_write： 向 memref 或 tensor 对象中写人一个向量，支持使用仿射映射控制
+访存方式。
+expandload： 复合加载操作，支持掩码机制，同时提供两个基础向量base 和pass_
+through。当 mask 为true 时选择base 向量对应的数据，否则从 pass_through 中选
+择数据。
+scatter：根据索引向量和掩码向量将源向量中的元素分散写人 memref对象的指定
+位置。
+（8）向量构造
+向量构造操作包括 deinterleave、interleave、from_elements、gather、multi_reduction、reduction、
+scan、shuffle、step 等。
+口 deinterleave：将输人向量拆分为两个结果向量，第一个结果向量由原始向量的偶
+数索引构成，第二个结果向量由原始向量的奇数索引构成。
+口 interleave：将输人的两个向量合并为一个结果向量，结果向量的偶数索引来自第
+一个向量，奇数索引来自第二个向量。
+口 from_elements：用标量元素构造向量。
+口 gather：从 memref、tensor 对象中收集数据构造向量。该操作支持掩码机制，同时
+提供两个基础向量 base 和 pass_through。当 mask 为 true 时选择 base 对应的数据，

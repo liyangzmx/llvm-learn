@@ -21,9 +21,7 @@ IR 是程序的一种表示，其设计注重支持变换操作，需要保证�
 
 这些理念听起来都非常有道理，但实际实现过程中很难完全遵守，原因非常复杂，有些是基于性能考虑，有些是基于实现复杂性的考虑。早期编译器通常只使用一种 IR，但随着编译器的演进，情况变得更加复杂，通常会有多层级的 IR。例如，在 LLVM 代码生成过程中，输入为 LLVM IR，最终输出为机器码，整个过程使用了诸多中间表示，包含狭义的LLVM IR、DAG、MachineInstr（MIR）、通用 MIR、MC 等。在代码生成过程中，IR 的生命周期如图 A-1 所示。
 
-![图 A-1 IR 生命周期](assets/figures/p405-A-1.png)
-
-**图 A-1 IR 生命周期**
+![图 A-1](assets/figures/p405-A-1.png)
 
 <!-- PDF page 406; printed page 393 -->
 
@@ -37,9 +35,7 @@ IR 是程序的一种表示，其设计注重支持变换操作，需要保证�
 
 LLVM IR 文件以模块为基础进行存储，其布局示意图如图 A-2 所示。
 
-![图 A-2 LLVM IR 文件布局示意图](assets/figures/p406-A-2.png)
-
-**图 A-2 LLVM IR 文件布局示意图**
+![图 A-2](assets/figures/p406-A-2.png)
 
 内容可以分为 3 部分：目标信息、全局符号和元数据，每一部分包含的主要内容分别如下。
 
@@ -160,7 +156,7 @@ LLVM IR 标识符分为两类：全局标识符和局部标识符，分别以符
 
 LLVM IR 提供了丰富的类型，包括整数、浮点数、数组、结构体、向量、指针等。其中：
 
-1）整数最为灵活，以 i 开头，其后可以跟任意长度的数字（最长不超过 1<<23），例如i1、i4、i32 等都是合法的整数类型。
+1）整数最为灵活，以 i 开头，其后可以跟任意长度的数字（最长不超过 1&lt;&lt;23），例如i1、i4、i32 等都是合法的整数类型。
 
 2）浮点数类型主要有 f16、float、double、f128、bf16、fp80 等。
 
@@ -170,7 +166,7 @@ LLVM IR 提供了丰富的类型，包括整数、浮点数、数组、结构体
 
 5）结构体使用 {} 定义，例如 {float, i32*} 表示结构体包含一个浮点数和一个 i32 类型的指针。
 
-6）向量使用 <> 定义，例如 <4 x float> 表示一个包含 4 个浮点数的向量。
+6）向量使用 &lt;&gt; 定义，例如 &lt;4 x float&gt; 表示一个包含 4 个浮点数的向量。
 
 ### A.1.4 函数声明和定义
 
@@ -195,7 +191,7 @@ define [linkage] [PreemptionSpecifier] [visibility] [DLLStorageClass]
 
 <!-- PDF page 410; printed page 397 -->
 
-<type> [parameter Attrs] [name]。
+&lt;type&gt; [parameter Attrs] [name]。
 
 函数真正的功能定义包含一个基本块列表，形成该函数的 CFG（控制流图）。每个基本块可以以一个标签作为起点（为基本块赋予一个符号表入口），包含指令列表，并以终止指令（如分支或函数返回）结束。如果基本块没有显式的标签，则会被赋予一个隐含的编号标签，编号使用从计数器中返回的下一个值，就像为未命名的临时对象分配编号那样。例如，函数入口块没有明确的标签，则会给它分配标签“ %0”，那么该 CFG 中第一个未命名的基本块将分配标签“%1”。
 
@@ -259,7 +255,11 @@ LLVM IR 是三地址码形式，指令应该包括指令类型（例如加法指
 
 最后，定义 Instruction 继承 User 类，同时让 User类继承 Value，这样每个指令定义的结果可以作为其他指令的操作数。它们的继承关系如图 A-3 所示。
 
-仍然以代码清单 A-1 为例，以 O2 级别优化得到 图 A-3 LLVM IR 继承关系示意图的 IR 如代码清单 A-6 所示。
+仍然以代码清单 A-1 为例，以 O2 级别优化得到
+
+![图 A-3](assets/figures/p411-A-3.png)
+
+的 IR 如代码清单 A-6 所示。
 
 ○一 LLVM 2.6 引入了间接调整设计，请参考 https://blog.llvm.org/2010/01/address-of-label-and-indirect-branches.
 
@@ -291,9 +291,7 @@ entry:
 
 以 %add = add nsw i32 %b, %a 为例，来展示 LLVM IR 的存储结构，如图 A-4 所示。
 
-![图 A-4 LLVM IR 的存储结构](assets/figures/p412-A-4.png)
-
-**图 A-4 LLVM IR 的存储结构**
+![图 A-4](assets/figures/p412-A-4.png)
 
 从图 A-4 中可以看到，add 指令有两个操作数，并通过 Use 结构进行存储。这个结构本质上就是 Def-Use 链信息（定义的指令使用了其他指令）。例如，要获取 Def-Use 链信息，可以通过类似代码清单 A-7 所示的代码获取。
 
@@ -339,9 +337,7 @@ for (User *user : Fun->users()) {
 
 SDNode（SD 是 SelectionDAG 的缩写）结构示意图如图 A-5 所示。
 
-![图 A-5 SDNode 结构示意图](assets/figures/p413-A-5.png)
-
-**图 A-5 SDNode 结构示意图**
+![图 A-5](assets/figures/p413-A-5.png)
 
 仍然以代码清单 A-6 的 LLVM IR 为例，使用命令 llc --march=bpf -debug-only=isel test.ll可以输出 DAG 信息，结果如代码清单 A-9 所示。
 
@@ -367,17 +363,13 @@ t11: ch = BPFISD::RET_FLAG t10, Register:i64 $r0, t10:1
 
 可以使用图来描述上述 IR，由于整个图较大，因此这里仅仅展示从函数入口到 add 指令的 DAG，如图 A-6 所示。
 
-![图 A-6 SDNode 示例](assets/figures/p414-A-6.png)
-
-**图 A-6 SDNode 示例**
+![图 A-6](assets/figures/p414-A-6.png)
 
 最后仍然以 add 指令为例来展示指令的存储结构，如图 A-7 所示。
 
 <!-- PDF page 415; printed page 402 -->
 
-![图 A-7 SDNode 存储示例](assets/figures/p415-A-7.png)
-
-**图 A-7 SDNode 存储示例**
+![图 A-7](assets/figures/p415-A-7.png)
 
 ## A.3 MIR 介绍
 
@@ -393,11 +385,9 @@ MIR 是由 MachineFunction、MachineBasicBlock 和 MachineInstr 实例组成的�
 
 2）操作数：操作数（Operand）描述的是 MachineInstr 中使用的操作数，它可以有多种不同的类型，如寄存器引用、立即数、基本块引用等。另外，操作数应该被标记为 Def 或 Use（Def 表示新定义一个操作数，Use 表示使用一个存在的操作数。其中只有寄存器类型的操作数可以被标记为 Def）。
 
-3）属性：用于描述 MachineInstr 特殊作用的标记，例如标记用于栈帧形成、销毁的 MachineInstr，在真正为函数构建栈帧时会使用。在 MIR 中还有 MI Bundle 的概念，简单来说，一个 MI Bundle 就是将一些 MachineInstr 打包在一起。这样在一些体系结构中，可以支持并行执行（例如 VLIW），通过 MI Bundle 可以对无法合法分离的顺序指令序列（例如MachineInstr 之间有数据依赖）进行模型化处理。MI Bundle
+3）属性：用于描述 MachineInstr 特殊作用的标记，例如标记用于栈帧形成、销毁的 MachineInstr，在真正为函数构建栈帧时会使用。在 MIR 中还有 MI Bundle 的概念，简单来说，一个 MI Bundle 就是将一些 MachineInstr 打包在一起。这样在一些体系结构中，可以支持并行执行（例如 VLIW），通过 MI Bundle 可以对无法合法分离的顺序指令序列（例如MachineInstr 之间有数据依赖）进行模型化处理。MI Bundle示意图如图 A-8 所示。
 
-**图 A-8 MI Bundle 示意图**
-
-示意图如图 A-8 所示。
+![图 A-8](assets/figures/p416-A-8.png)
 
 注 MI Bundle 并 不 会 改 变 MachineBasicBlock 和 MachineInstr 的 表 示， 并 且 所 有 的
 
@@ -411,9 +401,7 @@ MachineInstr（包括第一条的 MachineInstr 和其他打包的 MachineInstr�
 
 MachineInstr（未参与打包的 MachineInstr）混合是合法的操作。
 
-**图 A-9 是 MachineInstr、MachineOperand、MachineBasicBlock、MachineFunction 结构**
-
-以及它们之间的关系。
+图 A-9 是 MachineInstr、MachineOperand、MachineBasicBlock、MachineFunction 结构以及它们之间的关系。
 
 MIR 本质上包含了后端相关和后端无关的内容。其中，后端相关的内容来自 TD 文件，后端无关的内容主要用于描述指令关系（操作数）。需要注意的是，MIR 中操作数的设计和 LLVM IR、SDNode 都不相同。LLVM IR、SDNode 中的操作数也是指令，而 MIR中的操作数（MachineOperand）是独立的结构（并非继承于 MachineInstr），因为在 MIR 中操作数会以寄存器为主（虚拟寄存器或者物理寄存器），寄存器是指令的结果而不是指令（MachineInstr 的结果也是一个操作数）。
 
@@ -421,9 +409,7 @@ MIR 本质上包含了后端相关和后端无关的内容。其中，后端相�
 
 <!-- PDF page 417; printed page 404 -->
 
-![图 A-9 MIR 结构示意图](assets/figures/p417-A-9.png)
-
-**图 A-9 MIR 结构示意图**
+![图 A-9](assets/figures/p417-A-9.png)
 
 仍然以代码清单 A-6 的 LLVM IR 为例，经过指令选择后生成的 MIR 如代码清单 A-10所示。
 
@@ -466,9 +452,7 @@ bb.0.entry:
 
 在机器码生成阶段，LLVM 会将 MIR 转换为 MC。MC 比 MIR 更为简单，只有 3 个字段：操作码○一、操作数（可以是立即数、寄存器、表达式等）和属性。主要的指令描述类MCInst 结构如图 A-10 所示。
 
-![图 A-10 MCInst 结构示意图](assets/figures/p418-A-10.png)
-
-**图 A-10 MCInst 结构示意图**
+![图 A-10](assets/figures/p418-A-10.png)
 
 因为执行 MC 是为了进行机器码生成，所以在机器码生成过程中需要考虑目标文件的格式。目标文件格式除了涉及指令外还需要涉及链接所需的信息，例如 MCSymbol、
 

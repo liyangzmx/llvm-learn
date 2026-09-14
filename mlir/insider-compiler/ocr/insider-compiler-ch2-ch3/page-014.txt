@@ -1,0 +1,44 @@
+第3章 类型、属性、操作和方言详解 必29
+string
+storageNamespace = "detail"；
+bit genStorageClass = 0；
+bit hasStorageCustomConstructor = 0；
+dag parameters = （ins "unsigned" ： Swidth, SignednessSemantics" ： $signedness）；
+list<AttrorTypeBuilder> builders = ［anonymous_3441；
+list<Trait> traits = ［］；
+string mnemonic = ？：
+//IntegerType形式使用时的汇编格式，即可以通过字符串格式定义类型的创建
+string assemblyFormat = ？；
+bit hasCustomAssemblyFormat = 0；
+bit genAccessors = 1；
+bit skipDefaultBuilders = 1；
+bit genVerifyDecl = 1；
+code extraClassDeclaration = ［｛
+］］；
+code extraClassDefinition = ［｛）］；
+string cpprype = "： ：mlir：：IntegerType"；
+//这是一个约束信息，在TD中使用CArg约束Integer构造函数中的第2个参数
+def anonymous_343 1// CArg
+string type
+= "SignednessSemantics"；
+string defaultValue = "Signless"；
+〕
+//自定义构造器的实现
+def anonymous_344 1// AttrOrTypeBuilder TypeBuilder
+/*通过dagParms生成构造函数，它有2个参数，且参数附带了相应的约束条件*/
+dag dagParams = （ins "unsigned" ： Swidth, anonymous_343：$signedness）；
+string body = ""；
+string returnType = ""；
+bit hasInferredContextParam = 0；
+这一步骤与 1lvm-tblgen 工具生成记录的过程并无太大差异。唯一需要特别留意的是MLIR
+类型的关键字段，笔者已在代码清单 3-3中进行了解释。至于如何生成记录，可参考《深入理
+解 LLVM：代码生成》的第6章。
+3. 从记录到C++代码
+使用mlir-tblgen 工具从记录中提取信息，生成C++类。前文提到，integer 类型需要自定
+义 IntegerTypeStorage类，即定义 integer 类型使用的存储布局，如代码清单3-4所示。
+代码清单3-4 存储类 IntegerTypeStorage
+//IntegerType类的存储结构，该类定义了整数类型的内存布局以及键的类型
+struct IntegerTypeStorage ：public TypeStorage｛
+IntegerTypeStorage （unsigned width，
+IntegerType：： SignednessSemantics signedness）
+：width （width），signedness （signedness）（）

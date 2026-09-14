@@ -1,0 +1,45 @@
+第9章 优化方言 必 159
+代码清单 9-3 二维矩阵乘法示例
+func.func @matmu1 （%argo: memref<？x18>，%M:index，%N:index，%K:index）1
+%c0 = arith.constant 0: index
+%cl = arith.constant 1: index
+%A= memref.view %arg0 ［%c0］［%M， %K］
+：memref<？x18> to memref<？x?x£32>
+%B = memref.view %argO ［%c0］［%K，%N］：memzef<？xi8> to memref<？x3xf32>
+%C = memref.view %arg0 ［%c0］ ［%M， %N］
+：memref<2×18> to memref<？x?x£32>
+1inalg.matmul ins （%A，%B: memref<？x?x£32>，memref<？x?xf32>）
+outs （%C:memref<？x?xf32>）
+return
+］
+通过调用 mlir-opt 工具并传入 convert-linalg-to-affine-loops 参数对代码清单9-3中的代码
+进行处理，得到的结果如代码清单9-4所示。在该代码中，原本的linalg.matmul 算子被降级
+为三重 affine.for 操作。
+代码清单9-4 经 convert-linalg-to-affine-loops 参数处理后的结果
+func.func @matmu1 （%argo: memref<？x18>，%arg1 : index，%arg2: index，%arg3: index）（
+%c0 = arith.constant 0 : index
+%view
+= memref.view %arg0 ［%c01 ［%argl，%arg3］： memref<？xi8> to memref<？x?x£32>
+%view_O = memref.view %argo ［%c01 ［%arg3， %arg2］ ：memref<？x18> to memref<？x?xf32>
+%view_1 = memref.view %argo ［%c0］ ［%arg1，%arg2］：memref<？x18> to memref<？x?xf32>
+affine.for %arg4 = 0 to %argl ｛
+affine.for %arg5 = 0 to %arg2 ｛
+affine.for %arg6 = 0 to %arg3 ｛
+%0 = affine.load %view ［%arga，%arg6］：memref<？x?xf32>
+%1 - affine. Load %viev_Ol%arg6， %arg5］： memref<？x?xf32>
+%2 = affine.load %view_11%arg4，%arg5］： memref<？x?x£32>
+%3= arith.mulf %0，%1：£32
+%4 = arith.addf %2，%3：£32
+affine.store %4，%view_1［%arg4，%arg5］：memref<？x?xf32>
+〕
+return
+通过调用 mli-opt 工具并传人 convert-linalg-to-loops 参数对代码清单9-3中的代码进行处
+理，可以得到如代码清单9-5所示的结果。其中，原本的 Linalg.matmnul 算子被降级为三重 scf.for
+操作。
+代码清单 9-5 经 convert-linalg-to-loops 参数处理后的结果
+func.func @matmu1 （%arg0:memref<？x18>，%argl:index，%arg2:index，%arg3:index）（
+%c1 = arith.constant 1:index
+%c0 = arith.constant 0 :index
+%view = memref.view %arg0 ［%c0］［%argl，%arg3］：memref<？x18> to memref<？x?xf32>
+%view_0 = memref.view %arg0 ［%c0］［%arg3，%arg2］ ：memref<？x18> to memref<？x?xf32>
+%viev_1 = memref.view %arg0 ［%c01［%argl，%arg21:memref<？x18> to memref<？x?x£32>

@@ -1,0 +1,32 @@
+第13章 Triton DSL 的设计与编译优化 心303
+80 = arith.addf &argo，&cst ：£32
+81 = tt.aplat 80：£32 -> tensor<128128×£32>
+82 = tt.int_to ptr 801_164: 164 -> 1tt.Ptr<t32>
+83 = tt.aplat 82 :Itt.Ptr<£32> -> tensor<128x128xltt.Ptz<£32>>
+tt.return %1，%3:tensor<128x128xf32>，tensor<128x128x!tt.Ptzs£32>>
+完成对 Triton TR 的优化后，系统会将其进一步转换为 TritonGPU IR。
+13.3.4 TritonGPU IR 中的数据布局
+1. TritonGPU IR 概述
+将Triton IR 降级为 TritonGPU IR 后，系统还可以进一步执行优化。TritonGPU 方言的
+设计目的是让IR携带GPU微架构的相关信息，以便充分利用硬件信息对代码进行优化。在
+TritonGPU IR 优化中，最关键的就是布局信息，它定义了数据和GPU线程之间的映射关系。
+一个张量数据布局示例如代码清单 13-11 所示。
+代码清单 13-11 一个张量数据布局示例
+L（0,0）= （0,4）
+L（0,1） = （1,5）
+L（1,0） = 12,6）
+L（1,1）=13,7）
+该信息表示以下映射关系。
+口张量Tensor［0,0］ 由线程0和线程4拥有。
+口张量 Tensor［0,1 ］ 由线程1 和线程5拥有。
+口张量 Tensor［1,0］ 由线程2和线程6拥有。
+张量 Tensor［1,1］由线程3和线程7拥有。
+对GPU来说，张量在内存中的存储布局分为行优先和列优先两种。例如，对于一个m 行
+n列的矩阵A，如下所示：
+A=
+（A1 A2…A
+Aa Ah2 ••Aan
+：：：：
+Aml Amz.Am/
+如果按照列优先，A 在内存中的布局为：
+如果按照行优先，A在内存中的布局为：

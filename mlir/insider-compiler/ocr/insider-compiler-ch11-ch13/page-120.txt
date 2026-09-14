@@ -1,0 +1,47 @@
+356
+第三部分 MLIR 实战项目剖析
+warpsPerCTA = ［4,11,order = ［1,01）>
+#blockedl = #tr1ton_gpu.blocked<（s1zePerThread = ［1, 41,threadsPerWarp = ［1,321，
+warpsPerCTA = ［4,11,order = ［0,11）>
+#ma = #triton_gpu.nvidia_mma<（verslonMajor = 2, verslonMinor = 0,wazpsPerCTA - 14，
+11,instrShape = ［］］>
+module attributes （"triton_gpu.nun-warps" = 4 :132, triton_gpu.target = "cuda:80"）
+tt.func @push_elementwise （%argo: tensor<16x16xltt.Ptz<18>，#locked>（tt.
+contiguity = 2:132,tt.divisibil1ty = 16 :132），%argl: tensor<16x16xltt，
+ptz<£16>，#blocked1>（tt.contiguity = 2 :132,tt.divisibility - 16 :132），%arg2：
+tensor<16x16xf32，#mma〉）
+-> tensor<16x16x£32，#mma>（
+%0 = tt.load %argO ：tensor<16x16x!tt.ptr<18>，#blocked>
+%1 = tt.load %argl :tensor<16x16x!tt.Ptr<£16>，#blockedl>
+82 = triton_gpu.convert_layout 80 : tensor<16x16x18，#blocked -> tensor<16x16xi8，
+#tziton_gpu.dot_op<lopIdx = 0, Parent = #ana,kWidth = 4）2>
+= tt.bitcast 82:tensor<16x16x18，#triton_gpu.dot_opslopIdx = 0, Parent =
+Hna,kWidth = 4）2> -> tensor<16×16xE8E5M2，#triton_gpu.dot_op<（opIdx = 0,parent =
+84 = tt.Ep_to_fp 83
+tenaor<16x16xE8E5M2，#triton_gpu.dot_ops｛opIdx = 0,Parent
+= #mma,kWidth = 4）2> -> tensor<16x16x£16，#triton_gpu.dot_opslopIdx = 0,parent =
+#rmna,kWidth = 4）>>
+%5 = triton_gpu.convert_layout
+：tensor<16x16xf16，#b1ocked1>-> tensor
+<16×16xf16，#triton_gpu.dot_ops（opIdx 1, parent = #mma,kWidth= 9）2>
+%6 = tt.dot %4，%5，%arg2:tensor<1 6x16xf16，#tr1ton_gpu.dot_op<lopIdx = 0，
+parent = #mna,kWidth = 4）>> * tensor<16x16xf16， #triton_gpu.dot_op<lopIdx = 1，
+parent = #mma,kWidth = 4）>> -> tensor<16x16xf32，#mma>
+tt.return %6
+：tensor<16x16x£32，
+9. TritonGPUReduceDataDuplication 优化
+TritonGPUReduceDataDuplication 优化用于将符合条件的 triton_gpu.convert_layout 操作降
+级为triton_gpu.local
+Lalloc和triton_8pu.local_Joad 的组合，使用shared 布局，以减少在多个
+GPU 之间或在同一GPU的不同计算单元之间重复传输或复制数据。注意：要被该 Pass 优化，
+tritou_gpu.convert_layout 操作必须同时符合如下条件。
+1） triton_gpu.convert_layout 的操作数不能为shared 布局。
+2） triton_gpu.convert_layout 的输出必须是 dotOperad 布局。
+TritonGPUReduceDataDuplication 的优化示例如代码清单 13-50所示。
+代码清单 13-50 TritonGPUReduceDataDuplication 的优化示例
+#blocked = #triton_gpu.blocked<（sizePerThread - ［1, 1］，threadsPerWarP = 116,2），
+warpsPerCTA - ［1,4］，order = ［0,11）>
+#mma = #triton_gpu.nvidla_mma<（verslonMajor = 2, versionMinor = 0,warpsPezCTA = ［1，
+41,InstrShape - 116, 811>
+module attributes （"triton_gpu.target" = "cuda: 80"，"triton_gpu.nun-ctas" = 1：
+132，"triton_gpu.num-varps" = 4:132，"triton_gpu.threads-per-warp" = 32 ：1321 1

@@ -1,0 +1,39 @@
+第6章 操作匹配与重写机制
+125
+⋯。。
+if （lprevious.isSet （））
+（
+1/记录创建行为，用CreateOperationRewrite表示
+//appendRewrite本质上是将行为对象放入Smal1Vector中
+appendRewrite<CreateOperationRewrite> （op）；
+return；
+1/如果不是创建行为，说明是移动操作，用MoveOperationRewrite表示
+Operation *prevop = previous.getPoint（）== previous.getBlock （）->end（）
+？nullptr：&*previous.getPoint （）；
+appendRewrite<MoveOperationRewrite> （op,Previous.getBlock （），PrevOp）；
+所有操作匹配完毕后，仅需执行 SmallVector 中记录的行为便可。
+4. 降级的3种方法
+方言降级是MLIR 框架提供的核心功能之一。在进行降级操作时，需要兼顾类型处理、
+匹配完备性以及事务性机制。此外，在方言降级过程中，既可以选择只对方言的部分操作进
+行降级，也可以对方言中的所有操作实施降级。为此，MLIR 社区提供了3种降级方法，具体
+如下。
+（1） applyPartialConversionO
+applyPartialConversion0方法允许只对方言中的部分操作进行降级。在降级过程中，只
+有被标记为“非法”的操作必须进行降级，而其他操作在降级后依然可以存在。通常情况下，
+在 MLIR 领域中，方言的降级大多会采用这一方法，主要原因在于方言降级过程中存在一些
+较为特殊的操作，这些操作仅封装了低级语义，无须对它们进行进一步分解。
+（2） applyFullConversionO
+applyFullConversionO方法要求对方言中的全部操作进行降级，降级后仅保留标记为
+“合法”的操作。一般而言，当把代码从 MILJIR 体系转换为其他体系（如LLVM）时会使用该
+方法，以确保MLIR 方言中的所有操作都能成功降级到其他体系。当然，实际情况可能更为
+复杂。例如，在将代码从 MLIR 体系转换为LIVM 体系时，若同时存在多个方言都需要翻译
+为LLVM IR，一方面，每个方言在翻译时都需运用该方法，以保证方言中的所有操作都能转
+化为 LLVM IR；另一方面，多个方言的翻译机制又颇为相似，所以还可借助接口机制来实
+现。第11 章将会对此进行更详细的介绍。
+（3） applyAnalysisConversion0
+applyAnalysisConversion0 方法用于分析降级过程中哪些操作是合法的，并不会执行重写
+机制，通常用于判断方言是否具备可降级性。
+在降级过程中，对于操作是否合法的判断，除了采用静态方法外，还可以进行动态判断。
+静态判断只需依据操作名即可完成，而动态判断则需在操作名的基础上额外增设条件。只有
+在满足这些额外条件的情况下，操作才会被认定为合法。这种动态判断在某些场景中极为有
+效。例如，当操作满足特定条件时，可以对其进行额外优化，而不是直接降级。此时，将合

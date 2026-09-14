@@ -1,0 +1,45 @@
+38
+必
+第一部分 MLIR 基础知识
+…
+〕；
+let parameters = （ins AttributeselfTypeParameter<"">：Stype，
+"APInt"：Svalue）；
+let builders = ［
+1；
+•••
+let extraClassDeclaration =［1
+1］；
+let genverifyDecl = 1；
+let skipDefaultBuilders = 1；
+〕
+从定义上看，IntegerAttr 与Integer类型几乎一致，仅基类存在差异。同样，mlir-tblgen
+工具会先将 TD 文件转换为记录，再将记录转换为C++代码。IntegerAttr 对应的C++代码与
+IntegerType 的C++代码极相似（主要差异同样在于基类不同），此处不再赘述。
+最后，属性也需像类型那样注册到方言中，二者处理方式基本一致，唯一区别在于注册
+属性类时应使用 addAttributes。addAttributes 带有一个模板参数，可接收多个属性，并将它们
+全部注册到方言中。方言最终通过一个 map 对象存储属性对象，具体代码在此不再给出。
+3.2.2 文法
+同样，属性也存在序列化与反序列化过程，也就是将属性序列化为字符串，或者把字符申
+转化为属性对象。与类型类似，属性同样采用 EB-NF 进行定义，对应的文法如代码清单 3-16
+所示。
+代码清单3-16 属性文法
+//属性实体包含左值和右值，左值是属性id或字符串，右值为属性值，中间用符号“_”隔开
+attribute-entry ：：=（bare-id I string-literal）'='attribute-value
+/1属性值也分为3类：别名属性、方盲属性、内建属性
+attribute-value ：：= attribute-alias | dialect-attribute | builtin-attribute
+/1别名属性以符号“#”开头
+attribute-alias-def：：= '#、alias-name
+'='attribute-value
+attribute-alias ：：= '#、alias-name
+dialect-namespace ：：= bare-id
+1/方盲属性以符号“#”开头，定义和方盲类型基本一致
+dialect-attribute
+：：=，#、（opaque-dialect-attribute | pretty-dialect-attribute）
+opaque-dialect-attribute ：：= dialect-namespace dialect-attribute-body
+pretty-dialect-attribute ：：= dialect-namespace‘.'pretty-dialect-attribute-lead-ident
+dialect-attribute-body？
+pretty-dialect-attribute-lead-ident ：：= 、［A-Za-2］ ［A-Za-20-9._］*、
+dialect-attribute-body ：：='<、dialect-attribute-contents+'>'
+dialect-attribute-contents：：= dialect-attribute-body
+I（'dialect-attribute-contents+、）、

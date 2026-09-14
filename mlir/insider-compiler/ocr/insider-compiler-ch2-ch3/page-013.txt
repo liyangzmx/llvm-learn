@@ -1,0 +1,41 @@
+28 第一部分 MLIR 基础知识
+口 extraClassDeclaration：此参数用于为 integer 类型添加额外的C++成员函数和成
+员变量。
+码清单3-2所示。
+此外，integer 类继承自基类 Builtin_Type,Builtin_Type 同样是一个记录类，其定义如代
+代码清单3-2 基类 Builtin_Type 的定义
+class Builtin_Typesstring name,1ist<Trait> traits = ［］，
+string baseCPpClass = "： ：nlir：：Type"
+：TypeDef<Builtin_Dialect,name,traits,baseCppClass>｛
+let mnemonic = ？；
+〕
+可以看到，Builtin_Type 是 TypeDef 的封装类，用于指定 integer类型对应的C++基类
+为：mlir：：lype。
+当开发者自定义类型时，通常会直接继承自 TypeDef。当然，也可参照 integer 类型的处
+理方法，先封装一个记录基类（即此处的Builtin_Type）。设计Builtin_Type 的主要原因在于：
+MLIR 框架提供了多个内建类型，这些内建类型都要求生成的对应C++基类为：mlir:Type。
+因此，封装一个记录基类有助于减少代码量。
+2. 从TD到记录
+使用 mlir-tblgen 工具解析 TD文件，将记录类翻译为记录信息。integer 类型对应的记录及
+解读如代码清单3-3所示。
+代码清单 3-3 integer 类型对应的记录及解读
+def Builtin
+Integer （// Constraint TypeConstraint Type DialectType AttrOrTypeDef TypeDef
+Bu立Itin_Type®//这是Builtin_Integez类型的继承信息
+//Integer类的约束信息，表示该类型可以直接作为类型约束使用。该字段来自rvpeDef
+Pred predicate = anonymous_5；
+string summary = "Integer type with arbitrary precision up to a fixed 1imit"；
+//Integer类在自动生成的C++代码中的类名
+string cppClassName = "IntegerType"；
+code description = ［｛
+….•
+］；
+string builderCal1 = ""|；
+//IntegerType被方言Bu1ltin_Dialect管理
+Dialect dialect = Builtin_Dialect；
+//指定生成C++类的基类
+string cppBaseClassName = "： ：mlir：：Type"；
+//IntegerType定义的存储类
+storageClass = "IntegerTypeStorage"；
+此为 mlir-tblgen 工具生成的记录信息文件中原有的内容，后续注释为笔者添加的，后面章节还会出现类似
+情况，不再赞述。

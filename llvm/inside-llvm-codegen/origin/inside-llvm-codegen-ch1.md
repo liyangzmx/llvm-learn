@@ -37,9 +37,7 @@ LLVM 的愿景是实现一个编译器的基础设施，能适配现代编程语
 
 LLVM 编译器整体架构图如图 1-1 所示。
 
-![图 1-1 LLVM 编译器整体架构图](assets/figures/p016-1-1.png)
-
-**图 1-1 LLVM 编译器整体架构图**
+![图 1-1](assets/figures/p016-1-1.png)
 
 从图 1-1 中可以看到，LLVM 编译优化策略和程序的“编译 – 链接 – 执行”模式完全匹配，在编译期、链接期、执行期都可以进行优化。和其他编译器不同的是：LLVM 借助了LLVM IR，大量的优化工作都是围绕 LLVM IR 展开的，不同的优化都由独立的模块完成。
 
@@ -211,9 +209,7 @@ Breakpoint 1: where = llc`(anonymous namespace)::TailDuplicateBase::runOnMachin
 
 <!-- PDF page 22; printed page 9 -->
 
-![图 1-6 输出所有涉及的 Pass](assets/figures/p022-1-6.png)
-
-**图 1-6 输出所有涉及的 Pass**
+![图 1-6](assets/figures/p022-1-6.png)
 
 ## 1.5 本章小结
 

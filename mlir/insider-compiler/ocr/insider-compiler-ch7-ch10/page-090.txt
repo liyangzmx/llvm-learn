@@ -1,0 +1,44 @@
+第10章 结构方言与数据方言多217
+2.优化
+cf 方言处于较低层级，其优化机会相对较少。目前，社区实现的优化主要是对br、cond_
+br、switch 操作执行归一化，以减少无用跳转。例如，若两个连续br操作之间不存在有用代码，
+便可以消除其中一个br 操作°。此外，归一化过程中还包括一项对基本块参数的重要优化。
+注意：鉴于cf 方盲层级过低，它并不具备scf 方言的某些优化能力。不过，有一些研究提出可将 cf方盲中的操
+作提升为 sct方言中的操作，进而借助scf 方官的相关优化来提升性能。感兴趣的读者可参阅相关论文9
+或关注2024年LIVM 峰会中的相关分享®。
+3. 降级示例
+如图 10-3所示，cf 方言能够降级为多个方言，实际工作中最为常见的是降级为 IIvm方
+言。本书仅演示将cf 方言中的br操作降级为 Ilvm 方言的过程。
+使用 mli-opt 并传人 convert-cf-to-lvm 参数对代码清单10-4中的代码进行降级处理后，
+所得到的结果如代码清单 10-5所示。
+代码清单 10-5 代码清单 10-4中的代码降级后的结果
+module｛
+func.func esimple_sta.
+1for_100p （%arg0: index，%argl: index，%arg2: index）1
+= builtin.unrealized_conversion_cast %argO :index to i64
+11vm.br ^bb1 （%0 :i64）
+^bb1 （%1: i64）：
+1/前驱块为^bb0和^bb2
+%2 = builtin.unrealized
+Lconversion_cast %I : 164 to index
+%3 = arith.ompi slt，%2，%argl:index
+11vm.cond_br %3，^bb2，^bb3
+^bb2：
+1/前驱块为^bb1
+%cl = arith.constant 1 :index
+%4 = arith.addi %2，%arg2:index
+%5 = builtin.unrealized_conversion_cast %4:index to i64
+11vm.br ^bb1（%5:164）
+^bb3：
+1/前驱块为^bb1
+return
+对比代码清单 10-5 不难看出，代码清单10-4中的 cf.br、cf.cond_br 操作已被降级为 1Ivm.
+br、llvm.cond_br 等操作。然而，由于原代码中存在 index 类型，因此代码清单 10-5中出现
+了 builtin.unrealized_conversion_cast操作，用于处理类型强制转换。除此之外，也可以使用
+convert-to-llvm、reconcile-unrealized-casts 参数来消除该操作。
+①.
+在 MLIR 中，这部分优化相对较为简单。LLVM 后端则提供了许多针对br 指令的窥孔优化，可参考《深入
+理解LIVM：代码生成》第11章的相关内容。
+©參见 https://static.googleusercontent.com/media/research.google.com/zh - CN//pubs/archive/43246.pdf, 2025年4
+月访问。
+©參见 https://llvm.org/devmtg/2024-04/slides/TechnicalTalks/Bock-LiftingCFGs.pdf, 2025 年4月访问。

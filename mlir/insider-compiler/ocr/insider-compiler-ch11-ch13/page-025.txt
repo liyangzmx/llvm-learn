@@ -1,0 +1,42 @@
+260
+必
+第二部分 MLIR 方言详解
+在代码清单 11-9中，线程组内的线程共享一个 128x128的二维数组作为内存，每个线
+程根据其（x,y）坐标直接访问数组中的元素。假设在一个线程束内，线程的 threadldx.x 值连
+续变化，而 threadldx.y 值固定为某个特定数字，那么这些线程访问的列地址（y维度）相同，
+而行地址（x 维度）则以步长1进行递增。如果每个 bank 的宽度4字节（这通常与float32
+的大小相同），那么相邻行的同一列元素可能会落在同一个bank 的不同地址上。这就会导致
+bank 冲突，进而使共享内存的访问速度变慢，因为无法充分利用bank 的并行特性。
+代码清单 11-9经过 nvgpu-optimize-shared-memory 优化后，得到的结果如代码清单11-10
+所示。
+代码清单 11-10 经 nvgpu-optimize-shared-memory 优化后的结果
+%smem = gpu.dynamic_shared_memory :memref<128x（128+8）xf32,3>
+&val = load esmem ［&threadIdx.x， &threadIdx.y * 81：£32
+对比代码清单11-10，可以发现代码清单11-9 中memref 对象的第二维从128扩展为
+128+8=136，插人了8个元素的填充。这种改变调整了内存行的实际长度，使得后续的访问步
+长能均匀分散到不同的bank 中。具体操作是将 threadldx.y 乘以步长8（即 %threadldx.y * 8），
+使同一线程束内相邻线程的列地址间隔为8 * sizeof（float）=32字节。若GPU 有32个bank（每
+个bank 宽度4字节），则32字节的步长正好跨越32/4=8个 bank，从而确保每个线程访问
+不同bank。
+4. 降级示例
+下面通过一个例子展示 nvgpu 方言到 nvvm 方言的降级过程。待降级代码如代码清单 11-11
+所示。
+代码清单 11-11 nvgpu 方言到 nvvm 方言的待降级代码
+func.func @nvgpu_matmu1 （%argo: vector<4x2xf16>，%arg1: vector<2x2xf16>， %arg2：
+vector<2x2xf16>） -> vector<2x2xf16> ｛
+%d - nvgpu.mma.sync （%argo，%argl，%arg2） ｛mmaShape = ［16,8, 16］）：
+（vector<4x2xf16>，vector<2×2xf16>，vector<2x2xf16>）-> vector<2x2xf16>
+return %d: vector<2x2x£16>
+〕
+使用 mlir-opt 工具并传人参数 convert-nvgpu-to-nvvm 参数对代码清单 11-11中的代码进行
+处理后，结果如代码清单11-12所示。
+代码清单 11-12 降级后的结果
+//转换后的代码
+（插入nvvm操作）
+module｛
+func.func @nvgpu_matmul （%argo: vector<4x2x£16>，%arg1: vector<2x2xf16>， %arg2：
+vector<2×2xf16>）
+-> vector<2x2xf16>｛
+%0 = builtin.unrealized_conversion_cast %arg2 : vector<2x2xf16> to I11vm.array<2
+× vector<2x£16>>
+%1 = builtin.unrealized_conversion_cast %arg1 :vector<2x2xf16> to !11vm.array<2

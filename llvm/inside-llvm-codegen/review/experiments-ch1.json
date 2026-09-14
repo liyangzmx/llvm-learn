@@ -1,8 +1,8 @@
 {
   "chapter": "ch1",
   "llvm_build": "/opt/llvm-project/build",
-  "time_utc": "2026-09-13T15:12:46.091840+00:00",
-  "output_directory": "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1",
+  "time_utc": "2026-09-14T05:16:28.921065+00:00",
+  "output_directory": "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk",
   "cases": [
     {
       "name": "llc-version",
@@ -54,7 +54,7 @@
         "-emit-llvm",
         "/opt/coding/mlir-toy/llvm/inside-llvm-codegen/experiments/ch1/sum.c",
         "-o",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum.ll"
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum.ll"
       ],
       "returncode": 0,
       "expected_returncode": 0,
@@ -76,9 +76,9 @@
         "-passes=mem2reg",
         "-verify-each",
         "-S",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum.ll",
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum.ll",
         "-o",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum-ssa.ll"
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum-ssa.ll"
       ],
       "returncode": 0,
       "expected_returncode": 0,
@@ -97,9 +97,9 @@
       "name": "assemble",
       "command": [
         "/opt/llvm-project/build/bin/llvm-as",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum-ssa.ll",
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum-ssa.ll",
         "-o",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum.bc"
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum.bc"
       ],
       "returncode": 0,
       "expected_returncode": 0,
@@ -113,9 +113,9 @@
       "name": "disassemble",
       "command": [
         "/opt/llvm-project/build/bin/llvm-dis",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum.bc",
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum.bc",
         "-o",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/roundtrip.ll"
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/roundtrip.ll"
       ],
       "returncode": 0,
       "expected_returncode": 0,
@@ -131,7 +131,7 @@
         "/opt/llvm-project/build/bin/opt",
         "-passes=verify",
         "-disable-output",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/roundtrip.ll"
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/roundtrip.ll"
       ],
       "returncode": 0,
       "expected_returncode": 0,
@@ -148,9 +148,9 @@
         "-passes=default<O2>",
         "-verify-each",
         "-S",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum-ssa.ll",
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum-ssa.ll",
         "-o",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum-opt.ll"
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum-opt.ll"
       ],
       "returncode": 0,
       "expected_returncode": 0,
@@ -168,9 +168,9 @@
         "-mcpu=v1",
         "-O2",
         "-verify-machineinstrs",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum-opt.ll",
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum-opt.ll",
         "-o",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum.s"
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum.s"
       ],
       "returncode": 0,
       "expected_returncode": 0,
@@ -189,9 +189,9 @@
         "-O2",
         "-verify-machineinstrs",
         "-filetype=obj",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum-opt.ll",
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum-opt.ll",
         "-o",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum.o"
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum.o"
       ],
       "returncode": 0,
       "expected_returncode": 0,
@@ -206,7 +206,7 @@
       "command": [
         "/opt/llvm-project/build/bin/llvm-readobj",
         "--file-headers",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum.o"
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum.o"
       ],
       "returncode": 0,
       "expected_returncode": 0,
@@ -215,7 +215,7 @@
       ],
       "forbidden_text": [],
       "passed": true,
-      "stdout": "\nFile: /private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum.o\nFormat: elf64-bpf\nArch: bpfel\nAddressSize: 64bit\nLoadName: <Not found>\nElfHeader {\n  Ident {\n    Magic: (7F 45 4C 46)\n    Class: 64-bit (0x2)\n    DataEncoding: LittleEndian (0x1)\n    FileVersion: 1\n    OS/ABI: SystemV (0x0)\n    ABIVersion: 0\n    Unused: (00 00 00 00 00 00 00)\n  }\n  Type: Relocatable (0x1)\n  Machine: EM_BPF (0xF7)\n  Version: 1\n  Entry: 0x0\n  ProgramHeaderOffset: 0x0\n  SectionHeaderOffset: 0x210\n  Flags [ (0x0)\n  ]\n  HeaderSize: 64\n  ProgramHeaderEntrySize: 0\n  ProgramHeaderCount: 0\n  SectionHeaderEntrySize: 64\n  SectionHeaderCount: 5\n  StringTableSectionIndex: 1\n}\n",
+      "stdout": "\nFile: /private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum.o\nFormat: elf64-bpf\nArch: bpfel\nAddressSize: 64bit\nLoadName: <Not found>\nElfHeader {\n  Ident {\n    Magic: (7F 45 4C 46)\n    Class: 64-bit (0x2)\n    DataEncoding: LittleEndian (0x1)\n    FileVersion: 1\n    OS/ABI: SystemV (0x0)\n    ABIVersion: 0\n    Unused: (00 00 00 00 00 00 00)\n  }\n  Type: Relocatable (0x1)\n  Machine: EM_BPF (0xF7)\n  Version: 1\n  Entry: 0x0\n  ProgramHeaderOffset: 0x0\n  SectionHeaderOffset: 0x210\n  Flags [ (0x0)\n  ]\n  HeaderSize: 64\n  ProgramHeaderEntrySize: 0\n  ProgramHeaderCount: 0\n  SectionHeaderEntrySize: 64\n  SectionHeaderCount: 5\n  StringTableSectionIndex: 1\n}\n",
       "stderr": ""
     },
     {
@@ -223,7 +223,7 @@
       "command": [
         "/opt/llvm-project/build/bin/llvm-objdump",
         "-d",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum.o"
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum.o"
       ],
       "returncode": 0,
       "expected_returncode": 0,
@@ -234,7 +234,7 @@
       ],
       "forbidden_text": [],
       "passed": true,
-      "stdout": "\n/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum.o:\tfile format elf64-bpf\n\nDisassembly of section .text:\n\n0000000000000000 <sum>:\n       0:\tb7 00 00 00 00 00 00 00\tr0 = 0x0\n       1:\tbf 12 00 00 00 00 00 00\tr2 = r1\n       2:\t67 02 00 00 20 00 00 00\tr2 <<= 0x20\n       3:\tc7 02 00 00 20 00 00 00\tr2 s>>= 0x20\n       4:\tb7 03 00 00 01 00 00 00\tr3 = 0x1\n       5:\t6d 23 0f 00 00 00 00 00\tif r3 s> r2 goto +0xf <LBB0_2>\n       6:\tbf 12 00 00 00 00 00 00\tr2 = r1\n       7:\t07 02 00 00 fe ff ff ff\tr2 += -0x2\n       8:\t67 02 00 00 20 00 00 00\tr2 <<= 0x20\n       9:\t77 02 00 00 20 00 00 00\tr2 >>= 0x20\n      10:\t07 01 00 00 ff ff ff ff\tr1 += -0x1\n      11:\tbf 13 00 00 00 00 00 00\tr3 = r1\n      12:\t67 03 00 00 20 00 00 00\tr3 <<= 0x20\n      13:\t77 03 00 00 20 00 00 00\tr3 >>= 0x20\n      14:\t2f 23 00 00 00 00 00 00\tr3 *= r2\n      15:\t18 02 00 00 fe ff ff ff 00 00 00 00 01 00 00 00\tr2 = 0x1fffffffe ll\n      17:\t5f 23 00 00 00 00 00 00\tr3 &= r2\n      18:\t77 03 00 00 01 00 00 00\tr3 >>= 0x1\n      19:\t0f 31 00 00 00 00 00 00\tr1 += r3\n      20:\tbf 10 00 00 00 00 00 00\tr0 = r1\n\n00000000000000a8 <LBB0_2>:\n      21:\t95 00 00 00 00 00 00 00\texit\n\n00000000000000b0 <main>:\n      22:\tb7 01 00 00 0a 00 00 00\tr1 = 0xa\n      23:\t85 10 00 00 ff ff ff ff\tcall -0x1\n      24:\tbf 01 00 00 00 00 00 00\tr1 = r0\n      25:\t67 01 00 00 20 00 00 00\tr1 <<= 0x20\n      26:\t77 01 00 00 20 00 00 00\tr1 >>= 0x20\n      27:\tb7 00 00 00 01 00 00 00\tr0 = 0x1\n      28:\t55 01 01 00 2d 00 00 00\tif r1 != 0x2d goto +0x1 <LBB1_2>\n      29:\tb7 00 00 00 00 00 00 00\tr0 = 0x0\n\n00000000000000f0 <LBB1_2>:\n      30:\t95 00 00 00 00 00 00 00\texit\n",
+      "stdout": "\n/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum.o:\tfile format elf64-bpf\n\nDisassembly of section .text:\n\n0000000000000000 <sum>:\n       0:\tb7 00 00 00 00 00 00 00\tr0 = 0x0\n       1:\tbf 12 00 00 00 00 00 00\tr2 = r1\n       2:\t67 02 00 00 20 00 00 00\tr2 <<= 0x20\n       3:\tc7 02 00 00 20 00 00 00\tr2 s>>= 0x20\n       4:\tb7 03 00 00 01 00 00 00\tr3 = 0x1\n       5:\t6d 23 0f 00 00 00 00 00\tif r3 s> r2 goto +0xf <LBB0_2>\n       6:\tbf 12 00 00 00 00 00 00\tr2 = r1\n       7:\t07 02 00 00 fe ff ff ff\tr2 += -0x2\n       8:\t67 02 00 00 20 00 00 00\tr2 <<= 0x20\n       9:\t77 02 00 00 20 00 00 00\tr2 >>= 0x20\n      10:\t07 01 00 00 ff ff ff ff\tr1 += -0x1\n      11:\tbf 13 00 00 00 00 00 00\tr3 = r1\n      12:\t67 03 00 00 20 00 00 00\tr3 <<= 0x20\n      13:\t77 03 00 00 20 00 00 00\tr3 >>= 0x20\n      14:\t2f 23 00 00 00 00 00 00\tr3 *= r2\n      15:\t18 02 00 00 fe ff ff ff 00 00 00 00 01 00 00 00\tr2 = 0x1fffffffe ll\n      17:\t5f 23 00 00 00 00 00 00\tr3 &= r2\n      18:\t77 03 00 00 01 00 00 00\tr3 >>= 0x1\n      19:\t0f 31 00 00 00 00 00 00\tr1 += r3\n      20:\tbf 10 00 00 00 00 00 00\tr0 = r1\n\n00000000000000a8 <LBB0_2>:\n      21:\t95 00 00 00 00 00 00 00\texit\n\n00000000000000b0 <main>:\n      22:\tb7 01 00 00 0a 00 00 00\tr1 = 0xa\n      23:\t85 10 00 00 ff ff ff ff\tcall -0x1\n      24:\tbf 01 00 00 00 00 00 00\tr1 = r0\n      25:\t67 01 00 00 20 00 00 00\tr1 <<= 0x20\n      26:\t77 01 00 00 20 00 00 00\tr1 >>= 0x20\n      27:\tb7 00 00 00 01 00 00 00\tr0 = 0x1\n      28:\t55 01 01 00 2d 00 00 00\tif r1 != 0x2d goto +0x1 <LBB1_2>\n      29:\tb7 00 00 00 00 00 00 00\tr0 = 0x0\n\n00000000000000f0 <LBB1_2>:\n      30:\t95 00 00 00 00 00 00 00\texit\n",
       "stderr": ""
     },
     {
@@ -243,7 +243,7 @@
         "/opt/llvm-project/build/bin/lli",
         "--force-interpreter",
         "-mtriple=bpfel",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum.ll"
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum.ll"
       ],
       "returncode": 0,
       "expected_returncode": 0,
@@ -259,7 +259,7 @@
         "/opt/llvm-project/build/bin/lli",
         "--force-interpreter",
         "-mtriple=bpfel",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/sum-opt.ll"
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/sum-opt.ll"
       ],
       "returncode": 0,
       "expected_returncode": 0,
@@ -278,7 +278,7 @@
         "-emit-llvm",
         "/opt/coding/mlir-toy/llvm/inside-llvm-codegen/experiments/ch1/sum.c",
         "-o",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/host.ll"
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/host.ll"
       ],
       "returncode": 0,
       "expected_returncode": 0,
@@ -292,7 +292,7 @@
       "name": "host-jit",
       "command": [
         "/opt/llvm-project/build/bin/lli",
-        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/inside-llvm-experiments-_3wqsgz7/ch1/host.ll"
+        "/private/var/folders/4x/l8vhv5h91712hfcj_zrbx4b80000gn/T/llvm-codegen-ch1-79rpi2gk/host.ll"
       ],
       "returncode": 0,
       "expected_returncode": 0,

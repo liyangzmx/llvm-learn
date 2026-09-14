@@ -1,0 +1,38 @@
+第12 章 元编程方言
+必 277
+return state.getMemrefWithUniqueOwnerahip （builder, value，
+value.getParentBlock （））；
+Value ownership = builder.createsarith：：SelectOp>（
+op->getLoc（），selectOp•getCondition（），
+state.getOwnership（selectOp.getTruevalue （），block）.getIndicator（），
+state.getOwnership（selectOp.getFalsevalue （），block） .getIndicator（））；
+return ｛selectOp.getResult （），ownership）；
+〕
+〕；
+〕 // namespace
+1/将接口实现注册到arith方言的select操作中，即可完成select操作的多态实现
+void mlir：：arith：：registerBufferDeal1ocationOpInterfaceBxterna1Models（
+DialectRegistry &registry）｛
+registry.addExtension （+［］ （ML.IRContext *ctx,ArithDialect *dialect）（
+SelectOp：：attachInterface<SelectOpInterface>（*ctx）；
+1；
+〕
+12.2 pdl 与pdl_interp 方言及 pdll
+MLIR 框架提供了两个方言，以便编译器开发者定义匹配/重写模式，它们分别是pdl和
+pdl_interp。
+12.2.1 pdl方言
+pdl 方言是MLIR 社区专 开发者打造的方言，用于定义匹配和重写规则。6.1 节已经介
+绍了如何借助C++代码与 pat 模式来实现匹配与重写逻辑，而本节所阐述的pdl 方言则提供了
+另一种途径。
+在pdl 方言中，可借助pattern 操作来定义匹配代码的规则，并通过 rewrite 操作描述相应
+的IR重写逻辑。此外，pdl 方言还定义了4种核心类型：attribute、operation、value 和 type，
+它们分别对应于MLIR 框架中的mlir:Attribute、mlir:Operation*、mlir:Value 和 mlir:Type。
+代码清单 12-7展示了一个使用pdl 方言定义的模式示例。
+代码清单 12-7 使用pdl方言定义的模式示例
+//pdl.pattern等价于RewritePattern的实现
+pdl.pattern : benefit（1）｛
+/*外部输入的操作数通过pdl.operand操作描述，匹配结果的类型通过pdl.type操作描述*/
+%resultrype = pdl.type
+%inputOperand = pdl.operand
+%root = pdl,operation "foo.op"（%inputOperand）-> %resultrype
+pdl.rewrite %root（

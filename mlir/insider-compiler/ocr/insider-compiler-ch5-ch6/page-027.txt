@@ -1,0 +1,63 @@
+第6章 操作匹配与重写机制
+117
+参数将匹配过程进行输出，具体命令格式为 mlir-opt-test-patterns=top-down=true' -debug-
+only=greedy-rewriter 6-5.mlir。执行该命令后得到的日志片段如代码清单6-6所示。
+代码清单 6-6 执行贪婪匹配后得到的日志片段
+//第一轮处理：对函数内的嵌套IR进行模式匹配
+The initial op to be processed at 1 times
+1/采取贪婪匹配筑略，按照自顶向下的方式依次处理操作
+1/注意：按照后序迪历方式访问时，数据结构中的元素按照先进后出的方式依次遍历
+func.return ,arith.addisct.yieldscf.yieldscf.if,arith.constant,func.func，
+1/首先匹配func操作，未找到匹配模式
+Processing operation ：'func.func'（0x555567e0bfcO）（
+〕-> failure：pattern
+failed to match
+Processing operation ：'arith.constant'（0x555567e08e70）｛
+%0 = "arith.constant" （）<｛value = 0 :132）>：（）-> 132
+〕 -> failure ：pattern
+failed to match
+Processing operation ： 'scf.if'（0x555567e0b9d0）｛
+〕-> failure:pattern failed to
+match
+Processing operation ： 'scf.yield' （0x555567e0b870）（
+"'scf.yield" （%0）：（132）-> （）
+〕 -> failure：pattern failed to
+match
+Processing operation ：'scf.yield' （0x555567e0b940）｛
+"'scf.yield" （%0）：（132）->（）
+）-> failure :pattern failed to match
+1/匹配addi操作，发现该操作是死代码，因此可以删除
+Processing operation ：'arith.addi'（0x555567e0bad0）
+｛
+%2 = "arith.addi" （%1，%1）：（132,132）-> 132
+** Erase
+：'arith.addi'（0x555567e0bad0）
+）-> success:operation is trivially dead
+Processing operation ：'func.return'（0x555567e08fc0）｛
+"func.return"（）：（）->（）
+）-> failure ：pattern failed
+to match
+1/由于删除了addi操作，addi的操作数%if变为死代码
+1/删除依赖%i王的yield操作和if条件分支
+** Erase
+：
+'scf.yield'（0x555567e0b940）
+** Erase
+：'scf.yield'（0x555567e0b870）
+** Erase
+：'scf.if'（0x555567e0b9d0）
+1/此时第一轮匹配结束，IR结构发生变化，因此会对代码进行第二轮模式匹配
+The initial op to be processed at 2 times
+//此时剩余3个操作
+func.return,arith.constant,func.func，
+Processing operation ：'func.func' （0x555567e0bfc0）｛
+）-> failure :pattern failed to match
+//constant此时也是死代码，因此可以删除
+Processing operation ：'arith.constant'（0x555567e08e70）｛
+%0 = "arith.constant"（）<｛value = 0 :132）>：（）-> 132
+** Erase
+：'arith.constant'（0x555567e08e70）
+）-> success:operation is trivially dead
+Processing operation ：'func.return'（0x555567e08fc0）｛
+"func.return"（）：（）-> （）
+）-> failure：pattern failed to match

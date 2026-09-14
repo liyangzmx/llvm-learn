@@ -1,0 +1,35 @@
+200
+第二部分 MLIR 方言详解
+操作（如 alloc、alloca，它们都具有 Allocate 副作用），分析其最后一次被使用的
+位置，确保dealloc 操作位于该位置之后。由于该优化针对 memref方言中的操作
+进行，所以通常处于缓存优化的最后阶段。
+ownership-based-buffer-deallocation：为代码中的所有分配操作添加析构操作。
+口
+promote-buffers-to-stack：将基于堆的 alloc 操作替换为基于𣏾的alloca 操作。当
+然，执行该优化需要满足一些前提条件，包括 alloc 操作分配的空间不宜过大（防
+止栈溢出）、未定义显式的dealloc 操作、能够确定 alloc 操作的作用域。此优化通
+常在缓存执行的最后阶段、内存释放之前执行。
+2. 变换
+vector 方言提供了4种变换操作，具体说明如下。
+buffer_loop_hoisting：功能与 buffer-loop-hoisting 优化相同。
+eliminate_empty_tensors： 功能与 eliminate-empty-tensors 优化相同。
+empty_tensor_to_alloc_tensor： 功能与 empty-tensor-to-alloc-tensor 优化相同。
+口 one_shot_bufferize： 功能与 one-shot-bufferize 优化相同。
+3.one-shot-bufferize 与 ownership-based-buffer-deallocation
+在众多优化实现中，one-shot-bufferize 与 ownership-based-buffer-deallocation 的实现最为复
+杂。下面对这两个优化进行详细介绍。
+（1） one-shot-bufferize
+在缓存方言的早期实现阶段，并不存在 one-shot-bufferize 优化。当时 MILIR 针对每个方
+言分别提供缓存优化，如 linalg-bufferize、tensor-bufferize、finalizing-bufferize 等。然而，这种
+方式存在诸多问题：一方面，每个方言都需自行实现缓存处理，导致代码极为复杂；另一方
+面，开发者使用该功能时需要将多个优化组合起来，操作较为烦琐。
+为解决这些问题，MLIR 框架提供了一种统一机制，通过 one-shot-bufferize 这一优化来实
+现所有方言的缓存机制（LIVM 19正式将其统一，并从主干中移除了其他方言的缓存优化）。
+one-shot-bufferize 具有以下特点。
+口 统一框架：可实现所有方言中有关tensor 类型降级到 memref类型的优化。
+口 扩展性：只要操作实现了 BufferizableOpInterface 接口，便都能执行缓存操作。
+口一次性分析：针对函数内使用 tensor 类型的操作，基于 Use-Def链进行一次全局
+分析，便可得到最终的分析结果。
+口两阶段：第一阶段用于分析，第二阶段进行缓存重写。
+口 多种分析顺序：提供4种分析属性，即自顶向下、自底向上、随机、从终结符开
+始自底向上全部操作。这4种顺序会对分析结果产生影响，可参考第6章关于匹

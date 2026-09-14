@@ -1,0 +1,40 @@
+第3章 类型、属性、操作和方言详解 •31
+代码清单3-6 基类 TypeBase 的定义
+class Type（
+//辅助类的类型定义
+template <typename Concreterype,typename BaseType, typename StorageType,template
+<typename T> class. Traits>
+using TypeBase = detail：：StorageUserBase<ConcreteType, BaseType, Storagerype，
+detail：：TypeUniquer, Traits..>；
+1/对于IntegerType来说，其真正的类型存储类ImpLType就是IntegerTypestorage
+using ImplType = TypeStorage；
+using AbstractTy = AbstractType；
+constexpr Type （）= defaulti
+/* implicit */ Type （const ImplType *imp1）
+：imp1（const_cast<ImplType *>（1mp1））1］
+1...
+protected：
+Imp1Type *imp1（nu11ptr）；
+〕；
+代码清单3-6 中的 TypeBase 是基类 StorageUserBase 的别名，其定义如代码清单3-7所示。
+代码清单 3-7 基类 StorageUserBase 的定义
+template <typename ConcreteT,typename Baser,typename Storager，
+typename Uniquern, template <typename T> class... Traits>
+class StorageUserBase :public BaseT, public Traits<Concreter>..｛
+1/这里是为了辅助类型定义，以便定义好的类型在自动生成的代码中使用
+using
+Base = StorageUserBase<ConcreteT, BaseT, StorageT, UniquerT,Traits...>；
+/*get（）函数用于获取或者创建一个新的存储类对象，存储对象存在时直接返回，不存在则创建一个新的
+存储类对象。从这个类的实现也可以猜测出来，IntegerType中的get（）函数会调用此处的逻辑实现*/
+template <typename...
+static Concreter get （MLIRContext *ctx,Args &&...args）｛
+1/这里的UniguerT就是具体的存储类型
+return UniquerT：：template get<Concreter>（ctx，
+std：：forward<Args> （args） ...）；
+•••
+〕；
+至此，读者应能推测出，各具体类中自动生成的getO 函数通常会调用 StorageUserBase 类
+中的get0函数。鉴于这些内建类型使用频次高，具有特殊性，故而系统为其设置了缓存，避
+免每次使用时重新构建类型对象。IntegerType 中getO 函数的实现如代码清单3-8所示。
+代码清单 3-8 IntegerType 中 get（）函数的实现
+Integerrype IntegerType： ：get （ML,IRContext *context,unsigned width，

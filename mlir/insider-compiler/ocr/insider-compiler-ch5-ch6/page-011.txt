@@ -1,0 +1,36 @@
+第5章 Pass 系统的工作流程
+101
+检查祖先或父操作的状态。
+口 操作状态修改限制：不得修改、删除当前操作下嵌套操作以外的操作状态，包括
+从祖先或父块添加、修改或删除其他操作的情况，同样是考虑到其他线程可能同
+时在对这些操作进行处理。唯一的例外是当前操作的属性可自由修改，这是修改
+当前操作的唯一途径。
+口 可变状态维护限制：多个 Pass 的 runOnOperation（） 函数调用之间不得维护可变状
+态。这是因为同一个 Pass 可能会在众多不同操作上运行，且执行时并无严格的顺
+序保障。尤其在多线程处理时，特定的Pass 实例甚至可能不会在IR 内的所有操
+作上执行。所以，一个 Pass的运行不应依赖于所处理的操作。
+口 全局可变状态限制：禁止为 Pass 维护任何全局可变状态，包括使用静态变量。所
+有可变状态均应由 Pass的实例来维护。
+口 可复制构造要求：Pass 必须具备可复制构造性，因为 PassManager 可能会创建
+Pass 的多个实例，以便并行处理操作。
+口 操作类型要求：Pass 所针对的操作类型必须满足特定条件，即操作必须已注册且
+被标记为 IsolatedFromAbove特质°。
+尽管 Pass 的这些约束至关重要，但对开发者而言不太友好，在实现 Pass 的过程中可能会
+因违反约束而导致运行失败。为此，MLLIR 框架提供了便于操作匹配的重写机制，其中定义了
+诸多辅助函数，如添加、删除、修改等函数，方便开发者实现相关功能。这部分内容将在第6
+章进一步介绍。
+5.1.6 Pass 的插桩机制
+为便于跟踪 Pass 的执行，ML.IR框架提供了专门的插桩机制。这是一个极为灵活且可定制的
+插桩框架，借助 Passinstrumentation 类来监控 Pass 以及分析计算的执行情况。Passinstrumentation
+类提供了针对 PassManager 对象的钩子函数，用于观察各类事件。这些钩子函数如下。
+口 runBeforePipelineO：此钩子函数在执行 Pass Pipeline 之前运行。
+囗
+runAfterPipelineO：无论 Pass Pipeline 执行成功与否，该钩子函数都会在 Pass
+Pipeline 执行完毕后即刻运行。
+囗
+runBeforePassO：该钩子函数在执行 Pass 之前运行。
+口 runAfterPassO：此钩子函数在Pass 成功执行后马上运行。若该钩子函数被触发
+执行，那么另一个钩子函数 runA fterPassFailed0 将不会执行。
+e 若违反此要求，将会出现类似 “trying to schedule a pass on an operation not marked as IsolatedFromAbove ” 的
+错误。该约束本质上表明，Pass Pipeline 中的 Pass 不能实现跨Pass优化。读者需要知晓 Pass 的要求，并非
+任意操作都能作为 Pass 的锚点。

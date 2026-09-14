@@ -1,0 +1,43 @@
+84
+第一部分 MLIR 基础知识
+】；
+//接口特质类的定义和实现，本例中特质不包含任何API
+namespace deta11（
+template <typename ConcreteOp>
+struct ComputatlonCostInterfaceTrait:public：：ml1r：：OpInterface<Computat1onCost
+Interface,detai1：：ComputationCostInterfaceInterfaceTraits>： ：Trait<ConcreteOp>（
+）；
+1// namespace detail
+1// namespace mlir
+//Model和Fal1backMode1中接口API的歐认实现
+namespace mlir（
+/*Mode1中AP工的实现，可以看到并没有使用Concept*参数，而是将Operation*进行类型转换后调用具体报
+作的API实现*/
+template<typename ConcreteOp>
+int64_t deta11：：Computat1onCostInterfaceInterfaceTraits： ：Models
+ConcreteOp>：：getComputationCost （const Concept
+*impl，：：mlir：：Operation *tablegen_opaque_val）（
+return （11vm：：cast<ConcreteOp>（tablegen_opaque_val））. getComputationCost （）；
+//FallbackMode1中API的实现，即通过参数Concept*调用API的实现
+/*参数Concept*指向一个接口实现对象，该对象可以由开发者动态提供，从而实现动态绑定*/
+template<typename ConcreteOp>
+int64_t detai1：：ComputationCostInterfaceInterfaceTraits：：FallbackModel<
+ConcreteOp>：：getComputationCost （const Concept
+*impl，：：mliz：：Operation *tablegen_opaque_val）（
+/*注意：1mp1的静态类型为Concept，真实类型为具体的接口实现对象，所以可以使用static_cast进行奥
+型转换*/
+static_castsconst ConcreteOp *>（1mp1）-> getComputationcost （tablegen_
+opague_val）：
+〕
+）// namespace mlir
+/*接口API的默认实现，它通过getImp1（）找到真正的接口实现。这是因为接口继承自模板类Interface，而
+Interface在构造对象时已通过getInterfaceFor（）找到了真正的接口实现*/
+int64_t mlir：：ComputationCostInterface：：getComputationcost（）（
+return getImp1 （）->getComputationCost （getImp1 （），getOperation （））；
+简单总结来说，一方面，接口定义会自动生成特质，因此可将接口视为一种特质；另一
+方面，接口通过定义 Concept类结构来进一步完善其功能，该类的继承结构图如图4-2所示。
+Concept
+Model
+FallbackModel
+ExtemalModel
+图4-2 Concept类的继承结构图

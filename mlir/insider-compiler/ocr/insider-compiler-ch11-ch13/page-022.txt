@@ -1,0 +1,56 @@
+第11章 目标输出方言必257
+164>，arrays2 × 164≥）＞
+%10 = 11vm.insertvalue %arg8， %9［1］
+：I11vm.struct<（ptr,Ptr,164,arrays2 x
+164>，arrays2 x 164>）>
+%11 = 11vm.insertvalue %arg9，%10［2］：111vm.struct<（ptr, ptr, 164,array<2 x
+i64>，arrays2 × 164>）>
+%12 = 11vm.insertvalue %arg10，%11［3,0］：111vm.struct<（ptr, ptr, 164,array<2
+× 164>，arrays2 × i64>）>
+%13 = 11vm.insertvalue %arg12，%12［4,0］
+：111vm.struct<（ptr, ptr,164,arrays2
+× 164>，arrays2 × i64>）>
+%14 = 11vm.insertvalue %arg11，%13［3,1］：111vm.struct<（ptr,ptr,164,array<2
+× 164>，array52 × i64>）>
+%15 = 11vm.insertvalue %arg13，%14［4,1］：！11vm.struct<（ptr, ptr, 164,array<2
+x 164>，array<2 × i64>）>
+%16 = 11vm.mlir.poison:111vm.structs（ptr, ptr, 164,array<2 x 164>，array<2 x
+164≥）≥
+%17 = 11vm.insertvalue %argo，%16［0］：！11vm.struct<（ptr,ptr,164,array<2 x
+164>，array<2 × i64>）>
+%18 = 11vm.insertvalue %argl，%17［1］：！11vm.structs（ptr, ptr, 164,array<2 x
+164>，arrays2 × 164>）>
+%19 = 11vm.insertvalue %arg2，%18［2］：！11vm.structs（ptr, ptr, 164,arrays2 x
+i64>，array<2 × 164>）>
+%20 = 11vm.insertvalue %arg3，%19［3,01：！11vm.struct<（ptr, Ptr,164,arrays2 x
+i64>，arrays2 × i64>）>
+%21 = 11vm.insertvalue %arg5，%20［4,01：！11vm.struct<（ptr, Ptr,164,arrays2 x
+164>，arrays2 × i64>）>
+%22 = 11vm.insertvalue %arg4，%21［3,1］：！11vm.structs（ptr,ptr,164,array<2 x
+164>，array<2 × i64>）>
+%23 = 11vm.insertvalue %arg6，%22［4,1］：！11vm.structs（ptr,ptr,164,arrays2 x
+164>，arrays2 × 164>）>
+%24 = 11vm.mlir.constant （0.000000e+00 :f32）：£32
+%25 = 11vm.mlir.constant （0:index）：i64
+%26 = builtin.unrealized
+_conversion_cast %25:164 to index
+%27 = 11vm.mlir.constant （1 :index）：i64
+%28 = builtin.unrealized_conversion_cast %27:164 to index
+%29 = 11vm.mlir.constant （128 :index）：i64
+%30 = 11vm.mlir.constant （256 ： index）
+： 164
+%31 = builtin.unrealized_conversion_cast %30: 164 to
+index
+%32 = 11vm.mlir.constant （512:index）：i64
+%33 = nvvm.read.ptx.sreg.tid.x :132
+%34 = 11vm.sext %33:i32 to i64
+%35 = nvvm.read.ptx.sreg.tid.y :132
+%36 = 11vm.sext %35:i32 to 164
+%37 = nvvm.read.ptx.sreg.ctaid.x : 132
+%38 = 11vm.sext %37:132 to i64
+%39 = nvvm.read.ptx.sreg.ctaid.y : 132
+%40 = 11vm.sext %39:132 to i64
+%41 = 11vm.mu1 %38，%29：i64
+%42 = 11vm.add %41， %34:164
+%43 = 11vm.mu1 %40，%32：164
+%44 = 11vm.add %43，%36：164

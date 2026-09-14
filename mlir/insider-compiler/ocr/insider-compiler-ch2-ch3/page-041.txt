@@ -1,0 +1,45 @@
+56
+第一部分 MLIR 基础知识
+11方盲的初始化函数，用于注册方盲管理操作、类型和属性
+vold initialize （）；
+Eriend class ：：mlir：：MLIRContext；
+public：
+~ArithDialect （）override；
+1/方盲名
+static constexpr：：11vm：：Stringliteral getDialectNamespace （）（
+return ：：11vm：：Stringliteral （"arith"）；
+〕
+1//方盲中展性的解析
+：imlir：：Attribute parseAttribute（：：mlir：：DialectAsmParser &parser，
+：：mlir：：Type type） const override；
+///方盲中属性的输出
+void printAttribute（：：mlir：：Attribute attr，
+：：mlir：：DialectAsmPrinter &os） const overridei
+11/创建方盲中的常量操作对象
+：：mlir：：Operation *materializeConstant （：：mlir：：OpBuilder &builder，
+：：mlir：：Attribute value，
+：imlir：：Type type，
+：：mlir：：Location 1oc）
+override；
+〕；
+//arith方言对应的ID
+MLIR_DECLARE_EXPLICIT_TYPE_ID（：：mlir：：arith：：ArithDialect）
+在这段C++代码中，开发者需要实现的是 initializeO 函数。由3.1.1 节与3.3.1 节的介绍
+可知，该函数用于将类型、属性以及操作注册到方言中。initializeO函数会被 arith 方言的构造
+函数调用，而 arith 方言的构造函数由 mlir-tblgen 工具自动生成，如代码清单3-33所示。
+代码清单 3-33 arith 方言对应的构造函数
+//方言的构造函数
+ArithDialect：：ArithDialect （：：mlir：：MLIRContext *context）
+：：：mlir：：Dialect （getDialectNamespace （），context，：：mlir：：TypeID：：get<ArithDiale
+ct>（））｛
+//调用initialize（）函数
+initialize （）；
+那么，剩下的问题便是：arith 方言何时被初始化？初始化对象又放置在何处？简单来说，
+MLIR 框架通过 DialectRegistry 类来管理注册方言。该类包含一个 map 结构，其中key 是方言
+的名字，value 是方言的构造器。当开发者调用 DialectRegistry 对象的 insert0 函数时，会将方
+言添加到 DialectRegistry 对象中。当使用 arith 方言时，系统会通过 map 进行查找。若找到，
+则执行构造器，以实例化方言对象。
+3.1 节中提到，MLIR 框架使用一个“全局”唯一的 MILIRContext 对象来管理编译过程。
+MLIRContext 中有一个 DialectRegistry 对象，用于保存已注册的方言。当需要使用方言时，可
+通过 getOrLoadDialectO 函数获取方言。（首次使用方言时需进行实例化，然后缓存方言对象
+以供后续使用。）

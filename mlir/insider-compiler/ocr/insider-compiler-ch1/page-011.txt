@@ -1,0 +1,48 @@
+12
+第一部分 MLIR 基础知识
+11使用copy操作为arg1賦初值
+memref.copy %0，%argl :memref<1x10xf32> to memref<1×10xf32>
+1/定义外层循环，循环空问从0到10，步长歌认为1
+affine.for %arg2 = 0 to 10/
+1/定义内层循环，循环空同从0到16，步长职认为1
+affine.for %arg3 = 0 to 16（
+1/从memref对象加载数据后进行计算，然后存储到memref变量中
+%2 = affine.load %arg0 ［0，%arg3］：memref<1×16xf32>
+%3 = affine.load %1 ［%arg3，
+%arg2］：memref<16x10xf32>
+%4 = affine.load %arg1 ［0，
+%arg21
+： memref<1x10xf32>
+%5 = arith.mulf %2，%3：£32
+%6 = arith.addf %4，%5：£32
+affine.store %6，%arg1 ［0，%arg2］
+： memref<1x10xf32>
+）
+return
+1.3.5
+接入LLVM 体系
+使用affine 方言描述的代码能够很轻松地转换为 LLVM IR。不过在正式转换为LLVM IR
+之前，需要先把用 affine 方言描述的代码进一步降级为使用 Ilvm 方言描述的代码。例如，代
+码清单1-6可以进一步降级为使用IIvm 方言描述的代码，节选部分代码如代码清单1-8所示。
+代码清单 1-8 从 affine 方言降级为 llvm 方言
+^bb1 （%20:164）：11 2 preds：^bb0，^bb4
+%21 = 11vm.icmp "slt" %20， %5:164
+11vm.cond_br %21，^bb2（%4:164），
+^bb5 ^bb2 （%22:164）：// 2 preds：^bb1，^bb3
+%23 = 11vm.icmp "slt" %22，%7:164
+11vm.cond_br %23，^bb3，^bb9
+^bb3:// pred：^bb2
+%46 = 11vm.intr.masked.load %45，%36，%0 lalignment = 4:132）：（111vm.
+Ptrsvector<2xf32>>，vector<2xi1>，vector<2xf32>）-> vector<2xf32>
+%47 = 11vm.Emul %30，%41:vector<2xf32>
+%48 = 11vm.fadd %46，%47:vector<2xf32>
+11vm.intr.masked.store %48，
+%45，%36 lalignment = 4:132）：vector<2xf32>，
+vector<2xi1> into !11vm.ptr<vector<2xf32>>
+%49 = 11vm.add %22，%8: 164 11vm.br ^bb2（%49
+： 164）
+^bb4:// pred：^bb2
+%50 = 11vm.add %20， %6:164
+11vm.br ^bb1（%50:164）
+^bb5:// pred：^bb1
+11vm.return

@@ -1,0 +1,40 @@
+第11章 目标输出方言必253
+这些线程在物理上共享同一组计算资源，如寄存器。子组在不同厂商的GPU 中有
+不同的名字，在NVIDIA GPU 中，子组被称为线程束；在AMDGPU 中，子组被
+称为 Wavefront。
+terminator：标记GPU模块或函数的结束位置（如模块末尾）。
+口 thread_jd：获取当前线程在线程块内的三维索引，如 threadldx.x/threadldx.y/threadldx.zo
+口 wait：等待异步操作（如内存复制或内核执行）完成。
+warp_execute_on_lane_O：仅在线程束的第0号线程上执行特定代码块，其中lane
+用于标识子组内的线程。例如，在32线程的线程束中，lane 的取值范围是0~31。
+口 yield：在GPU 控制流结构（如循环）中传递中间值并继续执行。
+（2） 内存操作
+内存操作用于管理GPU 内存的分配、传输、初始化与释放，主要操作说明如下。
+alloc：在GPU 设备上分配指定类型和大小的内存。
+dynamic_shared_memory：声明动态共享内存区域，其大小在内核启动时确定。
+memcpy：在主机与设备之间或设备内部复制数据，支持异步传输。
+口
+memset：用指定值填充GPU内存区域。
+口 dealloc：释放通过 alloc 操作分配的内存空间。
+（3）硬件原语操作
+硬件原语操作用于为稀疏矩阵与密集张量提供统一的结构化描述与内存管理，常用操作
+说明如下。
+口
+：_2t04_spmat：创建采用2：4结构化稀疏模式的矩阵，支持压缩存储和高效
+计算。
+口 create
+_bsr：构建块压缩行格式的稀疏矩阵，适用于块级稀疏计算场景。
+口 create_coo_aos：以数组结构创建坐标格式的稀疏矩阵。
+create_coo：生成坐标格式的稀疏矩阵，记录非零元素的行、列和值。
+create_csc：创建压缩稀疏列格式的矩阵，按列存储非零元素。
+create_csr：定义压缩稀疏行格式的矩阵，按行存储非零元素。
+create_dn_tensor：分配并初始化密集张量的内存描述符。
+口
+口
+destroy_dn_tensor：销毁密集张量的内存描述符并释放相关资源。
+destroy_sp_mat：销毁稀疏矩阵描述符及其关联的内存。
+sddmm_buffer_size：计算采样稠密-稠密矩阵乘法（Sampled Dense-Dense Matrix
+Multiplication,SDDMM）所需的临时缓冲区大小。
+口
+sddmm：计算两个稠密矩阵的采样乘积。
+set_cst_pointers：为压缩稀疏行格式的稀疏矩阵设置行指针、列索引和值数组。

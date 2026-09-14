@@ -1,0 +1,47 @@
+第13章 Triton DSL 的设计与编译优化 心349
+=［1,4］，threadsPerWarp =［1,321、warpaPerCTA =〔4,11,order =［1,01）22，
+tensor<128x128xf32，#tr1ton_gpu.nvidla_mma<lverslonMajor = 2, verslonMinor =0，
+warpsPerCTA = ［4,11,instrShape = ［1J>>，132,132
+856= triton_gpu.async_wait （num = 0:132）
+triton_gpu.local_dealloc %10 :Itt.memdesc<2x128x32xf16，#tr1ton_gpu.shared<（vec
+=8,perPhase = 2, maxPhase
+= A,order = ［1,0］，hasLeadingOffset = false）>，
+#triton_gpu.shared_memory,mutable>
+triton_gpu.local_dealloc %11 ：！tt.memdesc<2×32×128x£16，#tr1ton_gpu.shared<（vec
+= 8,perPhase = 1, maxPhase - 8, order = ［1, 0］， hasLeadingoffset = false）>，
+#triton_gpu.shared_memory,mutable>
+第7步：将循环体内的指令根据其调度阶段重新排序，经过 canonicalize 优化后，得到优
+化后的结果如代码清单 13-47所示。
+代码清单 13-47 将指令重新排序并经过 canonicalize 优化后的代码
+module attzibutes （"tziton_gpu.num-ctas" = 1 ：132， "triton_gpu.num-warps" = 4 ：
+tt.func @matmul_1oop（%arg0:index，%arg1 :index，%arg2:index，%arg3:ltt.ptr<f16>
+｛tt.divisibility
+= 16：132），%arg4：ltt.ptrsf16> （tt.divisibility = 16:132））1
+%c2 = arith.constant 2:index
+%c2_132 = arith.constant 2:132
+%C1_132 = arith.constant 1:132
+%cO
+_132 = azith.constant 0:132
+%cst = arith.constant dense<4>： tensor<32x128x132，#triton_gpu.
+blocked<（sizeRerThread = ［1、4］，threadsPerWarp = ［1,32］，warpsPerCTA = ［4,1］、
+order =［1,01）2>
+%cst_O=arith.constant dense<4>：tensor<128x32x132，#riton_gpu.
+blocked<｛sizePerThread = ［1,4］，threadsPerWarp = ［4,8］，warpsPerCTA =［4,1］、
+order =［1,01）2>
+%cst_1 = arith.constant dense<0.000000e+00>：tensor<128x128xf32，#triton_gpu.
+nvidla_mna<（versionajor = 2, verslonMinor = 0, warpsPerCTA = ［4,11,instrShape =
+［］］>>
+%cst_2 = arith.constant dense<0.000000e+00>：tensor<32x128xf16， #triton_gpu.
+blocked<｛sizePerThread = ［1, 4］，threadsPerWarp = ［1,32］，warpsPerCTA = ［4, 1］，
+order = ［1,01）>>
+%0 = tt.splat %arg3
+：ltt.Ptrsf16> -2 tensor<128x32x!tt.ptr<f16>，#triton_gpu.
+blocked<（sizePerrhread = ［1,4］，threadsPerWarp = ［4,8］， warpsPerCTA =［4，1］，
+%1= tt.make_range lend = 32:132,start = 0:132）：tensor<32x132，#triton_
+gPu.slicesldin - 0, parent = #riton_gpu.blockeds（sizePerThread = ［1, 41，
+threadsPerWarp = ［4,8］，warpsPerCTA = ［A,1］，order = ［1,01）>）2>
+%2 = tt.expand_dims %1 laxis = 0:132）：tensor<32x132，#triton_gpu.slice<（dim
+=0,parent - #triton_gpu.blocked<（sizePerrhread - ［1, 4］，threadsPerWarp = ［4，
+81， warpsPerCTA=［4，1］，order = 〔1,01）>）>> -> tensor<1x32xi32，#triton_gpu.
+blocked<（sizePerrhread - ［1,4］，threadsPerWarp - ［4,8］，warpsPerCTA = ［4，1］、
+order = ［1,0］12>

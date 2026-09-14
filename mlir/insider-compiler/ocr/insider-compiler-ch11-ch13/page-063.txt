@@ -1,0 +1,41 @@
+第13章 Triton DSL 的设计与编译优化 必299
+tt.return
+TritonRewriteTensorPointer 优化的执行过程如下。
+（1）收集张量信息
+在 TitonRewriteTensorPointer 优化中，为了支持对张量数据的直接访问，编译器会对
+maketensor_ptr 操作所封装的张量元信息进行提取与重构，从而使后续依赖该操作的 IR能够
+高效地利用这些信息。具体而言，该优化通常会提取张量的形状、步长和偏移，并将这些元
+数据显式保存，供后续变换使用。advance 操作在语义上依赖于 make_tensor_ptr操作所定义的
+张量布局，并通过更新偏移量来实现指针前移。因此，在优化过程中，也可从 advance操作中
+提取张量信息。与它的操作数（即 make_tensor_ptr）相比，advance 操作仅修改了偏移量，而
+张量的形状与步长保持不变。借助这一机制，该优化可以更高效地处理张量数据，而无须通
+过指针间接访问。
+（2）利用张量信息消除指针操作
+将上一步骤收集的张量信息用于相关依赖操作，以消除 make_tensor_ptr 和 advance操作。
+在代码清单13-4中，可以看到 make_tensor_ptr 操作对应的值%1 被用作 scf.for 操作的迭
+代参数，而 advance 操作对应的值%4被用作scf.yield 操作的操作数。根据for 操作的语义，
+yield 操作的操作数会被传递至迭代变量 iter_args。因此，1%和%4 均参与了for操作的迭代过
+程，并且%4使用了迭代变量作为操作数。
+scf.for 操作仅依赖张量的偏移信息，所以在优化过程中，只要确保所收集张量信息中的
+偏移量被使用，就可以满足消除 make_tensor_ptr、advance操作的要求。
+可以通过命令 triton-opt 13-4.mlir -triton-rewrite-tensor-pointer 来查看该优化的结果，如代
+码清单13-5所示。
+代码清单 13-5 优化后的结果
+module（
+tt.func public @asm_in_1oop（%arg0:Itt.ptrsb£16> （tt.divisibility = 16 : 132））
+attributes （noinline = false） （
+%C0_132 = arith.constant 0:132
+%c1_132 = arith.constant 1:132
+%c0_164 = arith.constant 0:164
+%C128_164 = arith.constant 128 :164
+%0 = tt.make_range （end = 16 :132,start
+= 0:132）：tensor<16x132>
+81 = arith.extai 8c0_132 :132 to 164
+82 = arith.extsi 8c0_i32 :132 to 164
+%3:2 = scf.for %argl = %00_132 to %c1_132 atep %c1_132 1ter_args （8arg2 = 81，
+8arg3 = 82） -> （164,164）：132｛
+%4:2=tt.elementwise_inline_asm
+"asm_multiple_results" （constralnts = "ar，=工，工"，
+Packed_element = 1 :132,Pure = true） %0:tensor<16x132> -> tensor<16x116>，
+85 = arith.extei 8c0_132 :132 to 164
+86 = arith.addi &arg2,85：164

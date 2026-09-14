@@ -1,0 +1,59 @@
+第13章 Triton DSL 的设计与编译优化
+必
+335
+<lsizePerThread = ［1,41,threadsPerWarp = ［1,32］，warpaPerCTA = ［4,1），order =
+［1, 01）2>
+%10 = triton_gpu.local_alloc ：（）-> Itt.memdesc<2×128x32xf16，#triton_gpu.
+shareds（vec = 8, perPhase = 2,maxPhase = 4, order = ［1, 01,hasLeadingoffset =
+false）>，#triton_gpu.shared.
+_memory,mutable>
+%11 = triton_gpu.local_aL1oc
+：（）-> Itt.memdesc<2x32x128xf16，#triton_gpu.
+shared<（vec = 8, perPhase = 1, maxPhase = 8, order = ［1, 01,hasleadingoffset =
+falsel>，#triton_gpu.shared_memory, mutable>
+%C-1_132 = arith.constant -1 :132
+%c0_132 = arith.constant 0:132
+%c1_132 = arith.constant 1:132
+%c2
+_132 = arith.constant 2:132
+%cO
+_132.
+-6=arith.constant 0:132
+%c0_132_7 = arith.constant 0:132
+%12:5 = sCf.fr %ar = %rg to te
+- %9，%arg8 - %cst_3，%arg9 = %c-1_132，%ar910 = %c-1_132） -> （tensor<128x32x!tt.
+Ptr<f16>，#triton_gpu.blocked<（sizePerThread = ［1,4］， threadsPerWarp = ［4,8］、
+warpsPerCTA = ［4,1］，order = ［1,011>>，tensor<32x128xltt.ptrsf16>，#riton_gpu.
+blocked<（sizePerThread =［1, 4］， threadsPerWarp = ［1,32］，warpsPerCTA =［4,1］、
+order = ［1, 01）>>， tensor<128x128xf32，#triton_gpu.nvidia_mma<（versionajor = 2，
+versionMinor = 0,warpsPerCTA = ［4,11,instrshape = ［］1>>，132,132）｛
+%13 = arith.addi %arg9，%c1_132 :132
+%14 = arith.cmpi slt，%13，%c2_132:132
+%1.5 = arith.select %14，%13，%c0_132:132
+%16 = arith.addi %arg10，%c1_132:132
+%17 = arith.cmpi slt，%16，%c2_132:132
+%18 = arith.select %17，%16，%c0_132:132
+819 = tziton_gpu.memdesc_aubview 810［815,8c0_132_6,8c0_132_61:Itt.mendesc
+<2×128x32xf16，#triton_gpu.shared<｛vec = 8, perPhase = 2,maxPhase = 4，
+order =
+［1,01,hasleadingoffset = false）>， #triton_gpu.shared_memory, mutable> -> Itt.
+mendesC<128x32xf16，#triton_gpu.shared<（vec = 8, PerPhase = 2, maxPhase = 4,order =
+［1,01,hasLeadingoffset = false）>，#triton_gpu.shared_memory,mutable>
+820 = triton_gpu.async_copy_global_to_local 8arg6, 819 :tensor<128x32x!tt.
+Ptr<f16>，#triton_gpu.blocked<｛sizePerThread = ［1,4］，threadsPerNarP = ［4,81，
+wazpsPezCTA = ［4,1］，order = ［1,01）>> -><128x32x£16，#triton_gpu.shared<（vec = 8，
+perPhase = 2,maxPhase = 4, order = ［1,0］，hasleadingoffset = false）>，#triton_gpu.
+Bhared_memory,mutable>
+821= triton_gpu.async_commit_group 820
+822 = triton_gpu.aaync_wait 821 （num = 0:132）
+823 = triton_gpu.mendesc_subview 810［818,8c0_132_6,8c0_132_61:Itt.memdesc
+<2×128×32x£16，#triton_gpu.shared<（vec = 8,perPhase = 2,maxPhase = 4,order =
+［1,01,hasleadingoffset = false）>，#triton_gpu.shared_memory, mutable> -> ！tt.
+nemdesC<128x32xf16，#triton_gpu.shared<（vec = 8,perPhase = 2,maxPhase = 4,order=
+［2,01,hasteadingoffset = false）>，#triton_gpu.shared_mamory,mutable>
+824 = triton_gpu.local_load 823 token 822:Itt.memdesc<128x32x£16，#triton_
+gPu.shared<（vec = 8,perPhase = 2,maxPhase = 4,order =［1,0］，hasleadingoffset
+= false）>，#triton_gpu.shared_memory,mutable> -> tensor<128x32x£16，#triton_gPu.
+blocked<（eizePerrhread = ［1, 4］， threadsPerWarp =［4，8］，warpsPerCTA = ［4,1］、
+order = ［1, 01>>
+%25 = triton_gpu.convert_layout %24:tensor<128x32xf16，#riton_gpu.

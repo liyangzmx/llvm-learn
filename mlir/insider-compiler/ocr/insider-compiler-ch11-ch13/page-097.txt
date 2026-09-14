@@ -1,0 +1,54 @@
+第13 章 Triton DSL 的设计与编译优化
+333
+instrshape = ［］］>，kWidth = 2）2>
+%15 = tt.load %arg7，%cst_1，%cst_2:tensor<32x128xItt.Ptr<f16>，#tz1ton_
+gpu.blocked<（sizePerThread = ［1,4］，threadsPerWarp = ［1,32］，warpsPerCTA =［4,1］、
+order = ［1,01）>>
+%16 = triton_gpu.convert_layout %15 :tensor<32x128xf16，#triton_gpu.
+blocked<（sizePerThread = 〔1,4］，threadsPerWarp = ［1, 32］，warpsPerCTA = ［A,1］，
+order =［1,01）>> -> tensor<32×128xf16，#triton_gpu.dot_op<lopIdx = 1, parent
+#triton_gpu.nvidia_mma<（versionMajor = 2, versionMinor = 0, warpsPerCTA = ［4,1］，
+instrshape = ［］ ）>，kWidth = 2）>>
+%17 = tt.dot %14，%16，%arg8:tensor<128x32xf16，#triton_gpu.dot_op<lopIdx
+= 0,parent = #riton_gpu.nvidla_mma<lversionMajor - 2, verslonMinor = 0，
+warpsPerCTA= ［4,1］，
+instrshape = ［］）>，kWidth = 2）>> * tensor<32×128x£16，
+#triton_gpu.dot_op<（opIdx = 1, Parent = #triton_gpu.nvidia_mma<lversionMajor =
+2, versionMinor
+= 0,warpsPerCTA = ［4,1］，instrShape = ［］）>， kWidth = 2）2> ->
+tensor<128×128xf32，
+#triton_gpu.nvidia_mma<（versionMajor = 2, versionMinor = 0，
+warpsPerCTA =［4,11、instrShape = ［J）>>
+%18 = tt.addptr %arg6，%cst_4：tensor<128x32x!tt.ptr<£16>，#triton_gpu.
+blocked<（sizePerThread = ［1, 4］，threadsPerwarp = ［4, 8］，warpsPerCTA =［4,1］、
+order = ［1,01）>>，tensor<128x32x132，#triton_gpu.blocked<（sizePerThread = ［1,4］，
+threadsPerWarp = ［4,81,warpsPerCTA = ［4,11,order = ［1,01）>>
+= tt.addptr %arg7，%cst_5:tensor<32x128x!tt.ptr<f16>， #triton_gpu.
+blocked<（sizePerrhread = ［1, 4］，threadsPerWarp = ［1,32］， warpsPerCTA = ［4,1］，
+order =［1,0］）>>，tensor<32x128x132，#triton_gpu.blocked<（sizePerThread = ［1,4］、
+threadsPerWarp = ［1,32］、warpsPerCTA = ［4,11,order = ［1,0］］>>
+%18，%19，%17：tensor<128x32x!tt.ptz<t16>，#riton_gpu.
+blocked<（sizePerThread= ［1，
+4］，threadsPerWarp = ［4,8］，warpsPerCTA =［4，1］，
+order =［1,01）>>，tensor<32x128x!tt.Ptr<f16>，#triton_gpu.blocked<｛sizePerrhread
+4］，threadsPerWarp = ［1，
+32］，warpsPerCTA = ［4,11,order = ［1, 0］1>>，
+tensor<128x128xf32，#triton_gpu.nvidia_mma<（versionMajor = 2, versionMinor = 0，
+warpsPerCTA =［4,11,instrShape = ［1）>>
+tt.return
+第3步：将第1步中的tt.load 指令替换成 triton_gpu.async_copy_global_to_Jocal 和数据预
+取指令，结果如代码清单13-42 所示。
+代码清单 13-42 用 triton_gpu.async_copy_global_to_local 和数据预取指令替换 tt.load 指令后的代码
+module attributes （"triton_gpu.num-ctas"= 1 :132，
+"triton_gpu.num-warps" = 4：
+132）｛
+tt.func @matmul_10op （%arg0:index，
+%arg1:index，%arg2: index，%arg3：！tt.ptr<f16>
+｛tt.divisibility
+= 16：132），%arga：！tt.ptr<f16> （tt.divisibility = 16 :132））1
+%0 = tt.splat %arg3：！tt.ptrsf16> -> tensor<128x32x!tt.ptr<f16>，#triton_gpu.
+blocked<（sizePerThread = ［1, 4］，threadsPerNarp = ［4,8］，warpsPerCTA = ［4,1］、
+order = ［1,01）>>
+gpu.slice<ldim - 0, parent = #riton_gpu.blocked<（sizePerThread ［1,4］，
+threadsPerWarp =［4,8］，warpsPerCTA = ［4,11,order = ［1,01）>）>>
+%2 = tt.expand_dims %1 laxis = 0:i32）：tensor<32x132，#triton_gpu.slices（dim

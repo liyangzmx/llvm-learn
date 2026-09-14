@@ -1,0 +1,55 @@
+334 第三部分 MLIR 实战项目剖析
+=0,parent = #triton_gpu.blocked<（sizePerThread = ［1,4］，threadsPerWarp - ［4，
+warpsPerCTA = ［4，
+11,order = ［1,01）2）>> -> tengor<1x32x132，#tr1ton_gpu.
+blockeds（sizePerThread - ［1,4］，threadsPerwarp - ［4,81,warpaPerCTA =14,11，
+order = ［1,0］）>>
+%3 = tt.broadcast %2 :tensor<1x32x132，#triton_gpu.blocked<（a zePermhread = ［1, 4］，
+threadsPerWarp = ［4,8］，warpsPerCTA = ［4,1］，order = ［1,01）>> -> tensor<128x32x132，
+#triton_gpu.blocked<（sizeRerrhread = ［1,4］，threadsPerWarp = ［4,81,warpsPerCTA =
+［4、1］，order = ［1,011>>
+%4 = tt.addptr %0，%3:tengor<128x32xltt.Ptrsf16>，#triton_gpu.
+blocked<（sizePerThread - ［1, 41,threadsPerWarp = ［4,81,warpsPerCTA = ［4,11，
+order =［1,01）>>，tensor<128x32x132，#triton_gpu.blocked<｛sizePerThread = ［1, 41，
+threadsPerWarp = ［4,81,warPsPerCTA = ［A,11,order = ［1,01）2>
+%5 = tt.splat %argA：！tt.ptr<£16> -> tensor <32×128x!tt.Ptr<£16>，#triton_gPu.
+blocked<lslzePerrhread = ［1, 4］，threadsPerWarp = ［1,32］，warpsPerCTA = ［A, 11，
+order = ［1,0］）>>
+%6 = tt.make_range （end - 128：132,start =0:132）：tensor<128x132，
+#triton_gpu.slice<ldim = 0, parent = #triton_gpu.blocked<（sizePerThread - ［1, 4］，
+threadsPerWarp = ［1,32］，warpsPerCTA = ［4,1］，order = ［1,01）>）>>
+%7 = tt.expand_dims %6 （axis = 0:132）：tensor<128x132，#triton_gpu.s1icesldin
+= 0,parent = #triton_gpu.blocked<（sizePerThread - ［1, 41, threadsPerWarp -I1，
+32］，warpsPerCTA =［4,1］， order -［1,011>）>>-> tensor<1x128x132，#triton_gPu.
+blocked<（sizePerThread - ［1,4］，threadsPerwarp - ［1, 32］，warpsPerCTA = ［4,1］、
+order = ［1,01）>>
+%8 = tt.broadcast %7： tensor<1x128x132，#triton_gpu.blocked<（sizePerThread
+= ［1,4］，
+threadsPerWarp= ［1、
+32］、warpsPerCTA = ［4,11,order =［1、0］］>> ->
+tensor<32x128x132，#triton_gpu.blocked<（sizePerThread - ［1,4］，threadsRerWarp -
+［1、32］、warpsPerCTA = ［4,11,order = ［1,01）>>
+= tt.addptr %5，
+%8：tengor<32x128x!tt.ptrcf16>，#riton_gPu.
+blocked<（sizePerrhread - ［1、4］，threadsPerWarp = ［1,32］， warpsPerCTA = ［4,1］、
+order = ［1,01）>>，tensor<32x128x132，#triton_gpu.blocked<（sizePerrhread = ［1,4］，
+threadsPerWarp = ［1,32］，warpsPerCTA = ［4,11,order = ［1,01）>>
+%cst =arith.constant densestrue>：tengor<128x32x11，#riton_gpu.
+blocked<IsizePerrhread = ［1,4］，threadsPerWarp =［4,8］， warpsPerCTA = ［4,11，
+order =［1,0］）>>
+%cst_0 = arith.constant dense<0.000000e+00>：tensor<128x32xf16，#tziton_gPu.
+blocked<｛sizePerThread = ［1,41，threadsPerWarp = ［4,8］，warpsPerCTA = ［4,1］、
+order = ［1,0］）>>
+%cst_1 =arith.constant densestrue>：tensor<32x128x11，#riton_gpu.
+blocked<lsizePerThread = ［1,4］，threadsPerWarp = ［1,32］，warpsPerCTA = ［4，11、
+order = ［1,0］）>>
+%cst_2 = arith.constant dense<0.000000e+00>：tensor<32×128xt16，#triton_gpu.
+blocked<（sizePerrhread = ［1、4］，threadsPerWarp =［1,32］，warpsPerCTA = （4,11、
+order = ［1,0］）>>
+%cst_3 = arith.constant dense<0.000000e+00>：tensor<128×128xf32，#tziton_gpu.
+nvidla_mma<（verslonMajor = 2, verslonMinor = 0, warpsPerCTA = ［4,1］，InstrShape =
+［］）>>
+%cst_A= arith.constant dense<4>：tensor<128x32x132，#r1ton_gPu.
+blocked<（slzePerThread = ［1, 41,threadsPerWarp =［4,8］， warpsPerCTA = ［4,11、
+order = ［1,0］）>>
+%cat_5 - arith.constant dense<4>：tensor<32×128x132，#tr1ton_gpu.blocked

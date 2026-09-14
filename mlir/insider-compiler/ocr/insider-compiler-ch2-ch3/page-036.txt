@@ -1,0 +1,39 @@
+第3章 类型、属性、操作和方言详解 51
+2.类型转换
+使用 create（函数创建的具体操作对象类型 Operation*。若要获取具体的类型指针，则
+需通过类型转换来实现。例如，若想得到 AddIOp 类型的指针，则要在代码清单3-24中执行
+dyn_cast<OpIy>（实际上是 dyn_cast<AddlOp>）。
+再次回顾图3-2，可以发现 Operation 类与 AddIOp 类并无继承关系（AddIOp 类仅包含一
+个 Operation*类型的字段）。那么，为何能够使用 dyn_cast 实现类型转换呢？这涉及LLVM框
+架提供的动态转换能力。鉴于这部分知识与标准C++ 有所差异，下面展开介绍一下。
+在C++中，dynamic_cast 可将基类指针动态转换为派生类指针，但前提是基类需实现虚
+函效。这是因为 dynamic_cast 依赖 RTTI（RunTime-Type-Info，运行时类型信息），而RTTI
+在实现过程中又依赖虚指针和虚表。由此便产生一个问题：没有虚函数的继承关系无法使用
+dynamio_cast，否则会在编译时报错，即 dynamic_cast 无法处理此类场景。
+实际上，这一约束并非十分合理，我们更期望在继承关系中从基类指针转换为派生类指
+针时都能使用类似的动态转换功能。为此，LLVM 提供了 dyn_ cast 来实现这一需求。下面以
+Operation*到AddIOp*的转换为例简要介绍 dyn_cast 的实现。使用 dyn_ cast 进行措针转换实
+现代码如代码清单3-25 所示。
+代码清单 3-25 使用dyn_cast 进行指针转换
+template <typename To,typename From>
+［［nodiscard］］ inline decltype （auto）dyn_cast （From *Val） ｛
+assert （detail：：isPresent （Val） && "dyn_cast on a non-existent value"）；
+return CastInfo<To, From *>：：doCastIfPossible （Val）；
+从代码清单3-25 可以看出，dyn_cast 的实现依赖于 Castinfo 类中的doCastlfP ossible0 函
+数。MLIR 框架 Operation 专门定义的 CastInfo 实现如代码清单 3-26所示。
+代码清单 3-26 MLIR 框架为 Operation 专门定义的Castlnfo 实现
+template <typename T>
+struct CastInfo<T，：：mlir：：Operation *>
+：public ValueFromPointerCast<T，：：mlir：：Operation，
+CastInfo<T，：：mlir：：Operation *>>1
+/*isPossible（）函数主要用于确定Operation*是否可以转换为类型工，这里调用classof（）函数进行判断
+*/
+〕；
+static bool isPossible（：：mlir：：Operation *op）｛ return T：：classof （op）；）
+template <typename To, typename From, typename Derived = void>
+struct ValueFromPointerCast
+：public CastIsPossible<ro,From *>，
+public NullableValueCastFailed<To>，
+public DefaultDoCastIfPossible<
+To,From *，
+detail：：SelfType<Derived, ValueFromPointerCast<To,From>>>（

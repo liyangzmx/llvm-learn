@@ -11,9 +11,7 @@
 
 为什么需要指令调度？这和现代 CPU 架构相关。现代 CPU 一般都是流水线工作，例如在一个典型的流水线中单条指令的执行至少包括取指令、译码、执行、回写 4 个阶段。假设每个阶段的执行时间是一个时钟周期，功能单元串行执行，那么一条指令的执行时间就是 4 个周期，如图 8-1 所示。在 CPU 执行指令的 4 个时钟周期里，取指令单元只在第一个时钟周期里工作，且取指令单元工作时其余 3 个时钟周期都处于空闲状态，其他 3 个执行单元工作时也是如此，因此 CPU 总体执行效率很低。
 
-![图 8-1 CPU 单条指令执行过程](assets/figures/p160-8-1.png)
-
-**图 8-1 CPU 单条指令执行过程**
+![图 8-1](assets/figures/p160-8-1.png)
 
 一条 CPU 流水线工作示意图如图 8-2 所示。引入流水线工作模式后，后 3 个工作单元除了在前 3 个时钟周期可以偷懒外，其余的时间都不能闲着。从第 2 个时钟周期开始，当译码单元在翻译指令 1 时，取指令单元要接着去取指令 2。从第 3 个时钟周期开始，当执行
 
@@ -21,9 +19,7 @@
 
 单元执行指令 1 时，译码单元也不能闲着，要接着去翻译指令 2，而取指令单元要去取指令3。从第 5 个时钟周期开始，每个电路单元都会进入满荷负载工作状态，源源不断地执行一条条指令。
 
-![图 8-2 一条 CPU 流水线工作示意图](assets/figures/p161-8-2.png)
-
-**图 8-2 一条 CPU 流水线工作示意图**
+![图 8-2](assets/figures/p161-8-2.png)
 
 引入流水线后，虽然每一条指令执行流程不变，还是需要 4 个时钟周期，但是从整条流水线的输出看，差不多平均每个时钟周期都能执行一条指令。原来执行一条指令需要 4个时钟周期，现在平均只需要 1 个时钟周期，CPU 性能提升了近 3 倍。
 
@@ -71,7 +67,7 @@
 
 过程中，由于存在依赖冲突、结构冲突等导致的 CPU 流水线停顿。
 
-○二 在线论文地址为 https://lup.lub.lu.se/luur/download?func=downloadFile&recordOld=9079542&fileOld=9079543。
+○二 在线论文地址为 https://lup.lub.lu.se/luur/download?func=downloadFile&amp;recordOld=9079542&amp;fileOld=9079543。
 
 <!-- PDF page 163; printed page 150 -->
 
@@ -79,9 +75,7 @@
 
 LLVM 实现了多种指令调度的算法，基本的思路都是构建指令间的依赖图，基于依赖图进行拓扑排序。调度算法可以在 LLVM 后端的不同阶段实施。在图 8-3 中的①、②、③阶段都可以配置调度算法。
 
-![图 8-3 调度算法实施阶段](assets/figures/p163-8-3.png)
-
-**图 8-3 调度算法实施阶段**
+![图 8-3](assets/figures/p163-8-3.png)
 
 为什么要在多个阶段配置调度算法？根本原因是指令调度和寄存器分配（第 10 章介绍）会相互影响。指令调度会调整寄存器的位置，影响寄存器的生命周期，从而影响寄存器分配；同理，寄存器分配选择物理寄存器会影响指令依赖，从而影响指令调度。所以 LLVM设计了 3 个可以配置调度算法的阶段，具体如下。
 
@@ -97,35 +91,35 @@ LLVM 实现了多种指令调度的算法，基本的思路都是构建指令间
 
 虽然这三个阶段配置的调度算法实现略有不同（原因是输入不同，如图 8-3 所示），但算法原理相似，有很多代码可以复用。针对不同阶段和具体算法，LLVM 实现的调度类UML 如图 8-4 所示。
 
-![图 8-4 调度类的 UML](assets/figures/p163-8-4.png)
-
-**图 8-4 调度类的 UML**
+![图 8-4](assets/figures/p163-8-4.png)
 
 <!-- PDF page 164; printed page 151 -->
 
 这些不同调度算法对应的实现作用于不同的 IR 输入，如表 8-1 所示。
 
-**表 8-1 调度算法在 LLVM 中对应的实现**
+![表 8-1 调度算法在 LLVM 中对应的实现](assets/figures/p164-table-8-1.png)
 
-调度器 基于 IR 输入 实现类 和寄存器分配的关系
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-Linearize SelectionDAG ScheduleDAGLinearize pre-RA（寄存器分配前，下同）
+```text
+表8-1 调度算法在LLVM中对应的实现
 
-Fast SelectionDAG ScheduleDAGFast pre-RA
+    调度器       基于IR输入        实现类           和寄存器分配的关系
+  Linearize   SelectionDAG ScheduleDAGLinearize pre-RA（寄存器分配前，下同）
+  Fast        SelectionDAG ScheduleDAGFast pre-RA
+  BURR List   SelectionDAG ScheduleDAGRRList pre-RA
 
-BURR List SelectionDAG ScheduleDAGRRList pre-RA
+  Source List SelectionDAG ScheduleDAGRRList pre-RA
+  Hybrid List SelectionDAG ScheduleDAGRRList pre-RA
+  Pre-RA-MISched MachineInstr ScheduleDAGMILive pre-RA
 
-Source List SelectionDAG ScheduleDAGRRList pre-RA
+  SMS         MachineInstr SwingSchedulerDAG pre-RA
+  Post-RA-MISched MachineInstr ScheduleDAGMI post-RA（寄存器分配后，下同）
+  Post-RA-TDList MachineInstr SchedulePostRATDList post-RA
+```
 
-Hybrid List SelectionDAG ScheduleDAGRRList pre-RA
-
-Pre-RA-MISched MachineInstr ScheduleDAGMILive pre-RA
-
-SMS MachineInstr SwingSchedulerDAG pre-RA
-
-Post-RA-MISched MachineInstr ScheduleDAGMI post-RA（寄存器分配后，下同）
-
-Post-RA-TDList MachineInstr SchedulePostRATDList post-RA
+</details>
 
 这些调度算法将在后续章节一一展开介绍。
 
@@ -133,7 +127,7 @@ Post-RA-TDList MachineInstr SchedulePostRATDList post-RA
 
 指令调度的算法都是以拓扑排序为基础，每条指令按照依赖关系构成了 DAG 的节点，因此本节简要介绍一下拓扑排序算法。
 
-对于一个 DAG，记为 G<E, V>，拓扑排序是将 G 中所有的顶点排成一个线性序列，对于图中任意一对顶点 u 和 v(u, v ∈ V)，如果边 <u, v> ∈ E(G)，则 u 出现在 v 之前。这样的线性序列被称为满足拓扑次序的序列，寻找线性序列的过程称为拓扑排序。拓扑排序的实现常常需要借助队列，步骤大致如下。
+对于一个 DAG，记为 G&lt;E, V&gt;，拓扑排序是将 G 中所有的顶点排成一个线性序列，对于图中任意一对顶点 u 和 v(u, v ∈ V)，如果边 &lt;u, v&gt; ∈ E(G)，则 u 出现在 v 之前。这样的线性序列被称为满足拓扑次序的序列，寻找线性序列的过程称为拓扑排序。拓扑排序的实现常常需要借助队列，步骤大致如下。
 
 1）遍历图中所有的节点，将入度为 0 的节点放入队列。
 
@@ -141,17 +135,13 @@ Post-RA-TDList MachineInstr SchedulePostRATDList post-RA
 
 3）重复以上步骤，直到队列为空。
 
-**图 8-5 展示了一个拓扑排序的完整过程。假设原始 DAG 如图 8-5a 所示，因为其中只**
-
-有 a 的入度为 0，所以 a 会被最先消费并从 DAG 中删除，然后更新相邻节点 b、c、d 的入度，得到结果如图 8-5b 所示。重复该过程，依次消费节点 c、b、f、d，分别如图 8-5c～图 8-5f 所示。整个图拓扑排序的最终结果为 acbfde。
+图 8-5 展示了一个拓扑排序的完整过程。假设原始 DAG 如图 8-5a 所示，因为其中只有 a 的入度为 0，所以 a 会被最先消费并从 DAG 中删除，然后更新相邻节点 b、c、d 的入度，得到结果如图 8-5b 所示。重复该过程，依次消费节点 c、b、f、d，分别如图 8-5c～图 8-5f 所示。整个图拓扑排序的最终结果为 acbfde。
 
 指令调度算法会在拓扑排序的基础上进行增强，主要是在拓扑排序的第二步通过多种启发式因素计算出队列中调度优先级最高的节点，然后将该节点作为调度结果。
 
 <!-- PDF page 165; printed page 152 -->
 
-![图 8-5 拓扑排序过程](assets/figures/p165-8-5.png)
-
-**图 8-5 拓扑排序过程**
+![图 8-5](assets/figures/p165-8-5.png)
 
 ## 8.2 Linearize 调度器
 
@@ -205,9 +195,7 @@ t30：ch = JMP_1 BasicBlock：ch<_ZNst16allocator_exit.i.i.i.i 0x55556eb244c0>�
 
 为 SelectionDAG 中的 SDNode 构造依赖图，并计算各个 SDNode 的入度。其过程为自上向下依次遍历 SelectionDAG 的指令，根据指令之间的依赖关系在依赖图中添加相关依赖，并计算入度。
 
-**图 8-6 展示了基于代码清单 8-1 所构造的依赖图。以指令 t49 ：i64, i32 = SUB64rr, t46,**
-
-t12 为例，它的操作数分别为 t46、t12，且都是数据依赖关系，因此需要为 t49 和 t46、t12建立数据依赖，并且 t49 的操作数 0 指向 t46，t49 的操作数 1 指向 t12，同时分别增加 t46、t12 的入度。
+图 8-6 展示了基于代码清单 8-1 所构造的依赖图。以指令 t49 ：i64, i32 = SUB64rr, t46, t12 为例，它的操作数分别为 t46、t12，且都是数据依赖关系，因此需要为 t49 和 t46、t12建立数据依赖，并且 t49 的操作数 0 指向 t46，t49 的操作数 1 指向 t12，同时分别增加 t46、t12 的入度。
 
 在基本块遍历完成时，会增加一个虚拟的 Graph Root 节点，让 Graph Root 指向基本块的最后一条指令，Graph Root 不是基本块的指令节点，只是用来标记这个基本块的退出位置，自底向上地从 Graph Root 开始调度指令。
 
@@ -231,9 +219,7 @@ t12 为例，它的操作数分别为 t46、t12，且都是数据依赖关系，
 
 <!-- PDF page 167; printed page 154 -->
 
-![图 8-6 SelectionDAG 基本块依赖图](assets/figures/p167-8-6.png)
-
-**图 8-6 SelectionDAG 基本块依赖图**
+![图 8-6](assets/figures/p167-8-6.png)
 
 此时，Sequence 中的调度结果为 t30。
 
@@ -245,13 +231,9 @@ t12 为例，它的操作数分别为 t46、t12，且都是数据依赖关系，
 
 组。从右向左遍历 t64 的操作数，首先是处理节点 t43，并将 t43 的入度设置为 0，然后处理节点 t27，得到的局部依赖图如图 8-8 所示。
 
-![图 8-7 t30 调度后的局部依赖图](assets/figures/p168-8-7.png)
+![图 8-7](assets/figures/p168-8-7.png)
 
-**图 8-7 t30 调度后的局部依赖图**
-
-![图 8-8 t45、t64 调度后的局部依赖图](assets/figures/p168-8-8.png)
-
-**图 8-8 t45、t64 调度后的局部依赖图**
+![图 8-8](assets/figures/p168-8-8.png)
 
 此时，Sequence 中的调度结果为 t30、t45、t64。
 
@@ -261,81 +243,54 @@ t12 为例，它的操作数分别为 t46、t12，且都是数据依赖关系，
 
 <!-- PDF page 169; printed page 156 -->
 
-**表 8-2 使用 Linearize 算法调度前后的效果比较**
+![表 8-2 使用 Linearize 算法调度前后的效果比较](assets/figures/p169-table-8-2.png)
 
-调度前 调度后
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-t0：ch，glue = EntryToken t0：ch，glue = EntryToken
+```text
+表8-2 使用Linearize算法调度前后的效果比较
 
-t12：i64，ch = CopyFromReg t0，Register：i64 %24 t2：i64，ch = CopyFromReg t0，Register：i64 %35
+             调度前                         调度后
+  t0：ch，glue = EntryToken      t0：ch，glue = EntryToken
+  t12：i64，ch = CopyFromReg t0，Register：i64 %24 t2：i64，ch = CopyFromReg t0，Register：i64 %35
+  t2：i64，ch = CopyFromReg t0，Register：i64 %35 t5：i64，i32 = SAR64ri exact t2，TargetConstant：
+  t5：i64，i32 = SAR64ri exact t2，TargetConstant： i8<3>
+ i8<3>                         t7：ch = CopyToReg t0，Register：i64 %36，t5
+  t8：i64 = MOV32ri64 TargetConstant：i64<1> t8：i64 = MOV32ri64 TargetConstant：i64<1>
+  t59：i64，i32 = SUB64ri8 t5，TargetConstant： t59：i64，i32 = SUB64ri8 t5，TargetConstant：
+ i64<2>                      i64<2>
+  t67：ch，glue = CopyToReg t0，Register：i32 $eflags， t67：ch，glue = CopyToReg t0，Register：i32 $eflags，
+ t59：1                       t59：1
+  t62：i64 = CMOV64rr t8，t5，TargetConstant： t62：i64 = CMOV64rr t8，t5，TargetConstant：
+ i8<3>，t67：1                 i8<3>，t67：1
+  t46：i64，i32 = ADD64rr t62，t5 t46：i64，i32 = ADD64rr t62，t5
+  t49：i64，i32 = SUB64rr，t46，t12 t12：i64，ch = CopyFromReg t0，Register：i64 %24
+  t66：ch，glue = CopyToReg t0，Register：i32 $eflags， t49：i64，i32 = SUB64rr，t46，t12
+ t49：1                         t66：ch，glue = CopyToReg t0，Register：i32 $eflags，
+  t52：i64 = CMOV64rr t46，t12，TargetConstant： t49：1
+ i8<7>，t66：1                   t52：i64 = CMOV64rr t46，t12，TargetConstant：
+  t65：ch，glue = CopyToReg t0，Register：i32 $eflags， i8<7>，t66：1
+ t46：1                         t65：ch，glue = CopyToReg t0，Register：i32 $eflags，
+  t48：i64 = CMOV64rr t52，t12，TargetConstant： t46：1
+ i8<2>，t65：1                   t48：i64 = CMOV64rr t52，t12，TargetConstant：
+  t7：ch = CopyToReg t0，Register：i64 %36，t5 i8<2>，t65：1
+  t20：ch = CopyToReg t0，Register：i64 %37，t48 t20：ch = CopyToReg t0，Register：i64 %37，t48
+  t21：i64 = SUBREG_TO_REG，TargetConstant： t21：i64 = SUBREG_TO_REG，TargetConstant：
+ i64<0>，MOV32r0：i32，i32，TargetConstant：i32<6> i64<0>，MOV32r0：i32，i32，TargetConstant：i32<6>
+  t25：ch = CopyToReg t0，Register：i64 %137，t21 t25：ch = CopyToReg t0，Register：i64 %137，t21
+  t27：ch = TokenFactor t7，t20，t25 t27：ch = TokenFactor t7，t20，t25
+  t43：i32 = TEST64rr t48，t48   t43：i32 = TEST64rr t48，t48
+  t64：ch，glue = CopyToReg t27，Register：i32 $eflags， t64：ch，glue = CopyToReg t27，Register：i32
+ t43                         $eflags，t43
+  t45：ch = JCC_1 BasicBlock：ch<_ZNst12_Vector_ t45：ch = JCC_1 BasicBlock：ch<_ZNst12_Vector_
+ allocate.i.i.i 0x55556eb245c0>，TargetConstant：i8<4>， allocate.i.i.i 0x55556eb245c0>，TargetConstant：
+ t64，t64：1                   i8<4>，t64，t64：1
+  t30：ch = JMP_1 BasicBlock：ch<_ZNst16allocator_ t30：ch = JMP_1 BasicBlock：ch<_ZNst16allocator_
+ exit.i.i.i.i 0x55556eb244c0>，t45 exit.i.i.i.i 0x55556eb244c0>，t45
+```
 
-t2：i64，ch = CopyFromReg t0，Register：i64 %35 t5 ：i64，i32 = SAR64ri exact t2，TargetConstant ：
-
-t5 ：i64，i32 = SAR64ri exact t2，TargetConstant ： i8<3>
-
-i8<3> t7：ch = CopyToReg t0，Register：i64 %36，t5
-
-t8：i64 = MOV32ri64 TargetConstant：i64<1> t8：i64 = MOV32ri64 TargetConstant：i64<1>
-
-t59 ：i64，i32 = SUB64ri8 t5，TargetConstant ： t59 ：i64，i32 = SUB64ri8 t5，TargetConstant ：
-
-i64<2> i64<2>
-
-t67：ch，glue = CopyToReg t0，Register：i32 $eflags， t67：ch，glue = CopyToReg t0，Register：i32 $eflags，
-
-t59：1 t59：1
-
-t62 ：i64 = CMOV64rr t8，t5，TargetConstant ： t62 ：i64 = CMOV64rr t8，t5，TargetConstant ：
-
-i8<3>，t67：1 i8<3>，t67：1
-
-t46：i64，i32 = ADD64rr t62，t5 t46：i64，i32 = ADD64rr t62，t5
-
-t49：i64，i32 = SUB64rr，t46，t12 t12：i64，ch = CopyFromReg t0，Register：i64 %24
-
-t66：ch，glue = CopyToReg t0，Register：i32 $eflags， t49：i64，i32 = SUB64rr，t46，t12
-
-t49：1 t66：ch，glue = CopyToReg t0，Register：i32 $eflags，
-
-t52 ：i64 = CMOV64rr t46，t12，TargetConstant ： t49：1
-
-i8<7>，t66：1 t52 ：i64 = CMOV64rr t46，t12，TargetConstant ：
-
-t65：ch，glue = CopyToReg t0，Register：i32 $eflags， i8<7>，t66：1
-
-t46：1 t65：ch，glue = CopyToReg t0，Register：i32 $eflags，
-
-t48 ：i64 = CMOV64rr t52，t12，TargetConstant ： t46：1
-
-i8<2>，t65：1 t48 ：i64 = CMOV64rr t52，t12，TargetConstant ：
-
-t7：ch = CopyToReg t0，Register：i64 %36，t5 i8<2>，t65：1
-
-t20：ch = CopyToReg t0，Register：i64 %37，t48 t20：ch = CopyToReg t0，Register：i64 %37，t48
-
-t21 ：i64 = SUBREG_TO_REG，TargetConstant ： t21 ：i64 = SUBREG_TO_REG，TargetConstant ：
-
-i64<0>，MOV32r0：i32，i32，TargetConstant：i32<6> i64<0>，MOV32r0：i32，i32，TargetConstant：i32<6>
-
-t25：ch = CopyToReg t0，Register：i64 %137，t21 t25：ch = CopyToReg t0，Register：i64 %137，t21
-
-t27：ch = TokenFactor t7，t20，t25 t27：ch = TokenFactor t7，t20，t25
-
-t43：i32 = TEST64rr t48，t48 t43：i32 = TEST64rr t48，t48
-
-t64：ch，glue = CopyToReg t27，Register：i32 $eflags， t64 ：ch，glue = CopyToReg t27，Register ：i32
-
-t43 $eflags，t43
-
-t45 ：ch = JCC_1 BasicBlock ：ch<_ZNst12_Vector_ t45：ch = JCC_1 BasicBlock：ch<_ZNst12_Vector_
-
-allocate.i.i.i 0x55556eb245c0>，TargetConstant ：i8<4>， allocate.i.i.i 0x55556eb245c0>，TargetConstant ：
-
-t64，t64：1 i8<4>，t64，t64：1
-
-t30 ：ch = JMP_1 BasicBlock ：ch<_ZNst16allocator_ t30：ch = JMP_1 BasicBlock：ch<_ZNst16allocator_
-
-exit.i.i.i.i 0x55556eb244c0>，t45 exit.i.i.i.i 0x55556eb244c0>，t45
+</details>
 
 ## 8.3 Fast 调度器
 
@@ -371,11 +326,7 @@ LLVM 通过编译选项 -pre-RA-sched=fast 来使用 Fast 调度器，调度算�
 
 实现。
 
-下面依然以代码清单 8-1 的 SelectionDAG 为例，Fast 调度器构造的 SUnit 依赖图如
-
-**图 8-9 所示。示例中的 SUnit 标识了其对应的 SDNode 节点，比如 SUnit[6] 对应的是 t2。**
-
-SUnit 的依赖边有两种类型：蓝色虚线的边是 Barrier 类型（SDNode 之间的 chain 依赖关系就是 Barrier 类型），黑色实线的边是 data 依赖类型。和 SDNode 依赖图相比，SUnit 依赖图的节点数量略有减少，主要是它把具有 glue 属性的 SDNode 序列合成为一个 SUnit 节点，比如图 8-9 中 SUnit[3] 节点表示具有 glue 属性的 t48 和 t65 的序列。
+下面依然以代码清单 8-1 的 SelectionDAG 为例，Fast 调度器构造的 SUnit 依赖图如图 8-9 所示。示例中的 SUnit 标识了其对应的 SDNode 节点，比如 SUnit[6] 对应的是 t2。SUnit 的依赖边有两种类型：蓝色虚线的边是 Barrier 类型（SDNode 之间的 chain 依赖关系就是 Barrier 类型），黑色实线的边是 data 依赖类型。和 SDNode 依赖图相比，SUnit 依赖图的节点数量略有减少，主要是它把具有 glue 属性的 SDNode 序列合成为一个 SUnit 节点，比如图 8-9 中 SUnit[3] 节点表示具有 glue 属性的 t48 和 t65 的序列。
 
 建立依赖图后，Fast 调度器从 Graph Root 出发，自底向上地对依赖图执行拓扑排序。当SUnit 节点的 NumSuccsLeft 为 0 时，表明该节点的所有后继节点都已调度完成，可以添加该节点到待调度队列。Fast 调度器与后面介绍的更复杂的调度器都会使用 AvailableQueue 队列。在 Fast 调度器中 AvailableQueue 是普通的队列，每个 SUnit 的优先级都是一样的，但在后面介绍的调度器中它是一个优先级队列，会根据启发式因素来决定队列中节点的优先级。
 
@@ -383,23 +334,17 @@ SUnit 的依赖边有两种类型：蓝色虚线的边是 Barrier 类型（SDNod
 
 <!-- PDF page 171; printed page 158 -->
 
-![图 8-9 Fast 调度器算法构造的 SUnit 依赖图](assets/figures/p171-8-9.png)
-
-**图 8-9 Fast 调度器算法构造的 SUnit 依赖图**
+![图 8-9](assets/figures/p171-8-9.png)
 
 ### 8.3.2 物理寄存器依赖场景的处理
 
-所谓物理寄存器依赖场景，是指令之间存在物理寄存器的依赖关系，如图 8-10 所示。物理寄存器 rx 在指令③中开始被赋值，在指令①中被使用，这就是一个物理寄存器依赖的场景。调度器使用 LiveRegDefs 和 LiveRegGens 数组来分别记录这个序列的开始与结束指令的索引。这两个数组的长度都为 TRI->getNumRegs()，其中 TRI->getNumRegs() 为当前目标后端物理寄存器的数量。存放物理寄存器指令的索引数组结构如图 8-11 所示。
+所谓物理寄存器依赖场景，是指令之间存在物理寄存器的依赖关系，如图 8-10 所示。物理寄存器 rx 在指令③中开始被赋值，在指令①中被使用，这就是一个物理寄存器依赖的场景。调度器使用 LiveRegDefs 和 LiveRegGens 数组来分别记录这个序列的开始与结束指令的索引。这两个数组的长度都为 TRI-&gt;getNumRegs()，其中 TRI-&gt;getNumRegs() 为当前目标后端物理寄存器的数量。存放物理寄存器指令的索引数组结构如图 8-11 所示。
 
-![图 8-10 物理寄存器依赖示例](assets/figures/p171-8-10.png)
-
-**图 8-10 物理寄存器依赖示例**
+![图 8-10](assets/figures/p171-8-10.png)
 
 <!-- PDF page 172; printed page 159 -->
 
-![图 8-11 存放物理寄存器指令的索引数组结构](assets/figures/p172-8-11.png)
-
-**图 8-11 存放物理寄存器指令的索引数组结构**
+![图 8-11](assets/figures/p172-8-11.png)
 
 在图 8-10 中，LiveRegDefs[rx] 存放指令③的索引，LiveRefGens[rx] 存放指令①的索引。
 
@@ -415,9 +360,7 @@ T InsertCopiesAndMoveSuccs：通过插入 COPY 指令的方式来缩短活跃区
 
 物理寄存器依赖示例如图 8-12 所示，指令 LiveRegGens[reg]、CurSU、LiveRegDefs[reg]对物理寄存器 reg 存在依赖。假设当前指令调度已经进行到 CurSU 节点，则表明 LiveReg- Gens[reg] 和 S2 节点已经被调度过，其余的节点还未被调度。下面以图 8-12 为例来描述CopyAndMoveSuccessors 的大体步骤。
 
-![图 8-12 物理寄存器依赖示例](assets/figures/p172-8-12.png)
-
-**图 8-12 物理寄存器依赖示例**
+![图 8-12](assets/figures/p172-8-12.png)
 
 第 1 步：把 LiveRegDefs[reg] 节点复制一份存放到新的节点，新的节点记为 clone of LRDef，并将 LiveRegDefs[reg] 节点的前驱节点 P1、P2 设置为 clone of LRDef 节点的前驱节点，如图 8-13 所示。
 
@@ -427,13 +370,9 @@ T InsertCopiesAndMoveSuccs：通过插入 COPY 指令的方式来缩短活跃区
 
 类型为 SDep::Artificial，也就是说要先调度 clone of LRDef，才能调度 CurSU，如图 8-14所示。这样就把物理寄存器 reg 的活跃区间从 [LiveRegDefs[reg], LiveRegGens[reg]] 分解成了两段：[clone of LRDef, LiveRegGens[reg]] 以及 [LiveRegDefs[reg], CurSU]。
 
-![图 8-13 复制新节点并设置其前驱节点](assets/figures/p173-8-13.png)
+![图 8-13](assets/figures/p173-8-13.png)
 
-**图 8-13 复制新节点并设置其前驱节点**
-
-![图 8-14 将 CurSU 设置为 clone of LRDef 的前驱节点](assets/figures/p173-8-14.png)
-
-**图 8-14 将 CurSU 设置为 clone of LRDef 的前驱节点**
+![图 8-14](assets/figures/p173-8-14.png)
 
 2. InsertCopiesAndMoveSuccs
 
@@ -447,13 +386,9 @@ T InsertCopiesAndMoveSuccs：通过插入 COPY 指令的方式来缩短活跃区
 
 为 SDep::Artificial。也就是说先调度 CopyToSU，然后是 CurSU，最后才是 CopyFromSU，即 CopyToSU 增加了对 CopyFromSU 节点的数据依赖边，如图 8-16 所示。这样就把节点LiveRegGens[reg]、CurSU、LiveRegDefs[reg] 的物理寄存器 reg 的活跃区间 [LiveRegDefs[reg], LiveRegGens[reg]] 分解成了 [CopyToSU, LiveRegGens[reg]] 以及 [LiveRegDefs[reg], CurSU]这两段。但该方法插入了两条新的指令 CopyFromSU 和 CopyToSU，会带来额外的开销。
 
-![图 8-15 S2 指向 CopyToSU 节点](assets/figures/p174-8-15.png)
+![图 8-15](assets/figures/p174-8-15.png)
 
-**图 8-15 S2 指向 CopyToSU 节点**
-
-![图 8-16 CopyToSU 增加了对 CopyFromSU 节点的数据依赖边](assets/figures/p174-8-16.png)
-
-**图 8-16 CopyToSU 增加了对 CopyFromSU 节点的数据依赖边**
+![图 8-16](assets/figures/p174-8-16.png)
 
 CopyAndMoveSuccessors 方法会复制 LiveRegDefs[rx] 指令，而 InsertCopiesAndMove- Succs 方法则会插入一对 copy 指令。笔者理解，CopyAndMoveSuccessors 方法会比 Insert- CopiesAndMoveSuccs 方 法 生 成 更 少 的 指 令 数， 所 以 LLVM 会 优 先 使 用 CopyAndMove- Successors 来处理物理寄存器依赖，但在一些特殊场景（比如涉及的指令具有 glue 属性）中会选择 InsertCopiesAndMoveSuccs 方法。
 
@@ -467,29 +402,41 @@ CopyAndMoveSuccessors 方法会复制 LiveRegDefs[rx] 指令，而 InsertCopiesA
 
 从 Graph Root 开始，此时 NotReady 和 Sequence 序列为空。选择入度为 0 的 SU[0]○一节点存入 AvailableQueue 中，从 Graph Root 开始调度后，Fast 调度器的运行结果如表 8-3所示。
 
-**表 8-3 从 Graph Root 开始调度后 Fast 调度器的运行结果**
+![表 8-3 从 Graph Root 开始调度后 Fast 调度器的运行结果](assets/figures/p175-table-8-3.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-AvailableQueue SU[0]
+```text
+表8-3 从Graph Root开始调度后Fast调度器的运行结果
 
-NotReady 空
+          调度器数据结构                     数据结构中的元素
+           AvailableQueue                 SU[0]
+           NotReady                       空
+           Sequence                       空
+```
 
-Sequence 空
+</details>
 
 从 AvailableQueue 中选择可调度节点 SU[0] 存入 Sequence，将 SU[0] 的前驱节点 SU[1]的入度设置为 0，将 SU[1] 存入 AvailableQueue 中，Fast 调度器的运行结果如表 8-4 所示。
 
-**表 8-4 调度 SU[0] 后 Fast 调度器的运行结果**
+![表 8-4 调度 SU&#91;0&#93; 后 Fast 调度器的运行结果](assets/figures/p175-table-8-4.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-AvailableQueue SU[1]
+```text
+表8-4 调度SU[0]后Fast调度器的运行结果
 
-NotReady 空
+          调度器数据结构                     数据结构中的元素
+           AvailableQueue                 SU[1]
+           NotReady                       空
+           Sequence                       SU[0]
+```
 
-Sequence SU[0]
+</details>
 
-按照拓扑排序的方式依次调度 SUnit 依赖图，直到出现 SU[3]。SU[3] 入度为 0，存入 Sequence 中，并将 SU[3] 的前驱节点 SU[11] 的入度减 1，变为 0 后存入 AvailableQueue中。SU[3] 的前驱节点 SU[4] 定义了 reg 为 28 的物理寄存器（为 EFLAG，如图 8-9 所示，SU[3]、SU[4] 分别对应 t48&t65、t46 节点）。SU[3] 使用了物理寄存器 EFLAG，此时将LiveRegDefs[28] 设置为 SU[4]。调度 SU[3] 后 Fast 调度器的运行结果如表 8-5 所示。
+按照拓扑排序的方式依次调度 SUnit 依赖图，直到出现 SU[3]。SU[3] 入度为 0，存入 Sequence 中，并将 SU[3] 的前驱节点 SU[11] 的入度减 1，变为 0 后存入 AvailableQueue中。SU[3] 的前驱节点 SU[4] 定义了 reg 为 28 的物理寄存器（为 EFLAG，如图 8-9 所示，SU[3]、SU[4] 分别对应 t48&amp;t65、t46 节点）。SU[3] 使用了物理寄存器 EFLAG，此时将LiveRegDefs[28] 设置为 SU[4]。调度 SU[3] 后 Fast 调度器的运行结果如表 8-5 所示。
 
 ○一 为简便描述起见，后续正文和表格中的 SUnit[…] 形式的表述均简写为 SU[…]，例如 SUnit[0] 将简写为
 
@@ -497,161 +444,161 @@ SU[0] 形式。
 
 <!-- PDF page 176; printed page 163 -->
 
-**表 8-5 调度 SU[3] 后 Fast 调度器的运行结果**
+![表 8-5 调度 SU&#91;3&#93; 后 Fast 调度器的运行结果](assets/figures/p176-table-8-5.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-AvailableQueue SU[17],SU[11]
+```text
+表8-5 调度SU[3]后Fast调度器的运行结果
 
-NotReady 空
+       调度器数据结构                    数据结构中的元素
+       AvailableQueue    SU[17],SU[11]
+       NotReady          空
+       Sequence          SU[0],SU[1],SU[2],SU[13],SU[14],SU[15],SU[16],SU[3]
 
-Sequence SU[0],SU[1],SU[2],SU[13],SU[14],SU[15],SU[16],SU[3]
+       LiveRegDefs[28]   SU[4]
+```
 
-LiveRegDefs[28] SU[4]
+</details>
 
 从 AvailableQueue 中选择 SU[11]。SU[11] 的前驱节点 SU[12] 定义了 EFLAG 且 SU[12]不是 LiveRegDefs[28] 的值（其值为 SU[4]，参见表 8-5），故存在对物理寄存器 EFLAG 的依赖，此时将 SU[11] 存入 NotReady 队列中。调度 SU[11] 后 Fast 调度器的运行结果如表 8-6所示。
 
-**表 8-6 调度 SU[11] 后 Fast 调度器的运行情况**
+![表 8-6 调度 SU&#91;11&#93; 后 Fast 调度器的运行情况](assets/figures/p176-table-8-6.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-AvailableQueue SU[17]
+```text
+表8-6 调度SU[11]后Fast调度器的运行情况
 
-NotReady SU[11]
+       调度器数据结构                    数据结构中的元素
+       AvailableQueue   SU[17]
+       NotReady         SU[11]
+       Sequence         SU[0],SU[1],SU[2],SU[13],SU[14],SU[15],SU[16],SU[3]
 
-Sequence SU[0],SU[1],SU[2],SU[13],SU[14],SU[15],SU[16],SU[3]
+       LiveRegDefs[28]  SU[4]
+```
 
-LiveRegDefs[28] SU[4]
+</details>
 
 继续调度 AvailableQueue 中的元素，直到其中的元素为空。此时，将 SU[11] 从 NotReady序列存入 AvailableQueue 中。调度 SU[17] 后，Fast 调度器的运行结果如表 8-7 所示。
 
-**表 8-7 调度 SU[17] 后 Fast 调度器的运行结果**
+![表 8-7 调度 SU&#91;17&#93; 后 Fast 调度器的运行结果](assets/figures/p176-table-8-7.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-AvailableQueue SU[11]
+```text
+表8-7 调度SU[17]后Fast调度器的运行结果
 
-NotReady 空
+      调度器数据结构                     数据结构中的元素
+       AvailableQueue  SU[11]
+       NotReady        空
+       Sequence        SU[0],SU[1],SU[2],SU[13],SU[14],SU[15],SU[16],SU[3],SU[17]
 
-Sequence SU[0],SU[1],SU[2],SU[13],SU[14],SU[15],SU[16],SU[3],SU[17]
+       LiveRegDefs[28] SU[4]
+```
 
-LiveRegDefs[28] SU[4]
+</details>
 
 此时 SU[11]、SU[4]、SU[3] 便构成了对物理寄存器 EFLAG 的依赖，采用 CopyAnd- MoveSuccessors 方 法 来 处 理。 将 SU[4] 复 制 出 一 份， 得 到 SU[4]-clone， 并 利 用 SU[11]、SU[12]、SU[3]、SU[4] 构造如图 8-17 所示的局部依赖图。SU[4]-clone 的前驱节点继承自 SU[4]，即 SU[5]、SU[7]，因此将 SU[5]、SU[7] 的入度加 1，并将 SU[4]-clone 设置为SU[11] 的后继节点。此时，SU[11] 的入度加 1，并将 LiveRegDefs[28] 更新为 SU[4]-clone。处理物理寄存器依赖后，Fast 调度器的运行结果如表 8-8 所示。
 
 <!-- PDF page 177; printed page 164 -->
 
-![图 8-17 对 SU[4] 进行复制后的依赖图](assets/figures/p177-8-17.png)
+![图 8-17](assets/figures/p177-8-17.png)
 
-**图 8-17 对 SU[4] 进行复制后的依赖图**
+![表 8-8 处理物理寄存器依赖后 Fast 调度器的运行结果](assets/figures/p177-table-8-8.png)
 
-**表 8-8 处理物理寄存器依赖后 Fast 调度器的运行结果**
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-调度器数据结构 数据结构中的元素
+```text
+表8-8 处理物理寄存器依赖后Fast调度器的运行结果
 
-AvailableQueue SU[4]-clone
+       调度器数据结构                    数据结构中的元素
+       AvailableQueue  SU[4]-clone
+       NotReady        SU[11]
+       Sequence        SU[0],SU[1],SU[2],SU[13],SU[14],SU[15],SU[16],SU[3],SU[17]
 
-NotReady SU[11]
+       LiveRegDefs[28] SU[4]-clone
+```
 
-Sequence SU[0],SU[1],SU[2],SU[13],SU[14],SU[15],SU[16],SU[3],SU[17]
-
-LiveRegDefs[28] SU[4]-clone
+</details>
 
 继续按照深度优先的拓扑排序进行调度，直到 AvailableQueue、NotReady 序列都为空，最终结果存储在 Sequence 序列中，所有 SU 节点调度完成后，Fast 调度器的运行结果如表 8-9所示。
 
-**表 8-9 所有 SU 节点调度完成后 Fast 调度器的运行结果**
+![表 8-9 所有 SU 节点调度完成后 Fast 调度器的运行结果](assets/figures/p177-table-8-9.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-AvailableQueue 空
+```text
+表8-9 所有SU节点调度完成后Fast调度器的运行结果
 
-NotReady 空
+  调度器数据结构                     数据结构中的元素
+  AvailableQueue 空
+  NotReady   空
+  Sequence   SU[0],SU[1],SU[2],SU[13],SU[14],SU[15],SU[16],SU[3],SU[17],SU[4]-clone,SU[11],
+            SU[12],SU[10],SU[4],SU[7],SU[8],SU[5],SU[6],SU[9],
 
-Sequence SU[0],SU[1],SU[2],SU[13],SU[14],SU[15],SU[16],SU[3],SU[17],SU[4]-clone,SU[11],
+  LiveRegDefs[28] 空
+```
 
-SU[12],SU[10],SU[4],SU[7],SU[8],SU[5],SU[6],SU[9],
-
-LiveRegDefs[28] 空
+</details>
 
 <!-- PDF page 178; printed page 165 -->
 
 把 SUnit 节点转换成 SDNode 节点后，调度前后的结果如表 8-10 所示。除了指令顺序外，最显著的差异就是调度后生成了一个新的节点 t46。物理寄存器 EFLAG 的活跃区间由[t46, t48] 被拆解成了 [t46, t52] 以及 [t46, t48]。
 
-**表 8-10 使用 Fast 调度器调度前后的效果比较**
+![表 8-10 使用 Fast 调度器调度前后的效果比较](assets/figures/p178-table-8-10.png)
 
-调度前 调度后
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-t0：ch，glue = EntryToken t0：ch，glue = EntryToken
+```text
+表8-10 使用Fast调度器调度前后的效果比较
 
-t12：i64，ch = CopyFromReg t0，Register：i64 %24 t8：i64 = MOV32ri64 TargetConstant：i64<1>
+             调度前                         调度后
+  t0：ch，glue = EntryToken     t0：ch，glue = EntryToken
+  t12：i64，ch = CopyFromReg t0，Register：i64 %24 t8：i64 = MOV32ri64 TargetConstant：i64<1>
+  t2：i64，ch = CopyFromReg t0，Register：i64 %35 t2：i64，ch = CopyFromReg t0，Register：i64 %35
+  t5：i64，i32 = SAR64ri exact t2，TargetConstant： t5：i64，i32 = SAR64ri exact t2，TargetConstant：i8<3>
+ i8<3>                        t59：i64，i32 = SUB64ri8 t5，TargetConstant：
+  t8：i64 = MOV32ri64 TargetConstant：i64<1> i64<2>
+  t59：i64，i32 = SUB64ri8 t5，TargetConstant： t67：ch，glue = CopyToReg t0，Register：i32 $eflags，
+ i64<2>                      t59：1
+  t67：ch，glue = CopyToReg t0，Register：i32 $eflags， t62：i64 = CMOV64rr t8，t5，TargetConstant：
+ t59：1                       i8<3>，t67：1
+  t62：i64 = CMOV64rr t8，t5，TargetConstant： t46：i64，i32 = ADD64rr t62，t5
+ i8<3>，t67：1                  t12：i64，ch = CopyFromReg t0，Register：i64 %24
+  t46：i64，i32 = ADD64rr t62，t5 t49：i64，i32 = SUB64rr，t46，t12
+  t49：i64，i32 = SUB64rr，t46，t12 t66：ch，glue = CopyToReg t0，Register：i32 $eflags，
+  t66：ch，glue = CopyToReg t0，Register：i32 $eflags， t49：1
+ t49：1                        t52：i64 = CMOV64rr t46，t12，TargetConstant：
+  t52：i64 = CMOV64rr t46，t12，TargetConstant： i8<7>，t66：1
+ i8<7>，t66：1                  t46：i64，i32 = ADD64rr t62，t5
+  t65：ch，glue = CopyToReg t0，Register：i32 $eflags， t7：ch = CopyToReg t0，Register：i64 %36，t5
+ t46：1                        t65：ch，glue = CopyToReg t0，Register：i32 $eflags，
+  t48：i64 = CMOV64rr t52，t12，TargetConstant： t46：1
+ i8<2>，t65：1                  t48：i64 = CMOV64rr t52，t12，TargetConstant：
+  t7：ch = CopyToReg t0，Register：i64 %36，t5 i8<2>，t65：1
+  t20：ch = CopyToReg t0，Register：i64 %37，t48 t20：ch = CopyToReg t0，Register：i64 %37，t48
+  t21：i64 = SUBREG_TO_REG，TargetConstant： t21：i64 = SUBREG_TO_REG，TargetConstant：
+ i64<0>，MOV32r0：i32，i32，TargetConstant：i32<6> i64<0>，MOV32r0：i32，i32，TargetConstant：i32<6>
+  t25：ch = CopyToReg t0，Register：i64 %137，t21 t25：ch = CopyToReg t0，Register：i64 %137，t21
+  t27：ch = TokenFactor t7，t20，t25 t27：ch = TokenFactor t7，t20，t25
+  t43：i32 = TEST64rr t48，t48  t43：i32 = TEST64rr t48，t48
+  t64：ch，glue = CopyToReg t27，Register：i32 $eflags， t64：ch，glue = CopyToReg t27，Register：i32 $eflags，
+ t43                         t43
+  t45：ch = JCC_1 BasicBlock：ch<_ZNst12_Vector_ t45：ch = JCC_1 BasicBlock：ch<_ZNst12_Vector_
+ allocate.i.i.i 0x55556eb245c0>，TargetConstant：i8<4>， allocate.i.i.i 0x55556eb245c0>，TargetConstant：
+ t64，t64：1                   i8<4>，t64，t64：1
+  t30：ch = JMP_1 BasicBlock：ch<_ZNst16allocator_ t30：ch = JMP_1 BasicBlock：ch<_ZNst16allocator_
+ exit.i.i.i.i 0x55556eb244c0>，t45 exit.i.i.i.i 0x55556eb244c0>，t45
+```
 
-t2：i64，ch = CopyFromReg t0，Register：i64 %35 t2：i64，ch = CopyFromReg t0，Register：i64 %35
-
-t5 ：i64，i32 = SAR64ri exact t2，TargetConstant ： t5：i64，i32 = SAR64ri exact t2，TargetConstant：i8<3>
-
-i8<3> t59 ：i64，i32 = SUB64ri8 t5，TargetConstant ：
-
-t8：i64 = MOV32ri64 TargetConstant：i64<1> i64<2>
-
-t59 ：i64，i32 = SUB64ri8 t5，TargetConstant ： t67：ch，glue = CopyToReg t0，Register：i32 $eflags，
-
-i64<2> t59：1
-
-t67：ch，glue = CopyToReg t0，Register：i32 $eflags， t62 ：i64 = CMOV64rr t8，t5，TargetConstant ：
-
-t59：1 i8<3>，t67：1
-
-t62 ：i64 = CMOV64rr t8，t5，TargetConstant ： t46：i64，i32 = ADD64rr t62，t5
-
-i8<3>，t67：1 t12：i64，ch = CopyFromReg t0，Register：i64 %24
-
-t46：i64，i32 = ADD64rr t62，t5 t49：i64，i32 = SUB64rr，t46，t12
-
-t49：i64，i32 = SUB64rr，t46，t12 t66：ch，glue = CopyToReg t0，Register：i32 $eflags，
-
-t66：ch，glue = CopyToReg t0，Register：i32 $eflags， t49：1
-
-t49：1 t52 ：i64 = CMOV64rr t46，t12，TargetConstant ：
-
-t52 ：i64 = CMOV64rr t46，t12，TargetConstant ： i8<7>，t66：1
-
-i8<7>，t66：1 t46：i64，i32 = ADD64rr t62，t5
-
-t65：ch，glue = CopyToReg t0，Register：i32 $eflags， t7：ch = CopyToReg t0，Register：i64 %36，t5
-
-t46：1 t65：ch，glue = CopyToReg t0，Register：i32 $eflags，
-
-t48 ：i64 = CMOV64rr t52，t12，TargetConstant ： t46：1
-
-i8<2>，t65：1 t48 ：i64 = CMOV64rr t52，t12，TargetConstant ：
-
-t7：ch = CopyToReg t0，Register：i64 %36，t5 i8<2>，t65：1
-
-t20：ch = CopyToReg t0，Register：i64 %37，t48 t20：ch = CopyToReg t0，Register：i64 %37，t48
-
-t21 ：i64 = SUBREG_TO_REG，TargetConstant ： t21 ：i64 = SUBREG_TO_REG，TargetConstant ：
-
-i64<0>，MOV32r0：i32，i32，TargetConstant：i32<6> i64<0>，MOV32r0：i32，i32，TargetConstant：i32<6>
-
-t25：ch = CopyToReg t0，Register：i64 %137，t21 t25：ch = CopyToReg t0，Register：i64 %137，t21
-
-t27：ch = TokenFactor t7，t20，t25 t27：ch = TokenFactor t7，t20，t25
-
-t43：i32 = TEST64rr t48，t48 t43：i32 = TEST64rr t48，t48
-
-t64：ch，glue = CopyToReg t27，Register：i32 $eflags， t64：ch，glue = CopyToReg t27，Register：i32 $eflags，
-
-t43 t43
-
-t45 ：ch = JCC_1 BasicBlock ：ch<_ZNst12_Vector_ t45 ：ch = JCC_1 BasicBlock ：ch<_ZNst12_Vector_
-
-allocate.i.i.i 0x55556eb245c0>，TargetConstant ：i8<4>， allocate.i.i.i 0x55556eb245c0>，TargetConstant ：
-
-t64，t64：1 i8<4>，t64，t64：1
-
-t30：ch = JMP_1 BasicBlock：ch<_ZNst16allocator_ t30：ch = JMP_1 BasicBlock：ch<_ZNst16allocator_
-
-exit.i.i.i.i 0x55556eb244c0>，t45 exit.i.i.i.i 0x55556eb244c0>，t45
+</details>
 
 注 这里演示的是通过复制 t46 指令（本节使用克隆方法，第 10 章将使用重新物化方法）
 
@@ -683,7 +630,9 @@ LLVM 通过 -pre-RA-sched=list-burr 选项来设置使用 BURR List 调度器，
 
 3）Latency：节点的指令时延。带有机器操作数的 SDNode 节点，一般默认时延的值为1，有一些特殊的 SDNode 则不是这样，比如图 8-6 中 t27 的操作码为 TokenFactor，其时延值为 0。相同条件下，时延越大应该越先调度，因为调度后可以充分利用流水线的能力。
 
-4）Height ：指按照自底向上的方式从 ExitEntry 到达当前 SUnit 节点的最长路径，其计算方法是遍历当前 SUnit 节点的后继节点，对每个后继节点的 Height 与 Latency求和，取最大值。相同条件下，该值越大应该越要先调度，因为调度后可以充分利用流水线的能力。以图 8-18 为例，SU 的后继节点 SuccSU1、SuccSU2、SuccSU3的 Height 值与 Latency 值相加，结果分别为 2、3、4，则 SU 的 Height 值为 4。 图 8-18 Height 属性计算方法
+4）Height ：指按照自底向上的方式从 ExitEntry 到达当前 SUnit 节点的最长路径，其计算方法是遍历当前 SUnit 节点的后继节点，对每个后继节点的 Height 与 Latency求和，取最大值。相同条件下，该值越大应该越要先调度，因为调度后可以充分利用流水线的能力。以图 8-18 为例，SU 的后继节点 SuccSU1、SuccSU2、SuccSU3的 Height 值与 Latency 值相加，结果分别为 2、3、4，则 SU 的 Height 值为 4。
+
+![图 8-18](assets/figures/p179-8-18.png)
 
 ○一 具体请参见 https://en.wikipedia.org/wiki/Sethi-Ullman_algorithm。
 
@@ -695,23 +644,21 @@ Height 的计算公式如下。其中 Hu 表示节点 u 的高度，Succ(u) 为�
 
 H u =  max
 
-∀v∈Succ(u)
++λ
 
 (H
 
-v
-
-+λ
-
-v
-
 )
 
-5）Depth ：Depth 是指按照自顶向下的方式，从开始节点到达当前 SUnit 节点的最长路径，其计算方法是遍历当前 SUnit 节点的前驱节点，对每个前驱节点的 Depth 和Latency 求和，取最大值。相同条件下，该值越小应该越先调度，因为调度后可以充分利用流水线的能力。以图 8-19 为例，SU 的 前 驱 节 点 PredSU1、PredSU2、PredSU3 的 Depth 值与 Latency 值相加分
+∀v∈Succ(u)
 
-**图 8-19 Depth 属性计算方法**
+v
 
-别为 2、3、4，则 SU 的 Depth 值为 4。
+v
+
+5）Depth ：Depth 是指按照自顶向下的方式，从开始节点到达当前 SUnit 节点的最长路径，其计算方法是遍历当前 SUnit 节点的前驱节点，对每个前驱节点的 Depth 和Latency 求和，取最大值。相同条件下，该值越小应该越先调度，因为调度后可以充分利用流水线的能力。以图 8-19 为例，SU 的 前 驱 节 点 PredSU1、PredSU2、PredSU3 的 Depth 值与 Latency 值相加分别为 2、3、4，则 SU 的 Depth 值为 4。
+
+![图 8-19](assets/figures/p180-8-19.png)
 
 Depth 计算公式如下。其中，Du 为节点 u 的 Depth，Pred(u) 为节点 u 的前驱节点集合。
 
@@ -719,75 +666,84 @@ Depth 计算公式如下。其中，Du 为节点 u 的 Depth，Pred(u) 为节点
 
 D u =  max
 
-∀v∈Pred(u)
++λ
 
 (D
 
-v
-
-+λ
-
-v
-
 )
+
+∀v∈Pred(u)
+
+v
+
+v
 
 6）Sethi-Ullman 数值：这个概念来自 Ravi Sethi 和 Jeffrey D.Ullman 提出的 Sethi-Ullman算法，该算法用来帮助编译器在将抽象语法树转换成机器指令时，尽可能少地使用寄存器。调度器把它作为评判寄存器压力的指标来选择合适的指令，以期减少寄存器分配的压力。其计算方法涉及下面两种场景。
 
-① 当前 SUnit 节点的所有数据依赖关系的前驱节点的 Sethi-Ullman 数值里存在唯一的最大值 x，此时其 Sethi-Ullman 数值就等于 x。以图 8-20 为例，假设 SU 节点的三个前驱 PredSU1、PredSU2、PredSU3的 Sethi-Ullman 分别为 1、1、2，则 SU 的 图 8-20 Sethi-Ullman 数值计算方法 1 Sethi-Ullman 数值为 2。
+① 当前 SUnit 节点的所有数据依赖关系的前驱节点的 Sethi-Ullman 数值里存在唯一的最大值 x，此时其 Sethi-Ullman 数值就等于 x。以图 8-20 为例，假设 SU 节点的三个前驱 PredSU1、PredSU2、PredSU3的 Sethi-Ullman 分别为 1、1、2，则 SU 的
 
-② SUnit 的所有前驱的 Sethi-Ullman数值中存在 n 个相同的最大值 x，且 n > 1，此时其 Sethi-Ullman 数值就等于 x + n –1。以图 8-21 为例，假设 SU 的三个前驱PredSU1、PredSU2、PredSU3 的 Sethi- 图 8-21 Sethi-Ullman 数值计算方法 2 Ullman 数值分别为 2、2、1，则 SU 的 Sethi-Ullman 数值为 2 + 2 – 1 = 3。
+![图 8-20](assets/figures/p180-8-20.png)
+
+Sethi-Ullman 数值为 2。
+
+② SUnit 的所有前驱的 Sethi-Ullman数值中存在 n 个相同的最大值 x，且 n &gt; 1，此时其 Sethi-Ullman 数值就等于 x + n –1。以图 8-21 为例，假设 SU 的三个前驱PredSU1、PredSU2、PredSU3 的 Sethi-
+
+![图 8-21](assets/figures/p180-8-21.png)
+
+Ullman 数值分别为 2、2、1，则 SU 的 Sethi-Ullman 数值为 2 + 2 – 1 = 3。
 
 从计算方式来看，Sethi-Ullman 数值实际上是基于 PredsNumLeft 来计算的。而 Preds- NumLeft 本身就能粗略反映当前节点被调度后带来的寄存器压力影响。即 SU 被调度后，指
+
+<details>
+<summary>本页公式及特殊符号原貌</summary>
+
+![公式及特殊符号原貌，PDF 第 180 页](assets/figures/p180-math-1.png)
+
+![公式及特殊符号原貌，PDF 第 180 页](assets/figures/p180-math-2.png)
+
+</details>
 
 <!-- PDF page 181; printed page 168 -->
 
 令中使用的寄存器都会形成新的活跃区间，活跃区间越小对于寄存器分配越友好。按照上述方法，图 8-9 中各个 SUnit 节点的各项属性计算结果如表 8-11 所示。
 
-**表 8-11 图 8-9 中各个 SUnit 节点相关的调度属性**
+![表 8-11 图 8-9 中各个 SUnit 节点相关的调度属性](assets/figures/p181-table-8-11.png)
 
-调度属性
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-SUnit
+```text
+表8-11 图8-9中各个SUnit节点相关的调度属性
 
-节点 Preds Succs SUnit 指令 依赖图中的 依赖图中的 Sethi-Ullman
+                               调度属性
+   SUnit
+    节点      Preds   Succs  SUnit指令 依赖图中的  依赖图中的  Sethi-Ullman
+          NumberLeft NumberLeft 时延  深度      高度     数值
+  SU[0]/t30  1       0       1      10      0       1
+  SU[1]/t64  2       1       1       9      1       4
+  SU[2]/t43  1       1       1       8      2       4
+  SU[3]/t48  3       2       1       7      3       4
+  SU[4]/t46  2       3       1       4      6       3
+  SU[5]/t5   1       4       1       1      9       1
 
-NumberLeft NumberLeft 时延 深度 高度 数值
+  SU[6]/t2   0       1       1       0      10      1
+  SU[7]/t62  3       1       1       3      7       3
+  SU[8]7/t59 1       1       1       2      8       1
+  SU[9]/t8   0       1       1       0      8       1
 
-SU[0]/t30 1 0 1 10 0 1
+  SU[10]/t12 0       3       1       0      6       1
+  SU[11]/t52 3       1       1       6      4       4
+  SU[12]/t49 2       1       1       5      5       3
 
-SU[1]/t64 2 1 1 9 1 4
+  SU[13]/t27 3       1       0       9      1       1
+  SU[14]/t25 1       1       1       2      2       1
+  SU[15]/t21 0       1       1       1      3       1
+  SU[16]/t20 1       1       1       8      2       4
 
-SU[2]/t43 1 1 1 8 2 4
+  SU[17]/t7  1       1       1       2      2       1
+```
 
-SU[3]/t48 3 2 1 7 3 4
-
-SU[4]/t46 2 3 1 4 6 3
-
-SU[5]/t5 1 4 1 1 9 1
-
-SU[6]/t2 0 1 1 0 10 1
-
-SU[7]/t62 3 1 1 3 7 3
-
-SU[8]7/t59 1 1 1 2 8 1
-
-SU[9]/t8 0 1 1 0 8 1
-
-SU[10]/t12 0 3 1 0 6 1
-
-SU[11]/t52 3 1 1 6 4 4
-
-SU[12]/t49 2 1 1 5 5 3
-
-SU[13]/t27 3 1 0 9 1 1
-
-SU[14]/t25 1 1 1 2 2 1
-
-SU[15]/t21 0 1 1 1 3 1
-
-SU[16]/t20 1 1 1 8 2 4
-
-SU[17]/t7 1 1 1 2 2 1
+</details>
 
 不同的调度算法在实现时会关注不同的影响因素，当同时存在多个影响因素时，需要按照一定的规则选择一个最优的节点。
 
@@ -809,9 +765,7 @@ BURR List 调度器在调度时会在考虑多个影响因素的情况下对可�
 
 6）NodeQueueID ：表示 SUnit 存入 AvailableQueue 的序号（ID），越早存入 Available- Queue 的 ID 数值越小。
 
-![图 8-22 BURR List 算法指令优先级选择](assets/figures/p182-8-22.png)
-
-**图 8-22 BURR List 算法指令优先级选择**
+![图 8-22](assets/figures/p182-8-22.png)
 
 <!-- PDF page 183; printed page 170 -->
 
@@ -821,33 +775,54 @@ BURR List 调度器在调度时会在考虑多个影响因素的情况下对可�
 
 从 Graph Root 开始，依次调度 SU[0]、SU[1]，在这个过程中，AvailableQueue 始终最多只有一个元素，不需要做比较、选择。SU[1] 被调度后，AvailableQueue 会存入 SU[2] 和SU[13]。调度 SU[1] 后，BURR List 调度器的运行结果如表 8-12 所示。
 
-**表 8-12 调度 SU[1] 后 BURR List 调度器的运行结果**
+![表 8-12 调度 SU&#91;1&#93; 后 BURR List 调度器的运行结果](assets/figures/p183-table-8-12.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-AvailableQueue SU[2],SU[13]
+```text
+表8-12 调度SU[1]后BURR List调度器的运行结果
 
-Sequence SU[0],SU[1]
+          调度器数据结构                     数据结构中的元素
+           AvailableQueue              SU[2],SU[13]
+           Sequence                    SU[0],SU[1]
+```
+
+</details>
 
 因为 AvailableQueue 中有多个 SU 节点，需要选择最优节点进行调度，所以比较 SU[2]和 SU[13] 的优先级，SU[13] 的操作码是 TokenFactor，故优先选择 SU[13]。将入度为 0 的SU[17]、SU[16]、SU[14] 存入 AvailableQueue 中。调度 SU[13] 后，BURR List 调度器的运行结果如表 8-13 所示。
 
-**表 8-13 调度 SU[13] 后 BURR List 调度器的运行结果**
+![表 8-13 调度 SU&#91;13&#93; 后 BURR List 调度器的运行结果](assets/figures/p183-table-8-13.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-AvailableQueue SU[2],SU[17],SU[16],SU[14]
+```text
+表8-13 调度SU[13]后BURR List调度器的运行结果
 
-Sequence SU[0],SU[1],SU[13]
+          调度器数据结构                     数据结构中的元素
+           AvailableQueue          SU[2],SU[17],SU[16],SU[14]
+           Sequence                SU[0],SU[1],SU[13]
+```
+
+</details>
 
 同样，需要比较 AvailableQueue 中的 4 个 SUnit 的优先级。SU[2] 定义了物理寄存器， 故 SU[2] 优 先 级 最 高， 将 SU[2] 存 入 Sequence。 继 续 比 较 剩 余 的 3 个 SUnit 的 优先级，SU[16] 的 Depth 值最大，故优先调度 SU[16]。此时，SU[3] 入度为 0，将其存入AvailableQueue。得到的结果如表 8-14 所示。
 
-**表 8-14 调度 SU[2]、SU[16] 后 BURR List 调度器的运行结果**
+![表 8-14 调度 SU&#91;2&#93;、SU&#91;16&#93; 后 BURR List 调度器的运行结果](assets/figures/p183-table-8-14.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-AvailableQueue SU[17],SU[14],SU[3]
+```text
+表8-14 调度SU[2]、SU[16]后BURR List调度器的运行结果
 
-Sequence SU[0],SU[1],SU[13],SU[2],SU[16]
+          调度器数据结构                     数据结构中的元素
+           AvailableQueue         SU[17],SU[14],SU[3]
+           Sequence               SU[0],SU[1],SU[13],SU[2],SU[16]
+```
+
+</details>
 
 再次比较 AvailableQueue 中 3 个 SUnit 的优先级，SU[17] 的 NodeQueueID 小于 SU[14]且 Priority 值小于 SU[3]，故优先调度 SU[17]。继续比较 SU[14] 和 SU[3]，SU[14] 的优先级较小，所以调度 SU[14]，并将入度为 0 的 SU[15] 存入 AvailableQueue 中。调度 SU[17]、
 
@@ -855,55 +830,75 @@ Sequence SU[0],SU[1],SU[13],SU[2],SU[16]
 
 SU[14] 后，BURR List 调度器的运行结果如表 8-15 所示。
 
-**表 8-15 调度 SU[17]、SU[14] 后 BURR List 调度器的运行结果**
+![表 8-15 调度 SU&#91;17&#93;、SU&#91;14&#93; 后 BURR List 调度器的运行结果](assets/figures/p184-table-8-15.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-AvailableQueue SU[3],SU[15]
+```text
+表8-15 调度SU[17]、SU[14]后BURR List调度器的运行结果
 
-Sequence SU[0],SU[1],SU[13],SU[2],SU[16],SU[17],SU[14]
+          调度器数据结构                     数据结构中的元素
+           AvailableQueue     SU[3],SU[15]
+           Sequence           SU[0],SU[1],SU[13],SU[2],SU[16],SU[17],SU[14]
+```
+
+</details>
 
 继续比较 SU[3] 和 SU[15]，SU[15] 的 Priority 的值较小，依次调度 SU[15]、SU[3]，因 为 SU[11] 的 入 度 为 0， 所 以 存 入 AvailableQueue 中。 调 度 SU[15]、SU[3] 后，BURR List 调度器的运行结果如表 8-16 所示。
 
-**表 8-16 调度 SU[15]、SU[3] 后 BURR List 调度器的运行结果**
+![表 8-16 调度 SU&#91;15&#93;、SU&#91;3&#93; 后 BURR List 调度器的运行结果](assets/figures/p184-table-8-16.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-AvailableQueue SU[11]
+```text
+表8-16 调度SU[15]、SU[3]后BURR List调度器的运行结果
 
-Sequence SU[0],SU[1],SU[13],SU[2],SU[16],SU[17],SU[14],SU[15],SU[3]
+       调度器数据结构                     数据结构中的元素
+       AvailableQueue   SU[11]
+       Sequence         SU[0],SU[1],SU[13],SU[2],SU[16],SU[17],SU[14],SU[15],SU[3]
+```
 
-此时，SU[3]、SU[11]、SU[4] 构成了物理寄存器依赖，采用 Fast 调度器中的 CopyAnd- MoveSuccessors 方法来处理。将 SU[4] 复制出一份，得到 SU[4]-clone，将依赖图构造成
+</details>
 
-**图 8-17 所 示 的 形 态， 依 次 调 度 SU[4]-clone、SU[11]、SU[12]， 其 中 入 度 为 0 的 SU[4]、**
+此时，SU[3]、SU[11]、SU[4] 构成了物理寄存器依赖，采用 Fast 调度器中的 CopyAnd- MoveSuccessors 方法来处理。将 SU[4] 复制出一份，得到 SU[4]-clone，将依赖图构造成图 8-17 所 示 的 形 态， 依 次 调 度 SU[4]-clone、SU[11]、SU[12]， 其 中 入 度 为 0 的 SU[4]、SU[10] 会 存 入 AvailableQueue 中。 重 复 SU[4] 并 调 度 SU[4]-clone、SU[11]、SU[12] 后，BURR List 调度器的运行结果如表 8-17 所示。
 
-SU[10] 会 存 入 AvailableQueue 中。 重 复 SU[4] 并 调 度 SU[4]-clone、SU[11]、SU[12] 后，BURR List 调度器的运行结果如表 8-17 所示。
+![表 8-17 复制 SU&#91;4&#93; 并调度 SU&#91;4&#93;-clone、SU&#91;11&#93;、SU&#91;12&#93; 后 BURR List 调度器的运行结果](assets/figures/p184-table-8-17.png)
 
-**表 8-17 复制 SU[4] 并调度 SU[4]-clone、SU[11]、SU[12] 后 BURR List 调度器的运行结果**
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-调度器数据结构 数据结构中的元素
+```text
+表8-17 复制SU[4]并调度SU[4]-clone、SU[11]、SU[12]后BURR List调度器的运行结果
 
-AvailableQueue SU[4],SU[10]
+  调度器数据结构                     数据结构中的元素
+  AvailableQueue SU[4],SU[10]
+              SU[0],SU[1],SU[13],SU[2],SU[16],SU[17],SU[14],SU[15],SU[3],SU[4]-
+  Sequence
+            clone,SU[11],SU[12]
+```
 
-SU[0],SU[1],SU[13],SU[2],SU[16],SU[17],SU[14],SU[15],SU[3],SU[4]-
-
-Sequence
-
-clone,SU[11],SU[12]
+</details>
 
 SU[4] 定义了物理寄存器，优先调度 SU[4]，将入度为 0 的 SU[7] 存入 AvailableQueue中。调度 SU[4] 后，BURR List 调度器的运行结果如表 8-18 所示。
 
-**表 8-18 调度 SU[4] 后 BURR List 调度器的运行结果**
+![表 8-18 调度 SU&#91;4&#93; 后 BURR List 调度器的运行结果](assets/figures/p184-table-8-18.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-AvailableQueue SU[10],SU[7]
+```text
+表8-18 调度SU[4]后BURR List调度器的运行结果
 
-SU[0],SU[1],SU[13],SU[2],SU[16],SU[17],SU[14],SU[15],SU[3],SU[4]-
+  调度器数据结构                     数据结构中的元素
+  AvailableQueue SU[10],SU[7]
+              SU[0],SU[1],SU[13],SU[2],SU[16],SU[17],SU[14],SU[15],SU[3],SU[4]-
+  Sequence
+             clone,SU[11],SU[12],SU[4]
+```
 
-Sequence
-
-clone,SU[11],SU[12],SU[4]
+</details>
 
 因为 SU[10] 的 Priority 值较小，因此先调度 SU[10]，然后调度 SU[7]，同时将入度为0 的 SU[9] 和 SU[8] 存入 AvailableQueue 中。调度 SU[10]、SU[7] 后，BURR List 调度器的
 
@@ -911,133 +906,128 @@ clone,SU[11],SU[12],SU[4]
 
 运行结果如表 8-19 所示。
 
-**表 8-19 调度 SU[10]、SU[7] 后，BURR List 调度器的运行结果**
+![表 8-19 调度 SU&#91;10&#93;、SU&#91;7&#93; 后，BURR List 调度器的运行结果](assets/figures/p185-table-8-19.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-AvailableQueue SU[9],SU[8]
+```text
+表8-19 调度SU[10]、SU[7]后，BURR List调度器的运行结果
 
-SU[0],SU[1],SU[13],SU[2],SU[16],SU[17],SU[14],SU[15],SU[3],SU[4]-clone,SU[11],
+  调度器数据结构                     数据结构中的元素
+  AvailableQueue SU[9],SU[8]
+              SU[0],SU[1],SU[13],SU[2],SU[16],SU[17],SU[14],SU[15],SU[3],SU[4]-clone,SU[11],
+  Sequence
+             SU[12],SU[4],SU[10],SU[7]
+```
 
-Sequence
-
-SU[12],SU[4],SU[10],SU[7]
+</details>
 
 由于 SU[8] 中含有物理寄存器的定义，故优先调度 SU[8]，并将入度为 0 的 SU[5] 存入AvailableQueue 中。调度 SU[8] 后，BURR List 调度器的运行结果如表 8-20 所示。
 
-**表 8-20 调度 SU[8] 后 BURR List 调度器的运行结果**
+![表 8-20 调度 SU&#91;8&#93; 后 BURR List 调度器的运行结果](assets/figures/p185-table-8-20.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-AvailableQueue SU[9],SU[5]
+```text
+表8-20 调度SU[8]后BURR List调度器的运行结果
 
-SU[0],SU[1],SU[13],SU[2],SU[16],SU[17],SU[14],SU[15],SU[3],SU[4]-clone,SU[11],
+  调度器数据结构                     数据结构中的元素
+  AvailableQueue SU[9],SU[5]
+              SU[0],SU[1],SU[13],SU[2],SU[16],SU[17],SU[14],SU[15],SU[3],SU[4]-clone,SU[11],
+  Sequence
+             SU[12],SU[4],SU[10],SU[7],SU[8]
+```
 
-Sequence
-
-SU[12],SU[4],SU[10],SU[7],SU[8]
+</details>
 
 SU[9] 的优先级较小要先调度，用同样的方法调度 SU[5]、SU[6]，所有节点全部调度完毕，得到的运行结果如表 8-21 所示。
 
-**表 8-21 全部节点调度后，BURR List 调度器的运行结果**
+![表 8-21 全部节点调度后，BURR List 调度器的运行结果](assets/figures/p185-table-8-21.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-AvailableQueue
+```text
+表8-21 全部节点调度后，BURR  List调度器的运行结果
 
-SU[0],SU[1],SU[13],SU[2],SU[16],SU[17],SU[14],SU[15],SU[3],SU[4]-clone,SU[11],
+  调度器数据结构                     数据结构中的元素
+  AvailableQueue
+              SU[0],SU[1],SU[13],SU[2],SU[16],SU[17],SU[14],SU[15],SU[3],SU[4]-clone,SU[11],
+  Sequence
+             SU[12],SU[4],SU[10],SU[7],SU[8],SU[9],SU[5],SU[6]
+```
 
-Sequence
-
-SU[12],SU[4],SU[10],SU[7],SU[8],SU[9],SU[5],SU[6]
+</details>
 
 将 Sequence 中 SU 节点换成 SDNode 并倒序后得到指令的执行顺序如表 8-22 所示，其中 t12、t21、t43 节点调度顺序受到调度器的多种启发式因素影响而发生了变化。
 
-**表 8-22 使用 BURR List 调度前后的效果比较**
+![表 8-22 使用 BURR List 调度前后的效果比较](assets/figures/p185-table-8-22.png)
 
-调度前 调度后
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-t0：ch，glue = EntryToken t0：ch，glue = EntryToken
+```text
+表8-22 使用BURR List调度前后的效果比较
 
-t12：i64，ch = CopyFromReg t0，Register：i64 %24 t2：i64，ch = CopyFromReg t0，Register：i64 %35
+             调度前                         调度后
+  t0：ch，glue = EntryToken     t0：ch，glue = EntryToken
+  t12：i64，ch = CopyFromReg t0，Register：i64 %24 t2：i64，ch = CopyFromReg t0，Register：i64 %35
+  t2：i64，ch = CopyFromReg t0，Register：i64 %35 t5：i64，i32 = SAR64ri exact t2，TargetConstant：
+  t5：i64，i32 = SAR64ri exact t2，TargetConstant：i8<3> i8<3>
+  t8：i64 = MOV32ri64 TargetConstant：i64<1> t8：i64 = MOV32ri64 TargetConstant：i64<1>
+  t59：i64，i32 = SUB64ri8 t5，TargetConstant： t59：i64，i32 = SUB64ri8 t5，TargetConstant：
+ i64<2>                      i64<2>
+  t67：ch，glue = CopyToReg t0，Register：i32 $eflags， t67：ch，glue = CopyToReg t0，Register：i32 $eflags，
+ t59：1                       t59：1
+  t62：i64 = CMOV64rr t8，t5，TargetConstant： t62：i64 = CMOV64rr t8，t5，TargetConstant：
+ i8<3>，t67：1                 i8<3>，t67：1
+```
 
-t2：i64，ch = CopyFromReg t0，Register：i64 %35 t5 ：i64，i32 = SAR64ri exact t2，TargetConstant ：
-
-t5：i64，i32 = SAR64ri exact t2，TargetConstant：i8<3> i8<3>
-
-t8：i64 = MOV32ri64 TargetConstant：i64<1> t8：i64 = MOV32ri64 TargetConstant：i64<1>
-
-t59 ：i64，i32 = SUB64ri8 t5，TargetConstant ： t59 ：i64，i32 = SUB64ri8 t5，TargetConstant ：
-
-i64<2> i64<2>
-
-t67：ch，glue = CopyToReg t0，Register：i32 $eflags， t67：ch，glue = CopyToReg t0，Register：i32 $eflags，
-
-t59：1 t59：1
-
-t62 ：i64 = CMOV64rr t8，t5，TargetConstant ： t62 ：i64 = CMOV64rr t8，t5，TargetConstant ：
-
-i8<3>，t67：1 i8<3>，t67：1
+</details>
 
 <!-- PDF page 186; printed page 173 -->
 
+![表 8-22（续）](assets/figures/p186-table-8-22-continued.png)
+
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
+
+```text
 （续）
 
-调度前 调度后
+             调度前                         调度后
+  t46：i64，i32 = ADD64rr t62，t5 t12：i64，ch = CopyFromReg t0，Register：i64 %24
+  t49：i64，i32 = SUB64rr，t46，t12 t46：i64，i32 = ADD64rr t62，t5
+  t66：ch，glue = CopyToReg t0，Register：i32 $eflags， t49：i64，i32 = SUB64rr，t46，t12
+ t49：1                        t66：ch，glue = CopyToReg t0，Register：i32 $eflags，
+  t52：i64 = CMOV64rr t46，t12，TargetConstant： t49：1
+ i8<7>，t66：1                  t52：i64 = CMOV64rr t46，t12，TargetConstant：
+  t65：ch，glue = CopyToReg t0，Register：i32 $eflags， i8<7>，t66：1
+ t46：1                        t46：i64，i32 = ADD64rr t62，t5
+  t48：i64 = CMOV64rr t52，t12，TargetConstant： t65：ch，glue = CopyToReg t0，Register：i32 $eflags，
+ i8<2>，t65：1                 t46：1
+  t7：ch = CopyToReg t0，Register：i64 %36，t5 t48：i64 = CMOV64rr t52，t12，TargetConstant：
+  t20：ch = CopyToReg t0，Register：i64 %37，t48 i8<2>，t65：1
+  t21：i64 = SUBREG_TO_REG，TargetConstant： t21：i64 = SUBREG_TO_REG，TargetConstant：
+ i64<0>，MOV32r0：i32，i32，TargetConstant： i64<0>，MOV32r0：i32，i32，TargetConstant：
+ i32<6>                      i32<6>
+  t25：ch = CopyToReg t0，Register：i64 %137，t21 t25：ch = CopyToReg t0，Register：i64 %137，t21
+  t27：ch = TokenFactor t7，t20，t25 t7：ch = CopyToReg t0，Register：i64 %36，t5
+  t43：i32 = TEST64rr t48，t48  t20：ch = CopyToReg t0，Register：i64 %37，t48
+  t64：ch，glue = CopyToReg t27，Register：i32 $eflags， t43：i32 = TEST64rr t48，t48
+ t43                          t27：ch = TokenFactor t7，t20，t25
+  t45：ch = JCC_1 BasicBlock：ch<_ZNst12_Vector_ t64：ch，glue = CopyToReg t27，Register：i32 $eflags，
+ allocate.i.i.i 0x55556eb245c0>，TargetConstant： t43
+ i8<4>，t64，t64：1              t45：ch = JCC_1 BasicBlock：ch<_ZNst12_Vector_
+  t30：ch = JMP_1 BasicBlock：ch<_ZNst16allocator_ allocate.i.i.i 0x55556eb245c0>，TargetConstant：i8<4>，
+ exit.i.i.i.i 0x55556eb244c0>，t45 t64，t64：1
+                              t30：ch = JMP_1 BasicBlock：ch<_ZNst16allocator_
+                             exit.i.i.i.i 0x55556eb244c0>，t45
+```
 
-t46：i64，i32 = ADD64rr t62，t5 t12：i64，ch = CopyFromReg t0，Register：i64 %24
-
-t49：i64，i32 = SUB64rr，t46，t12 t46：i64，i32 = ADD64rr t62，t5
-
-t66：ch，glue = CopyToReg t0，Register：i32 $eflags， t49：i64，i32 = SUB64rr，t46，t12
-
-t49：1 t66：ch，glue = CopyToReg t0，Register：i32 $eflags，
-
-t52 ：i64 = CMOV64rr t46，t12，TargetConstant ： t49：1
-
-i8<7>，t66：1 t52 ：i64 = CMOV64rr t46，t12，TargetConstant ：
-
-t65：ch，glue = CopyToReg t0，Register：i32 $eflags， i8<7>，t66：1
-
-t46：1 t46：i64，i32 = ADD64rr t62，t5
-
-t48 ：i64 = CMOV64rr t52，t12，TargetConstant ： t65：ch，glue = CopyToReg t0，Register：i32 $eflags，
-
-i8<2>，t65：1 t46：1
-
-t7：ch = CopyToReg t0，Register：i64 %36，t5 t48 ：i64 = CMOV64rr t52，t12，TargetConstant ：
-
-t20：ch = CopyToReg t0，Register：i64 %37，t48 i8<2>，t65：1
-
-t21 ：i64 = SUBREG_TO_REG，TargetConstant ： t21 ：i64 = SUBREG_TO_REG，TargetConstant ：
-
-i64<0>，MOV32r0 ：i32，i32，TargetConstant ： i64<0>，MOV32r0 ：i32，i32，TargetConstant ：
-
-i32<6> i32<6>
-
-t25：ch = CopyToReg t0，Register：i64 %137，t21 t25：ch = CopyToReg t0，Register：i64 %137，t21
-
-t27：ch = TokenFactor t7，t20，t25 t7：ch = CopyToReg t0，Register：i64 %36，t5
-
-t43：i32 = TEST64rr t48，t48 t20：ch = CopyToReg t0，Register：i64 %37，t48
-
-t64：ch，glue = CopyToReg t27，Register：i32 $eflags， t43：i32 = TEST64rr t48，t48
-
-t43 t27：ch = TokenFactor t7，t20，t25
-
-t45 ：ch = JCC_1 BasicBlock ：ch<_ZNst12_Vector_ t64：ch，glue = CopyToReg t27，Register：i32 $eflags，
-
-allocate.i.i.i 0x55556eb245c0>，TargetConstant ： t43
-
-i8<4>，t64，t64：1 t45 ：ch = JCC_1 BasicBlock ：ch<_ZNst12_Vector_
-
-t30：ch = JMP_1 BasicBlock：ch<_ZNst16allocator_ allocate.i.i.i 0x55556eb245c0>，TargetConstant ：i8<4>，
-
-exit.i.i.i.i 0x55556eb244c0>，t45 t64，t64：1
-
-t30：ch = JMP_1 BasicBlock：ch<_ZNst16allocator_
-
-exit.i.i.i.i 0x55556eb244c0>，t45
+</details>
 
 注 这里并没有给出调度前后直观的性能数据，8.11 节会统一介绍不同调度算法的性能
 
@@ -1075,9 +1065,7 @@ Pre RA 指的是在寄存器分配前进行调度，此时，MIR 中包含了虚
 
 ### 8.7.2 调度区域的划分
 
-调度区域的划分就是按照顺序遍历基本块的指令，遇到边界指令则生成一个新的调度区域。一个基本块可以包含多个调度区域，如
-
-**图 8-23 所示。**
+调度区域的划分就是按照顺序遍历基本块的指令，遇到边界指令则生成一个新的调度区域。一个基本块可以包含多个调度区域，如图 8-23 所示。
 
 读者可能有疑惑：为什么调度算法使用调度区域而不是基本块来调度指令？因为一些指令会给程序执行时延、寄存器压力等带来不确定性，所以要将这些指令识别出来，作为调度边界，从而形成调度区域。调度区域的边界涉及 3 类指令。
 
@@ -1085,7 +1073,9 @@ Pre RA 指的是在寄存器分配前进行调度，此时，MIR 中包含了虚
 
 2）函数调用指令，比如 call，因为指令调度不能跨函数调用。
 
-3）修改堆栈指针的指令。 图 8-23 调度区域的划分示意图
+3）修改堆栈指针的指令。
+
+![图 8-23](assets/figures/p188-8-23.png)
 
 ### 8.7.3 影响 Pre-RA-MISched 调度器的关键因素
 
@@ -1123,9 +1113,9 @@ InstrItinData<II_CSRrr,    [InstrStage<1,    [ISSUE],   0>,
                             InstrStage<1,    [CSR]>,    0],    [4,    4]
 ```
 
-**代码清单 8-2 描述了 CSRrr 指令有三个执行单元（stage），分别是 ISSUE、ALU 以及**
+代码清单 8-2 描述了 CSRrr 指令有三个执行单元（stage），分别是 ISSUE、ALU 以及CSR，它们的执行周期分别为 1、1、1（表示执行该功能单元的时钟周期）。InstrStage&lt;1, [ALU], 2&gt; 中的2 表示从 ALU 到 CSR 需要经过 2 个额外的时钟周期（ISSUE 和 ALU 之间不需要额外的周期，因为 TD 中定义的时延为 0）。整条指令执行的流水如图 8-24 所示，因此 CSRrr 指令的时延为 3。
 
-CSR，它们的执行周期分别为 1、1、1（表示执行该功能单元的时钟周期）。InstrStage<1, [ALU], 2> 中的2 表示从 ALU 到 CSR 需要经过 2 个额外的时钟周期（ISSUE 和 ALU 之间不需要额外的周期，因为 TD 中定义的时延为 0）。整条指令执行的流水如图 8-24 所示，因此 CSRrr 指令的时延为 3。 图 8-24 指令行程流水
+![图 8-24](assets/figures/p189-8-24.png)
 
 （2）指令调度模型
 
@@ -1139,9 +1129,7 @@ def  :  WriteRes<MULOut,    [UnitALU]>    {  let  Latency = 4; }
 def  EXIn  :  SchedReadAdvance<1>;
 ```
 
-**代码清单 8-3 描述了 ALU（ALUOut）执行单元的时延为 2，MUL（MULOut）执行单**
-
-元的时延为 4。LLVM 在计算某条指令的时延时，只需遍历它所有执行单元的时延，并选择最大的值作为指令的时延即可。乘法指令用到的执行单元只有 MULOut，根据代码清单 8-3中的描述，可得知它的时延为 4。
+代码清单 8-3 描述了 ALU（ALUOut）执行单元的时延为 2，MUL（MULOut）执行单元的时延为 4。LLVM 在计算某条指令的时延时，只需遍历它所有执行单元的时延，并选择最大的值作为指令的时延即可。乘法指令用到的执行单元只有 MULOut，根据代码清单 8-3中的描述，可得知它的时延为 4。
 
 2. 基于 Use-Def 依赖边的时延计算
 
@@ -1239,57 +1227,69 @@ bb.0.entry
 
 PdiffPressure[GPR] = max(MaxSetPdiffPressure[GPR], CurrentSetPressure[GPR])，因此MaxSetPdiffPressure[GPR] 也为 2。处理 SU[13] 后各寄存器的压力值结果如表 8-23 所示。
 
-**表 8-23 处理 SU[13] 后 11 种寄存器类型的压力值、当前值、最大值**
+![表 8-23 处理 SU&#91;13&#93; 后 11 种寄存器类型的压力值、当前值、最大值](assets/figures/p192-table-8-23.png)
 
-寄存器
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-压力指标 FPR- VRM8-
+```text
+表8-23 处理SU[13]后11种寄存器类型的压力值、当前值、最大值
 
-GPRX0 SP VCSR GPRC VMV0 GPRTC FPR16 GPR VM
+                               寄存器
+  压力指标
+                      FPR-               VRM8-
+          GPRX0 SP VCSR   GPRC VMV0 GPRTC    FPR16 GPR VM
+                      32C                NoV0
+  PDiff    0   0   0   0   0    0    0    0    0   2   0
+  CurrentSet 0 0   0   0   0    0    0    0    0   2   0
+  MaxSet   0   0   0   0   0    0    0    0    0   2   0
+```
 
-32C NoV0
-
-PDiff 0 0 0 0 0 0 0 0 0 2 0
-
-CurrentSet 0 0 0 0 0 0 0 0 0 2 0
-
-MaxSet 0 0 0 0 0 0 0 0 0 2 0
+</details>
 
 依此类推，第二条指令 SU[12] ：%12:gpr = ADDW %11:gpr, %10:gpr。%12 在此处定义，其 Weight 值为 –1。新增两个 Use 寄存器（%11 和 %10），其 Weight 值都为 1。计算PDiff[GPR] = 1 + 1 – 1 = 1，CurrentSetPressure[GPR] = 3，MaxSetPdiffPressure[GPR] = 3，得到结果如表 8-24 所示。
 
-**表 8-24 处理 SU[12] 后 11 种寄存器类型的压力值、当前值、最大值**
+![表 8-24 处理 SU&#91;12&#93; 后 11 种寄存器类型的压力值、当前值、最大值](assets/figures/p192-table-8-24.png)
 
-寄存器
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-压力指标 FPR- VRM8-
+```text
+表8-24 处理SU[12]后11种寄存器类型的压力值、当前值、最大值
 
-GPRX0 SP VCSR GPRC VMV0 GPRTC FPR16 GPR VM
+                               寄存器
+  压力指标
+                      FPR-               VRM8-
+          GPRX0 SP VCSR   GPRC VMV0 GPRTC     FPR16 GPR VM
+                       32C               NoV0
+  PDiff    0   0   0   0    0   0    0    0    0   1   0
+  CurrentSet 0 0   0   0    0   0    0    0    0   3   0
+  MaxSet   0   0   0   0    0   0    0    0    0   3   0
+```
 
-32C NoV0
-
-PDiff 0 0 0 0 0 0 0 0 0 1 0
-
-CurrentSet 0 0 0 0 0 0 0 0 0 3 0
-
-MaxSet 0 0 0 0 0 0 0 0 0 3 0
+</details>
 
 同样处理指令 SU[11]：%11:gpr = ADDW %8:gpr, %6:gpr，得到的结果如表 8-25 所示。
 
-**表 8-25 处理 SU[11] 后 11 种寄存器类型的压力值、当前值、最大值**
+![表 8-25 处理 SU&#91;11&#93; 后 11 种寄存器类型的压力值、当前值、最大值](assets/figures/p192-table-8-25.png)
 
-寄存器
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-压力指标 FPR- VRM8-
+```text
+表8-25 处理SU[11]后11种寄存器类型的压力值、当前值、最大值
 
-GPRX0 SP VCSR GPRC VMV0 GPRTC FPR16 GPR VM
+                               寄存器
+  压力指标
+                      FPR-              VRM8-
+          GPRX0 SP VCSR   GPRC VMV0 GPRTC    FPR16 GPR VM
+                      32C                NoV0
+  PDiff    0   0   0   0   0    0    0    0    0   1   0
+  CurrentSet 0 0   0   0   0    0    0    0    0   4   0
+  MaxSet   0   0   0   0   0    0    0    0    0   4   0
+```
 
-32C NoV0
-
-PDiff 0 0 0 0 0 0 0 0 0 1 0
-
-CurrentSet 0 0 0 0 0 0 0 0 0 4 0
-
-MaxSet 0 0 0 0 0 0 0 0 0 4 0
+</details>
 
 接下来处理指令 SU[10] ：%10:gpr = MULW %8:gpr, %9:gpr。寄存器 %8 和上条指令中的 %8 具有相同的 Def，它作为 Use 寄存器时对 CurrentSetPressure 和 MaxSetPressure 的影响已经包含在上条指令中了（也就是说 %8 不产生新的寄存器活跃区间），只有 %10 和 %9会影响 CurrentSetPressure 和 MaxSetPressure。这里值得注意的是，PDiff 描述的是当前指
 
@@ -1297,57 +1297,69 @@ MaxSet 0 0 0 0 0 0 0 0 0 4 0
 
 令导致的寄存器压力变化情况，所以它的计算只受当前指令影响。该指令使用 %8、%9 增加了寄存器压力，定义 %10 减小了寄存器压力，所以得到的 PDiff 为 1。处理 SU[10] 后各寄存器类型的压力值结果如表 8-26 所示。
 
-**表 8-26 处理 SU[10] 后 11 种寄存器类型的压力值、当前值、最大值**
+![表 8-26 处理 SU&#91;10&#93; 后 11 种寄存器类型的压力值、当前值、最大值](assets/figures/p193-table-8-26.png)
 
-寄存器
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-压力指标 FPR- VRM8-
+```text
+表8-26 处理SU[10]后11种寄存器类型的压力值、当前值、最大值
 
-GPRX0 SP VCSR GPRC VMV0 GPRTC FPR16 GPR VM
+                               寄存器
+  压力指标
+                      FPR-              VRM8-
+          GPRX0 SP VCSR   GPRC VMV0 GPRTC    FPR16 GPR VM
+                      32C                NoV0
+  PDiff    0   0   0   0   0    0    0    0    0   1   0
+  CurrentSet 0 0   0   0   0    0    0    0    0   4   0
+  MaxSet   0   0   0   0   0    0    0    0    0   4   0
+```
 
-32C NoV0
-
-PDiff 0 0 0 0 0 0 0 0 0 1 0
-
-CurrentSet 0 0 0 0 0 0 0 0 0 4 0
-
-MaxSet 0 0 0 0 0 0 0 0 0 4 0
+</details>
 
 接下来处理 SU[9]：%9:gpr = LW %2:gpr, 4。指令使用的 %2 对 CurrentSetPressure 和MaxSetPressrure 的影响已经包含在第一条指令（SU[13]）计入对 CurrentSetPressure 和MaxSetPressrure 的影响。该指令定义了 %9，所以 CurrentSetPressure 需要减 1。该指令分别定义和使用了相同数量的寄存器，故 PDiff 为 0。处理 SU[9] 后各寄存器的压力值结果如表 8-27 所示。
 
-**表 8-27 处理 SU[9] 后 11 种寄存器类型的压力值、当前值、最大值**
+![表 8-27 处理 SU&#91;9&#93; 后 11 种寄存器类型的压力值、当前值、最大值](assets/figures/p193-table-8-27.png)
 
-寄存器
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-压力指标 FPR- VRM8-
+```text
+表8-27 处理SU[9]后11种寄存器类型的压力值、当前值、最大值
 
-GPRX0 SP VCSR GPRC VMV0 GPRTC FPR16 GPR VM
+                               寄存器
+  压力指标
+                      FPR-              VRM8-
+          GPRX0 SP VCSR   GPRC VMV0 GPRTC    FPR16 GPR VM
+                      32C                NoV0
+  PDiff    0   0   0   0   0    0    0    0    0   0   0
+  CurrentSet 0 0   0   0   0    0    0    0    0   3   0
+  MaxSet   0   0   0   0   0    0    0    0    0   4   0
+```
 
-32C NoV0
-
-PDiff 0 0 0 0 0 0 0 0 0 0 0
-
-CurrentSet 0 0 0 0 0 0 0 0 0 3 0
-
-MaxSet 0 0 0 0 0 0 0 0 0 4 0
+</details>
 
 用同样的方式依次处理其他指令，最后得到的结果如表 8-28 所示。
 
-**表 8-28 处理完所有指令后，11 种寄存器类型的压力值、当前值、最大值**
+![表 8-28 处理完所有指令后，11 种寄存器类型的压力值、当前值、最大值](assets/figures/p193-table-8-28.png)
 
-寄存器
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-压力指标 FPR- VRM8-
+```text
+表8-28 处理完所有指令后，11种寄存器类型的压力值、当前值、最大值
 
-GPRX0 SP VCSR GPRC VMV0 GPRTC FPR16 GPR VM
+                               寄存器
+  压力指标
+                      FPR-              VRM8-
+          GPRX0 SP VCSR   GPRC VMV0 GPRTC    FPR16 GPR VM
+                      32C                NoV0
+  PDiff    0   0   0   0   1    0    1    0    0   0   0
+  CurrentSet 0 0   0   0   3    0    3    0    0   3   0
+  MaxSet   0   0   0   0   3    0    3    0    0   4   0
+```
 
-32C NoV0
-
-PDiff 0 0 0 0 1 0 1 0 0 0 0
-
-CurrentSet 0 0 0 0 3 0 3 0 0 3 0
-
-MaxSet 0 0 0 0 3 0 3 0 0 4 0
+</details>
 
 至此，所有寄存器的压力变化值都计算完成了。在这个过程还需要处理当前调度区间的 LiveIn 和 LiveOut 寄存器集合对压力值的影响。比如我们按照自底向上的顺序调度指令时，需要处理 LiveOut 寄存器的影响，它们会作为 Use 寄存器而计算初始化的压力值；按
 
@@ -1357,21 +1369,25 @@ MaxSet 0 0 0 0 3 0 3 0 0 4 0
 
 另外，TD 文件还会给出每一类寄存器压力的参考阈值（即 Limit），比如表 8-29 的第一行为后端压力的参考阈值。如果按照上述的顺序调度完后，当 MaxSet 超出了参考阈值，会把它记录到长度为 11 的 RegionCriticalPSet（记录寄存器压力超出阈值的过载量）数组中，这个数组在后续的调度过程中也会用到。当前示例中的 MaxSet 恰好没有超出参考阈值，因此 RegionCriticalPSet 所有的值为 0。Limit、MaxSet 和对应的 RegionCriticalPSet 的计算结果如表 8-29 所示。
 
-**表 8-29 寄存器压力参考阈值**
+![表 8-29 寄存器压力参考阈值](assets/figures/p194-table-8-29.png)
 
-寄存器
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-压力指标 FPR- VRM8-
+```text
+表8-29 寄存器压力参考阈值
 
-GPRX0 SP VCSR GPRC VMV0 GPRTC FPR16 GPR VM
+                                寄存器
+   压力指标
+                       FPR-              VRM8-
+           GPRX0 SP VCSR   GPRC VMV0 GPRTC    FPR16 GPR VM
+                       32C               NoV0
+ Limit       2   2  3   8   8   8    16   24   32  32 32
+ MaxSet      0   0  0   0   3   0    3    0    0   4   0
+ RegionCriticalPSet 0 0 0 0 0   0    0    0    0   0   0
+```
 
-32C NoV0
-
-Limit 2 2 3 8 8 8 16 24 32 32 32
-
-MaxSet 0 0 0 0 3 0 3 0 0 4 0
-
-RegionCriticalPSet 0 0 0 0 0 0 0 0 0 0 0
+</details>
 
 接下来将介绍如何使用本节计算的每条指令的寄存器压力变化值以及 RegionCriticalPSet进行指令调度。
 
@@ -1395,9 +1411,7 @@ Pre-RA-MISched 算法按照 BasPhysReg、RegPressure、停滞周期、指令时�
 
 1）构造依赖图，过程和 8.3.1 节介绍的一样，得到结果如图 8-25 所示。
 
-![图 8-25 基于 SUnit 构造依赖图](assets/figures/p195-8-25.png)
-
-**图 8-25 基于 SUnit 构造依赖图**
+![图 8-25](assets/figures/p195-8-25.png)
 
 2） 从 Graph Root 出 发， 按 照 拓 扑 排 序 的 方 式， 依 次 调 度 入 度 为 0 的 节 点 SU[13]、
 
@@ -1405,89 +1419,125 @@ Pre-RA-MISched 算法按照 BasPhysReg、RegPressure、停滞周期、指令时�
 
 SU[12]。此时 SU[10] 和 SU[11] 入度为 0，阈值 CurCycle 更新为 2。SU[10] 和 SU[11] 的调度时延的计算方法为：SU[12] 的调度时延 1 加上 SU[12] 的节点时延 1（图 8-25 节点中的 Latency的值），等于 2。没有超过阈值，因此存入 AvailableQueue。得到的运行结果如表 8-30 所示。
 
-**表 8-30 调度 SU[13]、SU[12] 后的运行结果**
+![表 8-30 调度 SU&#91;13&#93;、SU&#91;12&#93; 后的运行结果](assets/figures/p196-table-8-30.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-result SU[13],SU[12]
+```text
+表8-30 调度SU[13]、SU[12]后的运行结果
 
-AvailableQueue SU[10],SU[11]
+          调度器数据结构                     数据结构中的元素
+           result                      SU[13],SU[12]
+           AvailableQueue              SU[10],SU[11]
+           Pending
 
-Pending
+           CurCycle                    2
+```
 
-CurCycle 2
+</details>
 
 3）此时，AvailableQueue 中存在 SU[10] 和 SU[11] 两个节点，比较 SU[10] 和 SU[11]的优先级，它们的 BasPhysReg、RegPressure、停滞周期、调度时延都相等，因此按照指令顺序依次调度 SU[11]、SU[10]，并更新阈值为 4。此时 SU[8]、SU[9] 入度为 0，SU[8] 的调度时延为 SU[10] 的调度时延 3 加上 SU[10] 的节点时延 1，等于 4，没有超过阈值，存入AvailableQueue。同理，SU[9] 的调度时延为 7，超过阈值意味着该指令存在较大的停滞周期，因此降低它的优先级，将它存入 Pending。得到的运行结果如表 8-31 所示。
 
-**表 8-31 调度 SU[11]、SU[10] 后的运行结果**
+![表 8-31 调度 SU&#91;11&#93;、SU&#91;10&#93; 后的运行结果](assets/figures/p196-table-8-31.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-result SU[13],SU[12],SU[11],SU[10]
+```text
+表8-31 调度SU[11]、SU[10]后的运行结果
 
-AvailableQueue SU[8]
+          调度器数据结构                     数据结构中的元素
+           result                  SU[13],SU[12],SU[11],SU[10]
+           AvailableQueue          SU[8]
+           Pending                 SU[9]
 
-Pending SU[9]
+           CurCycle                4
+```
 
-CurCycle 4
+</details>
 
 4）因为此时 SU[9] 的调度时延为 7，超过时延阈值 4，因此优先调度 AvailableQueue中的 SU[8]，并更新阈值为 5。此时，SU[6] 和 SU[7] 入度为 0。计算得到 SU[6] 的调度时延为 5，SU[7] 的调度时延为 8，所以将 SU[6] 存入 AvailableQueue，将 SU[7] 存入 Pending中。得到的运行结果如表 8-32 所示。
 
-**表 8-32 调度 SU[8] 后的运行结果**
+![表 8-32 调度 SU&#91;8&#93; 后的运行结果](assets/figures/p196-table-8-32.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-result SU[13],SU[12],SU[11],SU[10],SU[8]
+```text
+表8-32 调度SU[8]后的运行结果
 
-AvailableQueue SU[6]
+          调度器数据结构                     数据结构中的元素
+           result                 SU[13],SU[12],SU[11],SU[10],SU[8]
+           AvailableQueue         SU[6]
+           Pending                SU[9],SU[7]
 
-Pending SU[9],SU[7]
+           CurCycle               5
+```
 
-CurCycle 5
+</details>
 
 <!-- PDF page 197; printed page 184 -->
 
 5）此时，Pening 中所有节点的调度时延都超过阈值 5，所以先调度 SU[6]，阈值更新为 6。SU[4] 与 SU[5] 的调度时延分别为 6 和 9。将 SU[4] 存入 AvailableQueue，将 SU[5]存入 Pending。得到的运行结果如表 8-33 所示。
 
-**表 8-33 调度 SU[6] 后的运行结果**
+![表 8-33 调度 SU&#91;6&#93; 后的运行结果](assets/figures/p197-table-8-33.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-result SU[13],SU[12],SU[11],SU[10],SU[8],SU[6]
+```text
+表8-33 调度SU[6]后的运行结果
 
-AvailableQueue SU[4]
+          调度器数据结构                     数据结构中的元素
+           result               SU[13],SU[12],SU[11],SU[10],SU[8],SU[6]
+           AvailableQueue       SU[4]
+           Pending              SU[9],SU[7],SU[5]
 
-Pending SU[9],SU[7],SU[5]
+           CurCycle             6
+```
 
-CurCycle 6
+</details>
 
 6）此时，Pening 中所有节点的调度时延都超过阈值 6，所以先调度 SU[4]，阈值更新为 7。SU[3] 与 SU[2] 的调度时延分别为 10 和 6，将 SU[2] 存入 AvailableQueue，将 SU[3]存入 Pending。得到的运行结果如表 8-34 所示。
 
-**表 8-34 调度 SU[4] 后的运行结果**
+![表 8-34 调度 SU&#91;4&#93; 后的运行结果](assets/figures/p197-table-8-34.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-result SU[13],SU[12],SU[11],SU[10],SU[8],SU[6],SU[4]
+```text
+表8-34 调度SU[4]后的运行结果
 
-AvailableQueue SU[2]
+        调度器数据结构                     数据结构中的元素
+        result             SU[13],SU[12],SU[11],SU[10],SU[8],SU[6],SU[4]
+        AvailableQueue     SU[2]
+        Pending            SU[9],SU[7],SU[5],SU[3]
 
-Pending SU[9],SU[7],SU[5],SU[3]
+        CurCycle           7
+```
 
-CurCycle 7
+</details>
 
 7）Pending 中只有 SU[9] 的调度时延为 7，但没超过当前阈值 7，将 SU[9] 存入 Available- Queue。得到的运行结果如表 8-35 所示。
 
-**表 8-35 SU[9] 存入 AvailableQueue 后的运行结果**
+![表 8-35 SU&#91;9&#93; 存入 AvailableQueue 后的运行结果](assets/figures/p197-table-8-35.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-result SU[13],SU[12],SU[11],SU[10],SU[8],SU[6],SU[4]
+```text
+表8-35 SU[9]存入AvailableQueue后的运行结果
 
-AvailableQueue SU[2],SU[9]
+        调度器数据结构                     数据结构中的元素
+        result             SU[13],SU[12],SU[11],SU[10],SU[8],SU[6],SU[4]
+        AvailableQueue     SU[2],SU[9]
+        Pending            SU[7],SU[5],SU[3]
 
-Pending SU[7],SU[5],SU[3]
+        CurCycle           7
+```
 
-CurCycle 7
+</details>
 
 8）比较 SU[9] 和 SU[2] 的优先级。SU[2] 的操作数包含物理寄存器 $x11，PredsNumLeft为 0，计算得到 BiasPhysReg 为 –1 ；而 SU[9] 不包含物理寄存器，因此优先调度 SU[9]，阈值更新为 8，得到的运行结果如表 8-36 所示。
 
@@ -1495,65 +1545,72 @@ CurCycle 7
 
 <!-- PDF page 198; printed page 185 -->
 
-**表 8-36 调度 SU[9] 后的运行结果**
+![表 8-36 调度 SU&#91;9&#93; 后的运行结果](assets/figures/p198-table-8-36.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-result SU[13],SU[12],SU[11],SU[10],SU[8],SU[6],SU[4],S（U续[9）]
+```text
+表8-36 调度SU[9]后的运行结果
 
-AvailableQueue SU[2]
+        调度器数据结构                     数据结构中的元素
+        result             SU[13],SU[12],SU[11],SU[10],SU[8],SU[6],SU[4],S（U续[9）]
+        AvailableQueue     SU[2]
+        Pending            SU[7],SU[5],SU[3]
 
-Pending SU[7],SU[5],SU[3]
+        CurCycle           8
+```
 
-CurCycle 8
+</details>
 
-**表 8-37 调度 SU[7]、SU[5]、SU[3] 后的运行结果**
+![表 8-37 调度 SU&#91;7&#93;、SU&#91;5&#93;、SU&#91;3&#93; 后的运行结果](assets/figures/p198-table-8-37.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-result SU[13],SU[12],SU[11],SU[10],SU[8],SU[6],SU[4],SU[9],SU[7],SU[5],SU[3]
+```text
+表8-37 调度SU[7]、SU[5]、SU[3]后的运行结果
 
-AvailableQueue SU[2],SU[0],SU[1]
+    调度器数据结构                     数据结构中的元素
+    result        SU[13],SU[12],SU[11],SU[10],SU[8],SU[6],SU[4],SU[9],SU[7],SU[5],SU[3]
+    AvailableQueue SU[2],SU[0],SU[1]
+    Pending
 
-Pending
+    CurCycle      11
+```
 
-CurCycle 11
+</details>
 
 10）AvailableQueue 中的 SU[2]、SU[0]、SU[1] 三条指令的 BasPhysReg、RegPressure、停滞周期、调度时延都相等。按照默认的顺序依次调度 SU[2]、SU[1] 和 SU[0]。将最终的调度结果做一次逆序变换，得到的指令顺序为 SU[0]、SU[1]、SU[2]、SU[3]、SU[5]、SU[7]、SU[9]、SU[4]、SU[6]、SU[8]、SU[10]、SU[11]、SU[12]、SU[13]。
 
 最后来看一下 Pre-RA-MISched 调度器的调度结果，如表 8-38 所示。和默认顺序相比最大的区别是，在停滞周期内较大的访存指令 SU[3]、SU[5]、SU[7]、SU[9] 被移到更靠前的位置执行了，这样能充分利用 CPU 的流水线能力。
 
-**表 8-38 使用 Pre-RA-MISched 调度前后的效果比较**
+![表 8-38 使用 Pre-RA-MISched 调度前后的效果比较](assets/figures/p198-table-8-38.png)
 
-调度前 调度后
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-SU[0] %2:gpr = COPY $x12 SU[0] %2:gpr = COPY $x12
+```text
+表8-38 使用Pre-RA-MISched调度前后的效果比较
 
-SU[1] %1:gpr = COPY $x11 SU[1] %1:gpr = COPY $x11
+             调度前                         调度后
+  SU[0] %2:gpr = COPY $x12    SU[0] %2:gpr = COPY $x12
+  SU[1] %1:gpr = COPY $x11    SU[1] %1:gpr = COPY $x11
+  SU[2] %0:gpr = COPY $x10    SU[2] %0:gpr = COPY $x10
+  SU[3] %3:gpr = LW %1:gpr, 0 SU[3] %3:gpr = LW %1:gpr, 0
+  SU[4] %4:gpr = MULW %3:gpr, %0:gpr SU[5] %5:gpr = LW %2:gpr, 0
+  SU[5] %5:gpr = LW %2:gpr, 0 SU[7] %7:gpr = LW %1:gpr, 4
+  SU[6] %6:gpr = ADDW %4:gpr, %5:gpr SU[9] %9:gpr = LW %2:gpr, 4
+  SU[7] %7:gpr = LW %1:gpr, 4 SU[4] %4:gpr = MULW %3:gpr, %0:gpr
+  SU[8] %8:gpr = ADDW %6:gpr, %7:gpr SU[6] %6:gpr = ADDW %4:gpr, %5:gpr
+  SU[9] %9:gpr = LW %2:gpr, 4 SU[8] %8:gpr = ADDW %6:gpr, %7:gpr
+  SU[10] %10:gpr = MULW %8:gpr, %9:gpr SU[10] %10:gpr = MULW %8:gpr, %9:gpr
+  SU[11] %11:gpr = ADDW %8:gpr, %6:gpr SU[11] %11:gpr = ADDW %8:gpr, %6:gpr
+  SU[12] %12:gpr = ADDW %11:gpr, %10:gpr SU[12] %12:gpr = ADDW %11:gpr, %10:gpr
+  SU[13] SW %12:gpr, %2:gpr, 8 SU[13] SW %12:gpr, %2:gpr, 8
+```
 
-SU[2] %0:gpr = COPY $x10 SU[2] %0:gpr = COPY $x10
-
-SU[3] %3:gpr = LW %1:gpr, 0 SU[3] %3:gpr = LW %1:gpr, 0
-
-SU[4] %4:gpr = MULW %3:gpr, %0:gpr SU[5] %5:gpr = LW %2:gpr, 0
-
-SU[5] %5:gpr = LW %2:gpr, 0 SU[7] %7:gpr = LW %1:gpr, 4
-
-SU[6] %6:gpr = ADDW %4:gpr, %5:gpr SU[9] %9:gpr = LW %2:gpr, 4
-
-SU[7] %7:gpr = LW %1:gpr, 4 SU[4] %4:gpr = MULW %3:gpr, %0:gpr
-
-SU[8] %8:gpr = ADDW %6:gpr, %7:gpr SU[6] %6:gpr = ADDW %4:gpr, %5:gpr
-
-SU[9] %9:gpr = LW %2:gpr, 4 SU[8] %8:gpr = ADDW %6:gpr, %7:gpr
-
-SU[10] %10:gpr = MULW %8:gpr, %9:gpr SU[10] %10:gpr = MULW %8:gpr, %9:gpr
-
-SU[11] %11:gpr = ADDW %8:gpr, %6:gpr SU[11] %11:gpr = ADDW %8:gpr, %6:gpr
-
-SU[12] %12:gpr = ADDW %11:gpr, %10:gpr SU[12] %12:gpr = ADDW %11:gpr, %10:gpr
-
-SU[13] SW %12:gpr, %2:gpr, 8 SU[13] SW %12:gpr, %2:gpr, 8
+</details>
 
 <!-- PDF page 199; printed page 186 -->
 
@@ -1602,121 +1659,156 @@ SU[5]:    $x10 = MULW $x10, $x12
 
 <!-- PDF page 200; printed page 187 -->
 
-![图 8-26 基于 SUnit 构建的依赖图](assets/figures/p200-8-26.png)
-
-**图 8-26 基于 SUnit 构建的依赖图**
+![图 8-26](assets/figures/p200-8-26.png)
 
 2）对依赖图中的指令自顶向下进行调度。初始化阈值 CurCycle 为 0，将入度为 0 的SU[0]、SU[2] 存入 AvailableQueue 中。得到的运行结果如表 8-39 所示。
 
-**表 8-39 初始调度将 SU[0]、SU[2] 存入 AvailableQueue 中**
+![表 8-39 初始调度将 SU&#91;0&#93;、SU&#91;2&#93; 存入 AvailableQueue 中](assets/figures/p200-table-8-39.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-Sequence
+```text
+表8-39 初始调度将SU[0]、SU[2]存入AvailableQueue中
 
-AvailableQueue SU[0],SU[2]
+          调度器数据结构                     数据结构中的元素
+           Sequence
+           AvailableQueue              SU[0],SU[2]
+           Pending
 
-Pending
+           CurCycle                    0
+```
 
-CurCycle 0
+</details>
 
 3）比较 AvailableQueue 中 SU[0] 和 SU[2] 的 Height 值，显然 SU[0] 的 Height 值更大，所以优先调度 SU[0]。此时，入度为 0 的 SU[1] 的 Depth 值为 1，大于阈值，将 SU[1] 存入Pending 中。得到的运行结果如表 8-40 所示。
 
-**表 8-40 调度 SU[0] 后的运行结果**
+![表 8-40 调度 SU&#91;0&#93; 后的运行结果](assets/figures/p200-table-8-40.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-Sequence SU[0]
+```text
+表8-40 调度SU[0]后的运行结果
 
-AvailableQueue SU[2]
+          调度器数据结构                     数据结构中的元素
+          Sequence                       SU[0]
+          AvailableQueue                 SU[2]
+          Pending                        SU[1]
 
-Pending SU[1]
+          CurCycle                       0
+```
 
-CurCycle 0
+</details>
 
 <!-- PDF page 201; printed page 188 -->
 
 4）接着调度 AvailableQueue 中的 SU[2]。此时，入度为 0 的 SU[3] 的 Depth 值为 1，大于阈值，因此将 SU[3] 存入 Pending 中。得到的运行结果如表 8-41 所示。
 
-**表 8-41 调度 SU[2] 后的运行结果**
+![表 8-41 调度 SU&#91;2&#93; 后的运行结果](assets/figures/p201-table-8-41.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-Sequence SU[0],SU[2]
+```text
+表8-41 调度SU[2]后的运行结果
 
-AvailableQueue
+          调度器数据结构                     数据结构中的元素
+          Sequence                     SU[0],SU[2]
+          AvailableQueue
+          Pending                      SU[1],SU[3]
 
-Pending SU[1],SU[3]
+          CurCycle                     0
+```
 
-CurCycle 0
+</details>
 
 5）此时，AvailableQueue 中没有元素，将阈值 CurCycle 加 1。Pending 中的 SU[1]、SU[3]的 Depth 值都和阈值相等，将它们存入 AvailableQueue 中。得到的运行结果如表 8-42所示。
 
-**表 8-42 更新 AvailableQueue 状态后的运行结果**
+![表 8-42 更新 AvailableQueue 状态后的运行结果](assets/figures/p201-table-8-42.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-Sequence SU[0],SU[2]
+```text
+表8-42 更新AvailableQueue状态后的运行结果
 
-AvailableQueue SU[1],SU[3]
+          调度器数据结构                     数据结构中的元素
+          Sequence                     SU[0],SU[2]
+          AvailableQueue               SU[1],SU[3]
+          Pending
 
-Pending
+          CurCycle                     1
+```
 
-CurCycle 1
+</details>
 
 6）因为 SU[1] 的 Height 值大于 SU[3]，所以优先调度 SU[1]。依次调度完 SU[1]、SU[3]后，将入度为 0 的 SU[4]（其 Depth 为 2，大于阈值）存入 Pending。得到的运行结果如表 8-43所示。
 
-**表 8-43 调度 SU[1]、SU[3] 后的运行结果**
+![表 8-43 调度 SU&#91;1&#93;、SU&#91;3&#93; 后的运行结果](assets/figures/p201-table-8-43.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-Sequence SU[0],SU[2],SU[1],SU[3]
+```text
+表8-43 调度SU[1]、SU[3]后的运行结果
 
-AvailableQueue
+          调度器数据结构                     数据结构中的元素
+          Sequence                  SU[0],SU[2],SU[1],SU[3]
+          AvailableQueue
+          Pending                   SU[4]
 
-Pending SU[4]
+          CurCycle                  1
+```
 
-CurCycle 1
+</details>
 
 7）此时，AvailableQueue 中没有元素，阈值加 1 后为 2。Pending 中 SU[4] 的 Depth 值等于阈值，因此将它存入 AvailableQueue 中。调度 SU[4]。将阈值不断加 1 直到等于 SU[5]的 Depth，调度 SU[5]。得到的运行结果如表 8-44 所示。
 
 <!-- PDF page 202; printed page 189 -->
 
-**表 8-44 调度 SU[4]、SU[5] 后的运行结果**
+![表 8-44 调度 SU&#91;4&#93;、SU&#91;5&#93; 后的运行结果](assets/figures/p202-table-8-44.png)
 
-调度器数据结构 数据结构中的元素
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-Sequence SU[0],SU[2],SU[1],SU[3],SU[4],SU[5]
+```text
+表8-44 调度SU[4]、SU[5]后的运行结果
 
-AvailableQueue
+          调度器数据结构                     数据结构中的元素
+          Sequence               SU[0],SU[2],SU[1],SU[3],SU[4],SU[5]
+          AvailableQueue
+          Pending
 
-Pending
+          CurCycle               5
+```
 
-CurCycle 5
+</details>
 
 最后得到的调度结果为，SU[0]、SU[2]、SU[1]、SU[3]、SU[4]、SU[5]，如表 8-45 所示。
 
 从最终的效果来看，SU[1] 和 SU[2] 指令发生了调换。这里需要注意的是，SU[1] 作为一条访存指令的时延较长，调度后的性能未必会比调度前的性能更好。
 
-**表 8-45 使用 Post-RA-TDList 调度前后的效果比较**
+![表 8-45 使用 Post-RA-TDList 调度前后的效果比较](assets/figures/p202-table-8-45.png)
 
-调度前 调度后
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-liveins: $x10, $x11 liveins: $x10, $x11
+```text
+表8-45 使用Post-RA-TDList调度前后的效果比较
 
-SU[0]: $x12 = LUI target-flags @g_val SU[0]: $x12 = LUI target-flags @g_val
+             调度前                         调度后
+  liveins: $x10, $x11         liveins: $x10, $x11
+  SU[0]: $x12 = LUI target-flags @g_val SU[0]: $x12 = LUI target-flags @g_val
+  SU[1]: $x12 = LW $x12, target-flags @g_val SU[2]: $x11 = MULW $x11, $x10
+  SU[2]: $x11 = MULW $x11, $x10 SU[1]: $x12 = LW $x12, target-flags @g_val
+  SU[3]: $x11 = ADDW $x11, $x10 SU[3]: $x11 = ADDW $x11, $x10
+  SU[4]: $x10 = MULW $x11, $x10 SU[4]: $x10 = MULW $x11, $x10
+  SU[5]: $x10 = MULW $x10, $x12 SU[5]: $x10 = MULW $x10, $x12
+      PseudoRET $x10              PseudoRET $x10
+```
 
-SU[1]: $x12 = LW $x12, target-flags @g_val SU[2]: $x11 = MULW $x11, $x10
-
-SU[2]: $x11 = MULW $x11, $x10 SU[1]: $x12 = LW $x12, target-flags @g_val
-
-SU[3]: $x11 = ADDW $x11, $x10 SU[3]: $x11 = ADDW $x11, $x10
-
-SU[4]: $x10 = MULW $x11, $x10 SU[4]: $x10 = MULW $x11, $x10
-
-SU[5]: $x10 = MULW $x10, $x12 SU[5]: $x10 = MULW $x10, $x12
-
-PseudoRET $x10 PseudoRET $x10
+</details>
 
 ## 8.9 Post-RA-MISched 调度器
 
@@ -1782,7 +1874,9 @@ SMS 是针对循环实现的与架构无关的软流水（Software Pipelining）
 
 为循环体中基本块包含的指令构建依赖关系，过程和前几节中的构建依赖图类似，但需要增加跨迭代过程的指令依赖。比如在图 8-27 所示的依赖图示例中，假设指令 A 和 F 都是对同一内存的访问操作，A 读内存，F 写内存，那么下个循环迭代中的 A 指令必须等待前一个迭代中的 F 指令执行完。因此 A 和 F 存在一个Anti 类型的依赖关系，图中用蓝色虚线表示。依此类推，G 和 M 也属于这样的情况。
 
-步骤 3：计算调度所需的启发式属性 图 8-27 依赖构建跨循环迭代示意图
+步骤 3：计算调度所需的启发式属性
+
+![图 8-27](assets/figures/p204-8-27.png)
 
 1）ResMII（Resource Minimum Initiation Interval，资源最小启动间隔）：用来描述硬件资源限制下的循环基本块指令的最小间隔。编译器一般使用简单的近似值计算方法，即用循环基本块中的指令数除以基本块中指令使用最多的硬件资源数量。但 LLVM 使用了更复杂的计算方法，即用 DFA（Deterministic Finite Automation，确定性有限自动机）模拟 CPU使用硬件资源执行指令的过程来计算 ResMII，过程如下。
 
@@ -1824,21 +1918,21 @@ distance 表示循环执行的迭代次数，LLVM 中默认为 1，delay 表示�
 
 ASAP u =  max
 
-∀v∈Pred(u)
-
-(ASAP
-
-v
-
 +λ
-
-v
 
 −δ
 
-v,u
-
 ×MII)
+
+(ASAP
+
+∀v∈Pred(u)
+
+v
+
+v
+
+v,u
 
 5）ALAP（As Late As Possible，最迟调度时间）：ALAP 表示指令最晚允许被调度的时间，计算公式如下所示，其中 Succ(u) 表示节点 u 的后继节点的集合。
 
@@ -1846,21 +1940,21 @@ v,u
 
 ALAP u =  max
 
-∀v∈Pred(u)
-
-(ALAP
-
-v
-
 −λ
-
-v
 
 +δ
 
-u,v
-
 ×MII)
+
+(ALAP
+
+∀v∈Pred(u)
+
+v
+
+v
+
+u,v
 
 6）MOV：MOV 表示指令允许被调度的时间区间，一般 MOV 越大说明该指令的调度窗口越大，越容易被调度。指令 u 的 MOV 的计算方法为：MOVu = ALAPu – ASAPu。
 
@@ -1868,31 +1962,44 @@ u,v
 
 8）Height：含义参考 8.4.1 节里的介绍。
 
-下面以图 8-28 所示的指令依赖图为例计算相关属性。 图 8-28 指令依赖图
+下面以图 8-28 所示的指令依赖图为例计算相关属性。
+
+![图 8-28](assets/figures/p205-8-28.png)
 
 假设 λa = λb = λc = λd = 1，δa,b = δa,c = δa,d = δb,e = δc,e = δd,e = 0，MII = 1，则节点属性的计算结果如表 8-46 所示。
 
-**表 8-46 循环调度相关属性的计算结果**
+![表 8-46 循环调度相关属性的计算结果](assets/figures/p205-table-8-46.png)
 
-节点
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-属性
+```text
+表8-46 循环调度相关属性的计算结果
 
-a b c d e
+                                节点
+    属性
+              a        b         c        d        e
+   ASAP       0        1         1        1        2
+   ALAP       0        1         1        1        2
+   MOV        0        0         0        0        0
+   Depth      0        1         1        1        2
+   Height     2        1         1        1        0
+```
 
-ASAP 0 1 1 1 2
-
-ALAP 0 1 1 1 2
-
-MOV 0 0 0 0 0
-
-Depth 0 1 1 1 2
-
-Height 2 1 1 1 0
+</details>
 
 步骤 4：节点排序
 
 为什么要给节点排序呢？理想的调度结果达成两个目标：一是循环迭代执行周期（II）
+
+<details>
+<summary>本页公式及特殊符号原貌</summary>
+
+![公式及特殊符号原貌，PDF 第 205 页](assets/figures/p205-math-1.png)
+
+![公式及特殊符号原貌，PDF 第 205 页](assets/figures/p205-math-2.png)
+
+</details>
 
 <!-- PDF page 206; printed page 193 -->
 
@@ -1932,11 +2039,20 @@ Height 2 1 1 1 0
 
 LLVM 根据每条指令被调度后所属的执行单元来决定哪些指令需要被放入 Prologue、
 
+<details>
+<summary>本页公式及特殊符号原貌</summary>
+
+![公式及特殊符号原貌，PDF 第 206 页](assets/figures/p206-math-1.png)
+
+![公式及特殊符号原貌，PDF 第 206 页](assets/figures/p206-math-2.png)
+
+</details>
+
 <!-- PDF page 207; printed page 194 -->
 
 Kernel 或者 Epilogue 基本块中。每条指令的执行单元计算方法为：stage = floor(cycle / II)，其中 cycle 为该指令被调度的时钟周期，II 为步骤 5 中调度成功的执行间隔。图 8-29 展示了一个简单的示例，原始的循环体内有两条指令 op1 和 op2，假设 op1 的 stage 为 0，op2 的stage 为 1。经过完整的调度后，将 stage 为 0的 op1 复制到 Prologue 基本块中，将 stage 为1 的 op2 复制到 Epilogue 基本块中，最终生成的基本块 Prologue 的指令为 op1，Kernel的指令为 op2、op1，Epilogue 的指令为 op2。当然还要重命名迭代间依赖的指令操作数并更新各个基本块的控制流指令分支。
 
-**图 8-29 并行化循环示意图**
+![图 8-29](assets/figures/p207-8-29.png)
 
 ### 8.10.2 示例分析
 
@@ -2138,49 +2254,43 @@ bb.7.b9:
 
 <!-- PDF page 211; printed page 198 -->
 
-![图 8-30 针对循环指令建立的 SUnit 依赖图](assets/figures/p211-8-30.png)
-
-**图 8-30 针对循环指令建立的 SUnit 依赖图**
+![图 8-30](assets/figures/p211-8-30.png)
 
 2）使用约翰逊电路算法，找到依赖图中所有的递归（Recurrence）集合。这个实例中的递归集合为 {{SU[0], SU[13]}, {SU[1], SU[12]}, {SU[2], SU[10]}, {SU[3], SU[7],SU[8]}}。
 
 3）计算 ResMII、RecMII 以及各节点的属性。其中 ResMII = 3，RecMII = 2，II = 3。各个 SUnit 节点的属性如表 8-47 所示。
 
-**表 8-47 各个 SUnit 节点的属性值**
+![表 8-47 各个 SUnit 节点的属性值](assets/figures/p211-table-8-47.png)
 
-属性
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-SUnit
+```text
+表8-47 各个SUnit节点的属性值
 
-ASAP ALAP MOV Depth Height
+                                属性
+   SUnit
+             ASAP     ALAP      MOV      Depth    Height
+   SU[0]      0        0         0        0         3
+   SU[1]      0        3         3        0         1
+   SU[2]      0        3         3        0         1
+   SU[3]      0        0         0        0         3
+   SU[4]      0        0         0        0         3
 
-SU[0] 0 0 0 0 3
+   SU[5]      1        1         0        1         2
+   SU[6]      1        3         2        1         0
+   SU[7]      1        1         0        1         2
+   SU[8]      1        3         2        1         0
 
-SU[1] 0 3 3 0 1
+   SU[9]      2        2         0        2         1
+   SU[10]     3        3         0        3         0
+   SU[11]     2        2         0        2         1
+   SU[12]     3        3         0        3         0
 
-SU[2] 0 3 3 0 1
+   SU[13]     0        3         3        1         0
+```
 
-SU[3] 0 0 0 0 3
-
-SU[4] 0 0 0 0 3
-
-SU[5] 1 1 0 1 2
-
-SU[6] 1 3 2 1 0
-
-SU[7] 1 1 0 1 2
-
-SU[8] 1 3 2 1 0
-
-SU[9] 2 2 0 2 1
-
-SU[10] 3 3 0 3 0
-
-SU[11] 2 2 0 2 1
-
-SU[12] 3 3 0 3 0
-
-SU[13] 0 3 3 1 0
+</details>
 
 <!-- PDF page 212; printed page 199 -->
 
@@ -2188,17 +2298,23 @@ SU[13] 0 3 3 1 0
 
 5）按照步骤 4 的排序结果进行指令调度。调度成功时 II = 3，整个基本块的指令处于 0和 1 两个阶段。表 8-48 显示了各个节点所处的不同阶段。
 
-**表 8-48 调度阶段划分**
+![表 8-48 调度阶段划分](assets/figures/p212-table-8-48.png)
 
-阶段 时钟周期 节点
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-0 SU3, SU4, SU0
+```text
+表8-48 调度阶段划分
 
-0 1 SU8, SU7, SU5, SU13
+    阶段       时钟周期                     节点
+               0                 SU3, SU4, SU0
+     0         1                 SU8, SU7, SU5, SU13
+               2                 SU11, SU9, SU6
 
-2 SU11, SU9, SU6
+     1         3                 SU12, SU1, SU10, SU2
+```
 
-1 3 SU12, SU1, SU10, SU2
+</details>
 
 6）根据步骤 5 的结果生成的并行化循环结果如代码清单 8-14 所示。其中，bb.9.b7 为Prologue 基本块，bb.10.b7 为 Kernel 基本块，bb.11 为 Epilogue 基本块。从结果可以看出，位于阶段 1 的 SU12 和 SU10（蓝色字体）被复制到 Epilogue 基本块中，其余节点被复制到Prologue 基本块中，并且 SU12 和 SU10 被移到了 Kernel 基本块开始的位置。此外，指令操作数和 φ 函数也被更新。
 
@@ -2294,9 +2410,7 @@ bb.7.b9:
 
 有学者将影响调度算法的启发式因素细分为 24 种，并基于 LLVM 在 SPEC CPU 2017整型和浮点类型的基准测试集上进行了实验，论文为“ A Comparision of List Scheduling Heuristics in LLVM Targeting POWER8”。这 24 种启发式因素中有一些已经在本章介绍LLVM 调度算法时使用，比如寄存器分配压力相关的 rp max、rp critical、rp excess 等，也有一些是作者自己设计的，比如 dispatch、rb、slack、delaySucc 等，这些启发式因素的含义及具体的计算方法可以参考论文的详细介绍，这里就不展开了。我们直接引用论文中的实验数据和结论。
 
-**图 8-31 为 SPEC 2017 整型基准测试的结果，图 8-32 为 SPEC 2017 浮点型基准测试的**
-
-结果。其中，generic 是 LLVM 提供的调度信息，它组合了其他的因素。纵坐标为影响指令调度的 24 个启发式因素，横坐标为采用某种启发式因素进行指令调度后的性能和基线性能的对比（百分比）。结果为负则表明调度后性能比基线性能差。这里的基线性能就是程序按照默认指令顺序执行的性能。
+图 8-31 为 SPEC 2017 整型基准测试的结果，图 8-32 为 SPEC 2017 浮点型基准测试的结果。其中，generic 是 LLVM 提供的调度信息，它组合了其他的因素。纵坐标为影响指令调度的 24 个启发式因素，横坐标为采用某种启发式因素进行指令调度后的性能和基线性能的对比（百分比）。结果为负则表明调度后性能比基线性能差。这里的基线性能就是程序按照默认指令顺序执行的性能。
 
 在整型基准测试结果中，只有反映寄存器分配压力的 rp critical 和 rp excess 因素会让指令调度后的性能稍微超过基线。使用反映寄存器分配压力的 rp max 和指令流水的 dispatch作为启发式因素调度后，性能接近基线性能。使用其余的启发式因素则比基线性能下降2%～6%。
 
@@ -2306,13 +2420,9 @@ bb.7.b9:
 
 <!-- PDF page 215; printed page 202 -->
 
-![图 8-31 SPEC 2017 整型基准测试的结果](assets/figures/p215-8-31.png)
+![图 8-31](assets/figures/p215-8-31.png)
 
-**图 8-31 SPEC 2017 整型基准测试的结果**
-
-![图 8-32 SPEC 2017 浮点型基准测试的结果](assets/figures/p215-8-32.png)
-
-**图 8-32 SPEC 2017 浮点型基准测试的结果**
+![图 8-32](assets/figures/p215-8-32.png)
 
 <!-- PDF page 216; printed page 203 -->
 

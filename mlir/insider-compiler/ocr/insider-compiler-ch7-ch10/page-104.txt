@@ -1,0 +1,45 @@
+第10章 结构方言与数据方言心231
+%0 = builtin.unrealized_conversion_cast %argo :index to 164
+%1 = builtin.unrealized
+-converslon_cast %argl : index to 164
+%2 = 11vm.mlir.constant （42 :index）：164
+%3 = 11vm.mlir.constant （1 :index）：164
+%4 - 11vm.mul %1，%2:164
+%5 = 11vm.mu1 %4，%0
+%6 = 11vm.mlir.nul1：！11vm.ptr
+%7 = 11vm.getelementptr %6 ［%5］：（！11vm.ptr,164） -> 111vm.ptr， £32
+%8 = 11vm.ptrtoint %7:111vm.ptr to 164
+%9 = 11vm.call @malloc （%8）：（164）-> ！11vm.ptr
+%10 = 11vm.mlir.undef :111vm.struct< （Ptr, Ptr,164,arzay<3 x 164>， arzay<3 × 164>）>
+%11 - 11vm.insertvalue %9，%10［0］ ：111vm.struct< （Ptr, Ptr,164,array<3 x 164>，
+array<3 x i64>）>
+%12 = 11vm.insertvalue %9，%11［1］：111vm.structs（ptr, Ptr, 164,array<3 x 164>，
+array<3 × i64>）>
+%13 = 11vm.mlir.constant （0 : index）：164
+%14 = 11vm.insertvalue %13，%12［2］：！11vm.structs（ptr,Ptr, 164,array<3 x 164>，
+array<3 x i64>）>
+%15 = 11vm.insertvalue %0，%14［3,0］：111vm.structs（ptr, Ptr,164,array<3 x 164>，
+array<3 x 164>）>
+%16 = 11vm.insertvalue %2，%15［3,1］：！11vm.structs（ptr,Ptr, 164,array<3 x 164>，
+array<3 × 164>）>
+%17 = 11vm.insertvalue %1，%16［3,2］：111vm.structs（ptr,ptr, 164,array<3 x 164>，
+array<3 x i64>）>
+%18 = 11vm.insertvalue %A，%17［4,01：！11vm.struct<（ptr, ptr, 164,array<3 x 164>，
+array<3 × 164>）>
+%19 = 11vm.insertvalue %l，%18［4,1］：！11vm.struct<（ptr, Ptr, 164,arrays3 x 164>，
+array<3 × 164>）>
+%20 = 11vm.insertvalue %3，%19［4,2］：111vm.structs（ptr,Ptr, 164,arrays3 x 164>，
+array<3 x 164>）>
+%21 = builtin.unrealized_conversion_cast %20 :111vm.structs（ptr, Ptr, 164,arrays3
+× 164>，arrays3 x 164>）> to memref<？x42x?xf32>
+return %21：memref<？x42x?xf32>
+10.2.8
+shape 方言
+1.shape 方言概述
+shape 方言用于对 tensor类型进行形状推导。为此它定义了一些专用类型和操作，为形状
+推导过程提供支持。形状推导是指对具有未知维度的 tensor类型或 unranked
+L_tensor 类型，依
+据上下文尝试推导出形状的具体信息，以便进行静态编译优化。
+shape 方言定义了4种类型，分别为shape（表示具体形状、未知形状、部分维度未知或
+无效形状）、size（表示未知值或无效值）、value_shape（表示操作结果）、witness（表示结
+论类型）。

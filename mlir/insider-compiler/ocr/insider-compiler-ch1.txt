@@ -1,0 +1,548 @@
+Chigtc！
+第1章
+绪论
+ML.IR 是LLVM 项目中最新的一个顶级子项目，于2019年正式开源。甫一发布，MLIR
+便吸引了编译领域从业者的广泛关注，因为它是由 Chris Latter 主导的，自带耀眼光环。
+Latter 在编译领域成就斐然，成功主导过LLVM、Clang、Swift 等多个与编译相关的重大项目。
+他期望借由MLJR 攻克编译过程中的一大难题：在将高级语言转换为 IR 时，尽可能完整地保
+留语义信息，以便顺利开展各个层级的优化工作。MLIR 已在诸多项目中得到应用尝试，如
+TensorFlow、Triton、IREE 等，这些项目在各自所属的子领域展现出强劲的竞争力。历经近6
+年的发展，MLIR 日臻完善，应用场景也日益丰富，主要集中在以下4个方面。
+1）新硬件支持：MLIR 能够为新硬件赋予特定功能。以 mlir-aie 项目°为例，它为AMID
+公司的新型 AI硬件提供了广泛支持，通过对硬件的多核进行合理划分以及优化近内存访问方
+式，大幅提升了应用程序的执行效率。此外，tpu-mlir 项目®也展示了 MLIR 在专用 TPU硬件
+适配方面的成功运用。
+2）AI 场景应用：通过 MLIR 可实现 AI编译器的构建。例如，TensorFlow 2.0会将待编
+译的图转换为 StableHLO®（使用 MLIR 进行表达），再通过 XLA 进行编译优化；IREB 项目⑧
+则借助 MLIR 成功打造了端侧AI 推理引擎。
+3） 新语言支持：MLIR 可用于开发特定编程语言的编译器。比如，flang 的编译器已采用
+参见 https:/github.com/Xilinx/mlir-aie,2025年4月访问。
+参见 https:/github.com/sophgo/pu-mlir,2025 年4月访问。
+參见 https://github.com/openxla/stablehlo，2025年4月访问。
+參见 https://github.com/iree-org/iree，2025年4月访问。
+
+第1章 绪论 份3
+MLIR 来实现，Firetly 项目°也利用 MLIR 将 erlang 源码编译为后端代码。
+4）领域优化助力：MLIR能够为特定领域的优化提供有力支撑。例如，open-earth-
+compiler 项目®是HPC（High Perforance Compute，高性能计算）领域的编译器，它运用
+MLIR 实现了针对 stencil的编译器功能；Triton®同样借助MLIR 打造了 AI算子编译器，作
+一款领域编译器，Triton 极大地降低了算子开发的难度。
+1.1
+当前编译器的发展现状与面临的问题
+为什么要引人MLIR 呢？要解答这个问题，我们得先回顾一下当前编译器的发展现状。
+众所周知，LLVM 是目前最为流行的编译基础设施之一，在各类编译器中得到了广泛应
+用。主要原因在于 LLVM 框架提供了大量基于 LLVM IR 的优化功能，并且能够将 LLVM IR
+编译成多种后端机器码。可以说，LLVM所提供的各项功能几乎都紧密围绕着 LLVM IR 展开，
+这对于编译器开发者而言极为便利。比如，要实现一种新语言的编译，开发者只需将该新语
+言编译成 LLVM IR，就能够复用LLVM 的中端优化以及后端代码生成能力，从而高效地打造
+出一款编译器。
+然而，随着时间的推移，LLVM IR 这种单层表示逐渐暴露出两个问题。
+一是，越来越多的编程语言在接入LLVM IR 之前，都需要先实现各自的前端IR。这
+样做一方面是为了处理该语言特有的优化需求，另一方面也有助于将语言逐步降级并转换为
+LLVM IR。例如，对于C/C++语言，Clang 会先将其转换为 AST（Abstract Syntax Tree，抽象
+语法树），再进一步转换为 LLVM IR；而对于 Rust、Switt和Julia等语言，编译器会先把代码
+转换为 AST，接着转换为前端IR，最后才转换为LLVM IR。多语言编译至 LLVM IR 的具体
+过程如图1-1所示。
+每种编程语言都拥有其独特的AST。除了 AST之外，这些语言还需要具备各自的IR，以
+便开展与该语言特性相关的优化工作。然而，它们的IR 最终通常都会接人到相同的后端—
+LLVMIR，以此来实现代码生成，并在不同的硬件设备上运行。这些专属于各种语言的IR被
+称作中层 IR。值得注意的是，不同语言的IR 在优化功能方面存在一定的重复部分，但由于这
+些中层 IR各不相同，导致代码很难实现相互复用，从而出现了大量重复开发的情况，就如同
+反复“造轮子”一样。倘若能够打造出一款编译器框架，不仅可以将不同语言I的公共优化
+部分进行统一整合，还能支持不同语言所特有的优化功能，那么必然能够极大地加快语言编
+译器的开发进程。
+◎参见 https:/github.com/GetFirefly/frely,2025年4月访问。
+©參见 https://github.com/spcl/open-earth-compiler，2025年4月访问。
+©参见 https://github.com/triton-lang/triton，2025年4月访问。
+
+4 必第一部分 MLIR 基础知识
+Java
+C/C++
+OpenCL
+Objcctivc-C
+CUDA
+Swif
+Java 字节码
+Clang AST
+SwifAST
+SILIR
+MIR IR
+LLVM IR
+Rust
+RustAST
+Julia
+Julia AST
+Julia IR
+图1-1 多语言编译至LLVM IR 的具体过程
+二是，随着技术的不断发展，越来越多的新型硬件应运而生，这些硬件通常应用于特定
+领域，编译器/编译框架需要适配多种硬件。这些领域往往会引人 DSL。在对DSL 进行编译
+优化时，除了需要运用传统的编译优化知识外，一般还需要具备相关的领域专业知识，而这
+一点在 LIVM IR 中通常很难被清晰地表达和有效地优化。以典型的AI框架 TensorFlow 为
+例，它能够在多种环境中运行，如 CPU、TPU （Tensor Processor Unit，张量处理器）或者其他
+环境（如在 Android手机上，但由于资源存在限制，需要进行额外的处理），其编译流程°如
+图1-2所示。
+XLAHLO
+LLVM IR
+Tensor RT
+TensorFlow
+计算图
+nGraph
+Core ML
+TPUIR
+其他
+NNAPI
+其他
+TensorFlow Lite
+图1-2 TensorFlow 的编译流程
+当执行一个 TensorFlow 的计算图时，存在多种可行途径，具体如下。
+e 这是截至作者写作时的流程，目前 TensorFlow 社区正在潮 MLIR 方向改进。
+
+第1章绪论%5
+1）直接借助 TensorFlow Executor 来调用一些手动编写的算子函数。在AI领域中，这类
+算子函数通常称为 Kernelo
+2）先将 TensorFlow 的计算图转换为其自身的中间表示形式—XLA HLO°，再进一步转
+换为LLVM IR，以便通过LLVM后端生成可在CPU或GPU上执行的代码。也可以将 XLA
+HLO转换为 TPU IR，从而生成可在TPU上执行的代码。
+3）针对特定的后端硬件，还能够将计算图转换到 TenSOrRT 或者像 nGraph 这种专门针对
+特殊硬件进行优化的编译工具上运行。
+4）将计算图转化为 TensorFlow Lite 格式，进而调用 NNAPI（Neural Networks Application
+Programming Interface，神经网络应用程序编程接口）来完成模型的推理任务。
+由此可见，在适配各类运行环境的过程中，TensorFlow 需要开展大量工作，并且这些工
+作中有相当一部分存在重复。然而，由于后端的多样化，导致这些重复工作不得不反复进行。
+MLIR 项目旨在通过引人多层 IR 的方案来解决上述问题。
+1.2
+引人 MLIR 后的变化
+引入 MLIR 后，它是如何解决这些问题的呢？具体说明如下。
+（1）多语言接人
+针对不同的编程语言（包括DSL）设计专属的IR（即领域IR），然后将这些各异的领
+域IR接人MILIR 社区的公共TR。每种编程语言只需专注于领域IR 的设计以及如何将其接人
+MLIR 社区的公共 IR。这些领域 IR通常具有较高的抽象层次，并携带了相应编译语言的语义
+信息，如此一来，便能迅速实现语言接人。例如在图1-1中，每种编程语言都设计了对应的
+IR，可以接人 MLIR 社区的公共 IR。
+（2）公共IR 和编译优化
+MLIR 提供了多种社区公共 TR，这些社区IR 自上而下构建起一个体系，其中既有相对高
+层的IR，也有相对通用的中层IR，还有相对底层的IR。一般而言，高层IR用于对接外部的
+领域 IR，中层 IR 用于公共优化，底层IR 主要针对硬件进行代码生成。
+（3）特定硬件的代码生成
+尽管 LLVM 编译器提供了统一的代码生成框架，为适配新硬件提供了极大便利，但有时
+要充分发挥硬件特性颇具难度。主要原因在于，LLVM 编译器以 LLVM IR 作为输入进行代
+码生成，然而LIVM IR 的抽象层次较低（近乎汇编层次），其中缺乏能够表达复杂硬件特性
+（如硬件的向量单元、矩阵单元）的指令。通常需要借助复杂的算法对LLVM IR 进行提升，
+才能使其匹配这些硬件特性。尽管如此，在很多场景下仍难以充分利用硬件资源。而MLIR
+© XIA （Accelerated Linear Algebra，加速线性代数），是 OpenXLA项目中的机器学习开源编译器，HLO（Higb
+Level Operation，高级操作）是XLA 中的一种高层抽象表达。
+
+6
+必
+第一部分 MLIR 基础知识
+允许将不同的硬件特性也设计成一种IR，在某些情况下，可以直接从社区IR转换到这些硬件
+特性对应的 IR，无须经过复杂的算法变换，因而能够覆盖更多场景，效果也更佳。
+简单来讲，MLIR 提供了通用的中层IR以及相应的优化机制，允许应用程序以自定义IR
+的形式将关键信息融入 MLIR 体系；同时支持硬件厂商设计专属 IR，把硬件关键信息整合到
+MLIR 体系中，方便MLIR框架在中层层面开展统一的编译与优化工作。引人多层IR后，基
+于MLIR 框架的编译器架构如图1-3所示。
+应用
+语言1
+语言2
+DSL
+AI
+接人层
+接人IR1
+接人IR2
+接人IRn
+各领域关
+键优化信
+息进人
+MLIR的接
+人层
+公共层
+优化层
+MILIR体系
+公共
+IR1
+公共
+IRn
+优化
+IR1
+优化
+IRn
+目标输出层
+LLVMIR
+GPGPU IR
+XPU IR
+LLVM体系
+LLVM编译器
+将不同硬件
+的差异化信
+息提升至
+MILIR的目
+标输出层
+硬件
+CPU
+GPGPU
+XPU
+图1-3 基于MLIR 框架的编译器架构
+在图1-3中，接人层、公共层、优化层以及目标输出层均包含多个不同的IR，IR 的抽象
+程度呈现出从接人层向公共层、优化层、目标输出层逐渐降级的趋势。接人层内的多个接人
+IR 之间不存在层次关系，优化层和目标输出层的情况与之类似。在公共 IR 部分，同样存在多
+个公共IR，一般而言，这些公共 IR 具有层次关系。为了适配应用与优化需求，一种公共IR
+能够转换另一种公共 IR。
+引人多层IR后，编译器的实现变得更为便捷，只需专注于实现高层IR 到低层IR的转换
+（即 Lowering）。倘若在转换过程中语义变化幅度较大，还能够增添新的中层IR。
+此外，开发者可依据每一层 IR 的特性来实施优化，从而规避了传统 LLVM IR 层次过低
+所带来的问题。
+当然，MLIR 的引人也催生了一些新问题。它引人了诸多新的概念，需要开发者去理解。
+
+第1章绪论 必7
+本书的后续章节会对这些概念展开详细介绍，本章先借助一个例子，让读者初步感受一下
+MLIR 的相关概念。
+1.3 MLIR 使用示例
+本节将借助一个具体的示例来展示 MLIR 的基本操作流程：首先提供一个由Python语言
+编写的PyTorch模型，然后运用相关工具对该模型进行转换，使其依次转变为 tosa（Tensor
+Operator Set Architecture，张量操作集架构）、linalg、affine 以及 Ilvm 等不同的方言形式。通
+过这个示例，读者可以直观地看到从高层 PyTorch 模型如何逐步降级至LLVM IR 的整个过程，
+进而深人了解使用 MLIR 所带来的诸多优势。
+1.3.1 高层抽象模型
+假设我们有一个 PyTorch 模型，如代码清单1-1 所示。
+代码清单 1-1 PyTorch 模型示例
+class Linear （nn.Module）：
+def _init—（self）：
+super （Linear,self）_init_（）
+self.linear = nn.Linear （16,10）
+def forward（self,x）：
+return self.linear（x）
+1inear = Linear（）
+mlir.module = torch_mlir.compile （1inear，
+torch.ones（1,16），output_type=torch_
+mlir.OutputType.TOSA）
+代码清单1-1 中运用Linear 类构建了一个全连接的神经网络。该神经网络所执行的任务
+十分简洁，它针对输人的变量x进行运算，通过公式y=x•A'+B的计算获得输出y。其中，矩
+阵A与偏置向量6作为网络的模型参数（在本例中，A是10x16的二维矩阵，6是1 × 10
+的向量）。神经网络在训练阶段会通过学习获得这些参数的具体取值，而在推理阶段则会运用
+这些已确定的参数来完成相应的计算任务。
+而编译器开发者期望模型能够以足够快的速度执行，因此可以采用编译的方式来生成可
+执行代码（Python代码默认为逐行解释执行），并在编译过程中实施优化操作。像 PyTorch 这
+样的AI框架，通常会先将代码转换为 HIIR（High-Level IR，高层中间表示）和LIR （Low-Level
+IR，低层中间表示），分别针对计算图和算子进行优化处理，随后生成最终的可执行代码。正
+如在图1-2中所提及的那样，除了编译和优化工作之外，这类框架还需要考虑为不同的后端
+设备生成适配的代码。
+
+8
+第一部分 MLIR 基础知识
+MLIR 项目的核心理念在于通过精心设计多层IR来表达不同层次的功能特性。这一设计
+使得编译器能够复用这些不同层次的IR，并且为开发者提供了便利，让他们可以针对这些不
+同层次的IR 进行有针对性的优化工作，最终实现模型性能的最优化。
+1.3.2 接入MLIR 体系
+MLIR 项目中提供了一个接人层IR（实际上称为“方言”），名为tosa。我们能够把上述用
+Python 编写的代码降级到以 tosa 方言形式表达的代码（参见第8章），如代码清单1-2所示。
+代码清单 1-2 从 Python代码降级到tosa 方言
+func.func eforward （%argO: tensor<1x16xf32>）-> tensor<1x10xf32>1
+%0 = "tosa.const"（）（value = dense<"0xC44B...">： tensor<1x16x10xf32>〕：（） ->
+tensor<1x16x10xf32>
+%1 = "tosa.const"（）（value = dense<"0xA270...">： tensor<1x10xf32>）：（） ->
+tensor<1x10xf32>
+%2=
+"tosa.reshape" （%argo） （new_shape = ［1,1,161）：（tensor<1x16xf32>）->
+tensor<1x1x16xf32>
+%3 = "tosa.matmu1"（%2， %0）：（tensor<1x1x16xf32>，
+tensor<1x16x10xf32>） ->
+tensor<1x1×10xf32>
+%4 = "tosa.reshape" （%3） Inew_shape = ［1,101）：（tensor<1x1x10x£32>）->
+tensor<1x10xf32>
+%5 = "tosa.add" （%4，%1）：（tensor<1×10xf32>，tensor<1×10xf32>）-> tensor<1×10xf32>
+return %5 : tensor<1x10xf32>
+在此，我们暂且不探讨如何把Python 代码转换成上述代码，而是先来研究一下如何解读
+这段代码。代码清单 1-2就是转换后的中间表达，具体说明如下。
+1）形如 “dialect.operation”的字符串意味着对应的方言是 dialect，操作是 operation。方
+言的作用在于对操作进行管理，而操作则用于描述特定的功能。例如，func.func表示的是
+func 方言中的func操作。上述代码定义了一个 func 方言的 func 操作，操作名称为 forward。
+该操作带有参数和返回值（一般统称操作数），并且包含了操作所对应的具体实现。由此可以
+看出，这里的 func 操作是将函数的实现抽象为操作。
+2） 在形如 “%arg0:tensor<1x16xf32>”的字符串中，%arg0代表变量名，tensor<lx16xf32>
+表示变量的类型。其中，%arg0是函数的参数，类型为tensor；该tensor是二维的，第一维
+的长度为1，第二维的长度为16；tensor的数据元素类型为float32（单精度浮点效，简称
+为f32）。
+3）在形如 “%0 = "tosa.const"0 ｛value = dense<"OxC44B..">：tensor<1x16x10xt32>｝：0~>
+tensor<1x16x10xf32>”的字符串中，%0表示临时变量，它是通过 tosa 方言的const 操作生成
+的。const 操作能够接收属性参数 value，该属性为 dense 类型（密集张量类型，指元素在内存
+中是连续存储的），其值为 tensor<Ix16x10x32>，而%0的类型同样是 tensor<1x16x10xt32>。
+对代码清单1-2 进行注释解读后，如代码清单1-3所示。
+
+第1章 绪论 必
+代码清单 1-3 对代码清单 1-2 进行注释解读
+11定义函数EOrward，接收参数aIg0，参数类型为tengor<1×16x f32>，函数的返回类型为
+tensor<1x10xf32>
+func、func @forward（%argO: tensor<1x16xf32>）-> tensor<1x10xf32> （
+/*定义常量，类型为tensor<1×16x10xf32>。常量是通过tosa.const操作创建的，该操作接收属性value，
+其中value类型 tensor<1×16x10xf32>*/
+%0 = "tosa.const" （）｛value = dense<"0xC44B...">：tensor<1x16x10xf32>）：（）->
+tensor<1x16xx10£32>
+/*定义常量，类型为tensor<1×10xf32>。常量是通过tosa.const操作创建的，该操作接收属性value，
+其中value类型为tensor<1x10xf32>*/
+%1 = "tosa.const" （）
+｛value = dense<"0xA270...">：tensor<1×10xf32>）：（）->
+tensor<1x10xf32>
+//对argO进行类型变换，从tensor<1×16xf32>麥为tensor<1×1×1 6xf32>
+%2 = "tosa.reshape" （%argO） （new_shape = ［1,1,16］）：（tensor<1×16xf32>）->
+/*对%2和%0进行matmu1（矩阵乘）计算，输入类型为tensor<1×1×16x£32>、tensor
+<1×16x10xf32>，输出类型为tensor<1×1×10xf32>*/
+%3 = "tosa.matmu1" （%2，%0）：
+（tensor<1x1x16xf32>，tensor<1x16x10xf32>） ->
+1/对%3进行类型变换，从tensor<1x1×10xf32>变为tensor<1×10xf32>
+%4 = "tosa.reshape" （%3）
+Inew_Shape = ［1,101）：（tensor<1x1x10x£32>）->
+tensor<1x10xf32>
+1/对%4和%1进行张量加法（add）计算，输入和输出类型都是tensor<1×10xf32>
+%5 = "tosa.add" （%4，%1）：（tensor<1x10xf32>，tensor<1×10xf32>）-> tensor<1x10xf32>
+1/返回%5，类型为tensor<1×10xf32>
+return %5: tensor<1x10xf32>
+从注释解读能够看出，代码清单1-3其实是 Python代码清单1-1 的另一种实现形式。也
+就是说，借助工具即可将 Python 源码转译为 tosa 方言的操作序列。
+尽管tosa 方言能够对Python代码进行表述，不过其操作处于较高的抽象层级，还需要进
+一步进行降级处理，这样才能详细描述这些操作的具体实现方式。比如，matmul 操作执行的
+是矩阵乘法，而矩阵乘法实际上需要通过循环来实现。
+1.3.3 使用线性代数描述代码
+MLIR 社区提供了 linalg方言（即线性算法方言，参见9.1节），该方言包含一些命名操作
+以及通用操作。linalg 方言起着承上启下的关键作用，它既能够承接上层代码的降级转换，还
+具备一定的优化功能，更能进一步将代码降级为更底层的方言。比如，代码清单1-2可以进
+一步降级为代码清单1-4 所示的使用linalg 方言描述的形式。
+代码清单 1-4 从tosa 方言降级 linalg 方言
+#mapo = affine_maps （d0,dl,d2） -> （d0,d2）>
+#map1 = affine_maps（do,dl,d2）-2 （d2,d1）>
+#map2 = affine_map<（do,dl,d2）-2 （d0,dl）>
+func.func eforward （%argO: tensor<1x16xf32>）-> tensor<1x10xf32>（
+
+10
+第一部分 MLIR 基础知识
+%cst = arith.constant dense<"0xA270...">：tensor<1×10xf32>
+%cst_0 = arith.constant dense<"OxC44B...">：tensor<16x10xf32>
+%0
+= linalg.generic （indexing_maps =［#mapO，
+#mapl， #map2］，
+iterator types =
+［"parallel"，"parallel"， "reduction"］） ins （%argo， %cst_O:tensor<1x16xf32>，
+tensor<16x10xf32>） outs （%cst ：tensor<1x10xf32>）
+｛
+^Db0 （%arg1：£32，%arg2： £32，%arg3: f32）：
+%1 = arith.mulf %argl，%arg2:f32
+%2 = arith.addf %arg3，%1：£32
+1inalg•yield %2:f32
+）-> tensor<1×10x£32>
+return %0:tensor<1x10xf32>
+｝
+代码清单1-4中存在两类特殊的代码，分别是 affinemap 和 linalg.Bgenerico afine,map
+用于定义仿射变换的定义域和值域。例如，#mapO = affine_map<（d0, d1, d2）->（d0, d2）>表示
+定义了一个仿射映射。该仿射映射输人的定义域由3个维度（d0, d1, d2）确定，而输出的值域
+则由两个维度（d0, d2）确定。linalg-generic 用于描述基于循环实现的一些操作，它的输人包
+含仿射映射、迭代方式以及输人和输出参数，其内嵌的IR 区域则具体定义了所要执行的计
+算操作。
+对代码清单1-4 进行注释解读，整理后如代码清单1-5所示。
+代码清单1-5 对代码清单 1-4 进行注释解读
+1/定义仿射变换
+#mapo = affine_map<（d0,dl,d2） -> （d0,d2）>
+#map1 = affine_map<（d0,dl,d2） -> （d2,d1）>
+#map2 = affine_maps（do,dl,d2）-> （d0,d1）>
+func.func eforward（%argO: tensor<1x16xf32>）-> tensor<1×10xf32>｛
+%cst = arith.constant dense<"0xA270...">： tensor<1x10xf32>
+%cst_
+0 = arith.constant dense<"0xC44B...">：tensor<16x10xf32>
+/*定义1inalg的通用操作，用于接收属性indexing_map、iterator_types，实现对输入参数%aI9S0和
+%cst_O的送代，生成并输出%cst*/
+%0 = 1inalg.generic （indexing_maps =［#map0， #mapl， #map2］，iterator_types =
+［'paralle1"， "parallel"， "reduction"］） ins （%argo，%cst_O：
+tensor<1x16xf32>，
+tensor<16x10xf32>）
+outs （%cst : tensor<1x10xf32>）
+11这是一个基本块，和一般的SSA不同，该基本块有参数argl、arg2和arg3
+^bb0 （%argl: f32，%arg2: f32，%arg3： £32）：
+//arg1和arg2相乘后再和arg3相加，得到输出
+%1= arith.mulf %argl，%arg2: f32
+%2 = arith.addf %arg3，%1：£32
+//yield是一个终结操作，表示代码区域执行到此可以返回到上一层控制流中
+1inalg•yield %2：£32
+〕-> tensor<1x10xf32>
+return %0: tensor<1x10xf32>
+代码清单 1-5仅对其中一种降级方法进行演示。在这种方法中，乘法和加法操作都被置于
+
+第1章 绪论 必11
+基本块之中。当然，也可以采用先用一个基本块完成乘法运算，再用另一个基本块完成加法运
+算的方式。实际上，具体如何进行降级是一个极复杂的问题，后续章节会对此展开介绍。通
+过对代码清单1-5 的分析可知，该中间表示所实现的功能依旧与 Python 代码的功能是一致的。
+1.3.4 使用仿射描述代码
+linalg 方言中的操作颇为复杂，像通用操作仅阐述了其功能，具体的实现方式仍不明确。
+因此，需要进一步借助 affine（仿射，参见9.2节）操作来描述其实际实现过程。例如，代码
+清单1-4能够进一步降级为代码清单1-6所呈现的使用 affine 方言描述的形式。
+代码清单1-6 从linalg 方言降级为 affine 方言
+memref.global "private" constant @_constant_16x10xf32 ： memref<16×10xf32>
+=
+dense<"0xC44B...">
+memzef.global "private" constant @_constant_1x10xf32 :memref<1×10xf32>=
+dense<"0xA270...">
+func.func @forward （%argO: memref<1x16xf32>，%argl: memzef<1x10xf32>）（
+%0 = memref.get_global @__constant_1x10xf32 :memref<1×10xf32>
+%1 = memref.get_global @.
+_constant
+16x10xf32:memref<16x10xf32>
+memref.copy %0，%argl: memref<1x10xf32> to memref<1×10xf32>
+affine.for %arg2 = 0 to 10（
+affine.for %arg3 = 0 to 16（
+%2 = affine.load %arg0 ［0，%arg3］：memref<1×16xf32>
+%3 = affine.load %1 ［%arg3，%arg2］：memref<16x10xf32>
+%4 = affine.load %arg1 ［0，%arg2］： memref<1x10xf32>
+%5 = arith.mulf %2，%3：£32
+%6 = arith.addf %4，%5: f32
+affine.store %6，%arg1l0，%arg2］：memref<1×10xf32>
+return
+我们会发现代码清单1-6的实现形式已十分接近传统汇编代码，仅有少数操作存在差异。
+比如，memref类型用于描述数据的内存布局，affine.for 代表一个循环结构，afine.load 和 affine.
+store 则分别描述了如何从 memref 对象类型中加载数据以及向 memref对象类型中写人数据。
+对代码清单1-6进行注释解读后，整理得到代码清单 1-7。
+代码清单1-7 对代码清单 1-6 进行注释解读
+/1使用memref方盲的globa1操作定义两个全局常量，并提供初始化数据
+memref.global
+"private" constant @_constant_16x10xf32 :memref<16x10xf32> =
+dense<"0xC44B...">
+memref.global
+"private" constant @__constant_1x10xf32 :memref<1×10xf32> =
+dense<"0xA270...">
+func.func @forward（%argO: memref<1x16xf32>，%argl:memref<1x10xf32>）（
+%0 = memref.get_global @__constant_1x10xf32 :memref<1×10xf32>
+%1 = memref.get_global @_
+constant_16x10xf32 :memref<16x10xf32>
+
+12
+第一部分 MLIR 基础知识
+11使用copy操作为arg1賦初值
+memref.copy %0，%argl :memref<1x10xf32> to memref<1×10xf32>
+1/定义外层循环，循环空问从0到10，步长歌认为1
+affine.for %arg2 = 0 to 10/
+1/定义内层循环，循环空同从0到16，步长职认为1
+affine.for %arg3 = 0 to 16（
+1/从memref对象加载数据后进行计算，然后存储到memref变量中
+%2 = affine.load %arg0 ［0，%arg3］：memref<1×16xf32>
+%3 = affine.load %1 ［%arg3，
+%arg2］：memref<16x10xf32>
+%4 = affine.load %arg1 ［0，
+%arg21
+： memref<1x10xf32>
+%5 = arith.mulf %2，%3：£32
+%6 = arith.addf %4，%5：£32
+affine.store %6，%arg1 ［0，%arg2］
+： memref<1x10xf32>
+）
+return
+1.3.5
+接入LLVM 体系
+使用affine 方言描述的代码能够很轻松地转换为 LLVM IR。不过在正式转换为LLVM IR
+之前，需要先把用 affine 方言描述的代码进一步降级为使用 Ilvm 方言描述的代码。例如，代
+码清单1-6可以进一步降级为使用IIvm 方言描述的代码，节选部分代码如代码清单1-8所示。
+代码清单 1-8 从 affine 方言降级为 llvm 方言
+^bb1 （%20:164）：11 2 preds：^bb0，^bb4
+%21 = 11vm.icmp "slt" %20， %5:164
+11vm.cond_br %21，^bb2（%4:164），
+^bb5 ^bb2 （%22:164）：// 2 preds：^bb1，^bb3
+%23 = 11vm.icmp "slt" %22，%7:164
+11vm.cond_br %23，^bb3，^bb9
+^bb3:// pred：^bb2
+%46 = 11vm.intr.masked.load %45，%36，%0 lalignment = 4:132）：（111vm.
+Ptrsvector<2xf32>>，vector<2xi1>，vector<2xf32>）-> vector<2xf32>
+%47 = 11vm.Emul %30，%41:vector<2xf32>
+%48 = 11vm.fadd %46，%47:vector<2xf32>
+11vm.intr.masked.store %48，
+%45，%36 lalignment = 4:132）：vector<2xf32>，
+vector<2xi1> into !11vm.ptr<vector<2xf32>>
+%49 = 11vm.add %22，%8: 164 11vm.br ^bb2（%49
+： 164）
+^bb4:// pred：^bb2
+%50 = 11vm.add %20， %6:164
+11vm.br ^bb1（%50:164）
+^bb5:// pred：^bb1
+11vm.return
+
+第1章 绪论 0 13
+虽然代码清单1-8采用了 1lvm 方言而非 LLVM IR，但对于熟悉LLVM IR 的读者而言，阅读
+该代码基本不会有障碍。在阅读时，基本上只需去掉 Ivm 方言的前缀“Ivm”，得到的中间代码
+与LLVM IR 极为相似。因此，这里不再对代码清单1-8进行解读，也不再演示如何将 1lvm 方言
+转换为LIVM IR（参见11.1 节）以及如何通过LLVM编译器将其转换为可执行文件的过程°。
+.6 MLIR 使用示例小结
+通过上述示例，我们能够获取以下信息。
+1）MLIR 借助多方言的方式，循序渐进地把抽象、高层的代码逐步降级为低层代码，并
+且代码的语义在整个降级过程中始终保持不变。
+2）代码中能够同时存在多种方言。例如在代码清单1-4中，我们能看到 func、arith、
+linalg这3种方言。这也是 MLIR 被称作多层IR 的一个重要原因。
+在这个例子中，我们并未展示 MLIR 的其他特性，例如：
+1）在代码降级过程中所使用的社区方言对优化操作极为友好。以 affine 为例，它是多面
+体编译°的一种实现形式，能非常便捷地进行与循环相关的优化。
+2）代码降级路径的选择具有多样性。实际上，代码的降级路径并非唯一，开发者可以依
+据自身的代码设计意图挑选恰当的降级路径，从而达成代码性能的最优化。例如，代码清单 1-6
+将代码清单1-4所使用的 linalg方言降级为 affine 方言，这对于CPU架构的性能优化非常有
+效。但对于 GPGPU（General Purpose computing on GPU，图形处理器上的通用计算）架构而
+言，该降级路径存在无法充分利用硬件性能的问题。
+针对这两个问题，我们会在后续章节中逐步展开介绍。回顾整个过程，我们可以看到
+Python 代码逐步降级为 tosa、linalg、affine 等方言的过程，如图1-4所示。
+变换
+变换
+MLIR体系
+LLVM体系
+降级
+linalg
+affine方言
+_
+scf方言
+其他方言
+降级
+1lvm方言
+图1-4 代码逐步降级示意图
+翻译
+LLVM IR
+e 具体转换过程可參考 https://fle.elecfans.com/web2/M00/7E/0E/poYBAGOC6bKAZA QyAD:7O8jLZCE607,pdf，
+2024年7月访问。
+◎大多数循环优化问题都涉及循环归约变量的处理。循环归约变量通常为整数，并且多重循环归约变量的选代
+空间会构成多面体。基于多面体技术实现的编译优化被称作多面体编译，我们将在第14章对其展开详细讨论。
+
+14 第一部分 MLIR 基础知识
+注意：图1-4中给出了3个动作：降级、变换、翻译，分别表示方盲代码问降级、方盲内代码变换以及 ML.IR
+体系和LLVM IR 体系代码的译过程，相关内容将在第2章进一步介绍。
+1.4 MLIR 的不足
+尽管 MLIR 具备众多优点，预计会在越来越多的项目中得到应用，但坦率地说，它也存
+在一些客观上的不足，具体如下。
+（1）新事物带来的兼容性与稳定性问题
+MLIR 作为一个新兴事物，发展极为迅速。这就使得采用 MLIR 的部分项目不得不紧密跟
+随MLIR 的变化做出相应调整，这种状况使得项目的使用体验并不好。例如，并发编程语言
+Verona°在早期使用 MLIR 作编译器底座，但在2021年又放弃了MLIR。项目负责人解释，
+这是因为 MLIR 不够稳定，变化过于频繁，对 Verona项目产生了一定影响。当然，可能还存
+在其他因素，比如 MLIR 框架的支持功能与 Verona语言不匹配，导致实现难度较大。
+（2）抽象层次高，概念理解困难
+MLIR 项目的代码量约为70万行，体量虽不算庞大，但涉及的概念繁多。MLIR 的核心
+概念是操作，它围绕着操作来定义类型和属性，并运用方言对操作、类型和属性进行管理；
+它提供了 Pass 管理及贪婪模式匹配、方言降级等操作变换方式，支持通过谓词与特质定义静
+态和动态约束，并通过接口机制实现公共能力的复用等；此外，ML.IR 框架提供了一系列方言，
+涵盖接人层、优化层、结构和数据层以及与硬件层相关的方言，便于业务接人MLIR 体系，
+利用MLIR 的基础能力进行优化。然而，理解这些方言及相关优化内容并非易事。
+（3）数学知识门槛较高
+ML.IR 涉及较为专业的数学知识，这给部分数学基础薄弱的学习者带来了一定困难。以
+afine 方言为例，首先，它涉及的多面体模型本身难度较大；其次，它还引人了半仿射等相关
+概念，不过需先理解在引入 mod、div 等操作后，Presburger 空间为何仍能保证可计算性。这
+一部分知识目前尚无相关论文。此外，在求解多面体空间约束时，通常会使用单纯形法，而
+单纯形的求解过程涉及的数学知识颇为复杂，在实际实现过程中还需考虑求解效率等问题。
+（4） 部分设计有待优化
+以MLIR 框架中的TD 描述为例，当前设计高度依赖 TD 文件来定义操作、类型、属性和
+方言等，而TD 文件生成的代码与框架代码紧密耦合，极大增加了理解 ML.IR 的难度，对其
+推广极为不利。
+（5） 生态碎片化
+MLIR 具有良好的架构，允许开发者便捷地自定义方言，甚至可以对已存在的方言进行扩
+展，但这也造成了生态碎片化。面对相似需求，开发者可能因绩效与产出压力选择重复开发，
+参见 https://github.com/microsof/verona,2024年7月访问。
+
+第1章 绪论 必15
+且不向上游社区贡献，导致 MLIR 社区日益分裂。一个明显的趋势是，从2024年起各大公司
+对MLIR 框架的贡献日益减少，转而使用 MLIR 构建越来越多的同项目。目前，还没有很
+好的方案来解决这一问题，未来可能通过社区治理来应对该挑战。
+当然，我们有理由相信，随着 MLIR 的持续发展，它将变得越来越稳定，越来越多的功
+能会以方言的形式沉淀到社区中，开发工作也会变得越来越便捷。
+1.5 本章小结
+MLIR 是一个较新的编译器基础框架，它借助逐步降级的方式极大地降低了编译器实现的
+复杂程度，同时为编译优化工作提供了便利条件。通常情况下，一项新技术在展现出显著优
+势的同时，在某些方面也可能存在一定的局限性。本章着重介绍了引人MLIR 所带来的优势，
+而未探讨引入 MLIR 后可能产生的问题，因为该问题的解答涉及 MLIR 的设计思路、实现机
+制等。我们将在第2章对ML.IR 基本概念进行介绍之后，对这些问题展开深人讨论。

@@ -1,0 +1,2103 @@
+曰
+Cayvcs2
+第2章
+MLIR 概述
+MLIR 作为一款编译器框架，支持对 IR进行定义，包括操作、与操作关联的类型以及操
+作属性，并通过方言管理这些信息。此外，MLIR 框架还提供了操作优化、IR转换以及编译
+过程调试等功能，这些共同构成了 ML.IR 成功的基础。
+本章主要介绍 ML.IR的各类概念，具体如下。
+口 IR 的组成、结构与存储：包含操作、类型、属性、方言、IR结构以及存储格式等
+内容。
+口谓词、约束、特质与接口机制：用于保障IR 的正确性，并提供通用能力。
+口匹配与重写机制：便于开发者对操作进行优化。
+口 Pass 与 Pass 管理机制：助力开发者实现自定义优化。
+口 其他功能：如文档生成、IR解析、IR打印、位置信息处理、多线程编译以及 Pass
+管理等。
+2.1 IR 的组成、结构与存储
+IR 是一种编译器的中间表示，它与传统基于SSA形式的三地址码极为相似，同时创新性
+地引入了多层 IR，以便对特殊问题进行处理。借助 MLIR 框架，开发者可顺利完成代码的表
+示、分析、优化以及高性能目标代码的生成。
+
+第2章
+MLIR 概述 心•17
+2.1.1 组成
+IR 的关键组成是操作、类型、属性和方言。
+1、操作
+操作是 MLIR 中最为基础的单元，其含义丰富多样。例如，当用操作来表述高级语义时，
+操作可能是函数定义、函数调用、缓冲区分配、缓冲区切片、进程创建等；而在表述低级语
+义时，操作则可能是与目标架构无关的算术运算、与目标架构相关的指令描述、寄存器信息
+或者电路信息。MLIR 的相关工作基本围绕操作展开。
+以编译器开发者对矩阵乘法运算的处理为例，他们会将矩阵乘法抽象为一个操作，记作
+matmul。通常，matmul 通过多重循环实现（循环层数取决于输人矩阵），循环又可抽象一个
+操作，记作for。由此可见，matmul操作可通过for 操作来实现。这个例子表明，可以将信息
+处理过程抽象为操作。
+MLIR 允许开发者定义自己的操作，甚至还支持对上游社区的操作进行扩展，这极大地提
+升了代码的表达能力。
+2. 类型
+操作通常关联着特定的数据类型。以matmul 操作为例，它处理的是矩阵类型，这种矩阵
+类型记作tensor，其维度可以是二维、三维甚至多维。
+比如，我们可以用 tensor<2×3xf32>这样的形式来描述一个具体类型，它代表一个2行3
+列的矩阵，并且每个矩阵元素的数据类型为 float。如此一来，就能够利用 matmul 操作对特定
+数据类型进行矩阵乘法运算了。例如，matmul（tl: tensor<2x3xt32>， t2:tensor<3x4xt32>）表示
+输入为两个矩阵，一个是2行3列的矩阵t1，另一个是3行4列的矩阵12。两者相乘后会得
+到一个2行4列的矩阵，可记为 tensor<2x4xf32>。整理后的代码如下：
+t3 :tensor<2x4xf32> = matmul（tl: tensor<2x3xf32>， t2: tensor<3x4xf32>）
+MLIR 赋予开发者自定义类型的能力，以便描述操作所需处理的信息。当然，MLIR 社区
+也预先定义了诸多类型，像 tensor、memref、vector、integer 等，开发者可以直接使用这些类
+型（这些类型被称作内建类型，3.4.4节会详细介绍）。
+3. 属性
+开发者在定义操作与类型时，可以为其添加属性，以指定操作或类型的额外信息。例如，
+上面提到的 tensor<2x3xf32>类型表示一个矩阵。然而，在某些场景下，若矩阵中的大多数元
+素值为0，便可以对矩阵采用压缩存储方式。一种直观的思路是为 tensor<2×3xt32> 添加一个
+属性，用于表明压缩格式。比如 tensor<2x3xf32, encoding>，这里的encoding 代表各种不同的
+压缩方式。
+同理，对操作也可添加属性，从而增强操作的表达能力。
+
+18
+∞
+第一部分 MLIR 基础知识
+4.方言
+由于开发者能够自由定义操作以及与操作相关联的类型和属性，因此每个操作本质上就
+是一个IR。为了更有效地管理自定义IR，MLIR 框架引入了方言机制，用于管理操作、属性
+和类型（方言类似于容器或命名空间）。借助方言机制，可以将同一抽象层次的操作、类型和
+属性归置于特定的方言中，这样的一组内容便构成了一层 IR。
+例如，在上述例子中，matmul操作可通过定义linalg 方言来管理。而 matmul 操作展开后
+所使用的循环用 for 操作表示。而for 操作则定义在 affine 方言中。
+不同方言虽然实现的功能相同，但抽象层次各异，因此它们所提供的优化能力也有所不同。
+MLIR 框架以操作为核心，通过变换（transfor）机制对操作进行优化。例如，当通过 matmu.
+操作处理大量输人数据时，可采用数据并行处理方式，经典做法是将矩阵分开进行乘法运算，
+这个针对 matmul操作的优化过程即称为变换。当基于高层方言的优化完成后，需将高层方言
+转换为低层方言，比如将 linalg 方言转换为 affine 方言，这一过程一般称 转换（convert）。
+此外，MLIR 框架集成了LLVM 的代码生成能力，可以认 MLIR 中的IR 构建在 LLVM
+IR 之上。也就是说，最终的编译过程需要从 MLIR领域过渡到LLVM IR 领域，这一过程称为
+翻译（translate）。之后，便可基于LLVM 进行优化和代码生成。
+简单来讲，转换指的是从一种方言到另一种方言的处理过程。在MLIR 中，最常见的情
+况是将高级抽象方言转换为相对低级抽象的方言，因此本书中常以降级替代转换。然而，转
+换也可以是从低级抽象方言到高级抽象方言的处理，此时通常用提升（raising 或liting）替代
+转换。在基于 MLIR 的编译器开发过程中，通常需要定义一种或多种方言，所以转换一般必
+不可少。而变换通常用于优化，属于可选操作。此外，为生成目标代码，通常还需将 MLIR
+翻译为其他低级表示，如LLVM IR 或源码，因此翻译一般也是必要步骤。在 MLIR 中，变换
+和降级均基于 Pass 与Pass 管理机制实现。为方便编译器的调试与开发，MLIR 提供了 mlir-opt
+工具，用于处理变换和降级；还提供了 mlir-translate 工具，用于处理翻译过程。
+5. MLIR 应用示例
+代码清单2-1 是一个 ML.IR 代码示例，展示了方言、操作、类型和属性的定义与使用方法。
+代码清单 2-1 MLIR 核心概念代码示例
+%value
+_definition = "dialect.operation"（%value_use） lattribute_name = #att工.
+kinds"value">）（｛
+^block（%b1ock_argument
+：！argument_type）：
+"dialect.further_operation" （）［ ^successor ］：（）->（）
+^successor：
+1）：（！operand_type） ->！result_type<"may_be_parameterized">
+对代码清单 2-1 进行注释解读后，如代码清单2-2所示。
+代码清单 2-2 对代码清单2-1进行注释解读
+/*value_definition表示一个值，由dialect.operation定义。其中dialect为方盲名，operation
+
+第2章
+MLIR 概述
+19
+为操作名，操作的输入为value_use，并且操作有一个属性，名字为attribute_name，属性值为att工_
+kind<"value">，结构为键-值对形式。操作的输入value_use的类型是operand_type,operand_type前
+面的“！”表示它是自定义类型。操作的榆出类型为result_types"may_be_parameter1zed">*/
+%value_definition =
+"dialect.operat1on"（%value_use） l attribute_name = #attr_
+kind<"value">）（1 // 这里的“［”定义了区城，下面整个区域是操作的实际内容
+/*区域包含一个基本块、基本块以“^”开头定义，block为基本块的名字，block_argument是基本块的
+参数，其类型內argument_type。 argument_type前面的“| ”表示它是开发者自定义的类型*/
+^block （%block_argument :largument_type）：
+/*基本块包括另一个操作dialect.further_operation，操作的输入类型和输出类型均为void。
+further_operation执行完会眺转到后继基本块successor*/
+"dialect.further_operation"（）［^successor 1：（）->（）
+11定义名为successor的基本块，它没有参数
+^successor：
+11后续可能包含其他操作，此处省略
+J）：（！operand_type） -> lresult_type<"may_be_parameterized">
+综上，dialect.operation 定义的值 value_definition 可供其他代码引用。操作内部还可以内嵌
+其他操作，不过内嵌操作需依照特定格式进行组织。
+当然，上述只是操作使用的简单示例。在实际应用中，操作可能更复杂，如返回值可
+能不止一个，并可以附加调试信息等内容。这些将在第3章进一步介绍。
+2.1.2 结构
+操作定义了抽象的信息处理过程，并且操作自身还能够携带具体的处理过程。用于表达
+该处理过程的 IR 被称作负载IR。MLIR 的IR 结构除了所定义的操作之外，还包含区域和基
+本块°这两种基本单元。其中，操作可以包含区域，区域进而可以包含基本块，而基本块又
+能够包含操作。这3种基本单元通过递归定义的方式共同构成了IR 的结构层次，如图2-1
+所示。
+操作
+区域
+区域
+••••••
+基本块
+基本块
+……
+图2-1 IR 的结构层次图
+操作
+操作
+……•
+© MLIR 中统一使用“块”，而不是“基本块”。本书为了方便读者理解使用“基本块”这一术语，只有在特别
+语境下才会使用“块”这一术语，请读者注意区分。
+
+20
+第一部分 MLIR 基础知识
+1. 区域
+MLIR LangRef®中指出，区域由若干基本块构成。基本块内包含若干操作，但未明确操
+作的执行顺序。这是因为区域是 MLIR 特别引人的单元，当前存在 SSACFG （Static Single
+Assignment Content Flow Graph，静态单赋值控制流图）和图两种区域类型°。
+SSACFG 区域内操作的执行顺序有约束，与常见的CFG（Content Flow Graph，控制流
+图）执行顺序完全一致，并且可由多个基本块组成。图区域内的操作无执行顺序约束，甚至
+变量使用可先于其定义。它只能包含一个块®。
+那么，MLIR 为何要引入区域，而不是直接采用操作加基本块的两层结构呢？主要原因有
+两个。
+1）提升抽象级别：三层结构有助于加快编译过程、优化指令提取并提升执行并行度。
+2）提供明确边界：便于进行编译优化，还能开展一些原本属于函数间的优化。
+不过，引人区域也带来了新问题，例如变量的支配关系与传统SSA不同，导致支配计算
+更为复杂。目前MLIR 社区仅计算基本块之间的支配关系，要求基本块所在区域为SSACFG，
+且基本块在同一区域内或它们的父区域相同。
+此外，区域还有一些特殊要求，比如区域定义不能包含类型和属性，区域内定义的SSA
+值不能逃逸到区域外，即区域增加了作用域的概念。
+2. 基本块
+基本块由一组连续执行的操作构成，与传统基本块定义大致相同（此处不讨论图区域中
+的块）。但在MLIR 中，基本块与传统基本块最大的区别在于：它接收参数，而不使用Phi指
+令。Phi 指令用于表示不同执行路径的聚合点。同一变量在不同路径被赋值时，在聚合点需引
+人Phi指令，从而将不同路径的赋值变量重新聚合为一个变量，以满足SSA 要求。
+从这样的设计可以看出，MLIR 代码本质上是一个图，图中的节点表示操作，边则是操作
+或基本块参数的结果（记为值），且每个值都有对应的类型®。
+2.1.3 存储
+MLIR 定义了3种 IR 存储格式。
+1）文本格式：通过字符串格式来定义IR。MLLIR 框架具备读取和解析字符申的能力，并
+能据此生成相应的对象。
+2）内存格式：在 MLIR 编译时所采用的内存对象形式。
+3）字节码格式：该格式为便于传输的压缩格式。
+e参见 https:/mli-.Jlvm.org/docs/LangRef/，2024年7月访问。
+MLIR 中引人区域后导致了一些问题，目前社区正在讨论引人一种新的区域，但尚未形成最后结论。具体可
+参见https://discourse.llvm.org/trfc-region-based-control-fow-with-early-exits-in-mlir/76998，2024年7月访问。
+特别提示：这里是说块而非基本块，原因是块里面的操作执行顺序和传统意义上基本块内的执行顺序不一致。
+@参见 https://mlir：.llvm.org/docs/Tutorials/Understanding TheIRStructure/，2024年7月访问。
+
+第2章
+MLIR 概述
+必
+21
+这3种格式可以相互转换。从本质上讲，可以认为 MLIR 是以字符申形式定义I的，而
+且 MLIR 框架允许用户自定义IR 的格式。
+注意：为何IR 要采用字符串形式？它又有哪些优势与不足呢？采用字符串形式定义IR，最大的优势在于开发
+者完全可以自行定义IR的格式。然而，这种灵活性也引发了其他问题，比如如何确保IR 的正确性。为此，
+MLIR 提供了约束、特质等功能来保障 IR 的正确性。
+2.2 关键功能
+本节将介绍 MLIR的关键功飴。
+2.2.1 谓词、约束、特质和接口
+MLIR 借助谓词、约束、特质等关键功能来保障IR的正确性，分别应用在IR运行前与
+IR运行时两个阶段。其中，IR运行前主要涉及 IR 的解析与构建，具体分为以下3类。
+口IR 解析：确保IR 格式正确。一旦定义了错误的IR 格式，在IR解析阶段就会被
+检测出来。
+口 IR 构建：对于格式正确的IR，系统需能构建出相应的IR 对象（如操作、类型等）。
+即便IR 格式正确，其语义也可能不符合要求，MLIR 框架应具备发现此类错误的
+能力。
+口 IR 运行时：保证构建的IR 对象在运行过程中仍遵循特定的正确性语义，满足运
+行时的约束条件。
+为达成上述目标，MLIR 提供了3类约束，分别是谓词、约束和特质（trait）。实际上，谓
+词和约束含义相近，MLIR 社区计划在未来将二者合并。鉴于“约束”概念较为宽泛，本书统
+一采用“谓词”这一表述。谓词应用在IR 运行之前，属于静态约束；特质则用于IR运行时，
+属于动态约束。
+特质通过继承机制实现，即每个操作对象都直接从特质继承相关属性和行（即函数）。
+然而，在实际应用场景中，有时会要求进行动态绑定。为此，MLIR 框架提供了接口功能，以
+满足对操作进行动态绑定的要求。这部分内容将在第4章详细展开。
+2.2.2 匹配与重写
+MLIR 的设计以操作为核心，其中一项重要功能是以操作为中心的匹配/重写机制，这也
+是ML.IR 降级的关键所在。该机制对操作进行匹配，并在匹配成功后提供重写新 IR、替换或
+
+22
+第一部分 MLIR 基础知识
+删除旧 IR 等辅助功能。开发者只需聚焦于如何定义操作匹配规则，并关注替换、插人或删除
+操作等业务相关内容即可。
+MLIR 的降级框架还提供了递归匹配操作的功能。其中，方言降级与常规的匹配/重写机
+制有所差异：常规机制主要关注操作处理，默认操作类型不变；而方言降级不仅要关注操作
+变化，还需留意类型变化，因此更为复杂。
+以 matmul 操作为例，如果其输人类型 tensor，当从 linalg 方言降级为 affine 方言的 for
+操作时，其接收类型变为 memref。这意味着 matmul 降级到 for操作时，需同时处理操作和类
+型。然而，matmul 降级后，若有其他操作引用了 matmul操作（即 matmul 作为其他操作的操
+作数），可能会出现问题。因为引用操作中的操作数类型发生了变化，导致对引用操作的匹配
+失败。为解决这一问题，MLIR 提供了独立的方言降级机制，参见第6章。
+特别需要指出的是，MLIR 不仅提供多层IR，还具有混合IR 的特点，即多个层级的IR
+能够共存。在匹配/重写机制和方言降级过程中需要充分考虑这一特点，以确保正确性。因
+此，MLIR 在匹配/重写中实现了部分操作降级（允许多种方言共存）和全部操作降级（某一
+方言的操作应全部降级）。
+匹配/重写机制通过Pass 进行管理，而 Pass 由 PassManager 管理，PassManager 也是
+MLIR 的基础框架。第5 章将介绍如何定义 Pass 和 PassManager 以及如何利用Pass 机制实现
+一些通用的优化能力。
+2.2.3 调试
+MILIR 提供了丰富的调试功能，这也是它能够取得成功的原因之一。典型的调试方法有4
+种，具体说明如下。
+1）在Pass运行前后打印IR机制：MLIR 设有Pass，并提供了与LLVM类似的功能，可
+在Pass运行前后打印 IR，方便开发者观察 Pass 的运行效果及 Pass对IR 的影响（IR运行前
+后的变化）。该功能主要通过 print-before、print-after 等选项实现，并依赖 Pass 的插桩机制。
+2）Action 机制：该机制提供了细粒度的调试与追踪能力，主要解决MLIR 框架仅支持IR
+单次处理的问题。例如，当需要多次处理 IR运行情况时，若没有Action 机制，开发者只能借
+助调试机制获取日志后再进行文本分析，过程较为烦琐。而借助Action机制，可便捷实现相
+关功能。目前，MLIR 框架中的 Debug Counter 功能允许开发者指定 Pass 在特定条件下（如跳
+过指定次数、执行指定次数等）才输出 IR，极大地方便了开发者对复杂 IR 处理流程的调试。
+3）Reduce 机制：为助力开发者在 Pass运行时定位问题，MLIR 社区提供了 mlir-reduce
+工具°。当Pass运行过程中出现错误或结果不符合顶期时，可利用该工具抽取相关的I片段。
+mlir-reduce 会依据需要抽取的操作创建归约树，进而寻找最小的IR片段。通过获取最小IR
+片段，开发者能够更高效地分析问题，缩小问题排查范围。
+e开发者也可以定义自己的reduce 工具，以便进行问题定位，如 IREE 项目中的 iree-reduce 工具。
+
+第2章
+MLIR 概述
+23
+4）错误捕捉回复机制：针对 Pass 运行，mlir-opt 工具提供了 mlir-pass-pipeline-crash-reproducer
+选项，用于捕捉出错的Pass 以及该Pass运行时的IR，同时会添加一些用于重放待执行的IR
+信息。这使得开发者能够在复现错误时获取到完整且准确的运行信息，有助于快速定位和解
+决问题。
+2.2.4 表描述语言及工具
+MLIR 作为 LLVM 项目的一部分，同样采用 Table Gen（TD）来描述操作、类型、方言等
+内容。由于MLIR 对TD 赋予了自身特定的语义，因此 MLIR 框架专门提供了 mlir-tblgen 工
+具，用于将 TD 文件转化C++相关代码。mlir-tblgen 工具的转化过程分为两步：首先将TD
+转化为记录，然后将记录转化为 C++代码。最终生成的C++代码能够与 MLIR 框架无缝集
+成，供上层调用。
+这一过程与 1lvm-tblgen 工具极相似。《深入理解 LLVM：代码生成》的第6章详细介绍
+了TD 文件的文法以及转化过程。尽管 mlir-tblgen 生成的最终代码与 IIvm-tblgen 生成的代码
+在目的上存在差异，但二者的转化过程基本一致。鉴于此，本书不再对该过程进行详细阐述。
+在后续章节中，若涉及TD 的使用，将直接描述对应的C++代码。倘若读者对这一过程尚不
+熟悉，可参考《深入理解LLVM：代码生成》。
+2.3 其他功能
+除了上述常用功能，MLIR 还提供了位置追踪、文档生成、并行编译和 Python 交互等功能。
+1. 位置追踪
+在编译过程中，操作的来源（包括其原始位置与变換后的位置）应具备极高的可追溯性。
+这个原则旨在解决复杂编译系统中存在的透明性缺失问题。在这类系统里，要全面了解最终
+表示是如何从原始表示构建而成的完整过程，难度较大。尤其是在编译安全性至关重要的应
+用程序时，这一问题更为突出。
+在一些场景中，跟踪降级与优化步骤是软件认证程序的关键环节。当处理安全代码（如
+加密协议）或对隐私敏感数据进行操作的算法时，编译器常遇到一些看似冗余或烦琐的计算。
+将这些计算融人源程序的功能语义中能够防止关键信息泄露，强化代码安全性，抵御网络攻
+击与故障攻击。而将高层次信息准确传播至较低层次，其间接目的便是助力实现安全且可迫
+溯的编译过程。
+MLIR 提供了位置信息的表示形式，并倡导在整个编译过程中对位置信息进行处理与传
+播。位置信息可用于留存生成操作的源程序堆栈踪迹，进而生成调试信息。借助位置信息，
+甚至能让编译器生成诊断信息的方式达到标准化，这些信息还可应用于各类测试工具。此外，
+位置信息具有可扩展性，允许编译器引用自定义的位置跟踪系统、AST 节点信息，LLVM风
+
+24
+第一部分 MLIR 基础知识
+格的文件-行一列信息、DWARF（Debugging With Attributed Record Formats，带属性的记录
+格式调试）信息以及任何其他满足高质量编译需求的信息。
+2. 文档生成
+MLIR 框架具备自动文档生成功能。只要在TD 中定义方言、操作、接口等内容时包含概
+述、详细描述、参数、返回值等信息，MLIR 所提供的 mlir-tblgen 工具便能直接提取这些信息
+并自动生成文档。这是一种典型的“代码即文档”敏捷开发模式。
+3．并行编译
+MLIR 的一个重要需求是借助多核计算机来提升编译速度。PassManager 支持对IR 进行并
+发遍历与修改，这一功能的实现依赖于操作的“与上方隔离”属性所提供的不变量。该属性
+规定，在SSA 的Use-Def链中，对值的引用不能跨越该操作所在的区域进行使用，从而在数
+据结构层面形成了天然的并行边界。正是这一特性，使得包含此类操作的区域能够被安全地
+并行处理。
+这一要求也解释了为何MLIR 不采用全局 Use-Def链。在MLIR 中，对全局对象的引用
+是通过符号表条目实现的，而使用常量则是通过与操作相关联的属性达成的。
+需要注意的是，尽管 ML.IR 支持并行编译，但在其内部实现中仍存在部分多线程共享的
+数据。所以在并行编译过程中某些操作需要加锁，这就导致并行编译未能完全实现线性扩展
+的能力『。
+4. Python 交互
+为便于 Python 开发者使用 MLIR 完成开发工作，MLIR 项目专门实现了支持Python 与Ct+
+交互的模块，此模块基于 pybindl1实现。鉴于 Python 与C++的交互方式以及pybind11 的使用
+方法相对独立，本书不再赘述此部分内容，感兴趣的读者可查阅其他相关文档进行学习。
+2.4 本章小结
+本章概述了 MLIR 的核心概念，首先介绍了IR 的组成、结构和存储格式；接着描述了
+MLIR 的常用机制，包括谓词、约束、特质、接口、匹配、重写以及调试机制；最后简要阐述
+了 MLIR 提供的位置追踪、文档生成与并行编译等功能。
+e參见 https://lvm.org/devmtg/2024-04/slides/Keynote/Amini-Niu-HowSlowISML.IR.pdf,2024年7月访问。
+
+第3章
+类型、属性、操作和方言详解
+Chdct3
+第2章简要介绍了 MLIR 的基础知识，本章将深人探讨方言、操作、类型和属性的相关
+知识。
+操作是MLIR 中最为基础的概念，变换、降级、分析等操作均围绕它展开；类型作用于
+操作的操作数或者返回值；属性可对操作和方言进行修饰，为它们提供额外信息；方言用于
+管理类型、属性以及操作元数据（而非操作对象）。需要说明的是，方言所管理的类型和属性
+皆对象，这是因为类型和属性在全局范围内具有唯一性；而操作可通过多次实例化生成多
+个操作对象，所以方言并不直接管理操作对象，而是管理操作的元数据。
+本章最后介绍了 MLIR 框架提供的 MLIRContext。它主要用于管理各种方言，开发者可
+借助 MLIRContext访问方言，进而访问类型、属性以及操作元数据，并可依据操作元数据实
+例化操作对象。
+3.1 类型
+在 MLIR 中，类型与操作紧密相关，操作的结果、操作数以及操作内嵌基本块的参数等
+都具有特定类型。类型主要分为两类：内建类型和自定义类型。
+内建类型是 ML.R 提供的常见类型，包括 bfloat16°、integer、complex、vector、tensor、
+memref等。开发者可直接使用这些内建类型。当内建类型无法满足需求时，开发者也可以自
+这里所有的类型都使用小写字母开头，主要是为了和 MILIR 代码保持一致。它们在对应的C++代码中通常
+以大写字母开头。
+
+26 第一部分 MLIR 基础知识
+定义类型。MLIR 框架对自定义类型未设置显式约束，给予了开发者较大的自由定义空间。
+MLIR 框架会负责内建类型的降级处理。例如，当将MLIR代码降级为 LLVM IR 时，
+MLIR 框架会自动将内建类型统一降级为LLVM IR 可接受的类型。而对于自定义类型，开发
+者则需在方言降级过程中自行处理类型降级，否则可能导致降级失败。
+在系统中，类型通常具有唯一性。类型可视为对操作对象的约束，多个操作可共享同一
+种类型约束，因此一种类型只需实例化一个对象。当操作的约束不同时，应使用不同的类型
+描述。类型对象一般存在于方言中，类型本质上就是C++类，使用类型就是在实例化一个
+C++ 类对象。
+3.1.1 定义与注册
+MLIR 框架提供了3种类型的定义方法，分别是通过C++代码直接定义、通过irdl 方言
+定义以及通过TD定义。
+1）通过C++代码直接定义类型：这种方式定义的类型不会直接在TD体系中暴鎔，在
+TD 中只能将其作为代码片段使用。此类类型一般不会被操作直接采用，但ML.IR 框架可能
+会用到，如LLVMStructType 表示 LLVM方言中的结构体类型。由于结构体只是类型的集合，
+没有明确语义，不符合操作要求，所以在所有操作中都不会被显示使用，在TD 中也无须定
+义。不过，当代码从 MLIR 体系降级到 LLVM体系时，MLIR 中的某些类型在 LLVM 中缺乏
+直接的对应，此时就可以用LLVMStruct Type 来进行中间表示和转换。
+2）通过 irdl 方言定义类型：这是 MLIR 框架的高级功能，本质上也是基于TD来定义类
+型的。相关概念将在 12.3节简要介绍。
+3）通过TD 定义类型：这是最为常见的类型定义形式，也是本节的重点。在使用TD文
+件定义类型时，需借助 mlir-tblgen 工具，先将TD 文件转换记录，再把记录翻译为C十+类。
+同时，mlir-tblgen 工具还会生成一些胶水代码，用于将类型注册到方言中，方便开发者在方言
+中使用该类型。
+下面以内建类型 integer 为例，介绍类型的定义与使用方法。
+1. 在TD 中定义类型
+在 TD 中定义 integer 类型的记录类名为 Builtin_Integer，如代码清单3-1所示。
+代码清单3-1 在TD 中定义 integer 类型的记录类
+def Builtin_Integer :Builtin_Type<"Integer">1
+let summary = "Integer type with arbitrary precision up to a fixed 1imit"；
+let description = ［｛
+•.•
+）］；
+let parameters = （ins "unsigned" ： Swidth，
+"'SignednessSemantics"： Ssignedness）；
+let builders = ［
+
+第3章 类型、属性、操作和方言详解
+27
+/*定义类型的参数，分别是width和signedness，width要求是unsigned类型，
+一个自定义约束，类型为SignednessSemantics，认值为Signlesg*/
+TypeBuilders （ins "unsigned" ： Swidth，
+CArgs"SignednessSemantics"，
+"Signless">：Ssignedness）>
+gignedness要求是
+］；
+//IntegerType自定义了storageClass，
+可以节约空间
+let genStorageClass = 0；
+let skipDefaultBuilders =
+1；
+let genVerifyDecl = 1；
+let extraClassDeclaration
+= ［｛
+/11 定义整数的符号语义
+enum SignednessSemantics
+：uint32_t（
+Signless,11/ 整数没有符号语义
+Signed，
+/1/ 有符号整数
+Unsigned,111 无符号整数
+〕；
+//其他信息忽略
+〕］；
+为节省篇幅，笔者删减了记录类 Builtin_Integer 中的两个字段 description 和 extraClass-
+Declaration（后续类似情况不再赘述）。其中，description 字段用于描述 integer 类型的描述信
+息，主要在生成文档时使用；extraClassDeclaration 字段则用于描述开发者需在C++文件中为
+integer 类型额外添加的类型定义与函数声明/实现。
+以下对 integer 类型的实现进行简要介绍，各主要字段含义如下。
+summary/description：这两个字段用于描述 integer 类型的概要和详细信息，主要
+作用是辅助生成文档。
+parameters:integer 类型在 MLIR 中可接收两个参数，即 integer 类型的位宽与
+符号标志。通常，mlir-tblgen 工具会依据该字段生成类型构造函数，此过程需与
+skipDefaultBuilders 字段配合使用。
+builders：这是开发者自定义的用于构建 integer 类型对象的构造器。
+genStorageClass：该字段用于表明是否为 integer类型自动生成 StorageClass。
+Storage Class 用于定义 integer 类型的内存布局，当该值为0时，表示不会自动生成
+StorageClass，需要开发者自定义存储类。integer 类型的存储类为 IntegerIypeStorage，
+该类名由工具 mlir-tblgen 自动生成。
+口
+skipDefaultBuilders： 此参数决定是否为 integer 类型生成默认的构造函数，若值
+为1，则不生成。它需与 parameter 字段配合使用。
+gen VerifyDecl：该参数用于确定是否为 integer 类型生成默认的 verify 函数声明，
+若值为1，则生成。verify 函数主要用于校验生成的类型对象是否合法。
+
+28 第一部分 MLIR 基础知识
+口 extraClassDeclaration：此参数用于为 integer 类型添加额外的C++成员函数和成
+员变量。
+码清单3-2所示。
+此外，integer 类继承自基类 Builtin_Type,Builtin_Type 同样是一个记录类，其定义如代
+代码清单3-2 基类 Builtin_Type 的定义
+class Builtin_Typesstring name,1ist<Trait> traits = ［］，
+string baseCPpClass = "： ：nlir：：Type"
+：TypeDef<Builtin_Dialect,name,traits,baseCppClass>｛
+let mnemonic = ？；
+〕
+可以看到，Builtin_Type 是 TypeDef 的封装类，用于指定 integer类型对应的C++基类
+为：mlir：：lype。
+当开发者自定义类型时，通常会直接继承自 TypeDef。当然，也可参照 integer 类型的处
+理方法，先封装一个记录基类（即此处的Builtin_Type）。设计Builtin_Type 的主要原因在于：
+MLIR 框架提供了多个内建类型，这些内建类型都要求生成的对应C++基类为：mlir:Type。
+因此，封装一个记录基类有助于减少代码量。
+2. 从TD到记录
+使用 mlir-tblgen 工具解析 TD文件，将记录类翻译为记录信息。integer 类型对应的记录及
+解读如代码清单3-3所示。
+代码清单 3-3 integer 类型对应的记录及解读
+def Builtin
+Integer （// Constraint TypeConstraint Type DialectType AttrOrTypeDef TypeDef
+Bu立Itin_Type®//这是Builtin_Integez类型的继承信息
+//Integer类的约束信息，表示该类型可以直接作为类型约束使用。该字段来自rvpeDef
+Pred predicate = anonymous_5；
+string summary = "Integer type with arbitrary precision up to a fixed 1imit"；
+//Integer类在自动生成的C++代码中的类名
+string cppClassName = "IntegerType"；
+code description = ［｛
+….•
+］；
+string builderCal1 = ""|；
+//IntegerType被方言Bu1ltin_Dialect管理
+Dialect dialect = Builtin_Dialect；
+//指定生成C++类的基类
+string cppBaseClassName = "： ：mlir：：Type"；
+//IntegerType定义的存储类
+storageClass = "IntegerTypeStorage"；
+此为 mlir-tblgen 工具生成的记录信息文件中原有的内容，后续注释为笔者添加的，后面章节还会出现类似
+情况，不再赞述。
+
+第3章 类型、属性、操作和方言详解 必29
+string
+storageNamespace = "detail"；
+bit genStorageClass = 0；
+bit hasStorageCustomConstructor = 0；
+dag parameters = （ins "unsigned" ： Swidth, SignednessSemantics" ： $signedness）；
+list<AttrorTypeBuilder> builders = ［anonymous_3441；
+list<Trait> traits = ［］；
+string mnemonic = ？：
+//IntegerType形式使用时的汇编格式，即可以通过字符串格式定义类型的创建
+string assemblyFormat = ？；
+bit hasCustomAssemblyFormat = 0；
+bit genAccessors = 1；
+bit skipDefaultBuilders = 1；
+bit genVerifyDecl = 1；
+code extraClassDeclaration = ［｛
+］］；
+code extraClassDefinition = ［｛）］；
+string cpprype = "： ：mlir：：IntegerType"；
+//这是一个约束信息，在TD中使用CArg约束Integer构造函数中的第2个参数
+def anonymous_343 1// CArg
+string type
+= "SignednessSemantics"；
+string defaultValue = "Signless"；
+〕
+//自定义构造器的实现
+def anonymous_344 1// AttrOrTypeBuilder TypeBuilder
+/*通过dagParms生成构造函数，它有2个参数，且参数附带了相应的约束条件*/
+dag dagParams = （ins "unsigned" ： Swidth, anonymous_343：$signedness）；
+string body = ""；
+string returnType = ""；
+bit hasInferredContextParam = 0；
+这一步骤与 1lvm-tblgen 工具生成记录的过程并无太大差异。唯一需要特别留意的是MLIR
+类型的关键字段，笔者已在代码清单 3-3中进行了解释。至于如何生成记录，可参考《深入理
+解 LLVM：代码生成》的第6章。
+3. 从记录到C++代码
+使用mlir-tblgen 工具从记录中提取信息，生成C++类。前文提到，integer 类型需要自定
+义 IntegerTypeStorage类，即定义 integer 类型使用的存储布局，如代码清单3-4所示。
+代码清单3-4 存储类 IntegerTypeStorage
+//IntegerType类的存储结构，该类定义了整数类型的内存布局以及键的类型
+struct IntegerTypeStorage ：public TypeStorage｛
+IntegerTypeStorage （unsigned width，
+IntegerType：： SignednessSemantics signedness）
+：width （width），signedness （signedness）（）
+
+第一部分 MLIR 基础知识
+111定义键类型，用于标识HasMap中对象的唯一性
+using KeyTy = std：：tuplecunsigned, IntegerType： ：SignednessSemantics>；
+//忽略部分代码
+11 定义构造函数
+static IntegerTypestorage *construct （TypeStorageAllocator &allocator,KeyTy key）（
+return new （allocator.allocate<IntegerTypeStorage> （））
+IntegerTypeStorage （std： ：get<0>（key），std： ：get<1>（key））；
+Keyry getAsKey （）const （ return KeyTy（width,signedness）；）
+/*IntegerType类型包含2个信息：整数长度和符号。为了节约空间，这里使用伪定义，这也是不要自动生成
+存储类的原因，因为使用32位即可。如果自动生成存储类，会占用两个32位的存储长度*/
+unsigned width:30；
+IntegerType：：SignednessSemantics signedness : 2；
+Integer TypeStorage 类的主要作用是存储 integer 类型的成员变量，使 integer 类型更为简
+洁，并将其所有成员变量都移至 IntegerIypeStorage 类中。
+mlir-tblgen 工具生成的 integer 类型对应的C++代码如代码清单3-5所示。
+代码清单 3-5 integer 类型对应的C++代码
+：public ：：mlir：：Type：：TypeBase<IntegerType，：：mlII：：Type，
+detail：：IntegerTypeStorage>（
+Base：： Basei
+//来自extraClassDeclaration成员函数和成员变量，这里忽略
+．••
+/*自动生成代码。其中，get（）函数获取Integer类型对象，getChecked（）函数获取Integer类型对象，
+并对Integer类型对象进行验证，这两个函数中的最后两个参数都来自parameters的输入字段*/
+using
+Base：：getChecked；
+static IntegerType get（：：mlir：：MLIRContext *context, unsigned width，
+SignednessSemantics signedness = Signless）；
+static IntegerType getChecked （：：11vm： ：function_ref<：：mlIr：：InF1ight Diagnostic（）>
+emitError，
+：：mlir：：MLIRContext *context, unsigned width, signednessSemantics
+signedness = Signless）：
+/*自动生成代码，用于对构造的Integer对象进行验证。verify（）函数中的最后两个参数都来自parameters
+的输入字段。对parameters进行验证，如果对象的参数合法，则返回成功，否则返回失败*/
+static：：mlir：：LogicalResult verify （：：1lvm：：function_ref<： ：mlir：： InFlightDiagnostic（）>
+emitError,unsigned width, signednessSemantics signedness）；
+11自动生成代码，用于获取Parameter的相应字段
+unsigned getWidth （）
+const；
+SignednessSemantics getSignedness （）
+const；
+如代码清单3-6 所示。
+
+第3章 类型、属性、操作和方言详解 •31
+代码清单3-6 基类 TypeBase 的定义
+class Type（
+//辅助类的类型定义
+template <typename Concreterype,typename BaseType, typename StorageType,template
+<typename T> class. Traits>
+using TypeBase = detail：：StorageUserBase<ConcreteType, BaseType, Storagerype，
+detail：：TypeUniquer, Traits..>；
+1/对于IntegerType来说，其真正的类型存储类ImpLType就是IntegerTypestorage
+using ImplType = TypeStorage；
+using AbstractTy = AbstractType；
+constexpr Type （）= defaulti
+/* implicit */ Type （const ImplType *imp1）
+：imp1（const_cast<ImplType *>（1mp1））1］
+1...
+protected：
+Imp1Type *imp1（nu11ptr）；
+〕；
+代码清单3-6 中的 TypeBase 是基类 StorageUserBase 的别名，其定义如代码清单3-7所示。
+代码清单 3-7 基类 StorageUserBase 的定义
+template <typename ConcreteT,typename Baser,typename Storager，
+typename Uniquern, template <typename T> class... Traits>
+class StorageUserBase :public BaseT, public Traits<Concreter>..｛
+1/这里是为了辅助类型定义，以便定义好的类型在自动生成的代码中使用
+using
+Base = StorageUserBase<ConcreteT, BaseT, StorageT, UniquerT,Traits...>；
+/*get（）函数用于获取或者创建一个新的存储类对象，存储对象存在时直接返回，不存在则创建一个新的
+存储类对象。从这个类的实现也可以猜测出来，IntegerType中的get（）函数会调用此处的逻辑实现*/
+template <typename...
+static Concreter get （MLIRContext *ctx,Args &&...args）｛
+1/这里的UniguerT就是具体的存储类型
+return UniquerT：：template get<Concreter>（ctx，
+std：：forward<Args> （args） ...）；
+•••
+〕；
+至此，读者应能推测出，各具体类中自动生成的getO 函数通常会调用 StorageUserBase 类
+中的get0函数。鉴于这些内建类型使用频次高，具有特殊性，故而系统为其设置了缓存，避
+免每次使用时重新构建类型对象。IntegerType 中getO 函数的实现如代码清单3-8所示。
+代码清单 3-8 IntegerType 中 get（）函数的实现
+Integerrype IntegerType： ：get （ML,IRContext *context,unsigned width，
+
+32
+必
+第一部分 MLIR 基础知识
+IntegerType：：SlgnednessSemantics signedness）（
+1/ 首先从级存中获取类型对象
+if （auto cached = getCachedIntegerType （width,signedness，
+context））
+return cached；
+//调用storageuserBase中的get（）函数获取对象
+return Base：：get （context, width,signedness）；
+关于如何通过 StorageUserBase 类中的get0函数获取类型对象，将在3.1.3 节展开说明。
+综上所述，在 MLIR 框架中，为方便管理类型对象，其实现被分为两部分。
+1）类型（Type）：提供常见的API。例如，getO 函数用于获取类型对象；getChecked0函
+数用于返回验证通过的类型对象，若验证不通过则返回空对象。
+2）类型存储（TypeStorage）：多数情况下，类型对象只需一个。这种情况相对简单，一
+般无需额外信息存储，即不需要类型存储。然而，对于需要多个类型对象的类型，则需要借
+助参数加以区分。针对此类情况，可以为类型设计一个具体的类型存储对象，在该存储对象
+中保存具体参数，并依据类型存储的信息实例化不同对象；随后，根据类型存储对象获取对
+应的类型，再通过类型中提供的统一API 来访问不同的类型对象。
+通过上述代码可以得到 integer 类型在 C++ 中的表示：IntegerType。IntegerIype 类的结构
+如图3-1所示。
+Type
+TypeStorage
+StorageUser Base<Integer Type, Type, IntegerIypeStorage〉
+IntegerTypeStorage
+IntegerType
+图 3-1 IntegerType 类的结构图
+注：图中的菱形箭头表示关联关系。
+类型定义完成后，需要将类型注册到方言中，这样类型才能被使用。
+4. 将类型注册到方言中
+假设我们在 Types.td 文件中定义了自定义类型并在 MyDialect方言中使用。通过 mli-tblgen
+工具自动生成 C++代码后，Types.td 默认会生成 Types.cpp.inc 文件（开发者可通过 mlir-tblgen I
+具的相关参数指定其他文件名）。在 MyDialect 中，我们通常会定义一个初始化方法 initializeO，
+并在这个方法中调用 addTypes0函数，将类型注册到方言中。需要注意的是，方言的 initialize
+方法会在方言初始化时被自动调用。MyDialect方言的initialize 方法如代码清单3-9所示。
+
+第3章 类型、属性、操作和方言详解 心•33
+代码清单3-9 MyDialect 方自的 initialize 方法
+void MyDialect：：initialize （）
+｛
+1/将已经定义的类型类添加到方盲中。这里的addIypes（）是一个模板函数，用于添加类型类
+addTypes<
+/*这里的GBT_TYPBDBF_LIST是mlir-tblgen工具生成的宏定义。在生成的类型文件Tvpes.cpp.inc中
+通过宏GET_TYPEDEF_LIST将所有类型类抓取出来，其实就是所有类型的前向声明*/
+#define GET_TYPEDEF_LIST
+#include "MyDialect/Types.cpp.inc"
+>0；
+〕
+addlypesO 带有一个模板参数，它能够接收多个类型，并将这些类型全部注册到方言中。
+方言最终借助一个 map 对象来存储类型对象（具体的存储方式将在3.4节详述）。
+由于所有内建类型都可被所有操作共享，所以内建类型对象会被放置在 ML.IRContext中。
+这里的 MLIRContext 是一个在 MLIR 编译过程中“全局”唯一的对象，起着管理各类资源的
+关键作用。
+3.1.2 文法
+代码清单3-3中有两个字段，分别是 assemblyFormat 和 hasCustomAssemblyFormat。 assembly
+Format 用于定义类型对应的标准汇编格式，hasCustomAssemblyFormat 则用于确定是否采用自
+定义汇编格式。通过对汇编格式的解析，系统能够生成类型对象；反之，也可将类型对象序
+列化为汇编格式。
+MLIR 框架类型、属性和操作定义了默认的汇编格式。若开发者觉得默认的汇编格式不
+符合需求，也可以自定义汇编格式。通常，自定义格式是为了提高代码的可读性。
+integer 类型中并未设置自定义汇编格式。为了精确表述格式定义，MLIR 框架采用 EBNF
+（Extended Backus-Naur Form，扩展巴斯科-诺尔范式）来进行形式化定义。MLIR 中类型的
+文法定义如代码清单3-10所示。
+代码清单3-10 MLIR 中类型的文法定义
+//MLIR框架中的类型分为3类：别名、方盲类型、内建类型
+type ：：= type-alias | dialect-type | builtin-type
+1/类型列表的定义，表示多个类型时通过“
+'，”隔开
+type-1ist-no-parens ：：= type（、
+•type）*
+type-1ist-parens ：：=
+，（’'）’一'（’type-1ist-no-parens‘），
+//变量和类型通过符号“：”隔开
+ssa-use-and-type ：：= ssa-use
+‘：’type
+ssa-use ：：= value-use
+11一个非空变量和类型的列表，其中的元素通过符号“，”隔开
+ssa-use-and-type-list：：=
+ssa-use-and-type
+（''asa-use-and-type） *
+
+34
+第一部分 MLIR 基础知识
+1/函数类型定义，包含了参数和返回类型，两者通过符号“->隔开
+function-type：：=（type | type-list-parens）
+11别名类型定义，以“1”为起始符号进行标识
+type-allas-def ：：='！'alias-name'='type
+type-alias ：：=‘！'alias-name
+'->'（type | type-list-parens）
+dialect-namespace ：：= bare-id
+/*下面以默认格式定义了方盲类型。方盲类型的汇编格式分为两种，它们都以“！” 开头，区别在于是否包含筒
+写类型名*/
+dialect-type ：：= '！’（opaque-dialect-type | pretty-dialect-type）
+opaque-dialect-type
+：：= dialect-namespace dialect-type-body
+pretty-dialect-type ：：= dialect-namespace
+‘.'pretty-dialect-type-lead-ident
+dialect-type-body？
+pretty-dialect-type-lead-ident ：：= '［A-2a-2］ ［A-Za-20-9._］*、
+dialect-type-body ：：=
+‘<•dialect-type-contents+ ，>，
+dialect-type-contents：：= dialect-type-body
+•（、dialect-type-contents+ 、），
+•［、dialect-type-contents+、］、
+•（dialect-type-contents+ ‘），
+一［^\ <（（\］>））\0］+
+MLIR 框架实现了默认的类型格式解析。以自定义方言 MyDialect为例，若在其中定义了
+类型 String，那么它的默认格式为IMyDialect<String>。
+除了自定义方言中的类型，每一个内建类型在MLIR 框架中同样有其专属的汇编格式。
+例如，integer 类型的汇编格式所对应的文法如代码清单3-11所示。
+代码清单 3-11 integer 类型的汇编格式所对应的文法
+/*integer类型根据符号信息可以分为3类，以字符串si、u1、1开头，分别表示有符号整数、无符号整数和不
+关心符号的整数。除了符号信息外，汇编格式还含有整数位信息*/
+signed-integer-type ：：= 、si、［1-9］［0-9］*
+unsigned-integer-type ：：= ^ui、［1-91 ［0-9］*
+signless-integer-type ：：= 〝1、［1-9］［0-9］*
+integer-type ：：= signed-integer-type |
+unsigned-integer-type |
+signless-integer-type
+例如，可以用i18 表示长度为18 位的整数。
+MILIR 框架为内建类型提供了字符串解析以及类型序列化功能。比如，integer 类型序列化
+的代码片段如代码清单3-12 所示。
+代码清单3-12 integer 类型序列化的代码片段
+void AsmPrinter：：Impl：：printrypeImpl（Type type）（
+TypeSwitch<Type> （type）
+11忽略其他，根据IntegerTyPe的符号信息和长度输出格式
+
+第3章 类型、属性、操作和方言详解
+必 35
+•Case<IntegerType> （［&］（Integerrype integerry）（
+if （integerTy.issigned（））
+Os << 'a'；
+else if （integerTy.isUnsigned （））
+os < 'u'：
+09 <<'1' << integerTy•getWidth （）；
+il此处是方盲格式的系列化，说明方盲类型和内建类型是同一优先级
+•Default （［&］ （Type type） （ return printDialectType （type）；］）；
+3.1.3 使用方式
+当完成类型定义并通过胶水代码将类型注册到方言中后，即可使用该类型。常见的使用
+方式有两种。
+1）在C++代码中使用：此方式较为简单。由于类型已转换为C++类并注册到方言中，
+开发者可直接通过方言接口获取所需的类型对象。
+2）在TD定义中使用：这里涉及类型解析问题，即把字符串解析为类型，并将该类型与
+具体要约束的变量相关联。这些变量包括操作的返回值、操作数、基本块参数等。
+需要明确的是，定义的类型属于元数据，类型实例化后的对象称为类型对象。类型对象较
+为特殊，用于修饰操作的结果或操作数。尽管结果或操作数的类型属于静态信息，但在运行系
+统中必须借助具体的类型对象来描述。一般情况下，一种类型在运行时只需一个类型对象，但
+部分类型在运行时会存在多个类型对象。例如，integer 类型可接收长度和符号信息，si16 表示
+16位有符号整数，ui32 表示32位无符号整数。单个整数类型对象无法同时描述这两种类型，
+通常的实现方式是让 IntegerType接收参数，并根据不同参数实例化出不同的整数类型对象。
+值得一提的是，对于同一类型，若实例化时参数不同，所产生的类型对象也不同；而基
+于相同参数实例化出的类型对象具有唯一性，即它们是同一个对象。例如，si16和 ui32 是不
+同的类型对象，而多次实例化si16 得到的是同一个对象。
+下面以 IntegerType 为例，介绍如何创建类型对象。
+代码清单3-8提供了获取整数类型对象的人口，它会调用代码清单3-7中的getl函数。
+在代码清单3-7中可以看到 getO 函数会调用 TypeUniquer 中的getO 函数。TypeUniquer 的代
+码片段如代码清单3-13所示。
+代码清单3-13 TypeUniquer 的代码片段
+struct TypeUniquer （
+/1/获取同一类型的唯一实例对象
+template <typename T,typename•••ArgS>
+static r get （MLIRContext *ctx, Args &&.•.args）（
+return getwithrypeID<T,Args...>（ctx,T： ：getTypeID（），
+std：：forward<Args> （args）...）；
+
+36
+第一部分 MLIR 基础知识
+）
+template <typename T, typename.•.Arg9>
+static std：：enable_if_t<
+Istd：：1s_same<typename T：：ImplType, Typestorage>：：value，
+getWithrypeID（ML.IRContext *ctx,TypeID typeID, Args &&..rargs）（
+11最终调用MLIRContext 中的get （）函数获取类型对象
+1/可以筒单认为MLIRContext使用Hashmap存放对象
+return ctx->getTypeUniquer（）.get<typename T：：Imp1Type>（
+［&，typeID］ （Typestorage *storage） ｛
+storage->initialize （AbstractType： ：1ookup （typeID, ctx））；
+〕，
+typeID,std：：forward<Args> （args） ••.）；
+//忽略部分代码
+•..
+//注册含有参数的类型对象
+template <typename T>
+static std：：enable_if_t<
+Istd：：is_same<typename T：：ImplType, TypeStorage>： ： value>
+registerType （MLIRContext *ctx, TypeID typeID） ｛
+ctx->getTypeUniquer （）.registerParametricstorageType<typename T： ：Imp1Type>（typeID）；
+//注册单例类型对象
+template <typename T>
+static std：：enable_if_t<
+std：：is_same<typename T： ：ImplType, TypeStorage>： ：value>
+registerType （ML.IRContext *ctx,TypeID typeID） ｛
+ctx->getTypeUniquer （） .registersingletonStorageType<TypeStorage>
+（typeID，［&ctx,typeID］ （TypeStorage *storage） ｛
+storage->initialize （AbstractType： ：lookup （typeID, ctx））；
+1）；
+｝；
+在 MLIR Context 中，TypeUniquer 可被视作一个散列表，它以键一值对的形式存储类型
+对象。具体而言，当存在对应的键时，TypeUniquer 能够直接获取与之关联的值；而当键不存
+在时，TypeUniquer 会先构建相应的值，然后将该键-值对插人容器中。这一功能的实现位于
+TypeUniquer 的 get0函数中，如代码清单3-14所示。
+代码清单3-14 TypeUniquer 的 get（）函数
+class StorageUniquer（
+template <typename Storage,typename.•. Args>
+Storage *get （function_ref<void （Storage *）>initEn,TypeID id，
+Args &&...args）｛
+1/定义键，可以看到键是由输入参数组成的。IntegerType包含2个参数
+11键的类型在代码清单3-4中由keyTy定义
+
+第3章 类型、属性、操作和方言详解
+%37
+auto derivedKey = getKey<Storage>（std： ： forward<Args> （args）...）；
+//根据键创建一个撒列值，用于判断键是否存在
+unsigned hashValue = getHash<Storage> （derivedKey）：
+1/定义键是否相等的函数
+auto isEqual = ［&derivedKey］ （const BaseStorage *existing）【
+return static_castsconst Storage &> （*existing）
+== derivedKeyi
+）；
+/*生成一个函数，用于调用构造存储类型对象的构造函数。对于IntegerTyPeStorage来说，此处调用的
+storage：：construct就是代码清单3-4中定义的construct（）函数*/
+auto ctorEn = ［&］ （StorageAllocator &allocator）（
+auto *storage = Storage： ：construct（allocator,std： ：move （derivedKey））；
+if （initEn）
+initFn （storage） ；
+return storage；
+）；
+最后需要说明的是，代码清单3-9中的 addTypes0 函数最终会调用代码清单3-13中的
+register TypeO 函数。register TypeO 函数负责创建类型对象，从而在执行 getO 操作时能够确定
+IntegerType 类型的对象已存在。不过，IntegerTypeStorage 是否存在要依据输人参数来确定。
+3.2 属性
+在MLIR 中，属性用于为操作和类型增添额外的语义表达，其定义和使用方式与类型颇
+为相似。依据属性提供者的不同，MLIR 框架中的属性可分为内建属性与自定义属性。
+对于内建属性（如FloatAttr、IntegerAttr、AffineMapAt 等），MLIR 框架负责完成属性
+的定义、格式解析等工作，开发者可以直接使用这些内建属性。当内建属性无法满足开发者
+的需求时，开发者便可以自定义属性。由于ML.IR 并未对自定义属性设置显式约束，开发者
+可按需自由定义属性。
+在 MLIR 中，属性分为 Attribute 和 Property 两类。为加以区分，本书将 Attribute 译为属
+性，将 Property译为特性。注意，特性是一种特殊的属性。
+3.2.1 定义与注册
+属性与类型极相似，下面借助内建属性 IntegerAtr 来快速介绍属性的定义与使用。
+IntegerAtt 在 TD 中的定义如代码清单3-15所示。
+代码清单 3-15 IntegerAttr 在TD 中的定义
+def Butltin_IntegerAttr :Builtin_Attr<"Integer"〉｛
+let summary = "An Attribute containing a integer value" ；
+let description = ［｛
+
+38
+必
+第一部分 MLIR 基础知识
+…
+〕；
+let parameters = （ins AttributeselfTypeParameter<"">：Stype，
+"APInt"：Svalue）；
+let builders = ［
+1；
+•••
+let extraClassDeclaration =［1
+1］；
+let genverifyDecl = 1；
+let skipDefaultBuilders = 1；
+〕
+从定义上看，IntegerAttr 与Integer类型几乎一致，仅基类存在差异。同样，mlir-tblgen
+工具会先将 TD 文件转换为记录，再将记录转换为C++代码。IntegerAttr 对应的C++代码与
+IntegerType 的C++代码极相似（主要差异同样在于基类不同），此处不再赘述。
+最后，属性也需像类型那样注册到方言中，二者处理方式基本一致，唯一区别在于注册
+属性类时应使用 addAttributes。addAttributes 带有一个模板参数，可接收多个属性，并将它们
+全部注册到方言中。方言最终通过一个 map 对象存储属性对象，具体代码在此不再给出。
+3.2.2 文法
+同样，属性也存在序列化与反序列化过程，也就是将属性序列化为字符串，或者把字符申
+转化为属性对象。与类型类似，属性同样采用 EB-NF 进行定义，对应的文法如代码清单 3-16
+所示。
+代码清单3-16 属性文法
+//属性实体包含左值和右值，左值是属性id或字符串，右值为属性值，中间用符号“_”隔开
+attribute-entry ：：=（bare-id I string-literal）'='attribute-value
+/1属性值也分为3类：别名属性、方盲属性、内建属性
+attribute-value ：：= attribute-alias | dialect-attribute | builtin-attribute
+/1别名属性以符号“#”开头
+attribute-alias-def：：= '#、alias-name
+'='attribute-value
+attribute-alias ：：= '#、alias-name
+dialect-namespace ：：= bare-id
+1/方盲属性以符号“#”开头，定义和方盲类型基本一致
+dialect-attribute
+：：=，#、（opaque-dialect-attribute | pretty-dialect-attribute）
+opaque-dialect-attribute ：：= dialect-namespace dialect-attribute-body
+pretty-dialect-attribute ：：= dialect-namespace‘.'pretty-dialect-attribute-lead-ident
+dialect-attribute-body？
+pretty-dialect-attribute-lead-ident ：：= 、［A-Za-2］ ［A-Za-20-9._］*、
+dialect-attribute-body ：：='<、dialect-attribute-contents+'>'
+dialect-attribute-contents：：= dialect-attribute-body
+I（'dialect-attribute-contents+、）、
+
+第3章 类型、属性、操作和方言详解
+必
+39
+I‘［'dialect-attribute-contents+‘］、
+1、（'dialect-attribute-contents+ ，），
+I【^\［<（｛1>）1\01+
+在MLIR 框架中，每一个内建属性都拥有专属的汇编格式。例如，IntegerAtr 汇编格式对
+应的 EB-NF格式如代码清单3-17所示。
+代码清单 3-17 IntegerAttr 汇编格式对应的 EB-NF 格式
+1/整数属性分为4种样式，分别是整数值：类型、整数值、true、false
+integer-attribute ：：=（integer-1iteral （'：．（index-type | integer-type））？）
+I'true、I'false'
+与内建类型类似，内建属性的序列化和反序列化工作同样由MLIR 框架完成。读者若有
+兴趣深入了解，可参考相关源码自行研究。
+3.2.3 特性
+在 MLIR 中，属性分为两类：固有属性和可丢弃属性。特性是一种特殊的属性，它源于
+固有属性。
+1）固有属性：是指操作定义中为确保语义完整性而携带的属性。对于固有属性，操作本
+身需验证其一致性。以MLIR 框架中 arith 方言的cmpi操作为例，其定义为：
+operation ：：= 'arith.cmpi、spredicate，，、$lhs，
+、’Srhs attr-
+dict'：、type （$1hs）
+在该操作中，predicate 是一个固有属性，其取值范围有限，包括 eq、ne、slt、sle、sBt、
+sge、ult、ule、ugt、uge。这些取值决定了具体的比较行为，是cmpi操作不可或缺的部分，故
+称之为固有属性。
+2）可丢弃属性：用于为操作增添额外语义，但并非操作的必需内容，只需与操作语义兼
+容即可。通常我们提及的大部分属性都属于此类。
+在 MLIR 社区的发展演变过程中，固有属性被作为特性剥离出来。因固有属性本质上应
+归属于操作，而非全局数据，又因属性被置于方言中，（而方言可看作全局唯一，即属于全局
+数据）所以合理的处理方式是将固有属性从通用属性中进行抽离。
+3.3 操作
+第2章已对操作进行了简单介绍，本节将着重阐述操作的定义、文法以及内存布局。
+3.3.1 定义
+下面以 arith 方言中的addi操作为例来介绍操作的定义、构建与使用。
+
+40
+第一部分 MLIR 基础知识
+1. 在TD 中定义操作
+addi操作在TD 中的定义如代码清单3-18所示。
+代码清单3-18 addi 操作在TD 中的定义
+1/定义arith方盲中所有操作的公共基类，例如arith中所有操作都有一些约来
+class Arith_Opsstring memonic,11stsTrait> traita = ［J>：
+Op<Arith
+_Dialect, mnemonic，
+//trait意为操作特质，表示对操作的约束（详见第4章）
+traits #
+［DeclareOpInterfaceMethods<vectorUnro110pInterface>，NoMemoryBffect］#
+ElementwiseMappable.traits>；
+11 为所有撮作增加特质sameOperandsAndResultType，即操作数和返回值类型相同
+class Arith_Arithop<string mnemonic,11st<Trait> traits = ［J>：
+Arith_Opsmnemonic, traits # ［SameOperandsAndResultTypel>；
+11 所有二元操作的基类，这里为二元操作提供了相同的汇编格式
+class Arith_BinaryOpsstring mnemonic, 1ist<Trait>traits = ［J>：
+Arith_ArithOp<mnemonic,traits> ｛
+let
+assemblyFormat = "$lhs‘，'Srhs
+attr-dict‘：type （Sresult）"；
+11 整数类型的二元操作基类：定义2个操作数、1个返回值，支持整数范围推导接口
+class Arith_IntBinaryop<string memonic,11st<Trait> traits = ［］>：
+Arith
+BinaryOp<mnemonic,traits #
+［DeclareOpInterfaceMethods<InferIntRangeInterface>］>，
+Arguments< （ins SignlessIntegerLike：$1hs,SignlessIntegerLike: Srhs）>，
+Results< （outs SignlessIntegerLike:Sresult）>i
+11 无副作用的整数类型二元操作基类，即增加了Pure特质约束
+class Arith
+'_TotalIntBinaryop<string mnemonic, 11st<Trait> traits = ［］>：
+Arith_IntBinaryOp<memonic, traits # ［Purel>；
+11 addi操作的具体定义：使用addi作为助记符，Commutative特质表示操作数可交互的约束
+def Arith_AddIOp:Arith_TotalIntBinaryop<"addi"， ［Comutative］>｛
+let summary = "integer
+addition operation" ；
+let description = ［｛
+该示例代码较为简单，只包含了7个字段，各字段含义如下。
+arguments：继承自记录类 Arguments，用于描述操作的参数。在本示例中，addi操
+作接收两个参数，参数类型均为“类似”无符号类型的整数（如整数、索引、元素
+为整数的向量类型、元素为整数的张量类型等），参数名分别为 Ihs 和 rhs。
+results：继承自记录类 Results，用于描述操作的结果。在本示例中，addi操作的
+
+第3章 类型、属性、操作和方言详解 必 41
+返回结果为“类似”无符号类型的整数，结果名为 result。
+口
+summary：对操作的简单描述。
+description：对操作的详细描述。
+hasFolder：表明 mlir-tblgen 工具会为该操作生成一个名为 fold 的函数声明，开发
+者需自行实现该函数的具体逻辑。FoldO函数用于对操作进行常量折叠优化。
+hasCanonicalizer：表明 mlir-tblgen 工具会为该操作生成一个名为 getCanonicalization-
+Patters 的函数声明，不过开发者需自行实现该函数。getCanonicalizationPatterns0
+函数用于对操作进行归一化优化。例如，对于加法操作，若存在一个变量操作数
+和一个常量操作数，规定变量在前、常量在后，这种行为即归一化。
+•
+assemblyFormat：表示操作的汇编格式。
+实际上，操作还可定义其他一些字段，例如 hasVerifier 用于表示是否需要开发者提供验
+证器（操作还可以定义其他字段），extraClassDeclaration 用于声明C++需要实现的函数等。默
+认情况下，对于开发者未定义的字段，mlir-tblgen 会提供默认值，且一般不会生成相应代码。
+2. 从TD到记录
+使用mlir-tblgen 工具解析TD文件，并将其转换为记录信息。addi操作对应的记录如代码
+清单3-19 所示。
+代码清单 3-19 addi 操作对应的记录
+def Arith AddIOp 1// Op Arith_Op Arith Arithop Arith Binaryop Arguments Results
+Arith_IntBinaryop Arith_TotalIntBinaryop
+1/这些是addi操作的基类
+Dialect opDialect = Arith_Dialect；
+1/所属方盲
+string
+OpName - "addi"；
+1/操作名称
+string cppNamespace = "：：mlir：：arith"；
+1/生成的C++代码所在的命名空间
+string
+summary = "integer addition operation"；//概述信息
+string description = ［｛
+//详细描述信息
+11...
+OpDocGroup opDocGroup = ？；
+//文档分组
+11操作参数定义，一般来说mlir-tblgen会根据arguments信息生成build（）函数
+dag arguments = （ins SignlessIntegerLike：$1hs，
+SignlessIntegerLike: Srhs）；
+dag results = （outs SignlessIntegerLike: Sresult）；//操作的返回值
+dag regions = （region）：//操作定义的区域
+dag successors = （succesSOr）；//操作定义的后继基本块
+1ist<OpBuilder> builders = ？；//用户自定义的构造函数
+bit skipDefaultBuilders = 0；//是否放弃自动生成构造函数
+//addi操作对应的汇编格式
+string assemblyFormat = "$1hs ，
+，'Srhs attr-dict ‘：type （Sresult）"；
+bit hascustomAssemblyFormat = 0;//是否使用自定义汇编格式
+bit hasverifier = 0://是否生成操作合法性验证函数
+11是否生成regionVerify（）函数，以验证操作区域是否合法
+bit hasRegionVerifier = 0；
+
+42
+第一部分 MLIR 基础知识
+1/是否生成canonicalizer（）相关函数，用于对Pass执行过程进行归一化优化
+bit hasCanonicalizer = 1：
+bit hasCanonicalizeMethod = 0；
+11是否生成fold（）相关函数，用于对Pass执行过程进行折叠优化
+bit hasFolder = 1；
+bit useCustomPropertiesBncoding - 0;//是否有自定义编码
+1/操作特质列表，定义各种语义约束
+List<Trait>traits ［Comnutative,Pure,anonymous_443，
+SameOperandsAndResultType, anonymous_442,NoMemoryEffect,Elementwise，
+Scalarizable, Vectorizable,Tensorizable］：
+11为操作定义的C++代码
+string extraClassDeclaration = ？；
+string extraClassDefinition = ？；
+1/是操作的一个约束，该约束通过VectorUnr0110PInterface接口定义进行向量展开
+def anonymous_442 （/1 DeclareInterfaceMethods Interface Trait Nativerrait
+InterfaceTrait OpInterfaceTrait OpInterface DeclareOpInterfaceMethods
+string cppInterfaceName = "VectorUnro110pInterface" ；
+/*操作的一个约束，该约束通过InferIntRangeInterface接口定义进行整数范围推断*/
+def anonymous_443 （//
+DeclareInterfaceMethods Interface Trait
+NativeTrait
+InterfaceTrait OpInterfaceTrait OpInterface DeclareOpInterfaceMethods
+string cppInterfaceName = "InferIntRangeInterface"；
+在代码清单3-19 中，字段的含义已在代码中通过注释进行了说明。本章主要关注操作的
+定义以及与解析相关的字段，其他字段的使用将在后续章节介绍。
+3. 从记录到C++代码
+使用mlir-tblgen 工具从记录中提取信息，并生成C++类。以代码清单3-19为例，使用
+mlir-tblgen 工具生成的addi操作对应的C++类如代码清单3-20所示。
+代码清单 3-20 addi操作对应的C++类
+1/以下代码定义了AddIOpAdaptor，主要用于方盲降级
+namespace detail（
+class AddIOpGenericAdaptorBase（
+•••
+）；
+｝
+template <typename Ranger>
+class AddIOpGenericAdaptor : public detail：：AddIOpGenericAdaptorBase（
+•••
+）；
+
+第3章 类型、属性、操作和方言详解
+必
+43
+class AddIOpAdaptor :Public AddIOpGenericAdaptor<：：mlir：：ValueRange>（
+public：
+using AddIOpGenericAdaptor：：AddIOpGenericAdaptor；
+AddIOpAdaptor （AddIOp op）；
+：：mlir：：LogicalResult verify （：：mlir： ：Location 10c）；
+class AddIOp :public ：：mlir：：0p<AddIOp，：：m1ir：：OpTrait：：ZeroRegions，..>1
+public：
+using
+Op：：Op；
+using Op：：printi
+//Adaptor提供给外部使用，在方盲降级中会用到该类型
+using Adaptor = AddIOpAdaptor：
+/*GenericAdaptor和FoldAdaptor用作fo1d（）函数的参数。为什么引入Adaptor类型？这里先留下一个
+疑问，在代码清单6-12中会有解释*/
+template <typename RangeT>
+GenericAdaptor = AddIOpGenericAdaptor<RangeT>：
+FoldAdaptor = GenericAdaptor<：：11vm：：ArrayRef<：：mlir：：Attribute>>；
+//以下函数用于获取操作相关的信息，包括属性名、操作名、操作数、返回值
+static ：：11vm：：ArrayRef<：：11vm：：StringRef> getAttributeNames （）｛
+return（）；
+static constexpr
+：：11vm：：StringLiteral getOperationName （） ｛
+return ：：11vm：：StringLiteral （"arith.andi"）；
+）
+std： ：pair<unsigned, unsigned> getoDsOperandIndexAndlength （unsigned index）；
+：：mlir：：Operation：：operand
+Lrange getonsoperands （unsigned index）；
+：：mlir：：Value getLhs （）；
+：：mlir：：Value getRhs （）；
+：：mlir：：OpOperand &getLhsMutable （）；
+：：mlir：：OpOperand &getRhsMutable （）；
+std：：pair<unsigned, unsigned> getoDsResultIndexAndlength （unsigned index）；
+：：mlir：：Operation：：result_range getODSResults （unsigned index）；
+：：mlir：：Value getResult （）；
+//以下的build（）函数用于构建AddIOp操作对象
+static void build（：：mlir：：OpBuilder &odsBuilder，：：mlir：：OperationState &odsState，
+：：mlir：：Type result，：：mlir：：Value 1hs，：：mlir：：Value rhs）；
+static void
+build（：：mlir：：OpBuilder &odsBuilder，：：mlir：：OperationState &odsState，
+：：mlir：：Value 1hs，
+：：mlir：：Value rhs）；
+static void build（：：mlir：：OpBuilder &odsBuilder，：：mlir：：OperationState &odsState，
+：：mlir：：TypeRange resultTypes，：：mlir：：Value 1hs，：：mlir：：Value rhs） ；
+static void build（：：mlir：：OpBuilder &，：：mlir：：OperationState &odsState，
+：：mlir：：TypeRange resultTypes，：：mlir：：ValueRange operands，：：11vm：：ArrayRef<：：mlir
+：：NamedAttribute> attributes = （））；
+static void build（：：mlir：：OpBuilder &odsBuilder，：：mlir：：OperationState &odsState，
+：：mlir：：ValueRange operands，：：11vm：：ArrayRef<：：mlir：：NamedAttribute> attributes = （））；
+1/验证AddIOp操作对象的合法性
+
+44
+第一部分 MLIR 基础知识
+：：mlir：：LogicalResult verifyInvariantsImp1（）；
+：：mlir：：LogicalResult verifyInvariants （）；
+//用于归一化和常量折登
+static void getCanonicalizationPatterna（：：mlir：：RewritePatternSet &results，
+：：mlir：：MLIRContext *context）；
+：：mlir：：OpFoldResult fold （FoldAdaptor adaptor）；
+/1用于推导结果类型
+static
+：；mlir：：LogicalResult inferReturnTypes（：：mlir：：MLIRContext *context，：：std：：0
+ptional<：：mlir：：Location> location，：：mlir：：ValueRange operands，：：mlir：：DictionaryAttr
+attributes，
+：：mlir：：OpagueProperties properties，：：mlir： ：RegionRange
+regions，：：11vm：：Smal1VectorImpl<：：mlir：：Type>&inferredReturnTypes） ；
+void inferResultRanges （：：11vm： ：ArrayRef<：：mlir：：ConstantIntRanges> argRanges，
+：：mlir：：SetIntRangeFn setResultRanges）；
+11用于将字符申解析为AddIOp对象，字符申输入格式由assemblyFormat定义
+static ：：nlir：：ParseResult parse （：：mliz：：OpAsmParser &parser，
+：：mlir：：OperationState
+&reSult）；
+1/用于将AddI Op对象输出为字符串，宇符串输出格式由assemblyFormat定义
+void print （：：mlir：：OpAsmPrinter &_odsPrinter）；
+/*AddI Op操作继承自NoMemoryEffects特质，该特质需要实现getEffects（）函数，而
+NoMemoryEffects实现为空，参见4.2.3节*/
+void getEffects （：：11vm：：Smal1VectorImpl<：：mlir：：SideBffects：：EffectInstance<：：mli
+r：：MemoryEffects： ：Effect>> &effects）；
+Public：
+）；
+//namespace arith略
+//namespace mlir略
+//用于声明操作类型标识符的宏（用于唯一识别操作）
+MILIR_DECLARE_EXPLICIT_TYPE_ID（： ：n1iz：：arith：：AndIOp）
+1/在生成的C++实现文件中通常还会有以下宏
+//MLIR_DEEINE_
+EXPLICIT_TYPE_ID（：：nlir：：arith：：AndIOp）
+代码清单3-20中addi操作自动生成的 buildO、verifylnvariantsimpl0 函数实现，如代码清
+单3-21所示。
+Operation*类型，该类型包含了操作数信息*/
+：：mlir：：Operation：：operand_range AddIOp：：getODSOperands （unsigned index）（
+auto valueRange = getoDSOperandIndexAndLength （index）；
+return ｛std：：next（getOperation（）->operand_begin（），ValueRange.first），
+std： ：next （getOperation （）->0perand_begin（），valueRange.first + valueRange.second） ）；
+/*用于构建AddIOP操作对象。从代码上看，构建并没有真正完成，而是把操作数以及返回类型设置到
+OperationState对象中暂存*/
+void AddIOp：：build（：：mlir：：OpBuilder &odsBuilder，
+：imlir：：OperationState &odsState，
+：：mliz：：Type result，：：mlir：：Value 1hs，：：mlir：：Value rhs）｛
+
+第3章 类型、属性、操作和方言详解心45
+odsState.addOperands （1hs）；
+odsstate.addOperands （rhs） ：
+odsState.addTypes （result）；
+/*用于构建AddIOp操作对象。从代码上看，构建并没有真正完成，而是把操作数以及返回类型设置到
+Operationstate对象中暂存。该例更为特殊，因为返回类型未知，所以调用了inferReturnrypes推断返
+回类型*/
+void AddIOp：：build（：：mlir：：OpBuilder &odsBuilder，：：mlir： ：Operationstate &odsState，
+：：mlir：：Value 1hs，：：mlir：：Value rhs）（
+odsState.addOperands （1hs） ；
+odsState.addOperands （rhs）；
+：：11vm：：Smal1Vector<：：mlir：：Type,2> inferredReturnTypes；
+11 推断结果的类型，这里调用了inferReturnrypes接口
+if （：：mlir：：succeeded （AddIOp：：inferReturnTypes （
+odsBuilder.getContext （），odsState.location,odsState.operands，
+odsState.attributes .getDictionary （odsState.getContext （））、
+odsState.getRawProperties （），
+odsState.regions, inferredReturnTypes）））
+odsState.addTypes （inferredReturnTypes）；
+else
+：：11vm：：report_fatal_error （"Failed to infer result type （s） . "）；
+1/用于验证AddI Op操作对象的函数，在构造完AddIOp对象后被ML.IR框架调用
+：：mlir：：LogicalResult AddIOp：：verifyInvariantsImp1（）｛
+unsigned index = 0； （void） index；
+auto valueGroup0 = getODSOperands （0）；
+for （auto v: valueGroup0）｛
+/* 函数
+mliz_ods_1ocal_type_constraint_ArithOps1也是自动生成的代码。
+它用于验证操作数0的
+类型是否满足要求。AddI Op的定义要求操作数和返回值均为类似整数类型，这里会对操作数的类型进行判断，
+如果合法则说明对象构建成功，否则对象构造失败*/
+if （：：mlir：：failed（_mlir_ods_local_type_constraint_Arithopsl（*this，
+v.getType （），"operand"，index++）））
+return ：：mlir：：failure （）；
+〕
+•••
+•••
+addi操作（在C++中用AddIOp 类描述）继承自 Op类，而Op类又继承自 OpState 以及
+多种特质。此处不再展示详细代码，直接给出类结构图，如图3-2所示。
+
+46
+必
+第一部分 MLIR 基础知识
+OpState
+CommutativesAddlOp>
+Trait..<AddlOp>
+TraitN<AddlOp>
+OpsAddlOp, Taitl, Tait... TraitN>
+AddlOp
+图3-2 AddIOp 类的继承关系图
+OpState 仅包括 Operation* 这一字段，
+Operation 类的继承关系图如图3-3所示。
+Trailing Objects
+ilist_node_with _parent
+<Operation,detail: OperandStorage,detail: OpProperties, BlockOperand, Region, 0pOperand>
+Operation
+图3-3 Operation类的继承关系图
+Operation 类继承自模板类 TrailingObjects。为帮助读者更好地理解 Operation 类，有必要
+对 TrailingObjects类进行简要介绍。TrailingObjects 是LLVM 中一个实用的辅助类，其作用是
+为目标类添加额外的成员变量。例如，Operation 类通过继承 TrailingObjects类，最多可添加
+“5类”成员变量（即 TrailingObjects 类有5个模板参数）。每类成员变量可包含零个或多个具
+体对象，其实际数量在 Operation 对象分配内存时确定。借助 TrailingObjects 类中提供的辅助
+函数，能够便捷地找到每类成员变量在内存中的位置。
+TrailingObjects 类为实现此功能，会将这5个模板参数依次通过继承的方式展开，以便确
+定成员变量的位置。TrailingObjects 类的继承关系如图3-4所示。
+TrailingObjects 类为 Operation 类提供了动态添加成员变量的能力。然而，它涉及模板继
+承展开过程，较为复杂，理解难度较大。若读者对这一过程感兴趣，可通过其他资料°查看详
+细内容。3.3.2节还将从对象内存布局的角度，进一步介绍TrailingObjects 类的功能。
+注意：图3-2中的addi操作采用这样的类结构设计，主要有以下两方面原因：一方面，所有具体操作类与特质
+之间若直接采用继承方式，不符合现代 C++ 对继承的使用规范。因为在将特质转换为具体操作类时，本
+质上所有具体类会相互影响。而通过 CRTP（Curiously Recuring Template Pattem，奇异递归模板模式），
+可将类的动态多态转变为静态多态（即仅保留动态使用）。关于 CRTP，可参考《深入理解LLVM：代码
+生成》一书的附录C。另一方面，在具体操作的创建过程中存在一些需要抽象的公共功能，因此设计了
+Op类。3.3.2节将对此进行更深入的介绍。
+参见 https://cppinsights.io/s/789b1c66，2025年4月访问。
+
+第3章 类型、属性、操作和方言详解 心47
+TrailingObjcctsAligner<4>
+亻
+TrailingObjectsImpl<4, Operation, TrailingObjects<Operation, OperandStorage, OpProperties, BlockOperand, Region，
+OpOperand>，0pOperand>
+亻
+Trailing Objectsimpl<4, Operation,Trailing Objects<Operation, OperandStorage, OpProperties, BlockOperand, Region，
+OpOperand>，Rcgion,OpOperand>
+1
+TrailingObjectsImpl<4, Operation, TrailingObjects<Operation, OperandStorage, OpProperties, BlockOperand, Region，
+OpOperand>，BlockOperand, Region, OpOperand>
+亻
+TrailingObjectsImpl <4, Operation, TrailingObjects<Operation, OperandStorage, OpProperties, BlockOperand, Region，
+OpOperand>，OpProperties,BlockOperand, Region,OpOperand>
+TrailingObjectsImpl<4, Operation, TrailingObiects<Operation, OperandStorage, OpProperties, BlockOperand, Region，
+OpOperand>， OperandStorage, OpProperties, BlockOperand, Region, OpOperand>
+亻
+TrailingObjectsLmp/l<4, Operation, Trailing Objects<Operation, OperandStorage, OpProperties, BlockOperand, Region，
+OpOperand>， Operation, OperandStorags, OpProperties, BlockOperand, Region, OpOperand>
+亻
+TrailingObjects<Operation,detail: OperandStorage,detail: OpProperties, BlockOperand, Region,OpOperand>
+图 3-4
+TrailingObjects 类的继承关系
+4.将操作注册到方言中
+操作定义完成后，还需要将操作注册到方言中方可使用。以 arith 方言为例，其操作注册
+代码如代码清单3-22 所示。
+代码清单3-22 arith 方言的操作注册代码
+void arith：：ArithmeticDialect： ：initialize（）｛
+1/将已经定义好的操作类添加到方盲中。这里，addoperations（）是一个模板函数，接收操作类列表
+addOperations<
+/*GET_OP_LIST是由mlir-tblgen工具生成的宏，在生成的Arithmeticops.cpp.inc文件中，该宏会
+展开为所有操作类的列表，实际包含所有操作类的前向声明*/
+#define GET_OP_LIST
+#include "mlir/Dialect/Arithmetic/IR/Arithmeticops.cpp.inc"
+>（）；
+添加操作使用模板函数 addOperationsO，该函数接收多个操作类作参数。不过，操作注
+册与类型、属性注册略有不同。在注册操作时，initializeO 函数并不会真正实例化对象，而只
+是将操作元数据注册到方言中，以便于操作可以被多次实例化。
+MLIR 框架设计了 RegisteredOperationName类，用于存储操作类的标识符、名称等信息。
+
+48 第一部分 MLIR 基础知识
+RegisteredOperationName 类的实例化对象会被存储到 MLIRContext 中。当需要实例化操作对
+象时，系统会通过 RegisteredOperationName类判断操作是否已注册，若已注册，则可实例化
+操作对象。
+3.3.2 内存布局
+1. create（ 函数
+MLIR 框架自动生成的代码表面上看较为简单，然而对读者来说理解起来并非易事。要完
+全理解这些自动生成的代码，必须结合 MLIR 框架的实现逻辑来看。例如，操作类自动生成
+的buildO函数看似用于生成操作对象，但实际上它仅产生了一个 OperationState 对象，而非真
+实的操作对象，真正的操作对象是由 MILIR 框架借助 OperationState 对象生成的。这部分实现
+代码位于 OpBuilder 的 createO 函数中，其定义如代码清单 3-23所示。
+代码清单3-23 通过调用 build（）函数生成操作对象
+template <typename OpTy, typename... Args>
+Opry create （Location location,Args 6&...args）（
+OperationState state （location，
+getCheckRegisteredInfo<OpTy> （1ocation.getContext （）））；
+1/这里的bu11d就是代码清单3-20中的budld（）函数，会返回state对象
+OpTy： ：build（*this, state, std： ：forward<Args>（args） ...）；
+1/调用Operation：：create （）函数，通过state对象构造AddI对象
+auto *op = create （state） ；
+//将operation*类型动态转换到AddI类型
+auto result = dyn_cast<OpIy>（0p）；
+assert （result && "builder didn't return the right type"）；
+return resulti
+图3-2 和图3-3分别展示了 AddIOp 类和 Operation 类（AddIOp 成员变量实际的存储结
+构）的继承关系。Operation 类借助 TrailingObjects 结构来管理AddIOp 操作的具体信息，如区
+域个数、是否包含操作数等。
+通常情况下，类定义完成后，其实例化对象的大小是固定的。但这不满足 MLIR 框架对
+操作对象的要求，因不同操作对象的操作数、返回结果、属性等各不相同，即Operation类
+本身的静态大小无法反映具体操作对象的实际大小。因此，Operation 实例化对象的大小应动
+态变化，以体现操作对象的实际情况。
+为此，MLIR 框架提供了buildO 函数。buildO函数会生成 OperationState 对象。该对象既
+可以由 mlir-tblgen 工具依据buildO 函数原型生成，也可由开发者自行提供。此对象用于存储
+操作数、返回结果类型、属性等信息。之后，MLIR 框架会依据 OperationState 对象动态实例
+化真正的操作对象。
+实际上，代码清单3-23中的 createO 函数就体现了上述设计思路。create（函数会调用
+
+第3章 类型、属性、操作和方言详解
+必
+49
+Operation:createO函效；Operation：：create（ 函数会先分配内存，然后依次初始化 Operation 对
+象的各个字段。createO函数的具体实现如代码清单3-24所示。
+代码清单 3-24 create（）函数的具体实现
+Operation *Operation：：create （Location location,OperationName name，
+TypeRange resultrypes, ValueRange operands，
+NamedAttrList &&attributes,BlockRange successors，
+unsigned numRegions）｛
+/*获取操作返回值占有的空间。当返回值个数小于或等于6时，使用内联存储（inlineResult），返回值个数超
+过6的部分使用外联存储（outofLineResult）*/
+unsigned numTrailingResults = OpResult ：：getNumTrailing （resultTypes.size （））；
+unsigned numInlineResults = OpResult：：getNumInline （resultrypes.size （））；
+//获取操作基本块数量
+unsigned numSuccessors = succesSOrS.size （）；
+//获取操作数数量
+unsigned numoperands = operands.size （）；
+/*通过Trailingobjects中的totalSizeToA11oc计算实际需要分配的内存空间大小，该函数传递的参数是
+5类成员变量（图3-5中OperandStorage、OpProperties、BlockOperand、Region、OpOperand）的个
+数，当个数为0时不分配空间*/
+size_t bytesize =
+totalSizeToAlloc<detail：：OperandStorage,BlockOperand, Region,OpOperand>（
+needsOperandStorage ?1 :0,numSuccessors,numRegions,numOperands）；
+//计算返回值所占有的内存空间
+size_t prefixByteSize = 11vm：：alignro（
+Operation：：prefixA11ocSize （numTrailingResults, numInlineResults），
+alignof （Operation））；
+1/总的分配空间包括返回值空间、operation本身空间以及5类成员变量空间
+char *mallocMem = reinterpret_cast<char *>（malloc（byteSize + prefixBytesize））；
+//这里返回的内存起始地址是Operation结构开始的位置
+void *rawMem = mal10cMem + prefixByteSize；
+11使用new初始化Operation结构
+Operation *op = ：：nev（rawMem） Operation（
+location,name, numResults,numSuccessors,numRegions，
+attributes.getDictionary （location.getContext （）），needsOperandStorage）；
+…..
+1/对返回值进行初始化，注意返回值存放的是value类型
+auto resultTypeIt = resultTypes.begin （）；
+for （unsigned i = 0;i < numInlineResults； ++i， ++resultTypeIt）
+new （op->getInlineOpResult（i））detail：：InlineOpResult （*resultTypeIt,i）；
+for （unsigned i = 0;i < numTrailingResults； +ti， ++resultTypeIt）｛
+new （op->getOutOfLineOpResult （i））
+detai1：：OutofLineOpResult （*resultTypeIt, 1）；
+//初始化区域空间
+
+50
+必
+第一部分 MLIR 基础知识
+for （unsigned i = 0; 1 l= numkegions；
+++1）
+new （5op->getRegion （i）） Region （op）；
+1/初始化操作数存储空同
+i （needsOperandStorage）｛
+new （6op->getOperandStorage （））deta11：：0perandStorage （
+oP，op->getTrailingobjects<OpOperand>（），operands）；
+//初始化基本块空同
+auto blockOperands = op->getBlockOperands （）；
+EOr （unsigned i = 0; 1 1= numSuccessors；++1）
+new （&blockOperands ［i］）BlockOperand （op，
+successors ［i］）；
+return op；
+］
+根据代码清单3-24可知，具体操作对象的内存布局可分为三部分，分别是返回值、
+Operation 类本身的固有属性以及 TrailingObjects 类对象。从 MLIR 框架代码可知，Operation
+类的固有属性占64字节，而另外两部分的大小则取决于具体操作的实际情况。具体操作对象
+的内存布局示意图如图3-5所示。
+此处是对象的指针
+Opcration*
+Rcsult（返回
+值，变长）
+Operation（固定
+字段，64字节）
+Trailing Objecls（用于存储操作数概
+述、操作私有瓜性、区域、基本块、
+操作数信息等变长属性）
+0
+63
+股多6个InlineResult，
+更多返回值以OutO--
+fLincRcsul存储
+OutolLincResult*
+OuonLincRcsul
+InlincResult*
+InlincResult*
+InlincResul*
+InlincRcsul
+InlincResult*
+InlincResult*
+8
+16
+24
+32
+36
+44:0~23
+46:7~7
+47
+48
+56
+prev*
+next*
+block*
+location
+numRcsults
+numSuccs
+numRegions
+hasOperandStorage
+propStoragcSizc
+name
+attrs
+图 3-5
+具体操作对象的内存布局示意图
+OperandStorago*
+OpPropcrties*
+BlockOperand*
+BlockOperand*
+Region*
+…
+Region*
+OpOperand*
+OpOpcrand*
+在TraiingObjeels中，Block.
+Operand、Rcgion 可能有多
+个，OpOperand可能有0个或
+＞者多个。而OperandSiomgefi
+OpProperiles也可以为0个或
+者1个。当它们个数为0时，
+不会占用空间
+
+第3章 类型、属性、操作和方言详解 51
+2.类型转换
+使用 create（函数创建的具体操作对象类型 Operation*。若要获取具体的类型指针，则
+需通过类型转换来实现。例如，若想得到 AddIOp 类型的指针，则要在代码清单3-24中执行
+dyn_cast<OpIy>（实际上是 dyn_cast<AddlOp>）。
+再次回顾图3-2，可以发现 Operation 类与 AddIOp 类并无继承关系（AddIOp 类仅包含一
+个 Operation*类型的字段）。那么，为何能够使用 dyn_cast 实现类型转换呢？这涉及LLVM框
+架提供的动态转换能力。鉴于这部分知识与标准C++ 有所差异，下面展开介绍一下。
+在C++中，dynamic_cast 可将基类指针动态转换为派生类指针，但前提是基类需实现虚
+函效。这是因为 dynamic_cast 依赖 RTTI（RunTime-Type-Info，运行时类型信息），而RTTI
+在实现过程中又依赖虚指针和虚表。由此便产生一个问题：没有虚函数的继承关系无法使用
+dynamio_cast，否则会在编译时报错，即 dynamic_cast 无法处理此类场景。
+实际上，这一约束并非十分合理，我们更期望在继承关系中从基类指针转换为派生类指
+针时都能使用类似的动态转换功能。为此，LLVM 提供了 dyn_ cast 来实现这一需求。下面以
+Operation*到AddIOp*的转换为例简要介绍 dyn_cast 的实现。使用 dyn_ cast 进行措针转换实
+现代码如代码清单3-25 所示。
+代码清单 3-25 使用dyn_cast 进行指针转换
+template <typename To,typename From>
+［［nodiscard］］ inline decltype （auto）dyn_cast （From *Val） ｛
+assert （detail：：isPresent （Val） && "dyn_cast on a non-existent value"）；
+return CastInfo<To, From *>：：doCastIfPossible （Val）；
+从代码清单3-25 可以看出，dyn_cast 的实现依赖于 Castinfo 类中的doCastlfP ossible0 函
+数。MLIR 框架 Operation 专门定义的 CastInfo 实现如代码清单 3-26所示。
+代码清单 3-26 MLIR 框架为 Operation 专门定义的Castlnfo 实现
+template <typename T>
+struct CastInfo<T，：：mlir：：Operation *>
+：public ValueFromPointerCast<T，：：mlir：：Operation，
+CastInfo<T，：：mlir：：Operation *>>1
+/*isPossible（）函数主要用于确定Operation*是否可以转换为类型工，这里调用classof（）函数进行判断
+*/
+〕；
+static bool isPossible（：：mlir：：Operation *op）｛ return T：：classof （op）；）
+template <typename To, typename From, typename Derived = void>
+struct ValueFromPointerCast
+：public CastIsPossible<ro,From *>，
+public NullableValueCastFailed<To>，
+public DefaultDoCastIfPossible<
+To,From *，
+detail：：SelfType<Derived, ValueFromPointerCast<To,From>>>（
+
+52
+第一部分 MLIR 基础知识
+/*docast（）函数用于执行从Erom*到To*的转换。进一步可以看到，在doCast（）的实现中调用了To类型的
+构迪函数并传递了参数f，即一定存在形如AddIOp （operation*）的构造函数*/
+static inline To doCast （From *f）
+（ return To （E）：）
+）；
+template <typename To,typename From,typename Derived>
+struct DefaultDoCastIfPosaible （
+/*这里是dyn_cast真正的实现，先通过1sPossible（）函数判断类型是否可以转换。如果可以，则调用
+doCast（）函数构造出真正的To对象*/
+static To doCastIfPossible （From f）（
+1f （！Derived：：1sPossible （f））
+return Derived：：castFailed（）；
+return Derived： ：doCast （f）；
+）；
+从代码清单3-26可以看出，在从 Operation*到AddIOp*的转换过程中，先判断是否可进
+行转换，若可以则构造对象。我们知道，具体操作（如 AddlOp）是通过 mlir-tbilgen 自动生成
+的，这样的转换功能实现起来稍显复杂。另外，所有具体操作都需要从 Operation*转换得到
+相应的类型。因此，MLIR 框架抽象出了模板类 Op，并实现了 classofO 函数以及构造函数，
+如代码清单3-27所示。
+代码清单3-27 模板类 Op 中的 classof（）函数以及构造函数
+template <typename ConcreteType,template <typename T> class... Traits>
+class Op:Public OpState,public Traits<ConcreteType>.•（
+public：
+static bool classof （Operation *op）（
+/*根据Operation获取具体操作的ID，ID参见代码清单3-20中的定义。如果ID和具体操作ID相同则可以
+转换，否则不能转换*/
+1f （auto info = op->getRegisteredInfo （））
+return TypeID：：get<ConcreteType>（） == info->getTypeID （）；
+return false；
+〕
+•••
+11这个就是构造函数，可以将Operation*转换为具体操作类型
+Op （std：：nullptr_t） ：OpState （nullptr） 1）
+…..
+至此，具体操作类对象的创建已完成。
+注意：操作对象的创建是通过函数buildO 实现的，而类型、属性的获取则是通过函数get0完成的。同样都是
+获取对象，为何MILIR 框架使用不同的函数呢？
+原因在于通常类型对象只需一份，使用get0 意味着创建的是同一个对象；而操作对象会随着IR随时生成，
+使用buidO 表示创建的是不同对象，所以框架通过使用不同的函数来区分获取对象含义的差异。
+
+第3章 类型、属性、操作和方言详解 心53
+3.3.3 文法
+操作同样存在序列化与反序列化过程，也就是将操作对象序列化为字符串或者把字符申
+转化为操作对象。与类型、属性类似，操作也采用 EBNF 进行定义，其文法如代码清单3-28
+所示。
+代码清单3-28 操作文法
+//操作对象包括三部分：结果、一般操作或自定义操作以及位置信息
+operation
+：：= op-result-1ist？ （generic-operation |
+custom-operation）
+trailing-location？
+/*一般操作包含名称字面量以及（）。（）中包含操作数（可以为空），还包括一些可选内容，如后继基本块、特
+性、区域、属性，以符号“；”以及操作的类型结尾*/
+generic-operation
+：：=
+string-literal、（、value-use-list？‘）、
+succesSOr-list? dictionary-properties？
+region-list? dictionary-attribute？
+：’
+function-type
+1/自定义操作格式，由开发者提供
+custom-operation
+：：= bare-id
+custom-operation-format
+1/操作结果，可以有多个，中间以符号“
+，”分隔
+op-result-list
+：：= op-result（''op-result）*，='
+1/每个结果还可以包括多个子结果，以符号“：”加数字的方式获取相应的子结果
+Op-result
+：：= value-id（'：integer-1iteral）？
+/*后继基本块以符号“［”开始，以符号“］”结束，中间是后继基本块，当存在多个后继基本块时以符号“，”
+分腸*/
+succesSOr-list
+：：='［successor（'，、succesSOr）*、］、
+11后继基本块，如果后继基本块有基本块参数，需要提供基本块参数
+suCCeSSOr
+：：= caret-id（'：block-arg-list）？
+1/操作特性，以符号“<”开头，以符号“>”结束，中间是字典属性
+dictionary-properties ：：=<'aictionary-attribute ，>'
+1/操作区域，以符号“（”开头，以符号“）”结束，当存在多个区域时以符号“，”分隔
+：：= 、（region （'、region）*、），
+1/字典属性，以符号“｛”开头，以符号“］”结束，当存在多个区域时以符号“，”分隔
+dictionary-attribute
+'｛（attribute-entry （'，、attribute-entry） *）？、｝、
+1/操作位置信息，以字符串
+“1oc”开头，后接位置信息（用括号括起来）
+trailing-location
+：：=、1oc、、（、location，）、
+2.1.2节提到，操作的结构是嵌套的，操作包含区域，区域又包含基本块。区域和基本块
+的文法如代码清单3-29 所示。
+代码清单 3-29 区域和基本块的文法
+1*区域文法，以符号“｛”开头，以符号“）”结束。中间可以包括0个或多个基本块，第一基本块称为“入口基
+本块”*/
+region
+：：=、｛、entry-block? block*、）、
+1/入口基本块内至少包括一个操作。和一般的基本块相比而盲，入口基本块可以没有标号
+entry-block ：：= operation+
+//基本块文法，由基本块标号和操作组成
+block
+：：= block-label operation+
+
+54
+第一部分 MLIR 基础知识
+11基本块标号由基本块ID和基本块参数组成，并以符号“：”结尾
+block-label
+：：- block-id block-arg-l1st？‘：、
+//基本块ID以符号
+：：= caret-id
+、^.suffix-id
+value-id-and-type ：：= value-id‘：'type
+/*基本块参数以符号“（”开头，以符号“）”结束，中间为参数类列，参数列表中的参数以符号“，”向隔*/
+value-id-and-type-list ：：= value-id-and-type（'，、value-id-and-type）*
+block-arg-list ：：= ．（’value-id-and-type-11st？ ，）、
+基于上述文法，MLIR 框架能够较为轻松地完成序列化和反序列化操作。
+3.4 方言
+方言作为操作、型和属性的管理者，首要任务是定义自身，随后将操作、类型以及属
+性注册到该方言中，以达到管理目的。本节以内建方言为例，对具体定义的类型、属性和操
+作展开介绍。
+3.4.1 定义
+下面以 arith 方言为例，对方言的定义展开介绍。
+1. 在TD 中定义方言
+arith 方言在 TD中的定义如代码清单3-30所示。
+代码清单3-30 arith 方盲在TD 中的定义
+def Arith._Dialect : Dialect （
+let name = "arith"；
+let cppNamespace = "：：mlir：：arith"；
+let description = ［1
+1/方盲名
+1/cpp代码的命名空间
+//描述信息
+.。
+）］；
+let hasConstantMaterializer = 1；
+1/生成常量操作的函数
+let useDefaultAttributePrinterParser = 1； 1/解析属性的函数
+代码清单3-30的说明如下。
+name：字段名称，是方言所管理的操作、类型和属性的命名空间。例如，arith 方
+言中的操作“op”都可以通过形如“arith.op”的格式访问。
+囗
+cppNamespace：生成C++代码时所使用的命名空间。
+description: arith 方言的描述信息。
+口 hasConstantMaterializer： 表明 mlir-tblgen 工具会为 arith 方言生成一个名为 mater-
+
+第3章 类型、属性、操作和方言详解 必55
+ializeConstant 的函数声明，开发者需要自行实现此函数。其目的在于生成常量操作
+对象，比如在常量折叠过程中，就需要借助此函数生成一个新的常量对象。
+useDefaultAttributePrinterParser： 表明 mlir-tblgen 工具会次 arith 方言生成 parse-
+Attribute 和 printAttribute 两个函数声明，分别用于解析和输出属性。
+2. 从TD到记录
+单3-31 所示。
+使用 mlir-tblgen 工具解析 TD 文件，并将其翻译为记录。arith 方言对应的记录如代码清
+代码清单 3-31 arith 方盲对应的记录
+def Arith_Dialect （// Dialect
+string name = "arith"；
+string summary =？；
+code description = ［｛
+］；
+1ist<string> dependentDialects = ［］；
+1/该方盲依赖的其他方官，此处为空
+string cppNamespace = "：：mlir：：arith"；
+string extraClassDeclaration = ""；
+1/为arith方盲对应的类添加额外声明
+bit hasConstantMaterializer = 1；
+bit hasNonDefaultDestructor = 0；
+//是否提供默认的析构函数
+bit hasOperationAttrVerify = 0；
+1/是否添加操作属性验证函数
+bit hasRegionArgAttrVerify = 0；
+1/是否添加区域参数验证函数
+bit hasRegionResultAttrVerify = 0；
+//是否添加区域结果验证函数
+bit hasoperationInterfaceFallback = 0；
+1/方盲是否有操作接口回调
+bit useDefaultAttributePrinterParser = 1；
+1/方盲是否使用默认的属性解析器
+bit useDefaultrypePrinterParser = 0；
+//方盲是否使用默认的类型解析器
+bit hasCanonicalizer = 0；
+1/方盲是否有归一化函数
+bit isExtensible = 0；
+//该方盲是不是可扩展方盲
+bit usePropertiesForAttributes = 1；
+//是否允许将特性存储到属性中
+对比代码清单3-30的TD文件与该记录，不难发现，在TD文件中能够为方言定义诸多
+字段，这些字段各自有着特殊用途。在此，唯一需要留意的字段是 dependentDialects，它用于
+表明该方言所依赖的其他方言。在 MLIR 框架中，当对当前方言执行降级或变换操作时，或
+许会用到其他方言的操作，此时就必须指定依赖关系，否则可能引发错误。
+3. 从TD到C++代码
+使用mlir-tblgen 工具从记录中提取信息，进而生成C++类。对于代码清单3-31，利用
+mlir-tblgen 工具生成的C++类如代码清单3-32所示，此即 arith 方言对应的头文件。
+代码清单 3-32 arith 方言对应的C++类代码
+class ArithDialect ：public ：：mlir：：Dialect（
+/1使用arith方盲显式构造函数
+explicit ArithDialect （：：mlir：：MLIRContext *context）；
+
+56
+第一部分 MLIR 基础知识
+11方盲的初始化函数，用于注册方盲管理操作、类型和属性
+vold initialize （）；
+Eriend class ：：mlir：：MLIRContext；
+public：
+~ArithDialect （）override；
+1/方盲名
+static constexpr：：11vm：：Stringliteral getDialectNamespace （）（
+return ：：11vm：：Stringliteral （"arith"）；
+〕
+1//方盲中展性的解析
+：imlir：：Attribute parseAttribute（：：mlir：：DialectAsmParser &parser，
+：：mlir：：Type type） const override；
+///方盲中属性的输出
+void printAttribute（：：mlir：：Attribute attr，
+：：mlir：：DialectAsmPrinter &os） const overridei
+11/创建方盲中的常量操作对象
+：：mlir：：Operation *materializeConstant （：：mlir：：OpBuilder &builder，
+：：mlir：：Attribute value，
+：imlir：：Type type，
+：：mlir：：Location 1oc）
+override；
+〕；
+//arith方言对应的ID
+MLIR_DECLARE_EXPLICIT_TYPE_ID（：：mlir：：arith：：ArithDialect）
+在这段C++代码中，开发者需要实现的是 initializeO 函数。由3.1.1 节与3.3.1 节的介绍
+可知，该函数用于将类型、属性以及操作注册到方言中。initializeO函数会被 arith 方言的构造
+函数调用，而 arith 方言的构造函数由 mlir-tblgen 工具自动生成，如代码清单3-33所示。
+代码清单 3-33 arith 方言对应的构造函数
+//方言的构造函数
+ArithDialect：：ArithDialect （：：mlir：：MLIRContext *context）
+：：：mlir：：Dialect （getDialectNamespace （），context，：：mlir：：TypeID：：get<ArithDiale
+ct>（））｛
+//调用initialize（）函数
+initialize （）；
+那么，剩下的问题便是：arith 方言何时被初始化？初始化对象又放置在何处？简单来说，
+MLIR 框架通过 DialectRegistry 类来管理注册方言。该类包含一个 map 结构，其中key 是方言
+的名字，value 是方言的构造器。当开发者调用 DialectRegistry 对象的 insert0 函数时，会将方
+言添加到 DialectRegistry 对象中。当使用 arith 方言时，系统会通过 map 进行查找。若找到，
+则执行构造器，以实例化方言对象。
+3.1 节中提到，MLIR 框架使用一个“全局”唯一的 MILIRContext 对象来管理编译过程。
+MLIRContext 中有一个 DialectRegistry 对象，用于保存已注册的方言。当需要使用方言时，可
+通过 getOrLoadDialectO 函数获取方言。（首次使用方言时需进行实例化，然后缓存方言对象
+以供后续使用。）
+
+第3章 类型、属性、操作和方言详解
+必
+57
+4.方言接口
+MLIR 框架允许为方言定义接口，以便对方言进行统一处理。LLVM方言体系包含多
+个方言，如1vm（用于定义一般的LLVM IR）、sve（用于定义ARM CPU 中的SVE 指
+令）、gpu（用于定义GPGPU硬件的指令），这些方言将在第11章详细介绍。在将 1Ivm
+方言翻译为LLVM IR 的过程中，可通过定义接口对所有1vm 方言进行统一处理。目前，
+MLIR 框架针对这一翻译过程定义的接口是 LLVMTranslationDialectInterface。该接口提供了
+convertOperationO函数，其作用是将当前方言中的算子降级为LLVM IR。
+MLIR 框架还定义了 DialectinlineInterface 接口，用于判断call 调用、操作以及区域是否
+可以内联。各个需要支持内联的方言可据此实现自身的内联逻辑。例如，affine、bufferization、
+arith、cf、func 等方言都可依据自身业务特点，决定是否实施内联优化。同时，ML.IR 框架提
+供了 Inliner Pass，用于收集所有实现了 InlineInterface 的方言，并在该Pass 中对各方言依次执
+行内联功能。
+3.4.2 扩展
+MLIR 框架的设计十分出色，它赋予了方言强大的扩展能力。借助这一能力，我们可以对
+社区现有的方言加以扩展，以满足自定义需求。此外，对于 transform 方言（这是ML.IR 社区
+提供的一种方言，将在12.1 节介绍），我们还可增添新的操作来处理变换任务。所有这些功能
+均是基于方言扩展功能来实现的。
+从本质上讲，扩展方言就是为待扩展的方言增添额外的操作或者全新的接口，这些新增
+的操作和接口与已定义的操作和接口具有同等地位。
+MLIRContext 的 DialectRegistry 类除使用 map 结构来保存常规方言外，还使用了 extensions
+字段（其类型为vector）来存储扩展方言。扩展方言的目的在于对方言进行扩充，其基类如代
+码清单3-34所示。
+代码清单 3-34 扩展方言的基类
+1/所有要扩展方盲的基类
+class DialectExtensionBase（
+public：
+virtual ~DialectExtensionBase （）；
+//扩展方盲依赖的方言
+ArrayRef<StringRef> getRequiredDialects（）const （ return dialectNames； ）
+/*对方盲进行扩展时，第一个参数为功能类；第二个参数是一个方盲数组，表示可以同时对多个方盲进行扩
+展。此外，还可以将一个功能类扩展到多个方盲中*/
+virtual void apply（MLIRContext *context，
+MutableArrayRef<Dialect *> dialects） const = 0；
+virtual std：：unique_ptr<DialectExtensionBase> clone （）const = 0；
+protected：
+DialectExtensionBase （ArrayRef<StringRef> dialectNames）
+： dialectNames （dialectNames.begin （），dialectNames.end（）） 〔）
+private：
+
+58
+第一部分 MLIR 基础知识
+Smal1Vector<StringRef> dialectNames；
+//扩展功能类，第一个参数为扩展功能类，第二个参数为待扩展的方自
+template <typename Derivedr,typename••DialectsT>
+class DlalectExtension : public DialectExtensionBase （
+public：
+//扩展类需要实现apply（）函数。注意：该函数和基类的apply参数并不相同
+virtual void apply （MLIRContext *context,Dialectar *.•.dialects） const = 0；
+//扩展类实现的clone（）函数
+std： ：unique_ptr<DialectBxtensionBase> clone （）const final（
+return std：：make_uniquesDerivedT>（stat1c_castsconst DerivedT 6>（*this））；
+）
+protected：
+DialectExtension（） ： DialectExtensionBase （
+ArrayRef<StringRef>（（DialectsT：：getDialectNamespace （）...））） 〔）
+1/该函数用于重载基类的apply（）方法，同时调用派生类定义的apply（）虚函数
+void apply（MLIRContext *context，
+MutableArrayRef<Dialect *> dialects） const final （
+unsigned dialectIdx = 0；
+auto derivedDialects =
+std：：tuple<Dialectsr*..>（
+static_cast<DialectsT *>（dlalects ［dlalectIdx++］）••）；
+11此处调用派生类定义的apply（）函数
+std：：apply（［&］（Dialectsr *...dialect）（ applylcontext, dialect.•.）； ），
+derivedDialects）；
+）；
+DialectExtension 类中的 apply0方法接收 MLIRContext和方言作为参数。apply0方法的作
+用是对特定方言进行扩展，经扩展后，功能类中定义的操作、接口等内容都会被添加到该方
+言中。apply0 方法的调用由框架完成。DialectRegistry 中还定义了 applyExtensionsO方法，它
+会调用 MLIRContext的 extensions 字段中的 applyO 方法，以此实现对方言的扩展。
+换言之，要进行方言扩展，开发者仅需定义自身的扩展类，并使其继承 DialectExtension，
+同时实现 apply0 方法，MLIR 框架便能完成对方言的扩展操作。
+例如，在 MLIR 中可为方言添加一个接口，用于表明方言具备相同的特性。以 arith 方言
+为例，假设需要为其添加一个接口，用于表示将 arith 方言降级为LLVM IR（关于接口的详细
+内容将在第4章讨论），则动态添加方言接口的具体实现如代码清单3-35所示。
+代码清单 3-35 为 arith 方言动态添加方言接口的具体实现
+/1为arith方盲新增一个接口
+void mlir：：arith：：registerConvertArithToLLVMInterface （
+DialectRegistry &registry）〔
+//addExtension的参数为一个函数指针
+registry.addExtension （+［］（MLIRContext *ctx,arith：：ArithDialect *dialect）（
+dialect->addInterfaces<ArithToLLVMDialectInterface> （）；
+））；
+
+第3章 类型、属性、操作和方言详解 心59
+在代码清单 3-35 中，addExtensionsO函数的作用是将函数指针注册到 DialectRegistry 的
+extensions 字段中。addExtensionsO函数内部定义了一个临时的Extension 类，该类继承自
+DialectBxtension，并且实现了 apply0 函数。apply0 函数会调用 addExtensionsO 函数的指针参
+数，addExtensionsO 函数的具体代码如代码清单3-36所示。
+代码清单 3-36 addExtensions（）函数的具体代码
+template <typename.•Dialectsr>
+void addExtension （std： ：function<void（MLIRContext *，DialectsT *...）> extensionFn）（
+using ExtensionFnr = std： ：function<void （MLIRContext *， DialectsT * ...）>；
+1/定义临时类Extension，将开发者定义的函数指针封装到apply（）中
+struct Extension :public DialectExtension<Extension,DialectsT...> （
+Extension （const Extension &） = default；
+Extension （ExtensionFnr
+extensionFn）
+：extensionFn （std： ：move （extensionFn））（）
+~Extension（） override = defaulti
+1/这里的apply（）函数会被代码消单3-34中的apply（）函数调用
+void apply（MLIRContext *context,Dialectsr *...dialects）const final（
+//此处调用开发者传递的函数指针
+extensionFn （context,dialects.•.）；
+ExtensionFnT extensionFn；
+//通过addExtension将临时创建的Extension类实例化对象传递并保存在DialectRegistry的extensions
+字段中
+addExtension （std： ：make_unique<Extension>（std： ：move （extensionFn）））；
+MLIR 框架会在恰当的时机调用并执行 extensions 字段的 applyO 函数（比如在getor-
+LoadDialect0函数加载方言时进行调用），以实现方言的扩展。
+注意：对原操作或方盲对象进行扩展时，并不会改变原始对象本身。
+3.4.3
+管理操作、类型和属性
+类型、属性和操作被注册到方言中后，由方言管理它们对应的对象。鉴于类型和属性通
+常仅有一个对象，而操作对象会随着代码的执行过程产生和消亡，所以方言需要对类型、属
+性与操作进行区别管理。
+类型有两种对象：一类能够接收参数，进而实例化出不同的具体类型；另一类没有参
+数，属于单例对象。对于单例对象，在方言构造时就会实例化相应的对象；对于有参数的类
+型，处理方式略有差异。如3.1节所述，类型对象分为两部分：Type 和 TypeStorage，其中
+Typestorage负责接收参数并实例化不同的类型存储对象。因此，在方言构造时只会实例化
+Type 对象，并不会实例化 Typestorage 对象。只有在真正使用类型对象时，才会依据参数实例
+化 Typestorage 对象。顾名思义，单例对象在方言中仅有一个实例；参数类型对象在参数相同
+
+60
+第一部分 MLIR 基础知识
+时只有一个实例，只有参数不同时才会产生不同的类型对象。类型对象在方言中通过键值映
+射结构进行管理。
+属性的管理方式和类型一致。
+操作的管理则有所不同。由于操作对象随着 mlir 代码的执行而产生或消亡，因此方言只
+能管理操作元数据，而非操作对象本身。MLIR 框架设计了 RegisteredOperationName 类来管
+理操作元数据。这些元数据涵盖操作定义的各类信息，借助元数据能够实例化出操作对象。
+方言管理操作、类型和属性的示意图如图3-6所示。
+操作元数据
+add
+sub
+insertElement
+方言
+操作元数据
+类型对象容器
+属性对象容器
+类型对象
+array
+function
+属性对象
+CConv
+linkage
+……
+图3-6 方言管理操作、类型和属性的示意图
+注意：图3-6所表达的是方盲与操作、类型、属性之间的管理关系，并非真实的存储结构图。真实的存储结构
+图将在3.5节进行介绍。
+3.4.4 方言示例：内建方言
+内建方言是 MLIR 框架中最为基础的方言，为整个 MLIR 框架中的其他方言提供可直
+接使用的基本类型、属性和操作，它并不参与方言变换、操作匹配等工作。下面简要介绍
+内建方言的类型、属性和操作。由于内建方言是最基础的方言，因此它默认会被加载到
+MLIRContext 中。
+注意：为何只有内建方盲定义的类型能被其他方盲使用？
+从3.4.1 节方盲的定义可知，方盲都有一个命名空同，例如，arith 方盲对应的命名空同为：mlir:arith。同
+
+第3章 类型、属性、操作和方言详解心61
+样，其他方盲也遵循类似格式。因此，不同方盲中的操作、类型、属性都被限定在各自不同的命名空同
+中。所以默认情况下，不同方盲的类理相互不可见，自然也就无法访问。为了使内建方盲的类型能被其
+他所有方盲访问，内建方盲的命名空回设定为：mlir，该命名空同处于所有方盲命名空同的上一层。因此，
+只有内建方盲的类型可被其他方盲直接使用。
+1.类型
+内建方言中的类型通常也被称作内建类型，主要分为两类。
+1）单例类型：在 MLIR 系统中全局唯一，每种类型仅存在一个实例，如bf16、t8、f32、
+index、il、i8、i16、i32、i64等。
+2） 多例类型：在MLIR 运行系统中，同一个类型可能存在多个不同的对象。例如，
+integer 类型允许开发者自定义任意长度的整数，如i（需注意，上面提及的il、i8、i16、i32、
+i64 均为 integer 类型，实际上这里所说的 integer 类是它们的父类）；又如complex 类型，可
+以接收 f32 和 integer 类型作为参数；再如 function 类型，其内建表示由参数类型和返回类型
+构成（这与C/C++语言中函数类型的定义稍有不同）。此外，还有一些高级类型，如 memref、
+tensor 以及 vector 类型等。
+单例类型相对简单，基本与读者熟悉的编程语言中的类型一致。而多例类型较为少见，
+在此稍作展开介绍。
+memref 类型和 tensor 类型实际上还可以进一步划分为 RankedMemRef、UnRankedMemRef、
+RankedTensor、UnRankedTensor（在代码中统一使用memref 与 tensor 关键字表示）。以
+RankedMemRef为例，它用于描述维度已知的内存区域。为了区分不同的内存区域类型，其
+类型定义包含4个字段，如表3-1所示。
+表3-1 RankedMemRef 的4个字段
+宇段
+类型
+shape
+：：Ivm：：ArrayRef<int64_t
+elementIype
+layout
+memorySpace
+Type
+MemRefl ayoutAttrInterface
+Attribute
+含义
+内存区域形状，例如 1x0x32 表示2维的内存区域，第一
+维长度为1，第二维长度为0，此时字段存储2个数据，分
+别是1和0；而0xf32 表示1维的内存区域，第一维长度为
+0，此时字段存储1个数据0
+表示元素类型
+内存区域的布局，例如行优先的布局方式
+内存区域的地址空间
+类似的是，RankedTensor、vector 类型也包含 shape 信息。这意味着它们属于静态类型，
+在编译阶段就能明确其维度（或长度）、内存占用以及访问方式等信息。
+但 UnRankedMemRef、UnRankedTensor 并不包含 shape信息，仅知晓元素类型。开发者
+可依据是否含有 shape信息，来判别该类型是静态还是动态。
+
+62
+第一部分 MLIR 基础知识
+注意：对于部分类型而盲，除了可通过 get0函数获取类型对象外，在代码中还能看到 clone（） 函数，其作用
+是创建新的类型对象。这主要是因为ge1O函数便于与自动代码生成框架相结合，而开发者在进行某些优
+化时，可能也需要创建一个新的类型。通常，新的类型一般是通过原始类型变换得来的，所以MLIR 框
+架使用clonc（函数来生成新的类型。一个最为典型的场最是在优化过程中对形状进行变换。当交换后的
+类型对象（由新的形状定义）与原始类型对象不同时，即可使用cloneO 函数创摊新的类型对象。
+通常情况下，类型对象一经创建便不会再发生变化，例如上面提及的 complex、memref等。但在实际应
+用中可能会遇到类型对象发生变化的情况。例如，结构体可由多个子类型组成。当子类型对象发生变化时，
+结构体类型对象也会随之改变。针对这种情况，在实现类型对象时应注意两点：一方面对于类型的识别
+最好仅使用不变的部分；另一方面，MLIR 框架提供了 mutateO 函数用于更新类型对象。所以，当遇到
+此类情况时，需要开发者主动调用 mutateO 函数，以确保类型对象的正确性。
+每一个类型对象都需要保证唯一性。因此，在创建类型对象时，首先要确定该对象是否
+已存在。为实现这一目的，首先需要将所有的类型对象保存起来（使用 TypeUniquer 存储，底
+层采用 DenseMap）。另外，为加速查找，通常要求在实现类型时提供键信息与哈希计算方式，
+以便于进行查找、插人操作。
+2. 属性
+内建方言中提供的属性主要分为两类，分别是位置属性和一般属性。
+（1）位置属性
+位置属性主要用于提供源码的位置信息，并与操作相关联，以便进行调试等工作。ML.IR
+提供了多种位置类型，包括CallSiteLoc（函数调用位置信息）、FileLineColLoc（文件行列
+号信息）、FusedLoc（复合位置信息，可由多种位置信息组合而成）、NameLoc（命名位置）、
+OpaqueLoc（不可知结构的位置信息，通常指非 MLIR 提供的位置信息）、UnknownLoc（未知
+的位置信息）。
+（2） 一般属性
+一般属性用于为操作提供额外信息，包括 AffineMapAttr（AffineMap 属性）、ArrayAttr
+（数组属性）、DenseArrayAttr（稠密数组属性，与 ArrayAttr 的区别在于该类型仅描述浮点
+数和整数元素，而 ArrayAtr 可以包含任意元素属性）、DenseIntOrFPBlementsAttr（多维浮
+点数或整数元素属性，结果为 tensor 或者 vector 类型）、DenseResourceElementsAttr（资源
+属性，用于接收外部资源作为属性，该属性要求 Resource 按照一定格式进行存储和读取）、
+DenseStringBlementsAtr（多维字符串属性，结果为 tensor 或者 vector 类型）、DictionaryAtt
+（键一值对格式的属性对）、FloatAttr（浮点数属性）、IntegerAttr（整数属性）、IntegerSetAtt
+（整数集属性，通常用不等式进行描述）、OpaqueAttr（不可知属性，表示方言并未定义该属
+性）、SparseBlementsAttr（稀疏矩阵描述属性，结果为 tensor 或者 vector 类型）、StringAttr（字
+符串属性）、SymbolRefAttr（符号引用属性）、TypeAttr（类型属性）、UnitAttr（单元属性）、
+StridedLayoutAttr（条状布局属性）。
+属性的使用方式与类型非常类似。
+
+第3章 类型、属性、操作和方言详解 冬63
+3. 操作
+内建方言定义了两个操作，分别是 ModuleOp 和 UnrealizedConversionCastOp。
+1）ModuleOp：用于定义IR 顶层操作，其包含区域的类型为 GraphRegion。这意味着区
+域内的操作无须满足SSA形式，甚至可以先使用后定义。鉴于它处于IR 的顶层，任意其他
+操作都应作为ModuleOp 的负载IR，即其他任意操作的顶级操作均为ModuleOp。
+2） UnrealizedConversionCastOp：用于在方言降级过程中，为处理类型缺失而插人的额
+外强制类型转换操作。
+3.5
+编译上下文管理
+MLIR 框架借助“全局”唯一的 MLIRContext来管理方言、内建类型、内建属性等内容，
+而方言自身则负责管理操作、类型和属性。方言内存布局如图3-7所示。
+Name
+ID
+context*
+unkownOpsAllowed
+unkownIypeAllowed
+registeredInterfaces
+unresolvedPromisedlnfs
+方言名称
+方言1D，用于标记方言
+指向MLIR Context的指针
+方言是否支持未注册的操作
+方言是否支持未注册的类型
+方言中所有已注册的接口，通过键-值对结构存储，其中键为接口的ID
+暂时还未实现的接口
+图3-7 方言内存布局图
+3.1.1 节与3.3.1节中提到需将类型、操作注册到方言里。然而，方言并没有对应的专门数
+据结构来存储这些信息。实际上，它们是被存储到了 MLIRContext 中。ML.IR Context的内存
+布局如图3-8所示。
+从图3-8 可以看出，内建类型（如 intlTy、floatIype 等）以及内建属性（如 falseAtt、unitAtt
+等）均存储在 MLIRContext 中。而注册到方言里的操作元数据存储在字段 registeredOperations
+中，类型存储在字段 typeUniquer 中，属性存储在字段 attributeUniquer 中。
+注意：当前，ML.IRContext 对对象的管理尚不够精细，这些元数据会始终存在于 MLIRContext 的整个生命周期。
+即便某些方盲不再被使用，与方盲相关联的元数据也不会被释放。另外，我们常说的“ML.IRContext是‘全
+局’唯一”这一表述并不精确。由于 MILIR 能够支持多线程并行编译，因此 MILIRContext仅在单个编译
+线程内是唯一的。
+
+64
+必
+第一部分 MLIR 基础知识
+diagEngine
+allowUnregisteredDialects
+threadinglsEnabled
+printOpOnDiagnostic
+printStackTraceOnDiagnostic
+thrcadPool
+ownedThreadPool
+abstractDialectSymbolAllocator
+operations
+registeredOperations
+sortedRegisteredOperations
+loadedDialects
+dialectsRegistry
+operationinfoMutex
+affineUniquer
+registeredIypes
+tpeUniquer
+『8ESM2TY
+indiy
+noneType
+registeredAttributes
+attributeUniquer
+falseAttr
+trueAttr
+unitAttr
+………
+cmptyStringAttr
+dialectReIStrAttrMutex
+dialectReferencingStAttrs
+distinctAttributeAllocator
+诊断信息引擎
+允许动态加 方言
+允许多线程
+＞可选字段
+出错时打印Op详细信息
+出错时打印堆𣏾跟踪信息
+外部提供给MLIR Context的线程池
+MLIR内部托管的线程池
+分配器，用于分配类型和属性
+所有Op的信息，包括已注册和未注册Op，其中未注册Op指的是动态加 的Op。
+注意：这里只是Op的信息，而不是Op对象。也可以根据Op信息创建对象
+所有已注册Op的信息
+对注册Op信息进行排序后的结构，方便查找Op信息
+所有已经加载的方言
+方言注册器，用于动态加载方言
+Op信息锁，在多线程运行时只有一个线程可以往Op信息中添加对象
+仿射信息生成器，用于生成仿射信息，如Map、Expr、IntegerSet等
+所有已经注册的方言类型。这里存储的是类型对象，说明类型对象是全局管理的
+类型存储器，支持动态类型的生成与管理
+I8E5M2类型对象
+intl类型对象
+基础类
+型对象
+LLVM支持的基础类型对象
+None类型对象
+所有已经注册的方言属性。这里存储的是属性对象，属性对象由全局管理器统一维护
+属性存储器，支持动态履性的生成与管理
+false風性对象
+true属性对象
+基础屁
+性对象
+unit属性对象
+未知屆性对象、空字典属性对象等
+cmptyString属性对象
+锁对象，用于控制dialectReferencingStA ttrs添加对象
+方言属性字符信息，用于支持方言的延迟创建机制
+字典厨性管理器、用于生成字典屆性对象
+图3-8 MLIRContext 的内存布局示意图
+最后，简单总结一下一般开发者开发 MLIR 方言的方式，示例如代码清单 3-37 所示。
+代码清单3-37 方言开发示例代码
+1/定义DialectRegistry对象
+DialectRegistry registryi
+//注册需要使用的方盲，这里使用openAcc、affine等
+registry.insert<acc：：OpenACCDialect，
+
+第3章 类型、属性、操作和方言详解
+% 65
+affine：：AffineDialect，
+amdgpu： ：AMDGPUDialect，
+amx：：AMXDialect，
+arith：：ArithDialect，
+…
+≥冫
+1/注册扩展方言，以便对社区方盲进行扩展
+registry.addExtenstons<** *DialectExtension>（）；
+//将扩展方盲注册到MLIRContext中
+MLIRContext context （registry）；
+11后续 可以使用ML.IRContext 中的操作、类型、属性了
+3.6 本章小结
+本章主要围绕类型、属性、操作以及方言的定义展开介绍，阐述了如何借助 mlir-tblgen
+工具将TD 定义转化为记录以及C++代码，介绍了操作的内存布局以及操作的类型转换机制；
+然后讲解了编译上下文管理相关内容，包括方言对操作、类型和属性的管理方式以及方言受
+MLIRContext 管理的具体情形。
+当通过 MLIRContext注册方言时，会调用方言的构造函数，将类型、属性和操作注册到
+方言中。对于类型和属性而言，单例对象会在此时被实例化，而参数类型和属性则在使用时
+才会被实例化，并且类型和属性实例化后的对象在 ML.IRContext 中仅有一份。就操作来说，
+操作的元数据由MILIRContext负责管理。当需要操作对象时，会依据元数据来构造操作对象，
+操作对象与 MLIR 代码的产生和消亡过程同步。

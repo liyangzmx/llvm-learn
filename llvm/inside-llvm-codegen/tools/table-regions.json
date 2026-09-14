@@ -1,0 +1,938 @@
+{
+  "p050-table-3-1.png": {
+    "page": 50,
+    "id": "3-1",
+    "kind": "table",
+    "box": [
+      46,
+      929,
+      1073,
+      1191
+    ],
+    "rotate": 0,
+    "caption": "表 3-1 三种 CFG 结构的前向分析和后向分析的控制流约束"
+  },
+  "p051-table-3-2.png": {
+    "page": 51,
+    "id": "3-2",
+    "kind": "table",
+    "box": [
+      32,
+      27,
+      1059,
+      197
+    ],
+    "rotate": 0,
+    "caption": "表 3-2 前向分析和后向分析对应的数据流方程"
+  },
+  "p058-table-3-3.png": {
+    "page": 58,
+    "id": "3-3",
+    "kind": "table",
+    "box": [
+      46,
+      164,
+      1073,
+      578
+    ],
+    "rotate": 0,
+    "caption": "表 3-3 迭代计算活跃变量示例"
+  },
+  "p059-table-3-4.png": {
+    "page": 59,
+    "id": "3-4",
+    "kind": "table",
+    "box": [
+      32,
+      869,
+      1058,
+      1227
+    ],
+    "rotate": 0,
+    "caption": "表 3-4 迭代计算达到定值示例"
+  },
+  "p062-table-3-5.png": {
+    "page": 62,
+    "id": "3-5",
+    "kind": "table",
+    "box": [
+      46,
+      27,
+      1072,
+      440
+    ],
+    "rotate": 0,
+    "caption": "表 3-5 迭代计算的常量传播结果"
+  },
+  "p066-table-4-1.png": {
+    "page": 66,
+    "id": "4-1",
+    "kind": "table",
+    "box": [
+      46,
+      204,
+      1072,
+      578
+    ],
+    "rotate": 0,
+    "caption": "表 4-1 每个节点的支配、直接支配、支配边界集合结果"
+  },
+  "p073-table-4-2.png": {
+    "page": 73,
+    "id": "4-2",
+    "kind": "table",
+    "box": [
+      32,
+      27,
+      1059,
+      275
+    ],
+    "rotate": 0,
+    "caption": "表 4-2 求解支配树不同算法的时间和空间复杂度"
+  },
+  "p074-table-4-3.png": {
+    "page": 74,
+    "id": "4-3",
+    "kind": "table",
+    "box": [
+      46,
+      1016,
+      1073,
+      1305
+    ],
+    "rotate": 0,
+    "caption": "表 4-3 图 4-7 对应的节点之间的支配关系"
+  },
+  "p151-table-7-1.png": {
+    "page": 151,
+    "id": "7-1",
+    "kind": "table",
+    "box": [
+      32,
+      204,
+      1059,
+      398
+    ],
+    "rotate": 0,
+    "caption": "表 7-1 AArch64 的寄存器分类"
+  },
+  "p157-table-7-2.png": {
+    "page": 157,
+    "id": "7-2",
+    "kind": "table",
+    "box": [
+      32,
+      964,
+      1059,
+      1171
+    ],
+    "rotate": 0,
+    "caption": "表 7-2 合法化前的指令合并优化"
+  },
+  "p159-table-7-3.png": {
+    "page": 159,
+    "id": "7-3",
+    "kind": "table",
+    "box": [
+      32,
+      569,
+      1059,
+      859
+    ],
+    "rotate": 0,
+    "caption": "表 7-3 LLVM 中实现的三种指令选择算法比较"
+  },
+  "p164-table-8-1.png": {
+    "page": 164,
+    "id": "8-1",
+    "kind": "table",
+    "box": [
+      46,
+      84,
+      1073,
+      539
+    ],
+    "rotate": 0,
+    "caption": "表 8-1 调度算法在 LLVM 中对应的实现"
+  },
+  "p169-table-8-2.png": {
+    "page": 169,
+    "id": "8-2",
+    "kind": "table",
+    "box": [
+      33,
+      27,
+      1058,
+      1114
+    ],
+    "rotate": 0,
+    "caption": "表 8-2 使用 Linearize 算法调度前后的效果比较"
+  },
+  "p175-table-8-3.png": {
+    "page": 175,
+    "id": "8-3",
+    "kind": "table",
+    "box": [
+      32,
+      542,
+      1059,
+      749
+    ],
+    "rotate": 0,
+    "caption": "表 8-3 从 Graph Root 开始调度后 Fast 调度器的运行结果"
+  },
+  "p175-table-8-4.png": {
+    "page": 175,
+    "id": "8-4",
+    "kind": "table",
+    "box": [
+      32,
+      873,
+      1059,
+      1080
+    ],
+    "rotate": 0,
+    "caption": "表 8-4 调度 SU[0] 后 Fast 调度器的运行结果"
+  },
+  "p176-table-8-5.png": {
+    "page": 176,
+    "id": "8-5",
+    "kind": "table",
+    "box": [
+      46,
+      27,
+      1073,
+      275
+    ],
+    "rotate": 0,
+    "caption": "表 8-5 调度 SU[3] 后 Fast 调度器的运行结果"
+  },
+  "p176-table-8-6.png": {
+    "page": 176,
+    "id": "8-6",
+    "kind": "table",
+    "box": [
+      46,
+      478,
+      1073,
+      727
+    ],
+    "rotate": 0,
+    "caption": "表 8-6 调度 SU[11] 后 Fast 调度器的运行情况"
+  },
+  "p176-table-8-7.png": {
+    "page": 176,
+    "id": "8-7",
+    "kind": "table",
+    "box": [
+      46,
+      850,
+      1073,
+      1099
+    ],
+    "rotate": 0,
+    "caption": "表 8-7 调度 SU[17] 后 Fast 调度器的运行结果"
+  },
+  "p177-table-8-8.png": {
+    "page": 177,
+    "id": "8-8",
+    "kind": "table",
+    "box": [
+      34,
+      679,
+      1056,
+      928
+    ],
+    "rotate": 0,
+    "caption": "表 8-8 处理物理寄存器依赖后 Fast 调度器的运行结果"
+  },
+  "p177-table-8-9.png": {
+    "page": 177,
+    "id": "8-9",
+    "kind": "table",
+    "box": [
+      34,
+      1091,
+      1056,
+      1367
+    ],
+    "rotate": 0,
+    "caption": "表 8-9 所有 SU 节点调度完成后 Fast 调度器的运行结果"
+  },
+  "p178-table-8-10.png": {
+    "page": 178,
+    "id": "8-10",
+    "kind": "table",
+    "box": [
+      46,
+      164,
+      1073,
+      1234
+    ],
+    "rotate": 0,
+    "caption": "表 8-10 使用 Fast 调度器调度前后的效果比较"
+  },
+  "p181-table-8-11.png": {
+    "page": 181,
+    "id": "8-11",
+    "kind": "table",
+    "box": [
+      32,
+      124,
+      1059,
+      1019
+    ],
+    "rotate": 0,
+    "caption": "表 8-11 图 8-9 中各个 SUnit 节点相关的调度属性"
+  },
+  "p183-table-8-12.png": {
+    "page": 183,
+    "id": "8-12",
+    "kind": "table",
+    "box": [
+      32,
+      382,
+      1059,
+      548
+    ],
+    "rotate": 0,
+    "caption": "表 8-12 调度 SU[1] 后 BURR List 调度器的运行结果"
+  },
+  "p183-table-8-13.png": {
+    "page": 183,
+    "id": "8-13",
+    "kind": "table",
+    "box": [
+      32,
+      751,
+      1059,
+      917
+    ],
+    "rotate": 0,
+    "caption": "表 8-13 调度 SU[13] 后 BURR List 调度器的运行结果"
+  },
+  "p183-table-8-14.png": {
+    "page": 183,
+    "id": "8-14",
+    "kind": "table",
+    "box": [
+      32,
+      1121,
+      1059,
+      1287
+    ],
+    "rotate": 0,
+    "caption": "表 8-14 调度 SU[2]、SU[16] 后 BURR List 调度器的运行结果"
+  },
+  "p184-table-8-15.png": {
+    "page": 184,
+    "id": "8-15",
+    "kind": "table",
+    "box": [
+      46,
+      84,
+      1073,
+      250
+    ],
+    "rotate": 0,
+    "caption": "表 8-15 调度 SU[17]、SU[14] 后 BURR List 调度器的运行结果"
+  },
+  "p184-table-8-16.png": {
+    "page": 184,
+    "id": "8-16",
+    "kind": "table",
+    "box": [
+      46,
+      414,
+      1073,
+      580
+    ],
+    "rotate": 0,
+    "caption": "表 8-16 调度 SU[15]、SU[3] 后 BURR List 调度器的运行结果"
+  },
+  "p184-table-8-17.png": {
+    "page": 184,
+    "id": "8-17",
+    "kind": "table",
+    "box": [
+      46,
+      823,
+      1073,
+      1016
+    ],
+    "rotate": 0,
+    "caption": "表 8-17 复制 SU[4] 并调度 SU[4]-clone、SU[11]、SU[12] 后 BURR List 调度器的运行结果"
+  },
+  "p184-table-8-18.png": {
+    "page": 184,
+    "id": "8-18",
+    "kind": "table",
+    "box": [
+      46,
+      1140,
+      1073,
+      1333
+    ],
+    "rotate": 0,
+    "caption": "表 8-18 调度 SU[4] 后 BURR List 调度器的运行结果"
+  },
+  "p185-table-8-19.png": {
+    "page": 185,
+    "id": "8-19",
+    "kind": "table",
+    "box": [
+      32,
+      84,
+      1059,
+      278
+    ],
+    "rotate": 0,
+    "caption": "表 8-19 调度 SU[10]、SU[7] 后，BURR List 调度器的运行结果"
+  },
+  "p185-table-8-20.png": {
+    "page": 185,
+    "id": "8-20",
+    "kind": "table",
+    "box": [
+      32,
+      401,
+      1059,
+      595
+    ],
+    "rotate": 0,
+    "caption": "表 8-20 调度 SU[8] 后 BURR List 调度器的运行结果"
+  },
+  "p185-table-8-21.png": {
+    "page": 185,
+    "id": "8-21",
+    "kind": "table",
+    "box": [
+      32,
+      718,
+      1059,
+      911
+    ],
+    "rotate": 0,
+    "caption": "表 8-21 全部节点调度后，BURR List 调度器的运行结果"
+  },
+  "p185-table-8-22.png": {
+    "page": 185,
+    "id": "8-22",
+    "kind": "table",
+    "box": [
+      32,
+      1035,
+      1059,
+      1434
+    ],
+    "rotate": 0,
+    "caption": "表 8-22 使用 BURR List 调度前后的效果比较"
+  },
+  "p192-table-8-23.png": {
+    "page": 192,
+    "id": "8-23",
+    "kind": "table",
+    "box": [
+      46,
+      124,
+      1073,
+      400
+    ],
+    "rotate": 0,
+    "caption": "表 8-23 处理 SU[13] 后 11 种寄存器类型的压力值、当前值、最大值"
+  },
+  "p192-table-8-24.png": {
+    "page": 192,
+    "id": "8-24",
+    "kind": "table",
+    "box": [
+      46,
+      604,
+      1073,
+      880
+    ],
+    "rotate": 0,
+    "caption": "表 8-24 处理 SU[12] 后 11 种寄存器类型的压力值、当前值、最大值"
+  },
+  "p192-table-8-25.png": {
+    "page": 192,
+    "id": "8-25",
+    "kind": "table",
+    "box": [
+      46,
+      963,
+      1073,
+      1239
+    ],
+    "rotate": 0,
+    "caption": "表 8-25 处理 SU[11] 后 11 种寄存器类型的压力值、当前值、最大值"
+  },
+  "p193-table-8-26.png": {
+    "page": 193,
+    "id": "8-26",
+    "kind": "table",
+    "box": [
+      32,
+      164,
+      1059,
+      440
+    ],
+    "rotate": 0,
+    "caption": "表 8-26 处理 SU[10] 后 11 种寄存器类型的压力值、当前值、最大值"
+  },
+  "p193-table-8-27.png": {
+    "page": 193,
+    "id": "8-27",
+    "kind": "table",
+    "box": [
+      32,
+      644,
+      1059,
+      920
+    ],
+    "rotate": 0,
+    "caption": "表 8-27 处理 SU[9] 后 11 种寄存器类型的压力值、当前值、最大值"
+  },
+  "p193-table-8-28.png": {
+    "page": 193,
+    "id": "8-28",
+    "kind": "table",
+    "box": [
+      32,
+      1003,
+      1059,
+      1279
+    ],
+    "rotate": 0,
+    "caption": "表 8-28 处理完所有指令后，11 种寄存器类型的压力值、当前值、最大值"
+  },
+  "p194-table-8-29.png": {
+    "page": 194,
+    "id": "8-29",
+    "kind": "table",
+    "box": [
+      46,
+      404,
+      1073,
+      680
+    ],
+    "rotate": 0,
+    "caption": "表 8-29 寄存器压力参考阈值"
+  },
+  "p196-table-8-30.png": {
+    "page": 196,
+    "id": "8-30",
+    "kind": "table",
+    "box": [
+      46,
+      164,
+      1073,
+      413
+    ],
+    "rotate": 0,
+    "caption": "表 8-30 调度 SU[13]、SU[12] 后的运行结果"
+  },
+  "p196-table-8-31.png": {
+    "page": 196,
+    "id": "8-31",
+    "kind": "table",
+    "box": [
+      46,
+      696,
+      1073,
+      945
+    ],
+    "rotate": 0,
+    "caption": "表 8-31 调度 SU[11]、SU[10] 后的运行结果"
+  },
+  "p196-table-8-32.png": {
+    "page": 196,
+    "id": "8-32",
+    "kind": "table",
+    "box": [
+      46,
+      1148,
+      1073,
+      1396
+    ],
+    "rotate": 0,
+    "caption": "表 8-32 调度 SU[8] 后的运行结果"
+  },
+  "p197-table-8-33.png": {
+    "page": 197,
+    "id": "8-33",
+    "kind": "table",
+    "box": [
+      32,
+      164,
+      1059,
+      413
+    ],
+    "rotate": 0,
+    "caption": "表 8-33 调度 SU[6] 后的运行结果"
+  },
+  "p197-table-8-34.png": {
+    "page": 197,
+    "id": "8-34",
+    "kind": "table",
+    "box": [
+      32,
+      576,
+      1059,
+      825
+    ],
+    "rotate": 0,
+    "caption": "表 8-34 调度 SU[4] 后的运行结果"
+  },
+  "p197-table-8-35.png": {
+    "page": 197,
+    "id": "8-35",
+    "kind": "table",
+    "box": [
+      32,
+      948,
+      1059,
+      1196
+    ],
+    "rotate": 0,
+    "caption": "表 8-35 SU[9] 存入 AvailableQueue 后的运行结果"
+  },
+  "p198-table-8-36.png": {
+    "page": 198,
+    "id": "8-36",
+    "kind": "table",
+    "box": [
+      46,
+      27,
+      1073,
+      275
+    ],
+    "rotate": 0,
+    "caption": "表 8-36 调度 SU[9] 后的运行结果"
+  },
+  "p198-table-8-37.png": {
+    "page": 198,
+    "id": "8-37",
+    "kind": "table",
+    "box": [
+      46,
+      318,
+      1073,
+      567
+    ],
+    "rotate": 0,
+    "caption": "表 8-37 调度 SU[7]、SU[5]、SU[3] 后的运行结果"
+  },
+  "p198-table-8-38.png": {
+    "page": 198,
+    "id": "8-38",
+    "kind": "table",
+    "box": [
+      46,
+      890,
+      1073,
+      1372
+    ],
+    "rotate": 0,
+    "caption": "表 8-38 使用 Pre-RA-MISched 调度前后的效果比较"
+  },
+  "p200-table-8-39.png": {
+    "page": 200,
+    "id": "8-39",
+    "kind": "table",
+    "box": [
+      46,
+      757,
+      1073,
+      1006
+    ],
+    "rotate": 0,
+    "caption": "表 8-39 初始调度将 SU[0]、SU[2] 存入 AvailableQueue 中"
+  },
+  "p200-table-8-40.png": {
+    "page": 200,
+    "id": "8-40",
+    "kind": "table",
+    "box": [
+      46,
+      1169,
+      1073,
+      1418
+    ],
+    "rotate": 0,
+    "caption": "表 8-40 调度 SU[0] 后的运行结果"
+  },
+  "p201-table-8-41.png": {
+    "page": 201,
+    "id": "8-41",
+    "kind": "table",
+    "box": [
+      32,
+      124,
+      1059,
+      373
+    ],
+    "rotate": 0,
+    "caption": "表 8-41 调度 SU[2] 后的运行结果"
+  },
+  "p201-table-8-42.png": {
+    "page": 201,
+    "id": "8-42",
+    "kind": "table",
+    "box": [
+      32,
+      536,
+      1059,
+      785
+    ],
+    "rotate": 0,
+    "caption": "表 8-42 更新 AvailableQueue 状态后的运行结果"
+  },
+  "p201-table-8-43.png": {
+    "page": 201,
+    "id": "8-43",
+    "kind": "table",
+    "box": [
+      32,
+      948,
+      1059,
+      1196
+    ],
+    "rotate": 0,
+    "caption": "表 8-43 调度 SU[1]、SU[3] 后的运行结果"
+  },
+  "p202-table-8-44.png": {
+    "page": 202,
+    "id": "8-44",
+    "kind": "table",
+    "box": [
+      46,
+      27,
+      1073,
+      275
+    ],
+    "rotate": 0,
+    "caption": "表 8-44 调度 SU[4]、SU[5] 后的运行结果"
+  },
+  "p202-table-8-45.png": {
+    "page": 202,
+    "id": "8-45",
+    "kind": "table",
+    "box": [
+      46,
+      438,
+      1073,
+      756
+    ],
+    "rotate": 0,
+    "caption": "表 8-45 使用 Post-RA-TDList 调度前后的效果比较"
+  },
+  "p205-table-8-46.png": {
+    "page": 205,
+    "id": "8-46",
+    "kind": "table",
+    "box": [
+      32,
+      973,
+      1059,
+      1306
+    ],
+    "rotate": 0,
+    "caption": "表 8-46 循环调度相关属性的计算结果"
+  },
+  "p211-table-8-47.png": {
+    "page": 211,
+    "id": "8-47",
+    "kind": "table",
+    "box": [
+      32,
+      739,
+      1059,
+      1441
+    ],
+    "rotate": 0,
+    "caption": "表 8-47 各个 SUnit 节点的属性值"
+  },
+  "p212-table-8-48.png": {
+    "page": 212,
+    "id": "8-48",
+    "kind": "table",
+    "box": [
+      46,
+      284,
+      1073,
+      533
+    ],
+    "rotate": 0,
+    "caption": "表 8-48 调度阶段划分"
+  },
+  "p334-table-10-1.png": {
+    "page": 334,
+    "id": "10-1",
+    "kind": "table",
+    "box": [
+      46,
+      27,
+      1072,
+      358
+    ],
+    "rotate": 0,
+    "caption": "表 10-1 %42 和 %6 的系数矩阵"
+  },
+  "p334-table-10-2.png": {
+    "page": 334,
+    "id": "10-2",
+    "kind": "table",
+    "box": [
+      46,
+      481,
+      1072,
+      1018
+    ],
+    "rotate": 0,
+    "caption": "表 10-2 %42 和 %38 的系数矩阵"
+  },
+  "p340-table-10-4.png": {
+    "page": 340,
+    "id": "10-4",
+    "kind": "table",
+    "box": [
+      46,
+      164,
+      1073,
+      413
+    ],
+    "rotate": 0,
+    "caption": "表 10-4 4 种分配算法运行性能效果比较（单位为 %）"
+  },
+  "p340-table-10-5.png": {
+    "page": 340,
+    "id": "10-5",
+    "kind": "table",
+    "box": [
+      46,
+      856,
+      1073,
+      1105
+    ],
+    "rotate": 0,
+    "caption": "表 10-5 4 种分配算法编译时间的效果比较（单位为 %）"
+  },
+  "p341-table-10-6.png": {
+    "page": 341,
+    "id": "10-6",
+    "kind": "table",
+    "box": [
+      32,
+      27,
+      1059,
+      358
+    ],
+    "rotate": 0,
+    "caption": "表 10-6 4 种分配算法高速缓存的效果比较（单位为次）"
+  },
+  "p341-table-10-7.png": {
+    "page": 341,
+    "id": "10-7",
+    "kind": "table",
+    "box": [
+      32,
+      521,
+      1059,
+      728
+    ],
+    "rotate": 0,
+    "caption": "表 10-7 4 种分配算法的指令数、执行时钟周期、CPU 停滞次数的效果比较（单位为个数）"
+  },
+  "p341-table-10-8.png": {
+    "page": 341,
+    "id": "10-8",
+    "kind": "table",
+    "box": [
+      32,
+      1047,
+      1059,
+      1323
+    ],
+    "rotate": 0,
+    "caption": "表 10-8 4 种分配算法的对比小结"
+  },
+  "p347-table-11-1.png": {
+    "page": 347,
+    "id": "11-1",
+    "kind": "table",
+    "box": [
+      32,
+      738,
+      1059,
+      1290
+    ],
+    "rotate": 0,
+    "caption": "表 11-1 LLVM 中 4 种代码下沉功能比较"
+  },
+  "p421-table-B-1.png": {
+    "page": 421,
+    "id": "B-1",
+    "kind": "table",
+    "box": [
+      32,
+      1000,
+      1059,
+      1290
+    ],
+    "rotate": 0,
+    "caption": "表 B-1 eBPF 指令信息"
+  },
+  "p339-table-10-3.png": {
+    "page": 339,
+    "id": "10-3",
+    "kind": "table",
+    "box": [
+      735,
+      634,
+      1059,
+      915
+    ],
+    "rotate": 0,
+    "caption": "表 10-3 4 种寄存器分配算法"
+  },
+  "p186-table-8-22-continued.png": {
+    "page": 186,
+    "id": "8-22",
+    "kind": "table",
+    "box": [
+      46,
+      18,
+      1073,
+      861
+    ],
+    "rotate": 0,
+    "caption": "表 8-22（续）"
+  },
+  "p342-table-10-8-continued.png": {
+    "page": 342,
+    "id": "10-8",
+    "kind": "table",
+    "box": [
+      46,
+      18,
+      1073,
+      379
+    ],
+    "rotate": 0,
+    "caption": "表 10-8（续）"
+  },
+  "p422-table-B-1-continued.png": {
+    "page": 422,
+    "id": "B-1",
+    "kind": "table",
+    "box": [
+      46,
+      18,
+      1073,
+      227
+    ],
+    "rotate": 0,
+    "caption": "表 B-1（续）"
+  }
+}

@@ -1,0 +1,42 @@
+94
+必
+第一部分 MLIR 基础知识
+读者或许会对代码清单5-1 中的 dependentDialects 字段心存疑惑：为何要在 Pass 中显式
+定义所依赖的方言，而不是直接在 MLIR Context 中加载方言呢9？
+首先需要明确，Pass 中能够使用的方言必须是已经在 ML.IRContext 中加载过的。若方言
+尚未加载就贸然使用，便会报错（提示找不到对应方言）。
+然而，确定 MLIRContext 中已加载的方言并非易事。由于方言降级路径并非唯一，使得
+MLIRContext 中加载的方言具有不确定性，因此通常会在 Pass 中显式加载其所依赖的方言。
+如果方言已在 MLIRContext 中加载，就不会再重复加载。当然，若能确定所有进人该 Pass 的
+路径都已加载了相关方言，那么 Pass 便可以忽略对方言的加载。例如，若有一个 Pass 要处理
+linalg 方言中的操作，且无论通过何种路径进人该 Pass 时 linalg 方言都已加载，那么这个 Pass
+就无须再次添加依赖来加载 linalg 方言。
+另外，因为方言加载可能发生在多线程执行环境中，为避免出现“并发运行错误和不安
+全运行错误”，所以方言加载工作一般应置于 Pass 真正运行之前。
+2. Pass 的定义
+下面以 affine 方言中的循环不变量外提为例简要介绍 Pass 的定义。循环不变量外提即将
+循环不变量提升至循环体外部，以提高执行效率。AffineLoopInvariantCodeMotion 的定义如代
+码清单5-2所示。
+代码清单 5-2 AffineLooplnvariantCodeMotion 的定义
+11定义Pass，对应的C++类为AffineloopInvariantCodeMotion
+//Pass名称为affine-100p-invariant-code-motion
+1/该Pass仅适用于操作类型为FuncOp的场景
+def AffineloopInvariantCodeMotion
+：Pass<"affine-1oop-invariant-code-motion"， "func：：Funcop">｛
+//summary是简单描述
+let summary="Hoist loop invariant instructions out side of affine 1oops"；
+1/Pass的构造器，可通过下面的函数构造C++对象
+let constructor="mlir：：createAffineloopInvariantCodeMotionPass （） "；
+］
+通过工具 mlir-tblgen 对代码清单 5-2 进行翻译，得到 AffineLoopInvariantCodeMotion 的完
+整记录类，如代码清单 5-3所示。
+代码清单 5-3 AffineLooplnvariantCodeMotion 的完整记录类
+def AffineLoopInvariantCodeMotion（//记录的基类为Pass BasePass
+stzing argument="affine-10op-invariant-code-motion"；
+string baseClass=" ：：mlir：：OperationPass<func：：Funcop>"；
+string summary="Hoist 1oop invariant instructions out
+side of affine 1oops"；
+毕竟，MILJR框架提供的 mlir-opt、mlir-translate 等工具在开始执行前都会初始化 MLIRContext 并注册相应
+的方言，主要原因有两个：其一，这些工具在遍历IR时依赖对应的方言，若敏少相应方言，便无法识别操
+作，进而报错；其二，在进行变换或方言降级操作时同样常常依赖其他方言，这是由于在变换和降级过程
+中会生成其他方言中的操作。

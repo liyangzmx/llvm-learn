@@ -1,0 +1,27 @@
+•
+附录
+其他方言
+Crpcdin
+本书第二部分提到，MLIR 社区提供的方言接近50个，第8~12章介绍了大部分主流方
+言，但还存在一些辅助方言或用于特殊场景的方言，暂时不便将它们归人第8～12章所涉及
+的范畴。我们称其为其他方言，在附录中进行介绍。
+1. dlti 方言
+dlti 方言用于管理内存数据布局和编译目标架构的描述信息。dti方言非常特殊，它只定
+义了几个属性，并未定义任何操作。dlti 方言定义的属性有5个，分别是 DataLayoutEntryAtt、
+DataLayoutSpecAttr、MapAttr、TargetDeviceSpecAttr 和 TargetSystemSpecAttr。
+其
+中 DataLayoutEntryAtr表示一个键-值对，MapAttr表示 map 结构的多个键-值对或
+DataLayoutEntryAttr,DataLayoutSpecAttr 描述的是布局信息，TargetSystemSpecAttr描述的是
+目标系统的布局信息，TargetDeviceSpecAttr描述的是目标设备的布局信息。
+一个使用dlti 方言描述的数据布局示例如代码清单 A-1所示。
+代码清单 A-1 使用dti 方言描述的数据布局示例
+//定义数据、类型布局信息
+dlti.dl_spec = #dlti.dl_specs
+//描述11vm.Ptz的具体类型：键是11vm.ptr，值为dense<64>
+#dlti.dl_entry<！11vm.Ptr,dense<64>：vector<4x164>>，
+#dlti.dl_entry<"dlti.endianness"，"1ittle">，
+1/字节序是小端
+1/描述棂对齐的方式，按128位对齐
+#dlti.dl_entrys"dlti.stack_alignment"，128 :164>>
+1/定义目标系统的布局信息，包括CPU、GPU和XPU三个设备
+dlti.target_system_spec = #dlti.target_system_specs

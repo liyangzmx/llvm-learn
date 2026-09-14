@@ -1,0 +1,49 @@
+320
+第三部分 MLIR 实战项目剖析
+1）：（tensor<32x32×4x£32，#b1ocked2>）-> tensor<32x32x£32，#triton_gPu.Blice
+<｛dim = 2,parent = #blocked2）>>
+%15 = arith.mulf %arg7，%14 :tensor<32×32xf32，#triton_gpu.slice<（dim = 2，
+parent = #blocked2）>>
+scf.yleld %15
+：
+tensor<32×32xf32，#triton_gpu.sl1ces（dim = 2，
+parent =
+#blocked2）>>
+"tt.reduce" （&3） <｛axis = 1:132｝>（｛
+^bb0 （8arg6： £32,8arg7：£32）：
+86 = azith.mul£ 8arg6，
+8arg7：£32
+tt.zeduce.return 86 ：E32
+））：（tensor<32×32×£32，#tz1ton_gPu. slice<｛dim = 2, Parent = #b1ocked2）》2）->
+tensor<32×f32，#tr1ton_9Pu. a1icec（dim = 1, Parent = #tziton_gPu.alice<｛dim = 2，
+Parent = #b1ocked2｝>）>>
+%5 = triton_gpu.convert_layout %4
+：tensor<32x£32，
+#tr1ton_gpu.slice<ldim =
+1， parent = #triton_gpu.slice<（dim = 2, parent = #blocked2）>）>> -> tensor<32xf32，
+#blocked1>
+tt.store %arg5，%5:tensor<32xltt.ptr<£32>，#b1ocked1>
+tt.return
+转换过程中涉及以下处理。
+1）处理定义 scfif中参数初始化相关的 %cst语句：%cst = arith.constant dense<1.000000e +
+00>：tensor<32x32xt32， #uriton_gpu.slice<｛dim = 2, parent=#blocked2）＞>，并将其类型从代码
+清单 13-20中的tensor<32xf32， #triton_gpu.slice<｛dim = 1, parent = #blocked｝>>更新力 tensor
+<32x32xf32， #uriton_gpu.slice<｛dim = 2, parent=#blocked2｝>>。
+2） 在 scf.for 中的tt.reduce 操作前插入 tt.shape操作，并将类型为#locked 的参数%12转
+换成类型为 #blocked2 的参数%13。
+3）由于循环中的ttreduce操作数从二维扩展到了三维，因此需要在循环后再次插人
+tt.reduce 操作，以将循环返回的二维参数降至一维。
+5. TritonGPUAccelerateMatmul 优化
+TritonGPUAccelerateMatmul 优化是针对 NVIDIA 后端的特定优化，通过将tt.dot 操作降级
+为 triton_nvidia_gpu.warp_group_dot 操作来适配 NVIDIA Ampere 和Hopper架构的硬件特性。
+一段待执行优化的示例代码如代码清单 13-32所示。
+代码清单 13-32 TritonGPUAccelerateMatmul 优化示例代码
+#blocked = #triton_gpu.blocked<（sizePerThread = ［4，
+threadsPerWarp = ［1, 321，
+warpsPerCTA = ［32,1］，order = ［1,01,CTAsPerCGA = ［1,1］，CTASplitNum = ［1, 1］、
+CTAOrder = ［1,01）>
+nodule attributes（"triton_gpu.target" = "cuda:90"，"triton_gpu.num-ctas" = 1：
+132，"tr1ton_gpu.num-warps" = 32
+：132，"triton_gpu.threads-per-warp" = 32:132）［
+tt.func @check_instrshape_per_warps （%argo:Itt.Ptr<f32> （tt.divis1bility = 16 :132）） 【
+%mask = arith.constant dense<true> ：tensor<128x128xi1，#blocked>

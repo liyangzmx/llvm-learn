@@ -1,0 +1,38 @@
+第3章 类型、属性、操作和方言详解 心59
+在代码清单 3-35 中，addExtensionsO函数的作用是将函数指针注册到 DialectRegistry 的
+extensions 字段中。addExtensionsO函数内部定义了一个临时的Extension 类，该类继承自
+DialectBxtension，并且实现了 apply0 函数。apply0 函数会调用 addExtensionsO 函数的指针参
+数，addExtensionsO 函数的具体代码如代码清单3-36所示。
+代码清单 3-36 addExtensions（）函数的具体代码
+template <typename.•Dialectsr>
+void addExtension （std： ：function<void（MLIRContext *，DialectsT *...）> extensionFn）（
+using ExtensionFnr = std： ：function<void （MLIRContext *， DialectsT * ...）>；
+1/定义临时类Extension，将开发者定义的函数指针封装到apply（）中
+struct Extension :public DialectExtension<Extension,DialectsT...> （
+Extension （const Extension &） = default；
+Extension （ExtensionFnr
+extensionFn）
+：extensionFn （std： ：move （extensionFn））（）
+~Extension（） override = defaulti
+1/这里的apply（）函数会被代码消单3-34中的apply（）函数调用
+void apply（MLIRContext *context,Dialectsr *...dialects）const final（
+//此处调用开发者传递的函数指针
+extensionFn （context,dialects.•.）；
+ExtensionFnT extensionFn；
+//通过addExtension将临时创建的Extension类实例化对象传递并保存在DialectRegistry的extensions
+字段中
+addExtension （std： ：make_unique<Extension>（std： ：move （extensionFn）））；
+MLIR 框架会在恰当的时机调用并执行 extensions 字段的 applyO 函数（比如在getor-
+LoadDialect0函数加载方言时进行调用），以实现方言的扩展。
+注意：对原操作或方盲对象进行扩展时，并不会改变原始对象本身。
+3.4.3
+管理操作、类型和属性
+类型、属性和操作被注册到方言中后，由方言管理它们对应的对象。鉴于类型和属性通
+常仅有一个对象，而操作对象会随着代码的执行过程产生和消亡，所以方言需要对类型、属
+性与操作进行区别管理。
+类型有两种对象：一类能够接收参数，进而实例化出不同的具体类型；另一类没有参
+数，属于单例对象。对于单例对象，在方言构造时就会实例化相应的对象；对于有参数的类
+型，处理方式略有差异。如3.1节所述，类型对象分为两部分：Type 和 TypeStorage，其中
+Typestorage负责接收参数并实例化不同的类型存储对象。因此，在方言构造时只会实例化
+Type 对象，并不会实例化 Typestorage 对象。只有在真正使用类型对象时，才会依据参数实例
+化 Typestorage 对象。顾名思义，单例对象在方言中仅有一个实例；参数类型对象在参数相同

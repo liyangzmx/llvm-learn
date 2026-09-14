@@ -1,0 +1,44 @@
+330
+第三部分 MLIR 实战项目剖析
+%b_ptr_init = tt.addptr %b_ptr_splat，%b_offs :tensor<32x128xl tt.Ptr<f16>，8BL>，
+tensor<32x128x132，#BL>
+%a_mask = arith.constant densestrue>：tensor<128x32x11，#AL>
+%a_other = arith.constant dense<0.00e+00>：tensor<128x32xf16，#AL>
+%b_mask = azith.constant densectrue>：tensor<32×128x11，#BI>
+%b_other = arith.constant dense<0.00e+00>：tensor<32×128x£16，#BL>
+%c_init = arith.constant dense<0.00e+00>：tensor<128x128x£32，#C>
+%a_off = arith.constant dense<4>：tensor<128x32x132，#AI>
+%b_off = arith.constant dense<4>：tensor<32×128x132，#BL>
+scf.for %V =%1b to %ub step %step iter_args（%aptr %aptr_init，%_
+Ptr = %ptr_：
+init，%prev_c= %c_init）->（tensor<128x32x!tt.Ptr<t16>，#AI>，
+tensor<32x128x!tt.ptr<f16>，#BL>，tensor<128×128xf32，#C>）（
+8a_
+= tt.load &a_Ptr:tensor<128x32x!tt.Ptr<f16>，#AI>
+= triton_gpu.convert_layout %a_：tensor<128x32x£16，#AL>->
+tensor<128x32x£16，#A>
+8b_= tt.load 8b_ptr,8b_mask,8b_other :tensor<32x128xItt.Ptr<£16>，#BI
+=triton_gpu.convert_layout %b_：tengor<32x128x£16，#BI>->
+tensor<32x128x£16，#B>
+8c = tt.dot 8a,8b,8prev_c:tensor<128×32xf16，#A>* tensor<32×128x£16，#B>->
+tensoz<128x128x£32，#C>
+%next_aptr = tt.addptr %a ptr，%a_off: tensor<128x32x!tt.Ptr<f16>，#AL>，
+tensor<128x32x132，#AI>
+%next_b_ptr
+tt.addptr %b_ptr，%b_off:tensor<32x128x!tt.Ptr<f16>，#BI>，
+tensor<32×128x132，#BL>
+scf.yield %next_a_ptr，%next_b_ptr，%c：tensor<128x32x!tt.ptr<E16>，#AL>，
+tensor<32x128x!tt.ptr<f16>，#BL>，tensor<128×128xf32，#C>
+return
+第1步：扫描循环体内符合条件的tt.dot 和 tt.load指令，如代码清单13-39中加粗部分所
+示；为ttdot 和 tt.load指令设置调度阶段，如代码清单 13-40所示。此时循环体中tt.dot指令
+的调度阶段为2，tt.load 指令的调度阶段为0。
+代码清单 13-40 为tt.dot 和tt.load 指令设置调度阶段
+---- Ops in atage 0 //stage 0的操作
+cluster: 1：
+%13 = tt.load %arg7，
+%cst_1，%cst_2 :tensor<32×128xltt.PtI<f16>，#riton_gpu.
+blocked<［sizePerThread = ［1,41,threadsPerWarp = ［1,32］，warpsPerCTA = 14,1］，
+order = ［1,0］）>>
+%11 = tt.load %arg6 :tensor<128x32xItt.ptr<£16>，#triton_gpu.blocked<（sizePerThread
+- ［1,41,threadsPerWarp = ［4,8］，warpsPerCTA = ［4,1］，order = ［1,01）2>

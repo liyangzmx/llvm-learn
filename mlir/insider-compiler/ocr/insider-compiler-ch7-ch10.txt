@@ -1,0 +1,4293 @@
+Chprve'？
+口
+•.
+口口
+口口
+口
+第7章
+MLIR 中常见的通用优化技术
+一般而言，优化是针对具体的IR展开的。鉴于 MLIR 框架采用多层IR设计，各层取存
+在差异，故需要为每一层 IR 制定不同的优化策略。然而，确实存在部分优化方法『仅与IR的
+结构相关，而与 IR 的内容并无关联，这些优化方法共同构成了ML.IR 的通用优化集合。常
+见的通用优化包括 canonicalize（IR 归一化）、control-flow-sink（控制流下沉）、cse、remove.
+dead-values（删除死值）、inliner（内联）、snapshot-op-locations（生成IR 位置信息）、licm（循
+环不变量外提）、lo0p-invariant-subset-hoisting（循环不变操作集外提）、mem2reg（内存到寄
+存器转换）、print-op-stats（操作统计输出）、SCCP（稀疏常量条件传播）、sroa（聚合类型的
+标量替换）、strip-debuginfo（调试信息削减）、symbol-dce（死符号删除）、symbol-privatize
+（符号私有化）、view-op-graph（生成操作图）、topological-sort（拓扑排序）、composite-fixed-
+point-pass（复合不动点传递）。
+此外，MLIR 框架中还存在一些有重要意义但尚未正式以 Pass形式对外提供的优化方法，
+如操作数位置排序。
+本章简要介绍部分优化方法。
+7.1 操作数位置排序
+当操作指定 Commutative特质时，表明其操作数可相互交换，但操作数位置并不固定。
+为此，MILIR 框架提供了一个用于操作数排序的辅助函数。此函数要求操作数按照基本块参数、
+变量、常量的顺序排列。若依据上述方法仍无法确定顺序，则会对操作数进行进一步处理，
+e 本章讲解提及的优化方法名为优化 Pass 控制选项名，为小写形式。
+
+第7章 MLIR 中常见的通用优化技术 必129
+即按照深度优先遍历的方式依次进行比较。倘若仍然无法确定顺序，则按照操作数出现的顺
+序进行排序。假设有一段待排序的操作数，如代码清单7-1所示。
+代码清单 7-1 待排序的操作数
+%1 = foo.const 0
+%2 = foo.mul <block argument>，<block argument>
+%3 = E0o.mul %2，%1
+%4 = Eooadd %2，%1
+85 = foo.commutative 81,82,83,84
+假设 foo 方言有一个操作 commutative，它接收4个参数，如代码清单7-1中%5=f00.
+commutative %1， %2， %3， %4”所示，其中部分实参是其他操作的运算结果。经过操作数排序优
+化后，可以得到结果%5 =fo0.commutative %4，%3， %2，%1。
+提供这一优化的目的是为后续一些优化的执行提供便利，尤其是 DAG模式匹配。
+7.2 IR 归一化
+MLIR 提供了针对算子的归一化机制，支持自定义归一化操作，这使得 IR 归一化的实现
+更为便捷。当IR 完成归一化后，后续的优化工作将更容易开展。
+目前，框架提供了两类归一化操作，分别为 RewritePatter 和 fold，具体说明如下。
+（1） Rewrite Pattern
+RewritePattern 用于定义匹配模式并对IR进行重写。在TD 文件中，可通过设置 let has
+Canonicalizer =1 或者 let hasCanonicalizeMethod =1为算子生成相应的方法，即 getCanonicalization
+PattersO 和 canonicalizeO 方法。这两个方法的参数存在差异，getCanonicalizationPattemsO 可定义多
+个模式，而 canonicalize0一般直接对算子进行匹配。在 mlir-tblgen 工具处理TD文件中的生成代
+码时，canonicalizeO 会被整合到 getCanonicalizationPattemsO 中。从这个角度看，可以默认 getCan-
+onicalizationPattemsO仅实现了一个模式。
+（2） fold
+fold 用于定义折叠操作，此操作不能生成新的值。在TD文件中，可通过设置let
+hasFolder =1 为算子生成相应的方法，即 fold（FoldAdaptor adaptor） 或者 fold（FoldAdaptor adaptor，
+SmallVectorlmpl<OpFoldResult> &results）。
+getCanonicalizationPatternsO 和 foldO 函数是通过canonicalize 这个 Pass 来完成调用的。
+MLIR 所提供的 Pass 能够对操作进行归一化处理。在 mlir-opt 工具中，可通过参数 canonicalize
+来使用归一化功能。鉴于该优化方法可对任意操作进行归一化，所以在使用时需依据IR结构
+进行合理排布。此外，开发者也可直接在代码中创建 PassManager，并在 PassManager 中调用
+createCanonicalizerPassO 方法。
+归一化功能依赖于方言和操作所定义的归一化模式。在方言和操作中均能定义 getCanoni-
+
+130
+第一部分 MLIR 基础知识
+calizationPattems（ 函数，其函数原型为：
+static void getCanonicalizationPatterns （：：mlir：：RewritePatterns
+et &results，：：mlir：：MLIRContext *context）；
+在该函数中，开发者需要实现用于归一化的模式匹配。例如，arith 方言中针对 AndI操作
+实现的 getCanonicalizationPattemsO 方法如代码清单7-2所示。
+代码清单 7-2 getCanonicalizationPatterns（）方法
+void arith：：AndIOp：：getCanonicalizationPatterns （RewritePatternSet &patterns，
+MLIRContext *context）（
+Patterns.add<AndOfExtUI,AndofExtSI>（context）；
+从代码清单7-2 中可以看出，getCanonicalizationPattemsO 函数为匹配模式集添加了两个
+归一化模式：AndOfExtUI 和 AndOfExtSI，二者对应的模式定义如代码清单7-3所示。
+代码清单 7-3 AndOfExtUI 和 AndOfExtSI 对应的模式定义
+/*对extui和extsi操作执行and操作时，可以将and操作下沉，即and extui（x）和extu1（y）会被优化为
+extui （and （x, y）），而and extsi （x） 和extsi （y）会被优化为 extsi （and （x,y））*/
+def AndOfExtUI：
+Pat<（Arith_AndIOp （Arith_ExtUIOp Sx），（Arith_ExtUIOp Sy）），
+（Arith_ExtUIOp （Arith_AndIOp
+SX,SY）），
+［ （Constraint<CPreds"S0.getType（）== $1.getType（）">> Sx,Sy）］>；
+def AndOfExtSI：
+Pat<（Arith_AndIOp （Arith_ExtSIOp Sx），（Arith_ExtSIOp Sy）），
+（Arith_ExtSIOp （Arith_AndIOp Sx, SY）），
+［ （Constraint<CPred<"$0.getrype （）== $1.getType （）">> Sx,Sy）］>；
+在执行归一化处理时，如果遇到 airth 方言的 AndI操作且它符合上述两种匹配模式之一，
+代码会被重写。
+7.3 控制流下沉
+控制流下沉（即 control-flow-sink）所针对的操作需实现接口 RegionBranchOpInterface，
+此接口表明该操作具备分支特性。在使用 mlir-opt 工具时，可通过参数 control-flow-sink 启用
+控制流下沉功能。
+该优化需满足以下条件。
+口 分支区域最多执行一次，这些区域为代码下沉的目的地。例如，scf.if 中的i和 else
+分支最多执行一次，因此 if、else 分支均有可能成为代码下沉的目的地。
+口 针对区域展开处理。若区域外部定义的操作仅在区域内部被使用，那么可将该操
+
+第7章 MLIR 中常见的通用优化技术 必131
+作的定义下沉至区域内部。
+假设有一个待执行控制流下沉的代码片段，如代码清单7-4所示。
+代码清单7-4 待执行控制流下沉的代码片段
+func.func etest_scf_if_sink （%arg0: 11，%argl:132）-> 132 1
+%0 = arith.addi %argl，%argl:132
+%1 = arith.muli %argl， %argl
+：132
+%result = scf.if %arg0 -> 132｛
+scf.yield %O:132
+） else｛
+scf.yield %1:132
+〕
+return %result:132
+代码清单7-4经控制流下沉优化后，结果如代码清单7-5所示。
+代码清单 7-5 代码清单7-4执行控制流下沉优化后的结果
+func.func @test_scf_if.
+_sink （%argo: i1，%arg1: 132） -> 132 1
+%result = scf.if %argo -> 132 （
+%0 = arith.addi %argl，%argl:132
+scf.yield %0:132
+〕else｛
+%1 = arith.muli %argl，%argl:i32
+scf.yield %1:132
+〕
+return %result:132
+对比代码清单7-4和代码清单7-5不难发现，代码清单7-4中的变量%0、%1分别被下沉
+到i和 else 分支中。之所以如此，是因为这两个变量仅在一个分支中被使用。
+7.4 公共子表达式消除
+公共子表达式消除（即CSE）旨在删除冗余操作。该优化针对操作内的嵌套操作执行，
+要求嵌套操作最多包含一个基本块。
+那么，哪些操作可以被消除呢？通常而言，如果一个操作未被使用且该操作及其嵌套操
+作没有副作用（此处的副作用指对内存分配和读取产生影响），那么这个操作便可以被消除。
+此外，当基本块中存在重复操作时，也可尝试消除这些重复操作，具体分为以下两种
+情形。
+1）操作显式定义了接口 MemoryEffectOpInterface：目前仅支持对具有读取副作用的操
+作进行消除，而不会消除有其他副作用的操作。当多个操作处于同一个基本块中且这些操作
+
+132 %
+第一部分 MLIR 基础知识
+之间除读取副作用外不存在其他副作用时，可执行消除操作。
+2）操作未定义接口 MemoryEffectOpInterface：这种情况下，可以直接执行消除操作。
+判断多个操作能否被消除的前提是这些操作完全相同。在CSE 中使用哈希表存储待消除
+的操作。为加快判断操作是否相同的速度，系统会计算每个操作的散列（俗称哈希）值。操
+作相同意味着操作的大部分属性（除操作的位置属性外）、操作数、结果均相等，且IR 的结
+构也相同。
+假设有一个待执行 CSE 优化的代码片段，如代码清单7-6所示。
+代码清单7-6 待执行 CSE优化的代码片段
+func.func @check_cunmutative_cse （%a : 132，%b:132）-> 1321
+%1 = arith.addi %a，%b:132
+%2 = arith.addi %b， %a :132
+%3 = arith.muli %1，%2:132
+return %3:132
+代码清单7-6经CSE优化后，结果如代码清单7-7所示。
+代码清单7-7 代码清单7-6执行 CSE 优化后的结果
+func.func echeck_cumnutative_cse （%a :132，%b:132）-> 132 （
+%l=arith.addi %a，%b:132
+%3 = arith.muli %1，%1:132
+return %3:132
+对比代码清单 7-6和代码清单7-7 不难发现，代码清单7-6中重复的%2被删除。
+7.5 IR 验证器
+IR 验证器即在原始代码中针对操作动态插人验证代码。此优化得以实施的前提是，操作
+需实现接口 Runtime VerifiableOpInterface，并且要实现该接口所定义的函数 generateRuntimeY-
+erificationO，正是这个函数真正实现了对IR 的验证。该优化主要用于静态验证无法满足的
+场景。
+7.6 循环不变量外提
+循环不变量外提即 licm 指将循环中的不变量提升至循环外部，所涉及的操作必须实现接
+口 LoopLikeOpInterface，以表明对应的操作属于循环操作。
+licm 涉及的不变量需满足以下条件：①在循环外部定义；②不产生副作用。
+
+第7章 MLIR 中常见的通用优化技术 必133
+假设有一段待执行licm 优化的代码片段，如代码清单7-8所示。
+代码清单7-8 待执行 llcm 优化的代码片段
+func.func @nested_10ops_both_having_invariant_code （）！
+%m = memref.alloc（）：memref<10xf32>
+%cf7 = arith.constant 7.0：£32
+%cf8 = arith.constant
+8.0
+： £32
+affine.for %argo = 0 to 10 1
+%v0 = arith.addf %cf7，%cf8
+：£32
+affine.for %argl = 0 to 10｛
+%v1 = arith.addf %v0，%cf8：£32
+affine.store %v0，%m %argo］：memref<10xf32>
+〕
+return
+］
+代码清单7-8经licm优化后，结果如代码清单7-9所示。
+代码清单7-9 代码清单 7-8执行licm 优化后的结果
+func.func @nested_1oops_both_having_invariant_code（）1
+%m = memref.alloc（）：memref<10xf32>
+%cf7 = arith.constant 7.0：£32
+%cf8 = arith.constant 8.0:f32
+%v0 = arith.addf %cf7，%ct8:f32
+%v1 = arith.addf %v0，%ct8 ： £32
+affine.for %argo = 0 to 101
+affine.for %argl = 0 to 101
+affine.store %v0，%m %arg0］：memref<10xf32>
+］
+〕
+return
+对比代码清单7-9 不难发现，代码清单7-8中 affine.for 内定义的%vO和%v1经过优化后
+被提到了 affine.for外面。
+7.7 内存到寄存器转换
+内存到寄存器转換（mem2reg）本质上是对内存SSA 形式的优化，其核心是将非SSA 形
+式的内存访问操作转换为SSA形式的操作。通过该优化，不仅能够移除开销较大的内存访
+问，还能使后续的分析与优化工作更为便捷。此优化在LLVM 项目中得到了广泛应用，最初
+
+134
+第一部分 MLIR 基础知识
+由 Polygeist实现，随后在2023年被整合到社区当中。
+该优化算法可细分为4个步骤。这4个步骤又进一步分为两个阶段：分析阶段与修改阶
+段。其中，前两个步骤属于分析阶段，后两个步骤属于修改阶段。
+1）收集可转换的内存相关操作：例如，利用 alloca 操作分配栈内存空间，对于像 load、
+store 这样直接访问内存的操作，可替換为使用虛拟寄存器（虚拟寄存器即 alloca 操作的返回
+值）。一般而言，直接使用load、store 操作内存的指令可以被优化，但也存在特殊情况，比如
+先执行load 后紧跟cast 操作，此时二者都应被纳人优化范畴。因此在算法实现过程中，会借
+助 getForwardSlice0 函数获取所有相关联的操作。
+2）收集变量汇聚点：在构建SSA形式时，通常需要添加 PhiO 函数来处理汇聚变量。在
+MLIR 中，虽不采用PhiO 函数，而是借助基本块参数来处理汇聚变量，但同样需要收集变
+量的汇聚点。计算汇聚点采用迭代支配边界（Iterated Dominance Frontier,IDF）算法，此过
+程需要提供定义基本块（如 store 操作对应的基本块就是定义基本块）、初始活跃基本块（如
+load 操作所在的基本块即活跃基本块），然后通过 IDF 算法计算汇聚点（具体可参考《深人理
+解LLVM：代码生成》第4章）。计算完汇聚点后，下一步便是在汇聚点所在的基本块中添加
+基本块参数。
+3）定位操作定义：对于所有涉及内存使用的操作，都需要找到其对应的定义操作，利
+用被定义值来替换后续对内存的引用；如果值是被作为基本块参数使用，则要对基本块进行
+重构。
+4）替换与删除操作：使用定义操作产生的寄存器替换内存访问操作，并删除原有的内存
+访问操作。
+假设有一段待执行 mem2reg 优化的代码片段，如代码清单 7-10所示。
+代码清单7-10 待执行 mem2reg 优化的代码片段
+func.func ecycle （%argo: 164，%arg1:11，%arg2:i64）1
+%alloca
+memref.alloca （）：memref<i64>
+menref.store %arg2，%allocall:memref<164>
+cf.cond_br %argl，^bb1，^bb2
+^bb1：
+%use = memref.load %alloca［］
+：memref<i64>
+call @use （%use）：（164）->（）
+memref.store %argO，%alloca［］：memref<164>
+cf.br ^bb2
+cf.br ^bb1
+）
+func.func @use （8arg: 164） （ return ）
+代码清单7-10经 mem2reg 优化后，结果如代码清单7-11所示。
+〇
+参见 https://github.com/lvm/Polygeist,2025年5月访问。
+
+第7章 MLIR 中常见的通用优化技术
+135
+代码清单 7-11 代码清单 7-10执行 mem2reg 优化后的结果
+func.func @use （%arg0:164）｛
+return
+）
+func.func Bcycle （%argo: 164，%arg1: 11，%arg2: 164）1
+cf.cond_br %argl，^Db1 （%ar92:164），^Db2（%arg2 :164）
+^bb1 （%0:164）：11 2 preds：^bb0，^bb2
+cal1 @use （%0）：（164）->（）
+cf.br ^bb2 （%arg0:164）
+^bb2 （%1:164）：
+// 2 preds：
+^bb0，^bb1
+cf.br ^bb1 （%1 :164）
+）
+消除了。
+对比代码清单7-11 不难发现，经过优化后，代码清单7-10中与%alloca 相关的使用均被
+7.8 拓扑排序
+拓扑排序（topological-sort）是指将代码依据其使用情况进行排序。在 MLIR 中，某些区
+域的代码处于无序状态，通过执行拓扑排序，能够确保代码执行的正确性。例如，在ML.IR
+的图区域中，代码原本可以是任意顺序，经过拓扑排序后，便可按照先定义后使用的方式对
+所有代码进行排序。
+假设有一段待执行拓扑排序的代码片段，如代码清单7-12所示。
+代码清单 7-12 待执行拓扑排序的代码片段
+test.graph_region（
+%0 = "test.foo" （）
+（selected）：（）-> 132
+"test.bar" （%1，%0）
+（selected）：（132,132）->（）
+%1 = "test.baz" （）（selected）：（）-> 132
+代码清单 7-12 经拓扑排序后，结果如代码清单 7-13所示。
+代码清单7-13 代码清单 7-12 经拓扑排序后的结果
+module （
+test.graph_region（
+%0 = "test.foo" （）
+｛selected）
+： （）-> 132
+%1 = "test.baz"（）
+｛selected）
+： （）-> 132
+"test.baz" （%1，%0） Iselected）：（132,132）->（）
+对比代码清单7-13不难发现，代码清单7-12 中的代码已按照拓扑顺顺序重新进行了排布。
+
+136
+必
+第一部分 MLIR 基础知识
+7.9
+聚合类型的标量替换
+7.9.1 应用示例
+聚合类型的标量替换（sroa）是针对聚合类型（一般指数组、结构体）所进行的优化。此
+优化的核心在于当代码仅使用了聚合类型的部分信息时，通过优化，仅保留所使用的信息，
+而无须保留整个聚合类型。
+在MLIR 中，sroa 优化围绕 Ilvm 方言和memref 方言中的alloca操作进行。这是因为在
+Ilvm 方言中，alloca 操作可用于申请数组和结构体这类聚合类型；在 memref 方言中，alloca
+操作可用于申请memref类型。
+假设有一段待执行 stoa 优化的代码片段，如代码清单7-14所示。
+代码清单 7-14 待执行 sroa 优化的代码片段
+11vm.func @basic_array（）-> 132（
+%0 = 11vm.mlir.constant（1 :132）：132
+%1 = 11vm.alloca %0 x!11vm.array<10 × 132> （alignment = 8 :164）：（132）->
+I11vm.ptr
+%2 = 11vm.getelementptr inbounds %1［0,2］：（111vm.ptr）-> 111vm.ptr， ！11vm.
+array<10 x 132>
+%3 = 11vm.load %2:111vm.ptr -> 132
+11vm.return %3:132
+］
+可以看到，代码清单7-14中声明了一个长度为10的数组，但实际仅用到了数组的第2
+个元素，因此可以将数组替换为单个元素。代码清单 7-14经过 sroa 优化后，得到的结果如代
+码清单7-15所示。
+代码清单 7-15 代码清单 7-14 执行 sroa 优化后的结果
+module｛
+11vm. func ebasic_array （）-> 132 1
+%0 = 11vm.mlir.constant （1:132）：132
+%1 = 11vm.alloca %0 x 132：（132）->！11vm.Ptr
+%2 = 11vm.load %1:111vm.ptr -> 132
+11vm.return %2:132
+对比代码清单7-15 不难发现，代码清单7-14 中的数组操作已被替换为针对单个元素的分
+配操作。
+7.9.2 实现过程
+在MILIR框架中，sroa 的实现过程大致如下。
+
+第7章 MLIR 中常见的通用优化技术 必137
+1.寻找可替换的聚合类型
+（1）操作可替换性判断
+sroa 要先确定相关操作是否具备可替换性。若不可替换，后续操作便无意义。聚合类
+型的起始点是分配操作。在 MLIR 中，关键锚点是 alloca 操作，仅当 alloca 操作分配的是聚
+合类型对象时，才会考虑进行替换。为了能够快速甄别哪些操作可被替换，MLIR引入了
+DestructurableAllocaOpInterface 接口。只有实现了该接口的 alloca 操作，才能够参与聚合类型
+的替换优化。
+（2）分配类型分析
+对于确定可被替换的 alloca 操作，还需进一步剖析其分配的类型。在 Ivm 方言中，聚合类型
+主要针对数组和结构体；而在 memref 方言中，只有 memref 类型属于聚合类型，需要深人分析。
+在MLIR 中，只有实现了 DestructableTypelnterface 接口的类型，才有资格参与聚合类型优化。
+（3）元素类型信息收集
+1）字段访问操作分析。对字段访问操作展开分析，若存在此类访问，则进行信息收集。
+MLIR 通过 DestructurableAccessorOpInterface 接口标识相关操作，如 1Ivm 方言中的gep操作
+以及 memref 方言中的load 和 store 操作都在此列。需要注意的是，对于 1lvm 方言中的gep 操
+作，还需额外考虑内存访问的安全性。为此，MLIR 引入了 SafeMemorySlotAccessOpInterface
+接口，并要求操作实现安全性判断方法。
+2）整体聚合类型 IR分析。直接使用整个聚合类型的 IR 同样可作为候选分析对象。
+3）前向切片（Forward Slice）分析。对 alloca 操作的结果进行前向使用依赖分析。要求
+使用者需实现 PromotableOpInterface 接口，以便判断其是否可被提升。进一步地，若分析表
+明某个操作可以被安全移除，则表明该操作满足替换条件。
+2. 替换聚合类型
+（1）为使用点分配 alloca
+对收集到的使用点执行 alloca 分配操作。例如，若存在对 alloca分配的数组的单个元素的
+load操作，可将其替换为一个新的 alloca 操作。不过在此过程中，需要先新增一个 alloca 操作。
+（2）使用点的拓扑排序与可移除性判断
+对收集到的使用点进行拓扑排序，然后进行逆向遍历（确保操作之间的依赖关系不受影
+响），并依次判断每个使用点是否能够被移除。若满足条件，则将其移除。
+7.10 内联
+7.10.1 应用示例
+内联（即 inliner）是优化过程中极为重要的一种手段，不仅能够降低函数调用所产生的
+开销，还能为后续优化创造更多契机。
+
+138
+第一部分 MLIR 基础知识
+假设有一段待执行内联优化的代码片段，如代码清单7-16所示。
+代码清单7-16 待执行内联优化的代码片段
+func.func @foo （%a:memref<10x10xf32>，%b:memref<10xf32>，%c:memref<10xf32>）（
+func.cal.1 Bfoo_0（%a，%b）：（memref<10×10x£32>，memref<10xf32>）->（）
+func.cal1 @foo_1（%b，
+：（memref<10xf32>，memref<10xf32>）
+return
+］
+func.func private efoo_0（%a:memref<10x10xf32>，
+：memref<10xf32>）｛
+affine.for %i0 = 0 to 10 1
+affine.for %i1 = 0 to 10 1
+%v0 = affine.load %［%i01
+： memref<10xf32>
+%vl = affine.load %a ［%i0，
+%11］：memref<10x10xf32>
+%v3 = arith.addf %v0，%v1：£32
+affine.store %v3，%b ［%i01:memref<10xf32>
+return
+］
+func.func private @foo_1（%b:memref<10xf32>，%c:memref<10xf32>）｛
+affine.for %i2 = 0 to 10 1
+%v4 = affine.load %b ［%i2］：memref<10xf32>
+affine.store %v4，%c %i2］：memref<10xf32>
+］
+return
+］
+代码清单7-16 经内联优化后，结果如代码清单7-17所示。
+代码清单7-17 代码清单7-16 执行内联优化后的结果
+module ｛
+func.func Bfoo （%a: memref<10×10xf32>，%b:memref<10xf32>，%c:memref<10x£32>）（
+affine.for %i = 0 to 101
+affine.for %j= 0 to 101
+%0 = affine.load %b ［%i］：memref<10xf32>
+%1= affine.load %a ［%i，%］：memref<10×10xf32>
+%2 = arith.addf %0，%1：£32
+affine.store %2，%b［%i］：memref<10xf32>
+affine.for %i = 0to 10 1
+%0 = affine.load %b ［%i］：memref<10xf32>
+affine.store %0，%c［%］：memref<10xf32>
+return
+］
+对比代码清单7-17 不难发现，代码清单7-16中的函数 f0o_00和 f00_10均被内联至函数
+foo0中。
+
+第7章 MLIR 中常见的通用优化技术
+139
+7.10.2 实现过程
+内联的实现过程并非简单之事。在MLIR 中，内联是以SCC（Strongly Connected
+Component，强连通分量）为粒度来开展的。SCC 的处理略显复杂，例如，当调用图形成类
+似A一B C一A的循环结构时，对该结构进行内联就颇为棘手。因为在内联过程中不仅
+需要确保转换后的语义正确性，还得保证内联能够在有限步骤内终止。
+在处理循环调用的内联时，采用自底向上的顺序依次处理各个调用，即按C、B、A 的顺
+序进行。首先对函数C进行内联处理，也就是将A的实现内联到C中，得到C一B的调用
+关系；接着处理函数B，把C的实现内联到B中，得到B一B的调用关系；最后处理函数
+A，将B的实现内联到A中，得到A一B的调用关系，这便是最终内联的结果。在处理过程
+中，为防止出现无限循环内联的情况，内联过程会记录已处理过的函数。一旦某个函数已经
+被内联，就终止对该函数的内联操作。
+具体算法过程如下。
+（1）构建调用图和强连通分量
+调用图和 SCC的构建依赖操作所实现的 CallOpInterface、CallableOpInterface 以及 Symbol
+接口。
+（2）计算可内联的函数
+1）确定可肉联的被调用者（callee）：实现 CallableOpInterface 接口的操作属于被调用者
+操作。对于这类操作，必须确保其定义的符号在未被使用时能够被移除。如果符号被使用，
+表明该操作在外部处于活跃状态，那么就不能被内联。
+2）收集可内联节点：在调用图的每个节点中收集那些可以进行内联的节点，后续将对这
+些节点执行内联操作。
+（3）进行内联准备
+1） 预处理优化：默认情况下，内联器会先执行归一化操作。
+2）内联准备：以SCC为粒度，依次对其内联情况进行处理，并在此过程中计算调用操
+作、调用点以及目标点。
+（4）执行内联操作
+1）避免重复肉联：使用 InlineHistory 记录已经内联的函数，以避免对函数进行重复内联。
+2）代码重构：处理调用参数和返回值，将代码重构为调用点的一个区域，并处理该区域
+的终止操作，从而完成内联。
+3）清理与更新：删除未使用的调用点，并对 SCC等相关信息进行更新。
+内联优化适用于任意存在调用其他操作的操作。在 ML.IR 中，方言定义了多个接口，包括
+isLegalToInline、handleTerminator、materializeCallConversion、handleArgument、handleResult、
+processlnlinedCallBlocks 等。其中，若要支持内联，方言必须实现 isLegalTolnline 和 handle
+Terminator 这两个接口。那么，为什么要将内联功能定义为方言接口而非操作接口呢？这是因
+
+140
+必
+第一部分 MLIR 基础知识
+为内联过程需要跨越不同的操作区域，而操作接口仅能对单独的操作区域起作用。
+7.11
+稀疏条件常量传播
+在MLIR 中，稀疏条件常量传播（即 sccp）基于数据流分析实现。不过，MLIR 中的sccp
+与传统的 sccp（可参考《深人理解LLVM：代码生成》第3章）存在差异，其实现更为复杂，
+主要体现在以下3个方面。
+1）IR 结构差异导致的分析复杂性：MLIR 的IR 结构由操作、区域和基本块3种类型构
+成嵌套层次，这与传统 IR 不同（如LLVM IR 不包含区域信息）。特别地，MLIR 的区域也有
+分支和聚合。因此，在进行数据流分析时不仅要考虑基本块的分支和聚合情况，还需顾及区
+域的分支和聚合，这使得 MLIR 中的数据流分析更复杂。
+2）分析框架带来的复杂性：MIL.IR 提供了数据流分析框架，该框架支持对多种分析进行编
+排，即通过多种分析的组合来实现一个功能。例如，sccp 是死代码分析（Dead Code Analysis，
+DCA）与稀疏常量传播（SCP）的组合，这种组合方式增加了数据流分析实现的复杂性。
+3）全局流不敏感分析带来的复杂性：MLIR 中的sccp 属于全局流不敏感分析，这意味着
+MLIR 的数据流分析框架还需处理由操作调用构成的调用图，进一步加大了实现的复杂程度。
+接下来将简要介绍 MLIR 数据流分析框架和SCCP 的实现。
+7.11.1 MLIR 数据流分析框架
+2022年之前，MLIR 社区虽已存在数据流分析框架，但其实现方式不够简洁。后来，Jeff
+Niu 提出了一种新的数据流分析框架，该框架的主要特点在于引人了可组合的分析架构。
+1. 新型数据流分析框架的理论基础
+传统的数据流方式可以描述为
+SH（Pnti）=S，（Pnti）Ufop［S.（Pn+i）］
+式中，S，代表多种数据流分析的状态；fop 是针对操作的转移函数，下标i表示迭代次数；P，表
+示第n个程序点。
+数据流的终止条件是到达不动点，即 SiH（Pnti）=S（Pnti）。
+在 MLIR框架中，设计目标之一是支持多种数据流分析的组合。假定存在两种分析，它
+们所产生的状态数量非常庞大。我们将所有可能的状态集合记为S‘，与之对应的转移函数分
+别为f。和f60在fop［S'（Pn）］中，S'可表示为S'=｛Sa，S。，•••｝，Jop则可表示为5op=fnf。。所以，
+JopLS"（p.）］可以表示为（f.nf。）［S'（Pn）］，进一步可展开为f。［S'（pn）1nf［S'（pn）］。不过，在此需
+要留意的是，f。或者f。只是S'中部分状态的转移函数。对于介而言，无意义的状态应当予以
+忽略。因而，可将数据流方程泛化为：
+Siti（Pnti）= S/（Pnti）U Jol S（pn）lnf ［S.（Pn］n：•
+
+第7章 MLIR 中常见的通用优化技术 141
+2. 新型数据流分析框架的实现
+MILIR 对新的数据流分析框架进行了抽象，主要涵盖以下内容。
+（1）程序点
+程序点用 Generic Program Point 表示，它刻画了数据流分析过程中所处理的基本单元。以
+死代码分析为例，该分析通常以基本块为粒度展开，此时就可将基本块视作程序点。此结构
+不仅用于描述分析对象的相关信息，还会记录其对应的代码位置信息。
+（2）分析状态
+分析状态用 AnalysisState 表示，用于描述数据流分析中变量所处的状态。比如在死代码
+分析中，每个程序点可能呈现出 Unknown（未知）、Live（活跃）、Uninitialized（未初始化）
+等状态。同时，AnalysisState 还定义了状态之间的并（meet）和交（join）操作。鉴于 MLIR
+支持多种分析，所以需要记录与分析状态相关联的转移函数，以便在后续状态转移过程中能
+够准确应用对应的语义规则。
+（3） 转移函数
+转移函数用 DataFlowAnalysis 表示，用于描述数据流分析中针对特定操作或指令的状态
+转移规则。
+（4）不动点求解器
+不动点求解器用 DataFlowSolver 表示，它负责对多种分析进行求解，不断更新各程序点
+的分析状态，直至所有分析的状态达到不动点为止。
+当前 MLIR 已支持的分析类如图7-1所示。
+DataFlowAnalysis
+SparseForward
+SparseBackward
+DenseForward
+DeadCodeAnalysis
+ConstantPropagation
+IntegerRange
+图7-1 MLIR 已支持的分析类
+各个分析类说明如下。
+口 DeadCodeAnalysis：死代码分析类。它依据常量信息对控制流展开分析，最终输
+出活跃信息与前驱信息。
+口 SparseForward：稀疏前向数据流分析类。作为一个基类，它提供基于SSA 形式
+的前向数据流分析，此分析属于全局数据流分析。开发者可以通过继承该类来实
+现自定义的数据流分析。
+口 SparseBackward：稀疏后向数据流分析类，同样是一个基类。它提供基于SSA形
+
+142
+必
+第一部分 MLIR 基础知识
+式的后向数据流分析，也属于全局数据流分析。开发者可通过继承此类实现自定
+义的数据流分析。
+口 ConstantPropagation：
+常量传播类，继承自 SparseForward类，用于实现常量折
+叠优化。
+口 IntegerRange：整数范围求解类，继承自 SparseForward类，负责实现整数范围内
+的求解。
+口
+DenseForward：稠密前向数据流分析类。作为基类，它提供非SSA形式的前向
+数据流分析，同样是全局数据流分析。在实际场景中，当分析目标不具备SSA属
+性（如在 flang 编译器中对数组分配位置进行优化）时，稠密数据流分析可通过强
+制更新所有程序点的状态来确保分析完备性。开发者可通过继承此类来实现自定
+义的数据流分析功能。
+7.11.2
+SCCP的实现
+1. 死代码分析
+死代码分析属于基于条件变量的数据流分析，在分析过程中会考虑程序的控制流。当分
+支条件为常量时，便可确定程序的运行路径，从而更为激进地识别出更多死代码。此外，死
+代码分析属于全局数据流分析，这意味着它会考虑操作间的调用情况。
+死代码分析会产生两类信息。
+1）活跃信息（Executable）：主要用于描述基本块和控制流图是否活跃。其中，控制流
+图由基本块的跳转和汇聚信息构成。在ML.IR 框架中，此类信息由 BranchOpInterface 接口修
+饰的操作表示。
+2）前驱信息（PredecessorState）：主要用于描述基本块和操作的前驱信息。在 MLIR 框
+架中，由RegionBranchOpinterface接口修饰的区域跳转操作，构成调用图的函数调用操作，
+以及操作内部基本块间的执行顺序依赖都会涉及前驱信息。
+在死代码分析过程中，分析器需要记录转移函数与状态之间的依赖关系，所有被分析的
+基本块都要进行记录。在不动点迭代过程中，算法会对基本块的活跃信息进行更新。
+死代码分析的工作示意图如图 7-2所示。
+Executable
+ConstantValue
+DeadCodeAnalysis
+PredecessorState
+描述基本块和控制流图
+是否活跃
+描述基本块和操作的
+前驱信息
+从变量值为常量的初始状态
+开始进行分析
+图7-2 死代码分析的工作示意图
+
+第7章 MLIR 中常见的通用优化技术必
+143
+2. 稀疏常量传播
+稀疏常量传播基于活跃信息和前驱信息来传播常量，依据 IR 结构执行 meet 和join操作。
+稀疏常量传播的工作示意图如图7-3所示。
+Executable
+SparseForward
+PredecessorState
+State
+State描述了稀疏常量
+传播后的信息
+图7-3 稀疏常量传播的工作示意图
+3.scp
+死代码分析基于常量分析，输出为活跃信息和前驱信息；稀疏常量传播基于活跃信息和
+前驱信息，输出常量信息。所以将它们组合，便可以方便地实现 sccp。sccp 的工作示意图如
+图7-4所示。
+Executable
+DeadCodeAnalysis
+SparseForward
+PredecessorState
+ConstantValue
+图 7-4 sccp 的工作示意图
+测试结果显示，采用新的数据流分析框架后，性能提升了S%以上（数据来源于 RFC®）。
+然而，新的数据流分析框架并非十全十美，也存在一些显著不足，其中最典型的问题如下。
+1）实现难度较大：该数据流分析框架较为抽象，增加了实现难度。例如，开发者需要自
+行定义分析状态与转移函数，其中转移函数的实现颇具挑战。
+2）缺乏迭代顺序控制：当前的数据流框架不支持对迭代顺序的控制，而这一需求在某些
+特定场景中极为关键。比如，对依赖图进行分析能够取有助于快速达到不动点的信息，此
+时迭代顺序的控制就显得尤为重要。
+3）运行时开销较大：数据流分析对所有信息都进行了抽象处理，这在实际运行中会带来
+一定的开销。
+尽管数据流分析框架已经历多次迭代，但未来仍有可能发生较大变动。新型数据流框架
+的起源可追溯至2022年，Jeff 在社区发起了 RFC（Request For Comments，请求评议），旨在
+为MLIR增添数据流分析功能。此次 RFC引发了广泛讨论，众多社区成员参与其中，讨论细
+节对于理解 MLIR 数据流框架大有裨益，感兴趣的读者可参考相关 RFC。此外，在2023年4
+◎参见 https://discourse.llvm.org/trfc-a-dataflow-analysis-framework/63340，2024年5月访问。
+
+144
+必
+第一部分 MLIR 基础知识
+月的LLVM 峰会上，Jeff 和 Tom 介绍了数据流分析框架与 sccp，读者如需了解详细内容，可
+查阅相关资料『。
+7.12
+本章小结
+本章重点介绍了 MLIR 所提供的各类优化功能，如归一化、控制流下沉、循环不变量外
+提、内联以及数据流分析等。鉴于 MLIR采用SSA形式，多数优化在实现上与传统优化算法
+近乎一致。然而，MLIR 中的数据流分析与传统的数据流分析存在较大差异，主要原因在于其
+IR 结构引人了区域概念，这使得数据流分析需开展额外工作。此外，ML.IR 为数据流分析增
+添了分析组合特性，而这些是传统数据流分析未曾涉及的内容。
+注意：实际上区域的引人也会改变支配关系，但目前MLIR 忽略了这一点。对该部分内
+容感兴趣的读者可参考相关资料°。
+e參见 https:/Aivm.ong/devmtg/2023-05/slides/TechnicalTalks-May 10/07-TomEccles-JeftNiu-ML.IRDataflowAnalysis.pdl，
+2024年5月访问。
+e 参见 https://lvm.ong/devmtg/2023-05/slides/Quick Talks-May10/01%20-Multijple-Exi%20MLJR%20Blocks-BurOL.LVM%20
+2023.pdf，2024年5月访问。
+
+第二部分 Tant2
+MLIR方言详解
+MLIR 之所以流行，根本原因之一在
+于它提供了一套基础方言体系，方言个数
+接近50个，涵盖了硬件处理、优化处理、
+内存管理以及高级业务处理等。与此同
+时，MLIR 框架在很大程度上完成了方言
+的降级与优化工作。MLIR 的使用者仅需
+将自身业务代码接人 MLIR 的高级业务方
+言，便能够借助 MLIR 实现一款基础的编
+译器，随后依据领域特性实施领域相关优
+化，进而达成高性能编译器的应用需求。
+以 TensorFlow 为例，在 TensorFlow 2.0中，
+借助 MLIR 实现 AI编译器。
+目前 MLIR 方言接近50个，方言功
+能全景图如下所示。
+•••••••••••••••••
+
+146
+第二部分 MLIR 方言详解
+omp
+mpi
+10SA
+acC
+~ml_program
+元编租
+transform
+linnlg
+shape
+pd
+sparsc_tcnsor
+pdl-intcrp
+complcx
+tcnsor
+1 affinc
+irdl
+indcx
+moth
+mcmrcf
+arith
+其他
+dlti
+vCCLOT
+mesh
+scf
+8PU
+ub
+func
+pr
+amdgpu
+nvgpu
+cf
+aSynC
+quant
+1lvm
+nvvm
+rocd.
+aVX
+x86vcctor
+ar_svc
+nCnO
+xcgpu
+arm_smc
+spirv
+polynomial
+LLVM IR
+SPIRV
+在上图中，方言之间的连线代表方言降级，不过图中并未呈现某些涉及方言提升的优化
+内容。另外，鉴于方言降级过程极为复杂，笔者在该图中仅列出了部分降级路径。更为详尽
+的介绍将在第8至12 章展开，届时在介绍每个方言的上下游关系时会深入阐述。为便于讲
+解，在此将MLIR 方言大致划分为6类，具体内容如下。
+（1）业务接人方言
+业务接人方言用于将业务代码接人 MLIR 框架所提供的方言体系，将在第8章介绍。
+以AI编译器为例，还可以分为：
+1）深度学习框架中间层：包括 tosa、stablehlo、ml_program 相关方言。其中，tosa和ml_
+program 由 MLIR 社区提供，stablehlo 则由 OpenXLA社区提供。
+2）深度学习框架上层：涵盖 torch、xla-hlo 相关方言。它们作为相应AI模型降级到
+MLIR 的接人层，分别适配不同的AI模型。
+对于传统应用来说，MLIR 框架提供了 acc、mpi、omp 等方言。
+（2）优化方言
+优化方言旨在提供公共优化能力，将在第9章详细介绍，主要包括：
+1）循环优化：affine 方言针对循环提供多面体优化。
+2）分块优化：vector 方言针对数据分块进行优化。
+3） 线性算法优化：linalg方言针对线性算法实施优化。
+4）其他优化：例如 bufferization 方言实现缓存优化。
+（3）结构方言与数据方言
+结构方言与数据方言用于表示程序控制流、数据及内存处理以及基础类型和运算功能，
+将在第10章详细介绍，具体可以分为：
+
+第二部分 MLIR 方言详解 •147
+1）结构相关方言：scf（标准控制流）方言、cf（控制流）方言以及 func方言。其中，scf
+方言用于描述程序的控制流，可描述循环、分支等，抽象程度较高；cf方言主要描述分支，抽
+象程度较低，通常 scf方言会降级到cf方言；func 方言用于描述函数定义及函数调用。
+2） 数据相关方言：tensor、memref、spare_tensor、shape、math 和 arith 等方言用于描述程
+序中的高级/ 基础数据结构、基础运算。
+（4）目标输出方言
+目标输出方言主要用于将MLIR 代码降级为LIVM IR，将在第11 章详细介绍，可以
+分为：
+1） Ilvm 方言负责将 MLIR 代码降级为通用的 LLVM IR。
+2）gpu、nvgpu、nvvm、arm_sme、avx512、amdgpu 等方言则将 MLIR 降级为特定硬件架
+构的 LLVM IR（通常通过内建函数实现）。
+（5）元编程方言
+元编程方言为 MLIR 框架提供便利处理功能，将在第12 章详细介绍，主要包括：
+1）方便开发者使用 ML.IR的方言：包括pdll、pdl_interp、irdl相关方言。其中，pdl 方言
+便于开发者实现模式匹配，irdl 方言方便开发者实现方言和操作，而pdl_interp则将用pdl 方
+言书写的模式匹配并转换为执行效率更高的方言。
+2）方便开发者扩展MLIR 的方言：transform 方言基于动态方言特性，允许开发者针对
+MLIR 已有的方言进行扩展，通常用于扩展方言的模式匹配。
+（6） 其他方言
+除上述5类方言外，MLIR 社区还有一些方言暂时无法归人以上分类中，本书将它们称为
+其他方言，主要有dlti、mesh、ub、ptr、async、quant 和 polynomial 方言，将在附录介绍。
+本部分还会涵盖方言降级（convert）、变换（transform）及 MLIR 到 LLVM IR 的翻译
+（translate）。
+值得指出的是，从方言功能的角度来看，大体上可将方言分为两类：一类是与应用业务
+相关的方言（例如 tosa、ml_program 等，这些属于 AI领域）；另一类是公共方言（例如Scf、
+cf、memref、affine 等）。MLIR 框架作为编译器开发的基础框架，不应包含业务领域方言，业
+务领域方言应归属于特定的编译器项目。所幸 LIVM 社区近期已意识到这个问题的严重性，
+现已成立专门的组织来管理和维护 MILIR 社区的发展。
+
+口口
+口
+Chgtcs &
+口
+口
+第8章
+业务接入方言
+本章将介绍具体的业务接人方言。
+8.1 业务接人方言概述
+目前，MLIR 社区提供了5种业务接人方言，具体如下。
+口 tosa：最初由ARM公司提议，是对接机器学习而引人的张量操作标准集合。引
+人tosa 方言，能够方便不同 AI框架运用 MLIR。
+口 ml_program：用于定义机器学习中程序的结构与类型。因为它并不定义与计算相
+关的操作，所以与tosa 方言形成互补关系。
+口 mpi：定义了 MPI 进行消息传递的操作，从而将MPI 程序接人 MLIR 体系。
+aCC：定义了 OpenACC 并行编程所使用的操作，从而将 OpenACC程序接人MLIR
+体系。
+口 omp：定义了 OpenMP 并行编程所使用的操作，从而将 OpenMP 程序接人 MLIR
+体系。
+MLIR 社区中与机器学习相关的方言有tosa 和ml_program这两个，而其余3个方
+言（mcp、acc、omp）则用于对接传统并行编程，并且它们仍处于持续演化的过程中。ml
+program 方言是对 tosa 方言的补充，仍处于演化阶段，MILIR 社区尚未实现其优化与降级过程，
+
+第8章 业务接入方言心149
+所以本书不再对 ml_program 方言®展开介绍，本章仅聚焦于 tosa 方言。
+8.2
+tosa 方言
+tosa 方言作为张量操作的标准集合，在其设计过程中主要追求以下3个目标。
+1） 操作集合功能完备：tosa 方言中的操作并非随意定义。标准制定者在对一些框架的模
+型进行分析后，统计了各类操作的使用频率，并选取高频操作构建了一套公共操作集，期望
+通过这套操作覆盖相关模型。当前，tosa 方言中的操作可分为计算、归约、逐元素计算、比
+较、控制流等几类。
+2）单个操作功能最小化：为便于tosa 方言适配不同的硬件平台，操作应保持功能最小
+化，尽量避免包含复合功能（复合功能可通过编译器的融合操作来实现）。这样既有利于硬件
+平台的代码生成与优化，也减少了大量冗余操作的定义。为确保操作集的最小化，标准制定
+者对众多硬件平台展开了分析。
+3）明确计算精度规范：计算精度在机器学习中至关重要，是模型量化和收敛的关键依
+据。目前，tosa 方言正在不断完善这方面的相关信息。
+我们探讨设计原则时，表述往往较为筒单，期望所设计的操作能够保持正交性，以达成
+理论上近乎完美的设计。然而，现实情况错综复杂，在设计过程中还需兼顾其他诸多因素，
+如模型接人tosa 方言的难易程度、序列化后的大小以及模型的还原度等。
+tosa 方言旨在提供一组面向张量的操作，且确保这些操作能够在不同硬件上执行。同时，
+tosa 兼顾了AI模型执行所需的一些控制逻辑操作。例如，几乎所有AI 模型都需要条件判断
+（cond_if） 和循环结构（while_loop）等操作，因此tosa 方言中也配备了此类操作，其主要目
+的在于最大程度地与AI模型保持一致。tosa方言的规范文档®详细阐述了其支持的数据类型、
+操作集合以及所需通过的测试。
+tosa 方言提供的操作数量较多，接近80个。其中，部分操作层级较高，基本可与AI模
+型的算子直接对接，像 conv2d/conv3d（卷积操作）、arg_pool2d/max_pool2d（平均池化/最大
+池化）、sigmoid（激活函数）等；另一类操作主要是为方便与AI 模型进行对接，如 argmax（沿
+维度取最大值）、clamp（提供饱和运算，主要用于 relu（ 等激活函数的降级）、matmul（矩阵
+乘法）、f2df2d（傅里叶变换/实数傅里叶变换）、transpose（转置）等；还有部分操作聚
+焦于张量运算，如 abs（逐元素取绝对值）、add/sub/mul/int_div（逐元素加减乘除）、bitwise_
+and/bitwise_not/bitwise_or/bitwise_xor（逐元素进行逐位逻辑操作）、logical_and/logical_left_
+shiflogical_not/logical_or/logical.
+Lright_shif/logical_xor（逐元素进行逻辑操作）、1og/exp/pow/
+© 若读者将 AI模型降级 ml_program 方言，则需自行完成 ml_program 方言中操作的降级实现。对 ml_program
+方言感兴趣的读者可参考iree 项目。该项目提供了 ml_program 方言的降级示例。项目网址为 https:/github.
+com/iree-org/iree，2025年3月访问。
+©參见 https://www.mlplatform.org/tosa/tosa_spec.html,2025年3月访问。
+
+150必
+第二部分 MLIR 方言详解
+sin/cos/tanh/ceil/floor（逐元素执行函数运算）等。由于本书难以逐一介绍所有操作，建议读者
+参考 tosa 方言的规范文档。
+8.2.1 上下游关系
+tosa 方言通常作为AI模型的接人层，其上游要么是AI模型，要么是其他自定义的高级
+方言。tosa 方言的下游主要是linalg 方言，因为 linalg 方言定义的操作基本上能够涵盖 tosa 方
+言的绝大部分操作。不过仍有少部分操作需要降级为其他方言，包括 arith、scf、ml_program
+和 tensor 方言。tosa 方言的上下游关系如图8-1所示。
+tosa
+linalg
+tensor
+scf
+tosa 方言的上下游关系
+arith
+ml_ program
+图 8-1
+tosa 依据操作，可以降级为以下方言。
+口 arith 方言处理tosa 方言中的ApplyScale 操作，通过 applyScaleGenericOpConverter
+和 ApplyScale32BitOpConverter 这两个转换器实现降级。
+口 scf 方言处理tosa 方言中if、scatter 和while 操作的降级。
+口
+ml_program 方言处理tosa 方言中 variable、variable Write 以及 variableRead 操作
+的降级。
+口
+tensor 方言处理tosa 方言中 concat、pad、reshape 和 slice 操作的降级。
+口 linalg 方言处理tosa 方言中其他操作的降级。
+8.2.2优化
+tosa 方言提供了6个优化策略，具体说明如下。
+1） tosa-infer-shapes：该优化旨在对使用tosa 方言的操作进行形状推导，力求获取静态形
+状信息。其实现与10.2.8节所讨论的 shape 方言略有差异。此优化思路主要基于以下事实。在
+builtin 方言中，tensor类型继承自 shape 类型，这使得我们能够从 tensor 类型中获取形状信息；
+此外，tosa 方言中包含 cond_if、while_loop 等操作，这些操作的不同分支在降级过程中可能
+无法获得准确形状信息，从而使用了未知信息，但实际上这些形状有可能被推导出来；而且，
+tosa 方言中的部分操作实现了 shapeInterface 接口，该接口提供了操作返回值的类型，借助这
+一信息可进一步推导形状。
+2） tosa-layerwise-constant-fold：此优化针对 tosa 方言中的特定操作（如 transpose 操作，
+
+第8章 业务接入方言心
+151
+reduce 系列操作等）执行常量合并，以减少计算量。在某些操作的常量折叠过程中，有可能
+生成新的常量张量。
+3） tosa-make-broadcastable： 若 tosa 方言中的操作数的类型不一致，tosa-make-broadcastable
+优化会通过插人 reshape 操作来变换不一致的操作数，以确保运行结果的正确性。此优化通常针
+对二元操作进行。
+4） tosa-optional-decompositions：在tosa 方言中，tosa-optional-decompositions 优化会将
+一些高级操作分解为低级操作。例如，对于conv2D 操作，当卷积核为1x1时，该优化会将
+conv2D 操作分解为 reshape 等操作，以便于后续的优化处理。
+5）tosa-reduce-transposes：该优化致力于减少 tosa 方言中 transpose 操作的数量，它通过
+分析 transpose 操作的引用链（通常在 reshape 操作处终止分析），对 transpose 操作进行合并与
+优化。这在 NHWC和 NCHW 等布局转换场景中尤为有用。
+6） tosa-validate：此优化对tosa 方言的操作进行验证，确保每个操作都符合相应的语法
+和语义。
+8.2.3
+降级示例
+实际上，tosa 方言作为接人方言，已在众多项目中得到了广泛应用。例如，TensorFlow 的
+一份早期文档°就介绍了 TensorFlow 算子与 tosa 方言操作之间的映射关系。本节使用代码清
+单8-1 所示的一个简单示例来演示tosa 方言的降级过程。
+代码清单 8-1 tosa 方言的降级过程
+func.func @matmul（%argo: tensor<1x5x3xf32>，%argl:tensor<1x3x6x f32>）->
+（tensor<1x5x6xf32>）（
+%a_zP = "tosa.const"（） <lvalues = denses0.0>
+：tensor<1xf32>］>：（）->
+tensor<1xf32>
+%b_zP = "tosa.const"（）
+<｛values = denses0.0>
+： tensor<1xf32>｝>：（）->
+tensor<1xf32>
+%0 = tosa.matmul %argo，%argl，%a_zP，%b_zP：（tensor<1x5x3xf32>，tensor
+<1x3x6xf32>，tensor<1xf32>，tensor<1xf32>） -> tensor<1x5x6xf32>
+return %0 : tensor<1x5x6xf32>
+代码清单8-1 的功能较为简单，即对两个 tensor 类型的参数 %argO、%argl 执行 matmul运
+算。然而，tosa 方言中的matmul 有着自身的实现规范：它接收 4个参数，其中第1、2个参
+数为矩阵，且要求这两个矩阵的形状分别为N*H*C、N*C*W，运算得到的结果矩阵形状为
+N*H*W；第3、4个参数为类型标志信息，均为一维张量，用于确保不同硬件在相同数据类
+型下执行时能够产生一致的结果。当对应的矩阵类型为 int8 时，标志信息的张量值非零，否
+则张量值为零。同时，tosa 方言还定义了不同输人类型在计算后输出的数据类型规范（涉及类
+参见 https://fossies.org/inux/tensorfow/tensorfow/compiler/mlir/tosa/g3doc/legalization.md, 2025 年3月访问。
+
+152
+第二部分 MLIR 方言详解
+型提升的计算规则）。例如，若两个输人矩阵类型为fp16，累加器类型为 fp16，则输出矩阵类
+型为 印16；若两个输人矩阵类型为f16，累加器类型为 fp32，则输出矩阵类型为 fp32。
+鉴于 linalg 方言中的batch_matmnul能够完成 matmul 操作（参见第9章介绍），因此可以
+将 tosa 方言的 matmul 操作降级为 linalg 方言中的batch
+__matmul操作。
+代码清单8-1 经过 mlir-opt 工具降级为 linalg 方言（使用的参数为 -pass-pipeline="builtin.
+module（func.func（tosa-to-linalg-named））"），得到的结果如代码清单8-2所示。
+代码清单 8-2 代码清单8-1 从tosa 方言降级为 linalg 方言后的结果
+module｛
+func.func @matmul（%argo: tensor<1x5x3xf32>，%argl: tensor<1x3x6xf32>） ->
+tensor<1x5x6xf32>｛
+%0 = "tosa.const"（）<｛values = dense<0.000000e+00>：tensor<1xf32>｝>：（）->
+tensor<1xf32>
+%1 = "tosa.const" （）<｛values = dense<0.000000e+00>：tensor<1xf32>｝>：（）->
+tensor<1xf32>
+/1先申请一个结果矩阵，并将其初始化为0
+%cst = arith.constant 0.000000e+00
+：£32
+%2 = tensor.empty （）：tensor<1x5x6xf32>
+%3 = linalg.fill ins（%cst： f32） outs （%2: tensor<1x5x6xf32>） -> tensor
+<1×5x6xf32>
+11使用batch_matmu1完成matmu1操作
+%4 = 1inalg.batch_matmul ins （%argo， %arg1:tensor<1x5x3xf32>，tensor<1x3x6xf32>）
+outs （%3 :tensor<1x5x6xf32>）-> tensor<1x5x6xf32>
+return %4 : tensor<1x5x6xf32>
+在代码清单8-2中，根据tosa 规范，当tosa.matmul 操作中输人矩阵的类型为32时，其
+输出类型也为 f32，此时该操作会被降级为 linalg.batch
+_matmul ；如果 tosa.matmul 操作中输人
+矩阵的类型为 int8，则会被降级 linalg.quantized
+Lbatch
+Lmatmul（此过程涉及额外类型转换）。
+注意：在代码清单8-2 中，%0、%1属于死代码，可以使用cse 优化将其消除。
+最后，我们对tosa 方言的 matmul 操作与 linalg 方言的batch
+Lmatmul 设计稍做比较，借此
+推断这两个方言的设计理念。tosa 方言的 matmul 操作用于处理输人的tensor类型的三维矩阵。
+在实际处理时，该操作会将三维矩阵分为N个二维矩阵进行乘法运算。这一设计与真实的AI
+业务基本相符。
+linalg 方言中存在多个与matmul 相关的操作。其中，batch_matmul 操作针对三维矩阵进
+行乘法运算，matmul操作则用于二维矩阵乘法运算，还有一些由batch_matmu、matmul 和
+transpose 组合而成的操作。在 linalg 方言中，这些操作被称为命名操作，它们针对特定的输人
+实现特定的功能，本质上是 linalg 方言中 generic 操作的特例化形式，而 generic 操作本质上是
+对完美循环的通用抽象。
+由此，我们可得出一个简要结论：tosa 方言的设计目标是服务于机器学习框架，因此其操
+
+第8章 业务接入方言 心153
+作需与机器学习框架的算子保持一致；而 linalg 方言的generic 操作旨在处理完美循环，这意
+味着 generic操作能够处理任意维度的tensor类型。此外，为便于使用和优化，linalg方言还
+提供了一些命名操作。所以，linalg 方言更多是从优化角度进行设计的。
+8.3 本章小结
+本章简要介绍了 tosa 方言。作为ML.IR 社区的标准方言之一，tosa 方言拥有独立的规范
+文件，该文件对每一个操作的输人与输出都作了约定。目前，MLIR 社区已实现了从 tosa 方言
+到其他方言的降级操作。
+为帮助读者理解，本章给出了一个简单示例，展示了从tosa 方言的 matmul 操作降级至
+linalg方言的过程。若读者想了解更多关于降级的详细内容，可参考ML.IR 社区的相关实现。
+
+口口
+口
+口口口口
+口
+Ckgpcs9
+口
+口口
+第9章
+优化方言
+在MLIR 框架中，优化方言扮演着承上启下的关键角色，它们将不同领域中共用的优化
+逻辑进行标准化抽象，既降低了跨领域优化的实现成本，也显著提升了编译器优化的可复用
+性与可扩展性。
+优化方言主要包括linalg、affine、vector 与 bufferization 这4种，本章将详细介绍这4种
+优化方言的使用与实现。
+9.1
+linalg 方言
+线性代数是代数学的一个重要分支，主要研究向量空间（或线性空间）及其上的线性映
+射（也称线性变换）。所谓线性关系，是指满足叠加性和齐次性的映射关系，即对于任意变量
+X、 和标量a，有：
+flax）=afx）
+这类映射f被称为线性算子或线性映射。需要注意的是，虽然某些线性函数（如一次函
+数）的一阶导数为常数，但“一阶导数为常数”并非线性映射在数学上的普遍定义，而仅适
+用于特定情形（如实数域上的一元函数）。在线性代数的抽象框架中，线性性由上述两个代数
+性质严格刻画。通俗来说，线性关系意味着输人与输出之间呈比例、呈直线变化。
+在 EurOLIVM 2019会议上，来自 Google 的 Mehdi Amini 和 Alex Zinenko 等人展示了第一
+个线性算法例子。他们从低级方言中识别出高级抽象模式，将 affine 方言中的循环矩阵乘法
+识别为线性代数运算，并向上抽象为linalg 方言。这一模板匹配和高性能算子库替换方案在
+
+第9章 优化方言 多• 155
+HPC（High Perfomance Computing，高性能计算）中颇具成效，由此奠定了 linalg 方言的基础。
+9.1.1 目标与定位
+在设计伊始，linalg 方言仅涵盖矩阵乘法、卷积运算、逐元素运算等基础的线性代数运算。
+通过从低级方言中识别出这些高级运算，系统得以调用高性能的现有线性代数库，进而显著
+提升计算性能。
+伴随MLIR 核心基础设施的演进，linalg 方言的设计亦持续发展，不过始终秉持对代码
+生成友好的原则。linalg方言所采用的方法被拓展为结构化操作抽象，linalg方言也成为结构
+化操作抽象在张量与缓存处理领域的重要实现范例。随后，开发者在 vector 方言中对结构化
+操作抽象进行了进一步完善。也正因如此，vector 方言与 linalg 方言在设计原则和理念上展现
+出相似性——vector 方言在将运算降级为单维向量的过程中提炼出针对多维向量的高阶操作。
+vector 方言的具体内容将在9.3节详细展开讨论。
+linalg 方言的发展并非无源之水，而是汲取了过去几十年众多优秀项目的长处逐渐演化而
+来。为阐明其设计思路，表9-1将 linalg方言与参考项目进行了简要对比。
+表9-1 linalg 方言与参考项目的比较
+参考项目
+优点
+ONNX
+操作定义明确，语义清晰，便
+于直接表达机器学习模型
+改进点
+①操作数量过多，为了控制数量，需要尽可能让操作的功
+能正交；②操作只关注功能表达，缺乏对优化与变换的显式
+支持
+LIFT
+XLA
+Halide/TVM
+Tensor
+Comprehension
+①使用局部重写机制完成变
+换；②变换基于附加在IR上的
+信息进行；③支持稀疏张量运算
+①实现了标量到向量的代码变
+换；②自动分离了 host、device
+代码；③充分发挥了 XPU 的性
+能和节能特点
+①性能好；②提供包含前端/
+中端优化和后端代码生成的完整
+编译框架
+通过组合Halide 和 Polyhedral
+实现的张量编译器，充分发挥两
+者的优点
+①变换应该独立于计算逻辑，方便性能评估；②操作粒度
+可以更细，通过组合实现复杂功能
+① HLO 中操作过多且不可配置；②变换基于操作的语义
+进行，缺乏基于IR的通用变换能力；③没有统一的IR，因
+此功能重复的代码较多
+① Halide IR 支持的数据类型为标量，因此一些变换需要
+先将标量提升为张量才能实现；② TVM 提供计算、调度分
+离，但是调度实现难度很大，学习门槛高
+① Halide 只用于形状推导，过于繁重；②系统过于复杂，
+需要处理多种 IR，框架不统一
+Polyhedral
+Compiler
+技术领先，生成的代码性能卓越
+affine 方言
+以SSA 形式实现多面体编译
+①变换后的代码难以理解；②多面体算法复杂，通常是指
+数级的复杂度；③通常采用非 SSA形式，和主流编译器实
+现采用的SSA 并不一致，因此一些功能无法重用
+①抽象层次较低，一般用于语言接人，对机器学习并不友
+好；②主要通过内存依赖关系分析完成优化，只适用于特定
+简单模式，对于有控制流的复杂循环很难实现循环倾斜、自
+动分块等功能；③变换时需严格保留语义，限制较多
+
+156 * 第二部分 MLIR 方言详解
+在充分借鉴这些优秀项目的优点并深入剖析其不足的基础上，linalg 方言在设计过程中确
+立了以下几个关键要点。
+1）转换正确和易用性优先：linalg方言要确保构建一组具有适用性的操作和转换规则，完
+整覆盖底层方言中的算子行为，保证抽象结果的正确性。这是因为线性算法在设计之初就旨
+在解决高性能计算的实际场景问题，因此必须兼顾工程实现的友好性。
+2）最大限度保留变换过程中的信息：在过去20年中，DSL （Domain Specific Language，
+特定领域语言）快速发展，并在诸多应用领域取得了显著成果。这些语言成功的共性在于其
+结构中蕴含的信息比通用控制流更为丰富，有力支撑了应用优化。然而，实际情况是，这些
+结构信息在转换为 LLVM IR 时，由于单层中间表达的设计，往往会抛弃一部分特定的优化语
+义信息，导致错失优化的机会。因此，linalg方言的设计采用渐进式降级的策略，以避免信息
+的急剧丢失。
+3）可组合以及声明式变换支持：linalg 方言旨在提供易于编写和维护的变换原语，且允许
+它们通过组合来完成复杂的优化。
+4）兼容基于机器学习的调优：为充分发挥机器学习在自动调优方面的性能优势，linalg方
+言在设计上注重提供便于搜索的 IR 和转换机制，以便利用机器学习方法探索并生成最优代码。
+基于上述原则，当前的 linalg 方言已不再局限于密集张量的线性计算，它不仅能够保留关
+键信息，还能通过控制降级坡度防止信息过度丢失。linalg 方言已突破线性代数操作的范畴，
+表现力大幅提升，并提供了对并行、归约、滑窗等循环模式的原生支持，这赋予它超越传统
+密集线性代数的潜力，使其能够支持更为丰富的数据类型，如稀疏张量、密集张量以及各类
+缓冲区。
+时至今日，linalg 方言的核心目标已拓展为解决 MLIR 中的高级优化问题。linalg 方言通
+过抽象屏蔽了底层硬件特性，具备完美循环的结构化特征，这使得数据流分析以及高级算子
+融合、算法优化等与硬件无关的高级优化策略得以在该层次高效实施。此外，由于线性算法
+方言与硬件相关方言之间的层级相对较少，linalg方言中的操作基本可以通过下层方言的操作
+组合实现，这一特征保证了 linalg 方言能够便捷地向下层硬件相关方言转换，从而实现优化策
+略与不同硬件架构特性的平滑适配。
+9.1.2 上下游关系
+1. 上下游关系概述
+2019年，Alex Zinenko 等人首次演示了从 linalg方言到 affine 方言和scf方言的降级设计
+方案°。在降级过程中，该方案通过循环优化技术实现了运算分块、运算融合等关键转换，其
+流程如图9-1 所示。
+e參见 https:/docs.google.com/presentation/d/1P-j1GrH6Q5gLBjao0afQ-GfvcAeF-QU4GXXeSyOeJ9V/edi?slide= id.
+875b183a268_3_225#slide=id.875b883a268_3_225，2025年6月访问。
+
+第9章 优化方言
+157
+Ihlo
+linalg
+分块、融合变换
+affine
+Loops
+gPu
+std
+vector
+图9-1 linalg 方言最初设计时的降级路线
+其中，linalg 方言的上游是 Ihlo 方言。作为高层次抽象中更接近硬件的表达形式，它负责
+将数据类型映射为内存形式。下游则主要是 scf 方言和 affine 方言。scf方言可进一步降级为
+具体硬件方言（如gpu方言）或通过库函数调用实现；affine 方言则可先进行优化，再降级力
+scf 方言或 vector 方言。这一降级设计思想自提出后持续发展演变，至今仍是MLIR 优化体系
+的重要组成部分。
+当前 linalg 方言的上游方言是tosa 方言，下游是std 方言、affine 方言、scf 方言和 vector
+方言，如图9-2所示。其中，std 方言并不是通常意义上的方言，而是作为标准库存在，它既
+包含社区已有的成熟库函数，也允许开发者出于追求高性能目的自定义开发算法库，并通过
+预编译的方式将其纳人标准库体系。
+tOSa
+linalg
+affine
+std
+scf
+vector
+图9-2 linalg 方言的上下游关系
+开发者可通过工具 mlir-opt 的tosa-to-linalg 参数将tosa 方言降级为 linalg 方言；对于
+Iinalg 方言，则可以通过工具 mlir-opt 的 convert-linalg-to-std、convert-linalg-to-affine-loops 和
+convert-linalg-to-loops，将其进一步降级为不同的下层方言。接下来分别介绍这几种转换。
+注意：开发者可以调用 mlir-opt 工具并传入 convert-elementwise-to-linalg 参数，将 arith 方盲中的多维张量运算
+转换为 linalg 方盲中的逐元素循环处理；或通过 mlir-opt 工具传递 convert-tensor-to-linalg 参数将 tensor 方
+盲中的pad 算子转换为linalg.fill算子，并通过循环实现填充操作。上述两类转换仅实现功能上的等价替换，
+
+158
+必
+第二部分 MLIR 方言详解
+不存在逻辑降级关菜，所以笔者没有将 arith 和 tensor 方盲作为 linalg方盲的上游方盲。此外，社区软为
+活跃的 stablehlo、onnx 等高级方盲也都存在降级为linalg 方盲的完整路径。
+2. 降级为 std方言
+将linalg 方言的操作降级为自定义算子库也是实际中常用的一种优化手段。代码清单9-1
+展示了将 linalg 方言降级为 std 方言的例子，代码中包含一个 linalg.dot（点乘）操作。
+代码清单9-1 linalg 方言降级为std 方言的例子
+Func.func edot （%arg0: memref<？xf32,strided<［1］，offset ：？>>，
+%argl:memref<？xf32,strided< ［1］，offset ： ？>>，
+%arg2:memref<f32>）1
+1inalg.dot ins （%argo，%arg1: memref<？xf32,strided<［1］，offset： ？>>，
+memref<？xf32,strided<［1］，offset：？>>）
+outs （%arg2:memref<f32>）
+return
+调用mlir-opt 工具并传人参数 convert-linalg-to-std 对代码清单9-1中的代码进行编译后，
+linalg.dot 操作被降级为对函数 linalg_dot_viewsxt32_viewsxt32_view:320 的调用，结果如代码
+清单9-2所示。此类被调用函数通常由开发者自行实现，属于专用的高性能函数库。
+代码清单9-2 降级为 std 方言后的结果
+func.func private @linalg_dot_viewsxf32
+_viewsxf32_viewf32 （memref<？xf32,strided<［？1，
+offset： ？>>，memref<？xf32,strided<［？］，offset：？>>，memref<f32,strided<［l,offset：
+？>>）
+attributes （11vm.emit_c_interface）// 被调函数声明
+func.func @dot （%argo: memref<？xf32,strided<［1］，offset ： ？>>，%argl: memref<？xf32，
+strided<［1］，offset： ？>>，%arg2: memref<f32>）｛
+%cast = memref.cast %argo : memref<？xf32,strided<［1］，offset： ？>> to memref
+<？xf32,strided<［？］，offset：？>>
+%cast_O = memref.cast %argl :memref<？xf32,strided<［1］，offset ： ？>> to memref
+<？xf32,strided<［？］，offset：？>>
+%cast_1 = memref.cast %arg2 : memref<f32> to memref<f32,strided<［］，offset ：？>>
+call @linalg_dot_vievsxf32_viewsx£32_viewf32 （%cast，%cast_0，%cast_1）：（memref
+<？xf32,strided<l？］，offset：？>>，memref<？xf32, strided<［？］，Offset：？>>，
+return
+］
+3. 降级为 affine 方言和scf 方言
+类似地，通过调用 mlir-opt 工具并传人 convert-linalg-to-affine-Loops、convert-linalg-to-
+loops、convert-linalg-to-parallel-loops 参数，把 linalg 方言中的操作降级为不同形式的循环结构，
+分别对应 affine 方言和 scf方言中的循环操作。以代码清单9-3例，该代码片段的主要功能
+是实现二维矩阵乘法，核心算子为 linalg.matmul。该代码片段使用上述3个参数处理后会出
+现不一样的结果。
+
+第9章 优化方言 必 159
+代码清单 9-3 二维矩阵乘法示例
+func.func @matmu1 （%argo: memref<？x18>，%M:index，%N:index，%K:index）1
+%c0 = arith.constant 0: index
+%cl = arith.constant 1: index
+%A= memref.view %arg0 ［%c0］［%M， %K］
+：memref<？x18> to memref<？x?x£32>
+%B = memref.view %argO ［%c0］［%K，%N］：memzef<？xi8> to memref<？x3xf32>
+%C = memref.view %arg0 ［%c0］ ［%M， %N］
+：memref<2×18> to memref<？x?x£32>
+1inalg.matmul ins （%A，%B: memref<？x?x£32>，memref<？x?xf32>）
+outs （%C:memref<？x?xf32>）
+return
+］
+通过调用 mlir-opt 工具并传入 convert-linalg-to-affine-loops 参数对代码清单9-3中的代码
+进行处理，得到的结果如代码清单9-4所示。在该代码中，原本的linalg.matmul 算子被降级
+为三重 affine.for 操作。
+代码清单9-4 经 convert-linalg-to-affine-loops 参数处理后的结果
+func.func @matmu1 （%argo: memref<？x18>，%arg1 : index，%arg2: index，%arg3: index）（
+%c0 = arith.constant 0 : index
+%view
+= memref.view %arg0 ［%c01 ［%argl，%arg3］： memref<？xi8> to memref<？x?x£32>
+%view_O = memref.view %argo ［%c01 ［%arg3， %arg2］ ：memref<？x18> to memref<？x?xf32>
+%view_1 = memref.view %argo ［%c0］ ［%arg1，%arg2］：memref<？x18> to memref<？x?xf32>
+affine.for %arg4 = 0 to %argl ｛
+affine.for %arg5 = 0 to %arg2 ｛
+affine.for %arg6 = 0 to %arg3 ｛
+%0 = affine.load %view ［%arga，%arg6］：memref<？x?xf32>
+%1 - affine. Load %viev_Ol%arg6， %arg5］： memref<？x?xf32>
+%2 = affine.load %view_11%arg4，%arg5］： memref<？x?x£32>
+%3= arith.mulf %0，%1：£32
+%4 = arith.addf %2，%3：£32
+affine.store %4，%view_1［%arg4，%arg5］：memref<？x?xf32>
+〕
+return
+通过调用 mli-opt 工具并传人 convert-linalg-to-loops 参数对代码清单9-3中的代码进行处
+理，可以得到如代码清单9-5所示的结果。其中，原本的 Linalg.matmnul 算子被降级为三重 scf.for
+操作。
+代码清单 9-5 经 convert-linalg-to-loops 参数处理后的结果
+func.func @matmu1 （%arg0:memref<？x18>，%argl:index，%arg2:index，%arg3:index）（
+%c1 = arith.constant 1:index
+%c0 = arith.constant 0 :index
+%view = memref.view %arg0 ［%c0］［%argl，%arg3］：memref<？x18> to memref<？x?xf32>
+%view_0 = memref.view %arg0 ［%c0］［%arg3，%arg2］ ：memref<？x18> to memref<？x?xf32>
+%viev_1 = memref.view %arg0 ［%c01［%argl，%arg21:memref<？x18> to memref<？x?x£32>
+
+160
+必
+第二部分 MLIR 方言详解
+scf.for %arg4 = %c0 to %argl atep %c1（
+acf.for %arg5 = %cO to %arg2 step %c1 （
+acf.For %arg6 = %c0 to %arg3 step %cl （
+%0 = memref.load %view ［%arg4，%arg6］：memref<？x?x£32>
+%i = menref.load %view_O %arg6， %arg5］：memzef<？x?xt32>
+%2 = memref.load %view_11%arg4， %arg5］
+： memref<？x?xf32>
+%3 = arith.mulf %0，%1：£32
+%4 = arith.addf %2，%3：£32
+memref.store %4，%view_1［%arg4，%arg5］
+memref<？x?xf32>
+｝
+return
+通过调用 mlir-opt 工具并传入 convert-linalg-to-parallel-loops 参数对代码清单9-3中的代码
+进行处理，可以得到如代码清单9-6所示的结果。在该代码中，原本的 linalg.matmul 算子被
+降级为两重 scf循环，其中内层循环为 scf.for，外层循环为 scf.parallel。
+代码清单 9-6 经 convert-linalg-to-parallel-loops 参数处理后的结果
+func.func @matmul （%arg0: memref<？xi8>，%argl:index，%arg2:index，%arg3: index）（
+%cl = arith.constant
+1
+：index
+%c0 = arith.constant 0: index
+%view = memref.view %arg0［%c0］［%argl，%arg3］：memref<？xi8> to memref<？x?x£32>
+%view_O = memref.view %argo［%c0］ ［%arg3，%arg2］ ：memref<？xi8> to memref<？x?xE32>
+%view_1 = memref.view %arg0 ［%c01 ［%argl，%arg2］：memref<？x18> to memref<？x?x£32>
+scf.parallel
+（%arg4，%arg5）= （%c0，%c0） to （%argl，%arg2）
+step （%c1，%c1）【
+scf.for %arg6 = %c0 to %arg3 step %cl ｛
+%0 = memref.load %view ［%arg4，%arg6］：memref<？x?xf32>
+%1 = memref.load %view_O［%arg6，%arg5］：memref<？x?xf32>
+%2 = memref.load %view_
+1［%arg4，%arg5］：memref<？x?xf32>
+%3 = arith.mulf %0， %1
+%4 = arith.addf %2， %3：£32
+memref.store %4，%view_1［%arg4，%arg5］：memref<？x?xt32>
+〕
+scf.reduce
+return
+〕
+可以看到，linalg 方言的降级主要采用逐元素循环来处理同类操作。这种处理方式仅能
+利用硬件上的标量计算单元。然而，如今许多硬件都已具备向量化运算能力，因此linalg
+方言的降级过程也需要适配这一特性。通过调用 mlir-opt 工具并传人 test-linalg-transform-
+patterns=test-linalg-to-vector-patterns 参数，可尝试将 linalg中的操作进行向量化处理，而非采
+用循环方式。如代码清单9-7所示，该代码片段实现的功能为一维卷积操作。
+代码清单9-7 一维卷积操作示例
+func.func cconvld_nwc_4x2x8_memref（%input: memref<4x6x3x£32>，%f1lter: memref
+
+第9章 优化方言
+<Ix3x8x£32>，%output:memref<4x2x8xf32>）（
+1inalg.conv_1d_nwc_wcf
+（dilations = dense<1>：tensor<1x164>，strides = dense<3> ：tensor<1x164>）
+ins （%input，%filter :memref<4x6x3xf32>，memref<1x3x8xf32>）
+outs （%output ： memref<4x2x8xf32>）
+通过调用 mlir-opt 工具并传入 test-linalg-transformn-patters=test-linalg-to-vector-patterns 参
+数对代码清单9-7中的代码进行处理后，linalg 方言降级为 vector 方言，结果如代码清单9-8
+所示。其中，原本的 linalg.con_1d.
+Lnwc_wcf操作被降级为vector 方言中的操作，这样原本大
+量的循环逐元素运算功能将会被几条向量运算代替（9.1.4节还会详细介绍向量化优化的相关
+内容）。
+代码清单 9-8 linalg 方言降级为 vector 方言后的结果
+#map = affine_map<（d0,dl,d2,d3） -> （d0,dl,d3）>
+#nap1 = affine_maps（d0,dl,d2,d3）-> （d3,d2）>
+#map2 = affine_map<（d0,dl,d2,d3）-> （d0,dl,d2）>
+func.func @convld
+_nwc_4x2x8
+_memref （%argo: memref<4x6x3x£32>，%argl: memref
+<1×3x8xf32>，%arg2: memref<4x2x8xf32>）｛
+%c0 = arith.constant O: index
+%cst = arith.constant 0.000000e+00 :f32
+%0 = vector.transfer_read %arg0 ［%c0，%c0，%c0l，%cst（in_bounds = ［true, true，
+true］〕：memref<4x6x3xf32>，vector<4x4x3xf32>
+= vector.transfer_read %arg1 ［%c0，%c0，%col，%cst （in_bounds = ［true, true，
+true］）：memref<1x3x8xf32>，vector<1×3x8xf32>
+%2 = vector.transfer_read %arg2 ［%c0，%c0，%c0l，%cst （in_bounds = Itrue, true，
+true］〕：memref<4x2x8xf32>，vector<4x2×8xf32>
+= vector.extract_strided
+_slice %0
+loffsets = ［0,0,01,sizes = ［4,1,3］，
+strides = ［1,1,1］）：vector<4x4x3xf32> to vector<4x1x3xf32>
+%4 = vector.extract_strided
+Lslice %0 loffsets = I0, 3, 01,sizes = ［4, 1, 31，
+strides = ［1,1,1］）：vector<4x4x3xf32> to vector<4x1x3xf32>
+%5 = vector.extract %1［0］ ： vector<3x8xf32> from vector<1x3x8xf32>
+%6 = vector.extract_strided_slice %2 loffsets = ［0, 0, 01,sizes - ［4,1, 8］，
+strides =［1,1,1］）：vector<4x2x8xf32> to vector<4x1x8xf32>
+%7 = vector.extract_strided_slice %2 loffsets = ［0, 1,01,sizes = ［4, 1,8］，
+strides = ［1,1,1］）：vector<4x2x8xf32> to vector<4x1x8xf32>
+%8 = vector.contract （indexing_maps =［#map，#map1， #map2］，iterator_types =
+［"parallel"，"parallel"，"parallel"，"reduction"］，kind = #vector.kind<add>） %3，%5，
+%6： vector<4x1×3xf32>，vector<3x8xf32> into vector<4x1x8xf32>
+%9 = vector.contract（indexing_maps =［#map， #map1， #map2］， iterator_types =
+［"parallel"，"parallel"，"paralle1"，
+"reduction"］，kind = #vector.kindsadd>） %4，%5，
+%7：vector<4x1x3xf32>，vector<3x8xf32> into vector<4x1x8xf32>
+%10 = vector.insert_strided_slice %8， %2 loffsets = ［0,0, 0］，strides = ［1, 1，
+： vector<4x1x8xf32> into vector<4x2x8xf32>
+%11 = vector.insert_strided_slice %9，%10 loffsets = ［0,1, 01,atrides = ［1, 1，
+11）：vector<4x1x8xf32> into vector<4x2x8xf32>
+
+162
+第二部分 MLIR方言详解
+vector.transter_write %11，%arg2［%c0， %c0，%c0l （in _bounds = ltrue,true,truel）
+： vector<4×2x8x£32>，menref<4×2xBx£32>
+return
+9.1.3 重要操作
+1．通用操作
+在linalg方言中，操作可以划分为结构化操作和非结构化操作。
+结构化操作通过强类型约束和声明式编程模型来明确指定计算语义，并 编译器优化提
+供结构化信息。所有结构化的线性代数操作都实现了 LinalgOp 接口，并且具有统一的中间表
+示结构。
+口 每个操作都隐式包含完美循环嵌套，且每个循环都有显式定义的迭代类型，如并
+行循环、归约循环。
+口 如果操作对象是张量，那操作的结果需要有对应的输入操作数，用于提供该结果
+的初值；如果操作对象是内存，则操作不返回结果，直接在输入内存上进行读写。
+口 每个输人/输出操作数都关联一个访问映射，用以指定在隐式嵌套循环中如何访
+问该操作数的元素。
+口 操作的具体计算逻辑定义在区域中，具有极强的灵活性。
+非结构化操作仅包含如下两种。
+口 linalg-index：用于生成迭代索引。
+口 linalg-yield：用于标记线性算法区域的返回结果。
+在这些结构化操作中，linalg generic 是最基础也是最核心的操作，是其他所有操作的原始
+形态。其他操作被称为命名操作（named op），是特定场景下 linalg-generic 的语法糖，可以转
+换成对应的 linalg-generic 形式。
+linalggeneric 本质是表达完美嵌套循环。完美嵌套循环具有以下特征。
+口 内层循环的整个主体完全包含在外层循环的迭代体内。
+口 循环之间没有其他语句。
+代码清单9-9展示了一个典型的完美循环结构。如果在两层 for 循环之间插人任何非循环
+语句，那这段代码将变成不完美循环。
+代码清单9-9 完美循环示例
+Eor（1=0;1<N:i++）1
+for（j=0ij<M; j++）1
+
+第9章 优化方言
+163
+］
+〕
+linalggeneric 的语法如代码清单9-10所示。
+代码清单9-10 linalg.generic 的语法
+Linalg.generic #trait_attribute
+ins （%A，%B：memref<2x?xf32,stride_specification>，
+memref<？x?xf32, Stride_specification>）
+outs （%C :memref<？x2xf32,stride_specification>）
+attrs = lother-optional-attributes）
+｛region）
+其中，#rait_attribute 中可以包含以下信息。
+口 doc：文档字符串，可选。
+口 indexing_map: AffineMapAttr 列表。每个输人/ 输出操作数都有一个 AffineMapAtt，
+用于指示每次循环时如何读取操作数中的元素。
+口 library_call：库调用，可选。一个字符串，表示该 linalg.generic 操作所映射的外
+部库函数。在通过 convert-linalg-to-std 选项进行降级时，系统会将 linalg.generic
+降级为对该库的调用。如果没有提供相应的链接库，也可通过 convert-linalg-to-
+loop将 linalg.generic降级为循环。
+口 iterator_types：迭代类型列表，每个输人/ 输出操作数都对应一个循环类型。可以
+是以下3种之一：并行、归约、滑窗。
+2. 二维矩阵乘法
+linalg.matmul 用于计算两个二维矩阵的乘积，并输出二维矩阵结果。例如，给定两个二维
+输人矩阵，其中A是m ×k矩阵，B是K ×n矩阵，则运算后的结果矩阵C的形状为m X n，
+且矩阵C中行序号为i、列序号为j的元素的计算方式为
+Cu=
+1=1
+式中，t是求和索引。
+linalg.matmul 操作的语法如代码清单9-11所示。linalg.matmul 的左右矩阵和结果矩阵均
+以人参的形式传递，数据的类型可以是tensor，也可以是 memref。其中，indexing_map 属性
+支持对每个操作数进行单独处理后再执行矩阵乘法运算。
+代码清单 9-11 linalg.matmul 操作的语法
+1inalg.matmul indexing_maps =［map1,map2,map3］
+ins （%argo，%argl ：［tensor/memref］）
+outs （%arg2： ［tensor/memref］）
+
+164
+第二部分
+MLIR 方言详解
+linalg.matmul 应用示例如代码清单9-12 所示。通过第一个操作数的 affine_map 描述可知，
+在进行矩阵乘法运算前，需先对该操作数进行转置处理。具体而言，需将输人参数% argo 的
+形状从5×3转置为3×5，再与另一个形状为5x7的矩阵（右矩阵）相乘，最终得到形状
+3×7的结果矩阵。
+代码清单9-12 linalg.matmul 应用示例1：操作数转置
+1inalg.matmul indexing_maps = ［
+affine_map<（d0，
+d1，
+d2）->
+（d2,dO）>，11 transpose
+affine_map<（d0,dl,d2）
+->
+（d2,d1）>，
+affine_map< （d0, dl,d2）
+-> （d0,d1）>
+］
+ins （%argo，%argl : memref<5x3xf32>，memref<5x7xf32>）
+outs （8arg2: memref<3x7xf32>）
+另一个linalg.matmul 应用示例如代码清单9-13所示。代码中设置了操作数广播：先对第
+一个操作数进行扩展处理，使其形状从一维扩展为二维（3×5），然后与形状为5x7的右矩
+阵相乘，得到形状为3×7 的结果矩阵。
+代码清单 9-13 linalg.matmul 应用示例2：操作数广播
+1inalg.matmul indexing_maps = ［
+affine_map< （d0,dl,d2） -> （d2）>，
+1/广播操作
+affine_map<（d0,dl,d2）
+-> （d2,d1）>，
+affine_map<（dO,dl,d2）
+-> （d0,d1）>
+ins （%argo，%argl :memref<3xf32>，memref<5x7x£32>）
+outs （%arg2:memref<3x7xf32>）
+由此又产生了多种矩阵乘法操作的变体，例如：
+口 linalg.matmul_transpose.
+_a：将左矩阵转置后再进行矩阵乘法。
+linalg.matmul_transpose_b：将右矩阵转置后再进行矩阵乘法。
+3. 批量矩阵乘法
+linalg.batch
+._matmul 用于进行批量矩阵乘法计算，在深度学习、HPC等领域应用广泛。相
+较于 matmul操作，batch.
+Lmatmul 新增了batch（批次）维度，所以它能够对维度中的每个元
+素对应的矩阵分别执行矩阵乘法运算，即支持同时进行多个矩阵乘法操作。批量矩阵乘法是
+高效处理批量数据的关键操作，在深度学习领域应用得尤为频繁。例如，Transformer 架构中
+的自注意力机制便是依赖该操作实现的。在GPU环境下，batch_matmul 的执行效率远高于
+matmul，这是因为GPU 的并行计算特性允许batch_matmul 同时处理批次内所有矩阵对，从而
+显著提升运算效率。
+对两个给定的批矩阵进行批量矩阵乘法计算，其中A的形状为（6,m,k），B的形状为（b,K，
+n），进行矩阵乘法计算后，其结果矩阵的形状为C（b，m.，m），如图9-3所示。
+
+第9章 优化方言
+必
+165
+b
+k
+b
+m
+k
+b
+m
+图 9-3 linalg.batch_matmul 的操作示意图
+与 matmul 操作类似，batch_mnatmul 操作也可以通过 affine_map 描述对其操作数行为进行
+约束。由此也衍生出了一些操作，具体说明如下。
+口 linalg.batch_matmul_transpose_a：将左矩阵转置后再进行矩阵乘法计算。
+口 linalg.batch_matmul
+Ltranspose_b：将右矩阵转置后再进行矩阵乘法计算。
+口 linalg.batch_matvec：执行批量矩阵和向量乘法，其中左操作数为矩阵，右操作数
+为向量。
+口 linalg.batch_mmt4d：执行批量四维矩阵乘法（加上批量维度后为五维），与linalg.
+batch_matmul 作用类似，区别在于前者的操作数矩阵为四维的，且右操作数中存
+在转置操作。
+口 linalgbatch_reduce_matmul：带有归约操作的批量矩阵乘法，输人操作数为两个三
+维矩阵。
+口 linalg. batch_vecmat：执行批量矩阵和向量乘法，其中左操作数为向量，右操作数
+为矩阵。
+4. 卷积
+卷积是数学、信号处理和图像处理等领域中的一种重要运算，主要用于描述两个函数之
+间的关系。其核心思想是，通过将一个函数与另一个经过翻转和平移的函数相乘后再进行积
+分运算，从而衡量这两个函数之间的重叠程度。
+在数学形式上，卷积分为连续卷积和离散卷积。其中，两个连续函数f（d）和g（）的卷积数
+学表达为（以*代表卷积运算）
+两个离散序列x［n］和h［n］的卷积数学表达为
+（xh）则=立x好hln一k
+K=-∞
+
+166
+必
+第二部分 MLIR 方言详解
+在深度学习领域，卷积运算通过卷积核（滤波器）在图像上滑动实现，通过计算局部像
+素的加权和来提取图像的局部特征。二维卷积示意图如图 9-4所示。
+A：
+2
+3
+6
+7
+1 4
+7
+5
+8
+8
+6
+4
+输人张量
+2
+4
+2
+1
+卷积
+1
+4
+7
+2
+5
+8
+3
+6
+9
+224
+----|
+卷积核
+图9-4 二维卷积示意图
+输出张量
+在图9-4中，使用一个形状为3×3的卷积核（一般称为 filter 或者kernel）在原始输入张
+量上进行滑动，首先选取一个3×3矩阵A，A 和积核点乘（每个对应位置上的元素相乘然
+后累加）所得结果即输出张量第一个元素的值，如第一个位置的结果为3×1+4×2+5×
+3+2×4+6×5+7×6+1×7+6×8+7×9=224；然后卷积核继续向右或向下平移，
+与选定范围内的子矩阵进行点乘运算，进而得到输出张量中其他元素的值。
+linalg方言支持一维、二维、三维卷积操作，如代码清单9-14中所示。
+代码清单 9-14 linalg 方言中的一维、二维、三维卷积操作
+1inalg.conv_1d ins （%in，%filter
+：memref<？xf32>，memref<？xf32>）
+outs （%out : memref<？xf32>）
+1inalg.conv_2d ins （%in，%filter :memref<？x?xf32>，memref<？x?xf32>）
+outs （%out : memref<？x?xf32>）
+1inalg.conv_3d ins （%in，%filter :memref<？x?x?x£32>，memref<？x?x?x£32>）
+outs （%out ： memref<？x?x?xf32>）
+卷积操作的执行效率与数据在内存中的存储方式紧密相关。目前，比较常见的数据存储
+格式是NHIWC和NCHW，其中N代表批大小，H代表特征图的高度，W代表特征图的宽度，
+C代表特征图的通道数。NHWC存储格式属于空间优先策略，它将同一像素的多个通道值进
+行连续存储，适用于处理逐像素操作；而NCHW 存储格式属于通道优先策略，它将同一通道
+的所有像素值进行连续存储，适用于卷积操作等通道优先的计算场景。
+基于 NHWC和NCHW 这两种基础存储格式衍生出了许多变体。例如，当NHWC存储格
+式中的日维度不存在（即H=1）时，可将其简化为NWC；再如，将NCHW格式的C维度
+划分为大小为4的分块（不足部分补零），每个分块内的数据在内存中连续存储，此时整块数
+据在内存中的排布方式变为N*（C/4）*H*W* 4，这种通道优先格式简称为NC4HW4，有
+助于向量化指令的优化。
+不同的内存排布格式虽然可以相互转换，但会产生内存重排开销。因此，linalg 方言中衍
+生出了针对不同排布格式的卷积操作，如 linalg.conv_1d.
+Lncw_few（去除了 维度）、Linalg.
+conv_3d.
+1_ncdhw_fedhw（增加了深度Depth 维度），有兴趣的读者可查阅相关资料进一步了解。
+
+第9章 优化方言
+167
+5. 池化
+池化是数学和深度学习领域的一种降采样操作，主要用于减少数据的空间维度（如图像
+的高和宽），同时保留重要特征。池化示意图如图9-5所示。
+池化窗口
+膨胀系数dilations=1
+步长strides=［2,2］
+池化策略为max
+1
+2
+3
+4
+1
+6
+5
+7
+8
+5
+9
+10
+11
+12
+9
+13
+14
+15
+16
+移动1步
+13
+1
+2
+3
+4
+1
+6
+8
+5
+6
+7
+8
+5
+个
+9
+13
+10
+14
+11
+12
+9
+15
+16
+13
+•移动1步
+：
+图9-5 池化示意图
+假定有形状为4× 4的输人矩阵如下所示：
+2
+6
+10
+14
+2
+6
+10
+14
+膨胀系数dilations=2
+步长strides=［2,2］
+池化策略为max
+3
+4
+7
+8
+11
+12
+15
+移动1步
+3
+4
+0
+7
+8
+0
+11
+11
+12
+0
+15
+16
+！秘动1步
+0
+11
+1
+2
+3
+4
+5
+678
+9
+10
+11 12
+（13 14 15 16
+若池化窗口为2× 2，步长为［2，2］（水平和竖直方向的步长都是2），膨胀系数为1（即
+不膨胀），池化策略为最大池化（即在窗口范围内对元素取最大復），则第1个窗口；
+x池
+化后数歡到的值为6：水平格动一步（生长为2）后，第2个面口（合池化费取到的修为
+8.…以此类推，最终得到的结果为
+6
+14
+
+168%
+第二部分 MLIR 方言详解
+当酸熙泵教为2材，活化蓝1中相命子空门的同距变 2，則第1个食口随化相
+到的值是11；水平移动一步（步长为2）后，发现池化窗口超出了原输人矩阵的大小，超出
+的報分以0報充，第2个留口（？9池化后获取到的僅为1。以此类糖，顺终得到的结果
+11 11/。
+代码清单9-15所示。
+linalg 方言有3种池化策略：取最大值、取最小值、求和。linalg max 池化操作的示例如
+代码清单 9-15 linalg max 池化操作的示例
+func.func egeneralize_pooling_nwc_max_f32 （%input: tensor<1×16x1xf32>，
+%shape：
+tensor<2xf32>，%output: tensor<1x4x1xf32>）-> tensor<1x4×1xf32>（
+%0 = 1inalg.pooling_nwc_max （dilations = dense<［2］>：tensor<1xi64>， strides =
+dense<［4］>： tensor<1xi64>｝
+ins （%input，%shape :tensor<1x16x1xf32>，tensor<2xf32>） outs （%output:tensor
+<1×4×1x£32>） -> tensor<1x4x1xf32>
+return %0: tensor<1x4x1xf32>
+通过调用 mlir-opt 工具并传入 mlir-opt -linalg-generalize-named-ops -one-shot-bufferize -convert-
+linalg-to-loops 参数编译代码清单9-15 中的代码后，得到的结果如代码清单9-16所示。
+代码清单 9-16 降级为 scf 循环后的结果
+func.func @generalize_pooling_nwc_max_f32 （%arg0:tensor<1x16x1xf32>， %argl：
+tensor<2xf32>，%arg2: tensor<1x4x1xf32>）-> tensor<1x4x1xf32>（
+%c2 = arith.constant 2: index
+%c4 = arith.constant 4:index
+%c1 = arith.constant 1: index
+%c0 = arith.constant 0: index
+%0 = bufferization.to_memref %argo: tensor<1x16x1xf32> to memref<1×16x1xf32，
+strided<［？，？，？］，offset：？>>
+%1 = bufferization.to_memref %arg2: tensor<1x4x1xf32> to memref<1x4x1xf32，
+strided<［？，？，？］，offset：？>>
+%alloc = memref.alloc（）（alignment = 64：i64）：memref<1x4x1xf32>
+memref.copy %1，%alloc: memref<1x4x1xf32,strided<［？，？，？］，offset：？>> to
+memref<1x4x1xf32>
+scf.for %arg3 = %c0 to %cl step %cl（
+scf.for %arg4 = %c0 to %c4 step %cl（
+scf.for %arg5 = %c0 to %cl step %cl｛
+scf.for %arg6 = %c0 to %c2 step %cl |
+%3 = affine.apply #map （%arg4，%arg6）
+%4 = memref.load %0 ［%arg3，%3，%arg5］：memref<1x16x1xf32,strided<［？，？，
+？］，offset：？>>
+1/ 取8个数，［0，10,2,4,6,8,10,12,14），0］
+
+第9章 优化方言
+%5 = memref.load %a11oc ［%arg3，%arg4，%arg5］：memzef<1x4x1x£32>
+1/取4个数，【0，10,1,2,3），01
+%6 = arith.maximumf %5，%4：£32
+1/存4个数，［0，10,1,2,3），0］
+memref.store %6，
+%a110c %arg3，%arg4，%arg5］：memref<1x4×1x£32>
+必
+169
+〕
+〕
+%2 = bufferization.to_tensor %a1loc :memref<1×4x1xf32> to tensor<1×4x1xf32>
+return %2:tensor<1x4x1xf32>
+〕
+〕
+综上，使用一个形状为 tensor<2xf32>的窗口对 tensor<lx16x1xf32> 进行池化处理，其
+中窗口的步长为4，膨胀系数为2，实际作用于输人张量时，窗口内元素间隔排列（形如
+1AIO1AIO，其中A表示原来的窗口元素，O表示空白。该窗口按此模式在 tensor<1x16x1xf32>
+上移动，最后取到的数据实际就是16个元素中的［0, 2,4,6, 8， 10, 12, 14］。其中［0, 2］取最大
+值，［4,6］取最大值，以此类推，最后生成形状为 tensor<lx4xlxf32>的结果张量。
+6. 其他操作
+Iinalg 方言中定义了诸多基础运算操作，如取绝对值、加法、幂次方等。这些操作能够作
+用于多维张量类型。例如，linalg.abs 用于对输人张量的每个元素取绝对值，linalg.add 用于将
+两个输人张量对应位置的元素相加。在后续的降级处理中，这些运算会被转化为标量操作或
+者向量化操作，不过其运算逻辑并无特别之处。
+这些运算可分成以下几类。
+1）一元运算：abs（取绝对值）、broadcast（广播）、ceil（向上取整）、erf（误差函数）、
+exp（幂运算）、floor（向下取整）、1og（取对数）、negf（取反）、reciprocal（倒数计算）、
+reduce（归约计算）、round（四舍五入取整）、rsqrt（取平方根的倒数）、sqrt（取平方根）、
+square（取平方）、tanh（双曲正切函数）、transpose（转置）。
+2）二元运算：add（加法运算）、contract（张量收缩）、div/div_unsigned（除法运算）、
+dot（点积运算）、matvec（矩阵和向量乘法）、max（取最大值）、min（取最小值）、mul（乘
+法运算）、powf（幂运算）、quantized_batch.
+L_matmul（量化三维矩阵相乘）、quantized_matmul
+（两维矩阵相乘）、sub（减法运算）、vecmat（向量和矩阵乘法）。
+3）功能性操作：copy（复制）、eleme• ntwise（根据指定运算方式执行逐元素运算）、fIl（用
+指定数值填充张量）、softmax（归一化指数函数）、index（生成迭代索引）、pack（张量升
+维变换）、unpack（张量降维变换）、map（运算映射）、select（条件选择）、winograd_xxx_
+transfor（威诺格拉德卷积变换）、yield（返回线性算法的结果）。
+需要留意的是，上述操作并非完全相互独立。比如，linalg.elementwise 和 linalg.map 实际
+上为部分操作提供了简化的表达方式。就像代码清单9-17中展示的4种写法都实现了两个张
+量的逐元素加法，它们的运算结果是完全一样的。
+
+170
+第二部分 MLIR 方言详解
+代码清单9-17 linalg 方中张量逐元素加法的4种写法
+//写法1：使用1inalg•generic和arith.addf组合
+%add = linalg.generic
+ins （%A，%B:tensor<？x?xE32>，tenSOr<？x?xE32>）
+outs （%C:tensor<？x?xf32>）1
+^Db0 （%a： £32，%b：£32，%0：£32）：
+%d = arith.addf %a，%b
+：£32
+linalg.yield %d:E32
+］
+1/写法2：使用linalg.add
+%add = linalg.add ins（%A， %B
+：tensor<？x?xE32>，
+tensor<？x?xf32>） outs（%C：
+tensor<64x256xf32>）-> tensor<？x?xf32>
+1/写法3：使用1inalg.elementwise，指定运算类型为加法
+%add= linalg.elementwise
+kind=#1inalg.elementwise_kind<add>
+ins （%A:tensor<？x?xf32>，%B：tensor<？x?xf32>）
+outs（%C
+：tensor<？x?xf32>）-> tensor<？x?xf32>
+1/写法4：使用1inalg.map，指定它需要映射的操作运算为arith.addf
+%add = linalg.map ｛ arith.addf ｝
+ins （%1hs，%rhs:tensor<64xf32>，tensor<64xf32>）
+outs （8init: tensor<64xf32>）
+9.1.4 优化与变换
+在线性代数算法层，我们可以开展大量优化工作。当前 LLVM 版本中已有数十项优化是
+在linalg 层进行的。本节主要介绍 linalg 方言层常用的几种优化策略，如算子融合、向量化、
+数据分块等，并会简单介绍其他优化策略。
+1. 算子融合
+算子融合是深度学习领域中一种关键的优化手段，其核心是将多个小型计算算子合并成
+一个更大的计算单元，从而减少中间结果存储和访问开销，提高代码的整体运行效率。
+在MLIR 中，算子融合可以在多个层级开展：在高抽象层可以进行基于高级语义的宏观
+算子融合，在低抽象层则可以开展与硬件相关的精细算子融合。由于 linalg 方言的本质是显式
+循环和运算/访存操作的抽象，因此在这一层进行融合有利于算子依赖分析与合并的实施。
+linalg 方言中的 linalg-fuse-elementwise-ops 优化 Pass 是一个在高抽象层进行算子融合的
+典型示例。该优化 Pass 以 linalg.generic 操作为锚点，尝试将两个 linalg.generic 融合为一个
+linalg.generic，具体实现流程如下。
+1）遍历 MLIR 中的算子序列，识别出作为消费者的 linalg.generic 操作，根据其操作数间
+的依赖关系找到对应的生产者。
+2）如果生产者的输出结果在消费者以外的地方被使用，需要将其记录并保存在数组中。
+3）填充4个数组，分别记录消费者和生产者的输人操作数、各操作数对应的内存访问方
+
+第9章优化方言 171
+式、消费者和生产者的输出操作数、输出操作数的类型。
+4）创建一个空白的 linalg.generic 操作，作为融合后的算子。
+5）由于消费者和生产者的循环层数可能不同，需要在两者之间建立映射，以构建统一循
+环结构。
+6）根据第2、3、5中获取的信息，确定融合后算子的操作数和操作数访问模式（这个过
+程中使用 map 作为存储结构，以消除重复的操作数），将消费者和生产者中的指令复制到融合
+后的算子内，并创建算子融合后的返回结果。
+（1） 基础融合
+代码清单9-18为一个算子基础融合的示例，其中存在两个 linalg-generic 操作：第一个
+linalg.generic 操作执行逐元素加法（addf运算）；第二个 linalg.generic操作执行逐元素乘法
+（mulf运算）。在这种情况下，第一个 linalg.generic（作为生产者）操作的返回结果仅被第二个
+linalg.generic（作为消费者）操作使用。
+代码清单 9-18 linalg 算子基础融合示例
+#map = affine_maps （d0, dl）-> （d0,d1）>
+module一
+func.func @add_mul_fusion （%argo: tensor<？x?xf32>，%arg1: tensor<？x?xf32>，%arg2：
+tensor<？x?xf32>）-> tensor<？x?xf32>｛
+%c0 = arith.constant 0: index
+%cl = arith.constant 1 :index
+%dim = tensor.dim %argo，%c0 ：tensor<？x?xf32>
+%dim_0 = tensor.dim %argo，%c1 :tensor<？x?xf32>
+%0 = tensor.empty （%dim，%dim_O）：tensor<？x?x£32>
+81 = 1inalg.generic ｛indexing_maps =［#map， #map， #map］，iterator_types =
+［"parallel"，"parallel"］） ins （%arg0， %argl
+：tensor<？x?xf32>，tensor<？x?xf32>）
+outs （%0:tensor<？x?xf32>）｛
+^bb0（%in:f32，%in_1: f32，%out ：£32）：
+%3 = arith.addf %in，%in_1：£32
+linalg.yield %3:f32
+〕-> tensor<？x?xf32>
+%2 = 1inalg.generic ｛indexing_maps = ［#map，
+#map，
+#mapl,iterator_types =
+［"parallel"，"paralle1"］）ins （81，%arg2 :tensor<？x?xf32>，tensor<？x?xf32>） outs （%0
+：tensor<？x?xf32>）｛
+^DbO（%in：£32，%in_1：£32，%out： £32）：
+%3 = azith.mulf %in，%in_1：£32
+linalg.yield %3:f32
+〕-> tensor<？x?xf32>
+return %2: tensor<？x?xf32>
+通过调用 mlir-opt 工具并传人 linalg-fuse-elementwise-ops 参数对代码清单9-18中的代码
+进行融合后，得到的结果如代码清单9-19所示。可以看到，两个 linalg-generic 操作被合并成
+了一个大的generic 操作，该操作中的运算为先加后乘。
+
+172
+第二部分 MLIR 方言详解
+代码清单9-19 融合后的结果
+#map = affine_map<（d0,d1）-> （d0,d1）>
+module｛
+func.func @add_mul_fusion （%argo: tensor<？x?xE32>，
+%argl:tensor<？x?xf32>，%arg2：
+tensor<？x?xf32>）-> tensor<？x?xf32>（
+%co = arith.constant 0:index
+%cl = arith.constant 1: index
+%dim = tensor.dim %argo，%c0:tensor<？x?x£32>
+10 = tensor.dim %arg0， %cl:tensor<？x?xf32>
+%0 = tensor.empty （%dim，%dim_O） ：tensor<？x?xf32>
+%1 = 1inalg.generic （indexing_maps =［#ap，#map，#map，#map］，iterator_types =
+［"parallel"，"parallel"］）ins （%argo， %argl，%arg2 :tensor<？x?xf32>，
+tensor<？x?xf32>，
+tensor<？x?xf32>） outs （%0 ：tensor<？x?xf32>）｛
+^Db0 （%in:f32，%in_1： £32， %in_2： £32，%out： £32）：
+%2 = arith.addf %in，%in_1：£32
+%3 = arith.mulf %2，%in_2：£32
+linalg.yield %3：£32
+〕 -> tensor<？x?xf32>
+return %1:tensor<？x?xf32>
+显而易见，经过算子融合，两个循环体被合并为一个，可以减少中间产物%1的存储开销。
+注意：MLIR 官方考虑未来可能会減少使用甚至废弃 linalg-fuse-elementwise-ops 优化，因为该融合优化的效果
+高度依赖于融合前后算子在不同硬件上的运行开销。也就是说，其效果与最终代码运行的硬件环境密切
+相关。因此，更完备的做法是对融合前后的算子开销进行建模分析。
+（2）激进融合
+上述优化主要针对逐元素操作进行了较为基础的融合。这里的逐元素是指一个方法作用
+于一个张量的结果，等同于这个方法分别作用于张量中的每一个元素后再组合的结果。对于
+复杂的情况，开发者还可以实施更为激进的融合策略，示例如代码清单9-20所示。
+代码清单9-20中存在两个循环体：第一个循环体是 linalg.matmul，其输出%tO 的消费者
+并不是 linalg操作，而是tensor.extract_slice（用于从张量中提取效据）操作；tensor.extract_
+slice 操作的输出%6会被另一个 linalg操作消费，而这个 linalg 操作位于第二个循环体 scf.for
+的最内层。显然，前面介绍的 linalg-fuse-elementwise-ops 优化无法处理这种情况，MLIR 提供
+了激进融合优化 test-linalg-greedy-fusion 来专门处理此类场景。
+代码清单 9-20 linalg 算子激进融合示例
+func.func @matmul
+-tensors （%arg0: tensor<？x?x£32>，%arg1：
+tensor<？x?xf32>，%arg2：
+tensor<？x?xf32>）-> tensor<？x?xf32>｛
+8to = 1inalg.matmul ins（%argo，
+%argl:tensor<？x?xf32>，tengor<？x?xf32>）
+outs （%arg2: tensor<？x?xf32>）-> tensor<？x?xf32>
+%c4 = arith.constant 4:index
+%c2 = arith.constant 2:index
+
+第9章优化方言
+173
+%co = arith.constant 0:index
+%c3 = arith.constant 3:index
+%c1 = arith.constant 1:index
+%0 = tensor.dim %tO，%c0:tensor<？x?x£32>
+%1 = tensor.dim %tO，%cl:tensor<？x?xf32>
+%2 = tensor.dim %argl，%cl:tensor<？x?xf32>
+%3= SCE.fOr
+%arg3 = %c0 to %0 step %cz iter_args（%arg4 = %arg2） ->
+（tensor<？x?xf32>）｛
+%A = SCE.EOr %arg5 = %CO to %2 step %c3 1ter_args （%arg6 = %arg4） ->（tensor
+<？x?xf32>）（
+= scf.for %arg7 = %c0 to %1 step %c4 iter_args （%arg8 = %arg6） ->（tensor
+<？×？x£32>）|
+86 = tensor.extract_slice 8to ［%arg3，%arg71 %c2,41 ［1,1］：tensor<？x?xf32> to
+tensor<？x4xf32>
+%7 = tensor.extract_slice %argl ［%arg7， %arg51 ［4，%c31 ［1, 1］：tensor<？x?xf32> to
+tensor<4x?xf32>
+%8 = tensor.extract_slice %arg8 ［%arg3， %arg51 ［%c2，%c31［1,1］：tensor<？x?xf32> to
+tensor<？x?xf32>
+89 = 1inalg.matml ins （86，%7：tensor<？x4xf32>，tensor<4x?xf32>） outs （%8：
+tensor<？x?xf32>）-> tensor<？x?xf32>
+%10 = tensor.insert
+slice %9 into %arg8 ［%arg3，%arg5］ ［%c2，%c31 ［1,1］：
+tensor<？x?xf32> into tensor<？x?xf32>
+scf.yield %10:tensor<？x?xf32>
+scf.yield %5: tensor<？x?xf32>
+scf.yield %4:tensor<？x?xf32>
+return %3 :tensor<？x?xf32>
+代码清单9-20中的代码经过激进融合处理后，得到的结果如代码清单9-21所示。该激进
+融合优化将第一个循环体 linalg 融合进第二个循环体 scf.for 操作内，使原本的两个循环体转
+变为一个更大的循环。这个融合过程还需要根据两个循环的特征进行数据分块。
+代码清单 9-21 激进融合后的结果
+func.func @matmul_tensors （%argo: tensor<？x?xf32>，%argl: tensor<？x?xf32>，%arg2：
+tensor<？x?xf32>）-> tensor<？x?xf32>｛
+%cl = arith.constant 1:index
+%c3 = arith.constant 3
+%c0 = arith.constant 0: index
+%c2 = arith.constant 2:index
+%c4 = arith.constant 4: index
+%dim = tensor.dim %arg2，%c0:tensor<？x?xf32>
+%dim_0 = tensor.dim %arg2，%c1 :tensor<？x?xf32>
+%dim_1 = tensor.dim %argl，%c1 :tensor<？x?xf32>
+%dim_2 = tensor.dim %argo，%c1 :tensor<？x?xf32>
+%dim_3 = tensor.dim %argl，%c0 :tensor<？x?xf32>
+%0 = scf.for %arg3 = %c0 to %dim step %c2 iter_args （%arg4 = %arg2）
+-> （tensor
+
+174
+必
+第二部分 MLIR 方言详解
+<？X?xf32>）｛
+%extracted_slice = tensor.extract_slice %arg0 ［%arg3,01 ［2， %dim_21 ［1,11：
+tensor<？x?xf32> to tensor<2x?x£32>
+%1 = scf.for %arg5 = %c0 to %dim_1 step %c3 iter_args （%arg6 = %arg4） -> （tensor
+<？x?xf32>） ｛
+%2 = scf.for %arg7 = %C0 to %dim_O step %c4 iter_args （%arg8 = %arg6） -> （tensor
+<？x?xf32>）
+%extracted_slice_4 = tensor.extract_s1ice %arg8 ［%arg3， %arg5］ ［2, 3］ ［1，
+1〕：tensor<？x?xf32> to tensor<2×3xf32>
+%extracted_slice_5 = tensor.extract_slice %arg1［%arg7，%arg5l ［4, 31 ［1，
+1］：tensor<？x?xf32> to tensor<4x3xf32>
+%extracted_s1ice_6 = tensor.extract_s1ice %arg2［%arg3，%arg7］ ［2, 4］ ［1，
+1］：tensor<？x?xf32> to tensor<2x4xf32>
+%extracted
+_slice
+-7 = tensor.extract_s1ice %arg1l0， %arg7］ ［%dim_3, 41 ［1，
+1］：tensor<？x?xf32> to tensor<？x4xf32>
+83 = 1inalg.matmul ins（%extracted_slice， %extracted_slice_7：
+tensor<2x?xf32>， tensor<？x4xf32>） outs （%extracted_s1ice_6: tensor<2x4xf32>）
+->
+tensor<2x4xf32>
+84 = 1inalg.matmul ins（%3， %extracted_slice_5: tensor<2x4xf32>，
+tensor<4x3xf32>） outs （%extracted_slice_4:tensor<2x3xf32>）-> tensor<2x3xf32>
+%inserted
+_slice = tensor.insert_slice %4 into %arg8 ［%arg3， %arg5］ ［2, 3］
+［1,1］：tensor<2×3xf32> into tensor<？x?xf32>
+scf.yield %inserted_slice :tensor<？x?xf32>
+scf.yield %2
+：tensor<？×？×£32>
+scf.yield %1 :tensor<？x?xf32>
+return %0 : tensor<？x?xf32>
+该示例仅是激进融合策略的冰山一角。为实现算子融合的高收益效果，开发者除需采用
+融合高频计算模式、减少冗余计算与存储开销等通用融合策略外，还应结合具体硬件特性开
+展性能分析，进而设计定制化的融合策略。
+2. 向量化
+linalg 方言通常会被降级为循环处理模式。然而，转换后的循环体核心计算部分往往是基
+于逐元素的标量运算。在支持单指令多数据（Single Iustruction Multiple Data, SIMD） 等向量
+化运算的硬件环境下，这种标量运算为主的循环降级无法充分发挥硬件的并行计算能力，导
+致硬件资源的闲置浪费。为提高计算效率，在这类具备向量运算能力的设备上，可将linalg方
+言直接降级为向量运算形式，通过并行处理数据提升计算吞吐量。
+在 MLIR 官方代码中，实现从 linalg 方言到 vector 方言的降级 Pass 为 test-linalg-to-vector-
+patters。以卷积算法为例，该Pass 的优化步骤如下。
+1）获取卷积操作在 W 方向的步长和膨胀系数。若参数没有显式指定，默认值为1。
+2）使用 vector.transfer_read 操作将原本的输人张量数据转换为输人向量数据。根据内存
+排布方式的不同，此过程可能还需要进行相关的转置操作。
+
+第9章 优化方言 必175
+3）沿w方向将输人向量展开，从中提取待计算数据。每次提取一个大小等于卷积核宽
+度的子向量，每次滑动步长为卷积核移动步长，依次得到输人向量、 、“、L。
+4）按相同滑动步长获取对应的子卷积核向量及、及、…、Rno
+5）使用 vector.outerproduct 计算每个子输人向量和子卷积核的积结果O、0z、“、0m，
+并将结果依次累加。该过程可表示为O。=工，*R。+0。-，其中O。=0，“*”为卷积操作。
+6）使用 vector.transfer_write 操作将最终累加结果写回结果张量。
+（1）标量循环降级分析
+代码清单9-22 是linalg操作向量化的一个示例，该示例实现了一维卷积功能。其中输人
+张量为11xt32 的一维张量，卷积核为 4xt32 的窗口张量，输出结果为 8x32 的张量。
+代码清单 9-22
+：linalg 操作向量化示例
+func.func @convld
+_8_tensor （%input: tensor<11xf32>，%filter: tensor<4xf32>，%output：
+tensor<8xf32>）-> tensor<8xf32>
+%0 = 1inalg.conv_1d ins （%input，
+%filter :tensor<11xf32>，tensor<4xf32>）
+outs （%output :tensor<8xf32>）-> tensor<8xf32>
+return %0:tensor<8xf32>
+通过调用 mlir-opt 工具并传人 -one-shot-bufferize-convert-linalg-to-loops 参数对代码清
+单9-22 中的代码进行处理后，该代码会被降级为如代码清单9-23所示的两层 scf.for操作。其
+中，外层循环的循环次数是8次，内层循环的循环次数是4次，总共需要完成32次循环迭
+代。每次循环都需要完成3次内存读取操作、2次标量计算操作、1次内存写人操作，核心循
+环共包含 192条运算指令。
+代码清单 9-23
+降级为 scf 方言后的结果
+#map = affine_map<（d0,d1） -> （d0 + d1）>
+module ｛
+func.func econvld_8_tensor （%argo: tensor<11xf32>，%argl: tensor<4xf32>，%arg2：
+tensor<8xf32>）-> tensor<8xf32>｛
+%c4 = arith.constant 4: index
+%c1 = arith.constant 1:index
+%c8 = arith.constant 8:index
+%co = arith.constant 0:index
+%0 = bufferization.to_memref %argl :tensor<4xf32> to memref<4xf32,strided<［？］，
+offset： ？>>
+%1 = bufferization.to_memref %argo : tensor<11xf32> to memref<11xf32, strided
+<［？］，offset：？>>
+%2 = bufferization.to_memref %arg2:tensor<8xf32> to memref<8xf32,strided<［？］，
+offset：？>>
+%alloc = memref.alloc（） ｛alignment = 64 ：164）：memref<8xf32>
+memref.copy %2，%alloc:memref<8xf32,strided<［？］，offset：？>> to memref<8xf32>
+Bcf.for %arg3 = %c0 to %c8 step %cl （
+Bcf.for %arg4 = %c0 to %c4 step %c1 |
+
+176
+必
+第二部分 MLIR 方言详解
+%4 = affine.apply #map （%arg3，%arg4）
+%5 = memref.load %1 ［%4］：memref<11xf32,strided<［？］，offset： ？>>
+%6 = memref.load %0［%arg4］：memref<4xf32,strided<［？］，offset ：？>>
+%7 = memref.load %alloc［%arg3］：memref<8xf32>
+%8 = arith.mulf %5，%6：£32
+%9 - arith.addf %7， %8：£32
+memref.store %9，%a11oc ［%arg3］
+： memref<8xf32>
+〕
+%3 = bufferization.to_tensor %a11oc:memref<8xt32> to tensor<8xt32>
+return %3:tensor<8x£32>
+〕
+〕
+（2） 向量化优化效果
+如果对代码清单9-22中的代码使用向量化优化（降级参数 -test-linalg-ransfom-
+patterns=test-linalg-to-vector-patterns），可得到如代码清单9-24所示的结果。
+代码清单9-24 向量化优化后的结果
+func.func @convld_8_tensor （%arg0：
+tensor<11xf32>，%argl:tensor<4xf32>，
+%arg2：
+tensor<8xf32>）-> tensor<8xf32>｛
+%co = arith.constant 0 : index
+%cst = arith.constant 0.000000e+00: f32
+%0 = vector.transfer_read %argo ［%cOl，%cst （in_bounds = ［true］）：tensor<11xf32>，
+vector<11xf32>
+%1 = vector.transfer_read %arg1 ［%c01，%cst（in_bounds = ［true］）：tensor<4xf32>，
+vector<4xf32>
+%2 = vector.transfer_read %arg2［%c0］，%cst lin_bounds = ［true］）：tensor<8xf32>，
+vector<8xf32>
+%3 = vector.extract_strided_slice %0 loffsets = 101,sizes = ［8］，strides = ［1］）
+： vector<11xf32> to vector<8xf32>
+%4 = vector.extract_strided_slice %0 loffsets = ［1］，sizes = 181,strides = ［1］）
+： vector<11xf32> to vector<8xf32>
+%5 = vector.extract_strided_slice %0 loffsets = ［2］，sizes = ［8］，strides = ［1］）
+： vector<11xf32> to vector<8xf32>
+%6 = vector.extract_strided_slice %0 loffsets = ［3］，sizes = ［8］，strides = ［1］）
+： vector<11xf32> to vector<8xf32>
+%7 = vector.extract %1［0］ ： f32 from vector<4xf32>
+%8 = vector.extract %1［1］：f32 from vector<4xf32>
+%9 = vector.extract %1［2］：f32 from vector<4xf32>
+%10 = vector.extract %1［3］： f32 from vector<4xf32>
+%11 = vector.outerproduct %3， %7，%2 （kind = #vector.kind<add>）：vector<8xf32>，f32
+%12 = vector.outerproduct %4，%8，%11 （kind = #vector.kind<add>）：vector<8xf32>，£32
+%13 = vector.outerproduct %5，%9，%12 ［kind = #vector.kind<add>）：vector<8xf32>，E32
+%14 = vector.outerproduct %6，%10，%13 （kind = #vector.kind<add>）：vector<8xf32>，f32
+%15 = vector.transfer_write %14，%arg2［%c01 （in_bounds = ［true］）：vector<8xf32>，
+tensor<8xf32>
+return %15:tensor<8xf32>
+
+第9章 优化方言 177
+由结果可见，循环体已不存在，运算过程被转换为%0~%15共16条向量算子。这些向量
+算子在支持向量的硬件上最终会被降级为向量运算指令或访存指令，相比原本的标量计算，
+性能将得到了极大提升。
+3. 数据分块
+linalg 方言中的 transform.test.tile_using_forall优化用于对矩阵乘法操作进行数据分块，从
+而实现运算的并行处理。该算法基于 transform 方言实现，要求开发者指定需要进行切分的操
+作，具体步骤如下。
+1）遍历 MLIR 算子序列，为目标算子创建分块管理接口 TilingInterface。这是MLIR 为方
+便数据分块专门设计的数据接口，用于管理分块大小、策略、位置及实现等内容。根据开发
+者设置的选项确定分块大小和偏移量，并计算循环层数、上下界和步长。
+2）保持原运算操作类型不变，但每次运算处理的数据大小变为设定的分块大小。
+3）创建一个结果张量，用于存储运算结果，并使用该张量替换原本调用目标算子的位置。
+下面通过代码清单9-25中的linalg分块示例来演示这一优化过程。该示例中存在一个
+linalg.matmul 矩阵乘法运算，其操作数均为二维张量，但每个维度的大小未知。分块逻辑通
+过 transform 方言进行代码描述，将目标算子指定为 linalg.matmul，两个维度上的分块大小分
+别设置为10和20。
+代码清单 9-25 linalg 分块示例
+func.func @simple_matmu1 （%arg0 :tensor<？x?xf32>，%arg1 :tensor<？x?xf32>，
+%arg2: tensor<？x?xf32>）
+-> tensor<？x?xf32>（
+80 = 1inalg.matmul
+ins （%argo，%argl:tensor<？x?xf32>，tensor<？x?xf32>）
+outs （%arg2:tensor<？x?xf32>）-> tensor<？x?xf32>
+return %O : tensor<？x?xf32>
+module attributes （transform.with_named_sequence）｛
+transform.named_sequence @_
+_transform_main （%arg1
+：！transform.any_op （transform.
+readonly｝）（
+%matmul = transform.structured.match ops｛［"1inalg.matmul"］）in %argl
+：（！transform.any_op）-> ！transform.any_op
+%a，%b= transform.test.tile_using_foral1 %matmul ［10,201 mapping =［#gpu.
+blocksy>，#gpu.blocksx>］
+：（！transform.any_op）-> （！transform.any_op,ltransform.any_Op）
+transform.yield
+开发者可通过调用 mlir-opt 工具并传人 transform-interpreter 参数对代码清单9-25中的代
+码进行处理后，得到的分块结果如代码清单 9-26所示。
+代码清单 9-26 分块后的结果
+#nap = affine_map<（d0） ［s0］ -> （-do + s0,10）>
+
+178
+第二部分 MLIR 方言详解
+#map1 = affine_maps（d0） ［s01 ->（-d0 +
+30，20）≥
+#map2 = affine_maps （dO）-> （d0 - 1）>
+#map3 = affine_maps（） ［s0］ -> （s0 - 1）>
+module｛
+func.func @simple_matmul （%arg0: tensor<？x?xf32>， %arg1：
+tensor<？x?x£32>，
+%arg2；
+tensor<？x?xf32>）-> tensor<？x?xf32>｛
+%c0 = arith.constant 0: index
+%dim = tensor.dim %argo，%c0 ：tensor<？x?xf32>
+%cl = arith.constant 1 :index
+%dim_o = tensor.dim %argo， %c1 :tensor<？x?xf32>
+%c0 1 = arith.constant 0: index
+%dim
+2 = tensor.dim %argl，%c0.
+_1：tensor<？x?xf32>
+%c1
+_3= arith.constant 1:index
+%dim_4 = tensor.dim %argl，%c1_3：
+tensor<？x?xf32>
+%c0_5 = arith.constant 0:index
+%dim_6 = tensor.dim %arg2， %c0_5:tensor<？x?xf32>
+_7= arith.constant 1:index
+%dim_8 = tensor.dim %arg2， %c1_7:tensor<？x?xf32>
+%0 = scf.foral1 （%arg3，%arg4）=
+（0,0） to （%dim，%dim_4） step （10,20） shared_
+outs （%arg5 = %arg2） ->（tensor<？x?xf32>）
+%1 = affine.min #map （%arg3）［%dim］
+%2 = affine.min #map1 （%arg4）［%dim_4］
+%3 = affine.apply #map2 （%1）
+%4 = affine.apply #map2 （%2）
+%5 = affine.apply #map3（）［%dim_0］
+%6 = affine.apply #map2 （%1）
+%7 = affine.apply #map3（）［%dim_0］
+%8 = affine.apply #map3（）［%dim_0］
+%9 = affine.apply #map2（%2）
+%10 = affine.apply #map2（%1）
+%11 = affine.apply #map2（%2）
+8extracted_slice = tensor.extract_slice %argo ［%arg3,0］ ［%1，%dim_0］ ［1,1］：
+tensor<？x?xf32> to tensor<？x?xf32>
+8extracted_slice_9 = tensor.extract_slice %arg1l0，%arg4l ［%dim_O，%2］ ［1,11：
+tensor<？x?xf32> to tensor<？x?xf32>
+8extracted_slice_10 = tensor.extract_slice %arg5［%arg3， %arg4］ ［%1，%2］ ［1, 11：
+tensor<？x?xf32> to tensor<？x?xf32>
+812 = 1inalg.matmul ins （%extracted_slice，%extracted_slice_9:tensor<？x?x£32>，
+tensor<？x?xf32>） outs （%extracted_slice_10 :tensor<？x?xf32>）-> tensor<？x?xf32>
+%13 = affine.apply #map2 （%1）
+%14 = affine.apply #map2 （%2）
+%15 = affine.apply #map3（）［%dim_01
+%16 = affine.apply #map2（%1）
+%17 = affine.apply #map2（%2）
+scf.forall.in_paralle1 ｛
+tensor.parallel_insert_slice %12 into %arg5［%arg3， %arg4］ ［%1，%2〕 ［1、11：
+tensor<？x?xf32> into tensor<？x?xf32>
+｝｛mapping =［#gpu.block<y>，#gpu.block<x>］］
+return %0: tensor<？x?xf32>
+
+第9章 优化方言
+179
+在代码清单9-25中，linalg.matmul 作为一个循环体独立运行，需要降级 scf方言或者
+vector 方言。然而，由于循环体中运算数据的形状未知，编译器无法确定每次循环或向量化
+运算应处理的数据量及所需循环次数，导致降级存在困难。经过分块优化后，该操作被转换
+为代码清单9-26中所示的scf.forall操作，每次矩阵乘法明确处理10×20的分块大小，循环
+的上下界则通过 tensor.dim 操作获取，并最终被降级为相应的底层指令，以在运行时可动态获
+取。这一转换使每个分块的数据运算与结果存储均可并行执行，可有效分发至多个线程进行
+处理，从而有效利用硬件资源提升了运算效率。
+4. 其他优化
+除上述介绍的几种关键优化类型外，当前线性方言层还有50多个优化 Pass，且数量仍有
+增长的趋势。由于篇幅有限，本书不再详细展开介绍。我们将这些优化分为计算效率增强类
+型和访存效率增强类型，读者可自行阅读源码以加深了解。
+（1）计算效率增强类型的优化
+计算效率增强类型的优化通过模板匹配或循环优化手段将计算密集化，减少不必要的数
+据计算、搬运或缓存，尽可能利用硬件的计算单元能力。常用类型如下。
+口常量折叠（constantFold）：该优化类似 LLVM后端中的常量折叠，目的是尝试在
+编译阶段提前计算 linalg.transpose 转置的结果，避免在运行时重复计算，提升计
+算效率。
+口循环外提（Hoisting）：该优化用于将循环不变量提到循环外，将读内存操作外提
+到循环前，将写内存操作外提到循环后，从而减少循环体内的读写内存操作次数，
+降低计算开销。
+口 冗余消除（EraseUnusedOperandsAndResults）：根据数据依赖关系，识别并移除
+未被使用的操作数或返回结果，以减少冗余的计算过程，提升计算效率。
+口 标量内联（InlineScalarOperands）：若线性算法操作的参数是标量，尝试将其直
+接内联到使用位置，以减少参数传递过程，优化计算流程。
+（2）访存效率增强类型的优化
+访存效率增强类型的优化通过对存储空间进行数据重排等变换，使被访问的数据块可以
+贴合硬件指令特征或硬件单元大小，进而提升对内存读取的效率。常用类型说明如下。
+口 内存操作提升（Promotion）：主要处理内存子图操作。内存子图操作通过指定步
+长、偏移、大小来使用一片大内存中的部分数据。本优化为内存子图操作分配一
+片局部内存，用于存储该操作指定的内存片段。在异构场景下，内存分配操作和
+后续使用内存的计算操作可被降级指定架构的相关指令，这有利于更高效率的
+
+180
+第二部分 MLIR 方言详解
+内存分块与访问。
+口 数据分块（Tiling）：将原始数据切分为指定大小的块，以匹配每个计算单元的处
+理能力。分块之后的子数据单元也可以被同时分发到多个相同的计算单元上，以
+充分利用系统的并行处理能力。
+口 矩阵乘法操作分块（BlockPackMatmul）：对矩阵乘法的操作数进行分块，如
+将原本的两个张量tensor<128x128xf32>重新分块，使其矩阵维度增加，变
+tensor<4x2x32x64xf32> 和 tensor<8x2x16x64xf32>，以便进行并行计算。
+口
+数据填充（Padding）：将原始数据填充至固定的形状大小，这是处理动态形状数
+据计算的常用手段。通过将动态形状静态化，可减少因分支预测等机制带来的开
+销，但有时会造成内存浪费。
+9.2 affine 方言
+9.2.1 affine 方言概述
+affine 方言具备多面体编译优化能力，主要用于循环优化场景。在多数情况下，循环优化
+依赖于内存依赖分析，而内存依赖分析通常又依赖循环归约变量。我们可以将对循环归约变
+量的访问抽象为优化问题的一个约束条件，把内存依赖分析映射为判断目标函数是否存在可
+行解的问题，从而把内存依赖分析问题转化为优化问题。
+接下来通过一个简单例子来阐释内存依赖分析这一概念，如代码清单9-27所示。
+代码清单9-27 待进行内存依赖分析的代码片段
+void simple_example （.•.）｛
+for （int i = 0; i <N; i+=2） ｛ //S1
+for （int j= 0；j<N； +tj）｛
+/1$2
+float temp = XIi,j］
+1/S3
+Ali,j］ = temp + 1
+//S4
+Bli,j］ = temp * 42
+//S5
+在代码清单9-27中，假设要实现循环并行，也就是将S1 划分为多个可并行执行的循环
+迭代。此时，关键问题便转化为：在划分S1 的循环体时是否存在数据依赖关系。若存在依赖
+关系，则无法进行并行处理；反之，则可以实施并行改造。
+在SI 的循环体中，实际涉及内存访问的操作是S3、S4、SS，它们均以循环归约变量i和
+j作为数组下标，对数组temp、A、B进行访问。以temp 为例，它可被S3、S4、S5所调用。
+若能确定对于任意一组i、j的取值，S3、S4、SS对temp 的访问均不存在数据依赖关系，那
+
+第9章 优化方言
+必
+181
+么就可以进行并行处理（当然，还需判断其他内存变量的内存依赖情况）。
+因此，优化问题转变为对变量内存依赖的分析。在本例中，这种依赖关系体现为对数组
+变量下标的判断。于是，问题进一步转化为对归约变量i、j进行数学建模，求解是否存在满
+足条件的i、j取值，使得语句S3、S4、S5对数组temp 不存在访问依赖。更进一步，可将关
+于i、j的条件约束转化为一个优化问题，该优化问题可大致描述如下。
+口目标函数：是否存在i、j使得S3、S4、S5对数组 temp 不存在访问依赖。
+口变量：i和j。
+口约束条件：i≥0;i<N;j≥0j<N;i%2=0（该条件由i+=2变换而来）。
+这里仅给出一个简单的建模示例，旨在帮助读者理解 affine 方言所涉及的一些思想。我们
+将在第14章详细介绍规划问题，以及如何将循环优化映射为规划问题，并在第15章介绍具
+体的求解方法。
+示例中的问题与线性规划问题极相似。线性规划是一种非常成熟的算法，能够便捷地
+借助线性规划方法进行求解。但实际上，这是一个整数规划问题，因为循环变量只能取整数
+值。而线性规划只能求得实数解，整数规划则是在线性规划的基础上求解整数解。线性规
+划问题要求所有约束条件均为线性组合，即变量x应满足cox +CI形式，其中Co、C」均为常
+数。若出现i*j这样的形式，就不属于线性规划范畴，而是二次规划问题。不过，将 mod、
+ceildiv、floordiv 与整数进行运算后，仍然可以通过对线性规划问题进行变换来求解。由于第
+15 章将介绍 Presburger 算术，因此本节暂不加以区分，而将 mod、ceildiv、floordiv 也视为线
+性组合。
+为便于描述上述问题，MILIR 提供了 affine 方言及其相关操作，能够方便地表示循环结构。
+同时，MLIR 框架还提供了仿射表达式和仿射映射，用于表达循环中依据循环归约变量形成的
+线性组合。这些线性组合通常作为 tensor、memref 等类型变量的下标。
+9.2.2 仿射表达式与半仿射表达式
+1. 仿射表达式
+仿射表达式主要用于表示循环归约变量的线性组合，此类组合能够满足线性规划问题的
+求解要求。仿射表达式的语法定义如代码清单9-28所示。
+代码清单9-28 仿射表达式的语法定义
+/*定义伤射表达式，用于描述两个值的线性组合方式。仿射表达式只支持+、一、
+*、ceildiv、floordiv、
+mod运算。其中，进行+、-运算的两个操作数可以用在仿射表达式中，而进行*、ceildiv、f10ordiv、mod运
+算的其中一个操作数必须为整数。符合以下语法的都是仿射表达式*/
+affine-expr ：：='（’affine-expr‘）、
+I affine-expr‘+'affine-expr
+I affine-expr‘-'affine-expr
+1'-'？ integer-1iteral、*、affine-expr
+
+182
+第二部分 MLIR 方言详解
+I affine-expr‘ceildiv、integer-1iteral
+affine-expr'floordiv、integer-1iteral
+affine-expr‘mod、integer-literal
+'-'affine-expr
+1 bare-id
+1'-'？ integer-literal
+1/多维仿射表达式，每一维都是线性表达式
+multi-dim-affine-expr ：：= （）、
+1、（affine-expr（'、
+affine-expr）*、），
+/*匿名仿射映射，其中key是循环归约变量或者符号交量，value可以看作多维伤射表达式。仿射表达式描述了
+数据的访问方式，value中的bare-id来自key，相当于value对key进行了线性组合*/
+affine-map-inline
+：：= dim-and-symbo1-value-lists ‘->'multi-dim-affine-expr
+affine-map-id ：：=#、suffix-id
+1/命名仿射映射
+affine-map-def
+：：= affine-map-id'='affine-map-inline
+//定义仿射映射
+affine-map：：=
+affine-map-id l affine-map-inline
+11仿射表达的映射属性由关键字affine-map和仿射映射构成
+afine-map-attribute ：：= ^affne_map’<'afine-map，>、
+例如，存在一个仿射映射，其属性表示为 affine_map<（do, di）-> （do + dl, dh + 16, 32）>。该
+示例定义了一个从二维空间到三维空间的仿射变换，其中二维输人分别为d、d，经变换后得
+到的三维输出依次为 do +d、d + 16、32。由此可见，三维输出的每一维均是输人的仿射变换，
+即线性变换与常量偏移的组合。
+2. 半仿射表达式
+MLIR框架中还存在半仿射表达式。它与仿射表达式最大的区别在于：在仿射表达式中，
+参与运算的值仅整数常量；而在半仿射表达式中，运算可以涉及符号变量。半仿射表达式
+的语法定义如代码清单9-29所示。
+代码清单 9-29 半仿射表达式的语法定义
+11半仿射表达式，mod、ceildiv、floordiv的第2个参数为符号变量或者常量
+semi-affine-expr ：：= 、（’semi-affine-expr，）、
+semi-affine-expr‘+、semi-affine-expr
+semi-affine-expr
+•-、semi-affine-expr
+symbol-or-const
+•*semi-affine-expr
+semi-affine-expr‘ceildiv、symbol-or-const
+semi-affine-exprfloordiv、symbol-or-const
+semi-affine-expr‘mod'symbol-or-const
+bare-id
+'-'？ integer-literal
+1/符号变量或者常量
+symbol-or-const
+：：=
+'-'？ integer-literal | symbol-id
+//多维半仿射表达式
+multi-dim-semi-affine-expr ：：= '（’semi-affine-expr（’，、semi-affine-expr）*‘）、
+//匿名半仿射映射
+
+第9章优化方言心
+183
+semi-affine-map-inline
+：：= dim-and-symbo1-value-1ists‘->'multi-dim-semd-affine-expr
+semi-affine-map-id ：：=^#•suffix-id
+1/半仿射映射
+semi-afne-map ：：= semi-affne-map-id | semi-affne-map-inline
+例如，存在一个半仿射映射，其属性表示为 affine_map<（d,d.）Iso］->（do, dl +So, d-So- 1，
+4*d+d）>。该示例定义了一个从二维空间到四维空间的仿射变换，其中二维输人为d、d，
+so表示符号变量（所谓符号变量，指的是在循环外部定义的变量）。经变换后得到的四维输出
+分别为do、di +So、d-so-1、4*d+d。由此可见，四维输出的每一维均是输人变量的线
+性变换组合。
+3. 应用示例
+仿射映射和半仿射映射主要用于 affine 方言的操作中。以 affine 方言的for 循环操作为例，
+该操作就用仿射映射来定义循环边界。affine.for 循环操作的语法定义如代码清单9-30所示，
+其语法结构通常包含循环变量的上界、下界、步长等关键信息。这些参数通过仿射映射的规
+则进行计算和变换，以实现精确的循环控制。
+代码清单 9-30 affine.for 循环操作的语法定义
+/*fOr操作定义，包括循环下界（1owez-bound）、循环上界（uppez-bound）、循环步长（step）以及（J
+包含的负载IR*/
+operation
+'affine.for’ssa-id ‘=、lower-bound 、to’upper-bound
+（'step•integer-literal）？，（、op*，）、
+1/循环下界可以是三元表达式。如果包含max关键字，将从仿射映射属性中获取值或者变量
+：：=‘max'？ affine-map-attribute dim-and-symbol-use-1ist | shorthand-bound
+//循环上界可以是三元表达式。如果包含min关键字，则从仿射映射属性中获取值或变量
+upper-bound：：='min'？ affine-map-attribute dim-and-symbol-use-1ist | shorthand-bound
+shorthand-bound：：= ssa-id |
+‘-'？integer-1iteral
+9.2.3
+部分操作分类与说明
+affine 方言定义了16个操作，这些操作可分为3类，具体说明如下。
+1. 循环结构表达
+循环结构表达操作用于构建和控制程序执行流程，包括如下4种操作。
+口 for：循环操作，支持带步长的选代控制。
+口 if：条件分支操作，根据仿射条件执行路径选择。
+parallel：并行循环操作，用于表达可并行执行的循环。
+yield：区域终止操作，用于标记区域的结束位置。例如，if、parallel 等操作定义
+了代码区域，在代码区域尾部需要有 yield 操作。
+
+184
+第二部分 MLIR 方言详解
+2. 仿射映射处理
+仿射映射处理操作用于对仿射映射进行运算与变换，包括如下5种操作。
+口 apply：将仿射映射应用到一组变量上，实现对变量的仿射变换。
+linearize_index：把多维索引按仿射映射规则线性化为一维索引值。
+口 delinearize_index：逆线性化操作，即把一维索引值转变为多维仿射映射。
+口 max：计算变量经仿射映射处理后的最大值。
+min：计算变量经仿射映射处理后的最小值。
+3. 面向 memref 和 vector 类型的仿射存取
+面向 memref 和 vector 类型的仿射存取操作主要用于对此类对象进行基于仿射映射的读写
+与数据传输，主要包括如下7类操作。
+口
+load：从memref对象中加载一个元素，通过仿射表达式描述访问的索引。
+口
+prefetch：从 memref对象中预取数据，与load 操作类似。
+store：将元素写人 memref 对象中，利用仿射表达式描述访问的索引。
+口
+vector
+_load：从memref对象中加载一个 vector 类型的数据，借助仿射表达式描述
+访同的索引，是load操作的向量化版本。
+vector_store：将 vector 对象写人 memref对象中，通过仿射表达式描述访问的索
+引，是 store 操作的向量化版本。
+口 dma_start：启动非阻塞的 DMA （Direct Memory Access，
+直接内存访问）传输，
+实现从一个 memref 对象到另一个 memref对象的数据传输。
+口 dma_wait：等待 DMA 操作完成的指令。
+9.2.4 上下游关系
+affine 方言的上游通常为 linalg 方言（在某些情形下，外部程序的循环也能够直接与 affine 方
+言对接），其下游包括 vector、scf、 memref 以及 arith 方言。affine 方言的上下游关系如图9-6所示。
+linalg
+affine
+vector
+scf
+memref
+图9-6 affine 方言的上下游关系
+arith
+
+第9章 优化方言 心185
+下游的4种方言分别承担了 affine 方言操作的降级任务，具体分工如下。
+口 scf 方言：负责将 affine 方言中的for、if、parallel、yield 操作进行降级。此外，
+scf 方言中的比较操作还能够承接 affine 方言中 min、max 操作的降级任务。
+arith 方言：负责 affine 方言中apply操作的降级，同时能处理 affine 方言中 min、
+max 操作的降级。
+口 memref 方言：负责 affine 方言中load、store、prefetch、dma_start、dma_wait 操
+作的降级。
+口 vector 方言：负责 affine 方言中 vector_load、vector_store 操作的降级。
+需要指出的是，affine 方言中的 linearize_index、delinearize_index 操作主要用于优化过程，
+在 affine-expand-index-ops 与 affine-expand-index-Ops-as-affine 优化过程中会对这些操作进行专
+门处理。
+9.2.5 优化与变换
+affine 方言提供了15种优化方式，具体说明如下。
+affine-data-copy-generate：专注于 memref 对象的复制过程，通过将load 和 store
+操作，提升至适当位置，并利用 DMA 指令等手段来实现数据传输优化。
+affine-expand-index-ops：通过简单的乘法、加法、除法或取余运算直接求解
+linearize_index 和 delinearize_index 操作中的索引值，从而避免使用仿射映射。
+affine-expand-index-ops-as-affine：在处理 linearize_index 和 delinearize_index 操
+作时，通过 apply操作结合仿射映射来表示索引值。
+affine-loop-coalescing： 用于将循环边界互不相关的嵌套循环合并为一个单一
+循环。
+口 affine-loop-fusion：用于将多个相邻循环合并为一个循环。
+affine-loop-invariant-code-motion： 负责将循环中不依赖迭代变量的代码提取到
+循环外部。
+affine-loop-normalize： 用于对由 for 操作和parallel 操作表示的循环进行规范化
+处理，例如将循环下界设为0、步长设为1，并重新计算上界以及循环不变量等。
+affine-loop-tile：用于对由 for 操作表示的完美循环进行分块处理。
+口 affine-loop-unroll ：用于对由for 操作表示的循环进行展开，支持通过参数控制展
+开次数。
+口 affine-loop-unroll-jam：在 affine. for 循环中，先对最外层循环进行展开，再将多
+个内层循环进行融合。
+
+186
+第二部分 MLIR 方言详解
+口
+affine-parallelize：用于将 for 操作转换为 parallel 操作，以支持并行操作。
+口 affine-pipeline-data-transfer：在 affine.for 循环中，通过双缓冲方式将其中的
+DMA 操作进行流水化处理。
+affine-scalrep：针对 memref对象的load 和 store操作，在确保正确性的前提下，
+用store 操作存储的数据直接替换load 操作的结果，并删除冗余的load操作。
+affine-simplify-structures：用于简化仿射映射和整数集的表达式，同时对 memref
+的访问进行规范化处理。
+口
+affine-super-vectorize：用于对 for 操作中的并行操作部分进行向量化处理。
+上述提及的部分优化（如 tile、fusion、parallelize 等）依赖于整数规划求解，将会在第14
+章和第15章详细介绍。
+此外，affine 方言还提供了一个独立变换操作：simplify_bounded_affine_ops。它主要针对
+包含 min 操作或 max 操作的MIL.IR 代码，通过更新这些操作的边界表达式来优化 min 或 max
+操作的运算过程。
+9.2.6 降级示例
+有一段待进行降级操作的 affine 代码片段，如代码清单9-31 所示。
+代码清单9-31 待进行降级操作的 affine 代码片段
+func.func @simple_100p（）1
+affine.for %i = 1 to 42 （
+func.call @body （%i）
+： （index）->（）
+return
+］
+func.func private @body （index）-> （）
+调用 mlir-opt 工具并传人lower-affine 参数对代码清单9-31 中的代码进行降级处理后，所
+得到的结果如代码清单9-32所示。
+代码清单9-32 经过降级处理后的结果
+module｛
+func.func @simple_10op （）
+%c1 = arith.constant 1:index
+%c42 = arith.constant 42 :index
+%c1_0 = arith.constant 1 :index
+scf.for %argo = %c1 to %c42 step %c1_0 1
+func.call @body （%argo）：（index）
+｝
+return
+）
+
+第9章 优化方言 必187
+func.func private @body （index）
+〕
+对比代码清单9-32，不难看出，代码清单9-31 中的 affine.for 操作已被降级为 scf.for 操
+作，两者整体结构上比较相似。
+9.2.7 扩展阅读：affine 方言与传统多面体编译的异同
+atfine 方言实现的多面体编译与传统多面体编译存在一些差异。简单来讲，affine 方言实
+现的是一种简化的多面体模型，弱化了与调度相关的表达。
+传统多面体编译的优化流程一般可分为4个部分。
+口 建模抽象：依据优化目标进行建模，从中抽象出可用于调度变换的问题。
+口 依赖分析：剖析问题中存在的依赖关系，包括访存依赖、方向依赖等。
+口 调度变换：基于依赖分析的结果计算出契合某种或多种优化目标的调度方案，以
+充分利用目标硬件资源。
+口 代码生成：根据调度变换后的结果生成代码。
+在传统多面体编译的实现中，调度变换通常借助调度树来表达。调度树是一种有向无环
+图，其节点主要包含 domain、band、filter、sequence 和set等。其中，domain 节点代表程
+序的选代空间，它只能作为调度树的根节点出现，并且调度树的根节点也必定是domain 节
+点；band 节点用于描述其父节点的全序或偏序执行关系，直观上，它类似一个多重循环嵌
+套。此外，band 节点可包含多个成员，每个成员用一对大括号表示，每个成员对应一层循
+环。当一个 band 节点包含多个成员时，意味着这些成员构成的嵌套循环是一个完整的嵌套
+循环。
+当调度树需要分叉时，filter 节点可充当一棵子树的根节点，它包含当前子树所有计算实
+例的集合。sequence 和 set 节点用于表示子节点的执行顺序，分别为顺序执行或乱序执行，且
+它们的子节点只能是 filter 节点。
+与传统多面体编译不同，afine 方言并未显式构建调度树，而是采用for 和 i操作直接表
+达循环和条件结构，这与传统的调度树表达方式存在较大差异。在 affine 方言中，迭代空间与
+调度逻辑被整合在一起，并且不存在对调度顺序的表达。
+不过，这两种不同表达方式仍存在一定的共性，具体说明如下。
+口 两者都能完成相同的计算任务。
+口 两者都能实现相同的依赖分析。
+口 在生成最优变换代码序列方面，两者都面临一定困难。
+口 两者都能够处理超矩形空间，且都属于 IR 的紧凑表达形式。
+
+188
+必
+第二部分 MLIR 方盲详解
+affine 方言的实现具有以下优势。
+口在代码生成方面，affine 方言更为简便，因为它能够便捷地降级为下层方言，而传
+统多面体表达在代码生成时通常需要借助具有指数级复杂度的算法来实现。
+口在代码变换方面，affine 方言更具优势。这是由于 affine 方言提供了特定的循环优
+化方式，而非采用完全自动的调度策略。
+affine 方言更容易实现代码变换过程中所需的一些建模工作。
+atfine 方言具备SSA 语义，更易于与现代编译技术相结合。
+affine 方言目前最大的问题在于它并未提供完备的调度变换。实际上，这部分工作可由使
+用者通过 affine 方言提供的优化 Pass 或者 transform 方言变换来完成。MLIR 社区对 affine 方
+言的理论内容进行了详尽阐述，读者可参考相关资料°进一步了解。
+9.3 vector 方言
+9.3.1 vector 方言概述
+1. vector 方言的设计思路
+MLIR 所提供的向量类型主要源于现代硬件（如CPU、GPGPU、XPU 等）的实际需求。
+这些硬件原生支持一维或二维向量操作，而通过抽象出统一的多维向量类型，不仅能够完美
+适配现有硬件架构，还对未来硬件更高维度的向量处理需求预留了扩展空间。引入 vector 方
+言的核心目的在于解决 MLIR 框架中多维向量在多目标架构下的代码优化与生成难题。其设
+计思路主要围绕以下两个层面展开。
+（1）自底向上的抽象
+口 方便降级为 LLVM IR：在设计 vector 方言中的相关类型和操作时，应当考虑使其
+便于通过 LLVM IR 进行表达，包括数据结构、指令和内建函数等。
+适配多种硬件向量（Hardware Vector,HWV）集：vector 方言需兼顾不同硬件平
+台的向量指令抽象，如 NVIDIA GPU 的nvvm 方言、各类加速器的专用张量单元
+以及CPU的SVE、SME、AVX 等向量扩展，实现跨硬件的高效代码生成。
+提供硬件相关的虚拟向量（Virtual Vector,VV）操作：虽与硬件无关，但本质上
+仍依赖硬件能力，属于较高层次的抽象。例如自动向量化这种优化手段，其实现
+就与硬件寄存器的文件大小等因素密切相关。
+参见 https://mlir-.llvm.org/docs/Rationale/RationaleSimplifedPolyhedralFor/，2025年3月访问。
+
+第9章 优化方言 必189
+（2）自顶向下的优化和降级
+口 支持面向多目标的优化与降级：在 vector 方言内部，通过虚拟向量之间的操作变
+换实现优化，通过虚拟向量到硬件向量的转换实现降级。
+口 实现分层降级机制：可依据不同硬件提供不同的降级模式，而从硬件向量到 1lvm
+方言的降级应尽可能地自动完成，确保能够直接利用硬件向量单元。
+综上所述，vector 方言中的操作主要包括虚拟多维向量和硬件向量操作，如图9-7所示。
+scalarOps virtual n-D Vectorops
+（标量操作）（虚拟多维向量操作）
+MLIR RewritePattems
+（优化）
+MLIR LoweringPatterns
+（降级）
+EW VectorOps
+（硬件向量操作）
+NVVM
+CPU
+Accl.
+LLVMIR
+图9-7 vector 方言的功能示意图
+2. vector 方言的实现
+理论上看，这一设计相对直观，但实际实现过程极为复杂。其中一个关键原因在于：LLVM
+IR 对向量存在两种不同的抽象方式，而这会对 vector 方言向 Iivm 方言的降级过程产生影响。
+假设有一个n 维向量，其每一维度的大小均已知量，分别表示为S0，S1，“，Sn-I（例如，
+在MLIR 中，向量类型 vectorcso*SI *•••*Sn-1 *f32>便符合这一条件）。当将此向量对象从
+vector 方言降级为 1Ivm 方言时，既可以采用LLVM 中的向量类型，也可以使用结构体类型，
+甚至两者的混合形式。具体而言，可通过以下两种方式进行表示。
+口 嵌套向量表示法：将n维向量类型表示为（n-1）层嵌套的一维向量。例如，
+vectorsSo*S1*•••*Sn-1*f32> 可以表示为！Ivm.＜"［So*［S1*【• •＜Sn-1*f32>］］］">。
+口 平铺向量表示法：把n维向量类型表示为展开的一维向量。例如，vectorSo *S）*
+…•*Sn-1 *f32> 可以表示为！lvm "（So *S1*• *S -1）*f32">。
+这两种表示方式各有利弊，而这也会导致最终所采用的优化方式有所不同。两种表示方
+式的优劣比较详见表9-2。
+
+190
+第二部分 MLIR方言详解
+表9-2 嵌套向量表示法和平铺向量表示法的优缺点比较
+表示方法
+嵌套向量
+表示法
+优点
+通过嵌套非常自然表示n维向量，不需要通过额
+外的线性变换来计算向量大小或元素的位置；可直
+接使用 LLVM 中的 insertvalue、extractvalue 操作处
+理“子向量”
+平铺向量
+表示法
+可以使用 LLVM 中的 insertelement、extractelement、
+shufflevector 操作处理动态索引，便于代码生成
+缺点
+处理子向量时不支持动态索引（受限于
+insertvalue、extractvalue 操作）。如果要处
+理子向量的动态索引则需进行内存复制，否
+则会导致代码生成不够直接、效率低
+需要通过额外的线性变换来计算向量大小
+和元素的位置，否则不能体现硬件的真实信息
+（如根据硬件向量长度进行分块后完全不知道
+原始向量的结构信息），不方便执行窥孔优化
+最终，MLIR 社区选择采用嵌套向量表示法。这主要是因为该方法能够显式地表达向量的
+结构信息以及缓冲区表达信息，并且对LLVM底层优化（如寄存器分配、指令并行、软流水
+等）的依赖程度较低。当然，这种选择可能会引入额外的内存复制操作（例如，在涉及动态
+索引时就需要进行内存复制操作），甚至可能需要添加额外的优化 Pass，以确保从虚拟向量到
+具体硬件的降级或变换过程顺利进行。
+注意：在使用vector 方盲时，一些常见的优化操作可能会对向量化效果产生不利影响。例如，循环展开、涉及
+加载或存储操作时的寄存器重用优化等，都有可能导致无法使用硬件向量指令。
+9.3.2 常用操作
+vector 方言中的常用操作可分为9类，具体说明如下。
+（1）硬件信息获取
+硬件信息获取操作主要是 vscale。该操作可获取向量单元的变长因子，其含义和 LLVM
+IR 中的vscale一样。该操作可以直接将 vector 方言降级为 1lvm 方言，但是要确保 vscale 携带
+的属性和 LLVMIR完全一致。
+（2）向量变换
+向量变換操作包括 bitcast、broadcast、splat、shape_cast、type_casto
+口 bitcast：用于实现向量元素的类型转换，转换时按照位信息重新解析向量的元素
+类型。
+broadcast：将低维标量或向量广播到高维向量。
+splat：将操作数广播到高维向量，要求操作数必须是整数、索引或者浮点数类型。
+shape_cast：用于转换向量形状。
+type_cast： 将标量元素的 memref 对象强制转换为向量元素的 memref对象。
+（3）掩码
+掩码操作包括 constant_mask、create_masko
+
+第9章 优化方言
+必
+191
+口 constant_mask：用于创建常量掩码向量。
+create_mask：用于创建掩码向量。与 constant_mask 的不同之处在于，create_
+mask 的参数可以是符号和多维向量。
+（4） 矩阵乘法
+矩阵乘法操作包括 conttact、matrix_multiply、fma、outerproduct。
+口 contract：向量降维操作，允许对两个操作数执行并行和归约操作。在归约类型
+的迭代中，constract 会使用 mul 操作将两个向量相乘，然后通过add操作将其归
+约成单个元素；在并行类型的迭代中，会对向量进行展开并递归执行 contract操
+作。因此，contract 操作能够实现诸多高级算子的功能，如 outerproduct、dot、
+matmul、一维 elementwise 等操作。
+matrix_multiply：对一维向量执行矩阵乘法。由于 1lvm 方言中已定义了 matrix.
+multiply 操作，所以可直接将其降级为Ilvm 方言中的 matrix.multiply 操作。
+口 fma：执行向量乘加运算。
+口
+outerproduct：计算两个向量的外积。
+（5） 抽取和插人
+抽取和插人操作包括 extractelement、extract、extract_strided_slice、scalable_extract、
+insertelement、insert、insert_strided_slice、scalable_insert。
+口 extractelement：从零维或者一维向量中抽取元素，得到一个具体的元素。
+口 extract：从n维向量中抽取元素，结果可以是向量或元素。
+extract
+_strided，
+Lslice：提供更为复杂的元素或元组提取方法，支持通过 offset、
+size、stride 参数进行提取。
+口
+scalable_extract：从可扩展向量（即只能是一维向量）中提取一个子向量。
+insertelement：向零维或一维向量中插人元素，得到一个具体的向量。
+口
+insert：向n 维向量中插人元素，结果可以是向量或元素。
+insert_strided.
+Lslice：提供更为复杂的元素或元组插人方法，支持通过 offset、
+stride 参效（无须提供 size 参数）进行插人。
+口
+scalable_insert：向可扩展向量（即一维向量）中插人一个子向量。
+（6） 转置
+转置操作包括 flat_transpose、transpose。
+口 flat_transpose：对一维向量进行转置。该操作的输人是一维向量，输出也是一维
+向量。在转换过程中，实际是先将一维向量转换为矩阵，转置后再变回一维向量。
+transpose：对n维向量进行转置。该操作的输人为n维向量，输出也为n维向量，
+
+192
+第二部分 MLIR 方言详解
+转置方式与矩阵转置一致。
+（7）读写
+读写操作包括 compressstore、maskedload、maskedstore、load、store、transfer_read、transter_
+write、expandload、scatter 等。
+compressstore：根据掩码的定义，有选择地往向量中写人元素。
+口 maskedload： 从 memref对象中加载一个向量对象，加载时需提供 mask 向量和
+pass_through 向量。仅当 mask 向量的对应位为 true 时才进行加载，否则直接从
+pass_through 中加载。加载结果必须是一维向量。
+口
+maskedstore：向 memref对象中写人一个向量对象，写人时需提供 mask 向量和
+pass_through 向量。仅当 mask 向量对应位为 true 时才从向量中读取数据，否则
+直接从 pass_through 中读取，并将读取结果写人 memref对象中。待写人向量、
+mask 向量、pass_through 向量均为一维向量。
+口 load： 从 memref 对象中加载一个向量对象，结果类型可以是标量或向量。
+口 store：间 memref 对象中写人一个向量对象，写人类型可以是标量或向量。
+transfer_read： 从 memref 或tensor 对象中加载一个向量对象，支持使用仿射映射
+控制访存方式。
+口 transfer_write： 向 memref 或 tensor 对象中写人一个向量，支持使用仿射映射控制
+访存方式。
+expandload： 复合加载操作，支持掩码机制，同时提供两个基础向量base 和pass_
+through。当 mask 为true 时选择base 向量对应的数据，否则从 pass_through 中选
+择数据。
+scatter：根据索引向量和掩码向量将源向量中的元素分散写人 memref对象的指定
+位置。
+（8）向量构造
+向量构造操作包括 deinterleave、interleave、from_elements、gather、multi_reduction、reduction、
+scan、shuffle、step 等。
+口 deinterleave：将输人向量拆分为两个结果向量，第一个结果向量由原始向量的偶
+数索引构成，第二个结果向量由原始向量的奇数索引构成。
+口 interleave：将输人的两个向量合并为一个结果向量，结果向量的偶数索引来自第
+一个向量，奇数索引来自第二个向量。
+口 from_elements：用标量元素构造向量。
+口 gather：从 memref、tensor 对象中收集数据构造向量。该操作支持掩码机制，同时
+提供两个基础向量 base 和 pass_through。当 mask 为 true 时选择 base 对应的数据，
+
+第9章 优化方言必193
+否则选择pass_through 对应的数据。
+口 multi_reduction：对多维向量执行归约（降维）操作，生成新的向量。
+口 reduction：对一维向量执行归约（降维）操作，通过add、mul、min、max、and、or
+等运算生成标量。
+口 scan：扫描操作，对n维向量沿着某一维度执行一定方式的归约操作，生成新
+向量。
+口 shuffle：将两个输入向量合并后，根据指定掩码生成新的向量。
+step：生成一个 index 类型的向量，结果向量是原向量按照索引展开后的向量。
+（9）其他
+其他操作包括print、yield等。
+口 print：向量内容打印操作，用于调试和测试。
+口
+yield：终止操作，用于终止某些 vector 方言中定义的区域。
+9.3.3 上下游关系
+vector 方言的上游包括linalg、tensor、affine 等多种方言。当这些上游方言需要进行降级
+或优化操作时，可以借助 vector 方言所提供的操作来实现。vector 方言的下游则涵盖了 gpu、
+ar_sme、scf、1lvm 以及 spirv 等方言。vector 方言与上下游方言之间的关系如图9-8所示。
+vector
+gpu
+arm_sme
+图9-8
+vector 方言与上下游方言之间的关系
+其中部分下游方言仅承载特定的降级功能，具体说明如下。
+口 gpu 方言：主要负责降级 vector 方言中 contract 操作以及 transfer_read 和 transpose
+组合形式的操作，从而可以使用gpu 方言中的矩阵相关指令。
+scf 方言：主要负责将 vector 方言中 transfer_read、transfer_write 操作降级为scf
+方言中的循环表达。
+口 arm_sme 方言：主要用于将 vector 方言中 broadcast、splat、outerproduct、load、store、
+transpose、transfer_read、transfer_write、extract、insert 操作降级为与 SME（Scalable
+
+194
+第二部分 MLIR 方言详解
+Matrix Extension，可伸缩矩阵扩展）硬件相关的 arm-sme 操作。
+口 Ilvm 方言：vector 方言的所有操作均可降级为 1Ivm 方言中的对应操作。
+口 spirv 方言：vector 方言的所有操作均可降级为 spirv 方言中的对应操作。
+注意：affine 方盲作为 vector 方盲的上游，其主要作用是什么？前面提到，使用 vector 方盲时需避免进行循环相
+关优化，而affine 方盲的主要目的恰恰是进行循环相关优化，那么图9-8是否存在错误？实际上，affine
+方盲中有一项名为“自动向量化”的优化，其目的是充分利用 vectr 方言，如将 affine 方言中的load.
+store 等操作提升为 vector 方盲中的transfer_read、transfer_ write 操作。
+9.3.4 优化与变换
+（1）优化
+vector 方言提供了两种优化方式，具体说明如下。
+口 lower-vector-mask： 当 vector 方言中的 transfer_read、transfer_write、gather操作
+与 mask 操作组合使用时，该优化可消除 mask 操作。
+lower-vector-multi-reduction：此优化可将 vector 方言中的 multi_reduction 操作
+降级为成本更低的其他 vector 方言操作，如transpose 操作等。
+（2）变换
+vector 方言提供了28种变换，操作，其中有的用于降级过程，有的则用于操作变换，具
+体说明如下。
+cast_away_vector_leading_one_dim：若 vector 方言中的某些操作的输人为多维向
+量类型（如 insert、insert_strided_slice、extract_strided_slice、transfer_read、transfer_
+wtite、contract、constant_mask以及逐位操作）且第一维向量长度为1时，通常可删
+除第一维，以简化原操作。必要时可插人 shape_cast 操作，以确保向量类型一致。
+drop_unit_dims_with_shape_cast： 针对 vector、scf方言里的部分操作，当输人
+为多维向量类型（如scf方言中的for 操作、vector 方言中的 transpose 操作和逐
+位操作）且某些维度的向量长度为1时，通过插人 shape_cast操作进行类型转换，
+能够简化原有的计算逻辑。
+口 fold_arith _extension：在 vector 方言的contract操作里，当其操作数使用了 arith
+方言的extf、extsi操作时，该变换能够直接使用原始类型。这是因为在部分后端
+中，contract 操作可直接利用硬件的混合精度计算能力。
+elementwise_to_vector：用于将 arith 方言中的 mulf、muli操作转化为 vector 方言
+中的 outerproduct 操作。
+
+第9章 优化方言
+195
+口 interleave_to_shuffle：针对 vector 方言中的 interleave操作，在满足特定条件时
+（如对一维向量执行 interleave 操作），可将其转换为 shuffle 操作。
+口 lower_bitcast：用于将 vector 方言中的bitcast 操作从高维向量操作转换为低维向
+量操作。
+lower_broadcast：用于将 vector 方言中的broadcast 操作从高维向量操作变为低
+维向量操作。
+口
+lower_contraction：用于将 vector 方言中的contract 类操作从高维向量操作降级
+为低维向量操作。
+lower_create_mask：对 vector 方言中的 create_mask操作进行转换，使其从高维
+向量操作转换为低维向量操作。
+lower_gather：用于将 vector 方言中的gather 操作从高维向量操作转换为低维向
+量操作。
+lower_interleave：用于将 vector 方言中的 interleave、deinterleave 操作从高维向
+量操作转换为低维向量操作。
+口
+lower
+「_masked.
+Ltransfers：用于将 vector 方言中的masked_transfer_read、masked_
+transfer_write、masked
+Lgather 操作从高维向量操作转换为低维向量操作。
+口 lower_masks：用于将 vector 方言中的 create_mask、constant_mask 操作从高维向
+量操作转换为低维向量操作。
+口 lower_multi_reduction：对 vector 方言中的multi_reduction 类操作进行转换，使
+其从高维向量操作转换为低维向量操作。
+口 lower_outerproduct：用于将 vector 方言中的 outerproduct操作从高维向量操作转
+换为低维向量操作。
+lower_scan：用于将 vector 方言中的scan操作从高维向量操作转换为低维向量
+操作。
+口 lower_shape_cast： 用于将 vector 方言中的 shape_cast操作从高维向量操作转換为
+低维向量操作。
+口 lower_transfer：对于 vector 方言中的transter_read、transfer_ write 操作，在简单
+场景下可通过该转换将其替换为 load、store 等基础向量操作。
+口 lower_transpose：用于将 vector 方言中的transpose 操作从高维向量操作转換为低
+维向量操作。
+materialize_masks： 用于将 vector 方言中的create_mask（特殊输人向量）、
+transfer_read、transfer_write、masked_gather 操作从高维向量操作转换为低维向量
+操作。
+reducing_subview _patterns： 对于 vector 方言中的transter_read、transter_
+write操作，若其输人为多维向量类型且某些维度的向量长度1，可通过插人
+
+196
+第二部分 MLIR 方言详解
+memref 方言中的subview 操作简化原有的计算逻辑。
+rewrite_narrow_types：对于 vector 方言的某些操作，若操作数使用较窄的数据类
+型或涉及 arith 方言中的类型转换操作（如 extui、extsi、sitofp、uitofp），可将 vector
+方言中这些操作的操作数类型提升为更宽的类型，以便后续更好地适配硬件。
+sink_ops：针对一些特的操作组合（如 elementwise 加 transpose 操作、cast 加
+broadcast 操作、elementwise 加broadcast 或splat 操作），此变换会重排这些操作
+的顺序，以便执行其他窥孔优化。
+口 split_transfer_full_partial： 根据 vector 方言中 transfer_read、transfer_write操作
+的 in-bounds 属性进行优化。当确定 in-bounds 都为 true 时，重用原有的memref
+对象；否则，开辟新的内存空间执行向量操作。
+口
+transfer_permutation_patterns： 若 vector 方言中的transfer 操作带有转置属性，
+此变换会将它们拆分为“transfer_read、transfer_write 加 transpose/broadcast ” 的
+组合。这样变换的目的是使 transfet_read、transfer_write 的转置属性尽可能保持
+变化前的顺序，从而减少内存搬运。
+transfer_to_scf：用于将 vector 方言中的transfer_read、transfer_write 操作从高维
+向量操作转換为低维向量操作（与lower_transfer 互补，用于处理复杂场景）。
+口
+reduction_to_contract：将符合匹配模式的reduction 操作转换为 contract 表示
+形式。
+口 vector_to_llvm：用于将 vector 方言中的所有操作降级为1lvm 方言，属于复合
+变换。
+9.3
+.5 降级示例
+MLIR 虽然提供了能够支持多维向量的vector类型，但在使用vector 方言时，每个维度的
+尺寸都必须是确定的，即仅支持静态形状，无法表达动态形状。为此，我们设计了一个 vector
+方言降级示例，其中参数采用静态形状的 vector 类型，并结合了 vector 方言中的broadcast 操
+作，具体如代码清单9-33所示。
+代码清单9-33 vector 方言降级示例
+func.func @vect （）-> vector<4x16xf32>（
+%10 = arith.constant 0.0: f32
+%11 = vector.broadcast %10 :f32 to vector<16xf32>
+%12 = vector.broadcast %11 : vector<16xf32> to vector<4x16xf32>
+return %12:vector<4x16xf32>
+开发者使用 mlir-opt 工具并为其传递 convert-vector-to-llvm 参数将代码清单9-33中的代码
+
+第9章 优化方言 必 197
+从 vector 方言降级为 Ilvm 方言后，所得到的结果如代码清单9-34所示。
+代码清单 9-34 降级后的结果
+func.func @vect （）-> vector<4x16xE32>【
+%cst = arith.constant dense<0.000000e+00> ： vector<16xf32>
+%cst_
+_0 = arith.constant dense<0.000000e+00>： vector<4x16xf32>
+%0 = builtin.unrealized_conversion_cast %cst_O:vector<4x16xf32> to 111vm.arrays4
+x vector<16xf32>>
+%1 = 11vm.insertvalue %cst， %0［0］：111vm.arrays4 x vector<16xf32>>
+%2 = 11vm.insertvalue %cst，
+%1［1］：！11vm.array<4 x vector<16xf32>>
+%3 = 11vm.insertvalue %cst，
+%2［2］：111vm.array<4 x vector<16xf32>>
+%4 = 11vm.insertvalue %cst，%3［3］ ：111vm.array<4 x vector<16xf32>>
+%5 = builtin.unrealized_conversion_cast %4 :111vm.array<4 x vector<16xf322> to
+vector<4x16xf32>
+return %5: vector<4x16xf32>
+代码清单9-33 中 vector 方言的broadcast 操作被降级为 1lvm 方言的 insertvalue 操作。值
+得注意的是，代码清单9-34中有一些在降级过程插人的builtin.unrealized_conversion_cast 操
+作，这意味着在降级时存在类型处理方面的问题。在本示例里，可通过添加参数convett-
+vector-to-llvm、convert-to-llvm、reconcile-unrealized-casts 来 消除builtin.unrealized_conversion_
+cast操作。
+9.4 bufferization 方言
+9.4.1 bufferization 方言概述
+1. bufferization 方言简介
+bufferization 方言是为优化从 tensor 类型向 memref类型的降级过程而引人的，也称为缓
+存机制。通常认为，bufferization 方言并不属于 tensor 方言降级的下游环节，其核心作用是通
+过缓存优化提升类型转换的效率。
+在引入缓存机制前，MLIR 代码大部分遵循 SSA 格式（图区域除外）。每个 tensor 类型对
+象虽可直接降级为 memref 对象，但该过程需要频繁分配 memref对象，并通过内存复制完成
+赋值操作，这对执行效率产生了极大影响。因此，引人缓存方言的主要目标有两个：①尽可
+能减少内存占用；②最大限度地降低内存复制操作。
+缓存的本质是实现多个 memref对象对同一内存区域的共享，然而这在技术实现上颇具挑
+战。基于 DPS®（Destination-Passing Style，目标传递风格）的思想，MLLIR 框架实现了 memref
+参见 Shaikhha 等人于 ACM SIGPLAN FHPC 2017发表的 Destination-passing style for effcient memory managemenk，
+地址为 https://www.microsoft.com/en-us/research/wp-contentluploads/2016/11/dps-submited.pdf, 2025 年3月访问。
+
+198
+第二部分 MLIR 方言详解
+对象的共享机制。DPS 的核心原理是：当函数返回一个对象时，返回值的内存空间由调用者
+分配，而非被调用者分配。这种方式为内存管理带来了诸多优化空间，尤其有助于加速高级
+语言中垃圾回收机制的执行。在MLIR 框架中，若 tensor 对象在使用前已完成分配，且操作
+的操作数和返回值能够实现共享，那么就无须为返回值的 tensor 类型单独分配 memref对象。
+下面通过一个简单示例来了解 DPS 在 MLIR 框架中的具体运用。假设语句 %r = tensor:insert
+%f int %t［%idx］： tensor<5xf32>的含义是将变量%f插人到张量%t的%idx 位置，得到结果%r（类型
+为tensor<Sxf32>）。若不采用缓存机制，执行此操作时需为 %r分配一个新的 memref 对象；而来
+用缓存机制后，需要判断是否真的要%分配新的 memref 对象，这正是缓存分配策略的关键
+所在。在此示例中，DPS 中的目标是%。若没有其他语句使用%t，或者虽有语句使用%t。但不
+存在内存使用冲突，那么%r便可复用%t的缓存对象；反之，则需为%r分配一个新的缓存对象。
+DPS 缓存优化的关键在于识别内存使用冲突。传统上，对变量的使用存在3种冲突类型：
+读后写（Read after Wite,RaW）、写后写（Write after Write, WaW）、写后读（Write after Read，
+WaR）。由于MLIR 代码遵循SSA格式，即一个变量被写人后会生成新的变量，所以写后写、
+写后读这两种情况都不会导致内存使用冲突。因此，在 MLIR 框架下实施 DPS 缓存优化时只需
+考虑读后写这一种情形。也就是说，如果发现变量在定义后存在读后写的情况，就不能重用目
+标的缓存区。此时，系统会先从原tensor 复制一个新的 tensor 对象，然后进行降级操作。
+2． 操作概述
+bufferization 方言包含7种操作，具体介绍如下。
+alloc
+tensor：用于为 tensor 对象分配一个缓存区，其返回值为 tensor 类型。
+clone：用于对 memref 对象进行复制。不过此复制行为仅创建输人和输出的别名
+关系，返回值依旧是 memref类型。
+dealloc：当某个 memref对象不存在别名引用时，释放此对象占用的资源。
+口 dealloc_tensor：此操作会利用tensor 对象的底层存储。一般情况下，开发者无须显
+式编写该操作，可借助 ownership-based-buffer-deallocation 优化来自动插人此操作。
+materialize_in_destination： 用于将一个 tensor 对象重新生成到一个新的tensor 或
+者memref对象中。通常，此操作会触发内存复制行为（如使用 memcpy），即将源
+数据复制到目标对象中。
+口 to_memref：基于已有的 tensor 对象创建对应的 memref对象。
+口
+to_tensor：基于已有的memref对象创建对应的 tensor 对象。
+9.4.2
+优化与变换
+1.优化
+bufferization 方言提供了12种优化 Pass，具体说明如下。
+
+第9章 优化方言
+199
+口 buffer-deallocation-simplification： 聚焦于 dealloc 操作本身，旨在实现高效的代码
+生成。dealloc 操作包含3类操作数：待释放的 memref对象列表、条件列表以及确
+定要保存的 memref 对象列表。在某些情况下，dealloc 操作并非最简形式，可借助
+静态分析方法对这3类操作数进行优化。注意，在部分场景中，此优化必不可少，
+它能够避免出现 memref对象已被释放却再次释放并使用该对象的错误情况。
+buffer-hoisting：将 alloc 操作置于定义者与使用者的公共支配位置。由于支配
+操作的位置处于 alloc操作外部，故称之为缓存提升。实际上，该优化旨在修正
+alloc 操作位置不当的问题，常见情况是使用者超出了 alloc操作所在位置的作用
+域，进而导致访问了无效的 memref对象。
+口 buffer-loop-hoisting：若 alloc 操作位于循环内部，此优化会将其提升至循环外部，
+以优化 alloc 操作的位置。
+口
+buffer-results-to-out-params：用于对返回值为 memref类型的函数进行优化，将
+其返回值转变为函数参数。这种优化方式可减少函数内部的内存分配，从而提升
+执行效率。该优化包含两个关键要素：一是给这类变化的参数添加一个额外的属
+性表示；二是与函数的调用者、被调用者共同优化 alloc、copy 操作，进一步减
+少内存分配。不过，此优化仅适用于返回值中 memref类型对象形状已知的情况，
+因为要求函数的调用者承担内存分配的职责。通常，该优化应在缓存优化（特
+指 one-shot-bufferize）完成后即刻执行，以便将所有 tensor 类型的结果都转变为
+memref类型的参数。
+口 bufferization-lower-deallocations： 将 dealloc 操作降级为 memref 方言中的dealloc
+操作。一般而言，该优化是缓存优化的最后一个 Pass。
+口 drop-equivalent-buffer-results：当函数返回值与函数参数相同时，此优化会移除
+函数的返回值，即通过函数参数来传递返回值。该优化主要针对 memref 类型的返
+回值，不过目前的代码实现对此要求并不严格。
+eliminate-empty-tensors： 首先分析 module 操作或 func 操作中操作数是tensor 类
+型的情况，通过计算 Def-Use 链判断其操作是否符合 DPS风格的缓存条件。如果
+整个链条中最顶部定义tensor 类型对象的是 tensor 方言中的 empty 操作，则可消
+除该操作，并用tensor 方言中的 extract_slice 操作替代。此优化 Pass 通常在缓存
+执行（特指 one-shot-bufferize）之前执行。
+empty-tensor-to-alloc-tensor：将 tensor 方言中的 empty 操作降级为 bufferization
+方言中的alloc_tensor 操作，以便分配缓存区。因此，该优化通常在 climinate-
+empty-tensors 之后、one-shot-bufferize 之前执行。
+one-shot-bufferize：对函数中所有实现接口 BufferizableOpInterface的操作进行缓
+存处理，尽可能采用 DPS风格的缓存。若无法采用，则开辟新的缓存区。
+口 optimize-allocation-liveness： 针对 func 方言中 func 操作内所有存在分配行为的
+
+200
+第二部分 MLIR 方言详解
+操作（如 alloc、alloca，它们都具有 Allocate 副作用），分析其最后一次被使用的
+位置，确保dealloc 操作位于该位置之后。由于该优化针对 memref方言中的操作
+进行，所以通常处于缓存优化的最后阶段。
+ownership-based-buffer-deallocation：为代码中的所有分配操作添加析构操作。
+口
+promote-buffers-to-stack：将基于堆的 alloc 操作替换为基于𣏾的alloca 操作。当
+然，执行该优化需要满足一些前提条件，包括 alloc 操作分配的空间不宜过大（防
+止栈溢出）、未定义显式的dealloc 操作、能够确定 alloc 操作的作用域。此优化通
+常在缓存执行的最后阶段、内存释放之前执行。
+2. 变换
+vector 方言提供了4种变换操作，具体说明如下。
+buffer_loop_hoisting：功能与 buffer-loop-hoisting 优化相同。
+eliminate_empty_tensors： 功能与 eliminate-empty-tensors 优化相同。
+empty_tensor_to_alloc_tensor： 功能与 empty-tensor-to-alloc-tensor 优化相同。
+口 one_shot_bufferize： 功能与 one-shot-bufferize 优化相同。
+3.one-shot-bufferize 与 ownership-based-buffer-deallocation
+在众多优化实现中，one-shot-bufferize 与 ownership-based-buffer-deallocation 的实现最为复
+杂。下面对这两个优化进行详细介绍。
+（1） one-shot-bufferize
+在缓存方言的早期实现阶段，并不存在 one-shot-bufferize 优化。当时 MILIR 针对每个方
+言分别提供缓存优化，如 linalg-bufferize、tensor-bufferize、finalizing-bufferize 等。然而，这种
+方式存在诸多问题：一方面，每个方言都需自行实现缓存处理，导致代码极为复杂；另一方
+面，开发者使用该功能时需要将多个优化组合起来，操作较为烦琐。
+为解决这些问题，MLIR 框架提供了一种统一机制，通过 one-shot-bufferize 这一优化来实
+现所有方言的缓存机制（LIVM 19正式将其统一，并从主干中移除了其他方言的缓存优化）。
+one-shot-bufferize 具有以下特点。
+口 统一框架：可实现所有方言中有关tensor 类型降级到 memref类型的优化。
+口 扩展性：只要操作实现了 BufferizableOpInterface 接口，便都能执行缓存操作。
+口一次性分析：针对函数内使用 tensor 类型的操作，基于 Use-Def链进行一次全局
+分析，便可得到最终的分析结果。
+口两阶段：第一阶段用于分析，第二阶段进行缓存重写。
+口 多种分析顺序：提供4种分析属性，即自顶向下、自底向上、随机、从终结符开
+始自底向上全部操作。这4种顺序会对分析结果产生影响，可参考第6章关于匹
+
+第9章 优化方言
+心 201
+配顺序的介绍。
+口 函数或模块级别处理：提供针对函数级别或模块级别的两种缓存处理方式。两者
+的最大区别在于：模块级别会处理函数调用的tensor 对象缓存，且函数之间的调
+用不能出现递归，从而支持更强大的跨函数间优化能力。
+开发者若想在自定义操作中利用该优化完成 tensor 对象的缓存处理，可实现 Bufferizable-
+Oplnterface接口。在该接口中，需要实现以下方法。
+口 bufferizesToMemoryReadO：若操作读取了 tensor 类型的操作数，则返回 true。
+口 bufferizes ToMemoryWriteO：若操作对tensor 类型的操作数进行了写人，则返回true。
+口 getAliasingOpResultO：返回可能与给定操作数共享相同缓冲区的操作结果。
+口
+bufferRelation：若给定的操作结果与操作数使用相同的 memref对象，则返
+回 BufferRelation:Equivalent；若关系不明确（如不重叠或部分重叠），则返回
+BufferRelation:Unknown，供 MLIR 框架进一步分析。
+bufferize：重写操作，既可以新分配缓存对象，也可以重用目标的缓存对象。
+此外，ML.IR 框架还提供了分析、调试等选项，读者可参考官方文档®。
+（2） ownership-based-buffer-deallocation
+ownership-based-buffer-deallocation 优化的工作内容看似简单，即给分配操作添加相应的
+释放操作，但实际实现过程并不容易。首先，实现此优化存在一些约束条件，具体如下。
+若函数的参数为 memref类型，函数的调用者应负责释放该参数。
+当函数的返回值为 memref类型时，同样由函数的调用者负责释放该参数。
+函数返回的 memref 对象与参数对应的 memref 对象不能相同，即底层内存不能相同。
+在该优化过程中，需要识别 memref对象的所有权。所有权状态是一个格，包含3个状
+态：uninitialized、unique、unknown。而所有权的确定需通过数据流分析来完成，关于数据流
+分析的更多内容，可参考《深人理解LLVM：代码生成》第4章。读者若想了解所有权状态
+转移，可参考官方文档®。
+另外，在2023年LLVM 峰会上，Matthias Springer 和 Martin Erhart 对 one-shot-bufferize 与
+ownership-based-buffer-deallocation 这两个优化进行了详细介绍，读者可参考相关资料◎
+，以进一
+步深人了解。
+bufferization 方言中优化 Pass 的使用流程可参考图9-9。
+©參见 https://mlir.jlvm.org/docs/Bufferization/，2025年3月访问。
+参见 https://mlir.llvm.org/docs/OwnershipBasedBufferDeallocation/，2025年3月访问。
+白参见 https://m-sp.org/downloads/lvm_dev_2023.pdf, 2025年3月访问。
+
+202
+第二部分 MLIR 方言详解
+eliminate-empty-tensors
+empty-tensor-to-alloc-tensor
+one-shot-bufferize
+buffer-hoisting
+buffer-loop-hoisting
+buffer-results-to-out-params
+drop-equivalent-buffer-results
+promote-buffers-to-stack
+buffer-deallocation-pipeline
+optimize-allocation-liveness
+expand-realloc
+canonicalize
+ownership-based-buffer-deallocation
+canonicalize
+buffer-deallocation-simplification
+bufferization-lower-deallocations
+cse
+canonicalize
+图9-9 bufferization 方言中优化 Pass 的使用流程
+9.4.3
+降级示例
+假设有一段待降级的 bufferization 方言代码如代码清单9-35所示。
+代码清单 9-35 bufferization 方言待降级代码示例
+func.func @conversion_static （%arg0 :memref<2xt32>）-> memref<2×£32>（
+%0 = bufferization.clone %argo :memref<2xf32> to memref<2xf32>
+memref.dealloc %argo : memref<2xf32>
+return %0:memref<2xf32>
+使用 mlir-opt 工具并传人 convert-bufferization-to-memref 参数对代码清单9-35中的代码进
+行降级处理后，所得到的结果如代码清单9-36所示。
+代码清单9-36 降级后的结果
+module（
+func.func Cconversion_static （%arg0:memref<2xf32>）
+-> memref<2x£32>（
+%alloc = memref.alloc（）：memref<2xf32>
+memref.copy %argO，%a1loc :memref<2xf32> to memref<2xf32>
+memref.dealloc %argo: memref<2xE32>
+return %alloc:memref<2xf32>
+）
+）
+
+第9章 优化方言
+203
+对比代码清单9-36不难发现，代码清单9-35 中的bufferization.clone 操作已被降级为
+memref.alloc 与 memref.copy操作。
+9.5 应用示例
+1.降级策略
+本节以代码清单9-37所示的矩阵乘法为例，演示从 linalg 方言到 afine 方言再到 vector
+方言的降级过程。
+代码清单9-37 从 linalg 方言降级为 vector 方言的矩阵乘法示例
+module ｛
+func.func @matmu1 （%argo:tensor<1024x512xf32>，%argl: tensor<512x2000xf32>，%arg2：
+tensor<1024x2000xf32>）-> tensor<1024x2000xf32>｛
+80 = linalg.matmul ins（%argo，%argl: tensor<1024x512xf32>，tensor
+<512x2000xf32>） outs （%arg2 : tensor<1024x2000xf32>）-> tensor<1024x2000xf32>
+return %0 : tensor<1024x2000xf32>
+为代码清单9-37中的代码编写的 transform 变换规则如代码清单9-38所示。该变换规则
+主要包含两步：第一步是对原始Linalg.matmul 进行分块，第二步是对分块后的 linalg.matmul
+执行向量化操作。
+代码清单 9-38
+编写 transform 变换规则
+module attributes ｛transform.with_named_sequence）（
+transform.named_sequence @
+_transform_main （%argo：！transform.any_op （transform.
+readonly｝）｛
+1/步骤1：对1inalg.matmu1进行分块
+%0 = transform.structured.match ops｛［"1inalg.matmu1"］）in %argo：（！transform.
+any_op）-> ！transform.any_op
+%tiled_1inalg_op，%1o0ps:3 = transtorm.structured.tile_using_for %0 tile_sizes
+［8，［16］，11：（！transform.any_op）-> （！transform.any_op，！transform.op<"'scf.for">，
+！transform.op<"scf.for">，！transform.op<"scf. for">）
+1/步骤2：对分块后的1inalg.matmu1执行向量化操作
+%1 = transform.structured.match ops（［"1inalg.matmul"］） in %tiled_1inalg_op ：
+（！transform.any_op）->！transform.any_Op
+transforn.structured.vectorize %1 vector_sizes ［8， ［16］，11：！transform.any_op
+transform.yield
+2. 分块
+在代码清单9-38的变换代码中，指定分块大小为［8，［16］，1］。其中，［16］ 的外层方括号表
+示该维度的步长为“可扩展步长”，其实际步长与具体硬件紧密相关，数值为16* vscale。从
+
+204
+第二部分 MLIR 方言详解
+代码清单 9-38可以看到，原始矩阵乘法操作 linalg.matmul 被展开成三重循环，循环的步长依
+次为8、16*vscale、1。通常来说，一个硬件计算单元一次最多可以处理数十个f32数据。显
+然，原始矩阵乘法操作 linalg.matmul 的参数量远超这个范围，所以需要先进行分块，使每次
+计算的数据量在硬件处理能力范围内。
+经过步骤1对代码清单9-37中的代码进行分块处理，所得的代码如代码清单9-39所示。
+代码清单9-39 分块处理后的结果
+#map = affine_map<（d0）［s0］ -> （-d0 + 2000,s0）>
+func.func @matmu1 （%arg0: tensor<1024x512xf32>，
+%argl:tensor<512x2000xf32>，%arg2：
+tensor<1024x2000xf32>）-> tensor<1024x2000xf32>｛
+%c16 = arith.constant 16:index
+%vscale = vector.vscale
+_vscale = arith.mli %c16， %vscale :index
+%c0 = arith.constant 0: index
+%c1024 = arith.constant 1024:index
+%c2000 = arith.constant 2000 :index
+%c512 = arith.constant 512:index
+%c8 = arith.constant 8 : index
+%c1 = arith.constant 1:index
+%0 = scf.for %arg3 = %co to %c1024 step %c8 iter_args （%arg4 = %arg2） ->
+（tensor<1024x2000xf32>）｛
+%1 = scf.for %arg5 = %c0 to %c2000 step %c16_vscale iter_args （%arg6 = %arg4）
+->（tensor<1024x2000xf32>）｛
+%2 = scf.for %arg7 = %c0 to %c512 step %c1 iter_args （%arg8 = %arg6） ->
+（tensor<1024x2000xf32>）｛
+83 = affine.min #map （8arg5）［8c16_vscale］
+%extracted_slice = tensor.extract_slice %argo ［%arg3， %arg7］ ［8,11 ［1, 11：
+tensor<1024x512xf32> to tensor<8x1xf32>
+%extracted_slice_0 = tensor.extract_slice %arg1 ［%arg7，%arg5］ ［1，%3］ ［1, 11：
+tensor<512x2000xf32> to tensor<1x?xf32>
+%extracted_slice_1 = tensor.extract_s1ice %arg8 ［%arg3， %arg5］ 18， %31 ［1, 11：
+tensor<1024x2000xf32> to tensor<8x?xf32>
+%4 = 1inalg.matmul ins （%extracted_slice，%extracted_slice_O : tensor<8x1xf32>，
+tensor<1x?xt32>） outs （%extracted_slice_1:tensor<8x?xf32>） -> tensor<8x?xt32>
+%inserted_s1ice = tensor.insert_slice %4 into %arg8 l%arg3， %arg5］
+［1，1］：tensor<8x?xf32> into tensor<1024×2000x£32>
+scf.yield %inserted_s1ice :tensor<1024x2000xf32>
+scf.yield %2:tensor<1024x2000xf32>
+scf.yield %1: tensor<1024x2000xf32>
+return %O:tensor<1024x2000xf32>
+
+第9章 优化方言
+心 205
+vscale］ 表示：当第二维（大小为2000的维度）上剩余待处理元素的个数和该维度上的步长16*
+vscale 不相等时，则取两者中的较小值作为本轮迭代处理的元素个数，即该维度上每次迭代处
+理的元素个数不超过16*vscale 个。
+3．向量化
+经过步骤2处理后得到的向量结果如代码清单9-40所示。
+代码清单9-40 进行向量化变换后的结果
+#map = affine_map<（d0）［s0］
+-> （-d0 + 2000,s0）>
+#map1 = affine_map<（d0）-> （d0 - 1）>
+#map2 = affine_map<（d0,d1） -> （d0,0,d1）>
+#map3 = affine_map<（d0,d1） -> （0,dl,do）>
+func.func @matmul （%argo: tensor<1024x512xf32>，%arg1:tensor<512x2000xf32>，%arg2：
+tensor<1024x2000xf32>）-> tensor<1024x2000xf32>【
+%c16 = arith.constant 16:index
+%vscale = vector.vscale
+_vscale = arith.muli %c16， %vscale :index
+%c0 = arith.constant 0:index
+%c0_0 = arith.constant 0:index
+-1= arith.constant 0: index
+%c1024 = arith.constant 1024 :index
+%c2000 = arith.constant 2000 :index
+%c512 = arith.constant 512 :index
+%c8 = arith.constant 8 :index
+%cl = arith.constant 1: index
+%0 = scf.for %arg3 = %c0 to %c1024 step %c8 iter_args （%arg4 = %arg2） -> （tensor
+%i = scf.for %arg5 = %c0_0 to %c2000 step %c16_vscale iter_args （%arg6 = %arg4）
+->（tensor<1024x2000xf32>）｛
+%2 = scf.EOr %arg7 = %c0_1 to %c512 step %cl iter_args （%arg8 = %arg6） ->（tensor
+<1024x2000xf32>）｛
+%c2000_2 = arith.constant 2000 :index
+%3 = affine.min #map （%arg5）［%c16_vscale］
+%4 = affine.apply #map1 （%3）
+= affine.apply #map1 （%3）
+%6 = affine.apply #map1 （%3）
+%extracted_slice = tensor.extract_slice %argo ［%arg3，%arg7］ ［8,11 ［1,11：
+tensor<1024x512xf32> to tensor<8x1xf32>
+%extracted_slice_3 = tensor.extract_s1ice %arg1 ［%arg7， %arg5］ ［1， %3］ ［1, 11：
+tensor<512x2000xf32> to tensor<1x?xf32>
+%extracted_slice_4 = tensor.extract_slice %arg8 ［%arg3， %arg5］ ［8， %3］ ［1,1］：
+tensor<1024x2000xf32> to tensor<8x?xf32>
+%c8_5 = arith.constant 8:index
+-6 = arith.constant 1:index
+%dim = tensor,dim %extracted_slice_3， %c1_6 :tensor<1x?xf32>
+%c1_7 = arith.constant 1 :index
+%c0_8 = arith.constant 0:index
+%cst = arith.constant 0.000000e+00 ：£32
+
+第二部分 MLIR 方言详解
+87 = vector.tranefer_read %extracted_slice［%c0_8，%c0_8］，%cst （permutat1on_
+map = #map2］：tensor<8x1xf32>， vector<8x［16］×1x£32>
+%cst_9= arith.constant 0.000000e+00:f32
+88 = vector.create_mask %c1_7，%dim :vector<1x［16］xi1>
+89 = vector.mask 88 1 vector.transfer_read %extracted_slice_31%c0_8， %c0_81，
+%cst_9（in_bounds = ［true, true, truel， permutation_map = #map3）：tensor<1x?xf32>，
+vector<8x［16］x1xf32>〕：vector<1x［16］xil> -> vector<8x ［16］ xlxf32>
+%cst_10 = arith.constant 0.000000e+00：£32
+810 = vector.create_mask %c8_5， %dim :vector<8x［16］xi1>
+811 = vector.mask 810 ｛ vector.transfer_read %extracted_slice_41%c0_8， %c0_81，
+%cst_10 lin_bounds = ［true, true］）：tensor<8x?xf32>，vector<8x［16］ xf32>）：vector<8x［16］
+xi1> -> vector<8x［16］×f32>
+812 = arith.mulf %7，%9:vector<8x［16］x1xf32>
+813 = vector.create_mask %c8_5，%dim， %c1_7 : vector<8x［161x1x11>
+814 = vector.mask 813 | vector.multi_reduction <add>，%12， %11 ［2］：vector
+<8×［16］x1xf32> to vector<8x［16］xf32>〕：vector<8x［16］x1xi1> -> vector<8x［16］xf32>
+%c0_11 = arith.constant 0 :index
+815 = vector.mask 810 ｛ vector. transfer_write %14， %extracted_slice_41%c0_I1，
+%c0_11］ lin bounds - Itrue, truel）：vector<8x［16］xf32>， tensor<8x?xf32> ）：
+vector<8x ［16］xi1> -> tensor<8x?xf32>
+%16 = affine.apply #map1 （%3）
+%17 = affine.apply #map1（%3）
+%inserted_slice = tensor.insert_slice %1.5 into %arg8 ［%arg3， %arg5］ ［8， %31
+［1,1］：tensor<8x?xf32> into tensor<1024x2000xf32>
+scf.Yield %inserted_slice : tensor<1024x2000xf32>
+scf.yield %2:tensor<1024x2000xf32>
+scf.yield %1 ： tensor<1024x2000xf32>
+return %0: tensor<1024x2000xf32>
+可以看到，代码清单9-39内的矩阵乘法操作linalg.matmul 被转换成了掩码向量运算：先
+使用 vector.transfer_read 从分块后的 linalg-matmul 操作数中读取大小为8×［16］×1×t32的问
+量块，然后使用 arith.mulf 操作和 vector.multi_reduction <add>操作组合完成矩阵乘法功能，
+最后用 vector.transfer_ write操作将运算之后的结果写回相应空间。原本 linalg.matmul操作需
+要被降级为多重循环，而转换后的这些掩码向量操作在一些向量硬件上存在与之对应的高效
+处理措令，从而实现了性能上的提升。
+9.6 本章小结
+本章详细介绍了MLIR 框架所提供的4种优化方言：linalg、affine、vector 以及 bufferizationo
+它们处于方言体系的中间位置，用于向上承接外部应用以及tosa 方言的接人，并在框架内部执
+行优化处理，向下达成降级操作。
+
+第9章 优化方言必207
+围绕这4种方言，本章分别从其作用、操作、上下游关系等方面展开阐述，并给出了简
+单的降级示例。
+不过，由于篇幅限制，本章仅选取了部分典型用例展示方言的降级过程，未对优化示例
+进行详细介绍。若读者感兴趣，相关完整用例将发布在作者维护的技术博客中，供进一步
+参考。
+
+口
+ChXC?10
+口
+口
+口
+口口
+口
+第10章
+结构方言与数据方言
+一个完整的表达程序离不开程序结构、常见的数据类型以及相关操作（这些操作被封装
+为数据方言）。本章重点介绍ML.IR社区所提供的与结构和数据相关的方言。其中，结构方言
+主要用于描述程序的架构，以及程序执行的先后顺序；而数据方言则用于描述程序中的数据
+类型、数据的操作方式以及对相关数据操作的优化。
+MLIR 中定义的结构方言主要包括 func（函数）、scf（结构化控制流）以及 cf（控制流），
+常见的数据方言主要有builtin（内建）、arith（算术）、complex（复数）、index（索引）、tensor
+（张量）、sparse_tensor（稀疏张量）、shape（形状）、memref（内存）以及 math（数学库）等。
+实际上可以将 MILIR 中所有方言都视为数据方言，因为它们均涵盖了数据类型、操作方
+式以及与操作有关的优化。本章介绍的数据方言主要是MLIR 社区提供的公共方言，用于描
+述常见的数据类型和操作。对于那些具有高层或底层含义、适用于特殊场景的数据类型和操
+作，后续本书将进行专门介绍。
+10.1 结构方言
+要完整地表达一个程序，首先需描述程序的结构。例如，结构化程序可借助循环、分支
+和顺序这3种语句来实现。此外，为实现代码复用，MLIR 还引入了函数。
+MLIR 提供的结构方言如下。
+口 func：用于描述函数定义、函数调用等操作。
+scf：通过定义结构化控制流的操作来描述程序，所以使用scf方言描述的程序必
+
+第10章 结构方言与数据方言 必209
+然符合结构化的要求。
+口 cf：鉴于部分程序无法用scf进行描述，故 MLIR 引人了cf 方言，它能够描述非
+结构化程序。
+10.1.1 func 方言
+1. 概述
+func 方言提供了针对函数的一系列操作，具体说明如下。
+口 call：执行直接函数调用。
+口 call_indirect：借助虚拟寄存器实现函数调用。
+口 func： 用于定义函数。
+口 return：函数的返回操作，同时是函数的终止操作。
+constant：用于定义函数类型的常量，通过它可以引用已定义的函数。
+在 func 方言中，函数调用存在多种形式。
+1）可通过符号（即函数名，由符号表管理，符号表中存储对应的函数类型）进行调用。
+2）可以使用call、call_indirect 直接调用由 func 操作定义的对象。
+3）还可通过字符串实现函数调用。
+不同的函数调用方式，其类型验证手段也不尽相同。当通过符号进行调用时，会依据符号
+表中函数的类型以及传人参数进行匹配验证；对于其他调用形式，几乎不存在对应的验证机制。
+例如，一个使用 func 方言进行函数定义和调用的简单示例如代码清单10-1所示。
+代码清单 10-1 使用func方盲进行函数定义和调用的简单示例
+11定义一个函数，函数名为my
+func.func @my（）->（）［
+return
+//调用该函数的方法如下
+func.call @my（）：（）-> （）
+注意：func 方盲与其他方盲不同，其本身并不包含函数类型的定义，函数类型的定义实际位于builtin 方盲中。
+为何如此设计呢？主要原因在于builtin 作为默认方盲，会被 ML.IR 框架自动注册，它是整个体系中最为
+基础的方盲。builtin 方盲所定义的类型与操作无须再次注册便可直接使用，这体现了实现与设计之间的
+一种平衡考虑。
+2. 上下游关系
+func 方言提供了函数定义与调用操作，这些操作可用于多种优化场景。例如，当将外部
+
+210
+第二部分 MLIR 方言详解
+代码中的函数接人到 MLIR 社区方言中时，该函数可以被降级为 func 方言的形式；又如，对
+循环代码进行外提优化时，scf方言会为外提代码创建一个函数，此时 scf 方言便成为 func方
+言的上游。
+目前，在MLIR 社区中，func 方言的下游仅有1lvm 方言和 spirv 方言。例如，func 方言
+中的 func 操作会被降级为 1Ivm 方言的 func 操作。fune 方言的上下游关系如图10-1所示。
+async
+math
+linalg
+••
+scf
+func
+Ilvm
+spirv
+图10-1 func 方言的上下游关系
+注意：图10-1展示的是 func 方盲当前的上下游关系。实际上，func 方言在未来有可能被降级为其他方言。例如，
+在IREE 项目中，为了更有效地支持异构算力，会将 func 操作中的不同语句划分成不同函数，并分别降
+级到不同的硬件后端，如CPU、GPGPU。这一功能极具价值，未来不排除它从IREE 社区融入MILIR社
+区的可能性。
+3．优化和变换
+当前，MLIR 社区对 func 方言提供了一种优化方式和两种变换方法，具体说明如下。
+（1）优化
+优化是指 duplicate-function-elimination，旨在消除 func 操作中的冗余部分。其判断方式较
+为简单，当func 操作的参数、函数体以及返回值完全匹配时，便认定该 func操作是冗余的。
+（2）变换
+口
+apply_conversion_patterns.func.func_to_llvm：此变换允许程序开发者通过编写
+MLIR 代码将 func 方言降级为Ilvm 方言。
+口 func.cast_and_call： 该变换用于在 MLIR 代码中添加函数调用操作。它不仅能够
+为代码添加函数调用，还能用函数调用返回的结果替换原 MLIR 代码中的变量。
+此外，在func 方言中，编译器开发者还可对 inliner 和 mesh 优化的实现进行扩展。开发
+者只需针对相关方言实现 inliner 或 mesh 优化相关的接口及具体实现，然后进行注册，即可定
+制化 inliner 或 mesh 优化的功能。
+注意：在LLVM早期版本中，func 方盲还有一个名为 func-bufferize 的优化 Pass，此优化主要针对 func 操作、
+call操作展开。它可将 Ranked Tensor/UnrankedTensor 数据类型降级为 MemRef/UnrankedMemRef数据类型，
+以便后续进行级存优化。在降级过程中，为确保正确性，可能需要插入 to_tensor 或 to_memref 操作。值
+
+第10章 结构方言与数据方言
+必
+211
+得注意的是，该优化过程会改变函数的签名（即会对 func操作进行修改），因此在使用时需格外留意。
+例如，该优化作用于模块级别，因涉及对func 操作的修改，必须保证整个模块内所有受影响的函数调用
+都能得到正确更新；因为涉及数据类型变换，所以通常还需要对受影响的基本块参数、函数返回值等进
+行相应更新。该优化与 one-shot-buferizer 功能等价，在新版本中已被删除。关于缀存功能的详细内容可
+参考9.4节内容。
+4. 降级示例
+func 方言可以降级为1lvm 方言。鉴于1lvm 方言与 LLVM IR 基本一致，且1lvm 方言中同
+样具备函数类型定义、调用等功能，因此将 func 方言的相关操作降级为 1lvm 方言相对简单。
+MLIR 框架提供了名为 convert-func-to-llvm 的Pass来完成此功能。例如，对于代码清单10-1
+所示的代码，其降级为 Ilvm 方言后的结果如代码清单 10-2所示。
+代码清单 10-2 代码清单10-1的代码降级为 llvm 方言后的结果
+module attributes （11vm.data_layout = ""|） （
+//Eunc方盲中的func操作降级为11vm方盲中的Eunc操作
+11vm.func @my （）〔
+11vm.return
+］
+注意：代码清单10-2 中的 func 操作和代码清单10-1中的 func操作看起来非常类似，主要是因为本例没有涉及类型
+降级。实际上在多数场景中两者有较大差异，原因是 Ilvn 方盲中的 func 操作并不支持高级类型（如memref
+类型），高级类型会被降级为LIVM IR 可以接受的类型，如 memref 会披降级为LLVM IR 的结构体。函数
+中参数的类型发生变化后，可能导致 Ilvm 方盲中func 操作的签名发生变化，第11章会详细介绍类型降级。
+10.1.2 scf方言
+1. scf方言概述
+要理解 scf方言，不妨先回顾一下我们所熟悉的结构化编程。结构化编程是指程序仅包含
+分支、循环与顺序语句，不涉及goto语句。这种编程方式可以通过形式化手段进行描述，即
+对给定的一段代码依据特定规则进行归约，若归约后的代码不存在特殊结构，便可称为结构
+化代码°
+。结构化编程秉持单人口单出口（Single Entry Single Exit, SESE）原则，以减少错误
+（如资源释放方面的错误），同时便于优化9
+基于此，ML.IR 社区设计了 scf方言，专门用于表达结构化程序。引入 scf 方言具有如下优点。
+e 已经证明结构化编程和非结构化编程可以相互转化，即包含 goto 语句的代码通过相应方法可以消除g0t0语
+句，但消除 goto 语句的代码复杂度会变得很高。
+例如，若两个循环的循环上下界相同，但其中一个循环包含 break 语句，另一个不包含，通常这两个循环
+不能直接合并，因为合并后不包含break 语句的循环可能会出现语义错误。
+
+212
+必
+第二部分 MLIR 方言详解
+口 结构清晰：通过 if、while、for 等特定操作来表达程序结构，一方面能够清晰明确
+地传达语义，另一方面也便于遍历这些操作内部嵌套的其他操作。
+口 后继节点计算便捷：对于不同区域以及存在顺序依赖的区域，其后继节点可以快
+速计算得出。
+口 支持 SESE 结构：单人口单出口的结构便于计算支配关系与逆支配关系。
+口 单回边结构特性：单回边结构有利于计算循环信息。
+口 隐含区域支配信息：该方言隐含了区域支配信息，为数据流分析提供了便利。
+然而，由于 scf方言仅涵盖结构化控制流，部分程序语义难以便捷地表达。为此，MLIR
+社区还提供了 cf 方言，为分支跳转提供了补充支持。
+注意：目前社区正在考應引入一个新的方盲或者对scf方盲进行扩展，以支持 SEME（Single Entry Multiple
+Exit，单入口为出口）结构，方便某些程序的表达。
+scf 方言共提供了12个操作，可以分为两类：对上接人和对下降级。
+（1）对上接人操作
+口 if、index_switch、for、while：这几个操作与C语言中的对应功能一致。
+口 condition：用于处理while 操作的条件判断。
+口 yield：该操作代表终止操作。即一旦遇到 yield 操作，后续的操作便不会再被执行。
+口 forall:for 操作的扩展形式，用于表示多维循环。
+口 in_parallel： 作为 forall 操作的终止操作。
+口 execute_region：用于定义一个可执行的代码区域。
+（2）对下降级操作
+为便于在GPU等设备上运行，scf 方言定义了 parallel操作。借助此操作，循环体能够被
+并行执行（具体的并行实现取决于硬件条件）。此外，parallel 操作还可定义 reduce操作（即
+归约操作，能够对高维循环进行降维处理），而reduce操作的终止操作是 reduce.retur。
+注意：为什么要给while 专门设置一个条件判断操作，而不重用 arith 方言中的整数或布尔类型？这是因为while
+操作本身具有特性，需要封装一个全新的操作。while 操作在执行过程中需要两个关键信息：一是判
+断是否继续执行循环体的条件；二是当while 循环体执行结束后，循环体中的部分变量在下一次循环执
+行时仍可使用，因此这些变量也需要保存。基于此，MLLIR 将条件分支与下一次循环所需的变量封装为
+condition 操作。
+2.上下游关系
+scf 方言在 MLIR 社区中占据着至关重要的地位，主要体现在两个方面：一方面，它可作
+为多种方言降级的目标；另一方面，它提供了极为关键的循环优化功能。当前，MLIR 社区中
+
+第10章 结构方言与数据方言
+213
+scf方言的上下游关系如图10-2所示。
+openacc
+scf
+cf
+gpu
+openmp
+spirv
+图 10-2 scf方言的上下游关系
+基于 scf 方言所提供的操作，不难理解为何众多方言会选择降级为scf方言。其中，降级
+为cf方言，是因cf方言与1lvm 方言更接近；而降级 gpu、openmp 和 spirv 方言，则是
+为了满足非CPU 场景下的代码生成需求。
+3.优化和变换
+（1）优化
+scf 方言提供了11 种优化方式，具体说明如下。
+口 scf-for-loop-canonicalization：归一化操作，旨在对for、forall、parallel 操作中的选
+代空间进行规范化处理，便于后续的优化工作。例如，它会将循环内的 memref.dim
+和 tensor.dim 操作对归约变量存在的不必要依赖转变为对循环外部变量的依赖；同
+时，若循环边界已知，还会将其中出现的 affine、min 和 affine、max操作替換为具
+体变量。
+口 scf-for-loop-peeling： 用于对 for 操作的循环边界进行处理。若已知 for 操作的边
+界和步长，可将for 操作拆分为两个循环：第一个循环的迭代次数能够完全被步
+长整除（便于后续向量化处理）；第二个循环则处理剩余迭代，必要时可插人if
+操作。
+scf-for-loop-specialization： 当 for 操作的边界使用 affine.min 操作且 affine.min 操
+作中包含常量时，添加 i操作。其判断条件为 for操作的真正边界是否等于该常
+量。若条件真，则将真分支中的 for 操作边界用该常量替换（便于向量化处理）；
+若条件为假，则假分支保留原有的循环结构。
+scf-parallel-loop-fusion：用于对 parallel 操作进行融合，要求参与融合的parallel
+操作为兄弟关系，且均不存在内嵌 parallel 操作；同时，两个 parallel操作之间不
+存在内存依赖，并且它们的迭代空间相同。
+test-scf-parallel-loop-collapsing： 尝试将 parallel 操作的多重迭代空间（最多三层）
+变量进行折叠（至少保留一维），这种优化在GPGPU 场景下具有性能优势。
+口 scf-parallel-loop-specialization：类似于 scf-for-loop-specialization 优化，当parallel操
+
+214
+第二部分 MLIR 方言详解
+作的边界使用 afine.min 操作且 afine.min 中包含常量时，添加i操作，其中真分支
+会将循环边界替换为常量，便于进行向量化处理。
+scf-parallel-loop-tiling：对parallel 操作进行分块处理，目前仅针对最内层的
+parallel 操作执行此优化。
+scf-for-loop-range-folding：尝试将 for 操作中归约变量的上下界计算提取到循环
+外部预先执行。需要注意的是，当前该功能的实现有缺陷。
+scf-forall-to-for：将 forall 操作转换为for 操作。但目前此实现并不完善，尚未考
+虑 forall 操作中的 Mapping 属性。
+scf-forall-to-parallel：用于将 forall 操作转换为 parallel操作。
+scf-for-to-while：用于将 for操作转换为while 操作。这主要是因为在CPU 中，while
+操作对流水线更为友好。
+当前，scf 方言中的for操作仅实现了这11种优化方式。实际上，还可针对for操作开展
+一些传统优化，如 unswitching、spliting等，感兴趣的读者可自行尝试实现。
+注意：在LLVM早期版本中，scf 还有一个名为 scf-bufferize 的优化 Pass，主要用于对操作中的tensor 数据进
+行缓存。由于该优化与 one-shot-buferizer 功能等价，新版本中已将其删除。关于缓存功能的更多内容，
+可参考9.4节内容。
+（2）变换
+scf 方言提供了11种变换方式，具体说明如下。
+loop.forall
+L_to_for：与 scf-forall-to-for 优化的功能一致。
+loop.forall_to_parallel： 和scf-forall-to-parallel 优化的功能相同。
+口
+loop.outline：用于将 for 操作提取出来，封装成一个函数。
+loop.peel： 与 scf-for-loop-peeling 优化的功能相同。
+loop.pipeline：用于实现循环软流水的功能，以提升执行效率。
+loop.promote_if.
+Lone_iteration：若 for 操作仅迭代一次，此变换可将循环结构移
+除，简化代码结构。
+loop.unroll：用于对符合条件的for 操作进行展开。不过，当前实现在处理多重循
+环时会将其全部展开，这种做法不太合理，可能会导致代码量剧增，影响性能。
+loop.unroll_and_jam：用于对外层 for 操作进行展开，并对内层 for 操作进行代码
+合并，以提升循环执行效率。
+loop.coalesce：用于将多重循环（即 for 操作内嵌 for 操作）从最内层开始依次合
+并至最外层循环。但此操作的合理性有待商榷，建议在使用多层循环时慎重考虑，
+因为不当使用可能无法达到预期优化效果，甚至影响性能。
+scf.take_assumed_branch：此变换仅选取if操作中的一个分支执行，常用于特殊
+
+第10章 结构方言与数据方言多215
+优化场景，比如已知只会执行其中一个分支的情况°。
+口 loop.fuse_sibling：用于对兄弟循环进行融合，将多个兄弟循环合并为一个，以提
+升执行效率。
+注意：在 lo0p 变换中，unroll、unroll_andjam、coalesce这3个操作既支持 scf 方盲中的 for 操作，也支持 affine
+方盲中的for操作。它们的算法实现近乎一致，主要区别在于 affine 方盲能提供更高级的信息，获取这些
+信息相对更容易。
+在 affine 方言中，循环融合、分块等优化是基于约束求解来实现的，然而 scf 方言并未针
+对循环提供此类优化功能。所以，如果外部应用直接接入 scf方言，可能会错失优化机会。例
+如，开源项目 Polygeist能够将C/C++代码接人到MLIR 的方言中，其中循环主要采用scf方
+言中的for操作来表达（因其与C/C++代码中的循环结构相似，接人更为筒便），但这样就会
+失去循环优化的可能。因此，Ploygeist 项目实现了将 scf 方言提升到 affine 方言的优化流程，
+提升后便可使用 afine 方言中的优化功能。
+4. 降级示例
+如图 10-2所示，scf 方言能够降级为多个方言。由于篇幅所限，下面仅演示将 scf 方言中
+的 for操作降级为cf 方言的过程，如代码清单 10-3所示。
+代码清单 10-3 将 scf 方言中的 for 操作降级 cf 方言
+func.func @simple_std_for_100p （%arg0 :index，%arg1 :index，%arg2:index）！
+scf.for %10 = %arg0 to %argl step %arg2 ｛
+%c1 = arith.constant 1:index
+］
+return
+］
+所示。
+使用 convett-scf-to-cf 参数对代码清单 10-3进行降级处理后，所得到的结果如代码清单104
+代码清单 10-4 代码清单10-3 的代码降级后的结果
+module ｛
+func.func @simple_std_for_100p （%arg0: index，%argl: index， %arg2: index）（
+cf.br ^bb1（%arg0 :index）
+^bb1 （%0:index）：
+1/2 preds：^bbO，^bb2
+%l = arith.cmpi slt，%0，%argl :index
+cf.cond_br %I，^bb2，^bb3
+^bb2：
+//pred： ^bb1
+%c1 = arith.constant 1:index
+%2 = arith.addi %0，%arg2:index
+cf.br ^bb1 （%2 :index）
+这个例子也说明了变换和优化的使用场景，优化可用于任意场景，而变换可以根据 MLIR 代码的上下文进
+行定制化优化。
+
+216必
+第二部分 MLIR 方言详解
+^bb3：
+return
+//pred： ^bb1
+）
+］
+等操作。
+对比代码清单 10-4不难看出，代码清单 10-3中的 scf.for 操作已被降级为cf.br、cf.cond._br
+10.1.3 cf方言
+程序中可能会出现多个出口、多个回边、多个循环条件以及 goto语句等情况，而scf方
+言无法直接完整地表达这类程序。为此，MLIR 框架还提供了 cf 方言，以弥补scf方言的不足。
+cf 方言在 MLIR 社区中仅提供最低层次的控制流表达，它仅包含4个操作，分别为br（分
+支）、cond_br（条件分支）、switch（多分支）和 assert（断言）。br、cond
+br 和 switch操作主
+要用于描述基本块之间的控制流。虽然scf方言中也有类似操作，但这3个操作与scf方言中
+对应操作的最大区别在于它们的目标是基本块，而scf 相关操作的目标是操作本身。由此可
+见，cf方言的操作更为底层，基本接近 LLVM IR（这3个操作在 1lvm 方言中都有一一对应的
+操作）。而 assert 操作主要用于描述断言，其功能等价于C语言的库函数 assertO。所以在降级
+时，它也会被降级为与 assertO 对应的实现。
+注意：一般而盲，程序的控制流可通过scf和cf方盲共同表达。例如，对于C语盲中的i语句，在不包含
+goto、break 等语句时，仅需scf方盲中的i操作即可描述；否则，就需要结合使用scf 方盲中的if操作
+和cf方盲中的br操作，才能准确表达其语义。
+1. 上下游关系
+cf方言处于 MLIR 方言体系中较为底层的位置，它的上游通常是更高层次的方言。这体
+现在两个方面：一方面，它可以接收其他方言的降级，如 scf方言中的if操作可降级为cf方
+言中的操作；另一方面，其他方言在进行优化时可能会引入 cf 方言中的操作，如gpu、async
+等方言在某些情况下也会用到cf方言。cf 方言的上下游关系如图10-3所示。
+scf
+gpu
+async
+cf
+llvm
+spirv
+cpP
+图 10-3 cf方言的上下游关系
+注意：cf方盲在降级和优化过程中会依赖其他方盲（如arith 方盲），这是因为该过程会用到 arith 方盲中的一
+些操作，以保证功能的等价性。不过，通常情况下，arith 方盲并不被视为cf 方盲的下游。
+
+第10章 结构方言与数据方言多217
+2.优化
+cf 方言处于较低层级，其优化机会相对较少。目前，社区实现的优化主要是对br、cond_
+br、switch 操作执行归一化，以减少无用跳转。例如，若两个连续br操作之间不存在有用代码，
+便可以消除其中一个br 操作°。此外，归一化过程中还包括一项对基本块参数的重要优化。
+注意：鉴于cf 方盲层级过低，它并不具备scf 方言的某些优化能力。不过，有一些研究提出可将 cf方盲中的操
+作提升为 sct方言中的操作，进而借助scf 方官的相关优化来提升性能。感兴趣的读者可参阅相关论文9
+或关注2024年LIVM 峰会中的相关分享®。
+3. 降级示例
+如图 10-3所示，cf 方言能够降级为多个方言，实际工作中最为常见的是降级为 IIvm方
+言。本书仅演示将cf 方言中的br操作降级为 Ilvm 方言的过程。
+使用 mli-opt 并传人 convert-cf-to-lvm 参数对代码清单10-4中的代码进行降级处理后，
+所得到的结果如代码清单 10-5所示。
+代码清单 10-5 代码清单 10-4中的代码降级后的结果
+module｛
+func.func esimple_sta.
+1for_100p （%arg0: index，%argl: index，%arg2: index）1
+= builtin.unrealized_conversion_cast %argO :index to i64
+11vm.br ^bb1 （%0 :i64）
+^bb1 （%1: i64）：
+1/前驱块为^bb0和^bb2
+%2 = builtin.unrealized
+Lconversion_cast %I : 164 to index
+%3 = arith.ompi slt，%2，%argl:index
+11vm.cond_br %3，^bb2，^bb3
+^bb2：
+1/前驱块为^bb1
+%cl = arith.constant 1 :index
+%4 = arith.addi %2，%arg2:index
+%5 = builtin.unrealized_conversion_cast %4:index to i64
+11vm.br ^bb1（%5:164）
+^bb3：
+1/前驱块为^bb1
+return
+对比代码清单 10-5 不难看出，代码清单10-4中的 cf.br、cf.cond_br 操作已被降级为 1Ivm.
+br、llvm.cond_br 等操作。然而，由于原代码中存在 index 类型，因此代码清单 10-5中出现
+了 builtin.unrealized_conversion_cast操作，用于处理类型强制转换。除此之外，也可以使用
+convert-to-llvm、reconcile-unrealized-casts 参数来消除该操作。
+①.
+在 MLIR 中，这部分优化相对较为简单。LLVM 后端则提供了许多针对br 指令的窥孔优化，可参考《深入
+理解LIVM：代码生成》第11章的相关内容。
+©參见 https://static.googleusercontent.com/media/research.google.com/zh - CN//pubs/archive/43246.pdf, 2025年4
+月访问。
+©參见 https://llvm.org/devmtg/2024-04/slides/TechnicalTalks/Bock-LiftingCFGs.pdf, 2025 年4月访问。
+
+218
+第二部分 MLIR 方言详解
+10.2
+数据方言
+要完整表达一个程序，除控制逻辑外，数据亦是关键要素。MLIR 社区提供了一系列与数
+据相关的方言，用于描述程序的数据类型、数据运算及优化。本节将简要介绍几种典型的数
+据方言，包括builtin、arith、index、complex、tensor、sparse_tensor、memref、shape 和 math
+方言。这些方言所支持的数据类型基本都属于 MLIR 提供的基础数据类型，可被降级为 1lvm
+方言，类型降级相关内容将在第11 章介绍。
+10.2.1 builtin 方言
+builtin 方言中定义的类型、属性及操作在3.4.4节已介绍过了，此处就builtin 方言用法的
+特殊之处进一步补充说明。
+builtin 方言是极为基础的方言，原因在于它定义了整个社区采用的基础类型以及最为常
+用的操作，几乎所有其他方言都对其存在依赖。那么，MLIR 是如何便捷地实现这一依赖过程
+的呢？首先，builtin 方言的代码位置与其他方言差异明显。在MLIR 社区，一般方言的声明与
+定义分别位于 Hvm 项目的 mlir/include/Dialect 和 mlir/lib/Dialect 目录中，而builtin 方言的声明
+与定义则位于 mlir/include/IR 和mlir/lib/IR 目录中。其次，builtin 方言的使用方式也与其他方
+言稍有不同。在MLIR 社区，使用其他方言所定义的类型或操作时，通常需以方言名作为命
+名空间；而使用builtin 方言定义的类型或操作时，无须以 builtin 作为命名空间。这主要是因
+为其他方言在定义时明确设定了命名空间，而builtin 方言所定义的类型处于更顶层的命名空
+间 （mlir：：）中。
+注意：尽管 builtin 方言为其他方盲所依赖，但通常我们并不将那些方盲视为builtin 方言的上游，因为它们逻辑
+上不会直接降级为builtin 方言。可以说，builtin 方言的类型、属性和操作充当着这些方言降级过程中的
+辅助信息。同样，一般也不认为 1lvm 方言是builtin 方言的下游方言，因为 MLIR 的module操作可直接
+转换为 LLVMIR。所以，builtin 方言不存在降级情形。
+10.2.2 arith 方言
+1. arith 方言概述
+arith 方言主要用于处理标量、向量、张量的数学运算，其中标量、向量、张量既可以是
+整型，也可以是浮点型。arith 方言处理的数学运算大致可划分为5类。
+口算术运算：包括加、减、乘、除、取模、求余等基本运算。
+口位运算：涵盖与、或、非及移位操作。
+口 逻辑运算：包含比较、选择操作。
+
+第10章 结构方言与数据方言必219
+口聚合函数：例如求最大值、最小值。
+口 类型转换：包括扩展、截断、转换等操作。
+每一种数学运算都会依据不同的数据类型抽象为一个操作，如add 操作可细分力 addf、
+addi、addui_extend 等，这些操作共同构成了 arith 方言的核心内容。arith 方言中的操作虽然
+逻辑较为清晰，但实际实现并不简单，主要原因是数据类型复杂。arith 方言要求同一类操作
+需提供一致的语义。例如，整数可分为有符号整数、无符号整数和不关心符号整数，而同一
+类操作（如加法）需要考虑不同类型加法在溢出情况下的差异；浮点数相关运算不仅要考虑
+像 NaN这样的非数字参与运算的情况，还要考虑操作过程中可能出现的除零异常等特殊处理
+方式。
+目前，arith 方言中的操作对标量和向量的语义完备且清晰，但对于张量的相关语义还不
+够明确。因此，社区对 arith 方言是否应该支持张量类型的操作一直存在不同观点，读者在使
+用 arith 方言中的操作处理张量类型时需格外注意。
+2． 上下游关系
+arith 方言是MLIR 社区中极为基础的一种方言，它提供了基础的数学运算，大多数方言
+在进行降级、优化时都会依赖该方言。例如，当tosa 方言中的某些操作降级为 linalg 方言时，
+就需要借助 arith 方言的一些操作来确保语义等价。对于此类情况，笔者通常不把 arith 方言
+视作tosa 方言的下游，主要原因在于 arith 方言中的操作起到的是辅助作用。当然，也有人认
+为，只要依赖了 arith 方言的操作，就可将 arith 方言视为其下游方言。按照笔者的理解思路，
+可将 complex、math、vector 方言视为 arith 方言的上游，而将 1lvm、spirv 和 amdgpu 方言视
+其下游方言，如图10-4所示。
+complex
+math
+vector
+arith
+Ilvm
+spirv
+amdgpu
+图 10-4
+arith 方言的上下游关系
+complex 方言在降级过程中借助 arith 方言来实现其功能；math 方言既可以直接降级为库
+函数，也可以降级为 arith 方言中的操作，以达成目的；同样，vector 方言的部分操作也是借
+助 arith 方言来完成的。arith 方言向Ilvm、spirv 方言的降级较为自然。然而，从图10-4中可
+以看出，arith 方言中的某些操作竞然降级为 amdgpu 方言中的特定操作。实际上，这是为了充
+分利用 amdgpu后端的性能，将某些操作直接进行降级处理，从而最大限度地发挥后端的性能
+优势。
+
+220
+第二部分 MLIR 方言详解
+注意：笔者在一个项目中也曾将 arith 方盲中的部分操作降级为 ARM 后端的SVE/SMB 指令，也就是arm_sve
+和ar_sme 方盲中的操作，此举同样是为了充分发挥 SVE/SMIE 指令的能力。
+3.优化
+目前，arith 方言中的部分操作可进行归一化优化与简单的窥孔优化。除此之外，arith 方
+言中还包含6个优化Pass，具体说明如下。
+arith-emulate-unsupported-floats： 利用 arith 方言中的extf/trunct操作对不被支
+持的浮点数操作进行模拟。
+口 arith-emulate-wide-int：借助 N位运算操作，模拟 2N位整数运算。
+口 arith-expand：扩展 arith 方言中的部分操作，使其符合规范。
+口
+arith-int-range-narrowing：依据整数范围的分析结果，缩减整数运算的位宽。
+口
+arith-unsigned-when-equivalent：在确保语义等价的条件下，用无符号数操作替
+换有符号数操作。
+口 int-range-optimizations：基于整数范围的分析结果，对相关操作进行优化。
+4.降级示例
+在CPU执行环境中，arith 方言可降级为 IIvm 方言；而在其他场景下，arith 方言可降级为
+不同的目标方言。下面仅简单展示 arith 方言到 1lvm 方言的降级过程，示例代码如代码清单 10-6
+所示。
+代码清单 10-6 arith 方言到 llvm 方言的待降级代码
+func.func etest_scalar_bf16 （%arg0:bf16，%arg1:bf16）-> bf161
+%0 = "arith.addf" （%argO，%arg1）：（bf16,bf16）->b£16
+return %0:b£16
+〕
+使用 mlir-opt 工具并传入 convert-arith-to-lvm 参数可将 arith 方言降级为Ivm 方言。鉴于
+代码清单10-6使用了 arith 方言中的addf操作，而 Ilvm 方言同样存在addf操作，同时 arith
+方言与 1lvm 方言均支持bf16类型，因此无须进行额外转换，最终得到的结果如代码清单10-7
+所示。
+代码清单 10-7 代码清单 10-6中的代码降级后的结果
+module ｛
+func.func Btest_scalar_bf16 （%arg0: bf16， %arg1:Df16） -> Df16 1
+%0 = 11vm.fadd %argo，%argl:bf16
+return %0 ：b£16
+
+第10 章 结构方言与数据方言 必221
+10.2.3 index 方言
+1. index 方言概述
+要理解 index 方言，必须先了解builtin 方言中的index 类型。引入 index 类型旨在表达与
+目标架构相关的指针位宽信息，它常用于表示循环操作的边界、向量类型的下标以及张量类
+型的维度。index 类型的实际位宽由以下两种情况决定。
+口 当操作支持 IndexBitWidth 属性时，若指定了该属性，那么此属性值即为实际
+位宽。
+口 若未指定上述属性，则采用 DataLayout 中的类型属性作为位宽。
+在演化过程中，index类型的设计逐步完善。2022年9月之前，所有使用 index 类型的操
+作在降级过程中都需先将 index 类型转换为 arith 方言中的 indexcast 操作，再通过该操作降级
+为1vm 方言。2022年9月，社区新增了 index 方言，用于处理与 index 类型相关的操作，其
+目的在于为操作添加范围约束，并提供有实际意义的 index 类型操作。
+index 方言所提供的操作与arith 方言中的操作颇为相似，涵盖四则运算、逻辑运算等。
+index 方言中的所有操作原则上应仅接收 index 类型。在大多数操作中，index 类型与无符号整
+数类型基本一致，不过，仍有少量操作需要将 index 类型细分为有符号和无符号整数。
+2. 上下游关系
+因为 index 类型用于循环边界、向量下标以及张量维
+度，所以在进行方言优化或降级时，只要涉及这些内容，
+index
+就会依赖 index 类型。而在处理 index 类型的变量时，必然
+会涉及 index 方言。不过，通常我们并不将 index 方言视作
+llvm
+arith
+它们的下游，因为它仅起到辅助作用。因此，index 方言的
+图10-5 index 方言的上下游关系
+上游并未显式给出，其上下游关系如图10-5所示。
+index 方言主要降级为 Ilvm 方言，但也有少量操作需降级为 arith 方言中的操作。例如，
+在早期，index 方言中的 ceil、floor 操作便是借助 arith 方言来完成降级的。具体而言，在循环
+操作中使用ceil、floor等操作时，降级过程需要将 index 类型转换为整数类型，此时就会用到
+arith 方言中的类型转换操作，之后再通过 arith 方言完成后续降级。
+3. 优化
+MLIR 框架仅提供简单的归一化操作，并没有额外的优化 Pass。
+4. 降级示例
+下面展示 index 方言到 Ilvm 方言的降级过程，示例如代码清单 10-8所示。
+
+222
+必
+第二部分 MLIR 方言详解
+代码清单 10-8 index 方盲到 Ilvm 方盲的待降级代码
+func.func Btrivial_ops （%a:index，%b:Index）1
+%0 = index.add %a，%b
+return
+使用 mlir-opt 工具并传入 convert-index-to-livm 参数对代码清单10-8中的代码进行降级处
+理后，所得到的结果如代码清单 10-9所示。
+代码清单 10-9 代码清单 10-8中的代码降级后的结果
+module ｛
+func.func @trivial_ops （%argo:index，%argl:index）（
+%0 = builtin.unrealized_conversion_cast %argl :index to 164
+%1 = builtin.unrealized_conversion_cast %argo : index to 164
+%2 = 11vm.add %1，%0:i64
+return
+对比代码清单10-9不难发现，代码清单10-8中的 index.add 操作已降级为 1Ivm.add 操
+作。然而，由于原代码中仍存在 index 类型，所以代码清单 10-8 中出现了 builtin.unrealized_
+conversion_cast操作，该操作用于处理类型转换。通过使用 mlir-opt 工具并传人 convert-to-
+Ilvm、reconcile-unrealized-casts 参数消除 builtin.unrealized
+L_conversion_cast操作。
+在index 方言里，大部分操作与Ilvm 方言中的操作一一对应。但 ceildivs、ceildivu、
+floordivs等部分操作（主要用于仿射映射）的降级过程较为复杂，这是为了确保有符号与无
+符号除法的语义正确性。
+10.2.4
+complex 万言
+针对 complex 类型，MLIR 社区提供了 complex 方言。该方言定义了一系列针对复数的操
+作，其中包括 add、sub、mul、div 等运算操作，以及 abs、1og、exp、sin、cos、tan 等函数操作。
+1. 上下游关系
+complex 方言是MLIR 方言体系中一个较为高级的方言，它通常直接对接应用中的复数类
+型，故而不显式标识其上下游。complex 方言的下游方言有4种，分别是Ilvm、spirv、math
+和 arith 方言。其中，math 和 arith 方言常配合使用。此外，complex 方言还能够降级为libm
+（这并不是一个方言）库。complex 方言的上下游关系如图 10-6所示。
+complex
+libm
+llvm
+spirv
+mathtarith
+图 10-6 complex 方言的上下游关系
+
+第10章 结构方言与数据方言必223
+complex 方言既可降级为1vm 方言，也可降级为 math 和 arith 方言，这两种方法实现了
+相同功能。但为何它们会同时存在于社区中呢？要理解这个问题，需对complex 方言的一些
+操作进行分类：简单操作和复杂操作，具体说明如下。
+1）简单操作：可直接降级为 1Ivm 方言中的操作，包括 create、constant、im、re、abs、
+add、sub、mul、div。这些复数运算操作能够借助Ilvm 方言中的fadd、fsub、fnul、fdiv、
+fsqrt 等操作来完成。开发者在使用 mlir-opt 工具进行降级处理时，只需传入 convert-complex-
+to-livm 参数即可。
+2）复杂操作：在降级时首先会分解为 complex、arith、math 方言中相关的低级操作，随后通
+过其他 Pass 来完成最终的降级。例如，complex 方言中的sin 操作需借助 arith 方言中的add、mul、
+以此来推导降级时所使用的操作。复杂操作有 abs、angle、atan、eq、neq、conj、mul、div、exp 等。
+开发者在使用 mlir-opt 工具进行降级处理时，只需为其传入 convert-complex-to-standard参数
+即可完成上述流程。
+需要注意的是，操作add、sub、mul、div 既属于简单操作，也属于复杂操作，然而其降
+级方法存在差异。通过 convert-complex-to-llvm 参数可直接降级为 1lvm 方言，而通过 convert-
+complex-to-standard 参数则会降级为 arith、math 方言。
+以add操作为例，使用 convert-complex-to-standard 参数更多是从 complex 语义出发，
+即将其实现为两个复数的实部、虚部后分别相加；而 convert-complex-to-llvm 参数则运用数
+学语义，将复数的实部和虚部转换为浮点数后相加。由此，我们也能看出 MLIR 中IR 降级
+的意图，即尽可能保持语义。但为何要提供两种降级方式呢？在MLIR 社区中，最初实现
+的是从 complex 方言到 1lvm 方言的降级，之后才增加了 standard 方言的降级。在实际使用
+中，也是先使用 convert-complex-to-standard，再使用 convert-complex-to-Jvm。以 add 操作
+为例，直接降级为 IIvm 方言所使用的代码更少，但降级逻辑相对复杂，需要通过代码验证
+其性能。
+实际上，对于 cos、tanh、pow、sqrt、abs、sin、conj、log、angle 这些复杂操作，还可直
+接降级为 libm 库。只需在降级时使用 convet-complex-to-libm 参数即可实现，当然，前提是
+目标运行时环境已提供对 libm 库的支持。
+2．优化
+MILIR 框架仅提供简单的归一化操作，并没有额外的优化 Pass。
+3. 降级示例
+下面展示 complex 方言到 1lvm 方言的降级过程，示例代码如代码清单10-10所示。
+代码清单 10-10 complex 方盲到 IIvm 方言的待降级代码
+func.func @complex_mu1 （%1hs:complex<f32>，%rhs:complex<f32>）-> complex<£32>|
+%mul = complex.mul %lhs，%rhs:complex<£32>
+return %mul :complex<f32>
+
+224
+冬
+第二部分
+MLIR 方言详解
+使用 mli-opt 工具并传入 convert-complex-to-llvm参数对代码清单10-10中的代码进行降
+级处理后，所得到的结果如代码清单 10-11 所示。
+代码清单 10-11 代码清单 10-10中的代码降级后的结果
+module（
+func.func @complex_mul （%argO:complex<£32>，%arg1:complex<f32>）-> complex<£32>（
+%0 = builtin.unrealized_conversion_cast %argo :complex<f32> to !11vm.struct
+<（£32，£32）>
+%1 = builtin.unrealized_conversion_cast %argl :complex<f32> to 111vm.struct
+<（E32，£32）>
+%2 = 11vn.extractvalue %0 ［01:111v.structs （f32，£32）>
+%3 = 11vm.extractvalue %0［1］
+： 111vm.struct< （£32，£32）>
+%4 = 11vm.extractvalue %1［0］：！11vm.struct< （f32，£32）>
+%5 = 11vm.extractvalue %1 ［1］：！11vm.struct< （E32，
+£32）≥
+%6 = 11vm.mlir.undef:111vm.struct< （f32,f32）>
+%7 = 11vm.fmul %5，%3
+：£32
+%8 = 11vm.Emul %4，%2
+： £32
+%9 = 11vm.fsub %8，%7
+：£32
+%10 = 11vm.Emul %2，
+%5
+：£32
+%11 = 11vm. Emu1 %3，
+%4
+：£32
+%12 = 11vm.Eadd %11，%10 ： £32
+%13 = 11vm.insertvalue %9， %6［0］ ：！11vm.struct< （f32,E32）>
+%14 = 11vm.insertvalue %12，%13［1］：！11vm.struct< （f32，£32）>
+%15 = builtin.unrealized_conversion_cast %14 ：！11vm.struct< （f32， £32）>to complex<f32）
+return %15 :complex<E32>
+对比代码清单10-11，不难发现代码清单10-10中的complex.mul 操作已降级为1lvm.
+finul、1lvm.fsub 等操作。代码清单 10-10中存在 complex 类型，然而鉴于 1lvm 方言并不支持
+complex 类型，因此在降级过程中需要将 complex 类型转换 1lvm 方言中的struct 类型，其形
+式为 struct<type,type>。该结构体包含两个相同类型的字段，这意味着 complex 类型无法定义
+像 <int, float>这样的复数，与现实情况略有差异。之后，从 struct 类型中提取复数的实部和虚
+部分别进行计算，再将计算结果组合成 struct类型。这正是代码清单 10-11 中出现 1lvm.struct
+相关操作的原因。
+10.2.5 tensor 方言
+1. tensor 方言概述
+tensor 方言主要用于处理 tensor 类型，该类型分为 tensor 类型与 unranked_tensor类型。下
+文若未特别指明，tensor 类型既可以指 tensor 类型，也可以指 unranked
+1_tensor类型。它们在
+MLIR 中的语法略有不同，其中 tensor 类型的张量维度个数确定（每一维的长度可以是变量、
+常量或未知，若长度未知则用“？”表示），而 unranked_tensor类型是维度不确定的张量，通
+
+第10章 结构方言与数据方言
+必
+225
+常用“*”表示。
+tensor 方言所定义的操作多针对 tensor类型的特定操作（tensor 类型的四则运算由 arith 方
+言定义）。这些操作都与 tensor类型的数据结构紧密相关，具体说明如下。
+1） tensor 类型的创建与变换：包括 bitcast（按位对 tensor 类型中的数据类型进行类型转
+换）、concat（将两个 tensor 对象连接成一个新的 tensor 对象）、empty（生成一个空的 tensor
+类型对象）、from_elements（将标量元素对象转換 tensor 类型对象）、generate（根据操作信
+息生成一个具体的 tensor 类型对象）、pad（为 tensor 类型对象执行填充操作）、splat（tensor
+类型的广播操作）、yield（tensor 类型对象创建操作的终结标记）。
+2） tensor 对象的信息查询：包括dim（获取 tensor 类型某一维度的长度）、rank（获取
+tensor 类型的维度数量）。
+3） tensor 对象的形状变换：包括cast（对 tensor 类型对象的形状进行转换）、collapse_
+shape（对 tensor 类型对象的形状进行收缩，此操作会使维度减少）、expand_shape（对 tensor
+类型对象的形状进行扩展，此操作会使维度增加）、reshape（对 tensor 类型对象的形状进行转
+换，该操作和 cast 功能类似，但语法不同）。
+4） tensor 对象的提取和插入：包括 extract（从一个tensor 对象中提取出一个新的 tensor
+对象）、extract_ slice（根据指定的偏移量、大小和步幅参数从一个 tensor 对象中提取出一个新
+的tensor 对象）、gather（从给定索引的 tensor 对象中提取元素，形成一个新的 tensor对象）、
+insert（将标量元素插人 tensor 对象中）、insert
+Lslice（根据指定的偏移量、大小和步幅参数向
+tensor 对象插人一个tensor 对象）、parallel_insert_slice（并行插人操作，要求父操作必须实现
+ParallelCombiningOpInterface 接口）、scatter（将 tensor 对象分散到指定索引处的目标 tensor 对象中）。
+2. 上下游关系
+tensor 方言的上下游关系较难描述。linalg、tosa 等高级方言对tensor 类型存在强依赖，它
+们的部分优化、变换以及降级操作都是围绕 tensor 类型展开的。尽管这些方言中多数操作所
+表达的业务与 tensor 方言的操作并无关联，但本书仍将它们视作 tensor 方言的上游。
+此外，tensor 类型被定义为不可变类型，它不会直接降级为 1lvm 方言中的类型，而是借
+助 bufferization 方言转换为 memref类型（目前可通过编译选项 one-shot-bufferize 实现，早期
+则可通过编译选项 tensor-bufferize 完成）。因此，在考虑 tensor 方言的优化和降级时不仅要关
+注操作，还需重视类型所带来的影响。tensor 方言的上下游关系如图10-7所示。
+linalg
+tosa
+gpu
+vector
+bufferizaion+memref
+tensor
+linalg
+图 10-7 tensor 方言的上下游关系
+spirv
+
+226
+第二部分 MLIR 方言详解
+3.优化
+目前，tensor 方言仅有一个优化 Pass:fold-tensor-subset-ops。该优化 Pass 会把张量子集
+操作折叠为生产者/消费者操作。当下，在条件允许的情况下，该优化主要实现以下两类折
+叠：将 tensor 方言中的extract_slice 操作折叠到 vector 方言中的transfer_read 操作中，或者把
+vector 方言中的transfer_ write操作折叠到 tensor 方言中的 insert_slice 操作中。
+4.降级示例
+tensor 方言的降级目标是memref方言和linalg 方言。tensor 方言中的大多数操作在
+memref 方言中都有相应定义，然而，二者的类型并不相同。因此，需要借助bufferization 方
+言的to_memref操作将 tensor类型降级为 memref类型，这样便能运用 memref 方言中的操作
+来表述 tensor 方言中的操作。在 tensor 方言中，仅有少数几个操作（如generate、pad、splat
+操作）可降级为 linalg 方言中的某些操作。
+下面展示 tensor 方言到 memref 方言的降级过程，示例如代码清单10-12所示。
+代码清单 10-12 tensor 方言到 memref 方言的待降级代码
+func.func etensor.extract （%arg0:tensor<？xf32>，%argl :index）-> £32|
+%0
+= tensor.extract %arg0 ［%arg1］：tensor<？xf32>
+return %0:f32
+使用 mlir-opt 工具并传人 one-shot-bufferize 参数对代码清单 10-12中的代码进行降级处理
+后，所得到的结果如代码清单 10-13所示。
+代码清单 10-13 代码清单10-12中的代码降级后的结果
+module｛
+func.func etensor.extract （%arg0: tensor<？xf32>，%arg1 : index）-> £32（
+%0 = bufferization.to_memref
+%argo：tensor<？xf32> to memref<？xf32,strided<［？］，
+offset：？>>
+%1 = memref.load %0 ［%arg1］：memref<？xf32,strided<［？］，offset：？>>
+return %1:f32
+10.2.6 sparse _tensor 方言
+sparse_tensor 方言是为处理稀疏张量而引人的，该方言定义了相关的数据类型、操作与优
+化方法。其引人的主要原因在于：随着模型规模的不断增大，许多张量愈发稀疏。使用稀疏
+张量进行计算，不仅能够压缩存储空间，还可提升计算效率。
+稀疏张量在 TACO（Tensor Algebra Compiler，张量代数编译器）项目°中已得到实际应
+参见 http:/ensor-compiler.org，2025年3月访问。
+
+第10章 结构方盲与数据方言
+227
+用，MLIR 框架希望参考 TACO 实现稀疏张量的高效处理。
+在设计 sparse_tensor 方言时，有两件重要的事情需要考虑：一方面，要考虑张量的压缩
+方式，目前存在多种压缩方式，如COO（Coordinate，坐标）格式、CSB（Compressed Sparse
+Block，压缩稀疏块）、CSR（Compressed Sparse Row，压缩稀疏行）等；另一方面，则是相关
+的运算与优化。
+当前，sparse_tensor 方言中定义的操作主要围绕如何构建稀疏张量以及稀疏张量如何变换
+（如压缩、链接、数据提取等）。不过，sparse_tensor 方言并未定义针对稀疏张量的运算，目前
+运算需依赖 arith 方言。但因为 arith 方言并不支持稀疏张量的计算，所以实际上是先获取稀疏
+张量的元素，然后进行计算。
+sparse_tensor 方言提供了一系列优化措施，还提供了针对其方言中操作的降级功能（通过
+优化 sparse-tensor-codegen 实现）。但鉴于 sparse_tensor 方言仅适用于特定场景，本节不再对
+该方言展开详细介绍。然而，这并不意味着该方言不重要，感兴趣的读者可参考稀疏张量编
+译器相关的文献9。
+10.2.7 memref 方言
+memref方言定义了与内存操作相关的指令，其操作对象主要是 memref类型。memref 类型
+与 tensor 类型类似，且可细分为 memref 和 unranked_memref 两种类型。尽管它们统一以 memref
+进行表述，但语法存在差异。其中，memref类型所使用的维度是确定的，如星现二维或三维的
+内存形式，每一维的长度既可以确定，也可以不确定；而 unranked_memref类型的维度不确定，
+用“*”表示。之所以引入 unranked_
+Lmemref类型，目的是与外部应用进行交互。比如，当外部
+应用不关心内存是二维还是三维时，只需提供未知维度版本的内存形式，便可实现统一对接。
+注意：MLIR 内部项目中仅允许使用 memref 类型，不允许使用 unranked_memref 类型。
+1.分类
+（1）原子操作
+截至本书写作时，memref方言总计包含31个操作，可分为如下几类。
+atomic_rmw：对 memref 对象执行原子性的读一修改—写操作。
+generic_atomic_rmw：在指定区域对代码执行原子操作，相当于一个临界区。
+atomic_yield：作为区域原子操作的终止操作。
+（2）内存分配与访问
+口 copy：实现从一个 memref对象到另一个 memref对象的复制。
+©參见 Fredrik Berg Kjolstad 于2020年发表的 “Sparse Tensor Algebra Compilation”一文，地址为 http://ensor：
+compiler.org/fles/kjolstad-phd-thesis-taco-compiler.pdf, 2025年3月访问。
+
+228
+第二部分 MLIR 方言详解
+load：依据索引从 memref 对象中读取一个元素。
+alloc：分配一个 memref对象，可借助符号变量获取变长内存空间。
+alloca：分配一个局部 memref对象，默认将分配空间置于栈上。
+口
+alloca_scope：显式指定分配空间。
+口
+alloca
+-scope.retur：分配空间操作对应的返回操作。
+口
+dealloc：执行内存释放操作，与 alloc 配合使用。
+口
+dma_start：采用非阻塞式的 DMA 传输。
+口
+dma_wait：
+等待 DMA操作完成。
+get_global：获取指向全局的 memref对象。
+global：声明或定义一个全局的 memref对象。
+prefetch：对memref 对象进行预取，类似于load操作。
+口
+realloc：对一维memref对象进行重分配。realloc 操作在使用时存在一些约束，例
+如，realloc 必须在统一内存空间内进行，该操作与ISO C语言的库函数realloc0
+行为一致。
+store：向 memref 对象写人元素。
+（3）信息查询
+口 dim：获取 memref 对象某一维度的长度。
+extract_aligned_pointer_as_index：提取 memref 对象的底层对齐指针，并返回
+index 类型的值。memref类型降级为1lvm 方言时会被转换成一个结构体，该结构
+体包含5个字段，分别base、align、offset、sizes、strides。其中字段 align即对
+齐指针字段，将在第11章进行介绍。
+extract
+L_strided
+Lmetadata：提取 memref 对象的基缓冲区地址、步幅、偏移量信息。
+这些信息源自 memref 类型底层结构体信息中的base、offset、sizes、strides。
+口
+rank：获取 memref对象的维度数量。
+（4）转换操作
+口
+口
+cast： 将一种 memref类型对象强制转换另一种 memref类型对象，若最终形状
+不一致则转换失败。
+collapse_shape：
+缩小 memref类型的维度，从而形成一个新的 memref 对象。维度
+缩小通常意味着 memref 对象的形状会发生变化。
+reshape：将 memref对象从一种类型转换为具有指定形状和维度大小的类型对象。
+expand
+Lshape：扩大 memref类型的维度，从而形成一个新的 memref对象。维度
+扩大通常意味着 memref 的形状会发生变化。
+memory_space_cast：强制转换 memref对象的地址空间。
+
+第10章 结构方言与数据方言 必229
+口 reinterpret_cast：以 memref 对象的底层结构体信息中的base 为基础，依据新修改
+的 offset、sizes、strides，重新解释 memref 对象的访问方式。
+口 transpose：对 memref 对象执行转置操作。
+口 view：创建 memref 对象的视图对象，要求原始 memref 对象必须是一维对象。它
+可以转换为一个具有新形状的 memref对象，甚至还能进行元素类型转换，且该对
+象与原始对象共享同一个底层内存空间。
+subview：从 memref对象中提取一个子视图对象。该子视图对象是一个具有新形
+状的 memref 对象，且与原始对象共享同一个底层内存空间。
+（5）其他操作
+口
+assume_alignment：
+判断 memref 对象是否满足对齐要求的操作。
+2. 上下游关系
+关系如图 10-8所示。
+memref 方言的上游来自处理tensor 类型的方言，下游主要是 1vm、spirvy 方言，其上下游
+Iinalg
+affine
+gPu
+tosa
+openmp
+vector
+memref
+Ilvm
+spirv
+图 10-8 memref 方言的上下游关系
+3. 优化
+目前，memref 方言提供了8种优化方式，具体说明如下。
+expand-realloc：该优化针对realloc操作。realloc 的实现分为两种情况：内存长
+度增加和长度变小。当内存长度增加时，该优化会使用 alloc 操作分配新的内存，
+通过 subview 操作获取新的 memref视图对象，再借助 copy 操作将原 memref 对
+象的数据写人新的 memref视图对象；若长度变小，则直接利用 reinterpret_cast
+操作重用原始内存，只是按照新的 memref 类型重新解释原 memref对象的内存
+布局。
+expand-strided-metadata： 在 memref 方言中，部分操作依赖于 memref 对象的元数
+据（大小、偏移和步长）信息。此优化 Pass 会将这些操作中隐含的元数据处理过程
+通过一系列操作显式地表达出来。该优化主要针对的操作有 collapse_shape、expand_
+
+230
+第二部分
+MLIR 方言详解
+shape、extract_aligned_pointer_as_index、extract_strided_metadata 以及 subview。
+fold-memref-alias-ops：在 memref方言中，subview、collapse_shape、expand_shape
+等部分操作返回的结果是对原始 memref 类型对象的引用。当这些操作与另外一些
+操作（如load、store 等）一同出现时，可通过折叠方式优化掉一些不必要的操作。
+memref-emulate-wide-int： 此优化采用两个或多个低精度的组合类型（如使用
+vector 类型进行拼接）来模拟高精度类型（如用两个N位类型模拟2*N位精度），
+同时确保结果一致。该优化主要针对 memref方言中的 alloc、load、store 操作。
+memref-expand：该优化用于对 atomic_rmw 和 reshape 操作进行分解。当atomic_
+rmw 操作无法直接降级为原子操作时，可以先用 generic_atomic_rmw 操作表示，
+然后进行降级；对于reshape 操作，如果 memref对象的形状已知，该优化会使用
+一系列操作计算形状变换后的具体维度，再利用 reinterpret_cast 操作进行强制类
+型转换。
+normalize-memrefs： 此优化用于规范化 memref对象。部分 memref对象携带布
+局信息，当布局信息采用仿射信息描述时，通常可将仿射信息转换为直接布局。
+该优化属于跨函数级别的优化。
+resolve-ranked-shaped-type-result-dims： 在 tensor 方言或 memref 方言中，如果
+dim 操作的操作数实现了 ReifyRankedShapedTypeOpInterface 接口，那么就能够
+通过该接口中的 reifyResultShapes（） 函效推断出 dim 操作中的未知信息。
+resolve-shaped-type-result-dims： 在 tensor 方言或 memref 方言中，如果 dim操作的操
+作数实现了 ReifyRankedShapedTypeOpInterface 或者 InferShapedTypeOpInterface 接口，
+那么可以通过这两个接口中的 reifyResultShapesO 或者 reifyReturn TypeShapes0 函数
+推断出dim 操作中的未知信息。
+4. 降级示例
+下面展示 memref 方言到 1lvm 方言的降级过程，示例代码如代码清单 10-14所示。
+代码清单 10-14 memref 方言到Ivm 方言的待降级代码
+func.func @mixed_al loc （%argo: index，%arg1:index）-> memref<？X42x?xf32>（
+%0 = memref.alloc （%argo， %arg1）：memref<？×42x?xf32>
+return %0:memref<？x42×？xf32>
+）
+使用 mlir-opt 工具并传人 finalize-memref-to-llvm 参数对代码清单 10-14中的代码进行降级
+处理后，所得到的结果如代码清单 10-15 所示。
+代码清单 10-15 代码清单 10-14 中的代码降级后的结果
+module ｛
+11vm.func @ma1loc （164）->111vm.Ptr
+func.func @mixed_alloc （%argo: index，
+%argl:index）
+-> memref<？x42x?xE32>（
+
+第10章 结构方言与数据方言心231
+%0 = builtin.unrealized_conversion_cast %argo :index to 164
+%1 = builtin.unrealized
+-converslon_cast %argl : index to 164
+%2 = 11vm.mlir.constant （42 :index）：164
+%3 = 11vm.mlir.constant （1 :index）：164
+%4 - 11vm.mul %1，%2:164
+%5 = 11vm.mu1 %4，%0
+%6 = 11vm.mlir.nul1：！11vm.ptr
+%7 = 11vm.getelementptr %6 ［%5］：（！11vm.ptr,164） -> 111vm.ptr， £32
+%8 = 11vm.ptrtoint %7:111vm.ptr to 164
+%9 = 11vm.call @malloc （%8）：（164）-> ！11vm.ptr
+%10 = 11vm.mlir.undef :111vm.struct< （Ptr, Ptr,164,arzay<3 x 164>， arzay<3 × 164>）>
+%11 - 11vm.insertvalue %9，%10［0］ ：111vm.struct< （Ptr, Ptr,164,array<3 x 164>，
+array<3 x i64>）>
+%12 = 11vm.insertvalue %9，%11［1］：111vm.structs（ptr, Ptr, 164,array<3 x 164>，
+array<3 × i64>）>
+%13 = 11vm.mlir.constant （0 : index）：164
+%14 = 11vm.insertvalue %13，%12［2］：！11vm.structs（ptr,Ptr, 164,array<3 x 164>，
+array<3 x i64>）>
+%15 = 11vm.insertvalue %0，%14［3,0］：111vm.structs（ptr, Ptr,164,array<3 x 164>，
+array<3 x 164>）>
+%16 = 11vm.insertvalue %2，%15［3,1］：！11vm.structs（ptr,Ptr, 164,array<3 x 164>，
+array<3 × 164>）>
+%17 = 11vm.insertvalue %1，%16［3,2］：111vm.structs（ptr,ptr, 164,array<3 x 164>，
+array<3 x i64>）>
+%18 = 11vm.insertvalue %A，%17［4,01：！11vm.struct<（ptr, ptr, 164,array<3 x 164>，
+array<3 × 164>）>
+%19 = 11vm.insertvalue %l，%18［4,1］：！11vm.struct<（ptr, Ptr, 164,arrays3 x 164>，
+array<3 × 164>）>
+%20 = 11vm.insertvalue %3，%19［4,2］：111vm.structs（ptr,Ptr, 164,arrays3 x 164>，
+array<3 x 164>）>
+%21 = builtin.unrealized_conversion_cast %20 :111vm.structs（ptr, Ptr, 164,arrays3
+× 164>，arrays3 x 164>）> to memref<？x42x?xf32>
+return %21：memref<？x42x?xf32>
+10.2.8
+shape 方言
+1.shape 方言概述
+shape 方言用于对 tensor类型进行形状推导。为此它定义了一些专用类型和操作，为形状
+推导过程提供支持。形状推导是指对具有未知维度的 tensor类型或 unranked
+L_tensor 类型，依
+据上下文尝试推导出形状的具体信息，以便进行静态编译优化。
+shape 方言定义了4种类型，分别为shape（表示具体形状、未知形状、部分维度未知或
+无效形状）、size（表示未知值或无效值）、value_shape（表示操作结果）、witness（表示结
+论类型）。
+
+232
+必
+第二部分 MLIR 方言详解
+shape 方言定义的操作较多，大致可划分为如下6类。
+1）计算：包括 add（执行加法运算）、concat（实现形状的连接合并）、div（进行除法运算）、
+mul（执行乘法运算）、max（取最大值）、min（取最小值）、meet（求交集）。
+2）创建和转换：包括 any（生成 shape 或 tensor类型的组合对象）、broadcast（生成使用
+两个或多个形状类型进行广播后的新对象）、const_shape（创建常量的shape 对象）、const.size
+（创建常量的 size 对象）、const_witness（创建常量的witness 对象）、fom_extent_tensor（依
+据tensor 对象创建 shape 对象）、from_extents（根据标量创建 shape 对象）、index_to_size（将
+builtin 方言中的 index 对象转换 shape 方言中的size 对象）、size_to_index（将 shape 方言中
+的size 对象转换为builtin 方言中的 index 对象）、to_extent_tensor（把 shape 对象或 tensor 对
+象转换成由索引构成的 tensor 对象）、shape_of（依据 value 对象或者 shape 对象创建 shape 对
+象或者 tensor 对象）、split_at（将 shape 对象或 tensor 对象在给定索引处分割成两个对象）、
+value_as_shape（根据 value 对象创建 shape 对象）、with_shape（根据 value 对象和 shape对象
+构造新的value 对象）、reduce（对 shape 对象列表进行化简）。
+3）查询和判断：包括 dim（获取某一维度的长度）、get_extent（取 shape 对象某一维的
+元素个数或者获取 tensor 对象的索引）、rank（获取维度数量）、is_broadcastable（判断是否可
+以广播，返回 il类型的对象）、num_elements（获取 shape 对象的总元素个数或者获取tensor
+对象的索引）、shape_eq（判断 shape对象是否相等，返回il类型的对象）、value_of （返回
+value 对象中的值字段）。
+4） 函数：包括 func（定义函数）、return（函数的返回操作）、yield（函数的终止操作）、
+function_library（封装一个 func 操作以及一个额外的形状函数映射操作）。
+5）证据类型处理：包括 assuming（若 witness 类型对象为真，则执行该操作所包含的区
+域）、assuming_all（实现多个 witness 对象的逻辑与运算）、assuming_yield（assuming 操作的
+终止操作）、cst_broadcastable（判断形状是否可广播，返回 witness 对象）、cst_eq（判断两个
+形状对象是否相同）、cstr_require（判断条件是否为真，返回 witness 对象）。
+6） 其他操作：debug_print 操作用于在测试或验证过程中输出 shape 信息。
+注意：除非明确说明，否则所有返回形状且以形状为输入的函数，只要任一操作数是无效形状，则返回无效形状。
+这一机制避免了因单次验证失败而标记多个错误的情况。
+2.上下游关系
+shape 方言的上游来自外部输人或者通过编译优化添加的shape 方言操作，用于推断
+tensor 的形状；该方言的下游主要是 tensor、scf和 arith 方言的组合。如图10-9所示。
+shape
+tensor
+scftarith
+图10-9
+shape 方言的上下游关系
+
+第10章 结构方言与数据方言 心233
+3. 优化
+目前，shape 方言提供了3种优化方式，具体说明如下。
+1）outline-shape-computation：把形状计算逻辑从主流程中提取出来，形成一个新的
+shape 方言中的func操作。该优化 Pass 主要用于处理其他 Pass 尚未覆盖的细粒度形状问题，
+所以需暂时“移除”具体的形状计算过程，以便能与其他优化 Pass 兼容。此外，当代码从一
+种方言转换为另一种方言后，可能需要重新计算形状，然而新的方言或许不支持形状计算逻
+辑，通过提取这样的 func 操作，就能够在新方言中完成形状计算。
+2） remove-shape-constraints：用实际的结论类型替换 shape 方言中所有的cstr操作。
+3） shape-to-shape-lowering：用于将 shape 方言降级为 arith、scf 方言。
+4. 降级示例
+下面展示 shape 方言到 arith 方言的降级过程，示例如代码清单 10-16所示。
+代码清单 10-16 shape 方盲到 arith 方言的待降级代码
+func.func @binary_ops （%lhs :index，%ths :index）！
+%sum = shape.add %lhs，%rhs
+：index,index -> index
+%product = shape.mul %lhs，
+%rhs:index,index -> index
+return
+］
+使用 mlir-opt 工具并为其传入 convert-shape-to-std参数对代码清单10-16中的代码进行降
+级处理后，所得到的结果如代码清单 10-17所示。
+代码清单 10-17 代码清单 10-16 中的代码降级后的结果
+module （
+func.func @binary_ops （%arg0: index，%argl:index）1
+%0 = arith.addi %argo，%argl :index
+%1 = arith.muli %argo， %argl :index
+return
+）
+10.2.9 math 方言
+math 方言旨在为高性能的数据计算提供基础的数值计算操作集合。该方言定义了 abs、
+asin、atan、ctz 等操作，不仅适用于标量，也适用于向量或张量类型。默认情况下，针对向
+量和张量类型的运算将按元素进行处理。
+1. 上下游关系
+math 方言所定义的操作相对较为高级，它可以被一些方言的复杂操作（如 complex 方言）
+在优化或者降级时依赖。math 方言中的操作既可以降级为 Ilvm 方言，也可以借助 libm 库来
+实现降级。math 方言的上下游关系如图10-10所示。
+
+234
+第二部分 MLIR 方言详解
+math
+llvm
+libm
+图10-10 math 方言的上下游关系
+2. 优化
+math 方言提供了两种优化方式，具体说明如下。
+口 math-extend-to-supported-types：该优化Pass 旨在使低精度浮点数上的浮点数
+学运算合法化。在众多目标架构中，数学函数通常并不支持低于IBBB 单精度
+（float32）的浮点类型，如float16、bfl6或b88。该优化通过在相关操作中插人
+arith 方言中的 extf/truncf操作对，来实现这些低精度数据类型运算的合法化。不
+过，math 方言中的fma 等操作并不会受到此优化的影响，因为其自身已考虑了低
+精度情况。
+math-uplift-to-fma：用于将算术运算提升为math 方言中的fma操作。
+3. 降级示例
+math 方言可以降级为 Ilvm 方言和 libm 库，待降级的示例代码如代码清单10-18所示。
+代码清单 10-18 待降级的示例代码
+func.func @loglp （%argO:f32） -> E32（
+%0 = math.loglp %argo ： £32
+func.return %O:f32
+假设执行环境提供了 libm 库，则可以将 math 方言中的操作降级为对libm的调用。使用
+convert-math-to-libm 参数对代码清单10-18进行降级处理后，所得到的结果如代码清单10-19
+所示。
+代码清单 10-19 代码清单 10-18中的代码降级为 libm 库后的结果
+module｛
+func.func private @loglpf （f32） -> £32 attributes （11vm.readnone）
+func.func @loglp （%argo: f32）-> £32 （
+1/1og1pf定义在1ibm中
+80 = cal1 Bloglpf（8argo）：（£32）-> £32
+return %O：£32
+｝
+如果执行环境没有 Libm 库，则可以将 math 方言中的操作降级为 Ilvm 方言中的操作。使
+用 mlir-opt 工具并传人 convert-math-to-llvm 参数对代码清单 10-18中的代码进行降级处理后，
+
+第10章 结构方言与数据方言 心235
+所得到的结果如代码清单 10-20所示。
+代码清单 10-20 代码清单 10-18 中的代码降级为|lvm 方盲后的结果
+func.func eloglp （%arg0： £32）-> £32 （
+%0 = 11vm.mlir.constant （1.000000e+00 ：£32）：£32
+%1 - 11vm.fadd %0，%argo
+/*因为11vm方盲中提供了一些内建函数实现，所以可以直接使用；否则需要通过11vm方盲中的操作来实现
+该内建功能*/
+82 = 11vm.intr.10g（81）
+： （£32） -> £32
+return %2：£32
+）
+10.3
+本章小结
+本章介绍了 MLIR 方言体系中的结构方言（func、scf、cf）以及数据方言（builtin、arith、
+index、complex、tensor、sparse_tensor、memref、shape、math）详细分析了每种方言的上下
+游关系、所具备的优化能力，并通过示例简要展示了方言的降级过程。

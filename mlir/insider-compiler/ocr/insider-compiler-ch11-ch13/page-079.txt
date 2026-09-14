@@ -1,0 +1,52 @@
+第13章
+Triton DSL 的设计与编译优化
+315
+memdesc<32x32x£32，#ghared，#triton_gpu.shared_memory>）｛
+%cst = arith.constant dense<0.000000e+00>：tensor<32x32xf32，#blocked>
+%a_mat = triton_gpu.local_load %a ：！tt.memdesc<32x32xf32，#shared，#triton_gpu
+shared_memory>-> tensor<32x32xf32，#dot_operand_a>
+%b_mat = triton_gpu.loca1_load %b：！tt.memdesc<32x32xf32，#shared，#triton_gpu.
+shared_memory>-> tensor<32x32xf32，#dot_operand_b>
+828 = tt.dot &a_mat,8b_mat，&cat,inputPrecision = ieee :tensor<32x32xf32，
+#dot_opezand_a> *tensor<32×32xf32，#dot_operand_b>-> tensor<32×32×f32，#blocked
+%30 = tt.splat %ptr：！tt.ptrsf32> -> tensor<32x1x!tt.ptr<£32>，#blocked>
+%36 = tt.broadcast %30： tensor<32x1x!tt.ptr<f32>，
+#blocked>->
+tensor<32×32x!tt.ptr<f32>，#blocked>
+tt.store %36，%28:tensor<32x32x!tt.Ptr<f32>，#blocked>
+tt.return
+对代码清单 13-26中的代码执行 triton-opt 14-26.mlir -split-input-file -triton-nvidia-gpu-plan-
+cta 命令，得到的结果如代码清单 13-27 所示。
+代码清单 13-27 经过 CTAPlan 优化后的结果
+#blocked = #triton_gpu.blocked<（sizeRerThread = ［1, 4］，threadaPerNarP = ［8,4］、
+warpsPerCTA =［4,11,order = ［1,0］、CTAsPerCGA = ［1、2］、CTASP1itNum = ［1,2］、
+CTAOrder =［1,01）>
+#blockedl = #triton_gpu.blocked<｛sizeRerThread = ［1, 4］，threadsPerWarp = ［2, 16］，
+warpsPerCTA = ［1,4］，order = ［1,01,CTAsPerCGA = ［2,1］、CTASPlitNum = ［1,1］、
+CTAOrder =［1,01）>
+#shared = #triton_gpu.shared<（vec = 1,perPhase = 1,maxPhase = 1, order = ［1,01，
+CTAsPerCGA = ［2,1］，CTASplitNum = ［1,1］，CTAOrder = ［1,01、hasLeadingoffset =
+false）>
+module attributes （"triton_gpu.num-ctas" = 2 :132，"triton_gpu.nun-warps" = 4：
+132）（
+tt.func @matmul_fmadot （%argo：！tt.ptr<f32> （tt.divisibility = 16
+：132］
+%argl： ！tt.memdesc<32×32x£32，
+#shared，
+#triton_gpu.shared_memory>，%arg2: Itt.
+memdesc<32x32xf32，#shared，#triton_gPu.shared_memory>）（
+%cst = arith.constant dense<0.000000e+00>：tensor<32x32xf32，#blocked>
+%0 = triton_gpu.local_1oad %argl：！tt.memdesc<32x32xf32，#shared，#triton_
+gPu.shared_memory>->tensor<32x32xf32，#triton_gpu.dot_ops（opIdx 0, Parent =
+#blocked1）>>
+%1 = triton_gpu.local_1oad %arg2：！tt.memdesc<32x32xf32，#shared，#triton_
+gpu.shared_memory>-> tensor<32x32xf32，#triton_gpu.dot_opslopIdx = 1, parent =
+#blocked1）>>
+82 = triton_gpu.convert_layout 80 :tensor<32x32xf32，#triton_gpu.dot_ops（opIdx
+=0,Parent = #blocked1）>>-> tensor<32x32x£32，#triton_gpu.dot_opslopIdx = 0，
+Parent = #blocked｝>>
+83 = triton_gpu.convert_layout 81：tensor<32x32x£32，#triton_gpu.dot_op<1opIdx
+= 1,parent = #blocked1｝>> -> tensor<32x32xf32，#triton_gpu.dot_op<lopIdx = 1，
+parent = #blocked｝>>
+= tt.dot 82,83，&cat:tensor<32x32x£32，#triton_gPu.dot_op<lopIdx = 0，
+parent = #b1ocked｝>>* tensor<32x32xE32，#tziton_gpu.dot_op<｛opIdx = 1,parent =

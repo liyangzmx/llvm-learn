@@ -1,0 +1,48 @@
+44
+第一部分 MLIR 基础知识
+：：mlir：：LogicalResult verifyInvariantsImp1（）；
+：：mlir：：LogicalResult verifyInvariants （）；
+//用于归一化和常量折登
+static void getCanonicalizationPatterna（：：mlir：：RewritePatternSet &results，
+：：mlir：：MLIRContext *context）；
+：：mlir：：OpFoldResult fold （FoldAdaptor adaptor）；
+/1用于推导结果类型
+static
+：；mlir：：LogicalResult inferReturnTypes（：：mlir：：MLIRContext *context，：：std：：0
+ptional<：：mlir：：Location> location，：：mlir：：ValueRange operands，：：mlir：：DictionaryAttr
+attributes，
+：：mlir：：OpagueProperties properties，：：mlir： ：RegionRange
+regions，：：11vm：：Smal1VectorImpl<：：mlir：：Type>&inferredReturnTypes） ；
+void inferResultRanges （：：11vm： ：ArrayRef<：：mlir：：ConstantIntRanges> argRanges，
+：：mlir：：SetIntRangeFn setResultRanges）；
+11用于将字符申解析为AddIOp对象，字符申输入格式由assemblyFormat定义
+static ：：nlir：：ParseResult parse （：：mliz：：OpAsmParser &parser，
+：：mlir：：OperationState
+&reSult）；
+1/用于将AddI Op对象输出为字符串，宇符串输出格式由assemblyFormat定义
+void print （：：mlir：：OpAsmPrinter &_odsPrinter）；
+/*AddI Op操作继承自NoMemoryEffects特质，该特质需要实现getEffects（）函数，而
+NoMemoryEffects实现为空，参见4.2.3节*/
+void getEffects （：：11vm：：Smal1VectorImpl<：：mlir：：SideBffects：：EffectInstance<：：mli
+r：：MemoryEffects： ：Effect>> &effects）；
+Public：
+）；
+//namespace arith略
+//namespace mlir略
+//用于声明操作类型标识符的宏（用于唯一识别操作）
+MILIR_DECLARE_EXPLICIT_TYPE_ID（： ：n1iz：：arith：：AndIOp）
+1/在生成的C++实现文件中通常还会有以下宏
+//MLIR_DEEINE_
+EXPLICIT_TYPE_ID（：：nlir：：arith：：AndIOp）
+代码清单3-20中addi操作自动生成的 buildO、verifylnvariantsimpl0 函数实现，如代码清
+单3-21所示。
+Operation*类型，该类型包含了操作数信息*/
+：：mlir：：Operation：：operand_range AddIOp：：getODSOperands （unsigned index）（
+auto valueRange = getoDSOperandIndexAndLength （index）；
+return ｛std：：next（getOperation（）->operand_begin（），ValueRange.first），
+std： ：next （getOperation （）->0perand_begin（），valueRange.first + valueRange.second） ）；
+/*用于构建AddIOP操作对象。从代码上看，构建并没有真正完成，而是把操作数以及返回类型设置到
+OperationState对象中暂存*/
+void AddIOp：：build（：：mlir：：OpBuilder &odsBuilder，
+：imlir：：OperationState &odsState，
+：：mliz：：Type result，：：mlir：：Value 1hs，：：mlir：：Value rhs）｛

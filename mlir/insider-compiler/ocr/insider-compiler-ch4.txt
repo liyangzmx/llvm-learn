@@ -1,0 +1,976 @@
+Chpvcs a
+口
+第4章
+谓词、特质和接口
+2.2 节已经介绍过，MLIR 框架借助谓词、特质为操作、类型、属性设置约束条件，以最
+大程度地确保操作、属性、类型的正确性；接口则通过特质实现对操作、属性、类型的动态
+处理。本章着重介绍谓词、特质、接口的实现机制和使用方式。
+4.1 谓词
+4.1.1 谓词概述
+1. 谓词与约束
+谓词用于对操作或方言所使用的类型、属性等加以限制。由于谓词在操作或方言构建
+阶段运用，本书将其称作静态约束。MILIR 框架中还有约束这一概念，它继承自谓词，并且
+为谓词增添了描述字段，能够为谓词提供更为优质的错误提示。鉴于谓词与约束在功能上
+高度相似，本书不对约束展开单独介绍。谓词之间可通过 and（交集，即多个谓词需同时满
+足）、or（并集，即多个谓词至少满足其一）、concat（链接，将多个谓词连接成一个谓词）、
+negative（非，对原谓词条件进行逻辑否定）、substleaves（替代，将请词中的部分内容替换
+为新的谓词表达式）等方式组合成复合谓词。
+MLIR 框架定义了最基础（或原子）的谓词CPred，其定义如代码清单4-1 所示。
+
+第4章
+谓词、特质和接口%
+• 67
+代码清单4-1 谓词 CPred 的定义
+class CPredscode pred>：Pred（
+//谓词的真正实现代码（cpp代码）
+code predExpr = "（" # pred #"）"；
+］
+CPred 传递的类型是TD中定义的code 类型。CPred 允许在参数中传递特定的占位
+符，并将占位符与执行上下文相关联。例如，操作可使用的占位符有$
+_builder、S_op、$_
+self等，这些占位符会由 mlir-tblgen 工具替换为对应的运行时对象。比如，$_builder 会被
+替换为 mlir:Builder（表示对象构造），8_op 表示当前的操作，而＄_self则会依据上下文被
+替换为当前的对象。又如，一个简单的谓词可定义为 CPred<"：1lvm:isa<：mlir:F32>">，其
+中：lvm:isa<：：mlir:F32> 对应的代码为 IIvm:isa<Float32Type>，这里的F32表示 Float32
+Type，即使用该谓词可以约束操作的类型。
+MLIR 框架所提供的谓词可对类型、属性、区域和后继（泛指，可以是区域、基本块或指
+令）进行约束。其中，区域和后继约束作用于操作的负载IR结构，类型约束主要作用于操作
+的操作数和结果，属性约束则作用于操作中的属性。
+2. 类型约束的定义与实现
+在 MLIR 中，对每一种类型进行验证时，都会在TD 中定义相应的类。例如，若要验证
+类型是否为 Floatl6Type，TD 会定义F16 的类型约束，如代码清单4-2所示。
+代码清单 4-2 F16 类型约束的TD描述
+class Constraint<Pred pred, string
+desc = "！>｛
+1/谓词，用于描述约束条件
+Pred predicate = pred；
+//具体描述信息
+string summary = desc：
+1/类型约束类
+class TypeConstraint<Pred predicate,string summary = ""，
+string cppClassNameParam = "：：mlir：：Type">：
+Constraintspredicate, summary>｛
+1/限定生成的代码位于：：mlir：：Type命名空间内
+string cppClassName = CppClassNameParam；
+11类型的约束，在TD中用Type表示
+class rypesPred condition,string descr = ""，
+string cppClassName = "：：mlir：：Type">：
+TypeConstraintscondition,descr, CppClassName〉｛
+string description = ""；
+string builderCa11 = ""；//构造cpp中类型对象的函数
+class Buildablerype<code builder>
+code builderCal1 = builder；
+1/在TD中可用的浮点约束数记录类，以E开头，后跟数字
+
+68冬
+第一部分 MLIR 基础知识
+class F<int width>
+：Type<CPreds"s_self.isF" # width # "（）">，
+width #"-bit float"，"：：mlir：：Floatrype">，
+Buildablerypes"$_builder.getF" # width # "Type（）">（
+int bitwidth = width：
+〕
+1/F16示例
+def F16 :F<16>；
+单4-3所示。
+使用 mlir-tblgen 工具对代码清单4-2进行编译，生成F16对应的完成记录类，如代码清
+代码清单4-3 F16对应的完成记录类
+//F16的记录
+def F16 （/* Constraint IypeConstraint Type BuildableType F，是F16的继承记录信息*/
+Pred predicate = anonymous_35；
+11谓词对应的记录类
+string sumary = "16-bit float"；
+//筒单描述
+string cppClassName = "：：mlir：：Floatrype"；
+/1cpp类名
+string description = ""i
+//描述信息
+string builderCal1 = "$_builder.getF16Iype （）"；1/对应的类型对象构造函数
+int bitwidth = 16：
+1/浮点数位宽
+〕
+//F16的调词
+def anonymous_35 ！
+//该谓词用于判断当前类型是否为16位浮点数类型
+string PredExPr = "（S_self.1sF16（））"；
+再如，MyOperation 操作可直接应用F16、F32、F64等类型约束。MyOperation 具有
+arguments 和 results 字段，分别代表MyOperation 的输人与输出。MyOperation 操作的示例代
+码如代码清单 4-4所示。
+代码清单4-4 MyOperation 操作的示例代码
+1/在MyDialect中定义操作MyOperation
+def MyOperation :MyDialect_Op<"wyoperation"，［Purel>（
+1/操作数有两个，分别是1hs和rhs，类型约束分别为F16和E32
+let arguments = （ins F16:S1hs,F32:Srhs）；
+1/操作的返回值，类型约束为F64
+let results = （outs F64:Sresult）；
+arguments 字段表明MyOperation 操作拥有两个参数，分别为 Ihs和rhs，它们的类型约束
+分别是F16 和F329
+'； results 字段表示 MyOperation 的输出变量为 result，类型约束为 F64。
+3. 验证机制的生成与执行
+利用 mlir-tblgen 工具对代码清单4-4编译，生成的C++代码与3.3 节中的addi操作类似。
+P16和F32 是MLIR 社区定义的浮点数类型，其类型为：mlir:FloatIype，宽度分别为16位和32位。
+
+第4草
+谓词、特质和接口
+% 69
+MyOperation 对应的C++代码包含两个函数：verifyInvariantsO 和 verifyInvariantsImpl0。函数
+verifyInvariantsImpIO 负责对输人、输出类型进行验证°
+，验证规则源自 TD 的定义。F16、F32、
+F64等类型的验证规则依据字段 predExpr 生成相应代码，如代码清单4-3中F16类型谓词的
+字段 predExpr 在生成代码时，会将其中的＄_ slf替换为 MyOperation 中对应的参数。例如，
+针对F16 和F32的验证规则生成的代码如代码清单4-5所示。
+代码清单4-5 针对 F16和 F32的验证规则生成的代码
+static：：mlir：：LogicalResult
+_mlir_ods_local_type_constraint.
+_MyOperation0ps0（
+：：mlir：：Operation *op，：：mlir：：Type type，
+：：11vm：：StringRef valueKind, unsigned valueIndex）｛
+//判断类型是不是F16和F32，如果不是则报错
+i（！（（（type.isF16（）））I| （（type.isF32（）））））一
+return op->emitOpError （valueKind）<< " #"<< valueIndex
+<< " must be 16-bit float or 32-bit float,but got " << type；
+return ：：mlir：：success （）；
+验证规则所对应的代码_mlir_ ods_ local_ type_constraint_MyOperationOpsO 会在 MyOperation
+类中的verifyInvariantsImpl 0 函数中被调用。
+在构建操作对象之后，系统会对该对象进行验证。具体而言，创建操作对象后会调用
+veritylnvariants0 方法，该方法最终会执行具体的类型验证逻辑，也就是代码清单4-5中的
+_mlir_ods_local_type_constraint_MyOperationOps00 函数，以保证 MyOperation 对象的输人和
+输出均为合法类型。
+除了 mlir-tbigen 工具自动生成的类型、属性、区域、后继等信息的验证之外，MIL.IR 框架
+还支持开发者自定义验证函数。只需在操作定义中设置 let hasVerifier = 1， mlir-tblgen 工具便
+会生成 verifyO 函数的声明，函数的具体实现则需要开发者来完成。具体可参考3.3节的介绍。
+注意：调词和编译器中类型系统的异同点有哪些？类型系统的主要功能可以规纳为以下4点：①正确性，通过
+类型检查技术检测和避免运行时错误；②优化，将有效信息传递给编译器，方便进行优化；③抽象，提
+供抽象能力，让开发者能够关注高层业务设计；④可读性，通过明确类型，提高代码的可读性。
+4. 谓词的自定义和使用
+MLIR 社区定义了众多谓词，足以满足大多数场景的使用需求。当开发者面临一些需要
+额外约束的场景时，也可自定义谓词。例如，若要约束操作的操作数个数，可定义谓词 class
+CheckNumOperands<int i>：CPred<"S.
+op.getNumOperands0 一"#i>。定义完成后，即可在TD
+中直接使用该谓词。mlir-tblgen 工具会将此谓词转换为相应代码。不过需注意的是，此谓词属
+于功能谓词，并非类型或属性，可通过 PredTrait 机制来使用（4.2 节将进行介绍）。
+验证内容不仅涵盖输人、输出类型，还涉及区域个数、后继基本块信息、属性以及谓词特质信息。
+
+70 第一部分 MLIR 基础知识
+4.1.2 MLIR 中的常见谓词
+MILIR 框架定义了众多基础谓词，方便开发者直接使用。按照谓词的作用对象进行划分，
+可将谓词分为类型谓词和属性谓词。鉴于谓词数量较多，下面仅列举几个常见谓词，其他谓
+词读者可参考源码。
+1.类型谓词
+类型谓词用于对类型进行约束，常见的约束如下。
+（1）基础类型约束
+以内建方言所涉及的类型为例，每种类型都有相应约束。比如对于整数类型，提供的谓词
+有11、I8、116、132、I64、1128，分别表示长度为1、8、16、32、64、128位的整数；对于无符
+号和有符号整数类型，提供的谓词分别为UI1、UI8、UI16、U132、U164、UI128以及SI1、SI8、
+SI16、S132、SI64、SI128；对于浮点数类型，提供的谓词有 AnyFloat、F16、F32、F64、F80、
+F128、BF16、TF32、F8E4M3FN、F8E5M2、F8E4M3、F8E4M3FNUZ、F8E4M3B11FNUZ、
+F8ESM2FNUZ、F8E3M4。当然，index、complex、memref、tensor 等类型也都有对应的谓词，
+如 Index、AnyComplex、ODTensorOf、IDTensorOf、2DTensorOf、3DTensorOf、4DTensorOf、
+AnyMemRef、AnyNonORankedMemRef、I1MemRef、I8MemRef、116MemRef、132MemRef、
+I64MemRef、BF16MemRef、F16MemRef、F32MemRef、F64MemRef等。
+（2）复合类型约束
+复合类型约束方便对操作接收多种类型作为参数的情况进行约束。例如，SignlessIntegerLike
+表示任意的有符号整数或者索引类型，实际上它是SII、SI8、SI16、SI32、SI64、SI128、
+Index 和任意长度有符号整数约束的组合。类似还有 FloatLike、SignlesslntegerOrFloatlike、
+SignlessIntegerL ikeOfAnyRank、BoolL ikeOfAnyRank 等复合类型约束。
+2. 属性谓词
+与类型谓词类似，属性谓词也可分为两类。
+（1）基础属性约束
+同样内建方言所涉及的属性为例，大多数属性都有相应约束。例如对于整数属性，提
+供的谓词有11At、I8At、116At、132Att、164At、1128At，分别表示长度为1、8、16、
+32、64、128位的整数；对于无符号和有符号整数属性，提供的谓词分别为UIIAtr、UI8At、
+UI16Atr、U132Atr、U164Attr、UI128Attr以及SI1Atr、SI8At、SI16Attr、S132Atr、SI64At、
+SI128At。除此之外，还有针对浮点数属性、字符串属性、单元属性、字典属性的谓词，如
+F32Atr、F64Atr、StrAttr、UnitAttr、DictionaryAttr 等。
+（2）复合属性约束
+复合属性约束方便设置操作接收满足多种条件的属性。例如，若要求一个属性输人为整数
+数组，且第N个元素的值必须等于一个确定的值，可使用 MLIR 已定义的 IntArrayNthElemEg
+属性谓词。类似的复合属性还有很多，读者可参考源码进一步了解。
+
+第4章 谓词、特质和接口 71
+4.2 特质
+特质是一种抽象机制的实现，用于对属性、操作和类型进行修饰，主要具备两个作用：
+一是实现不同属性、不同操作或不同类型之间的兼容，二是对属性、操作和类型施加约束。
+目前MLIR 主要提供了以下4种特质。
+口 NativeTrait：提供一种途径，将C++的声明和定义封装为一个特质，用于在TD
+中修饰对象。
+口 ParamNativeTrait：继承自 NativeTrait，旨在定义一个嵌套特质。
+口 GenlnternalTrait：不存在与之对应的C++代码，用于供 mlir-tblgen 自动生成代码。
+口
+PredTrait：包含谓词的特质，借助该特质能够访问对应的谓词。例如，mlir-
+tblgen 工具会为 PredTrait 自动生成验证代码。它与谓词最大的区别在于谓词一般
+用于单实体约束，而PredTrait 通常用于多实体约束。
+4.2.1
+特质的用途
+特质作为一种基础能力，在 MLIR 中应用广泛。可以通过操作类中的hasTraitO 成员函数
+来判断操作是否具备相应的特质。例如，若操作为 op，特质为 MyTrait，那么判断该操作是否
+具有此特质，可通过op->hasTrait<MyTrait0来完成。目前，特质在MLIR 中有3种典型用途。
+（1）辅助代码生成
+mlir-tblgen 工具在自动生成代码的过程中会将操作定义的特质用作验证代码。例如，
+Same VariadicOperandSize、AttrSizedOperandSegments 等特质为操作中的操作数提供额外约束，
+mlir-tblgen 工具会据此为操作生成额外代码来约束操作数。这类特质一般继承自 GenIntemalTrait。
+（2）作 标记符
+在MLIR 框架中，特质可作为标记符，并通常将其视为一组操作所具备的公共能力。例
+如，MLIR 内置的特质 IsolatedFromAbove用于修饰操作，表示该操作与它之前的区域隔离，
+即该操作不能再使用它之前区域定义的变量。这类特质主要用于ML.IR 框架中的公共代码。
+例如，对于定义了 IsolatedFromAbove 的操作，MLIR 框架会认为该操作不能进行跨区域优化
+（如代码提升），从而对操作相关优化加以约束。
+（3）运行时验证
+特质用于运行时验证时，除了定义该特质本身，还需提供具体的验证实现。一般而言，
+特质需要实现 verifyTrait 接口。
+注意：通常情况下，定义特质的目的仅在于声明操作具有某种语义属性，无须为特质中定义的成员函数提供具体
+实现。这是因为操作直接继承自特质模板，而特质中的成员函数并非虚函数。若特质中的成员函数提供了
+具体实现，则所有操作都会继承该实现。所以，特质更多地被用作标记，较少涉及具体实现。当然，通
+
+72 第一部分 MLIR 基础知识
+过模板继承的方式，也能让操作实现自身特有的功能，verifyTrait便是这样一个例子。它要求在模板中实现
+verityThait 接口，在操作中实现 verifyIraitlmplO 函数，模板中的 verify/Irait 会调用換作的 verifyTraitlmplO
+函数，以实现静态多态。具体的实现方法可参考《深入理解LLVM：代码生成》一书的附录C。
+4.2.2 特质的定义和使用
+下面以自定义特质为例，阐述如何定义与使用特质。
+1.定义特质
+由于特质的用途各异，其定义与实现方式也不尽相同。对于4.2.1 节描述的3种用途，前
+两种用途仅需在 TD文件中定义特质；最后一种用途除了要在 TD中进行定义外，还需在C++
+文件中实现相关接口。
+（1） 在TD 中定义特质
+特质分为4类，其中 Native Trait、ParamNativeTrait 以及 GenlnternalTrait 均可作为特质
+定义的基类。设定义两个特质 MyTrait、MyParametricTrait，其示例代码如代码清单4-6
+所示。
+代码清单4-6
+特质 MyTrait、MyParametricTrait 的示例代码
+1/定义特质MyTrait
+def MyTrait:NativeOpIrait<"MyTrait">；
+11定义带参数特质MyParametricTrait，第一个参数为cpP类名，第二个参数为字符串列表
+class MyParametricTrait<int prop>
+：
+NativeOpTrait<"MyParametricrrait"， ！cast<string> （！head （parameters））>；
+这两个特质均继承自 NativeOpTrait，表明它们是专门针对操作的特质。
+（2） 在C++ 中实现特质
+在TD 中定义特质后，借助 mlir-tblgen 工具先生成记录，进而生成C++代码。鉴于前文
+已对从TD到记录，再到C++代码的生成过程进行了详尽介绍，本节便不再赞述这一流程。
+默认情形下，开发者需实现 verifyTrait 和 foldTrait。当然，在特质定义时，可在TD 中确定是
+否生成相关函数签名。代码清单4-6中的特质 MyTrait、MyParametricTrait 的具体实现代码如
+代码清单4-7所示。
+代码清单4-7 特质 MyTrait、MyParametricTrait 的具体实现代码
+1/特质MyTrait的实现
+template <typename ConcreteType>
+class MyTrait :public OpTrait：：TraitBase<ConcreteType,MyTrait>（
+11为具体操作重载verifyTrait（）函数，用于验证具体操作的正确性
+static LogicalResult verifyTrait （0peration *op）｛
+
+第4章 谓词、特质和接口 心73
+1/为具体操作重载f01dTrait，用于执行操作折登
+static OpFoldResult foldTrait（Operation *op,ArrayRef<Attribute> operands）（
+•..
+//不同foldTrait的签名
+static LogicalResult foldrrait （Operation *op, ArrayRef<Attribute> operands，
+SmallvectorImp1<OpFoldResult> &results）
+••
+］；
+//特质MyParametricrrait的实现
+template <int Parameter>
+class MyParametricrrait （
+public：
+template <typename ConcreteType>
+class Imp1 :public TraitBase<Concreterype,Imp1> ｛
+//通过参数Imp1可以自由访问模板参数
+］；
+1；
+2. 关联特质
+特质定义完成后即可投入使用，既可以在TD 中直接使用，也可以在C++代码中直接使
+用。下面给出在TD 和C++代码中使用特质的示例。
+（1）在TD中使用特质
+在TD 中使用特质较为简便。ML.IR中的操作、类型、属性等均有参数，用于传递特质。
+例如，定义一个操作 OpWithInferTypelnterfaceOp，该操作使用MyTrait 和 MyParametricTrait
+两种特质，它在 TD 中对应的记录类如代码清单4-8所示。
+代码清单 4-8 OpWithInferTypelnterfaceOp 在TD 中对应的记录类
+def OpwithInferTypeInterfaceOp :Op<...［MyTrait, MyParametricTrait<10>］> （ •• ）
+（2）在C++代码中使用特质
+在C++ 中使用特质也极便捷。当在C++中定义属性、操作和类型时，它们同样都能够继
+承模板类，并且每个模板类中都包含一个参数列表，用于接收特质。属性MyAtt、操作MyOp
+和类型 MyIype 的定义如代码清单4-9所示，其中使用了特质 My Trait 和 MyParameticTrait。
+代码清单 4-9
+属性 MyAttr、操作 MyOp 和类型 MyType 的定义
+11定义属性MyAtt工，其C++基类AttrBase包一个变长模板参数，用于接收多个特质
+class MyAttr ：public Attribute：：AttrBase<MyAttr、 ••. MyTrait,MyParametrioTrait<10>：：
+Imp1> 1）；
+1/定义操作MyOP，其C++基类Op包含一个变长模板参数，用于接收多个特质
+class MyOp :public Op<MyOp,MyTrait,MyParametricTrait<10>：：Imp1> （）；
+1/定义类型MyType，其C++基类TvpeBase包含一个变长模板参数，用于接收多个特质
+class MyType :public Type： ：TypeBaseMyType， •. MyTrait,MyParametricTrait<10>：：Imp1> （］；
+
+74 %
+第一部分 MLIR 基础知识
+4.2.3 MLIR 中的常见特质
+MLIR 框架中定义了众多特质，下面对一些使用较为频繁的特质进行简要说明。
+口 AttrSizedOperandSegments：用于描述操作中变长参数的实际长度。一些操作会使
+用Variadic 参数，因此需要借助该特质进行约束，以明确该变长参数的真实长度。
+对于这个特质，mlir-tblgen 工具会为操作对应的C++类生成 operandSegmentSizes
+字段。该字段为 Array 类型，用于存储 Variadic 参数的真实长度。
+口 AttrSizedResultSegments：描述的是操作中变长结果参数的实际长度，与
+AttrSizedOperandSegments 极为相似。对于此特质，mlir-tblgen 工具会次操作对应
+的C++ 类生成 resultSegmentSizes 字段。该字段同样为 Array类型，用于存储变
+长结果参数的真实长度。
+IsolatedFromAbove：表明该操作与它之前区域的操作相互隔离。也就是说，该操
+作无法再使用上方区域中操作所定义的值。使用这一特质的主要目的在于重新界
+定值之间的支配关系。例如，FuncOp 操作会定义该特质，使每个 Func操作中定
+义的值不会受到其他 Func 操作的支配，任何跨 Func 的外部引用都必须借助参数
+或属性传递至其内部；再比如，在一些操作提升变换中，若某个操作定义了该特
+质，那么对应的操作提升就不能跨区域进行。在MLIR 框架中，有不少机制依赖
+此特质，如 OpPassManager 中的操作就必须标记该特质。
+口
+RegionKindInterface：用于描述操作中的区域属性，主要分为 SSACFG 和 Graph
+两种类型。其中，SSACFG 意味着操作中的Def-Use 关系符合SSA 和CFG 的特
+性，例如 Func 操作就是典型的SSACFG 类型；而Graph属性则表示区域中的操
+作不存在任何顺序要求。需要注意的是，如果当前区域为Graph 属性，则该区域
+只能包含一个基本块。例如，Module 操作就是典型的具有Graph 属性的操作，其
+内部所包含的操作并无执行顺序方面的要求。
+口 ConstantLike：表明操作定义了常量。MLIR 框架会利用该特质进行优化，例如在
+进行常量折叠操作时，可能会要求操作定义此特质。
+口 ConditionallySpeculatable：是一个操作接口（OpInterface）。因次 OpInterface 继承
+自 OpInterface Trait，所以同样会被视作特质，用于界定操作是否会产生未定义行
+或无限循环。例如，arith 方言中的 div 操作就需运用此特质，因为 div 操作可能出
+现溢出、除零等未定义行为；又如，针对数组、向量、张量等的访存操作，若允许
+越界，通常会将越界后的行为定义为未定义行为。一般而言，定义了该特质的操作
+需实现 getSpeculatabilityO 函数，以明确在何种情况下会产生何种结果。通常，结
+果可能 Speculation:NotSpeculatable（表示产生未定义行为）、Speculatable（表示
+未产生未定义行为）、RecursivelySpeculatable（表示需进一步依据操作所包含的子操
+
+第4章 谓词、特质和接口 必75
+作来判断是否产生未定义行为）这了种。
+口 AlwaysSpeculatablefmpITrait：定义了默认的可推测行为，具体表现为定义
+etSpeculatability（）函数并默认返回 Speculatable 结果。
+口 RecursivelySpeculatablefmplTrait： 同样定义了默认的可推测行为，具体表现火
+定义 getSpeculatability（） 函数并默认返回 RecursivelySpeculatable 结果。
+口 AlwaysSpeculatable： 是 ConditionallySpeculatable 与 AlwaysSpeculatableImplTrait
+这两个特质的结合体。在实际应用中，直接使用该特质的场景相对较少，更多情
+况下会使用后续提到的Pure 特质。
+口 RecursivelySpeculatable ： 由 ConditionallySpeculatable 和 RecursivelySpeculatableImplTrait 两
+个特质组合而成。例如，affine 方言中的迁操作以及 parallel 操作就直接采用了此特质。
+口 MemoryEffectsOpInterface： 是一个 OpInterface，其作用是追踪操作是否对内存
+进行修改。
+口 MemoryEffect：继承自 MemoryEffectsOpInterface，用于描述操作对内存的具
+体影响。为便于使用，系统预定义了多种内存行为参数，如Alloc（分配）、Free
+（释放）、Read（读取）、Write（写人）等基础行为，并进一步封装出MemAlloc、
+MemAllocAt、MemFree、MemFreeAt、MemRead、MemReadAt、MemWrite、
+Mem WriteAt 等具体效果类型。
+口
+MemoryEffects：接收 MemoryEffect类型的列表作为参数，并且继承自 SideEffects
+TraitBase。其作用是把 MemoryEffect 转换为可被 MLIR 系统识别的 MemoryEffects 特质。
+口 NoMemoryEffect：继承自 MemoryEffects，但不传递任何参数，这意味着具备此
+特质的操作不会对内存产生任何影响。
+口 RecursiveMemoryEffects：用于表明操作对内存的影响取决于其包含的子操作，
+因此需要递归处理操作所包含的子操作。
+口 Pure：是 AlwaysSpeculatable 与 NoMemoryEffect 两个特质的结合体。它表示具有
+此特质的操作既不存在内存影响，也不会产生未定义行为或无限循环行为，所以
+这类操作在优化过程中可以被提升或者下沉。
+AffineScope：主要用于限定多面体优化的范围。以 affine.func这类操作为例，当
+它定义了 AffineScope 时，就表明 func操作界定了多面体优化的范围。在此范围
+内，func 顶部的操作可供后续操作（如 affine.for、affine.load、affine.store 等）使用；
+对 func具有支配关系的操作，也能够被 func 内部的操作调用；另外，func 的参数
+同样可被 func内部的操作所使用。
+AutomaticAllocationScope：用于实现自动内存释放。比如，若 func 操作设定了该特质，
+那么在该操作需要使用临时变量时，就可以进行内存分配；再如，在进行 Bufferization
+优化时，编译器会主动寻找包含该特质的操作，将其作为缓存分配的位置。
+IsTerminator： 表明操作区域内最后一个基本块中的最后一个操作具备 Terminator
+
+76 必 第一部分 MLIR 基础知识
+属性。
+口 NoTerminator：意味着操作区域内最后一个基本块中不存在具有 Terminator 属性的
+操作。
+口 NoRegionArguments：特质表示操作中的区域不含有参数，主要用于相关验证工作。
+口 ReturnLike：表明操作具有类似函数的return 操作含义，主要应用于控制流场景，
+表明当前控制流执行结束。不过它与函数中的return 操作有所区别，ReturnLike
+的功能约束更弱。因此，像 return 操作、yield 操作都可以定义ReturnLike 特质。
+在编译优化过程中，可直接依据此特质判断操作情况，并且在部分优化场景下，
+会将具备该特质的操作转换为 return 操作来进行优化。
+SymboITable：意味着操作具备定义符号表的能力。只有定义了符号表的操作，才
+能够保持该操作或嵌套操作中定义的符号。
+口 Symbol：特质表示操作能够定义一个符号，该符号可被插人到其自身或父操作的
+符号表中。注意：如果该操作或者父操作不存在符号表，那么符号便无法插人。
+口 MemRefsNormalizable：说明操作所使用或产生的 memref类型的变量可以进行规
+范化处理，具体可参考10.2节的介绍。
+口 SingleBlock：表明操作中的区域仅包含一个基本块。
+口
+SingleBlockImplicitTerminator：意味着操作中的区域不仅包含一个基本块，而
+且还包含一个具有 Terminator 属性的操作（由特质的模板参数确定）。当使用该特
+质后，对应的操作在解析时需要调用 ensure Terminator（） 函数，以显式指定该操
+作包含 Terminator 属性。例如，若 affine.for 操作（AffineForOp）的定义中包含
+了 SingleBlockImplicitTerminator<AffineYieldOp>，表明其区域内的基本块会以
+AffineYieldOp 作为终结操作。
+TypesMatchWith：用于判断给定参数的类型是否相同。它接收5个参数，分别
+为summary、Ish、rhs、transform 以及 comparator。其执行逻辑：用Ihs替换
+transform 的 self字段，然后运用comparator 将替换后的结果与rhs进行比较，最
+终要求两者类型必须匹配。
+口 HasParent：用于判断给定的字符串是操作的父操作之一。通过该特质可以指定操
+作的嵌套结果。
+4.3 接口
+特质用于对一组属性、操作或类型执行通用操作，而非仅针对单个属性、操作或类型，
+其处理对象便是这一组元素。在实现过程中，特质会被一组操作、类型或属性直接继承。这
+便引出一个问题：能否为继承自同一特质的操作、类型或属性赋予动态绑定能力，而非仅局
+
+第4章 谓词、特质和接口 心77
+限于完全的静态绑定呢？接口正是基于这一需求诞生的。
+接口与特质存在相似之处，实际上接口的功能是基于特质实现的。接口可对方言、操作、
+类型及属性进行定义。鉴于方言接口的使用方式较为特殊，本节依据使用方式将接口分为两
+类：方言接口以及操作、属性与类型接口。下面进行详细介绍。
+4.3.1 方言接口
+在 MLIR 中，每一种方言都代表着一种特定的IR，不同的IR 承担着不同的功能。尽管如
+此，不同方言之间仍可能存在某些共性。例如，内联这种优化方式能够适用于多种方言，但
+不同方言对内联的处理方式各有差异。
+针对这种情况，为满足实际需求，MLIR 定义了一个方言接口，即 Dialectinlinerinterface。
+凡是打算实现内联功能的方言，都需实现该接口中的相关API，从而通过动态绑定接人统一
+的优化框架。
+1. 接口定义
+MLIR 框架定义了方言接口基类 DialectInterfaceBase：：Base，开发者自定义的方言接口
+需继承自该基类。不同的方言可通过继承方言接口来实现方言特定的处理逻辑。例如，方言
+内联接口的定义如代码清单4-10所示。
+代码清单4-10 方言内联接口的定义
+11方盲的内联接口
+class DialectInlinerInterface：
+public DialectInterface：：Base<DialectInlinerInterface>（
+/*如果区域sIC能够内联到区域dst中则返回true，参数valueMapping包含区域szc中所有要重映射的
+值，可用于判断初始基本块的参数能否替代区域sIc中的值*/
+virtual bool 1sLegalToInline （Region *dest,Region *src，
+IRMapping &valueMapping）const｛
+return false；
+）
+）；
+清单411 所示。
+依据内联接口，不同方言能够进行特例化实现。比如，affine 方言内联接口的实现如代码
+代码清单 4-11 affine 方言内联接口的实现
+struct AffineInlinerInterface :public DialectInlinerInterface （
+11方盲affine有特的内联约束，这里忽略具体实现
+bo01 1sLegalroInline （Region *dest,Region *srC，
+IRMapping &valueMapping）const final（
+…
+）；
+
+78 必 第一部分 MLIR 基础知识
+1/方盲实现接口后，需要将接口注册到方盲中，通常在方盲的构进函数中完成
+AffineDialect：：AffineDialect （MLIRContext *context）•••一
+addInterfaces<AffineInlinerInterface>（）；
+）
+2.使用方法
+在使用方言接口时，需依据方言获取与之对应的接口，随后便可借助该接口来调用接口
+相关的API，具体使用方式示例见代码清单4-12。
+代码清单4-12 方盲接口具体使用方式示例
+//获取方言
+Dialect *dialect = ...
+1/将方盲强制转换为接口
+if （DialectInlinezInterface *interface =dyn_cast<DialectInlinerInterface>（dialect））（
+//强制转换成功，说明该方盲实现了相关的接口，可调用相关接口方法
+••
+方言与方言接口之间并不存在继承关系。实际上，这里是借助 dyn_ cast 的功能实现从方
+言对象到接口对象的转换。这一过程与从 Operation *到具体操作的强制类型转换（参见3.3.2
+节）颇为相似，不同之处在于方言对象本身已包含注册好的接口。所以在执行 dyn_ cast 时无
+须构造接口对象，只需在已注册的接口对象中查询是否包含目标强制类型转换的接口对象。
+若查询到，直接返回该接口对象；若未查询到，则返回空值。
+此外，MLIR 框架针对内联还辅助实现了一个集合类 DialectinterfaceCollection，用于辅助
+访问所有内联相关内容。该集合类能够便捷地找到各类对象所对应的方言，方便开发者通过
+集合对象统一访问方言接口。感兴趣的读者可查阅源码，了解详细信息。
+3. 常见的方言接口
+如4.3.1节所述，方言接口通过C++代码实现，开发者可按需为方言增添接口。在 MILIR
+社区中，常用的方言接口如下。
+口 OpAsmDialectInterface：此接口有两个用途，一是借助该接口判断别名信息，二
+是通过它设置和提取 Resource 成员。
+口 DialectInliner Inter face：该接口为方言提供了内联能力的支持，其中定义了多个关
+键函数。其中，isLegalToInlineO用于界定哪些操作可进行内联，handle TerminatorO
+则用于定义内联时终结符的处理方式。
+口 LLVMTranslationDialectInterface： 该接口用于支持将 MLIR 方言中的操作降级为
+LLVM IR。它定义了两个函数，分别是 convertOperation（ 和 amendOperationO，前
+者用于转换操作，后者用于根据方言属性对操作进行修正。
+口 Datal ayoutDialectInterface： 此接口主要用于定义DataLayout 的条目，并提供验
+证与合并功能。当前主要用于 dlti 方言中。
+
+第4章 谓词、特质和接口 79
+除上述方言接口外，更为常见的一种方式是开发者基于方盲扩展机制为方言自定义接口。
+读者可参考3.4.2节与12.1节了解相关内容。
+4.3.2 操作接口
+MLIR 框架为操作、属性以及类型也提供了接口，这3类接口在实现方式与使用方法上近
+乎相同。本节以操作接口为例展开介绍。
+1.接口定义
+在编译优化过程中，常需评估操作在运行时计算所花费的成本，进而依据该成本实施优
+化。例如，可将计算密集型的任务调度至GPGPU上执行。由于不同操作的计算成本各不相
+同，并且计算成本可能还依赖于输人（如 scf方言中的for操作），而且对于不同的输人，其
+计算成本也会有所差异。为此，我们定义了一个接口，所有需要计算成本的操作都通过这个
+接口来进行约束。该自定义接口对应的 TD 描述如代码清单4-13所示。
+代码清单 4-13
+自定义接口对应的TD 描述
+1/定义接口computationCostInterface，继承自OpInterface基类
+def ComputationCostInterface :OpInterface<"ComputationCostInterface">｛
+//描述信息：获取操作的计算成本
+let description = ［｛ "get Op computation
+cost"
+let cppNamespace = "：：mlir"；
+let methods = ［
+//定义接口方法
+InterfaceMethod<
+/*desc=*/［｛
+11命名空间
+1/方法描述
+］，
+/*retType=*/"int64
+_t"，
+1/方法的返回值
+/*methodName=*/"getComputationCost"，
+/*args=*/ （ins）
+1/输入参数：无
+1/方法名
+>.
+］；
+］
+利用mlir-tblgen 工具可将代码清单4-13先转换为记录，再转译为C++代码。在此过程
+中，我们暂且不关注记录相关内容，仅聚焦于生成的C++代码。鉴于生成的C++代码相对复
+杂，理解起来颇具难度，因此接下来先介绍一些操作接口的基础知识。
+2. 操作接口的C++实现
+在C++编程环境下，为便于实现自定义接口，MLIR 框架提供了 Oplnterface 基类，以支
+持针对操作、属性和类型的自定义接口，其继承结构图如图4-1所示。
+
+80
+第一部分 MLIR 基础知识
+OpState
+Op<ConcreteOpInterface〉
+Interface <ConcreteOpinterface, Operation *，
+ConcreteOpInterfaceTraits，
+Op<ConcreteOpinterface, OpTrait: TraitBase>
+concept
+Oplnterface<ConcreteOpInterface，
+ConcreteOpInterfaceTraits>
+图4-1 OpInterface 类的继承结构图
+3.3 节已经介绍过 OpState 类，它包含一个 Operation*类型的字段。而模板类 Op、Interface
+以及 OpInterface 在此基础上分别提供了不同的通用能力，尤其是 Interface 类，它实现了接口
+的动态绑定能力。下面对这3个类进行更深人的介绍。
+操作接口直接继承自 OpInterface，其定义如代码清单4-14所示。
+代码清单4-14 Oplnterface 的定义
+1/定义模板类OpInterface，它接收两个模板参数，分别是操作接口和特质
+template <typename ConcreteType,typename Traits>
+class OpInterface
+：public detail：：Interface<ConcreteType, Operation *，Traits，
+Op<ConcreteType>，OpTrait：：TraitBase〉（
+public：
+11定义辅助类型，简化代码编写
+using Base = OpInterface<ConcreteType, Traits>；
+using InterfaceBase = detail：：Interface<Concreterype, Operation *， Traits，
+Op<ConcreteType>，OpTrait：：TraitBase>；
+using
+InterfaceBase：：InterfaceBase；
+protected：
+/*根据给定操作返回对应的接口实例对象，这个函数也是将操作强制类型转换为操作接口的关键，dyn_cast
+会使用这个函数*/
+static typename InterfaceBase： ：Concept *getInterfaceFor （0peration *op）（
+OperationName name = op->getName （）；
+1/根据操作名获取操作元数据，元数据存放在ML.IRContext 中
+if （std：：optiona1<RegisteredOperationName> rInfo = name.getRegisteredInfo（））（
+1/若元数据中包含操作接口，直接返回接口实例
+if （auto *opIface = rInfo->getInterface<ConcreteType> （））
+return oplface；
+1/若元数据中不包含操作接口，则尝试从方盲接口中 找
+return rInfo->getDialect（）.getRegisteredInterfaceForOp<
+ConcreteType>（ op->getName （））；
+11如果没有操作元数据，则直接从方中查找接口
+if （Dialect *dialect = name.getDialect （））
+
+第4章
+谓词、特质和接口
+必
+81
+return dialect->getRegisteredInterfaceForOp<ConcreteType> （name）；
+return nullptr；
+•..
+）；
+代码清单4-14的注释表明代码中最为关键的函数是 getinterfaceFor0。该函数旨在针对
+给定的操作获取其操作接口实现或者方言接口实现。借助此函数，开发者能够便捷地从操作
+对象获取其接口对象，而其实现过程同样需要借助 dyn_cast来达成。不过，需要注意的是，
+在 dyn_ cast执行强制类型转换的过程中，本质上是通过 Operation*重新构造了具体的操作接
+口，这一构造过程是在模板类 OpInterface 中完成的。模板类 OpInterface 继承自 Interface 类，
+Interface 类提供了一个至关重要的字段 Concept*。此指针不仅是各类操作（运算）的具体接
+口，也是实现动态绑定的关键所在。Interface 的实现如代码清单4-15所示。
+代码清单 4-15 Interface 的实现
+template <typename ConcreteIype,typename Valuer, typename Traits，
+typename BaseType，
+template <typename,template <typename> class> class BaseTrait>
+class
+Interface:public BaseType（
+Public：
+using Concept = typename Traits： ：Concept；
+//基于给定值构造Interface实例
+/*当把操作直接赋值给一个接口类型时，会调用该显式构造函数，在构造函数内部调用getInterfaceFor（）获
+取操作的具体接口实现*/
+explicit Interface （Valuer t = Valuer（））：Baserype （t），
+conceptImp1 （t ? ConcreteType：：getInterfaceFor（t）： nullptr）｛
+assert （（！tI| conceptImpl） &&
+"expected value to provide interface instance"）；
+1/另一种构造方式：可显式提供参数
+Interface （Valuer t, const Concept *conceptImp1）
+：BaseType （t），conceptImp1（const_cast<Concept *>（conceptImp1））〔
+assert （！t I| ConcreteType： ：getInterfaceFor （t） == conceptImp1）；
+）
+private：
+//concept.Imp1指针指向真正的接口实现对象
+Concept *conceptImpl；
+）；
+代码清单4-14 中定义了 getInterfaceForO 函数，代码清单4-15为 Interface 定义了构造函
+数。当开发者运用 dyn_cast<Interface>（concreteOp*）将具体操作对象转换为接口时，实际上就
+是调用模板类 Interface 的构造函数来完成这一转换过程。
+在模板类 Interface 中，最为关键的是 Concept* 字段，它指向操作接口的真实实现。当针
+对具体操作实现不同的 Concept 并将其注册到 Interface 中时，就能实现接口的动态绑定功能。
+
+82
+必
+第一部分 MLIR 基础知识
+模板类 Interface 继承自 Op类，这样做的目的是建立具体操作与接口之间的关联。模板类 Op
+的实现在3.3节已介绍过，此处不再赘述。
+3. 接口框架机制
+模板类 Interface 中的Concept指针是实现接口动态绑定的关键所在，接下来一同探究
+其实现方式。以代码清单4-13为例，接口 ComputationCostInterface定义了一个函数gel.
+ComputationCostO，该函数允许开发者进行重载实现，如代码清单4-16所示。
+代码清单4-16 接口 ComputationCostInterface 中的 getComputationCost（）函数定义
+class ComputationCostInterface（
+virtual int64_t getComputationcost （） const = 0；
+）；
+本质上，这一机制是在接口 ComputationCostInterface 中设置一个虚函数，然后让具体的
+类继承该接口并对相关 API 进行重载。如此一来，当实例化不同的派生类时，便实现了动态
+绑定的功能。然而，在MLIR 框架中，对象不允许存在虚函数，因此需要构建一套模拟虛的
+数的实现机制。
+注意：C++中虚函数的实现可简要归纳如下：对于定义了虚函数的类，会生成一个虚函数表。虚函数表的条目
+数量与虚函数的个数相等，每个条目存储的是虛函数的地址。需注意，虚函效表仅存储虚函数的地址，
+非虚函数无须在此存储，因为非虚函数在编译阶段即可确定函数调用的地址。当派生类维承基类时，如
+果派生类对虚函数进行了重载，那么派生类对应的虚函数表中相应的条目会更新为派生类重载后的虚西
+数地址；若未重载，则沿用基类的虚函数地址。在实例化对象时，包含虚函数的类都会为对象额外分配
+一个指针大小的空间（称作vptr），并且将vptr指向该类的虛函数表，从而建立关联。这样，通过指针
+调用虚函数时，总是先从指针获取对象的VPI，再借助vptr 指向的虛函数表找到实际要调用的函数。关
+于具体虚函数的指向过程，感兴趣的读者可参考其他相关资料。
+为了模拟虚函数的执行过程，需要一种能够替代虚函数表并支持派生类重写接口 API 的方
+法。基于此，ML.IR 框架引入了 Concept 的概念，即模板类 Interface 中的 Concept指针，它指
+向接口的具体实现。这意味着一个接口可以有多种实现方式。例如，ComputationCostInterface
+接口通过 mlit-tblgen 工具生成的C++代码如代码清单4-17所示。
+代码清单4-17 接口 ComputationCostlnterface 对应的C++代码
+namespace mlir （
+class ComputationCostInterface；
+namespace detail ｛
+11定义接口特质，操作和类型可以继承这些特质
+struct ComputationCostInterfaceInterfaceTraits （
+/*Concept是一个结构体，它只包含成员变量，每个成员变量都是函数指针，这些函数指针模拟了接口类声明
+AP工的实现，所以增加了额外的参数。Concept本质上是为了模拟虚函数表，所以它不会有任何实现*/
+struct Concept〔
+/*该方法来自接口定义文件，包含两个额外参数：Concept*和Operation*。Concept*模拟C++中的this
+指针；Operation*表示一个非静态的API*/
+int64_t （*getComputationCost） （const Concept *impl，
+：imlir：：Operation *）：
+
+第4章 谓词、特质和接口 必 83
+］；
+//Mode1是接口的歐认实现，即当开发者没有重载接口时会使用Mode1作为接口实现
+templatestypename ConcreteOp>
+class Model :public Concept（
+public：
+using Interface = ：：mlir：：ComputationCostInterface；
+1/通过继承关系将Mode1中的接口实现传递至基类
+Model（）：Concept｛getComputationCost）
+｛〕
+/1为接口中的API提供默认实现
+static inline int64
+Lt getcomputationCost （const Concept *impl，
+：imlir：：Operation
+*tablegen_opaque_val）；
+］；
+/*FallbackMode1是ML.IR框架提供的逃生模型，因为MLIR是开放生态，可能存在一些场景，例如使用了未
+注册的操作或者操作未实现接口。对于这样的情况，可以通过该机制定义逃生模型。一般该模型会与方盲关联。
+当开发者使用Fal1backMode1时需要通过动态方盲的注册机制才能使用。模板参数ConcreteOp指的是继承自
+Fallbackode1的具体接口实现*/
+templatestypename ConcreteOp>
+Class
+FallbackModel ： public Concept ｛
+public：
+using Interface = ：：mlir：：ComputationCostInterface；
+FallbackModel（）：Concept｛getComputationCost）｛）
+//为接口中的API提供默认实现
+static inline int64
+_t getComputationCost （const Concept *impl，：：mlir：：Operation
+*tablegen_opague_val）；
+）；
+/*Externa1Mode1是MILIR框架提供给开发者实现接口的基类，该接口也有默认实现，适用于开发者未重写接
+口的情况。Externa1Mode1有两个模板参数，第一个是接口实现类，第二个是适用的操作类型这样的设计可以
+确保ExternalMode1仅作用于具体操作*/
+templatestypename ConcreteModel,typename ConcreteOp>
+class
+ExternalModel ：public FallbackModel<ConcreteModel> ｛
+public：
+using ConcreteEntity = ConcreteOp；
+〕；
+〕；
+） // namespace detail
+11定义接口类
+class ComputationCostInterface :public ：：mlir：：OpInterface<ComputationCostInterface，
+detai1：：ComputationCostInterfaceInterfaceTraits> （
+public：
+using ：：mlir：：OpInterface<ComputationCost Interface，
+detail：：ComputationCostInt
+erfaceInterfaceTraits>： ：OpInterface；
+1/1定义辅助类，通过computationcostInterface：：Trait可访问特质
+/*这个特质非常童要，可自动将接口转化为特质，让接口和特质在实现层面统一，即在具体操作定义时把接口
+和特质看作是相同的*/
+template <typename ConcreteOp）
+struct Trait :public detail：：ComputationCostInterfaceTrait<ConcreteOp> （）；
+/1接口对外提供的API
+int64_t getComputationCost （）；
+
+84
+第一部分 MLIR 基础知识
+】；
+//接口特质类的定义和实现，本例中特质不包含任何API
+namespace deta11（
+template <typename ConcreteOp>
+struct ComputatlonCostInterfaceTrait:public：：ml1r：：OpInterface<Computat1onCost
+Interface,detai1：：ComputationCostInterfaceInterfaceTraits>： ：Trait<ConcreteOp>（
+）；
+1// namespace detail
+1// namespace mlir
+//Model和Fal1backMode1中接口API的歐认实现
+namespace mlir（
+/*Mode1中AP工的实现，可以看到并没有使用Concept*参数，而是将Operation*进行类型转换后调用具体报
+作的API实现*/
+template<typename ConcreteOp>
+int64_t deta11：：Computat1onCostInterfaceInterfaceTraits： ：Models
+ConcreteOp>：：getComputationCost （const Concept
+*impl，：：mlir：：Operation *tablegen_opaque_val）（
+return （11vm：：cast<ConcreteOp>（tablegen_opaque_val））. getComputationCost （）；
+//FallbackMode1中API的实现，即通过参数Concept*调用API的实现
+/*参数Concept*指向一个接口实现对象，该对象可以由开发者动态提供，从而实现动态绑定*/
+template<typename ConcreteOp>
+int64_t detai1：：ComputationCostInterfaceInterfaceTraits：：FallbackModel<
+ConcreteOp>：：getComputationCost （const Concept
+*impl，：：mliz：：Operation *tablegen_opaque_val）（
+/*注意：1mp1的静态类型为Concept，真实类型为具体的接口实现对象，所以可以使用static_cast进行奥
+型转换*/
+static_castsconst ConcreteOp *>（1mp1）-> getComputationcost （tablegen_
+opague_val）：
+〕
+）// namespace mlir
+/*接口API的默认实现，它通过getImp1（）找到真正的接口实现。这是因为接口继承自模板类Interface，而
+Interface在构造对象时已通过getInterfaceFor（）找到了真正的接口实现*/
+int64_t mlir：：ComputationCostInterface：：getComputationcost（）（
+return getImp1 （）->getComputationCost （getImp1 （），getOperation （））；
+简单总结来说，一方面，接口定义会自动生成特质，因此可将接口视为一种特质；另一
+方面，接口通过定义 Concept类结构来进一步完善其功能，该类的继承结构图如图4-2所示。
+Concept
+Model
+FallbackModel
+ExtemalModel
+图4-2 Concept类的继承结构图
+
+第4章谓词、特质和接口 85
+它允许开发者提供不同的接口实现方式，并将这些接口实现注册到操作中，实现接口的
+动态绑定。
+4. 操作接口的定义、注册和使用
+操作接口的定义与使用相对复杂，这是因为在操作接口的定义过程中会生成特质以及接
+口实现类，导致操作接口中包含较多与多态派发相关的结构性信息。为帮助读者理解，下面
+先介绍 TD 中操作接口的定义与注册方式，最后阐述如何使用操作接口。
+（1）操作接口的定义
+代码清单4-13展示了一个简单的接口定义示例，借助 mlir-tblgen 工具将其编译为记录后，
+自定义操作接口 ComputationCostInterface 对应的记录类如代码清单4-18。
+代码清单 4-18 自定义操作接口 ComputationCostInterface 对应的记录类
+def ComputationCostInterface（
+//Interface Trait Nativerrait
+InterfaceTrait OpInterfaceTrait OpInterface
+code description = ［f... ］］；
+string cppInterfaceName = "ComputationCostInterface"；
+string
+CPpNamespace =
+"：：mlir"；
+list<InterfaceMethod>methods = 【•••1；//接口成员函数和静态函数
+string
+extraClassDeclaration = ""；
+code extraSharedClassDeclaration = ［1）］；
+string extraClassOf = ""；
+list<Interface> baseInterfaces = ［1］；
+string trait = "ComputationCostInterface：：Trait"；
+code extraConcreteClassDeclaration
+= 〔1］；
+code extraConcreteClassDefinition = ［11］；
+code extraTraitClassDeclaration = ［1）］；
+string verify = ""：
+bit verifyWithRegions = 0；
+1ist<Trait> dependentTraits = ［］；
+代码清单 4-18 中所展示的字段尽管当前可能为空，但在诸多场景中被广泛应用，具体说
+明如下。
+口 extraClassDeclaration：此字段用于为接口定义C++代码，这些代码会出现在
+接口类中，如代码清单4-17里的 ComputationCostInterface。这些代码仅在接口
+类中出现，并且开发者没有重写的机会，这就意味着所有继承该接口的具体操作
+都会共享这部分代码。所以通常会把接口实现过程中通用且不变的代码声明为
+extraClassDeclaration。当具体操作被强制转换为该接口时，便能够使用这些代码。
+extraTraitClassDeclaration：该字段用于为接口对应的特质定义C+代码，此代
+码仅会出现在特质中，如代码清单 4-17中的 ComputationCostInterfaceTrait。当接
+口以特质的形式被使用时，可通过此字段注人特定代码实现。
+extraSharedClassDeclaration：由于TD 中的接口定义会自动生成特质类和接口
+
+86
+必
+第一部分 MLIR 基础知识
+类，因此该字段所定义的C++代码既会出现在特质类中，也会出现在接口类中，
+如代码清单 4-17中的 ComputationCostInterface 和 ComputationCostInterface lrai，
+只有在代码需要被特质和接口共同使用时，才会用到该字段。
+口 methods：用于定义接口的API 方法，其中既包含一般的成员函数，也涵盖静态
+函数。成员函数本质上类似于虚函数，在TD 中的定义比较相似。在定义成员函
+数时，可以使用S_op 这样的占位符来指代当前的操作。在 mlir-tbigen 工具自动生
+成的C++代码中，成员函数会额外增加一个参数，该参数用于指代操作。
+下面以成员函数为例来介绍相关字段。成员函数指的是在TD 中使用 InterfaceMethod定
+义的函数，包含以下字段。
+口 description：用于对成员函数进行描述。
+口 returnType：表示成员函数的返回值类型。
+口 methodName：成员函数的名称。
+口 arguments：成员函数的参数。因为函数可能没有参数，所以该字段可以为空。
+口
+methodBody ：成员函数的实现部分，可以为空。若提供了此内容，在 mlir-tblgen
+工具自动生成的代码中，它会出现在接口的默认实现处（如代码清单4-17中的
+Model），不会在其他地方出现。实际上，一旦定义了该字段，继承自该接口的具
+体操作便无法重写这个成员函数，这一点与 extraClassDeclaration 颇相似。
+defaultimplementation：成员函数的默认实现体同样可以为空。若提供了此内容，
+在 mlit-tblgen 工具自动生成的代码中，它会出现在特质中，如代码清单4-17中的
+ComputationCostInterfaceTrait。因为特质会被具体操作直接继承，所以这相当于
+为操作提供了默认成员函数的实现。
+（2）操作接口的注册方式
+要使用操作接口，首先需要进行注册。操作接口依赖操作元数据，每个操作都包含一个
+名为 InterfaceMap 的成员。顾名思义，它以键一值对的形式存储操作所实现的接口，其中健
+为接口的 ID，值力接口的实现。
+当操作需使用接口时，必须先调用模板基类 Op 的成员方法 attachinterfaceO，将操作接口
+注册到元数据中。在注册过程中，首先构造接口对象，然后将其插人到操作元数据中。
+在默认情况下，若开发者未实现自己的接口实现，MLIR 框架在创建操作元数据（通过
+addOperation 注册操作时创建元数据）时，会调用 attachinterfaceO 注册接口，将Model 作为
+默认实现注册到元数据中。当开发者定义了继承自 ExteralMode. 的自定义接口实现类时，需
+在使用接口前通过 attachinterfaceO 将接口实现类注册到具体操作中。
+当前，MLIR 为避免接口实现类对框架产生影响，只允许注册一次接口实现类。也就是
+说，对于一个具体操作，若在TD 中显式指定了接口，那么 Model类就会被注册。因此，实
+际中常见的做法是为具体操作新增一个接口（即该接口未出现在具体操作的定义中），通过其
+
+第4章谓词、特质和接口 心•87
+现 ExtemalModel 将其注册到具体操作上。
+所以，通常由 ExteralModel 为操作动态注册或延迟注册接口（可能存在接口尚未实现的
+情况）。但这存在一个潜在风险，即开发者可能忘记为接口注册这些需要动态注册的接口，从
+而在运行时出错。在规范开发过程中，可以为具体操作调用 declarePromisedInterface（）函数，
+将需要实现但尚未实现的接口注册到方言的 unresolvedPromisedInterfaces 结构中。这样，发生
+错误时便能准确指出哪些接口尚未实现。
+（3）操作接口的使用
+当接口定义完成后，便可以在操作定义过程中运用此接口。假设Conv2D1、Conv2D2 和
+Conv2D3这三个操作需要使用接口 ComputationCostlnterface，其实现方式如代码清单4-19所
+示。关于操作定义更详尽的介绍，可参考3.3节。
+代码清单 4-19 在操作定义中使用接口 ComputationCostlnterface
+1/定义操作Conv2D1、Conv2D2和Conv2D3，假设方盲为Uniform
+1/第一种接口使用方式：将接口ComputationCostInterface作为特质使用
+def Uniform_Conv2D10p:Uniform_Op<"Conv2D1"，［ComputationCostInterface］>
+1/第二种接口使用方式：使用DeclareOpInterfaceMethods记录修饰接口
+def Uniform_Conv2D20p:Uniform_Op<"Conv2D2"，［DeclareOpInterfaceMethods<Computation
+CostInterface>］>
+/*第三种接口使用方式：使用DeclareopInterfaceMethods记录修饰接口，并指明接口重載的方法*/
+def Uniform_Conv2D30p: Uniform_Op<"Conv2D3"，［DeclareOpInterfaceMethods<Computat
+ioncostInterface，"getComputationCost">］>
+代码清单4-19定义了3种不同的接口使用方式，这3种方式所产生的效果略有差异。
+第一种使用方式是将接口当作特质来使用，本质上调用的是接口中定义的特质
+ComputationCostInterface Traits，而非真正的接口。这种使用方式实际上使接口功能退化，仅
+作为特质使用，操作并未对接口中的成员函数进行重载。
+第二种使用方式通过 DeclareOpInterfaceMethods 修饰接口，表示操作生成的C++代码
+中包含接口中成员函数的声明，但这些成员函数的实现需要开发者自己完成。需要注意的
+是，对于接口中已通过 methodBody 和 defaultimplementation 字段实现的成员函数则不会重新
+声明。
+第三种使用方式在通过 DeclareOpInterfaceMethods 修饰接口的同时还指定了接口的成员
+函数列表，列表中的函数均为有默认实现的成员函数，即由 defaultlmplementation 字段指定了
+默认实现。采用这种方式时，mlir-tblgen 工具为具体操作生成的C++代码中不仅包含接口成
+员函数的声明，还会包含重载函数的声明，开发者需要自行实现这些函数。关于接口更详尽
+的使用方法，可参考官网°。
+5. 常见的操作、属性和类型接口
+MLIR 框架中定义了众多接口。目前，可跨多个方言使用的接口约有21个。除此之外，
+接口使用介绍可参考官网 https:/mlir.llvm.org/docs/Interfaces/，2024年8月访问。
+
+88
+必
+第一部分 MLIR 基础知识
+各方言还可定义仅适用于自身的操作接口、晨性接口以及类型接口。鉴于无法对所有接口逐
+一介绍，在此仅挑选几个较为常用的接口进行简要说明。
+口 Function OpInterface：这是一个 Oplnterface，其中定义了诸多与函数相关的 API，
+如 getFunction Type、getFunctionBody、getBlocks、getArguments、getArgAttrs 幾
+信息获取类操作以及针对这些操作的 Insert、Erase 等编辑类操作。
+RegionKindInterface：同样是一个 OpInterface，它定义了 getRegionKind0.
+hasSSADominance（） 等函数，其主要作用是区分不同类型的区域。
+口 OpAsmOpInter face：也是一个 OpInterface，通过该接口可与 AsmPrinter、AsmParser进
+行交互。它定义了 getAsmResultNames、getAsmBlockArgumentNames、getAsmBlock
+Names、getDefaultDialect 这4个 API。其中，前3个API更多用于输出定制化的
+IR，最后一个 API 则返回默认的方言名称。例如，arith 方言中的ConstOp 操作可实
+现 getAsmResultNames0方法。当常量结果的类型为i1 时，该函数会将结果1和0
+在输出中分别显示为 true 和 false。
+口
+CallOpInterface：同样属于 OpInterface，类似于函数调用，控制流可从一个
+子函数转移到另一个子函数，如直接函数调用、间接函数调用等场景。它提供
+了5个 API:getCallableForCallee、setCalleeFromCallable、getArgOperands、
+getArgOperandsMutable、resolveCallable。该接口主要应用于一些跨函数分析场景，
+如在内联、数据流分析等过程中，调用者需要使用该特质属性。
+CallableOpInterface：这是一个 OpInterface，主要用于对函数的被调用行为
+进行约束。它提供了 getCallableRegion、getArgumentTypes、getResults Types、
+getArgAttrsAttr、getResAttrsAttr、setArgAttrsAttr、setResAttrsAttr、
+removeArgAttrsAttr、removeResAttrsAttr 等相关 API。例如，FunctionOpInterface
+包含该特质，表明FuncOp 可作为被调用对象。此特质在优化场景中应用广泛，
+如内联、数据流分析以及调用图等。
+CastOpInterface：同样是一个 OpInterface，类似于 cast操作，能够将输人类型
+转换为输出类型。该接口提供了 areCastCompatible（）、foldCastInterfaceOp（）两
+个接口函数。借助此接口，可以判断操作是否能够进行相关类型的转换，并且
+在满足一定条件（如输人类型和输出类型完全相同）时还能通过该接口尝试折叠
+操作。
+BranchOpInterface：这是一个 OpInterface，用于为分支、跳转类操作定义相应特
+质，表明操作具备分支行为。例如，br、cond.
+L_br、switch 等操作便能够运用该特质。
+借助这个特质，能够确切识别出分支操作，在优化过程中作用显著。例如，在某
+些CFG 处理场景中，可借助它来查找分支指令，进而展开深人分析。
+口 RegionBranchOpInterface： 同样是一个 Oplnterface，用于描述如果操作所对
+
+第4章 谓词、特质和接口 多•89
+应的区域内存在分支时应该如何处理。比如，for或if操作的内部区域就存在此
+类行为。该接口定义了 getEntrySuccessorOperands、getBntrySuccessorRegions、
+getSuccessorRegions、getRegionlnvocationBounds、areTypesCompatible、
+isRepetitiveRegion 等API，主要用于操作优化。例如，在bufferization 过程中，
+可依据该接口判断能否对数据和内存进行缓存，通过结合 BranchOpInterface、
+RegionBranchOpInterface、RegionBranchTerminatorOpInterface，能够找出操作
+所依赖的所有值，以确定缓存的位置；再如，在进行代码下沉优化时，可直接将
+RegionBranchOpInterface 对应的后续区域作为下沉的目标位置。
+口 DestinationStyleOpInterface： 这是一个用于描述目标传递风格（Destination-
+Passing Style）的接口。在优化过程中，它主要用于标识操作的输人和输出可以共
+用内存空间。
+口 InferIntRangeInterface：此接口意味着操作支持对结果边界的推断。例如，对
+于 arith 方言中的add操作，当输人范围确定时，便可以推断出结果的范围（当
+然，如果结果可能发生溢出，那么范围则为 Null）。要实现此功能，操作需实现
+inferResultRangesO b
+函数。该接口主要用于数据流分析中的整数范围推断。
+口 InferTypeOpInterface：该接口表明操作支持对结果类型的推断。
+口 LoopLikeOpInterface：此接口表示相关操作属于循环操作，如 for 操作就继承自
+该接口。该接口定义了一系列 API，可用于优化操作。
+PromotableAllocationOpInterface：此接口表明分配操作能够实现提升，不过这
+种提升需要借助支配关系来完成。例如，llvm 方言中的 alloc 操作就继承自该接
+口，在Mem2Reg 的优化过程中会对 alloca 的分配位置进行优化。
+PromotableMem OpInterface： 该接口意味着访存操作具备可提升性。Ilvm 方言
+中的load、store 操作便可以继承此接口。
+口 PromotableOpInterface：表示某些特定的内存操作支持提升优化。例如，Ilvm 方
+言中的 bitcast、addrspacecast、gep （getelementptr） 操作都可继承该接口。
+口 DestructurableAllocationOpInterface： 表示分配操作可进行 SROA（Scalar Replacement
+of Aggregates，聚合体线性替换）优化。例如，Ilvm 方言中的 alloca 操作以及 memref
+方言中的alloca 操作都在此列。
+SafeMemorySlotAccessOpInterface：该接口表明访存操作能够实现安全访问，这为
+调度IR提供了便利。例如，Ilvm 方言中的load、store、gep 操作都可以继承该接口。
+口 DestructurableAccessorOpInterface：此接口意味着访存操作能够进行安全析构。比
+如，1lvm 方言中的gep 操作以及 memref 方言中的load、store 操作均可继承此接口。
+口
+DestructurableTypelnterface：该接口表示操作中的类型能够分解为子类型进行处
+理。例如，Ilvm 方言中的 array 操作就可以分解为元素类型来处理。
+
+90
+第一部分 MLIR 基础知识
+4.4 本章小结
+在 MLIR 中，操作主要以文本方式进行定义，这种方式极为灵活且实用。然而，这种灵
+活性也伴随着较大隐患，开发者能够随意定义操作及其输人与输出。倘若不对输人、输出以
+及操作本身加以约束，问题便会遗留在运行阶段。故而，MLIR 社区提供了针对输人、输出以
+及操作本身的约束机制，这主要通过谓词和特质来实现。
+谓词主要对输人、输出等进行约束，这些约束涵盖类型、属性、方言等诸多限制。例如，
+可要求输人类型为向量类型。此类约束通常在构造操作时运用，用于验证能否合法构造操作。
+特质用于对操作、类型和属性施加约束，表明操作、类型和属性应具备的性质。例如，
+要求操作具备 Pure 特质，表示该操作在执行时不会对内存产生负面作用，即在满足正确性的
+前提下，操作可在代码中前后移动。特质通常在运行时发挥作用。
+接口通常借助特质操作、属性和类型赋予动态处理能力，使其能够参与MLIR 框架中
+的多态行为与通用算法。

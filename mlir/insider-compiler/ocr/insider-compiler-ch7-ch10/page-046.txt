@@ -1,0 +1,48 @@
+第9章优化方言
+173
+%co = arith.constant 0:index
+%c3 = arith.constant 3:index
+%c1 = arith.constant 1:index
+%0 = tensor.dim %tO，%c0:tensor<？x?x£32>
+%1 = tensor.dim %tO，%cl:tensor<？x?xf32>
+%2 = tensor.dim %argl，%cl:tensor<？x?xf32>
+%3= SCE.fOr
+%arg3 = %c0 to %0 step %cz iter_args（%arg4 = %arg2） ->
+（tensor<？x?xf32>）｛
+%A = SCE.EOr %arg5 = %CO to %2 step %c3 1ter_args （%arg6 = %arg4） ->（tensor
+<？x?xf32>）（
+= scf.for %arg7 = %c0 to %1 step %c4 iter_args （%arg8 = %arg6） ->（tensor
+<？×？x£32>）|
+86 = tensor.extract_slice 8to ［%arg3，%arg71 %c2,41 ［1,1］：tensor<？x?xf32> to
+tensor<？x4xf32>
+%7 = tensor.extract_slice %argl ［%arg7， %arg51 ［4，%c31 ［1, 1］：tensor<？x?xf32> to
+tensor<4x?xf32>
+%8 = tensor.extract_slice %arg8 ［%arg3， %arg51 ［%c2，%c31［1,1］：tensor<？x?xf32> to
+tensor<？x?xf32>
+89 = 1inalg.matml ins （86，%7：tensor<？x4xf32>，tensor<4x?xf32>） outs （%8：
+tensor<？x?xf32>）-> tensor<？x?xf32>
+%10 = tensor.insert
+slice %9 into %arg8 ［%arg3，%arg5］ ［%c2，%c31 ［1,1］：
+tensor<？x?xf32> into tensor<？x?xf32>
+scf.yield %10:tensor<？x?xf32>
+scf.yield %5: tensor<？x?xf32>
+scf.yield %4:tensor<？x?xf32>
+return %3 :tensor<？x?xf32>
+代码清单9-20中的代码经过激进融合处理后，得到的结果如代码清单9-21所示。该激进
+融合优化将第一个循环体 linalg 融合进第二个循环体 scf.for 操作内，使原本的两个循环体转
+变为一个更大的循环。这个融合过程还需要根据两个循环的特征进行数据分块。
+代码清单 9-21 激进融合后的结果
+func.func @matmul_tensors （%argo: tensor<？x?xf32>，%argl: tensor<？x?xf32>，%arg2：
+tensor<？x?xf32>）-> tensor<？x?xf32>｛
+%cl = arith.constant 1:index
+%c3 = arith.constant 3
+%c0 = arith.constant 0: index
+%c2 = arith.constant 2:index
+%c4 = arith.constant 4: index
+%dim = tensor.dim %arg2，%c0:tensor<？x?xf32>
+%dim_0 = tensor.dim %arg2，%c1 :tensor<？x?xf32>
+%dim_1 = tensor.dim %argl，%c1 :tensor<？x?xf32>
+%dim_2 = tensor.dim %argo，%c1 :tensor<？x?xf32>
+%dim_3 = tensor.dim %argl，%c0 :tensor<？x?xf32>
+%0 = scf.for %arg3 = %c0 to %dim step %c2 iter_args （%arg4 = %arg2）
+-> （tensor

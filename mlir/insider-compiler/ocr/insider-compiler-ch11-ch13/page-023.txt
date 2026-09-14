@@ -1,0 +1,43 @@
+258
+* 第二部分 MLIR 方言详解
+%45 = 11vm.icmp “slt" %42，%29:164
+%46 = 11vm.icmp "slt" %44，%32:164
+%47 = 11vm.and %45，%46:11
+scf.if %47 （
+%48 = scf.EOr %arg21 = %26 to %31 step %28 iter_args （%arg22 = %24） -> （£32）〔
+%54 = builtin.unrealized_conversion_cast %arg21 :index to 164
+%55 = 11vm.extractvalue %23［1］：！11vm.struct<（ptr,ptr, i64,array<2 x i64>，
+array<2 × 164>）>
+%56 = 11vm.mlir.constant （256:index）：164
+%57 = 11vm.mul %42，%56 overflow<nsw,nuw>：164
+%58 = 11vm.add %57，%54 overflow<nsw,nuw>：164
+%59 = 11vm.getelementptr inbounds Inuw %55 ［%58］：（111vm.ptr,164）-> ！11vm.ptr,f32
+%60 = 11vm.load %59：！11vm.ptr -> £32
+%61 = 11vm.extractvalue %15［1］：111vm.struct<（ptr, ptr, 164,arrays2 x 164>，
+arrays2 x i64>）>
+%62 = 11vm.mlir.constant （512:index）：164
+%63 = 11vm.mu1 %54，%62 overflowsnsw,nuw>：164
+%64 = 11vm.add %63，%44 overflow<nsw,nuw>：164
+%65 = 11vm.getelementptr inboundslnuw %61 ［%64］：（！11vm.ptr,164）-> ！11vm.
+ptr，£32
+%66 = 11vm.load %65：！11vm.ptr -> £32
+%67 = 11vm.Emu1 %60，%66：£32
+%68 = 11vm.Eadd %arg22，%67：£32
+scf.yield %68:f32
+%49 = 11vm.extractvalue %7［1］：！11vm.struct<（ptr, ptr, 164,array<2 × 164>，
+array<2 × 164>）>
+= 11vm.mlir.constant （512:index）：i64
+%51 = 11vm.mul %42，%50 overflow<nsw,nuw>：164
+%52 = 11vm.add %51，%44 overflow<nsw,nuw>：164
+%53 = 11vm.getelementptr inbounds Inuw %49［%52］：（！11vm.ptr,164） -> ！11vm.ptr，£32
+11vm.store %48，%53：£32，！11vm.ptr
+11vm.return
+〕
+〕
+11.2.5
+nvgpu 方言
+nvgpu方言是MLIR 框架中专为NVIDIA GPU 设计的中间表示层，作为gpu方言的针
+对性扩展，它可以充分发挥 NVIDIA GPU硬件单元的计算潜力，从而提升计算性能。例如，
+nvgpu 方言提供了针对 Tensor Core 和 TMA（Tensor Memory Access，张量内存访问）的操作，
+这些操作有助于实现硬件原语优化。本节将简单介绍 nvgpu 方言的相关知识，包括其关键操
+作和相关优化方法。

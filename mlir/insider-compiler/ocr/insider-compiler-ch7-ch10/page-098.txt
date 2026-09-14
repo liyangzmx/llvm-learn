@@ -1,0 +1,41 @@
+第10章 结构方言与数据方言
+必
+225
+常用“*”表示。
+tensor 方言所定义的操作多针对 tensor类型的特定操作（tensor 类型的四则运算由 arith 方
+言定义）。这些操作都与 tensor类型的数据结构紧密相关，具体说明如下。
+1） tensor 类型的创建与变换：包括 bitcast（按位对 tensor 类型中的数据类型进行类型转
+换）、concat（将两个 tensor 对象连接成一个新的 tensor 对象）、empty（生成一个空的 tensor
+类型对象）、from_elements（将标量元素对象转換 tensor 类型对象）、generate（根据操作信
+息生成一个具体的 tensor 类型对象）、pad（为 tensor 类型对象执行填充操作）、splat（tensor
+类型的广播操作）、yield（tensor 类型对象创建操作的终结标记）。
+2） tensor 对象的信息查询：包括dim（获取 tensor 类型某一维度的长度）、rank（获取
+tensor 类型的维度数量）。
+3） tensor 对象的形状变换：包括cast（对 tensor 类型对象的形状进行转换）、collapse_
+shape（对 tensor 类型对象的形状进行收缩，此操作会使维度减少）、expand_shape（对 tensor
+类型对象的形状进行扩展，此操作会使维度增加）、reshape（对 tensor 类型对象的形状进行转
+换，该操作和 cast 功能类似，但语法不同）。
+4） tensor 对象的提取和插入：包括 extract（从一个tensor 对象中提取出一个新的 tensor
+对象）、extract_ slice（根据指定的偏移量、大小和步幅参数从一个 tensor 对象中提取出一个新
+的tensor 对象）、gather（从给定索引的 tensor 对象中提取元素，形成一个新的 tensor对象）、
+insert（将标量元素插人 tensor 对象中）、insert
+Lslice（根据指定的偏移量、大小和步幅参数向
+tensor 对象插人一个tensor 对象）、parallel_insert_slice（并行插人操作，要求父操作必须实现
+ParallelCombiningOpInterface 接口）、scatter（将 tensor 对象分散到指定索引处的目标 tensor 对象中）。
+2. 上下游关系
+tensor 方言的上下游关系较难描述。linalg、tosa 等高级方言对tensor 类型存在强依赖，它
+们的部分优化、变换以及降级操作都是围绕 tensor 类型展开的。尽管这些方言中多数操作所
+表达的业务与 tensor 方言的操作并无关联，但本书仍将它们视作 tensor 方言的上游。
+此外，tensor 类型被定义为不可变类型，它不会直接降级为 1lvm 方言中的类型，而是借
+助 bufferization 方言转换为 memref类型（目前可通过编译选项 one-shot-bufferize 实现，早期
+则可通过编译选项 tensor-bufferize 完成）。因此，在考虑 tensor 方言的优化和降级时不仅要关
+注操作，还需重视类型所带来的影响。tensor 方言的上下游关系如图10-7所示。
+linalg
+tosa
+gpu
+vector
+bufferizaion+memref
+tensor
+linalg
+图 10-7 tensor 方言的上下游关系
+spirv

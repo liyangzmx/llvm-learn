@@ -1,0 +1,36 @@
+274%
+第二部分 MLIR 方言详解
+口 TransformParamTypeinterface：用于限定变换操作中返回值参数的类型，它同
+样定义了 checkpayload（）方法。
+口 TransformValueHandleTypeInterface：用于限定当操作数为句柄时的接口类型，
+它也定义了 checkpayload（）方法。
+12.1.6 辅助接口与特质
+开发者在扩展 transform 方言中的操作时，可借助 MLIR 框架定义的一些特质和接口进
+行。具体说明如下。
+口 AtMostOneOpMatcher： 用 matchOperation（）函数替代 apply（） 函数，用于检查一
+个操作句柄是否最多关联一个负载操作。
+SingleOpMatcher：用 matchOperation（ 函数取代apply（） 函效，用于检查一个操
+作句柄是否有且仅有一个负载操作与之关联。
+Single ValueMatcher：用 matchOperation（）函数替换 apply（）函数，用于检查一个
+值句柄是否有且仅有一个负载操作与之关联。
+口 NavigationTransformOpTrait： 实现 MemoryEffectOpInterface（） 函数，用于标识
+变换操作的操作数仅产生读的副作用，并会依据操作的返回值生成新的句柄。
+口
+Transfor mEachOpTrait： 实现 TransformOpInterface，用于为一个操作句柄生成
+多个结果。使用此特质要求变换操作实现 applyToOne（）函数。
+0
+FunctionalStyle Transfor mOpTrait： 实现 MemoryEffectOplnterface，用于标识变
+换操作的操作数会被消费，并根据操作的返回值产生新的句柄。
+Transform_AnyHandleType：定义了一种新的类型约束，该约束涵盖操作和值
+句柄。
+Transform_AnyHandleOrParamType： 定义了另一种新的类型约束，此约束包含
+操作、值、参数句柄。
+口 ParamProducerTransformOpTrait：实现 MemoryEffectOpInterface，用于标识变
+换操作的操作数仅产生读的副作用，并依据操作的返回值产生新的句柄。
+ReportIrackingListenerFailuresOpTrait： 作为占位符，若操作定义了该特质，
+则会在验证过程中将可恢复操作向上层操作传递；否则，忽略该类型错误。
+口 FindPayloadReplacementOpInterface：作为占位符，若操作定义了此特质，负载
+IR 会在验证过程中将可恢复操作向上层操作传递；否则，忽略该类型错误。
+口 PatternDescriptorOpInterface： 定义接口，要求实现 populatePatternsO、populatePattems
+WithState（）等函数，这些函数主要用于定义变换操作在匹配时所使用的匹配模式。
+口 ConversionPatternDescriptorOpInterface：要求实现 populatePatterns（） 函数，该

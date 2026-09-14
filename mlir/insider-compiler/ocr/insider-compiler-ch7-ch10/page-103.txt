@@ -1,0 +1,40 @@
+230
+第二部分
+MLIR 方言详解
+shape、extract_aligned_pointer_as_index、extract_strided_metadata 以及 subview。
+fold-memref-alias-ops：在 memref方言中，subview、collapse_shape、expand_shape
+等部分操作返回的结果是对原始 memref 类型对象的引用。当这些操作与另外一些
+操作（如load、store 等）一同出现时，可通过折叠方式优化掉一些不必要的操作。
+memref-emulate-wide-int： 此优化采用两个或多个低精度的组合类型（如使用
+vector 类型进行拼接）来模拟高精度类型（如用两个N位类型模拟2*N位精度），
+同时确保结果一致。该优化主要针对 memref方言中的 alloc、load、store 操作。
+memref-expand：该优化用于对 atomic_rmw 和 reshape 操作进行分解。当atomic_
+rmw 操作无法直接降级为原子操作时，可以先用 generic_atomic_rmw 操作表示，
+然后进行降级；对于reshape 操作，如果 memref对象的形状已知，该优化会使用
+一系列操作计算形状变换后的具体维度，再利用 reinterpret_cast 操作进行强制类
+型转换。
+normalize-memrefs： 此优化用于规范化 memref对象。部分 memref对象携带布
+局信息，当布局信息采用仿射信息描述时，通常可将仿射信息转换为直接布局。
+该优化属于跨函数级别的优化。
+resolve-ranked-shaped-type-result-dims： 在 tensor 方言或 memref 方言中，如果
+dim 操作的操作数实现了 ReifyRankedShapedTypeOpInterface 接口，那么就能够
+通过该接口中的 reifyResultShapes（） 函效推断出 dim 操作中的未知信息。
+resolve-shaped-type-result-dims： 在 tensor 方言或 memref 方言中，如果 dim操作的操
+作数实现了 ReifyRankedShapedTypeOpInterface 或者 InferShapedTypeOpInterface 接口，
+那么可以通过这两个接口中的 reifyResultShapesO 或者 reifyReturn TypeShapes0 函数
+推断出dim 操作中的未知信息。
+4. 降级示例
+下面展示 memref 方言到 1lvm 方言的降级过程，示例代码如代码清单 10-14所示。
+代码清单 10-14 memref 方言到Ivm 方言的待降级代码
+func.func @mixed_al loc （%argo: index，%arg1:index）-> memref<？X42x?xf32>（
+%0 = memref.alloc （%argo， %arg1）：memref<？×42x?xf32>
+return %0:memref<？x42×？xf32>
+）
+使用 mlir-opt 工具并传人 finalize-memref-to-llvm 参数对代码清单 10-14中的代码进行降级
+处理后，所得到的结果如代码清单 10-15 所示。
+代码清单 10-15 代码清单 10-14 中的代码降级后的结果
+module ｛
+11vm.func @ma1loc （164）->111vm.Ptr
+func.func @mixed_alloc （%argo: index，
+%argl:index）
+-> memref<？x42x?xE32>（

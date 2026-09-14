@@ -1,0 +1,38 @@
+388
+必
+第四部分 MLIR 中的数学知识与应用
+//原循环可能需要拆分
+affine.for %i0= 0 to 100 1
+affine.store %cfO，%a［%0］：memref<100xf32>
+affine.for %11 = 10 to 20（
+//新融合的循环
+affine.for 83 = 10 to 20 ｛
+affine.store &cfO,8al8i31:memref<100xt32>
+%v0 = affine.load %a ［%i1］： memref<100xf32>
+affine.for %i2 = 15 to 25 （
+%v1 = affine.load %a ［%i2］：memref<100xf32>
+return
+接下来分析 node 2 中 affine.store 与 node 3 的第二个 affine.load之间的内存依赖关系
+以及融合后的位置和循环边界。同理，经计算，新循环的上下界分别为10和24。注意，
+此处计算循环边界时，因约束需涵盖双重循环的边界，所以上下界并非15和24，而是
+10和24。
+经过第二个依赖分析后，理论上融合的伪代码如代码清单14-10所示。请注意，此处仅
+为示意，并非实际的循环融合结果。
+代码清单 14-10 第二个依赖分析后的融合效果示意
+func.func eshould_fuse
+_with_slice_union （）｛
+%a = memref.alloc（）：memref<100xf32>
+%c0 = arith.constant 0: index
+%cf0 = arith.constant 0.0:f32
+//原循环可能需要拆分
+affine.for %i0 = 0 to 100｛
+affine.store %cfO，%a ［%i01:memref<100xf32>
+affine.for %i1 = 10 to 20 （
+1/新融合的循环
+affine.for 8i3 = 10 to 251
+affine.atore 8cfO,8al8131:memref<100x£32>
+%v0 = affine.load %a ［%i1］：memref<100xf32>
+affine.for %i2 = 15 to 25（
+%v1 = affine.load %a ［%12］： memref<100xf32>
+〕
+return

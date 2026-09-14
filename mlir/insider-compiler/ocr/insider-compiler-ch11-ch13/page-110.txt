@@ -1,0 +1,62 @@
+346
+第三部分 MLIR 实战项目剖析
+#triton_gpu.shared<（vec = 8,perPhase = 1,maxPhase = 8, order = ［1,01、
+hasLeadingorfaet = falsel>，#triton_9Pu.shared_memory,mutable>
+828 = triton_gpu.async_commit_group 827
+8c1 = arith.constant 1: index
+829 = arith.ml1 8arg2,8c1:index
+830 = arith.addi &arg0,829:index
+831 = arith.cmpi alt,830，
+8c1
+9 = arith.constant 1 : index
+%32
+= arith.mli 8arg2,8c1_9:index
+833 = arith.addi &arg0,832:index
+&34
+= tt.addptr 84，
+8cst_4： tensor<128x32x!tt.ptr<f16>，#triton_gpu.blocked
+<｛sizeaPerThread = ［1,4］，threadsPerWarp = ［4,81,warPaPerCTA = ［4,11,order
+=［1,01）2>，tensor<128x32x132，#triton_gPu.blocked<（aizePerThread = ［1, 4］，
+threadsPerWarp = ［4,81,WarPsPerCTA = ［4,1］，order = ［1,0112>
+835 = tt.addptr 89,8cst_5：tensor<32x128x!tt.Ptrs£16>，#triton_gpu.blocked
+<｛sizePerrhread =［1、4］、threadsPerWarP =［1,32］、WarPsPezCTA = ［4,11,order
+=【
+0］｝>>，tensor<32x128x132，
+#triton_gpu.blocked<laizePerThread = ［1,41、
+threadsPerWarp = ［1,32］，warpsPerCTA =［4,1］，order = ［1,01）2>
+836 = arith.addi 819,8c1_132:132
+837 = arith.ampi alt,836,802_132:132
+838 = arith.select 837,836,8c0_132:132
+839
+= triton_gpu.mendesc_subview 810［838,8c0_132_6,8c0_132_6］：ltt.mendesc
+<2×128x32x£16，#triton_gPu.shared<fvec = 8,PerPhase = 2,maxPhase
+= 4,order =
+［1,01、hasleadingoffset = false）>，#triton_gpu.shared_memory, mtable> -> ！tt.
+memdesc<128x32xf16，#triton_gpu.shared<（vec = 8,PezPhase = 2,maxPhase = 4,order
+=［1,01，hasleadingoffset = false）>，#triton_gpu.shared_memory,mutable>
+840 = tt.splat 831 :i1 -> tensor<128x32xi1，#tziton_gpu.blocked<（aizeRerThread
+=［1、4］，threadsPerWarPp = ［4,81,warpsPerCTA = ［4,11,order = ［1,01）>>
+841
+= triton_gPu.async_copy_global_to_local 834,839 mask 840:tensor
+<128x32x!tt.ptr<£16>，#triton_gpu.blocked<（sizePerThread = ［1,4］，threadsPerNarP
+=［A,8］，warpsPerCTA = ［4,1］，order = ［1,01）2> -><128x32x£16，#triton_gpu.
+shareds（vec = 8,perPhase = 2,maxPhase = 4,order = ［1, 0］，hasleadingoffset =
+falae）>，#triton_gpu.shared_memory,mutable>
+842 = triton_9pu.async_commit_group 841
+843 = tziton_gpu.mendesc_subviev 811［838,8c0_132_7,8c0_132_71 ：ltt.memdesc
+<2×32x128x£16，#triton_gPu.shared<（vec = 8,PerPhase = 1, maxPhase = 8,order =
+［1,01,hasleadingoffaet = falseJ>，#triton_9pu.ahared_memory,mutable> -> Itt.
+memdesc<32×128x£16，#triton_gpu.shared<lvec = 8,perPhase = 1,maxPhase = 8,order
+= ［1,01,hasLeadingoffset = false｝>，#triton_gpu.shared_memory,mitable>
+844 = tt.splat 831 :i1 -> tensor<32x128xi1，#tziton_gpu.blocked<（aizeRerThread
+=［1、4］，threadsPerVarp =［1、32］，warpsPerCTA =［4,1］，order =［1,01）>>
+845 = arith.andi 844，
+8cst_1:tensor<32x128x11，#tr1ton_gpu.blocked
+<（sizePerThread = ［1,4］，threadsPerWarp = ［1,32］，warpsPerCTA = ［4,1］，order =
+［1,0）≥>
+846 = triton_gpu.async_copy_global_to_1ocal 835,843 mask 845 other 8cst_2
+：tenaor<32x128x!tt.Ptr<f16>，#triton_gpu.blockedslaizeRerThread = ［1,4］，
+threadsPerWarp = ［1,32］，WaIPsPerCTA = ［4,1］，order = ［1,01）>> -><32×128x£16，
+#triton_gpu.shared<（vec = 8,PerPhase = 1,maxPhase = 8,order = ［1,01，
+hasleadingorfaet = false）>，#triton_gpu.shared_memory,mutab1e>
+847 = triton_gpu.async_comit_group 846

@@ -1,0 +1,40 @@
+第8章 业务接入方言心
+151
+reduce 系列操作等）执行常量合并，以减少计算量。在某些操作的常量折叠过程中，有可能
+生成新的常量张量。
+3） tosa-make-broadcastable： 若 tosa 方言中的操作数的类型不一致，tosa-make-broadcastable
+优化会通过插人 reshape 操作来变换不一致的操作数，以确保运行结果的正确性。此优化通常针
+对二元操作进行。
+4） tosa-optional-decompositions：在tosa 方言中，tosa-optional-decompositions 优化会将
+一些高级操作分解为低级操作。例如，对于conv2D 操作，当卷积核为1x1时，该优化会将
+conv2D 操作分解为 reshape 等操作，以便于后续的优化处理。
+5）tosa-reduce-transposes：该优化致力于减少 tosa 方言中 transpose 操作的数量，它通过
+分析 transpose 操作的引用链（通常在 reshape 操作处终止分析），对 transpose 操作进行合并与
+优化。这在 NHWC和 NCHW 等布局转换场景中尤为有用。
+6） tosa-validate：此优化对tosa 方言的操作进行验证，确保每个操作都符合相应的语法
+和语义。
+8.2.3
+降级示例
+实际上，tosa 方言作为接人方言，已在众多项目中得到了广泛应用。例如，TensorFlow 的
+一份早期文档°就介绍了 TensorFlow 算子与 tosa 方言操作之间的映射关系。本节使用代码清
+单8-1 所示的一个简单示例来演示tosa 方言的降级过程。
+代码清单 8-1 tosa 方言的降级过程
+func.func @matmul（%argo: tensor<1x5x3xf32>，%argl:tensor<1x3x6x f32>）->
+（tensor<1x5x6xf32>）（
+%a_zP = "tosa.const"（） <lvalues = denses0.0>
+：tensor<1xf32>］>：（）->
+tensor<1xf32>
+%b_zP = "tosa.const"（）
+<｛values = denses0.0>
+： tensor<1xf32>｝>：（）->
+tensor<1xf32>
+%0 = tosa.matmul %argo，%argl，%a_zP，%b_zP：（tensor<1x5x3xf32>，tensor
+<1x3x6xf32>，tensor<1xf32>，tensor<1xf32>） -> tensor<1x5x6xf32>
+return %0 : tensor<1x5x6xf32>
+代码清单8-1 的功能较为简单，即对两个 tensor 类型的参数 %argO、%argl 执行 matmul运
+算。然而，tosa 方言中的matmul 有着自身的实现规范：它接收 4个参数，其中第1、2个参
+数为矩阵，且要求这两个矩阵的形状分别为N*H*C、N*C*W，运算得到的结果矩阵形状为
+N*H*W；第3、4个参数为类型标志信息，均为一维张量，用于确保不同硬件在相同数据类
+型下执行时能够产生一致的结果。当对应的矩阵类型为 int8 时，标志信息的张量值非零，否
+则张量值为零。同时，tosa 方言还定义了不同输人类型在计算后输出的数据类型规范（涉及类
+参见 https://fossies.org/inux/tensorfow/tensorfow/compiler/mlir/tosa/g3doc/legalization.md, 2025 年3月访问。

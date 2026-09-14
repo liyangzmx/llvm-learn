@@ -1,0 +1,34 @@
+102
+第一部分 MLIR 基础知识
+runAfterPassFailed0：此钧子函数在Pass执行失败后立即运行。若该钩子函数被
+触发执行，另一个钩子函数 runAferPass（）则不会执行。
+runBeforeAnalysisO：该钩子函数在进行分析计算之前运行。倘若分析需要另
+一个分析作为依赖项，那么可从当前钩子函数中调用依赖的 runBeforeAnalysis/
+runAfterAnalysiS。
+口 runAfterAnalysisO：此钩子函数在分析计算完成后即刻运行。
+与 Pass、Pass Pipeline 相关的API 会融入Pass的执行流程中。例如，若 PassManager 中仅包
+含单个 Pass，则 PassManager 的顶层为 Pass Pipeline。对 Pass 进行插桩后，其执行过程如图5-2
+所示。
+runBeforePipeline
+Pass
+runBeforePass
+runPass
+runAferPass
+runAferPassFailed
+nunAferPipeline
+图 5-2 Pass 进行插桩后的执行过程示意图
+开发者完成自定义Pass 插桩的实现后，借助 PassManager 的 addlnstrumentation 接口，
+就能将插桩注册到 PassManager 中，并在相应的调用点执行插桩中的回调函数。当然，开
+发者也可注册多个 Pass插桩，这些 Pass 插桩在 PassManager 中以类似堆栈的方式运作：最
+后注册的Pass插桩，其 ruBefore*钩子函数以及对应的runAfer*钩子函数将最先被执行。
+Passinstrumentation 类会确保钩子函数以线程安全的方式执行，因而无需额外的同步操作。代
+码清单 5-16 给出了一个 Pass插桩的示例，用来统计支配信息的计算次数。鉴于支配信息计算
+属于分析过程，所以该 Pass插桩需要对分析相关的钩子函数进行实现。
+代码清单 5-16 Pass 插桩的示例
+//自定义Pass插桩
+struct DominanceCounterInstrumentation: public PassInstrumentation（
+11设计一个计数器，用于存储支配信息计算的次数
+unsigned &count ；
+DominanceCounterInstrumentation （unsigned &count） ：count （count） （）
+11分析计算后调用该钩子函数。如果分析类型是支配信息，则累加计数器
+void runAfterAnalysis （11vm： ：StringRef, TypeID id, Operation*）override ｛

@@ -1,0 +1,35 @@
+第10章 结构方言与数据方言
+213
+scf方言的上下游关系如图10-2所示。
+openacc
+scf
+cf
+gpu
+openmp
+spirv
+图 10-2 scf方言的上下游关系
+基于 scf 方言所提供的操作，不难理解为何众多方言会选择降级为scf方言。其中，降级
+为cf方言，是因cf方言与1lvm 方言更接近；而降级 gpu、openmp 和 spirv 方言，则是
+为了满足非CPU 场景下的代码生成需求。
+3.优化和变换
+（1）优化
+scf 方言提供了11 种优化方式，具体说明如下。
+口 scf-for-loop-canonicalization：归一化操作，旨在对for、forall、parallel 操作中的选
+代空间进行规范化处理，便于后续的优化工作。例如，它会将循环内的 memref.dim
+和 tensor.dim 操作对归约变量存在的不必要依赖转变为对循环外部变量的依赖；同
+时，若循环边界已知，还会将其中出现的 affine、min 和 affine、max操作替換为具
+体变量。
+口 scf-for-loop-peeling： 用于对 for 操作的循环边界进行处理。若已知 for 操作的边
+界和步长，可将for 操作拆分为两个循环：第一个循环的迭代次数能够完全被步
+长整除（便于后续向量化处理）；第二个循环则处理剩余迭代，必要时可插人if
+操作。
+scf-for-loop-specialization： 当 for 操作的边界使用 affine.min 操作且 affine.min 操
+作中包含常量时，添加 i操作。其判断条件为 for操作的真正边界是否等于该常
+量。若条件真，则将真分支中的 for 操作边界用该常量替换（便于向量化处理）；
+若条件为假，则假分支保留原有的循环结构。
+scf-parallel-loop-fusion：用于对 parallel 操作进行融合，要求参与融合的parallel
+操作为兄弟关系，且均不存在内嵌 parallel 操作；同时，两个 parallel操作之间不
+存在内存依赖，并且它们的迭代空间相同。
+test-scf-parallel-loop-collapsing： 尝试将 parallel 操作的多重迭代空间（最多三层）
+变量进行折叠（至少保留一维），这种优化在GPGPU 场景下具有性能优势。
+口 scf-parallel-loop-specialization：类似于 scf-for-loop-specialization 优化，当parallel操

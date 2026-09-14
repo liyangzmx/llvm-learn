@@ -1,0 +1,51 @@
+第13 章 Triton DSL 的设计与编译优化 291
+2） Triton IR 的优化和降级：对 Triton IR进行优化，并降级为 TritonGPU IR（TritonGPU
+方言对应的代码称为 TritonGPU IR）。
+3） TritonGPU IR 的优化和降级：对TritonGPU IR进行优化，并降级为ML.IR社区方言。
+4） MLIR 社区方言的优化、降级和翻译：对MILIR 社区方言进行优化，将其降级为 Ilvm
+方言，并翻译为 LLVM IR。
+5）PTX代码生成：借助LLVM工具链将 LLVM IR 转换为PTX代码。
+6） CUBIN 机器码生成：利用 ptxas 编译器将 PTX 代码转换为 CUBIN 机器码。
+Triton 的整体编译流程如图 13-1 所示。
+优化
+优化
+优化
+Tnton Kemel
+解析
+（Python代码）
+翻译
+降级
+Triton IR
+TritonGPU IR
+arith、llvm等）
+MLIR框架
+LLVM IR
+PTX
+LLVM框架，可以
+使用LLVM的工具链
+第三方硬件厂商
+提供的工具链
+CUBIN
+图13-1 Triton 的整体编译流程
+图13-1 将编译优化工作分为3部分，分别针对MLIR、LLVM 和第三方工具。本书只关
+注MLIR 框架中的编译优化工作。
+13.3 Triton 的编译优化及降级
+13.3.1
+编译过程的优化与降级
+本节将基于 MLIR 框架中最主要的 Triton IR、TritonGPU IR 与MLIR 社区方言的优化和
+降级进行讲解。
+1. Triton IR 的优化和降级
+对 Triton IR 进行的优化主要包括内联、操作融合、公共子表达式消除等与硬件无关的优
+化。目前针对 Triton IR 的优化如图 13-2所示。
+inliner
+tirrewrite_tensor
+pointer
+tir.rewrite_tensor_do
+scriptor_to_pointe
+canonicalizer
+tir.combine
+• ttir.reorder_broadcast
+cse
+symbol_dce
+图13-2 针对 Triton IR 的优化
+ttir.loop_unroll

@@ -1,0 +1,36 @@
+第4章 谓词、特质和接口 心77
+限于完全的静态绑定呢？接口正是基于这一需求诞生的。
+接口与特质存在相似之处，实际上接口的功能是基于特质实现的。接口可对方言、操作、
+类型及属性进行定义。鉴于方言接口的使用方式较为特殊，本节依据使用方式将接口分为两
+类：方言接口以及操作、属性与类型接口。下面进行详细介绍。
+4.3.1 方言接口
+在 MLIR 中，每一种方言都代表着一种特定的IR，不同的IR 承担着不同的功能。尽管如
+此，不同方言之间仍可能存在某些共性。例如，内联这种优化方式能够适用于多种方言，但
+不同方言对内联的处理方式各有差异。
+针对这种情况，为满足实际需求，MLIR 定义了一个方言接口，即 Dialectinlinerinterface。
+凡是打算实现内联功能的方言，都需实现该接口中的相关API，从而通过动态绑定接人统一
+的优化框架。
+1. 接口定义
+MLIR 框架定义了方言接口基类 DialectInterfaceBase：：Base，开发者自定义的方言接口
+需继承自该基类。不同的方言可通过继承方言接口来实现方言特定的处理逻辑。例如，方言
+内联接口的定义如代码清单4-10所示。
+代码清单4-10 方言内联接口的定义
+11方盲的内联接口
+class DialectInlinerInterface：
+public DialectInterface：：Base<DialectInlinerInterface>（
+/*如果区域sIC能够内联到区域dst中则返回true，参数valueMapping包含区域szc中所有要重映射的
+值，可用于判断初始基本块的参数能否替代区域sIc中的值*/
+virtual bool 1sLegalToInline （Region *dest,Region *src，
+IRMapping &valueMapping）const｛
+return false；
+）
+）；
+清单411 所示。
+依据内联接口，不同方言能够进行特例化实现。比如，affine 方言内联接口的实现如代码
+代码清单 4-11 affine 方言内联接口的实现
+struct AffineInlinerInterface :public DialectInlinerInterface （
+11方盲affine有特的内联约束，这里忽略具体实现
+bo01 1sLegalroInline （Region *dest,Region *srC，
+IRMapping &valueMapping）const final（
+…
+）；

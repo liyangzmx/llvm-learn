@@ -1,0 +1,39 @@
+第9章优化方言心
+183
+semi-affine-map-inline
+：：= dim-and-symbo1-value-1ists‘->'multi-dim-semd-affine-expr
+semi-affine-map-id ：：=^#•suffix-id
+1/半仿射映射
+semi-afne-map ：：= semi-affne-map-id | semi-affne-map-inline
+例如，存在一个半仿射映射，其属性表示为 affine_map<（d,d.）Iso］->（do, dl +So, d-So- 1，
+4*d+d）>。该示例定义了一个从二维空间到四维空间的仿射变换，其中二维输人为d、d，
+so表示符号变量（所谓符号变量，指的是在循环外部定义的变量）。经变换后得到的四维输出
+分别为do、di +So、d-so-1、4*d+d。由此可见，四维输出的每一维均是输人变量的线
+性变换组合。
+3. 应用示例
+仿射映射和半仿射映射主要用于 affine 方言的操作中。以 affine 方言的for 循环操作为例，
+该操作就用仿射映射来定义循环边界。affine.for 循环操作的语法定义如代码清单9-30所示，
+其语法结构通常包含循环变量的上界、下界、步长等关键信息。这些参数通过仿射映射的规
+则进行计算和变换，以实现精确的循环控制。
+代码清单 9-30 affine.for 循环操作的语法定义
+/*fOr操作定义，包括循环下界（1owez-bound）、循环上界（uppez-bound）、循环步长（step）以及（J
+包含的负载IR*/
+operation
+'affine.for’ssa-id ‘=、lower-bound 、to’upper-bound
+（'step•integer-literal）？，（、op*，）、
+1/循环下界可以是三元表达式。如果包含max关键字，将从仿射映射属性中获取值或者变量
+：：=‘max'？ affine-map-attribute dim-and-symbol-use-1ist | shorthand-bound
+//循环上界可以是三元表达式。如果包含min关键字，则从仿射映射属性中获取值或变量
+upper-bound：：='min'？ affine-map-attribute dim-and-symbol-use-1ist | shorthand-bound
+shorthand-bound：：= ssa-id |
+‘-'？integer-1iteral
+9.2.3
+部分操作分类与说明
+affine 方言定义了16个操作，这些操作可分为3类，具体说明如下。
+1. 循环结构表达
+循环结构表达操作用于构建和控制程序执行流程，包括如下4种操作。
+口 for：循环操作，支持带步长的选代控制。
+口 if：条件分支操作，根据仿射条件执行路径选择。
+parallel：并行循环操作，用于表达可并行执行的循环。
+yield：区域终止操作，用于标记区域的结束位置。例如，if、parallel 等操作定义
+了代码区域，在代码区域尾部需要有 yield 操作。

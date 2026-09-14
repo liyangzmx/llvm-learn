@@ -1,0 +1,30 @@
+第9章 优化方言必193
+否则选择pass_through 对应的数据。
+口 multi_reduction：对多维向量执行归约（降维）操作，生成新的向量。
+口 reduction：对一维向量执行归约（降维）操作，通过add、mul、min、max、and、or
+等运算生成标量。
+口 scan：扫描操作，对n维向量沿着某一维度执行一定方式的归约操作，生成新
+向量。
+口 shuffle：将两个输入向量合并后，根据指定掩码生成新的向量。
+step：生成一个 index 类型的向量，结果向量是原向量按照索引展开后的向量。
+（9）其他
+其他操作包括print、yield等。
+口 print：向量内容打印操作，用于调试和测试。
+口
+yield：终止操作，用于终止某些 vector 方言中定义的区域。
+9.3.3 上下游关系
+vector 方言的上游包括linalg、tensor、affine 等多种方言。当这些上游方言需要进行降级
+或优化操作时，可以借助 vector 方言所提供的操作来实现。vector 方言的下游则涵盖了 gpu、
+ar_sme、scf、1lvm 以及 spirv 等方言。vector 方言与上下游方言之间的关系如图9-8所示。
+vector
+gpu
+arm_sme
+图9-8
+vector 方言与上下游方言之间的关系
+其中部分下游方言仅承载特定的降级功能，具体说明如下。
+口 gpu 方言：主要负责降级 vector 方言中 contract 操作以及 transfer_read 和 transpose
+组合形式的操作，从而可以使用gpu 方言中的矩阵相关指令。
+scf 方言：主要负责将 vector 方言中 transfer_read、transfer_write 操作降级为scf
+方言中的循环表达。
+口 arm_sme 方言：主要用于将 vector 方言中 broadcast、splat、outerproduct、load、store、
+transpose、transfer_read、transfer_write、extract、insert 操作降级为与 SME（Scalable

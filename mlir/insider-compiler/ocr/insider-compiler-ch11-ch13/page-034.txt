@@ -1,0 +1,42 @@
+第12章 元编程方言
+269
+func.func @second （）（
+"test.bar"（）：（）-> （）
+return
+func.func private @third（）
+module attributes （transform.with_named_sequence）（
+transform.named_sequence @__transform_main （%arg0：！transform.any_op）（
+%0 = transform.structured.match ops （［"func.func"］）in %argo ：（！transform.any_
+op）->！transform.any_Op
+%1:3 = transform.split_handle %0：（Itransform.any_op） -> （Itransform.any_op，
+Itransform.any_op，！transform.any_op）
+%2 = transform.structured.match ops（［"test.foo"］）in %1#0：（ltransform.any_
+op） -> ！transform.any_op
+%3 = transform.func.cast_and_cal1 @second before %2 ：（！transform.any_op） ->
+Itransform.any_Op
+%4 = transform.func.cast_and_cal1 %1#2 after %2 ： （Itransform.any_op，
+Itransform.any_op）->！transform.any_op
+transform.yield
+由代码清单12-1 可知，要使用 transfor 方言，需根据业务代码（即负载I）编写变
+换IR，而变换代码作用的对象正是业务代码。鉴于变换代码同样属于 MLIR 代码，因而也需
+能被 MLIR 工具链读取与识别。为此，MLIR 框架引入了一个单独的优化 Pass—transfor-
+interpreter，其主要任务是解析并运行变换代码。
+transfor 方言的执行原理如图12-1所示。
+transform-interpreter
+变换代码序列
+处理
+返回
+/代码序列中的操作需要实
+现apply0方法，该方法包含<
+处理负载IR的具体逻辑
+负载代码序列
+逐一运行
+图 12-1
+transform 方言的执行原理
+从代码清单 12-1 中还能够看出，transfor 方言的核心使用方式是通过编写 MLIR代码来
+对目标代码进行优化。为了在本书中表述方便，笔者引人了“锚点操作”这一概念，特指在
+transform 方言中用于匹配或查找目标的操作。例如，在代码清单 12-1 的变换 IR中，func.func
+操作就是锚点操作。
+变换 IR可能会用到不同类型的锚点操作，主要包括操作和值（通常是操作的返回值），
+它们均使用句柄来表示。此外，变换过程中还会用到参数，参数一般为属性。例如，在语
+句 %0 = transform.structured.match ops ｛［"func.func"］｝ in %argO ： （ltransform.any_op）-> Itransfor.

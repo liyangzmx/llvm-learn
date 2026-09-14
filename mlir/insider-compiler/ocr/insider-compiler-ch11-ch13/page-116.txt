@@ -1,0 +1,59 @@
+352
+第三部分 MLIR 实战项目剖析
+order = ［1,0］，hasleadingoffset
+= false）>，#tziton_gpu.shared_memory, mutable>
+%34 = triton_gpu.async_wait %20 （num = 2:132）
+%35 = triton_gpu.memdesc_subview %11［%c0_132，%c0_132，%c0_132］
+memdesc<2x32x128xf16，
+#triton_gpu.sharedslvec = 8,perPhase = 1,maxPhase
+order =［1,01,hasLeadingoffset = false）>，#triton_gpu.shared_memory,mutable〉 ->
+！tt.mendesc<32×128xf16，#triton_gpu.shared<（vec = 8,perPhase = 1,maxPhase = 8，
+order = ［1,01,hasLeadingoffset = false）>，#triton_gpu.shared_memory,mutable>
+%36:11 = scf.fOr %arg5 = %argo to %argl step %arg2 iter_args （%arg6 = %23， %arg7
+= %24，%arg8 = %cst_1，%arg9 - %c1_132，%arg10 = %00_132，
+%arg11 = %33，%arg12 =
+%34，%arg13 = %35，%arg14 = %34，%arg15 = %28，%arg16 = %32）->（tensor<128×32x!tt.
+Ptr<f16>，#triton_gpu.blocked<（sizeRerThread = ［1, 4］， threadsPerWarp = ［4,8］，
+warpsPerCTA =［4,11,order = ［1,011>>，tensor<32x128xltt.Ptr<f16>，#riton_
+gPu.blocked<（sizePerThread = ［1,4］，threadsPerWarp = 〔1,32］， warpsPerCTA = ［4，
+11,order = ［1,011>>，tensor<128×128xf32，#triton_gpu.nvidia_mma<lversionMajor
+= 2,versionMinor = 0, warpsPerCTA =［4,1］， instrShape = ［］｝>>，132，
+memdesc<128x32xf16，#triton_gpu.shared<（vec = 8,perPhase = 2,maxPhase = 4,order
+=［1,01,hasleadingoffset = falsel>，#triton_gpu.shared_memory,mutable>，！triton_
+gpu.async.token，！tt.memdesc<32x128xf16，#triton_gpu.shared<（vec = 8,perPhase
+1,maxPhase = 8, order = ［1, 01,hasLeadingoffset = falsel>， #triton_gpu.shared
+memory，
+mutable>，！triton_gpu.async.token，！triton_gpu.agync.token，！triton_gpu.
+async.token）
+［
+%38 = azith.muli %arg2，%c2 :index
+%39 = arith.subi %argl，%38:index
+%40 = arith.cmpi slt，%arg5，%39:index
+%41 = triton_gpu.local_load %arg11 token %arg12 :Itt.memdesc<128x32xf16，
+#triton_gpu.sharedslvec - 8, perPhase = 2, maxPhase - 4, order = ［1，
+01,hasleadingoffset - falsel>， 枇riton_gpu.shared_memory, mutable> ->
+tensor<128x32xf16，#triton_gpu.blocked<（sizePerrhread = ［1,4］， threadsPerNarp =
+［4,8］，warpsPerCTA = ［4,1］，order = ［1,0］）>>
+%42 = triton_gpu.convert_layout %41:tensor<128x32xf16，#riton_gpu.
+blocked<（sizePerThread = ［1, 4］，
+threadsPerWarp =［4、8］，warpsPerCTA =［4,1］、
+order =［1,011>>-> tensor<128x32xf16，#triton_gpu.dot_op<lopIdx = 0, parent
+#triton_gpu.nvidia_mma<（versionMajor = 2, versionMinor = 0, warpsPerCTA = ［4,1］，
+instrShape = ［］｝>，kWidth = 2｝>>
+%43 = triton_gpu.local_load %arg13 token %arg14 ： ！tt.memdesc<32×128xf16，
+#triton_gpu.sharedslvec= 8,perPhase = 1,maxPhase = 8, order = ［1，
+01,hasLeadingoffset = falsel>，枇riton_gpu.shared_memory, mutable> ->
+tensor<32×128xf16，#triton_gpu.blocked<（sizeRerrhread = ［1, 4］， threadsPerWarp =
+［1,32］，warpsPerCTA = ［4,11,order = ［1,011>>
+%44 = triton_gpu.convert_layout %43:tensor<32x128xf16， #riton_gpu.
+blocked<［sizePerThread = ［1, 4J、
+threadsPerWarp = ［1,32］，warpsPerCTA =［4,1］、
+order = ［1, 011>> -> tensor<32x128xf16， #triton_gpu.dot_ops（opIdx = 1, parent =
+#triton_gpu.nvidia_mma<lversionMajor = 2, versionlinor 0, warpsPerCTA = ［4,11，
+instrShape = ［］）>，kWidth = 2）>>
+%45 = tt.dot %42，%44，%arg8:tensor<128x32xf16，#triton_gpu.dot_ops（opIdx =
+0,parent = #triton_gpu.nvidia_mna<（versionMajor = 2, versionMinor = 0, warpsPerCTA
+=［4,1］，instrShape = ［］）>，kWidth = 2）2> *tensor<32x128xf16，#tziton_gpu.dot_
+opslopIdx - 1, parent = #triton_gpu.nvidla_mmas（versionajor = 2, versionMinor
+0,warpsPerCTA = ［4,1］，instrshape = ［］］>，kwidth - 2）2> -> tensor<128x128xf32，
+#triton_gpu.nvidia_mna<（versionMajor = 2, versionMinor = 0,warpsPerCTA = ［4，

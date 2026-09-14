@@ -1,0 +1,36 @@
+第14章 多面体编译理论概述 •385
+14.5.3 循环融合
+1、循环融合概述
+循环融合是指把两个或多个循环合并一个循环，以优化循环的执行过程。我们面临的
+第一个问题是：循环融合能带来哪些好处？通常而言，循环融合旨在提高缓存命中率。例如，
+当两个循环都访问同一段内存空间时，若将它们融合为一个循环，基于程序局部性原理，这
+段内存空同可在缓存中被重复访问，进而提升程序的执行效率。代码清单 14-6所示待执行
+循环融合的简单示例代码。
+代码清单 14-6 待执行循环融合的简单示例代码
+func.func @shouldfuse_raw_dep_for_locality（）1
+%m = memref.alloc（）：memref<10xf32>
+%cf7 = arith.constant 7.0:f32
+affine.for %i0 = 0 to 10｛
+affine.store %cf7，%m ［%i0］：memref<10xf32>
+］
+affine.for %il = 0 to 10 ｛
+%v0 = affine.load %m ［%i1］
+：memref<10×£32>
+］
+return
+在代码清单 14-6中，两个 affine.for 循环均访问了变量%m。若将这两个循环融合为一个
+循环，则缓存命中率将会提高，进而提升程序的执行性能。执行循环融合后的结果如代码清
+单14-7所示。
+代码清单 14-7 执行循环融合后的结果
+module｛
+func.func @should_fuse_raw_dep_for_1ocality（） 1
+%alloc = memref.alloc （）：memref<1xf32>
+%cst = arith.constant 7.000000e+00: f32
+affine.for %argo = 0 to 10 ｛
+affine.store %cst，%alloc［0］：memref<1xf32>
+%0 = affine.load %alloc［0］： memref<1xf32>
+return
+由此，我们能得出一个重要结论：进行循环融合的首要条件是内存访问存在依赖，这样
+才有可能提升程序执行效率。除此之外，还有一些其他问题需要考虑，例如，当融合发生在
+多重循环中时，融合后的代码应置于何处？能否自动计算循环融合的收益？当多个待融合的
+循环边界不完全相同时，能否提取公共部分进行融合？

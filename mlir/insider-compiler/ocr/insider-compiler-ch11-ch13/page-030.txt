@@ -1,0 +1,47 @@
+第11章 目标输出方言 必265
+3.优化和变换
+当前，nvvm 方言并没有自己的优化 Pass。
+4. 降级示例
+异步复制操作。
+代码清单 11-13展示了 nwm 方言到 1lvm 方言的降级过程，该示例使用了nvvm 方言中的
+代码清单 11-13 nvvm 方言到 Ilvm 方言的待降级代码
+func.func Btma_1oad（%tmaDescziptor: 111vm.ptr， %dest:111vm.ptr<3>，%barrier：
+I11vm.ptr<3>，%crdo:132，%crdl:132，%crd2: 132，%crd3: 132，%off0: 116， %otf1：
+116，%ctamask :116，%cacheHint :164，%p :11）（
+nvvm.cp.async.bulk.tensor.shared.cluster.global %dest，%tmaDescriptor，
+%barzier，
+box［%crd0，%crd1，%crd2］
+im2co1［%off0］
+multicast_mask = %ctamask 12_cache_hint =
+%cacheHint：！11vm.ptr<3>，！11vm.Ptr
+nvvm.cp.async.bulk.tensor.shared.cluster.global %dest，%tmaDescriptor，
+%barrier，
+boxl%crdo，%crd1，%crd2］ im2co11%off0］ multicast_mask = %ctamask 12_cache_hint =
+%cacheHint predicate = %p ：！11vm.ptr<3>，111vm.ptr
+return
+使用 mlir-opt 工具并传人 nvvm-to-llvm 参数对代码清单 11-13中的代码进行降级处理后，
+所得到的结果如代码清单11-14所不。
+代码清单 11-14 降级为 Ilvm 方盲后的结果
+module（
+func.func @tma_
+load（%argo:I11vm.ptr，%arg1：！11vm.ptr<3>，%arg2: I11vm.ptr<3>，
+%arg3: 132，%arg4：
+132，%arg5:132， %arg6: i32， %arg7: 116 %arg8: 116 %arg9: 116，
+%arg10: 164，%arg11: 11）1
+11vm.inline_asm has_side_effects asm_dialect = att "cp.async.bulk.tensor.3d.
+shared：：cluster.global.mbarrier：：complete_tx：：bytes.im2col.multicast：：cluster.
+I2：：cache_hint［$0］，［SI，（$2，$3，$4）］，［$51,1$6），S7，S8；"，“I,1，工，工 ，h,h 1"
+%argl，%argo，%arg3，%arg4，%arg5，%arg2，
+%arg9，%argl0：（111vm.ptr<3>，
+！11vm.ptr,132,132,132，！11vm.ptr<3>，116,116,i64）->（）
+11vm.inline_asm has_side_effects asm_dialect = att "@s9 cp.async.bulk.
+tensor.3d.shared：：cluster.global.mbarrier：：complete_tx：：bytes.im2co1.
+multicast：：cluster.L2：：cache_hint［S0］，［$1,1$2，$3，$4）］，［$51,1$6），S7，S8："，
+"I, 1,E,E,I,E,h,h,l,b"%argl，
+%arg0，%arg3，%arg4，%arg5，%arg2，%arg7，%arg9，
+%arg10，%arg11：（111vm.ptr<3>，111vm.ptr,132,132,132,111vm.ptr<3>， 116, 116，
+164,11）->（）
+return
+代码清单11-13使用nvvm 方言中的操作，通过nvvm.cp.async.bulk.tensor.shared.cluster.
+global 指令封装 TMA 操作，隐藏了硬件指令的具体格式。相比之下，代码清单 11-14采用了
+棵PTX内联汇编，通过 1Ivm.inline_asm 直接嵌入了原始的PTX指令字符申，从而暴露了完

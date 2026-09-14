@@ -1,0 +1,56 @@
+第6章 操作匹配与重写机制
+109
+操作的输出，其类型分别记为 Sub-0p1 与Sub-0p2。进一步假设 Sub-Op1 也有两个操作数，
+分别为 Operand2 和 Sub-Op3。若要匹配该锚点操作，
+本质上就是在整个图中匹配相应子图，如图6-1 所示。
+MLIR 定义了 Pattem类来描述模式。其中，Pattem
+（Operation
+类所包含的数据成员主要为匹配所需的基础信息，
+涵盖匹配成本、待匹配目标以及匹配后生成的操作。
+在此基础上，MLIR 进一步派生出了 RewritePattem
+Operandl
+Sub-Op1）
+Sub-Op2）
+类，该类扩展了 matchO、rewriteO、matchAndRewriteO
+等成员函数。此外，为便于社区开发者使用，MLIR
+还定义了 ConversionPatter（继承自 RewritePattern）、
+Operand2
+Sub-Op3）
+OpRewritePattern、OpInterfaceRewritePattern、
+OpTraitRewitePattem 等专用模式类，分别用于支持类
+图6-1 待匹配操作的结构示意图
+型转换、匹配具体操作、匹配拥有特定接口的操作以
+及匹配具备某种特质的操作。目前，Patter 类的继承结构如图 6-2所示。
+Pattem
+RewritePattem
+ConvcrsionPattcm
+OpOrlnterfaccRcwrit-
+cPattcmBasc
+OpTraitRewritcPatte-
+m
+RcwritcPattcrn WithC.
+onvcrtcr
+UnrollElcmcntwiscP-
+attcm
+CastAwayElcmentwi-
+seLcadingOncDim
+SortCommutativeOp-
+erands
+LinalgRewricPattem
+FoldAffincOp
+ConvertAnyElementwiseMappabl-
+cOpOnRanked Tensors
+OncToNConversionP-
+attcm
+One ToNOpConversi-
+onPattcm
+VectorizationPattem
+图6-2 Pattern 类的继承结构图
+模式定义有3种方式，本节重点介绍通过C++代码定义模式的方法，其余两种方法将在
+后续章节介绍。假设要定义一个名为 MyPattern 的模式，其实现如代码清单6-1 所示。
+代码清单 6-1 MyPattern 模式定义实现示例
+1/定义模式MyPattern
+class MyPattern:public RewritePattern（
+Public：
+1/定义MyPattern的构造方式，模式匹配的操作为MyOp
+MyPattern（PatternBenefit benefit, MLIRContext* context）

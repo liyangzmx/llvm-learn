@@ -1,0 +1,41 @@
+54
+第一部分 MLIR 基础知识
+11基本块标号由基本块ID和基本块参数组成，并以符号“：”结尾
+block-label
+：：- block-id block-arg-l1st？‘：、
+//基本块ID以符号
+：：= caret-id
+、^.suffix-id
+value-id-and-type ：：= value-id‘：'type
+/*基本块参数以符号“（”开头，以符号“）”结束，中间为参数类列，参数列表中的参数以符号“，”向隔*/
+value-id-and-type-list ：：= value-id-and-type（'，、value-id-and-type）*
+block-arg-list ：：= ．（’value-id-and-type-11st？ ，）、
+基于上述文法，MLIR 框架能够较为轻松地完成序列化和反序列化操作。
+3.4 方言
+方言作为操作、型和属性的管理者，首要任务是定义自身，随后将操作、类型以及属
+性注册到该方言中，以达到管理目的。本节以内建方言为例，对具体定义的类型、属性和操
+作展开介绍。
+3.4.1 定义
+下面以 arith 方言为例，对方言的定义展开介绍。
+1. 在TD 中定义方言
+arith 方言在 TD中的定义如代码清单3-30所示。
+代码清单3-30 arith 方盲在TD 中的定义
+def Arith._Dialect : Dialect （
+let name = "arith"；
+let cppNamespace = "：：mlir：：arith"；
+let description = ［1
+1/方盲名
+1/cpp代码的命名空间
+//描述信息
+.。
+）］；
+let hasConstantMaterializer = 1；
+1/生成常量操作的函数
+let useDefaultAttributePrinterParser = 1； 1/解析属性的函数
+代码清单3-30的说明如下。
+name：字段名称，是方言所管理的操作、类型和属性的命名空间。例如，arith 方
+言中的操作“op”都可以通过形如“arith.op”的格式访问。
+囗
+cppNamespace：生成C++代码时所使用的命名空间。
+description: arith 方言的描述信息。
+口 hasConstantMaterializer： 表明 mlir-tblgen 工具会为 arith 方言生成一个名为 mater-

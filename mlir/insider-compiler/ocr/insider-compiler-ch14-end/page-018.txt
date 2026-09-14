@@ -1,0 +1,64 @@
+384
+第四部分 MLIR 中的数学知识与应用
+（续）
+约束
+变量
+序号
+siore._arg3 %iore._argA %sre_ arg5 %dst_arg3 %ast_arg4 %ist_ arg5 常数项
+16
+0
+0
+0
+0
+0
+-1
+4095
+约束
+关系
+备注
+>=0
+17
+0
+0
+-1
+0
+0
+1
+-1
+>=0
+%dst_arg5 <=4095
+顺序约束%dst_args >=%StC_
+arg5 + 1
+6）约東求解。运用整数规划对约束进行求解，具体求解过程将在第15 章进行介绍，此
+处暂不展开。若约束关系有解，则表明内存访问存在依赖；若约束关系无解，那就意味着内
+存访问不存在依赖。
+7）计算方向向量。对于存在内存访问依赖的约束，可进一步计算方向向量。方向向量在
+循环切块等优化操作中具有一定作用。不过，循环并行优化通常并不涉及方向向量，此处暂
+不讨论。
+注意：在开展内存依赖分析时，循环内部定义的局部变量无须进行分析。
+2．代码并行变换
+对代码清单14-4进行分析后可知，对于load 和 store 操作，最外面的两层循环不存在内
+存访问依赖；但在最内层循环中，由于顺序约束的缘故，load 和store 存在内存访问依赖。因
+此，可对最外两层循环进行并行处理。并行的方法颇为简单，只需使用 affine.parallel 操作替
+换 affine.for 操作即可。至于如何对 affine.parallel 操作进行处理，可依据硬件信息进行进一步
+优化。此处执行循环并行后得到的结果如代码清单 14-5所示。
+代码清单 14-5 代码清单 14-4执行循环并行后的结果
+func.func @max_nested_1（%argo:memref<4096x4096x f32>，%argl: memref
+<4096x4096x£32>，%arg2:memref<4096x4096x£32>）1
+%alloc = memref.alloc（）：memref<4096x4096x£32>
+affine.parallel （%arg3）
+= （0） to（4096）｛
+affine.paralle1 （%arg4）=（0） to （4096）（
+affine.for %arg5 = 0 to 4096 ｛
+%0 = affine.load %argo ［%arg3， %arg5］
+： memref<4096x4096xE32>
+%1 = affine.load %arg1 ［%arg5，%arg4］
+：memref<4096x4096x£32>
+%2 = affine.load %alloc［%arg3，%arg4］：memref<4096x4096xf32>
+%3 =
+arith.mulf %0，%1：£32
+%4
+= arith,addf %2，%3：£32
+affine.store %A，%alloc［%arg3， %arg4］
+： memre£<4096×4096×£32>
+return

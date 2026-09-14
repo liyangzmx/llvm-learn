@@ -25,3 +25,5 @@
 | [附录 B BPF 介绍](inside-llvm-codegen-appendix-b.md) | 420–425 |
 | [附录 C Pass 的分类与管理](inside-llvm-codegen-appendix-c.md) | 426–431 |
 | [书后推荐阅读、作者简介与封底](inside-llvm-codegen-backmatter.md) | 432–435 |
+
+图表完整性与逐章修复记录见 [原文转换完整性复核](../review/origin-completeness.md)。原表直接嵌入，表格文字在展开项中保留；特殊字体公式的原貌位于对应页末。

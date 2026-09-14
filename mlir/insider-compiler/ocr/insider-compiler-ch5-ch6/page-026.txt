@@ -1,0 +1,60 @@
+116
+第一部分 MLIR 基础知识
+中，一个操作会从头到尾依次遍历所有相关模式并执行。只有在模式匹配成功或者遍历完所
+有模式后，才会返回并执行下一个操作。
+迭代数加！
+迭代次数超过阈值
+否
+结束
+是
+收来待匹配的Op
+1）自底向上收集Op。每个Op的祖先节点也会加人到匹配列表中：
+Opn.Opn-~paronl, Opn->parent->Ancestor，..，Opl, Opl->parent，
+opl-2paront-anccstor.
+2）自顶向下收集Op。每个Op的祖先也都会加人到匹配列表中：
+Opl,Opl->parcnt,opl->parent->nncestor.op2..
+䒑
+对待匹配的Op依次进行匹配。匹配时为了保证Dcf-Use关系，会
+保证Op从上到下依次匹配
+如果配置了Rogion优化，
+则执行Rcgion优化
+否
+是
+IR发生 化
+是
+worklist不为空或将
+IR修改次数不
+超过阈偵
+从worklist尼部取一个Op
+Op已经死亡
+（没有使用，并且不包
+含负面影响）
+将Op的操作数添加到worklist中，
+删除Op以及Op的子操作
+执行折登处理
+通过PattcmAppllicator执行模式
+的matchAndRcwrite（）函数
+如果成功，表示IR有修改
+且IR修改次数增加
+结束
+图6-4 贪婪匹配的执行流程图
+（2） MultiOpPatterRewriteDriver 的实现
+MultiOpPattemRewriteDriver 的实现主要由 applyOpPatternsAndFoldO 函数完成，其执行流
+程与 applyPattersAndFoldGreedily0 函数极为相似，其主要区别在于前者能够接收一组操作作
+为匹配输人。这些操作可能位于同一个区域，也可能分属不同区域。当它们同属一个区域时，
+处理方式与 applyPattersAndFoldGreedilyO 类似，在添加、删除、修改操作时也可以对同一区
+域内的其他关联操作进行匹配与重写。然而，当这些操作不属于同一个区域时，系统仅会对
+所传人的指定操作进行匹配与重写，不会执行贪婪匹配。
+下面通过一个例子来演示贪婪匹配的工作原理，如代码清单 6-5所示。
+代码清单6-5 贪婪匹配的工作原理
+func.func @E （%argo:i1）｛
+%0 = arith.constant 0:132
+%if = scf.if %arg0 -> （132）
+scf.yield %0:132
+）else｛
+scf.yield %0 :132
+｛
+%dead_Leaf - arith.addi %if，%if:132
+return
+为对贪婪匹配机制进行测试，ML.IR 社区专门定义了 test 方言以及一些相关模式，不过
+本示例中并未用到这些具体模式。若想深入了解贪婪匹配的详细工作过程，可借助debug

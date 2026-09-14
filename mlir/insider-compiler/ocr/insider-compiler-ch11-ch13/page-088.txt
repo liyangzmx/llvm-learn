@@ -1,0 +1,47 @@
+第2步：为代码清单13-34 中循环所使用的参数%3和%5增加预取操作，得到的结果如
+代码清单 13-35所示，其中加粗的指令为新增指令。
+代码清单 13-35 经过 emitPrologue 处理后的结果
+module attributes（"triton_gpu.num-warps" = 4:132）（
+tt.func @matmu1_100p_mixed（%arg0: index， %arg1: index，
+%arg2: index，
+%arg3： Itt.
+ptr<f8E5M2>，%arg4: Itt.ptr<f16>） -> tengor<128x128xf32，#triton_gpu.nvidla_
+mma<（versionMajor = 2, verslonMinor = 0,warpsPerCTA = ［4,11,instrShape = ［112>1
+%cst = arith.oonstant dense<4>：tensor<16x128x132，#riton_gpu.
+blocked<｛sizePerThread -［1,41， threadsPerWarp = ［1,32］，warpsPerCTA = ［4,1］，
+%cst_o= arith.conatant densesa>：tensor<128x16x132，#riton_gpu.
+blocked<［sizePerThread =［1, 4］，threadsPerWarp = 〔4,8］， warpsPerCTA = ［4,1］，
+order = ［1,01）>>
+%cst_1 = arith.constant dense<0.000000e+00>：tensor<128x128xf32，#tr1ton_gpu.
+nvidla_mnas（verslonMajor - 2, verslonMinor = 0,warpsPerCTA = ［4,1］，instrShape =
+%cst_2 = arith.constant dense<0.000000e+00>：tensor<16x128xf16，#triton_gpu.
+blocked<lsizePerThread = ［1, 4］，threadsPerWarp = ［1,32］，warpsPeICTA = ［4,1］，
+%cst_3 = arith.constant densestrue>：tengor<16x128x11，#riton_gpu.
+blocked<lsizePerrhread = ［1,41,threadsPerWarp = ［1,321,warpsPerCTA = ［4,1］，
+order = ［1,01）>>
+%cst_4 = arith.constant dense<0.000000e+00>：tensor<128x16xf8E5M2，#riton_
+gPu.blocked<（sizePerrhread = ［1,4］，threadsPerWarp = ［4,81,warpsPerCTA = ［4,11，
+order = ［1,01）2>
+%cst_5 = arith.constant densestrue>：tensor<128x16x11， #riton_gPu.
+blocked<（sizePerThread = ［1, 4］，threadsPerWarp = ［A,81, warpsPerCTA = ［4, 11、
+order = ［1,01）>>
+%0 = tt.splat %arg3：Itt.Ptr<f8E5M2> -> tensor<128x16x!tt.Ptr<f8B5M2>，#riton_
+gpu.blocked<（sizePerThread = ［1,4］，threadsPerWarp = ［4,81,warpsPeICTA = ［4,1］，
+order = ［1,01）>>
+%1 = tt.splat %arg4:Itt.Ptr<£16> -> tensor<16x128x!tt.Ptr<f16>，#riton_gpu.
+blocked<（sizePerThread = ［1, 4］，threadsPerWarp = ［1、32］，warpsPerCTA =［4,1］，
+order = ［1,0］）>>
+%2 = tt.load %0，%cst_5，%cst_4:tensor<128x16x!tt.ptr<£8E5M2>，#triton_gpu.
+blocked<｛sizePerThread = ［1,41，threadsPerWarp =［4,81, warpsPerCTA = ［4， 1］，
+order = ［1,01）>>
+%3 = triton_gpu.local_alloc %2：（tensor<128x16xf8E5M2，#tziton_gpl.
+blocked<（sizePerThread = ［1,4］、 threadsPerWarp =［4,8］，warpsPerCTA =［4,1］，
+order = ［1, 01）>>） -> ！tt.memdesc<128x16xf8E5M2， #triton_gpu.shared<（vec = 2，
+perPhase = 2,maxPhase = 4, order = ［1,0］，hasLeadingoffset = false）>>
+- tt.load %1，%cst_3，%cst_2:tensor<16x128x!tt.ptr<f16>，#triton_gpu.
+blocked<（sizePerThread = ［1,4］， threadsPerWarp = ［1,32］， warpsPeICTA =［4，11，
+%5 = tr1ton_gpu.100a1
+-a110c %4：（tensor<16x128x£16，#riton_gPu.
+blocked<（sizePerThread = ［1, 4］，threadsPerWarp = ［1,32］，warpsPerCTA =［4,1］
+order = ［1,01）>>）-> Itt.memdesc<16x128xf16，#triton_gpu.shared<（vec - 2, perPhase
+= 2,maxPhase = 4, order = ［1,0］，hasleadingoffset - false）>>

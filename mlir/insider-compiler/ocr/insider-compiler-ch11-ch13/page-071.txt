@@ -1,0 +1,37 @@
+第13 章 Triton DSL 的设计与编译优化 必307
+（4） MMA布局
+MMA 布局用于描述D=tt.dot（A，B，C） 的输出张量D在寄存器里的布局，对应图13-5的
+核心（共享内存）中的寄存器。这个布局完全由硬件 tensor core 决定，其参数包括：
+versionMajor:1表示第一代 tensor core，即 Volta 架构；2表示第二代 tensor core，
+如 Turing/Ampere 架构；3表示第三代 tensor core，即 Hopper 架构。
+versionMinor：每一代 tensor core 都有几种不同的布局。
+warperTileSize/blockTileSize： 表示张量如何被划分到线程束中。
+（5） slice 布局
+slice 布局通过给定的父布局和 dim 维度来压缩指定的维度。如果 dim =0，则会将不同列
+的数据组合在一起，形成新的布局；如果dim =1，则会将不同行的数据组合在一起，形成新
+的布局。
+（6） dotOperand 布局
+dotOperand 布局用于描述 Triton 中矩阵乘法运算 D=t.dot（A, B, C）的参数A和B的布局，
+即它们在线程的寄存器或者在共享内存中的分布情况。需要注意的是，在NVIDIA GPU的
+Hopper 之前的架构中A和B都放在寄存器中；在 NVIDIA GPU 的 Hopper架构中，A可以从
+寄存器或者共享内存中读取，B总是从共享内存中读取。
+dotOperand 布局有如下两个参数。
+口 opldx:0表示矩阵A，1表示矩阵B。
+口 parent： 表示D 的布局。
+3. 数据布局之间的转换
+Triton 定义了6种数据布局，这6种布局各有不同的使用场景，这也意味着不同的数据布
+局存在转换的可能。下面给出不同数据布局之间的转换方法。
+1）使用 triton_gpu.local_alloc 操作将 blocked 布局的数据加载到 shared 布局中，如代码清
+单13-12所示。
+代码清单 13-12 从blocked 布局到 shared 布局的转换
+11定义blocked布局
+#AL = #triton_gpu.blocked<（sizePerrhread = ［1,41,threadsPerWarp = ［4，
+81，
+warpsPerCTA = ［4,11,order = ［1,01）>
+1/定义A在共享内存中的shared布局
+#A_SHARED= #triton_gpu.shared<（vec = 2, perPhase = 2, maxPhase = 4, order = ［1，
+011>
+1/在T tonGPU方言中，10ca1_a11oc的输入是blocked布局，返回结果为shazed布局
+82=triton_gpu.1ocal_al1oc 81：（tensor<16x16xf16，#AI>）-2 Itt.
+mendesC<16×16xf16，#A_SHARED，
+#triton_gpu.shared_memory>

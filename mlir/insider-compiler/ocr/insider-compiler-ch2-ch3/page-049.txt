@@ -1,0 +1,77 @@
+64
+必
+第一部分 MLIR 基础知识
+diagEngine
+allowUnregisteredDialects
+threadinglsEnabled
+printOpOnDiagnostic
+printStackTraceOnDiagnostic
+thrcadPool
+ownedThreadPool
+abstractDialectSymbolAllocator
+operations
+registeredOperations
+sortedRegisteredOperations
+loadedDialects
+dialectsRegistry
+operationinfoMutex
+affineUniquer
+registeredIypes
+tpeUniquer
+『8ESM2TY
+indiy
+noneType
+registeredAttributes
+attributeUniquer
+falseAttr
+trueAttr
+unitAttr
+………
+cmptyStringAttr
+dialectReIStrAttrMutex
+dialectReferencingStAttrs
+distinctAttributeAllocator
+诊断信息引擎
+允许动态加 方言
+允许多线程
+＞可选字段
+出错时打印Op详细信息
+出错时打印堆𣏾跟踪信息
+外部提供给MLIR Context的线程池
+MLIR内部托管的线程池
+分配器，用于分配类型和属性
+所有Op的信息，包括已注册和未注册Op，其中未注册Op指的是动态加 的Op。
+注意：这里只是Op的信息，而不是Op对象。也可以根据Op信息创建对象
+所有已注册Op的信息
+对注册Op信息进行排序后的结构，方便查找Op信息
+所有已经加载的方言
+方言注册器，用于动态加载方言
+Op信息锁，在多线程运行时只有一个线程可以往Op信息中添加对象
+仿射信息生成器，用于生成仿射信息，如Map、Expr、IntegerSet等
+所有已经注册的方言类型。这里存储的是类型对象，说明类型对象是全局管理的
+类型存储器，支持动态类型的生成与管理
+I8E5M2类型对象
+intl类型对象
+基础类
+型对象
+LLVM支持的基础类型对象
+None类型对象
+所有已经注册的方言属性。这里存储的是属性对象，属性对象由全局管理器统一维护
+属性存储器，支持动态履性的生成与管理
+false風性对象
+true属性对象
+基础屁
+性对象
+unit属性对象
+未知屆性对象、空字典属性对象等
+cmptyString属性对象
+锁对象，用于控制dialectReferencingStA ttrs添加对象
+方言属性字符信息，用于支持方言的延迟创建机制
+字典厨性管理器、用于生成字典屆性对象
+图3-8 MLIRContext 的内存布局示意图
+最后，简单总结一下一般开发者开发 MLIR 方言的方式，示例如代码清单 3-37 所示。
+代码清单3-37 方言开发示例代码
+1/定义DialectRegistry对象
+DialectRegistry registryi
+//注册需要使用的方盲，这里使用openAcc、affine等
+registry.insert<acc：：OpenACCDialect，

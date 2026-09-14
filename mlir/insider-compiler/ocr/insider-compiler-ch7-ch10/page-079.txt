@@ -1,0 +1,39 @@
+第二部分 MLIR 方言详解
+87 = vector.tranefer_read %extracted_slice［%c0_8，%c0_8］，%cst （permutat1on_
+map = #map2］：tensor<8x1xf32>， vector<8x［16］×1x£32>
+%cst_9= arith.constant 0.000000e+00:f32
+88 = vector.create_mask %c1_7，%dim :vector<1x［16］xi1>
+89 = vector.mask 88 1 vector.transfer_read %extracted_slice_31%c0_8， %c0_81，
+%cst_9（in_bounds = ［true, true, truel， permutation_map = #map3）：tensor<1x?xf32>，
+vector<8x［16］x1xf32>〕：vector<1x［16］xil> -> vector<8x ［16］ xlxf32>
+%cst_10 = arith.constant 0.000000e+00：£32
+810 = vector.create_mask %c8_5， %dim :vector<8x［16］xi1>
+811 = vector.mask 810 ｛ vector.transfer_read %extracted_slice_41%c0_8， %c0_81，
+%cst_10 lin_bounds = ［true, true］）：tensor<8x?xf32>，vector<8x［16］ xf32>）：vector<8x［16］
+xi1> -> vector<8x［16］×f32>
+812 = arith.mulf %7，%9:vector<8x［16］x1xf32>
+813 = vector.create_mask %c8_5，%dim， %c1_7 : vector<8x［161x1x11>
+814 = vector.mask 813 | vector.multi_reduction <add>，%12， %11 ［2］：vector
+<8×［16］x1xf32> to vector<8x［16］xf32>〕：vector<8x［16］x1xi1> -> vector<8x［16］xf32>
+%c0_11 = arith.constant 0 :index
+815 = vector.mask 810 ｛ vector. transfer_write %14， %extracted_slice_41%c0_I1，
+%c0_11］ lin bounds - Itrue, truel）：vector<8x［16］xf32>， tensor<8x?xf32> ）：
+vector<8x ［16］xi1> -> tensor<8x?xf32>
+%16 = affine.apply #map1 （%3）
+%17 = affine.apply #map1（%3）
+%inserted_slice = tensor.insert_slice %1.5 into %arg8 ［%arg3， %arg5］ ［8， %31
+［1,1］：tensor<8x?xf32> into tensor<1024x2000xf32>
+scf.Yield %inserted_slice : tensor<1024x2000xf32>
+scf.yield %2:tensor<1024x2000xf32>
+scf.yield %1 ： tensor<1024x2000xf32>
+return %0: tensor<1024x2000xf32>
+可以看到，代码清单9-39内的矩阵乘法操作linalg.matmul 被转换成了掩码向量运算：先
+使用 vector.transfer_read 从分块后的 linalg-matmul 操作数中读取大小为8×［16］×1×t32的问
+量块，然后使用 arith.mulf 操作和 vector.multi_reduction <add>操作组合完成矩阵乘法功能，
+最后用 vector.transfer_ write操作将运算之后的结果写回相应空间。原本 linalg.matmul操作需
+要被降级为多重循环，而转换后的这些掩码向量操作在一些向量硬件上存在与之对应的高效
+处理措令，从而实现了性能上的提升。
+9.6 本章小结
+本章详细介绍了MLIR 框架所提供的4种优化方言：linalg、affine、vector 以及 bufferizationo
+它们处于方言体系的中间位置，用于向上承接外部应用以及tosa 方言的接人，并在框架内部执
+行优化处理，向下达成降级操作。

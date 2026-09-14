@@ -1,0 +1,42 @@
+158
+必
+第二部分 MLIR 方言详解
+不存在逻辑降级关菜，所以笔者没有将 arith 和 tensor 方盲作为 linalg方盲的上游方盲。此外，社区软为
+活跃的 stablehlo、onnx 等高级方盲也都存在降级为linalg 方盲的完整路径。
+2. 降级为 std方言
+将linalg 方言的操作降级为自定义算子库也是实际中常用的一种优化手段。代码清单9-1
+展示了将 linalg 方言降级为 std 方言的例子，代码中包含一个 linalg.dot（点乘）操作。
+代码清单9-1 linalg 方言降级为std 方言的例子
+Func.func edot （%arg0: memref<？xf32,strided<［1］，offset ：？>>，
+%argl:memref<？xf32,strided< ［1］，offset ： ？>>，
+%arg2:memref<f32>）1
+1inalg.dot ins （%argo，%arg1: memref<？xf32,strided<［1］，offset： ？>>，
+memref<？xf32,strided<［1］，offset：？>>）
+outs （%arg2:memref<f32>）
+return
+调用mlir-opt 工具并传人参数 convert-linalg-to-std 对代码清单9-1中的代码进行编译后，
+linalg.dot 操作被降级为对函数 linalg_dot_viewsxt32_viewsxt32_view:320 的调用，结果如代码
+清单9-2所示。此类被调用函数通常由开发者自行实现，属于专用的高性能函数库。
+代码清单9-2 降级为 std 方言后的结果
+func.func private @linalg_dot_viewsxf32
+_viewsxf32_viewf32 （memref<？xf32,strided<［？1，
+offset： ？>>，memref<？xf32,strided<［？］，offset：？>>，memref<f32,strided<［l,offset：
+？>>）
+attributes （11vm.emit_c_interface）// 被调函数声明
+func.func @dot （%argo: memref<？xf32,strided<［1］，offset ： ？>>，%argl: memref<？xf32，
+strided<［1］，offset： ？>>，%arg2: memref<f32>）｛
+%cast = memref.cast %argo : memref<？xf32,strided<［1］，offset： ？>> to memref
+<？xf32,strided<［？］，offset：？>>
+%cast_O = memref.cast %argl :memref<？xf32,strided<［1］，offset ： ？>> to memref
+<？xf32,strided<［？］，offset：？>>
+%cast_1 = memref.cast %arg2 : memref<f32> to memref<f32,strided<［］，offset ：？>>
+call @linalg_dot_vievsxf32_viewsx£32_viewf32 （%cast，%cast_0，%cast_1）：（memref
+<？xf32,strided<l？］，offset：？>>，memref<？xf32, strided<［？］，Offset：？>>，
+return
+］
+3. 降级为 affine 方言和scf 方言
+类似地，通过调用 mlir-opt 工具并传人 convert-linalg-to-affine-Loops、convert-linalg-to-
+loops、convert-linalg-to-parallel-loops 参数，把 linalg 方言中的操作降级为不同形式的循环结构，
+分别对应 affine 方言和 scf方言中的循环操作。以代码清单9-3例，该代码片段的主要功能
+是实现二维矩阵乘法，核心算子为 linalg.matmul。该代码片段使用上述3个参数处理后会出
+现不一样的结果。

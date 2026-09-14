@@ -1,0 +1,40 @@
+第9章 优化方言 177
+由结果可见，循环体已不存在，运算过程被转换为%0~%15共16条向量算子。这些向量
+算子在支持向量的硬件上最终会被降级为向量运算指令或访存指令，相比原本的标量计算，
+性能将得到了极大提升。
+3. 数据分块
+linalg 方言中的 transform.test.tile_using_forall优化用于对矩阵乘法操作进行数据分块，从
+而实现运算的并行处理。该算法基于 transform 方言实现，要求开发者指定需要进行切分的操
+作，具体步骤如下。
+1）遍历 MLIR 算子序列，为目标算子创建分块管理接口 TilingInterface。这是MLIR 为方
+便数据分块专门设计的数据接口，用于管理分块大小、策略、位置及实现等内容。根据开发
+者设置的选项确定分块大小和偏移量，并计算循环层数、上下界和步长。
+2）保持原运算操作类型不变，但每次运算处理的数据大小变为设定的分块大小。
+3）创建一个结果张量，用于存储运算结果，并使用该张量替换原本调用目标算子的位置。
+下面通过代码清单9-25中的linalg分块示例来演示这一优化过程。该示例中存在一个
+linalg.matmul 矩阵乘法运算，其操作数均为二维张量，但每个维度的大小未知。分块逻辑通
+过 transform 方言进行代码描述，将目标算子指定为 linalg.matmul，两个维度上的分块大小分
+别设置为10和20。
+代码清单 9-25 linalg 分块示例
+func.func @simple_matmu1 （%arg0 :tensor<？x?xf32>，%arg1 :tensor<？x?xf32>，
+%arg2: tensor<？x?xf32>）
+-> tensor<？x?xf32>（
+80 = 1inalg.matmul
+ins （%argo，%argl:tensor<？x?xf32>，tensor<？x?xf32>）
+outs （%arg2:tensor<？x?xf32>）-> tensor<？x?xf32>
+return %O : tensor<？x?xf32>
+module attributes （transform.with_named_sequence）｛
+transform.named_sequence @_
+_transform_main （%arg1
+：！transform.any_op （transform.
+readonly｝）（
+%matmul = transform.structured.match ops｛［"1inalg.matmul"］）in %argl
+：（！transform.any_op）-> ！transform.any_op
+%a，%b= transform.test.tile_using_foral1 %matmul ［10,201 mapping =［#gpu.
+blocksy>，#gpu.blocksx>］
+：（！transform.any_op）-> （！transform.any_op,ltransform.any_Op）
+transform.yield
+开发者可通过调用 mlir-opt 工具并传人 transform-interpreter 参数对代码清单9-25中的代
+码进行处理后，得到的分块结果如代码清单 9-26所示。
+代码清单 9-26 分块后的结果
+#nap = affine_map<（d0） ［s0］ -> （-do + s0,10）>

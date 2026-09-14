@@ -1,0 +1,42 @@
+第9章 优化方言
+%5 = memref.load %a11oc ［%arg3，%arg4，%arg5］：memzef<1x4x1x£32>
+1/取4个数，【0，10,1,2,3），01
+%6 = arith.maximumf %5，%4：£32
+1/存4个数，［0，10,1,2,3），0］
+memref.store %6，
+%a110c %arg3，%arg4，%arg5］：memref<1x4×1x£32>
+必
+169
+〕
+〕
+%2 = bufferization.to_tensor %a1loc :memref<1×4x1xf32> to tensor<1×4x1xf32>
+return %2:tensor<1x4x1xf32>
+〕
+〕
+综上，使用一个形状为 tensor<2xf32>的窗口对 tensor<lx16x1xf32> 进行池化处理，其
+中窗口的步长为4，膨胀系数为2，实际作用于输人张量时，窗口内元素间隔排列（形如
+1AIO1AIO，其中A表示原来的窗口元素，O表示空白。该窗口按此模式在 tensor<1x16x1xf32>
+上移动，最后取到的数据实际就是16个元素中的［0, 2,4,6, 8， 10, 12, 14］。其中［0, 2］取最大
+值，［4,6］取最大值，以此类推，最后生成形状为 tensor<lx4xlxf32>的结果张量。
+6. 其他操作
+Iinalg 方言中定义了诸多基础运算操作，如取绝对值、加法、幂次方等。这些操作能够作
+用于多维张量类型。例如，linalg.abs 用于对输人张量的每个元素取绝对值，linalg.add 用于将
+两个输人张量对应位置的元素相加。在后续的降级处理中，这些运算会被转化为标量操作或
+者向量化操作，不过其运算逻辑并无特别之处。
+这些运算可分成以下几类。
+1）一元运算：abs（取绝对值）、broadcast（广播）、ceil（向上取整）、erf（误差函数）、
+exp（幂运算）、floor（向下取整）、1og（取对数）、negf（取反）、reciprocal（倒数计算）、
+reduce（归约计算）、round（四舍五入取整）、rsqrt（取平方根的倒数）、sqrt（取平方根）、
+square（取平方）、tanh（双曲正切函数）、transpose（转置）。
+2）二元运算：add（加法运算）、contract（张量收缩）、div/div_unsigned（除法运算）、
+dot（点积运算）、matvec（矩阵和向量乘法）、max（取最大值）、min（取最小值）、mul（乘
+法运算）、powf（幂运算）、quantized_batch.
+L_matmul（量化三维矩阵相乘）、quantized_matmul
+（两维矩阵相乘）、sub（减法运算）、vecmat（向量和矩阵乘法）。
+3）功能性操作：copy（复制）、eleme• ntwise（根据指定运算方式执行逐元素运算）、fIl（用
+指定数值填充张量）、softmax（归一化指数函数）、index（生成迭代索引）、pack（张量升
+维变换）、unpack（张量降维变换）、map（运算映射）、select（条件选择）、winograd_xxx_
+transfor（威诺格拉德卷积变换）、yield（返回线性算法的结果）。
+需要留意的是，上述操作并非完全相互独立。比如，linalg.elementwise 和 linalg.map 实际
+上为部分操作提供了简化的表达方式。就像代码清单9-17中展示的4种写法都实现了两个张
+量的逐元素加法，它们的运算结果是完全一样的。

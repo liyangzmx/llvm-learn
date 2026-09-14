@@ -1,0 +1,42 @@
+82
+必
+第一部分 MLIR 基础知识
+模板类 Interface 继承自 Op类，这样做的目的是建立具体操作与接口之间的关联。模板类 Op
+的实现在3.3节已介绍过，此处不再赘述。
+3. 接口框架机制
+模板类 Interface 中的Concept指针是实现接口动态绑定的关键所在，接下来一同探究
+其实现方式。以代码清单4-13为例，接口 ComputationCostInterface定义了一个函数gel.
+ComputationCostO，该函数允许开发者进行重载实现，如代码清单4-16所示。
+代码清单4-16 接口 ComputationCostInterface 中的 getComputationCost（）函数定义
+class ComputationCostInterface（
+virtual int64_t getComputationcost （） const = 0；
+）；
+本质上，这一机制是在接口 ComputationCostInterface 中设置一个虚函数，然后让具体的
+类继承该接口并对相关 API 进行重载。如此一来，当实例化不同的派生类时，便实现了动态
+绑定的功能。然而，在MLIR 框架中，对象不允许存在虚函数，因此需要构建一套模拟虛的
+数的实现机制。
+注意：C++中虚函数的实现可简要归纳如下：对于定义了虚函数的类，会生成一个虚函数表。虚函数表的条目
+数量与虚函数的个数相等，每个条目存储的是虛函数的地址。需注意，虚函效表仅存储虚函数的地址，
+非虚函数无须在此存储，因为非虚函数在编译阶段即可确定函数调用的地址。当派生类维承基类时，如
+果派生类对虚函数进行了重载，那么派生类对应的虚函数表中相应的条目会更新为派生类重载后的虚西
+数地址；若未重载，则沿用基类的虚函数地址。在实例化对象时，包含虚函数的类都会为对象额外分配
+一个指针大小的空间（称作vptr），并且将vptr指向该类的虛函数表，从而建立关联。这样，通过指针
+调用虚函数时，总是先从指针获取对象的VPI，再借助vptr 指向的虛函数表找到实际要调用的函数。关
+于具体虚函数的指向过程，感兴趣的读者可参考其他相关资料。
+为了模拟虚函数的执行过程，需要一种能够替代虚函数表并支持派生类重写接口 API 的方
+法。基于此，ML.IR 框架引入了 Concept 的概念，即模板类 Interface 中的 Concept指针，它指
+向接口的具体实现。这意味着一个接口可以有多种实现方式。例如，ComputationCostInterface
+接口通过 mlit-tblgen 工具生成的C++代码如代码清单4-17所示。
+代码清单4-17 接口 ComputationCostlnterface 对应的C++代码
+namespace mlir （
+class ComputationCostInterface；
+namespace detail ｛
+11定义接口特质，操作和类型可以继承这些特质
+struct ComputationCostInterfaceInterfaceTraits （
+/*Concept是一个结构体，它只包含成员变量，每个成员变量都是函数指针，这些函数指针模拟了接口类声明
+AP工的实现，所以增加了额外的参数。Concept本质上是为了模拟虚函数表，所以它不会有任何实现*/
+struct Concept〔
+/*该方法来自接口定义文件，包含两个额外参数：Concept*和Operation*。Concept*模拟C++中的this
+指针；Operation*表示一个非静态的API*/
+int64_t （*getComputationCost） （const Concept *impl，
+：imlir：：Operation *）：

@@ -1,0 +1,46 @@
+第13章 Triton DSL 的设计与编译优化 必295
+allocate_shared_memory）。该优化能够生成与共享内存有关的元数据信息，为共享内存的合理
+利用和有效管理提供必要的支持。
+接下来详细阐述编译过程中重要的步骤和相关优化。
+13.3.2 Python 代码解析与 Triton IR 生成
+Titon DSL 作为一种嵌人式Python编程语言，允许开发者直接使用Python进行编程。
+Triton 会解析Python 代码，生成 AST，然后通过对AST的处理生成Triton IR。这一过程与
+一般编译器的前端处理类似，因此这里不再详细阐述。接下来通过一个示例来展示如何使用
+Triton DSL 实现 matmul_kemel 算子，如代码清单 13-2所示。
+代码清单 13-2 使用 Triton DSL 实现 matmuL_kernel 算子
+//引入triton包
+import triton
+/*引入triton.language包，
+import triton.language as t1 下面代码中以“tI.” 开头的操作均来自该包，其余代码是Python标准代
+码*/
+etriton.jit
+/1装饰器，表示算子被编评
+def matmul_kernel（
+a_ptr,b_ptr,C_ptr，
+stride_am,stride_ak，
+stride_bk,stride_bn，
+stride_cm，
+stride_cn，
+M:tl.constexpr,N: tl.constexpr,K: tl.constexpr，# M=N=K=1024
+BLOCK_N: t1.constexpr,BLOCK_N: tl.constexpr,BLOCK_K: t1.constexpr，#BLOCK_
+MBLOCK_N=BLOCK_K=32）：
+offs_m = tl.arange （0,BLOCK_M）
+offs_n = tl.arange （0,BLOCK_N）
+offs_k = tl.arange（0,BLOCK_K）
+aptra = aptr + offs_ml：，None］
+* stzide_am + offa_kINone，：］ * stride._ak
+bptrs =bptr +offs_kl：，None］
+* stride_bk + offs_n（None，：］ * stride bn
+accunulator = tl.zeros （（BLOCK_M, BLOCK_N），dtype=t1.float32）
+for k in range （O,K,BLOCK_K）：
+a = tl.load（a_ptrs）
+b= tl.load（b_ptrs）
+accumulator += tl.dot （a,b）
+aPtrS += BLOCK_K * stride_ak
+bptrs += BLOCK_K *stride_bk
+c_ptrs = c_ptr + offs_ml：，None］* stride_cm + offs_n［None，：］*stride_cn
+tl.store （c_ptrs, accumulator）
+对上述代码进行解析后，生成的 MLIR 代码如代码清单13-3所示。
+代码清单 13-3 对 Python 代码解析后生成的MLIR 代码
+module（
+tt.func public @matmul_kerne1（%argo:Itt.Ptr<£16> （tt.divisibility = 16：

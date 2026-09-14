@@ -37,6 +37,23 @@ for section in manifest['sections']:
         errors.append(f'{origin.name}: page markers {pages} != {expected}')
     seen += pages
     key = section['key']
+    if key == 'ch2':
+        # Independently checked against PDF pages 23-43. Prose mentions of a
+        # figure do not prove that its image survived extraction.
+        embedded = re.findall(r'!\[[^\]\n]*\]\(assets/figures/(p\d+-2-\d+\.png)\)', source)
+        expected_figures = {
+            f'p{page:03d}-2-{number}.png'
+            for number, page in enumerate(
+                [23, 24, 25, 26, 30, 31, 33, 34, 34, 36, 36, 38, 39, 40, 40, 41, 41], 1)
+        }
+        if set(embedded) != expected_figures or len(embedded) != 17:
+            errors.append(f'ch2: expected 17 original figure embeds; missing {sorted(expected_figures - set(embedded))}')
+        recorded = {name for page in section['pages'] for name in page['figures']}
+        if recorded != expected_figures:
+            errors.append('ch2: manifest does not cover all 17 original figures')
+        captions = re.findall(r'^\*\*代码清单 (2-\d+)\b', source, re.M)
+        if set(captions) != {f'2-{n}' for n in range(1, 18)} or len(captions) != 17:
+            errors.append('ch2: expected 17 original code listing captions')
     if re.fullmatch(r'ch\d+|appendix-[abc]', key):
         revised = ROOT / section['file']
         record = ROOT / 'review' / f'{key}.md'

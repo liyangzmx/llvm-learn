@@ -1,0 +1,40 @@
+第6章 操作匹配与重写机制
+113
+•••
+f = castedOp1.getODSOperands （5）；
+tblgen_ops.push_back （op1）；
+1/要求OpN对象的第一个操作数和OpP的第二个操作数相同
+if （！ （*b.begin （） == *b0.begin （）））（
+return rewriter.notifyMatchFailure （op0，［&］ （：：mlir：：Diagnostic sdlag）（
+diag <s "operands 'b'and 'bo'must be equal"；
+］）；
+］
+1/重写，用b替換OpN操作的结果
+auto
+odsloc = rewriter.getFusedloc （（tb1gen_ops 101->getLoc（），tblgen_ops ［1］-
+>getLoc （）））：（void） odsLoc；
+（void） odsLoc：
+：：1lvm：：SmallVector<：：mlir：：Value,4> tblgen_rep1_values；
+for （auto v：：：11vm：：Smal1Vectors：：mlir：：Value, 4>1 b ］）（
+tblgen_rep1_values.push_back （v）；
+rewriter.replaceop （op0, tblgen_rep1_values）；
+return ：：mlir：：success （）；
+〕；
+〕；
+使用TD 方式与开发者直接编写自定义C++代码的方式在本质上具有一致性，但两者在
+灵活性及功能完备性方面存在细微差别。我们将在6.1.3节展开详细探讨。
+6.1.3
+应用
+开发者定义好匹配模式与重写机制后，便可将二者组合使用。为支持这种组合，ML.IR社
+区提供了 PatternApplicator 机制。该机制通过整合以下3类信息来运作。
+口 定义好的模式集合：其中每个模式都明确了操作的匹配与重写方式。
+口自定义的重写机制：若社区提供的 PatternRewriter 无法满足开发者需求，开发者
+可自行实现，并由 PatternApplicator 调用。
+口 自定义的模式成本模型：该模型允许开发者重新为模式定义收益。
+基于这3类信息，PatterApplicator 就可以对操作进行匹配和重写了。对于具体操作，通
+过调用其 matchAndRewrite（） 函效来实现匹配与重写。
+一个典型的模式匹配与重写使用示例如代码清单6-4所示。
+代码清单 6-4 模式匹配与重写使用示例
+1/定义匹配模式MyPattern，用于匹配MyOp
+Class MyPattern :public RewritePattern（
+publiC：

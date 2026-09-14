@@ -1,0 +1,40 @@
+8
+第一部分 MLIR 基础知识
+MLIR 项目的核心理念在于通过精心设计多层IR来表达不同层次的功能特性。这一设计
+使得编译器能够复用这些不同层次的IR，并且为开发者提供了便利，让他们可以针对这些不
+同层次的IR 进行有针对性的优化工作，最终实现模型性能的最优化。
+1.3.2 接入MLIR 体系
+MLIR 项目中提供了一个接人层IR（实际上称为“方言”），名为tosa。我们能够把上述用
+Python 编写的代码降级到以 tosa 方言形式表达的代码（参见第8章），如代码清单1-2所示。
+代码清单 1-2 从 Python代码降级到tosa 方言
+func.func eforward （%argO: tensor<1x16xf32>）-> tensor<1x10xf32>1
+%0 = "tosa.const"（）（value = dense<"0xC44B...">： tensor<1x16x10xf32>〕：（） ->
+tensor<1x16x10xf32>
+%1 = "tosa.const"（）（value = dense<"0xA270...">： tensor<1x10xf32>）：（） ->
+tensor<1x10xf32>
+%2=
+"tosa.reshape" （%argo） （new_shape = ［1,1,161）：（tensor<1x16xf32>）->
+tensor<1x1x16xf32>
+%3 = "tosa.matmu1"（%2， %0）：（tensor<1x1x16xf32>，
+tensor<1x16x10xf32>） ->
+tensor<1x1×10xf32>
+%4 = "tosa.reshape" （%3） Inew_shape = ［1,101）：（tensor<1x1x10x£32>）->
+tensor<1x10xf32>
+%5 = "tosa.add" （%4，%1）：（tensor<1×10xf32>，tensor<1×10xf32>）-> tensor<1×10xf32>
+return %5 : tensor<1x10xf32>
+在此，我们暂且不探讨如何把Python 代码转换成上述代码，而是先来研究一下如何解读
+这段代码。代码清单 1-2就是转换后的中间表达，具体说明如下。
+1）形如 “dialect.operation”的字符串意味着对应的方言是 dialect，操作是 operation。方
+言的作用在于对操作进行管理，而操作则用于描述特定的功能。例如，func.func表示的是
+func 方言中的func操作。上述代码定义了一个 func 方言的 func 操作，操作名称为 forward。
+该操作带有参数和返回值（一般统称操作数），并且包含了操作所对应的具体实现。由此可以
+看出，这里的 func 操作是将函数的实现抽象为操作。
+2） 在形如 “%arg0:tensor<1x16xf32>”的字符串中，%arg0代表变量名，tensor<lx16xf32>
+表示变量的类型。其中，%arg0是函数的参数，类型为tensor；该tensor是二维的，第一维
+的长度为1，第二维的长度为16；tensor的数据元素类型为float32（单精度浮点效，简称
+为f32）。
+3）在形如 “%0 = "tosa.const"0 ｛value = dense<"OxC44B..">：tensor<1x16x10xt32>｝：0~>
+tensor<1x16x10xf32>”的字符串中，%0表示临时变量，它是通过 tosa 方言的const 操作生成
+的。const 操作能够接收属性参数 value，该属性为 dense 类型（密集张量类型，指元素在内存
+中是连续存储的），其值为 tensor<Ix16x10x32>，而%0的类型同样是 tensor<1x16x10xt32>。
+对代码清单1-2 进行注释解读后，如代码清单1-3所示。

@@ -1,0 +1,35 @@
+第7章 MLIR 中常见的通用优化技术 141
+2. 新型数据流分析框架的实现
+MILIR 对新的数据流分析框架进行了抽象，主要涵盖以下内容。
+（1）程序点
+程序点用 Generic Program Point 表示，它刻画了数据流分析过程中所处理的基本单元。以
+死代码分析为例，该分析通常以基本块为粒度展开，此时就可将基本块视作程序点。此结构
+不仅用于描述分析对象的相关信息，还会记录其对应的代码位置信息。
+（2）分析状态
+分析状态用 AnalysisState 表示，用于描述数据流分析中变量所处的状态。比如在死代码
+分析中，每个程序点可能呈现出 Unknown（未知）、Live（活跃）、Uninitialized（未初始化）
+等状态。同时，AnalysisState 还定义了状态之间的并（meet）和交（join）操作。鉴于 MLIR
+支持多种分析，所以需要记录与分析状态相关联的转移函数，以便在后续状态转移过程中能
+够准确应用对应的语义规则。
+（3） 转移函数
+转移函数用 DataFlowAnalysis 表示，用于描述数据流分析中针对特定操作或指令的状态
+转移规则。
+（4）不动点求解器
+不动点求解器用 DataFlowSolver 表示，它负责对多种分析进行求解，不断更新各程序点
+的分析状态，直至所有分析的状态达到不动点为止。
+当前 MLIR 已支持的分析类如图7-1所示。
+DataFlowAnalysis
+SparseForward
+SparseBackward
+DenseForward
+DeadCodeAnalysis
+ConstantPropagation
+IntegerRange
+图7-1 MLIR 已支持的分析类
+各个分析类说明如下。
+口 DeadCodeAnalysis：死代码分析类。它依据常量信息对控制流展开分析，最终输
+出活跃信息与前驱信息。
+口 SparseForward：稀疏前向数据流分析类。作为一个基类，它提供基于SSA 形式
+的前向数据流分析，此分析属于全局数据流分析。开发者可以通过继承该类来实
+现自定义的数据流分析。
+口 SparseBackward：稀疏后向数据流分析类，同样是一个基类。它提供基于SSA形

@@ -1,0 +1,35 @@
+290
+必
+第三部分 MLIR 实战项目剖析
+型。该方言提供的主要操作说明如下。
+（1）异步操作类
+1） async_wait：对应 Prx 中的cp.async.wait_Broup 指令，用于等待异步操作完成。
+2） async_commit_group：提交异步操作，使异步任务进入执行队列。
+3）async_copy_global_to_local：昇步地将数据从全局内存加载到共享内存，提升数据访
+问效率。
+（2）共享内存管理类
+1）local_alloc：为数据分配一块共享内存，满足特定计算对内存的需求。
+2） local_dealloc：释放由local_alloc 分配的共享内存，避免内存泄漏。
+3） local_Joad：从共享内存的指定地址加载数据，为计算提供数据来源。
+4） local_store：将数据存人共享内存的指定地址，保存计算结果。
+（3）数据视图与布局类
+1）memdesc_subview：从指定的数据中返回切片数据的地址，方便对数据进行局部操作。
+2） convert_layout：转换张量中的数据布局，在 TritonGPU 方言的类型系统中具有关键作用。
+其中，异步操作主要用于流水线和数据预取优化（13.3节介绍）。如需详细了解该方言的
+定义，可参考社区的 include/titon/Dialect/TritonGPU/IR/TritonAttDefs.td文件。此外，TritonGPU
+方言中还有一些与 NVIDIA平台有关的操作，在此不做详细展开，读者可参考 include/titon/
+Dialect/TritonNvidiaGPU/IR/TritonAttrDefs.td 文件。
+4. Triton 使用的社区方言
+除此之外，Triton 在构建过程中还依赖 MLIR 社区方言，主要有以下4类。
+1）数据类型类：如builtin 方言，定义了 tensor、int、float等常用数据类型，为计算过程
+提供基础数据单元。
+2）数学操作类：如 arith 方言，涵盖各类数学操作，满足数值计算需求。
+3）控制流类：如scf 方言，提供迁、for 等控制流语句，实现程序流程控制。
+4） 特定功能类：
+口 nvvm方言：包含获取thread_id等少量底层操作，用于与NVIDIA的虚拟指令集
+进行交互。
+口 ggpu 方言：提供 printf等调试相关操作，方便在GPU 环境下进行调试输出。
+13.2.2 Triton 的编译过程
+以NVIDIA 的GPU产品为例，Triton 的编译过程可以分为6步。
+1）算子解析和 Titon IR 生成：将算子解析为 AST，并生成 Triton IR（Triton 方言对应的
+代码称为 Triton IR）。

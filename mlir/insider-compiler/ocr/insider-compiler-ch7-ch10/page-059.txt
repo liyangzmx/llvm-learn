@@ -1,0 +1,40 @@
+186
+第二部分 MLIR 方言详解
+口
+affine-parallelize：用于将 for 操作转换为 parallel 操作，以支持并行操作。
+口 affine-pipeline-data-transfer：在 affine.for 循环中，通过双缓冲方式将其中的
+DMA 操作进行流水化处理。
+affine-scalrep：针对 memref对象的load 和 store操作，在确保正确性的前提下，
+用store 操作存储的数据直接替换load 操作的结果，并删除冗余的load操作。
+affine-simplify-structures：用于简化仿射映射和整数集的表达式，同时对 memref
+的访问进行规范化处理。
+口
+affine-super-vectorize：用于对 for 操作中的并行操作部分进行向量化处理。
+上述提及的部分优化（如 tile、fusion、parallelize 等）依赖于整数规划求解，将会在第14
+章和第15章详细介绍。
+此外，affine 方言还提供了一个独立变换操作：simplify_bounded_affine_ops。它主要针对
+包含 min 操作或 max 操作的MIL.IR 代码，通过更新这些操作的边界表达式来优化 min 或 max
+操作的运算过程。
+9.2.6 降级示例
+有一段待进行降级操作的 affine 代码片段，如代码清单9-31 所示。
+代码清单9-31 待进行降级操作的 affine 代码片段
+func.func @simple_100p（）1
+affine.for %i = 1 to 42 （
+func.call @body （%i）
+： （index）->（）
+return
+］
+func.func private @body （index）-> （）
+调用 mlir-opt 工具并传人lower-affine 参数对代码清单9-31 中的代码进行降级处理后，所
+得到的结果如代码清单9-32所示。
+代码清单9-32 经过降级处理后的结果
+module｛
+func.func @simple_10op （）
+%c1 = arith.constant 1:index
+%c42 = arith.constant 42 :index
+%c1_0 = arith.constant 1 :index
+scf.for %argo = %c1 to %c42 step %c1_0 1
+func.call @body （%argo）：（index）
+｝
+return
+）

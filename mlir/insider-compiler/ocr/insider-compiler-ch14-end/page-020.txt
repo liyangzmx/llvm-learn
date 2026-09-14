@@ -1,0 +1,46 @@
+386
+必
+第四部分 MLIR 中的数学知识与应用
+2. 循环融合的步骤
+循环融合过程也会用到内存依赖分析，可参考14.5.1 节所介绍的内容。循环融合与循环
+并行最大的区别在于：循环并行要求内存访问之间不存在依赖，而循环融合需要内存访问之
+间存在依赖。另外，循环融合过程还涉及利用约束求解融合后的新循环的边界。下面通过一
+个示例来说明循环融合的步骤，示例代码如代码清单14-8所示。
+代码清单 14-8 用于说明执行循环融合具体流程的示例
+func.func @should_fuse_
+with_slice_union（）1
+%a = memref.alloc（）：memref<100xf32>
+%c0 = arith.constant 0: index
+%cf0 = arith.constant 0.0:f32
+affine.for %i0 = 0 to 100｛
+affine.store %cf0，%a ［%i01:memref<100xf32>
+｝
+affine.for %i1 = 10 to 20 1
+%v0 = affine.load %a ［%i1］： memref<100xf32>
+affine.for %i2 = 15 to 25｛
+%v1 = affine.load %a ［%i2］： memref<100xf32>
+return
+下面结合代码清单 14-8详细分析 MLIR 框架中循环融合的实现。
+（1）构建内存依赖图
+我们以包含load、store 操作的基本块为节点，以内存访问依赖为边，来构建内存访问依
+赖图。以 affine.for 循环为例，倘若其中包含了load、store 操作，它就会被视为一个节点，并
+依据load、store 所访问的内存变量来构建边。按照这个思路，代码清单14-8 中的示例包含4
+个节点，如表14-10所示。
+表14-10 代码清单 14-8中的示例对应的内存依赖图的节点
+节点
+node O
+node 1
+node 2
+语句
+%alloc =memref.alloc（）：memref<100xf32>
+%cst = arith.constant 0.000000c+00: f32
+affine.for %arg0 =0 to 100｛
+affine.store %cst， %alloc［%arg0］：memref<100xf32>
+｝
+node 3
+affine.for %arg0 =10 to 20（
+%0 = affine.load %alloc［%arg0］：memref<100xf32>
+affine. for %argl = 15 t0 25 （
+%1 = affine.load %alloc［%argl］：memref<100xf32>
+｝
+｝

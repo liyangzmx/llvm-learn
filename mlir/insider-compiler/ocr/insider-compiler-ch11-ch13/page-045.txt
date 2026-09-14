@@ -1,0 +1,49 @@
+280
+必
+第二部分 MLIR 方言详解
+这段规则描述的是匹配常量10，随后将10重写为新常量11，具体过程为：首先借助
+mlir-pdll 进行编译，生成用pdl 方言描述的代码；接着，使用参数 convert-pdl-to-pdl-interp 进
+行编译，将 pdl 方言代码编译为 pdl_interp 方言代码，并以字节码形式表示。ML.IR框架在执
+行匹配与降级操作时，能够直接通过解释器执行由字节码描述的规则（该字节码格式为私有
+格式）。
+代码清单 12-8 的代码经过 mlir-pdl 工具编译后，生成的pdl 方言代码片段如代码清单 12-9
+所示。
+代码清单 12-9 编译后生成的pdl 方言代码片段
+module（
+pdl.pattern @ReplaceTenwithBleven :benefit （0）｛
+%0 = operands loc（#10c1）
+%1 = attribute = 10 :132 1oc（#10c2）
+%2 = types 1oc（#10c1）
+%3 = operation "arith.constant"（%0 ： ！pdl.range<value>）|
+（"value" = %1）->（%2：
+！pdl.rangestype>） loc （#1oc1）
+rewrite %3｛
+%4 = attribute = 11: 132 1oc（#10c4）
+%5 = operation "arith.constant"
+（"value" = %4）1oc（#10c5）
+replace %3 with %5 1oc（#10c6）
+） 1oc （#10c3）
+）10c（#10c）
+〕 1oc（#1oc）
+当然，借助 mlir-pdll 工具亦可直接编译代码清单12-8，进而直接生成C++代码，详见代
+码清单 12-10。
+代码清单 12-10 编译后生成的C++代码片段
+namespace（
+struct ReplaceTenwithEleven ：：：mlir：：PDLPatternModule｛
+template <typename... Configsr>
+ReplaceTenwithEleven（：：mlir：：ML.IRContext *context,Configsr &&.•.configs）
+：：：mlir：：PDLPatternModule （：：mlir：：parseSourceString<：：mlir：：ModuleOp>（
+R"mlir（pdl.pattern @ReplaceTenwithEleven : benefit （0）｛
+%0 = operands loc （"1.pd11"：2:18）
+%1 = attribute = 10 :132 loc（"1.pd11"：2:46）
+%2 = types loc （"1.pd11"：2:18）
+%3 = operation "arith.constant" （%0 ：！pdl.range<value>）（"value" = %1）-> （%2：！pdl.
+range<type>） loc （"1.pd11"：2:18）
+rewrite %3 （
+%4 = attribute = 11:132 loc（"1.pd11"：5:48）
+%5 = operation"arith.constant"
+｛"value" = %4）loc （"1.pd11"：5:20）
+replace %3 with %5 loc （"1.pd11"：6:5）
+） 1oc （"1.pd11"：4:3）
+） loc（"1.pd11"：1:1）
+）mlir"， context），std：：forward<ConfigsT>（configs）...）（

@@ -1,0 +1,36 @@
+第13 章 Triton DSL 的设计与编译优化 必289
+口 TritonNvidiaGPU：用于描述 NVIDIA 公司GPU产品的特有能力，以便在编译过
+程中充分利用硬件能力，实现更高的性能。该方言是 TritonGPU 的补充。
+口 TritonAMDGPU：用于描述 AMD公司GPU产品的特有能力，以便在编译过程中
+充分利用硬件能力，实现更高的性能。该方言是 TritonGPU 的补充。
+口 NVVM：用于描述 NVIDIA公司定义的PTX，该方言是社区 nvvm 方言的扩展。
+NVWS：用于描述 NVIDIA公司GPU产品的线程束优化能力。目前该方言尚未投
+入使用，是 Triton产品迭代演化过程中的一个组成部分。现阶段的线程束优化功
+能仍集成在 TritonGPU 中，未来应该会被重构至该方言。
+口
+Proton：用于提供性能采样和分析能力。
+其中最为关键的两个方言是 Triton和TrtionGPU，具体介绍如下。
+2. Triton 方言
+Triton 方言用于表示计算逻辑，是一种与硬件无关的表达方式。它定义了多种操作，这些
+操作主要用于对接 DSL，将DSL 代码接人MLIR 框架中进行处理。同时，Triton 中的操作已
+经融入了 GPU编程范式，因此 Triton 方言中还提供了一些优化能力。
+目前 Triton 方言提供的操作主要包括以下几种。
+1）类型转换类：即 cast，实现不同数据类型之间的显式转换。
+2）指针运算类：即 pointer_arith，执行指针相关的算术运算。
+3）数据存取类：load / store，分别用于从内存加载效据和向内存存储数据；atomic，支持
+原子读-改-写操作，确保并发访问的一致性。
+4）形状操作类：即 shape_manipulation，对张量的形状（如reshape、transpose 等）进行
+变换。
+5）并行计算类：spmd，表示单程序多数据（SPMD）并行模型；dot，执行矩阵或向量的
+点积运算；reduce，实现归约操作（如求和、最大值等）；scan，支持前缀扫描（prefix scan）
+类操作。
+6） 外部与内联操作类：external_elementwise，调用外部定义的逐元素函数；elementwise_
+inline_asm，以内联汇编形式实现逐元素操作。
+7）范围与张量构造类：make_range，生成一个整数范围序列；make_tensor_ptr，创建指向
+张量的指针，用于高效访存场景。
+8）统计与调试类：histogram，收集数据分布的直方图统计信息；print，在运行时输出调
+试信息；assert，插人断言以验证程序状态。
+若需深人了解操作的详细定义，可参考社区的 include/triton/Dialect/Triton/IR/TritonAtt-
+Defs.td 文件。
+3.TritonGPU 方言
+TritonGPU 方言主要用于表示GPU 相关的计算逻辑，增添了GPU硬件相关的操作和类

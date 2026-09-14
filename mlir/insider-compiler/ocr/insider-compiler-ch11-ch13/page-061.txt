@@ -1,0 +1,53 @@
+第13章
+Triton DSL 的设计与编译优化
+必
+297
+%27 = 11vm.mlir.undef:132 1oc（#10c17）
+%28:3 = scf.for %arg9 - %24 to %25 step %26 iter_args （%arg10 = %23， %arg11 = %12，
+%arg12 = %22）-> （tensor<128x256x£32>，tensor<128x64xltt.ptr<E16>>，tensor<64×256x!tt.
+ptr<f16>>）：132 1
+%40 = tt.load %arg11:tensor<128x64xltt.ptr<f16>> 1oc（#10c18）
+%41 = tt.load %arg12 :tensor<64x256x!tt.ptr<f16>> 1oc（#10c19）
+%cst_4 - arith.constant 0.000000e+00 ：£32 loc（#10c20）
+%cst_5 = arith.constant dense<0.000000e+00>：tensor<128×256xf32>10c（#10c20）
+%42 = tt.dot %40，%41，%cst_5,inputPrecision = tf32
+： tensor<128×64×£16>*
+tensor<64x256xf16> -> tensor<128x256xf32> loc（#10c20）
+%43 = arith.addf %arg10，%42 :tensor<128x256xf32> 10c（#10c21）
+%c64_132_6 = arith.constant 64 :132 10c（#10c22）
+%cst_7 = arith.constant dense<64>：tensor<128x64×132>10c（#10c22）
+%44 = tt.addptr %arg11，%cst_7:tensor<128x64x!tt.Ptr<£16>>，tensor<128x64×132>
+%¢64_132
+8 = arith.constant 64 :132 loc（#10c23）
+%45 = arith.mul1 %arg7， %c64.
+_132_8:132 10c（#10c23）
+%46 = tt.splat %45:132 -> tensor<64x256xi32> 1oc（#10c24）
+%47 = tt.addptr %arg12，%46 :tensor<64x256x!tt.ptr<f16>>，tensor<64x256x132>
+1oc（#10c24）
+scf.yield %43，%44，
+%47：tensor<128×256x£32>，tensor<128x64x! tt.ptz<f16>>，
+tensor<64x256xltt.ptrcf16>> 1oc（#10C25）
+〕 1oc（#10c17）
+%29 = tt.expand_dims %0 （axis = 1 :132）：tensor<128x132> -> tensor<128×1x132>
+1oc（#10c26）
+%30 = tt.splat %arg8 :132 -> tensor<128×1x132> 10c（#10c27）
+%31 = arith.mu11 %29，%30:tensor<128×1x132>1oc（#10c27）
+%32 = tt.splat %arg2 :ltt.ptr<f16> -> tensor<128x1x!tt.ptr<f16>> 1oc（#10c28）
+%33= tt.addptr %32，%31：tensor<128xlxltt.ptrsf16>>，tensor<128x1x132>
+10c（#10C28）
+%34 = tt.expand_dims %1 （axis = 0:132）：tensor<256x132> -> tensor<1x256x132>
+1oC（#10C29）
+%C1_132_2 = arith.constant 1:132 10c（#10c30）
+%cst_3 = arith.constant dense<1>：tensor<1×256x132> 10c（#10c30）
+%35 = arith.mul1 %34，%cst_3:tensor<1x256x132>10c（#10c30）
+%36 = tt.broadcast %33： tensor<128x1x!tt.ptr<f16>> -> tensor<128x256x!tt.
+ptr<f16>> 10c（#10C31）
+%37 = tt.broadcast %35:tensor<1x256x132> -> tensor<128x256x132> 10c（#10c31）
+%38 = tt.addptr %36， %37: tensor<128x256xltt.Ptz<£16>>， tensor<128x256x132>
+1oc（#10c31）
+%39 = arith. truncf %28#0 :tensor<128×256xf32> to tensor<128x256x£16> 10c（#10c32）
+tt.store %38，%39:tensor<128x256xltt.ptr<£16>> loc（#10c32）
+tt. return loc（#10c33）
+代码清单 13-3中包括两种方言：tt和 arith。其中，tt是Triton 方言，arith 是MLIR 社区方
+言。感兴趣的读者可以比较代码清单13-2 和代码清单 13-3的功能，两者完全相同。
+接下来利用 Triton 对 Triton IR 进行编译优化。

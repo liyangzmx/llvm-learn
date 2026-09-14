@@ -1,0 +1,45 @@
+34
+第一部分 MLIR 基础知识
+1/函数类型定义，包含了参数和返回类型，两者通过符号“->隔开
+function-type：：=（type | type-list-parens）
+11别名类型定义，以“1”为起始符号进行标识
+type-allas-def ：：='！'alias-name'='type
+type-alias ：：=‘！'alias-name
+'->'（type | type-list-parens）
+dialect-namespace ：：= bare-id
+/*下面以默认格式定义了方盲类型。方盲类型的汇编格式分为两种，它们都以“！” 开头，区别在于是否包含筒
+写类型名*/
+dialect-type ：：= '！’（opaque-dialect-type | pretty-dialect-type）
+opaque-dialect-type
+：：= dialect-namespace dialect-type-body
+pretty-dialect-type ：：= dialect-namespace
+‘.'pretty-dialect-type-lead-ident
+dialect-type-body？
+pretty-dialect-type-lead-ident ：：= '［A-2a-2］ ［A-Za-20-9._］*、
+dialect-type-body ：：=
+‘<•dialect-type-contents+ ，>，
+dialect-type-contents：：= dialect-type-body
+•（、dialect-type-contents+ 、），
+•［、dialect-type-contents+、］、
+•（dialect-type-contents+ ‘），
+一［^\ <（（\］>））\0］+
+MLIR 框架实现了默认的类型格式解析。以自定义方言 MyDialect为例，若在其中定义了
+类型 String，那么它的默认格式为IMyDialect<String>。
+除了自定义方言中的类型，每一个内建类型在MLIR 框架中同样有其专属的汇编格式。
+例如，integer 类型的汇编格式所对应的文法如代码清单3-11所示。
+代码清单 3-11 integer 类型的汇编格式所对应的文法
+/*integer类型根据符号信息可以分为3类，以字符串si、u1、1开头，分别表示有符号整数、无符号整数和不
+关心符号的整数。除了符号信息外，汇编格式还含有整数位信息*/
+signed-integer-type ：：= 、si、［1-9］［0-9］*
+unsigned-integer-type ：：= ^ui、［1-91 ［0-9］*
+signless-integer-type ：：= 〝1、［1-9］［0-9］*
+integer-type ：：= signed-integer-type |
+unsigned-integer-type |
+signless-integer-type
+例如，可以用i18 表示长度为18 位的整数。
+MILIR 框架为内建类型提供了字符串解析以及类型序列化功能。比如，integer 类型序列化
+的代码片段如代码清单3-12 所示。
+代码清单3-12 integer 类型序列化的代码片段
+void AsmPrinter：：Impl：：printrypeImpl（Type type）（
+TypeSwitch<Type> （type）
+11忽略其他，根据IntegerTyPe的符号信息和长度输出格式

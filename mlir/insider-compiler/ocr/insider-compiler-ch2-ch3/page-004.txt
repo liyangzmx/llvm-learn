@@ -1,0 +1,42 @@
+第2章
+MLIR 概述
+19
+为操作名，操作的输入为value_use，并且操作有一个属性，名字为attribute_name，属性值为att工_
+kind<"value">，结构为键-值对形式。操作的输入value_use的类型是operand_type,operand_type前
+面的“！”表示它是自定义类型。操作的榆出类型为result_types"may_be_parameter1zed">*/
+%value_definition =
+"dialect.operat1on"（%value_use） l attribute_name = #attr_
+kind<"value">）（1 // 这里的“［”定义了区城，下面整个区域是操作的实际内容
+/*区域包含一个基本块、基本块以“^”开头定义，block为基本块的名字，block_argument是基本块的
+参数，其类型內argument_type。 argument_type前面的“| ”表示它是开发者自定义的类型*/
+^block （%block_argument :largument_type）：
+/*基本块包括另一个操作dialect.further_operation，操作的输入类型和输出类型均为void。
+further_operation执行完会眺转到后继基本块successor*/
+"dialect.further_operation"（）［^successor 1：（）->（）
+11定义名为successor的基本块，它没有参数
+^successor：
+11后续可能包含其他操作，此处省略
+J）：（！operand_type） -> lresult_type<"may_be_parameterized">
+综上，dialect.operation 定义的值 value_definition 可供其他代码引用。操作内部还可以内嵌
+其他操作，不过内嵌操作需依照特定格式进行组织。
+当然，上述只是操作使用的简单示例。在实际应用中，操作可能更复杂，如返回值可
+能不止一个，并可以附加调试信息等内容。这些将在第3章进一步介绍。
+2.1.2 结构
+操作定义了抽象的信息处理过程，并且操作自身还能够携带具体的处理过程。用于表达
+该处理过程的 IR 被称作负载IR。MLIR 的IR 结构除了所定义的操作之外，还包含区域和基
+本块°这两种基本单元。其中，操作可以包含区域，区域进而可以包含基本块，而基本块又
+能够包含操作。这3种基本单元通过递归定义的方式共同构成了IR 的结构层次，如图2-1
+所示。
+操作
+区域
+区域
+••••••
+基本块
+基本块
+……
+图2-1 IR 的结构层次图
+操作
+操作
+……•
+© MLIR 中统一使用“块”，而不是“基本块”。本书为了方便读者理解使用“基本块”这一术语，只有在特别
+语境下才会使用“块”这一术语，请读者注意区分。

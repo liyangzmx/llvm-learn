@@ -1,0 +1,39 @@
+104
+第一部分 MLIR 基础知识
+口
+口
+mlir-print-ir-before-all：在每个 Pass运行之前都打印IR。
+mlir-print-ir-after：在指定Pass运行之后打印 IR。
+mlir-print-ir-after-all：在每个 Pass 运行之后都打印 IR。
+mlir-print-ir-after-change：若Pass 改变了IR，则在 Pass执行后打印 IR。该选项
+需与 mlir-print-ir-after 或者 mlir-print-ir-after-all 配合使用。
+mlir-print-ir-after-failure：在 Pass 执行失败后打印IR，用于分析 Pass执行失败的
+原因。
+口 mlir-print-ir-module-scope：将当前操作的顶层操作全部打印出来。使用该参数
+时需要禁用 Pass 并发执行，即设置 mlir-disable-threading。
+3. Pass 失败捕获与重放机制
+Pass执行过程中极有可能出现错误。想要精准定位错误的具体位置难度极大。这是由于
+编译系统的输人通常包含大量操作，并且在编译过程中会运用多种 Pass 组合方式。一旦在编
+译过程中有某一个 Pass 执行失败，要准确找出究竟是哪个 Pass 在处理什么操作时出错，往往
+十分困难。为此，MLIR 框架提供了 Pass 失败捕获机制与重放机制。
+失败捕获机制的实现原理相对简单，它同样是基于 Pass的插桩机制达成的。该机制通过
+定义继承自 Pass Instrumentation 的 CrashReproducer Instrumentation 类，并实现 runBeforePassO、
+runAfterPassO、runAferPassFailedO 函数来截获执行的操作。当Pass执行失败时，系统会请
+用 runAferPassFailedO 函数，将 Pass执行失败的信息记录下来。为了精确记录 Pass执行失
+败的信息，还需记录 Pass执行的上下文信息。因此，失败捕获机制还会实现 Pass插桩中的
+runBeforePassO 和 runAferPassO函数。runBeforePass0函数会记录相关上下文信息，主要涵
+盖即将执行的 Pass 以及对应的操作；当 Pass 成功运行时，runA fterPassO 函数会删除该上下文
+信息。
+捕获回放机制则用于在 Pass 执行失败时，将操作以及 Pass Pipeline 执行情况记录下来。
+在 Pass执行过程中，可以使用不同参数来控制信息记录范围。例如，使用 mlir-pass-pipeline-
+crash-reproducer 可记录 Pass 执行失败时操作对应的完整 Pass Pipeline，而 mlir-pass-pipeline-
+local-reproducer 则仅记录 Pass执行失败时最后一段 Pass Pipeline 信息。mlir-pass-pipeline-local-
+reproducer 要求 Pass 执行不能并行进行（可通过参数 mlir-disable-threading 进行设置），原因
+在于并行执行时，最新记录的 Pass 上下文信息可能与失败 Pass 的信息不一致；而 mlir-pass-
+pipeline-crash-reproducer 则支持 Pass 并发执行。
+一个捕获回放机制的示例如代码清单5-17所示。为记录 Pass 执行失败的信息，在 Pass
+执行时需传递参数 mlir-pass-pipeline-crash-reproducer。
+代码清单 5-17 捕获回放机制的示例
+//通过失败捕获机制得到的两个func操作IR
+func. func @foo （）｛
+%0=arith.constant 0:132

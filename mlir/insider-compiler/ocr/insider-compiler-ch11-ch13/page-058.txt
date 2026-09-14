@@ -1,0 +1,51 @@
+294 必 第三部分 MLIR 实战项目剖析
+8） Pipeline（对应图 13-3中的 ttgpuir.pipeline）：对tt.dot 指令的数据加载实施多级预取及
+软流水调度优化，通过流水线技术使数据加载与计算操作重叠执行，充分利用硬件资源，提
+升整体性能。
+9） TritonGPUOptimizeDotOperands（对应图 13-3中的 ttgpuir.optimize_dot_operands）：针
+对tt.dot 特定范式进行优化，根据其操作特点对操作数进行处理，以提高计算效率。
+10） TritonGPUReduceDataDuplication （对应图 13-3中的ttgpuit.reduce_data_duplication）：
+在 triton_Bpu.convert_layout操作中消除重复数据，避免冗余存储，节省内存空间并提升数据
+处理效率。
+11） TritonGPUReorderInstructions（对应图13-3中的 ttgpuir.reorder_instructions）：进行指
+令调度，合理安排指令执行顺序，以更充分地利用硬件资源，提高指令执行效率。
+12） SymboIDCB（对应图13-3中的symbol_dce）：符号死代码消除，即进一步清理未使
+用的符号，以优化代码。
+13）Canonicalizer ：保持代码的范式一致性，便于后续处理。
+14） DecomposeUnsupportedNVIDIAConversions（针对异常情况的特殊处理，故未在
+图13-3的主流程中体现）：将无法直接转换 LLVM IR 的 TritonGPU IR操作分解为合法指
+令，确保代码能够顺利向下游转换和处理。
+15） TritonGPUCombine TensorSelectAndIf（对应图 13-3中的ttgpuir.combine_tensor_select_
+and_if）：合并 scf.if 与 arith.select指令，简化代码结构，提高执行效率。
+上述优化执行完毕后，就可以将 Triton IR、TritonGPU IR降级为MLIR社区方言，并利
+用社区方言进一步进行优化。
+3. MLIR 社区方言的优化和降级
+经过前述优化后，代码中涉及的方言包括 Triton、TritonGPU、TritonNvidiaGPU 以及一些
+社区方言。接下来可以将这些方言降级为 MLIR 社区方言，并利用社区提供的优化能力将所
+有方言降级为 1lvm 方言。在此过程中执行的优化如图 13-4所示。
+ttgpuir.combine
+ttnvgpuir./ower_mma+
+ttgpuir:allocate_
+tensor_select _and if
+warp_groups
+scf_to_cf
+ttgpuir:allocate_
+shared_memory
+•tmnvgpuir:allocate_
+tensor_memory
+#gpuir.allocateglobal.
+scratch_memory
+tgpuir.to_llvmir
+canonicalizer
+cse
+Jttnvgpuir.nvgpu
+_t0_Jvm
+ttnvgpuir.wamp-
+canonicalizer
+cse
+specialize_to_llvm
+symbol_dce
+图13-4 MLIR 社区方言的优化和降级
+可以看到，图13-4 中的大部分优化与方言降级有关，如将 scf方言降级为cf 方言，以
+及将 Triton、TritonGPU、TritonNvidiaGPU 方言降级为1lvm方言。降级过程会运用一些通用
+的优化技术，其中一个关键的优化环节是 AllocateSharedMemory（对应图 13-4中的ttgpuir.

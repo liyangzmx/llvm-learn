@@ -1,0 +1,51 @@
+第13章
+Triton DSL 的设计与编译优化
+321
+Xzero_f32 = arith.constant dense<0.000000e+00>：tensor<128x128xf32，#blocked>
+%a = arith. constant dense<0.000000e+00>：tensor<128×128xf16，#triton_gpu.dot_
+opslopIdx = 0,parent = #blocked）>>
+%b = arith.constant dense<0.000000e+00>：tensor<128×128xf16，#triton_gpu.dot_
+op<lopIdx = 1,parent = #blocked）>>
+&reault = tt.dot &a,8b,8zer0_t32 :tensor<128128x£16，#triton_gpu.dot_
+opslopidx = 0,Parent = #b1ocked）>>*tensoz<128×128x£16，#triton_gpu.dot_op<1opIdx
+= 1,parent = #blocked｝>> -> tensor<128x128x£32，#blocked>
+%result_ptr = tt.splat %argo : Itt.ptrsf32> -> tensor<128x128x!tt.ptr<f32>，
+#blocked>
+tt.store %result_ptr，%result，%magk:tensor<128x128x!tt.ptr<f32>，#blocked>
+tt.return
+对代码清单 13-32 中的代码执行优化命令：triton-opt 13-32.mlir -split-input-file -tritongpu-
+accelerate-matmul，得到的结果如代码清单 13-33所示。
+代码清单 13-33 经过 TritonGPUAccelerateMatmul 优化后的结果
+#blocked = #triton_gpu.blocked<（sizePerThread = ［4,4］，threadsPerWarp = ［1,32］，
+warpsPerCTA = ［32,1］，order = ［1,0］）>
+#umna = #triton_gpu.nvidia_ma<（versionMajor = 3, versionMinor = 0, warpsPezCTA = ［8，
+4］，instrshape = ［16,32,16］）>
+#shared = #triton_gpu.shared<（vec = 8,PerPhase = 1,maxPhase = 8,order = ［1,01、
+hasLeadingoffset = true）>
+module
+attributes｛"triton_gpu.num-ctas" = 1 :132，"triton_gpu.num-warps" = 32：
+132，triton_gpu.target = "cuda:90"，"triton_gpu.threads-per-warp" = 32 :132）1
+tt.func @check_instrShape_per_warps （%argO：！tt.Ptr<f32> ltt.divisibility = 16：
+%cst = arith.constant dense<0.000000e+00>：tensor<128x128x£16，#triton_gpu.dot_
+op<lopIdx = 1,parent = #blocked］>>
+%cst_0 = arith.constant dense<true>：tensor<128×128xi1，#blocked>
+%cst_1 = arith.constant dense<0.000000e+00>：tensor<128x128xf32，#b1ocked>
+%cst_2 = arith.constant dense<0.000000e+00>：tensor<128×128xf16，#triton_gpu.
+dot_op<lopIdx = 0, parent = #1ocked）》>
+80 = triton_gpu.1ocal_alloc 8cst_2：（tensor<128x128xf16，#triton_gpu.dot_
+opslopIdx = 0,Parent = #blocked）>>）-> Itt.memdesc<128x128xf16，#shared，#triton_
+gPu.Shared_memory>
+81 = triton_gpu.1oca1_alloc 8cat ：（tensor<128x128x£16，#triton_gpu.dot_
+opslopIdx = 1, Parent = #blocked）>>）->Itt.memdesc<128x128x£16，#shared，#tziton_
+sPu.Bhared_memory>
+82 = triton_gpu.convert_1ayout 8cst_1 : tensor<128x128x£32，
+tensor<128x128x£32，#ma>
+83 = triton_nvidia_gpu.warp_group_dot 80, 81,82:ltt.memdesc<128x128x£16，
+#shared，#tziton_gpu.shared_memory> *
+Itt.memdesc<128x128x£16，#shared，#triton_
+9Pu.shared_memory>-> tensor<128x128x£32，#ana〉
+% = triton_gpu.convert_layout %3
+： tensor<128x128x£32，
+#mma> -> tensor
+<128x128xf32，#blocked>
+%5 = tt.splat %argo ：！tt.ptr<f32> -> tensOr<128x128xltt.Ptr<f32>，#blocked>

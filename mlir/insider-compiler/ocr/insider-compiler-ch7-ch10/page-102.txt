@@ -1,0 +1,37 @@
+第10章 结构方言与数据方言 必229
+口 reinterpret_cast：以 memref 对象的底层结构体信息中的base 为基础，依据新修改
+的 offset、sizes、strides，重新解释 memref 对象的访问方式。
+口 transpose：对 memref 对象执行转置操作。
+口 view：创建 memref 对象的视图对象，要求原始 memref 对象必须是一维对象。它
+可以转换为一个具有新形状的 memref对象，甚至还能进行元素类型转换，且该对
+象与原始对象共享同一个底层内存空间。
+subview：从 memref对象中提取一个子视图对象。该子视图对象是一个具有新形
+状的 memref 对象，且与原始对象共享同一个底层内存空间。
+（5）其他操作
+口
+assume_alignment：
+判断 memref 对象是否满足对齐要求的操作。
+2. 上下游关系
+关系如图 10-8所示。
+memref 方言的上游来自处理tensor 类型的方言，下游主要是 1vm、spirvy 方言，其上下游
+Iinalg
+affine
+gPu
+tosa
+openmp
+vector
+memref
+Ilvm
+spirv
+图 10-8 memref 方言的上下游关系
+3. 优化
+目前，memref 方言提供了8种优化方式，具体说明如下。
+expand-realloc：该优化针对realloc操作。realloc 的实现分为两种情况：内存长
+度增加和长度变小。当内存长度增加时，该优化会使用 alloc 操作分配新的内存，
+通过 subview 操作获取新的 memref视图对象，再借助 copy 操作将原 memref 对
+象的数据写人新的 memref视图对象；若长度变小，则直接利用 reinterpret_cast
+操作重用原始内存，只是按照新的 memref 类型重新解释原 memref对象的内存
+布局。
+expand-strided-metadata： 在 memref 方言中，部分操作依赖于 memref 对象的元数
+据（大小、偏移和步长）信息。此优化 Pass 会将这些操作中隐含的元数据处理过程
+通过一系列操作显式地表达出来。该优化主要针对的操作有 collapse_shape、expand_

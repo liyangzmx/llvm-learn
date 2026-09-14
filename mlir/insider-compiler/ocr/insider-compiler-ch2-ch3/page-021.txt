@@ -1,0 +1,43 @@
+36
+第一部分 MLIR 基础知识
+）
+template <typename T, typename.•.Arg9>
+static std：：enable_if_t<
+Istd：：1s_same<typename T：：ImplType, Typestorage>：：value，
+getWithrypeID（ML.IRContext *ctx,TypeID typeID, Args &&..rargs）（
+11最终调用MLIRContext 中的get （）函数获取类型对象
+1/可以筒单认为MLIRContext使用Hashmap存放对象
+return ctx->getTypeUniquer（）.get<typename T：：Imp1Type>（
+［&，typeID］ （Typestorage *storage） ｛
+storage->initialize （AbstractType： ：1ookup （typeID, ctx））；
+〕，
+typeID,std：：forward<Args> （args） ••.）；
+//忽略部分代码
+•..
+//注册含有参数的类型对象
+template <typename T>
+static std：：enable_if_t<
+Istd：：is_same<typename T：：ImplType, TypeStorage>： ： value>
+registerType （MLIRContext *ctx, TypeID typeID） ｛
+ctx->getTypeUniquer （）.registerParametricstorageType<typename T： ：Imp1Type>（typeID）；
+//注册单例类型对象
+template <typename T>
+static std：：enable_if_t<
+std：：is_same<typename T： ：ImplType, TypeStorage>： ：value>
+registerType （ML.IRContext *ctx,TypeID typeID） ｛
+ctx->getTypeUniquer （） .registersingletonStorageType<TypeStorage>
+（typeID，［&ctx,typeID］ （TypeStorage *storage） ｛
+storage->initialize （AbstractType： ：lookup （typeID, ctx））；
+1）；
+｝；
+在 MLIR Context 中，TypeUniquer 可被视作一个散列表，它以键一值对的形式存储类型
+对象。具体而言，当存在对应的键时，TypeUniquer 能够直接获取与之关联的值；而当键不存
+在时，TypeUniquer 会先构建相应的值，然后将该键-值对插人容器中。这一功能的实现位于
+TypeUniquer 的 get0函数中，如代码清单3-14所示。
+代码清单3-14 TypeUniquer 的 get（）函数
+class StorageUniquer（
+template <typename Storage,typename.•. Args>
+Storage *get （function_ref<void （Storage *）>initEn,TypeID id，
+Args &&...args）｛
+1/定义键，可以看到键是由输入参数组成的。IntegerType包含2个参数
+11键的类型在代码清单3-4中由keyTy定义

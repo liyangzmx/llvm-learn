@@ -1,0 +1,40 @@
+18
+∞
+第一部分 MLIR 基础知识
+4.方言
+由于开发者能够自由定义操作以及与操作相关联的类型和属性，因此每个操作本质上就
+是一个IR。为了更有效地管理自定义IR，MLIR 框架引入了方言机制，用于管理操作、属性
+和类型（方言类似于容器或命名空间）。借助方言机制，可以将同一抽象层次的操作、类型和
+属性归置于特定的方言中，这样的一组内容便构成了一层 IR。
+例如，在上述例子中，matmul操作可通过定义linalg 方言来管理。而 matmul 操作展开后
+所使用的循环用 for 操作表示。而for 操作则定义在 affine 方言中。
+不同方言虽然实现的功能相同，但抽象层次各异，因此它们所提供的优化能力也有所不同。
+MLIR 框架以操作为核心，通过变换（transfor）机制对操作进行优化。例如，当通过 matmu.
+操作处理大量输人数据时，可采用数据并行处理方式，经典做法是将矩阵分开进行乘法运算，
+这个针对 matmul操作的优化过程即称为变换。当基于高层方言的优化完成后，需将高层方言
+转换为低层方言，比如将 linalg 方言转换为 affine 方言，这一过程一般称 转换（convert）。
+此外，MLIR 框架集成了LLVM 的代码生成能力，可以认 MLIR 中的IR 构建在 LLVM
+IR 之上。也就是说，最终的编译过程需要从 MLIR领域过渡到LLVM IR 领域，这一过程称为
+翻译（translate）。之后，便可基于LLVM 进行优化和代码生成。
+简单来讲，转换指的是从一种方言到另一种方言的处理过程。在MLIR 中，最常见的情
+况是将高级抽象方言转换为相对低级抽象的方言，因此本书中常以降级替代转换。然而，转
+换也可以是从低级抽象方言到高级抽象方言的处理，此时通常用提升（raising 或liting）替代
+转换。在基于 MLIR 的编译器开发过程中，通常需要定义一种或多种方言，所以转换一般必
+不可少。而变换通常用于优化，属于可选操作。此外，为生成目标代码，通常还需将 MLIR
+翻译为其他低级表示，如LLVM IR 或源码，因此翻译一般也是必要步骤。在 MLIR 中，变换
+和降级均基于 Pass 与Pass 管理机制实现。为方便编译器的调试与开发，MLIR 提供了 mlir-opt
+工具，用于处理变换和降级；还提供了 mlir-translate 工具，用于处理翻译过程。
+5. MLIR 应用示例
+代码清单2-1 是一个 ML.IR 代码示例，展示了方言、操作、类型和属性的定义与使用方法。
+代码清单 2-1 MLIR 核心概念代码示例
+%value
+_definition = "dialect.operation"（%value_use） lattribute_name = #att工.
+kinds"value">）（｛
+^block（%b1ock_argument
+：！argument_type）：
+"dialect.further_operation" （）［ ^successor ］：（）->（）
+^successor：
+1）：（！operand_type） ->！result_type<"may_be_parameterized">
+对代码清单 2-1 进行注释解读后，如代码清单2-2所示。
+代码清单 2-2 对代码清单2-1进行注释解读
+/*value_definition表示一个值，由dialect.operation定义。其中dialect为方盲名，operation

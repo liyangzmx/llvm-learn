@@ -1,0 +1,35 @@
+第9章 优化方言
+心 201
+配顺序的介绍。
+口 函数或模块级别处理：提供针对函数级别或模块级别的两种缓存处理方式。两者
+的最大区别在于：模块级别会处理函数调用的tensor 对象缓存，且函数之间的调
+用不能出现递归，从而支持更强大的跨函数间优化能力。
+开发者若想在自定义操作中利用该优化完成 tensor 对象的缓存处理，可实现 Bufferizable-
+Oplnterface接口。在该接口中，需要实现以下方法。
+口 bufferizesToMemoryReadO：若操作读取了 tensor 类型的操作数，则返回 true。
+口 bufferizes ToMemoryWriteO：若操作对tensor 类型的操作数进行了写人，则返回true。
+口 getAliasingOpResultO：返回可能与给定操作数共享相同缓冲区的操作结果。
+口
+bufferRelation：若给定的操作结果与操作数使用相同的 memref对象，则返
+回 BufferRelation:Equivalent；若关系不明确（如不重叠或部分重叠），则返回
+BufferRelation:Unknown，供 MLIR 框架进一步分析。
+bufferize：重写操作，既可以新分配缓存对象，也可以重用目标的缓存对象。
+此外，ML.IR 框架还提供了分析、调试等选项，读者可参考官方文档®。
+（2） ownership-based-buffer-deallocation
+ownership-based-buffer-deallocation 优化的工作内容看似简单，即给分配操作添加相应的
+释放操作，但实际实现过程并不容易。首先，实现此优化存在一些约束条件，具体如下。
+若函数的参数为 memref类型，函数的调用者应负责释放该参数。
+当函数的返回值为 memref类型时，同样由函数的调用者负责释放该参数。
+函数返回的 memref 对象与参数对应的 memref 对象不能相同，即底层内存不能相同。
+在该优化过程中，需要识别 memref对象的所有权。所有权状态是一个格，包含3个状
+态：uninitialized、unique、unknown。而所有权的确定需通过数据流分析来完成，关于数据流
+分析的更多内容，可参考《深人理解LLVM：代码生成》第4章。读者若想了解所有权状态
+转移，可参考官方文档®。
+另外，在2023年LLVM 峰会上，Matthias Springer 和 Martin Erhart 对 one-shot-bufferize 与
+ownership-based-buffer-deallocation 这两个优化进行了详细介绍，读者可参考相关资料◎
+，以进一
+步深人了解。
+bufferization 方言中优化 Pass 的使用流程可参考图9-9。
+©參见 https://mlir.jlvm.org/docs/Bufferization/，2025年3月访问。
+参见 https://mlir.llvm.org/docs/OwnershipBasedBufferDeallocation/，2025年3月访问。
+白参见 https://m-sp.org/downloads/lvm_dev_2023.pdf, 2025年3月访问。

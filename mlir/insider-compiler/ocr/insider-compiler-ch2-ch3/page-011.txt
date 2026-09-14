@@ -1,0 +1,36 @@
+26 第一部分 MLIR 基础知识
+定义类型。MLIR 框架对自定义类型未设置显式约束，给予了开发者较大的自由定义空间。
+MLIR 框架会负责内建类型的降级处理。例如，当将MLIR代码降级为 LLVM IR 时，
+MLIR 框架会自动将内建类型统一降级为LLVM IR 可接受的类型。而对于自定义类型，开发
+者则需在方言降级过程中自行处理类型降级，否则可能导致降级失败。
+在系统中，类型通常具有唯一性。类型可视为对操作对象的约束，多个操作可共享同一
+种类型约束，因此一种类型只需实例化一个对象。当操作的约束不同时，应使用不同的类型
+描述。类型对象一般存在于方言中，类型本质上就是C++类，使用类型就是在实例化一个
+C++ 类对象。
+3.1.1 定义与注册
+MLIR 框架提供了3种类型的定义方法，分别是通过C++代码直接定义、通过irdl 方言
+定义以及通过TD定义。
+1）通过C++代码直接定义类型：这种方式定义的类型不会直接在TD体系中暴鎔，在
+TD 中只能将其作为代码片段使用。此类类型一般不会被操作直接采用，但ML.IR 框架可能
+会用到，如LLVMStructType 表示 LLVM方言中的结构体类型。由于结构体只是类型的集合，
+没有明确语义，不符合操作要求，所以在所有操作中都不会被显示使用，在TD 中也无须定
+义。不过，当代码从 MLIR 体系降级到 LLVM体系时，MLIR 中的某些类型在 LLVM 中缺乏
+直接的对应，此时就可以用LLVMStruct Type 来进行中间表示和转换。
+2）通过 irdl 方言定义类型：这是 MLIR 框架的高级功能，本质上也是基于TD来定义类
+型的。相关概念将在 12.3节简要介绍。
+3）通过TD 定义类型：这是最为常见的类型定义形式，也是本节的重点。在使用TD文
+件定义类型时，需借助 mlir-tblgen 工具，先将TD 文件转换记录，再把记录翻译为C十+类。
+同时，mlir-tblgen 工具还会生成一些胶水代码，用于将类型注册到方言中，方便开发者在方言
+中使用该类型。
+下面以内建类型 integer 为例，介绍类型的定义与使用方法。
+1. 在TD 中定义类型
+在 TD 中定义 integer 类型的记录类名为 Builtin_Integer，如代码清单3-1所示。
+代码清单3-1 在TD 中定义 integer 类型的记录类
+def Builtin_Integer :Builtin_Type<"Integer">1
+let summary = "Integer type with arbitrary precision up to a fixed 1imit"；
+let description = ［｛
+•.•
+）］；
+let parameters = （ins "unsigned" ： Swidth，
+"'SignednessSemantics"： Ssignedness）；
+let builders = ［

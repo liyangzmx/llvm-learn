@@ -1,0 +1,49 @@
+第13 章 Triton DSL 的设计与编译优化
+必 355
+如代码清单13-48所示。其中加粗的3条指令正是这一变换操作的典型应用。
+代码清单 13-48 triton_gpu.convert_layout 和 elementwise 操作的变换示例
+8Cv2 - #triton_gpu.nvidia_mna<（verslonMajor = 2, warpsPerCTA = ［4,111>
+#Av2k1 - #tziton_gpu.dot_op<lopIdx = 0,parent = #Cv2,kwidth=1）>
+#Bv2k1 = #triton_gpu.dot_op<lopIdx - 1, parent = #Cv2,kWidth=1）>
+#Av2k2 = #triton_gpu.dot_ops（opIdx = 0,parent = #Cv2,kwidth=2）>
+#BV2k2 = #triton_gpu.dot_ops （opIdx = 1, Parent = #Cv2,kWidth=2）>
+#AV2k4 = #triton_gpu.dot_op<（opIdx = 0,parent = #Cv2,kwidth=4）>
+#Bv2k4 = #triton_gpu.dot_ops（opIdx = 1,parent = #Cv2,kwidth=4）>
+#CV1 = #triton_gpu.nvidda_mma<（versionMajor = 1, warpsPerCTA = ［4,1］1>
+#AV1 = #triton_gpu.dot_op<（opIdx = 0, Parent = #Cv1）>
+#BV1= #triton_gpu.dot_ops （opIdx - 1,parent = #Cv1］>
+#ALR = #triton_gpu.blocked<（sizeRerThread = ［1,41, threadsPerWarp = ［4,81，
+warpsPerCTA = ［4,1］，order = ［1,0］1>
+#AIC = #triton_gpu.blocked<（sizePerThread = ［1, 41,threadsPerWarp = ［4, 8］，
+warpsPerCTA = ［4,11,order = ［0,11）>
+#BLR = #triton_gpu.blocked<（sizePerThread - ［1, 4］， threadsPerWarp = ［1, 32］，
+warpsPerCTA = ［4,11,order = ［1,01）>
+#BIC = #triton_gpu.blocked<（sizePerThread = ［1, 41, threadsPerWarp = ［1, 32］，
+warpsPerCTA = ［4,11,order = ［0,11）>
+module
+attributes （"triton_gpu.nun-warps" = 4 :132，"triton_gpu.target" -
+"cuda:80"）〔
+tt.func @push_elementwise（
+%pa: tensor<16x16x!tt.ptr<18>， #ALR>（tt.divisibility=16: 132，
+tt.contiguity=2 ：132），
+%pb: tensor<16x16x!tt.ptrsf16>，#BLC>（tt.divisibil1ty=16: 132，
+tt.contiguity=2 ：132），
+%c:tensor<16x16xf32，#Cv2>）-> tensor<16x16xf32，#Cv2>1
+%ai8 = tt.load %pa :tensor<16x16x!tt.ptr<18>，#ALR>
+%b = tt.load %pb：tensor<16x16x!tt.ptr<f16>，#BLC>
+8af8 = tt.bitcast 8ai8: tensor<16x16xi8，#AIR> -> tensor<16x16x£BE5M2，#ALRD
+8a= tt.5p_to _Ep 8afe:tensor<16x16xEBE5M2，#AII >ten8orKL6L6xEL0，#ALR）
+8dota = triton gpu.convert_layout 8a: tensor16x16xf16，
+-> tensor
+<16×16x£16，#Av2k4>
+%dotb - triton_gpu.convert_layout %b : tensor<16x16xE16，
+#BLC>-> tensor
+<16x16xf16，#Bv2k4>
+%newc = tt.dot %dota，%dotb，%c:tensor<16x16xf16，#Av2k4> * tensor<16x16xf16，
+#BV2k4> -> tensor<16x16xf32，#Cv2>
+tt.return %newc:tensor<16×16x£32，#Cv2>
+对代码清单 13-48 中的代码执行命令 triton-opt 13-48.mlir -split-input-file-tritongpu-optimize-
+dot-operands 后，得到优化后的结果如代码清单 13-49所示。其中，triton._gpu.convert_ Jayout 操
+作被提前到 ttbitcast 和tt印_to_f 两条 elementwise 操作之前。
+代码清单 13-49 经过 TritonGPUOptimizeDotOperands 优化后的结果
+#blocked - #tr1ton_gpu.blocked<（sizePerThread = ［1, 41, threadsPerNarP - ［4, 8］，

@@ -1,0 +1,512 @@
+{
+  "engine" : "Apple Vision VNRecognizeTextRequest",
+  "height" : 2521,
+  "language_correction" : false,
+  "languages" : [
+    "zh-Hans",
+    "en-US"
+  ],
+  "lines" : [
+    {
+      "bbox" : [
+        0.14403292226705894,
+        0.90116279070231919,
+        0.039094648778639274,
+        0.017552514949741083
+      ],
+      "confidence" : 1,
+      "index" : 0,
+      "text" : "276"
+    },
+    {
+      "bbox" : [
+        0.23456790273368605,
+        0.90116279116766695,
+        0.20987654320987653,
+        0.01453488294705807
+      ],
+      "confidence" : 0.5,
+      "index" : 1,
+      "text" : "第二部分 MLIR 方言详解"
+    },
+    {
+      "bbox" : [
+        0.33744856144922908,
+        0.85170499570145164,
+        0.39300410380936102,
+        0.014670896114195031
+      ],
+      "confidence" : 0.5,
+      "index" : 2,
+      "text" : "代码清单 12-5 在 arith 方盲中添加方盲接口的实现"
+    },
+    {
+      "bbox" : [
+        0.18106996074964052,
+        0.82831086418301325,
+        0.38065842479701528,
+        0.014712391156794902
+      ],
+      "confidence" : 0.5,
+      "index" : 3,
+      "text" : "//ConvertTOLLVMPatternInterface定义了两个接口"
+    },
+    {
+      "bbox" : [
+        0.18106996551440313,
+        0.81245043587963761,
+        0.66666666666666663,
+        0.014670896114195031
+      ],
+      "confidence" : 0.5,
+      "index" : 4,
+      "text" : "struct ArithToIIVMDialectInterface :public ConvertTOIIVMPatternInterface （"
+    },
+    {
+      "bbox" : [
+        0.19753087018518503,
+        0.79777953999713969,
+        0.59876543209876543,
+        0.013266971808969741
+      ],
+      "confidence" : 0.5,
+      "index" : 5,
+      "text" : "using ConvertroLIVMPatternInterface：：ConvertTOLLVMPatternInterface；"
+    },
+    {
+      "bbox" : [
+        0.19954151725550037,
+        0.78325571976378161,
+        0.10708980367641255,
+        0.014883909596043021
+      ],
+      "confidence" : 0.30000001192092896,
+      "index" : 6,
+      "text" : "11定义依赖方盲"
+    },
+    {
+      "bbox" : [
+        0.19958850354521754,
+        0.76883425834926533,
+        0.54320984229228042,
+        0.01168899740329532
+      ],
+      "confidence" : 0.5,
+      "index" : 7,
+      "text" : "void loadDependentDialects（MLIRContext *context）const final"
+    },
+    {
+      "bbox" : [
+        0.21810700622289139,
+        0.75290697675712925,
+        0.37448558529084253,
+        0.011627906660160114
+      ],
+      "confidence" : 0.5,
+      "index" : 8,
+      "text" : "context->loadDialect<LLVM：：LLVMDialect>（）；"
+    },
+    {
+      "bbox" : [
+        0.19958847988391215,
+        0.72238372086830926,
+        0.10905349508814272,
+        0.013143638501934785
+      ],
+      "confidence" : 0.30000001192092896,
+      "index" : 9,
+      "text" : "11定义降级模式"
+    },
+    {
+      "bbox" : [
+        0.19753086827160485,
+        0.7049418609392617,
+        0.40740740740740744,
+        0.01472507026061276
+      ],
+      "confidence" : 0.5,
+      "index" : 10,
+      "text" : "void populateConvertTOLIVMConversionPatterns（"
+    },
+    {
+      "bbox" : [
+        0.23251028848626606,
+        0.69032513908690252,
+        0.52880657294516342,
+        0.013163233068044122
+      ],
+      "confidence" : 0.5,
+      "index" : 11,
+      "text" : "ConversionTarget &target,LLVMTypeConverter &typeConverter，"
+    },
+    {
+      "bbox" : [
+        0.23251029853256228,
+        0.67441860514711049,
+        0.38065842479701523,
+        0.014717001464988999
+      ],
+      "confidence" : 0.5,
+      "index" : 12,
+      "text" : "RewritePatternset &patterns）const final（"
+    },
+    {
+      "bbox" : [
+        0.21604937860082313,
+        0.65843023287240121,
+        0.49382716049382719,
+        0.01453488294705807
+      ],
+      "confidence" : 0.5,
+      "index" : 13,
+      "text" : "arith： ：populateCeilF1oorDivExpandopsPatterns （patterns）；"
+    },
+    {
+      "bbox" : [
+        0.21604939934564579,
+        0.64234734328054122,
+        0.62551438045822805,
+        0.016256938937351362
+      ],
+      "confidence" : 0.5,
+      "index" : 14,
+      "text" : "arith：：populateArithToLIVMConversionRatterns （typeConverter,patterns）；"
+    },
+    {
+      "bbox" : [
+        0.18312757219650203,
+        0.6148255813121386,
+        0.018518518518518517,
+        0.010174418516711192
+      ],
+      "confidence" : 0.30000001192092896,
+      "index" : 15,
+      "text" : "）；"
+    },
+    {
+      "bbox" : [
+        0.18106995953360769,
+        0.59738372119604466,
+        0.27160493827160492,
+        0.014534882947057959
+      ],
+      "confidence" : 0.5,
+      "index" : 16,
+      "text" : "1/对airht方盲进行扩展，实现方盲接口"
+    },
+    {
+      "bbox" : [
+        0.18312757859804646,
+        0.58430232565247797,
+        0.48353907181625283,
+        0.011653265245938349
+      ],
+      "confidence" : 0.5,
+      "index" : 17,
+      "text" : "void mlir：：arith：：registerConvertArithTOLLVMInterface （"
+    },
+    {
+      "bbox" : [
+        0.21810700299141819,
+        0.56819984143105895,
+        0.25514402721332241,
+        0.011895321173671647
+      ],
+      "confidence" : 0.5,
+      "index" : 18,
+      "text" : "DialectRegistry &registry）｛"
+    },
+    {
+      "bbox" : [
+        0.19958850120843849,
+        0.54941860461439507,
+        0.6646090078300364,
+        0.016005662015087574
+      ],
+      "confidence" : 0.5,
+      "index" : 19,
+      "text" : "registry.addExtension （+［］ （ML,IRContext *ctx,arith：：ArithDialect *dialect）（"
+    },
+    {
+      "bbox" : [
+        0.21604939197392023,
+        0.53633720987094768,
+        0.48559669640195358,
+        0.01453488294705807
+      ],
+      "confidence" : 0.5,
+      "index" : 20,
+      "text" : "dialect->addInterfaces<ArithTOLIVMDialectInterface>（）；"
+    },
+    {
+      "bbox" : [
+        0.19958847801110147,
+        0.52022204613826828,
+        0.02880658364857891,
+        0.013208186598073768
+      ],
+      "confidence" : 0.30000001192092896,
+      "index" : 21,
+      "text" : "］）；"
+    },
+    {
+      "bbox" : [
+        0.18106996705475517,
+        0.46788263303725897,
+        0.34979422726615106,
+        0.01758248346557123
+      ],
+      "confidence" : 0.5,
+      "index" : 22,
+      "text" : "3. 为方言中的已知操作的接口实现多态"
+    },
+    {
+      "bbox" : [
+        0.18106995306069978,
+        0.44329896934602531,
+        0.73456790123456805,
+        0.019032513877874635
+      ],
+      "confidence" : 0.5,
+      "index" : 23,
+      "text" : "如4.3.2节所述，可以通过ExteralModel 机制为已知操作提供接口实现。以arith 方言中"
+    },
+    {
+      "bbox" : [
+        0.14403293063132772,
+        0.42149088013181202,
+        0.4979423754142992,
+        0.020369584932864226
+      ],
+      "confidence" : 0.5,
+      "index" : 24,
+      "text" : "的select操作为例，其多态扩展实现如代码清单 12-6所示。"
+    },
+    {
+      "bbox" : [
+        0.31481481798941796,
+        0.39532117404335954,
+        0.44444444444444448,
+        0.016016035208524348
+      ],
+      "confidence" : 0.5,
+      "index" : 25,
+      "text" : "代码清单 12-6 arith 方言中的 select 操作的多态扩展实现"
+    },
+    {
+      "bbox" : [
+        0.1810699641261673,
+        0.37192704188710835,
+        0.73662549156933921,
+        0.01470086463002529
+      ],
+      "confidence" : 0.5,
+      "index" : 26,
+      "text" : "//BufferDea11ocationOpInterface定义了process和materializeUniqueOwnershipForMemref两个"
+    },
+    {
+      "bbox" : [
+        0.18106995862139919,
+        0.35884218851814986,
+        0.030864197530864196,
+        0.013250834974006143
+      ],
+      "confidence" : 0.5,
+      "index" : 27,
+      "text" : "接口"
+    },
+    {
+      "bbox" : [
+        0.18312757834223306,
+        0.34298176068814357,
+        0.21399175813034862,
+        0.010309278350515538
+      ],
+      "confidence" : 0.5,
+      "index" : 28,
+      "text" : "struct SelectOpInterface"
+    },
+    {
+      "bbox" : [
+        0.19135803111111105,
+        0.32267441880044168,
+        0.64197530864197538,
+        0.015988371846791249
+      ],
+      "confidence" : 0.5,
+      "index" : 29,
+      "text" : "：Public BufferDeallocationopInterface：：ExternalModel<SelectOpInterface，"
+    },
+    {
+      "bbox" : [
+        0.63991769747942384,
+        0.31245043629658931,
+        0.16049382716049376,
+        0.010309278350515427
+      ],
+      "confidence" : 0.30000001192092896,
+      "index" : 30,
+      "text" : "arith：：SelectOp> （"
+    },
+    {
+      "bbox" : [
+        0.20164610229211524,
+        0.29651162801681918,
+        0.66460900783003651,
+        0.011627906660160114
+      ],
+      "confidence" : 0.5,
+      "index" : 31,
+      "text" : "Failureor<Operation *> process （Operation *op, Deallocationstate &state，"
+    },
+    {
+      "bbox" : [
+        0.86831275637860095,
+        0.29777953986274197,
+        0.049382716049382713,
+        0.0089065062441966436
+      ],
+      "confidence" : 0.5,
+      "index" : 32,
+      "text" : "const"
+    },
+    {
+      "bbox" : [
+        0.18518520208912989,
+        0.28033306913373202,
+        0.32921808416193177,
+        0.011895321173671758
+      ],
+      "confidence" : 0.5,
+      "index" : 33,
+      "text" : "DeallocationOptions &options） const｛"
+    },
+    {
+      "bbox" : [
+        0.22016461126473796,
+        0.26598837226417349,
+        0.088477360546655781,
+        0.010174418516711192
+      ],
+      "confidence" : 0.5,
+      "index" : 34,
+      "text" : "return op；"
+    },
+    {
+      "bbox" : [
+        0.18312757386831272,
+        0.23394131610738766,
+        0.1851851851851852,
+        0.013151707297558879
+      ],
+      "confidence" : 0.5,
+      "index" : 35,
+      "text" : "//定义缓存处理机制的实现"
+    },
+    {
+      "bbox" : [
+        0.19958847961109469,
+        0.21802325587534632,
+        0.20781891862417576,
+        0.011627906660160114
+      ],
+      "confidence" : 0.5,
+      "index" : 36,
+      "text" : "std：：pair<Value,Value>"
+    },
+    {
+      "bbox" : [
+        0.2016460786008234,
+        0.20203488383077262,
+        0.71604938271604934,
+        0.01168438671695915
+      ],
+      "confidence" : 0.5,
+      "index" : 37,
+      "text" : "materializeUniqueOwnershipForMemref（Operation *op, DeallocationState &state, const"
+    },
+    {
+      "bbox" : [
+        0.18518518009259274,
+        0.18596352089626589,
+        0.61111111111111105,
+        0.011895321173671647
+      ],
+      "confidence" : 0.5,
+      "index" : 38,
+      "text" : "DeallocationOptions &options, OpBuilder &builder, Value value） const（"
+    },
+    {
+      "bbox" : [
+        0.22016461347736613,
+        0.17005813949937709,
+        0.37654320987654322,
+        0.011627906660160114
+      ],
+      "confidence" : 0.5,
+      "index" : 39,
+      "text" : "auto selectop = castsarith：：SelectOp>（op）；"
+    },
+    {
+      "bbox" : [
+        0.22016461038955826,
+        0.15543219650811491,
+        0.34979422726615106,
+        0.010309278350515538
+      ],
+      "confidence" : 0.5,
+      "index" : 40,
+      "text" : "assert （value == selectOp.getResult（）&&"
+    },
+    {
+      "bbox" : [
+        0.28189300399381079,
+        0.1395348838792223,
+        0.34979422726615106,
+        0.011627906660160114
+      ],
+      "confidence" : 0.5,
+      "index" : 41,
+      "text" : "\"Value not defined by this operation\"）；"
+    },
+    {
+      "bbox" : [
+        0.22222222307956102,
+        0.12354651159240049,
+        0.33950617283950618,
+        0.01166363919565927
+      ],
+      "confidence" : 0.5,
+      "index" : 42,
+      "text" : "Block *block = value.getParentBlock （）；"
+    },
+    {
+      "bbox" : [
+        0.25514404393004075,
+        0.10745440151738883,
+        0.66049382716049387,
+        0.013185133544534655
+      ],
+      "confidence" : 0.5,
+      "index" : 43,
+      "text" : "（Istate.getOwnership （selectOp.getTrueValue（）、block）.isUnique （）I| ！state、"
+    },
+    {
+      "bbox" : [
+        0.18724280910354987,
+        0.093023256059454829,
+        0.50411521492047207,
+        0.011655570400035287
+      ],
+      "confidence" : 0.5,
+      "index" : 44,
+      "text" : "getOwnership （selectOp.getFalseValue （），block）.1sUnique （））"
+    }
+  ],
+  "pdf_page" : 41,
+  "render_scale" : 3,
+  "revision" : 3,
+  "source" : "insider-compiler-ch11-ch13.pdf",
+  "total_pages" : 130,
+  "width" : 1782
+}

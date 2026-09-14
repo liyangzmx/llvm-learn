@@ -1,0 +1,38 @@
+第11章 目标输出方言
+•必 263
+口 prefetch：预取数据到缓存。
+口
+st.bulk：执行批量存储操作。
+（3）数值计算与矩阵运算
+数值计算与矩阵运算操作用于执行特殊的数值计算，特别是利用 Tensor Core 进行高效的
+矩阵乘法累加操作。常用操作说明如下。
+口 mma.sync：核心的矩阵乘法累加操作，利用 Tensor Core执行 D=A* B+C（或
+其变体），支持多种形状、数据类型组合。
+口 wgmma.mma_async:Hopper 架构引入的异步、集群级矩阵乘法累加操作，允许线
+程块将矩阵乘法任务提交给 Tensor Core集群异步执行。
+口 wgmma.commit.group.sync.aligned/wgmma.wait.group.sync.aligned/wgmma.fence.
+aligned：用于异步操作的提交、等待和栅栏对齐。
+口 wmma.load/wmma.store/wmma.mma：适用于 Volta/Turing/Ampere 架构的Warp级
+矩阵加载、存储和乘法累加操作，其中 mma.sync 是这些操作的通用演进版本。
+口 Idmatrix：从共享内存加载矩阵片段至寄存器，为后续的 mma.sync 操作准备操
+作数。
+口 stmatrix：将矩阵片段从寄存器存储回共享内存。
+口 dot.accumulate.2way/dot.accumulate.4way：点积累加操作，支持2路或4路并行
+累加。
+口
+rcp.approx.ftz.f：计算单精度浮点数的近似倒数。
+口 convert.*：特殊数据格式（如 TF32、FP8、BF16）之间的转换操作。
+（4） 执行环境信息获取
+执行环境信息获取操作用于读取当前执行环境的硬件参数，如线程ID、块D、块维度、
+网格维度、集群信息、线程束信息、特殊寄存器值等。常用操作说明如下。
+read.ptx.sreg.tid.［xlylz］：读取当前线程在线程块内的x/y/z维度上的ID。
+read.ptx.sreg.ntid.［xlylz］：读取当前线程块在 x/y/z维度上的尺寸（线程数量）。
+read.ptx.sreg.ctaid.［xIy|z］：读取当前线程块在网格中x/y/z维度上的块 ID。
+read.ptx.sreg.nctaid.［xlylz］：读取网格在 x/y/z维度上的块数量。
+read.ptx.sreg.laneid：读取当前线程在线程束内的通道TD（取值范围为0~31）。
+read.ptx.sreg.warpid：读取当前线程在 SM（Streaming Multiprocessor，流多处理器）
+中的线程束 ID。
+口
+read.ptx.sreg.warpsize： 读取线程束的大小（通常是32）。
+read.ptx.sreg.cluster.［nJctarank：读取当前集群的ID 或集群总数。
+read.ptx.sreg.cluster.ctaid.［xly|z］：读取当前线程块在集群内 x/y/z维度上的块 ID。
