@@ -1,0 +1,10 @@
+/opt/coding/mlir-toy/mlir/fusion/examples/invalid-shape.mlir:4:10: error: 'linalg.batch_matmul' op inferred input/output operand #1 has shape's dimension #1 to be 3, but found 5
+    %c = tosa.matmul %a, %w
+         ^
+/opt/coding/mlir-toy/mlir/fusion/examples/invalid-shape.mlir:4:10: note: see current operation: 
+%3 = "linalg.batch_matmul"(%arg0, %arg1, %2) <{operandSegmentSizes = array<i32: 2, 1>}> ({
+^bb0(%arg2: f32, %arg3: f32, %arg4: f32):
+  %4 = "arith.mulf"(%arg2, %arg3) <{fastmath = #arith.fastmath<none>}> : (f32, f32) -> f32
+  %5 = "arith.addf"(%arg4, %4) <{fastmath = #arith.fastmath<none>}> : (f32, f32) -> f32
+  "linalg.yield"(%5) : (f32) -> ()
+}) {linalg.memoized_indexing_maps = [affine_map<(d0, d1, d2, d3) -> (d0, d1, d3)>, affine_map<(d0, d1, d2, d3) -> (d0, d3, d2)>, affine_map<(d0, d1, d2, d3) -> (d0, d1, d2)>]} : (tensor<1x2x3xf32>, tensor<1x5x4xf32>, tensor<1x2x4xf32>) -> tensor<1x2x4xf32>

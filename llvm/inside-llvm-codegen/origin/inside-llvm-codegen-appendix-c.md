@@ -31,13 +31,11 @@ Pass 是编译器中最基础的概念之一，指的是对编译对象进行一
 
 针对代码处理的不同位置，LLVM 提供了 7 种 Pass。具体结构示意图如图 C-1 所示。
 
-![图 C-1 LLVM 中的 Pass 结构示意图](assets/figures/p427-C-1.png)
-
-**图 C-1 LLVM 中的 Pass 结构示意图**
+![图 C-1](assets/figures/p427-C-1.png)
 
 其中 Pass 类为基类，其他的 7 种 Pass 主要的工作如下。
 
-1）ModulePass 类：最常用的一类 Pass，该类将整个程序当作一个单元，可以随意引用函数主体，添加和移除函数。由于不知道 ModulePass 子类的行为，因此不能对其进行优化。ModulePass 可以使用函数级 Pass，例如 ModulePass 可使用函数级 Pass 的 getAnalysis接口 getAnalysis<DominatorTree>(llvm::Function *) 来获取函数的支配者 dominators 分析结果。开发者通常会重写 runOnModule() 函数实现自定义功能，如果原 IR 有修改则返回True，如果只是分析，则返回 False。
+1）ModulePass 类：最常用的一类 Pass，该类将整个程序当作一个单元，可以随意引用函数主体，添加和移除函数。由于不知道 ModulePass 子类的行为，因此不能对其进行优化。ModulePass 可以使用函数级 Pass，例如 ModulePass 可使用函数级 Pass 的 getAnalysis接口 getAnalysis&lt;DominatorTree&gt;(llvm::Function *) 来获取函数的支配者 dominators 分析结果。开发者通常会重写 runOnModule() 函数实现自定义功能，如果原 IR 有修改则返回True，如果只是分析，则返回 False。
 
 2）ImmutablePass 类：该类为不用运行、不会改变状态、不需要更新的 Pass 而设计。虽然该类在变换和分析中不常用到，但能提供当前编译器的配置信息、目标机器信息，以及影响变换的静态信息。
 
@@ -53,9 +51,7 @@ Pass 是编译器中最基础的概念之一，指的是对编译对象进行一
 
 7）RegionPass ：和 LoopPass 类似，这类 Pass 用于遍历并处理函数的区域，其中函数的区域是由单入口 / 单出口基本块组成。图 C-2a 是一个程序的控制流图，图 C-2b 是分析该流程图后识别到的 3 个区域。
 
-![图 C-2 CFG 和区域划分示意图](assets/figures/p428-C-2.png)
-
-**图 C-2 CFG 和区域划分示意图**
+![图 C-2](assets/figures/p428-C-2.png)
 
 通常 RegionPass 和 CFG 优化相关，针对某一区域进行局部优化。RegionPass 可以访问函数或模型级的分析信息。注意，因为图 C-2b 的 3 个区域是函数的子区域，所以可以使用全局信息。使用者通常要重写 runOnRegion() 函数，实现自定义功能。基于区域的优化并不多，LLVM 中只有几个 RegionPass，主要与 CFG 优化、多面体优化相关。
 
@@ -81,17 +77,13 @@ Pass 之间的依赖指的是 Pass 在运行过程中重用另一个 Pass 的运
 
 LLVM 中上述三种依赖会混合存在，所以需要管理依赖，保证 Pass 能够按照正确的顺序执行。另外，LLVM 还允许不同类型的 Pass 之间存在依赖，例如 ModulePass 依赖FunctionPass 的分析结果，要求 FunctionPass 在 ModulePass 之前执行（表示为链式依赖）。为此，LLVM 的 LegacyPassManager 中定义了 5 个 Pass 管理子系统，分别是 PassManager、CGPassManager、FPPassManager、LPPassManager、RGPassManager，它们继承自 ModulePass、FunctionPass、PMDataManager。意味着这些 Pass 管理系统分别作为 ModulePass 或者FunctionPass 运行，同时它们又管理所有的 Pass，如图 C-3 所示。
 
-![图 C-3 各种 Pass 的继承关系示意图](assets/figures/p429-C-3.png)
-
-**图 C-3 各种 Pass 的继承关系示意图**
+![图 C-3](assets/figures/p429-C-3.png)
 
 <!-- PDF page 430; printed page 417 -->
 
 Pass 管理子系统通过层级关系进行依赖管理，各种 Pass 包含关系示意图如图 C-4所示。
 
-![图 C-4 各种 Pass 包含关系示意图](assets/figures/p430-C-4.png)
-
-**图 C-4 各种 Pass 包含关系示意图**
+![图 C-4](assets/figures/p430-C-4.png)
 
 下面简单介绍一下 LegacyPassManager 如何通过层级管理 Pass。
 
@@ -135,7 +127,7 @@ b = d // 能赋值
 mb = md; // 不能赋值会报错
 ```
 
-示例显示 Base 和 Derived 有继承关系，但是当它们都通过 CRTP 实例化以后，可以发现 Mixin<Derived> 和类 Mixin<Base> 之间并无任何关系。这样的代码更加符合里氏替换原则○一。另外，通过 CRTP○二可以将公共代码放置在模板中，可以非常容易地实现静态多态。
+示例显示 Base 和 Derived 有继承关系，但是当它们都通过 CRTP 实例化以后，可以发现 Mixin&lt;Derived&gt; 和类 Mixin&lt;Base&gt; 之间并无任何关系。这样的代码更加符合里氏替换原则○一。另外，通过 CRTP○二可以将公共代码放置在模板中，可以非常容易地实现静态多态。
 
 新 PassManager 除了使用模板对代码进行重构外，在实现上和 LegacyPassManager 有两个区别。
 

@@ -1,0 +1,376 @@
+{
+  "scope": "Toy JIT numeric results; shared-use rewrite; expected failures; community MLIR pipeline parsing, conversion, translation, LLVM verification. No GPU, Triton or IREE runtime execution; matmul numerical execution not claimed.",
+  "log_directory": "/tmp/mlir-fusion-validation-final",
+  "cases": [
+    {
+      "name": "version",
+      "command": [
+        "/opt/llvm-project/build/bin/mlir-opt",
+        "--version"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true,
+        "contains:18.1.8": true
+      },
+      "passed": true,
+      "stdout_sha256": "c223603c230d344bc7fe1f12cfbbe529c81bc5a1be993f4f6ceb20be2113d1c8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "toy-raw",
+      "command": [
+        "/opt/llvm-project/build/bin/toyc-ch6",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/transpose.toy",
+        "-emit=mlir"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true,
+        "contains:toy.generic_call": true,
+        "contains:toy.transpose": true
+      },
+      "passed": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "7d8a605dab0062bfc9aed64bbf9367e34a5fcf228ec21d50071609759e939f39"
+    },
+    {
+      "name": "toy-opt",
+      "command": [
+        "/opt/llvm-project/build/bin/toyc-ch6",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/transpose.toy",
+        "-emit=mlir",
+        "-opt"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true,
+        "contains:tensor<3x2xf64>": true,
+        "contains:toy.print": true,
+        "absent:toy.generic_call": true
+      },
+      "passed": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "044551ed10faceac86615d00c0a1fc597bba461cd198bc79a86a4319a6d0b2f1"
+    },
+    {
+      "name": "toy-affine",
+      "command": [
+        "/opt/llvm-project/build/bin/toyc-ch6",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/transpose.toy",
+        "-emit=mlir-affine"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true,
+        "contains:affine.for": true,
+        "contains:memref.alloc": true,
+        "absent:toy.transpose": true
+      },
+      "passed": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "3f30860bceef1c2e5ba7567ebe23a47ad38f227511fd742053eafc2a0efd43ed"
+    },
+    {
+      "name": "toy-llvm-dialect",
+      "command": [
+        "/opt/llvm-project/build/bin/toyc-ch6",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/transpose.toy",
+        "-emit=mlir-llvm"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true,
+        "contains:llvm.func": true,
+        "contains:llvm.call": true,
+        "absent:toy.print": true
+      },
+      "passed": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "279a2f51f52cdd171e731040f2818fa07655a0366cbf8c70b26c58ca09797bad"
+    },
+    {
+      "name": "toy-llvm-ir",
+      "command": [
+        "/opt/llvm-project/build/bin/toyc-ch6",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/transpose.toy",
+        "-emit=llvm"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true,
+        "contains:define void @main": true,
+        "contains:@printf": true
+      },
+      "passed": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "d1d67880c08aed612c3ddc7b2ed1bac2d54249c567fc5ae7022a27a89da22574"
+    },
+    {
+      "name": "toy-jit",
+      "command": [
+        "/opt/llvm-project/build/bin/toyc-ch6",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/transpose.toy",
+        "-emit=jit"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true,
+        "numeric_stdout": true
+      },
+      "passed": true,
+      "stdout_sha256": "78f3239b044aafb1ee6e13d48c47aff0b3d3cc5478cd22ffbb6019ca892b4f81",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "struct-opt",
+      "command": [
+        "/opt/llvm-project/build/bin/toyc-ch7",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/struct-transpose.toy",
+        "-emit=mlir",
+        "-opt"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true,
+        "contains:toy.print": true,
+        "contains:tensor<3x2xf64>": true,
+        "absent:toy.struct_access": true,
+        "absent:toy.struct_constant": true
+      },
+      "passed": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "215e68302f1bd947b41b843aa60298f82abe2d89c43d846f46ca5e92f956c199"
+    },
+    {
+      "name": "struct-jit",
+      "command": [
+        "/opt/llvm-project/build/bin/toyc-ch7",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/struct-transpose.toy",
+        "-emit=jit"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true,
+        "numeric_stdout": true
+      },
+      "passed": true,
+      "stdout_sha256": "96b93bad6d1b46a6d1a5b5f18783cb6fe5f2b80ef0c579722117639e606f4902",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "struct-fields-jit",
+      "command": [
+        "/opt/llvm-project/build/bin/toyc-ch7",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/struct-fields.toy",
+        "-emit=jit"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true,
+        "numeric_stdout": true
+      },
+      "passed": true,
+      "stdout_sha256": "e5cc137b9af2b5baeab9163d204f921cc6bfb225c8997d2862f21e1c7b7b451b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "shared-rewrite",
+      "command": [
+        "/opt/llvm-project/build/bin/toyc-ch3",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/03-shared-transpose.mlir",
+        "-emit=mlir",
+        "-opt"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true,
+        "contains:toy.transpose": true,
+        "contains:toy.print": true,
+        "one_transpose_two_prints": true
+      },
+      "passed": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "044551ed10faceac86615d00c0a1fc597bba461cd198bc79a86a4319a6d0b2f1"
+    },
+    {
+      "name": "reshape-front-end",
+      "command": [
+        "/opt/llvm-project/build/bin/toyc-ch6",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/05-live-reshape.toy",
+        "-emit=mlir"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true,
+        "contains:toy.reshape": true
+      },
+      "passed": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "b1bc1f65918bcdd69a89c8ba5ec5b8d86e1f7f62336825e9af1345e79cbc8e76"
+    },
+    {
+      "name": "reshape-lowering-rejected",
+      "command": [
+        "/opt/llvm-project/build/bin/toyc-ch6",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/05-live-reshape.toy",
+        "-emit=mlir-affine"
+      ],
+      "returncode": 4,
+      "checks": {
+        "exit_status": true,
+        "contains:failed to legalize operation": true,
+        "contains:toy.reshape": true
+      },
+      "passed": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "9481991b5e3e3c47b5574c743334606e3ac9258480d0667bd3c8275020857dc5"
+    },
+    {
+      "name": "invalid-shape-initially-accepted",
+      "command": [
+        "/opt/llvm-project/build/bin/mlir-opt",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/invalid-shape.mlir"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true
+      },
+      "passed": true,
+      "stdout_sha256": "33321e4f937f7dd741c295dc8a17787849ed120a0f05edc1ddede95fb605fcfa",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "invalid-shape-linalg-rejected",
+      "command": [
+        "/opt/llvm-project/build/bin/mlir-opt",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/invalid-shape.mlir",
+        "--pass-pipeline=builtin.module(func.func(tosa-to-linalg-named))"
+      ],
+      "returncode": 1,
+      "checks": {
+        "exit_status": true,
+        "contains:error:": true,
+        "contains:linalg.batch_matmul": true
+      },
+      "passed": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "198e6272c2b576da2111fb254e17c46c3a751457fa8a7f1ecbcfbf8bc877cf51"
+    },
+    {
+      "name": "tosa-to-linalg",
+      "command": [
+        "/opt/llvm-project/build/bin/mlir-opt",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/tosa-matmul.mlir",
+        "--pass-pipeline=builtin.module(func.func(tosa-to-linalg-named))"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true,
+        "contains:linalg.fill": true,
+        "contains:linalg.batch_matmul": true,
+        "absent:tosa.matmul": true
+      },
+      "passed": true,
+      "stdout_sha256": "6f4b8a1c9b38684f9f92c52a4c5033ab136236ab86908a9368fbb03b3a9a46a0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "matmul-bufferized",
+      "command": [
+        "/opt/llvm-project/build/bin/mlir-opt",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/matmul.mlir",
+        "--one-shot-bufferize=bufferize-function-boundaries"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true,
+        "contains:memref": true,
+        "contains:linalg.matmul": true,
+        "absent:tensor<": true
+      },
+      "passed": true,
+      "stdout_sha256": "bf5959da88d8a1decd9e2acba14cbc68b798619f8c32436979d12c17a17aa730",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "matmul-loops",
+      "command": [
+        "/opt/llvm-project/build/bin/mlir-opt",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/matmul.mlir",
+        "--one-shot-bufferize=bufferize-function-boundaries",
+        "--convert-linalg-to-loops"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true,
+        "contains:scf.for": true,
+        "contains:memref.load": true,
+        "contains:memref.store": true,
+        "absent:linalg.matmul": true
+      },
+      "passed": true,
+      "stdout_sha256": "89fc666d0b72c8d6ffa9973365d5a85aee035440ca4449569550c35a777ca595",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "matmul-llvm",
+      "command": [
+        "/opt/llvm-project/build/bin/mlir-opt",
+        "/opt/coding/mlir-toy/mlir/fusion/examples/matmul.mlir",
+        "--one-shot-bufferize=bufferize-function-boundaries",
+        "--convert-linalg-to-loops",
+        "--lower-affine",
+        "--convert-scf-to-cf",
+        "--expand-strided-metadata",
+        "--finalize-memref-to-llvm",
+        "--convert-arith-to-llvm",
+        "--convert-func-to-llvm",
+        "--reconcile-unrealized-casts",
+        "-o",
+        "/tmp/mlir-fusion-validation-final/matmul-llvm.mlir"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true
+      },
+      "passed": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "matmul-translation",
+      "command": [
+        "/opt/llvm-project/build/bin/mlir-translate",
+        "/tmp/mlir-fusion-validation-final/matmul-llvm.mlir",
+        "--mlir-to-llvmir",
+        "-o",
+        "/tmp/mlir-fusion-validation-final/matmul.ll"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true
+      },
+      "passed": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "matmul-llvm-verifier",
+      "command": [
+        "/opt/llvm-project/build/bin/opt",
+        "/tmp/mlir-fusion-validation-final/matmul.ll",
+        "-passes=verify",
+        "-disable-output"
+      ],
+      "returncode": 0,
+      "checks": {
+        "exit_status": true
+      },
+      "passed": true,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "passed": true
+}

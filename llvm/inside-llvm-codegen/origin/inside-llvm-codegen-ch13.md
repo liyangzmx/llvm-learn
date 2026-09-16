@@ -15,9 +15,7 @@ Chapter 13 第 13 章
 
 下面将根据代码生成的过程介绍哪些阶段必须进行新后端的适配，示意图如图 13-1所示。
 
-![图 13-1 必须适配新后端的阶段](assets/figures/p395-13-1.png)
-
-**图 13-1 必须适配新后端的阶段**
+![图 13-1](assets/figures/p395-13-1.png)
 
 ○一 ABI 主要是指程序运行在后端需要遵守的运行约定，例如调用时参数传递、返回值处理等。
 
@@ -29,9 +27,7 @@ Chapter 13 第 13 章
 
 指令选择阶段的工作是将 LLVM IR 转换成目标相关的后端 IR 表达 MachineInstr。具体步骤如图 13-2 所示。
 
-![图 13-2 从 LLVM IR 到目标相关的后端 IR 的转换示意图](assets/figures/p396-13-2.png)
-
-**图 13-2 从 LLVM IR 到目标相关的后端 IR 的转换示意图**
+![图 13-2](assets/figures/p396-13-2.png)
 
 从 IR 结构上来区分，指令选择包含 3 个阶段：SelectionDAG 构建、Machine SelectionDAG匹配目标相关的指令操作和 MachineInstr 生成，它们适配后端的情况分别如下。
 
@@ -49,9 +45,7 @@ Chapter 13 第 13 章
 
 寄存器类型、个数等信息，这些信息是通过 TD 文件呈现。所以新后端只需要定义寄存器文件就可以自动适配寄存器分配，如图 13-3 所示。
 
-![图 13-3 寄存器分配阶段的适配后端示意图](assets/figures/p397-13-3.png)
-
-**图 13-3 寄存器分配阶段的适配后端示意图**
+![图 13-3](assets/figures/p397-13-3.png)
 
 ### 13.1.3 插入前言 / 后序
 
@@ -61,9 +55,7 @@ Chapter 13 第 13 章
 
 机器码生成阶段会将 MachineInstr 输出到汇编文件或二进制文件中。文件输出涉及的相关类如图 13-4 所示。
 
-![图 13-4 机器码生成阶段的适配示意图](assets/figures/p397-13-4.png)
-
-**图 13-4 机器码生成阶段的适配示意图**
+![图 13-4](assets/figures/p397-13-4.png)
 
 其中，每个类的主要工作如下。
 
@@ -143,9 +135,7 @@ LLVM 在 指 令 选 择 阶 段 用 SelectionDAG 表 达 LLVM IR 指 令。 指
 
 <!-- PDF page 400; printed page 387 -->
 
-![图 13-5 指令选择适配](assets/figures/p400-13-5.png)
-
-**图 13-5 指令选择适配**
+![图 13-5](assets/figures/p400-13-5.png)
 
 由 于 不 同 的 目 标 机 器 所 支 持 的 数 据 类 型 以 及 操 作 不 同， 指 令 选 择 过 程 需 要 对SelectionDAG 的类型及操作进行合法化处理。比如 ARM32 不支持 64 位整数的操作，要求对 SelectionDAG 层面的 64 位整型数据操作进行处理。该过程需要遍历描述 SDNode 操作类型的枚举值（即 ISDOpcode），明确目标机器不支持的操作和类型，通过 TargetLowering中的 setOperationAction 和 addResisterClass 设置相应的处理方式，这些逻辑应在目标机器的 TargetLowering 子类中实现，如 BPF 后端的实现要放在 BPFTargetLowering.cpp 文件中。对于不支持的操作类型，要在 BPFIselLowering 中添加相应的回调函数 setOperationAction。action 的类型决定了处理方式。Custom 与 LowerOperations 配合，LowerOperations 中应实现所有指定为 Custom 类型的处理。
 
@@ -159,7 +149,9 @@ LLVM 在 指 令 选 择 阶 段 用 SelectionDAG 表 达 LLVM IR 指 令。 指
 
 栈帧的基本布局确定下来以后，其具体的偏移在寄存器分配之后才能确定下来。原因是在寄存器分配之前，函数所使用的 callee-saved 寄存器尚不能确定。在寄存器分配之后，所有信息在栈中的偏移均已确定，在插入前言和后序时，可以为 callee-saved 寄存器的入栈和恢复插入相应指令。
 
-在实现一个新后端时，需要添加一个 xxxTargetFrame- Lower 类，以继承 TargetFrameLower 类，并至少实现里面声明的接口。 图 13-6 eBPF 栈帧布局示意图
+在实现一个新后端时，需要添加一个 xxxTargetFrame- Lower 类，以继承 TargetFrameLower 类，并至少实现里面声明的接口。
+
+![图 13-6](assets/figures/p400-13-6.png)
 
 <!-- PDF page 401; printed page 388 -->
 

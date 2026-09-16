@@ -23,9 +23,7 @@ eBPF 的核心是定义了一套通用的 RISC 指令集，并基于这套指令
 
 <!-- PDF page 421; printed page 408 -->
 
-![图 B-1 eBPF 指令格式](assets/figures/p421-B-1.png)
-
-**图 B-1 eBPF 指令格式**
+![图 B-1](assets/figures/p421-B-1.png)
 
 eBPF 指令采用固定的 64 位格式。其中，最低 8 位为操作码，可以被解析为算术逻辑操作、内存操作指令○一。接着的 dst 和 src 是寄存器编号，分别占 4 位。再接下来的是偏移（例如地址偏移，与具体的指令进行配合）。最高 32 位表示立即数（具体含义也需要结合指令解读）。
 
@@ -43,19 +41,24 @@ eBPF 的指令比较简单，主要包含 4 类。
 
 eBPF 指令信息如表 B-1 所示。
 
-**表 B-1 eBPF 指令信息**
+![表 B-1 eBPF 指令信息](assets/figures/p421-table-B-1.png)
 
-类型 值 描述 指令分类
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
 
-BPF_LD 0x00 将立即数赋值给寄存器，后续可能会被扩展 内存指令
+```text
+表B-1 eBPF指令信息
 
-BPF_LDX 0x01 从内存加载至寄存器 内存指令
+    类型       值              描述                 指令分类
+  BPF_LD    0x00  将立即数赋值给寄存器，后续可能会被扩展        内存指令
+  BPF_LDX   0x01  从内存加载至寄存器                  内存指令
+  BPF_ST    0x02  将立即数写入内存                   内存指令
 
-BPF_ST 0x02 将立即数写入内存 内存指令
+  BPF_STX   0x03  将寄存器写入内存                   内存指令
+  BPF_ALU   0x04  32位算术指令                    算术指令
+```
 
-BPF_STX 0x03 将寄存器写入内存 内存指令
-
-BPF_ALU 0x04 32 位算术指令 算术指令
+</details>
 
 ○一 依赖于操作码的编码，算术指令和逻辑指令又将这 8 位操作码分成 4 位、1 位和 3 位。其中，高 4 位表
 
@@ -63,15 +66,21 @@ BPF_ALU 0x04 32 位算术指令 算术指令
 
 <!-- PDF page 422; printed page 409 -->
 
+![表 B-1（续）](assets/figures/p422-table-B-1-continued.png)
+
+<details>
+<summary>表格文字（原表列关系见上图）</summary>
+
+```text
 （续）
 
-类型 值 描述 指令分类
+    类型       值              描述                 指令分类
+  BPF_JMP   0x05  64位跳转指令                    逻辑跳转指令
+  BPF_JMP32 0x06  32位跳转指令                    逻辑跳转指令
+  BPF_ALU64 0x07  64位算术指令                    算术指令
+```
 
-BPF_JMP 0x05 64 位跳转指令 逻辑跳转指令
-
-BPF_JMP32 0x06 32 位跳转指令 逻辑跳转指令
-
-BPF_ALU64 0x07 64 位算术指令 算术指令
+</details>
 
 ### B.1.2 寄存器介绍
 
@@ -103,9 +112,7 @@ eBPF 后端定义了 11 个 64 位寄存器和一个程序计数器（Program Co
 
 eBPF 字节码编译成可以在目标硬件直接运行的机器码。当然因为 Linux 可以运行在不同的硬件平台上，所以 eBPF 的 JIT 编译器也需要支持不同的硬件平台。
 
-![图 B-2 eBPF 执行示意图](assets/figures/p423-B-2.png)
-
-**图 B-2 eBPF 执行示意图**
+![图 B-2](assets/figures/p423-B-2.png)
 
 ### B.2.2 验证器
 

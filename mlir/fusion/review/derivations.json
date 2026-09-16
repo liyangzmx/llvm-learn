@@ -1,0 +1,1143 @@
+{
+  "checks": 284,
+  "passed": true,
+  "cases": [
+    {
+      "name": "broadcast ((2, 3), (3,))",
+      "passed": true
+    },
+    {
+      "name": "broadcast ((4, 1, 3), (2, 3))",
+      "passed": true
+    },
+    {
+      "name": "reject broadcast 2x3 and 2",
+      "passed": true
+    },
+    {
+      "name": "quantized 1.0",
+      "passed": true
+    },
+    {
+      "name": "CSR matvec",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (0, 0)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (0, 1)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (1, 0)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (1, 1)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (0, 2)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (0, 3)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (1, 2)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (1, 3)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (0, 4)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (0, 5)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (1, 4)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (1, 5)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (0, 6)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (0, 7)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (1, 6)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (1, 7)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (2, 0)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (2, 1)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (3, 0)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (3, 1)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (2, 2)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (2, 3)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (3, 2)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (3, 3)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (2, 4)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (2, 5)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (3, 4)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (3, 5)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (2, 6)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (2, 7)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (3, 6)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (3, 7)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (4, 0)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (4, 1)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (5, 0)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (5, 1)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (4, 2)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (4, 3)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (5, 2)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (5, 3)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (4, 4)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (4, 5)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (5, 4)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (5, 5)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (4, 6)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (4, 7)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (5, 6)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (5, 7)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (6, 0)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (6, 1)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (7, 0)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (7, 1)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (6, 2)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (6, 3)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (7, 2)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (7, 3)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (6, 4)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (6, 5)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (7, 4)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (7, 5)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (6, 6)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (6, 7)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (7, 6)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (7, 7)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (8, 0)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (8, 1)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (9, 0)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (9, 1)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (8, 2)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (8, 3)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (9, 2)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (9, 3)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (8, 4)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (8, 5)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (9, 4)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (9, 5)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (8, 6)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (8, 7)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (9, 6)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (9, 7)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (10, 0)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (10, 1)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (11, 0)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (11, 1)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (10, 2)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (10, 3)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (11, 2)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (11, 3)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (10, 4)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (10, 5)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (11, 4)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (11, 5)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (10, 6)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (10, 7)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (11, 6)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (11, 7)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (12, 0)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (12, 1)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (13, 0)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (13, 1)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (12, 2)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (12, 3)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (13, 2)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (13, 3)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (12, 4)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (12, 5)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (13, 4)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (13, 5)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (12, 6)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (12, 7)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (13, 6)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (13, 7)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (14, 0)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (14, 1)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (15, 0)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (15, 1)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (14, 2)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (14, 3)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (15, 2)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (15, 3)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (14, 4)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (14, 5)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (15, 4)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (15, 5)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (14, 6)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (14, 7)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (15, 6)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (15, 7)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (0, 8)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (0, 9)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (1, 8)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (1, 9)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (0, 10)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (0, 11)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (1, 10)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (1, 11)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (0, 12)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (0, 13)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (1, 12)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (1, 13)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (0, 14)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (0, 15)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (1, 14)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (1, 15)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (2, 8)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (2, 9)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (3, 8)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (3, 9)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (2, 10)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (2, 11)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (3, 10)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (3, 11)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (2, 12)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (2, 13)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (3, 12)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (3, 13)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (2, 14)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (2, 15)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (3, 14)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (3, 15)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (4, 8)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (4, 9)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (5, 8)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (5, 9)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (4, 10)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (4, 11)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (5, 10)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (5, 11)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (4, 12)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (4, 13)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (5, 12)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (5, 13)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (4, 14)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (4, 15)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (5, 14)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (5, 15)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (6, 8)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (6, 9)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (7, 8)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (7, 9)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (6, 10)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (6, 11)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (7, 10)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (7, 11)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (6, 12)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (6, 13)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (7, 12)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (7, 13)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (6, 14)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (6, 15)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (7, 14)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (7, 15)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (8, 8)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (8, 9)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (9, 8)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (9, 9)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (8, 10)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (8, 11)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (9, 10)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (9, 11)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (8, 12)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (8, 13)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (9, 12)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (9, 13)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (8, 14)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (8, 15)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (9, 14)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (9, 15)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (10, 8)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (10, 9)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (11, 8)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (11, 9)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (10, 10)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (10, 11)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (11, 10)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (11, 11)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (10, 12)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (10, 13)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (11, 12)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (11, 13)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (10, 14)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (10, 15)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (11, 14)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (11, 15)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (12, 8)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (12, 9)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (13, 8)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (13, 9)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (12, 10)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (12, 11)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (13, 10)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (13, 11)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (12, 12)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (12, 13)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (13, 12)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (13, 13)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (12, 14)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (12, 15)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (13, 14)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (13, 15)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (14, 8)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (14, 9)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (15, 8)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (15, 9)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (14, 10)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (14, 11)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (15, 10)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (15, 11)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (14, 12)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (14, 13)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (15, 12)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (15, 13)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (14, 14)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (14, 15)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (15, 14)",
+      "passed": true
+    },
+    {
+      "name": "blocked inverse (15, 15)",
+      "passed": true
+    },
+    {
+      "name": "blocked full coverage",
+      "passed": true
+    },
+    {
+      "name": "thread 6 holds (3,5)",
+      "passed": true
+    },
+    {
+      "name": "thread 49 holds (8,10)",
+      "passed": true
+    },
+    {
+      "name": "pipeline coverage N=2",
+      "passed": true
+    },
+    {
+      "name": "pipeline local dependencies N=2",
+      "passed": true
+    },
+    {
+      "name": "pipeline coverage N=3",
+      "passed": true
+    },
+    {
+      "name": "pipeline local dependencies N=3",
+      "passed": true
+    },
+    {
+      "name": "pipeline coverage N=4",
+      "passed": true
+    },
+    {
+      "name": "pipeline local dependencies N=4",
+      "passed": true
+    },
+    {
+      "name": "pipeline coverage N=5",
+      "passed": true
+    },
+    {
+      "name": "pipeline local dependencies N=5",
+      "passed": true
+    },
+    {
+      "name": "pipeline coverage N=6",
+      "passed": true
+    },
+    {
+      "name": "pipeline local dependencies N=6",
+      "passed": true
+    },
+    {
+      "name": "pipeline coverage N=7",
+      "passed": true
+    },
+    {
+      "name": "pipeline local dependencies N=7",
+      "passed": true
+    },
+    {
+      "name": "pipeline coverage N=8",
+      "passed": true
+    },
+    {
+      "name": "pipeline local dependencies N=8",
+      "passed": true
+    },
+    {
+      "name": "pipeline coverage N=9",
+      "passed": true
+    },
+    {
+      "name": "pipeline local dependencies N=9",
+      "passed": true
+    },
+    {
+      "name": "shared padded bytes",
+      "passed": true
+    },
+    {
+      "name": "three-level matmul coverage",
+      "passed": true
+    },
+    {
+      "name": "cyclic (2, 20, 2, 3)",
+      "passed": true
+    },
+    {
+      "name": "cyclic (3, 15, 3, 2)",
+      "passed": true
+    }
+  ],
+  "scope": "Finite integer/index examples, selected shape and quantization arithmetic. Does not prove compiler implementations or GPU execution."
+}

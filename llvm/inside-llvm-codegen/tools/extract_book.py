@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract the supplied typeset PDF, saving only cropped figures as image assets.
+"""Extract the supplied typeset PDF, saving cropped figures, tables and mathematical references.
 
 Requires pdfplumber, pypdfium2 and Pillow. Never modifies the PDF or reviewed files.
 Run from any directory. The original is intentionally not technically corrected.
@@ -17,11 +17,10 @@ import pypdfium2 as pdfium
 ROOT = Path(__file__).resolve().parents[1]
 PDF = ROOT / 'pdf/inside-llvm-codegen.pdf'
 OUT = ROOT / 'origin'
-MANUAL_FIGURES = {
-    20: [('1-2', (150, 300, 985, 706)), ('1-3', (150, 850, 983, 1343))],
-    21: [('1-4', (18, 114, 1070, 392)), ('1-5', (104, 548, 984, 1040))],
-    333: [('10-47', (276, 18, 800, 1428))],
-}
+# Independently checked against the rendered PDF, including sidebars and rotations.
+FIGURE_REGIONS = json.loads((ROOT / 'tools/figure-regions.json').read_text())
+TABLE_REGIONS = json.loads((ROOT / 'tools/table-regions.json').read_text())
+MATH_REGIONS = json.loads((ROOT / 'tools/math-regions.json').read_text())
 SECTIONS = [
     ('frontmatter', '封面、版权、前言与目录', 1, 13),
     ('part1', '第一部分 基础知识', 14, 14),
@@ -97,31 +96,42 @@ def code_text(lines):
 def extract(page, number, key, rendered):
     ordinary = 14 <= number <= 431
     crop = page.crop((190, 204, 632, 789)) if ordinary else page
-    lines = crop.extract_text_lines(y_tolerance=5, x_tolerance=1.7)
+    regions = [(name, item) for name, item in (FIGURE_REGIONS | TABLE_REGIONS).items() if item['page'] == number]
+    def in_figure(char):
+        x = ((char['x0'] + char['x1']) / 2 - 190) * 2.5
+        y = ((char['top'] + char['bottom']) / 2 - 204) * 2.5
+        return any(b[0] <= x <= b[2] and b[1] <= y <= b[3]
+                   for _, item in regions for b in [item['box']])
+    # Filter glyphs spatially BEFORE line grouping: sidebar labels must not be
+    # joined to body text, nor may a caption delete preceding body paragraphs.
+    body = crop.filter(lambda obj: obj.get('object_type') != 'char' or not in_figure(obj))
+    lines = body.extract_text_lines(y_tolerance=5, x_tolerance=1.7)
+    for name, item in regions:
+        figure = rendered.crop(item['box'])
+        if item['rotate']:
+            figure = figure.rotate(item['rotate'], expand=True)
+        figure.save(OUT / 'assets/figures' / name)
+        lines.append({'text': '', 'chars': [], 'x0': 190,
+                      'top': 204 + item['box'][3] / 2.5,
+                      'bottom': 204 + item['box'][3] / 2.5,
+                      'figure_name': name, 'figure_id': item['id'], 'kind': item['kind'],
+                      'caption': item.get('caption', '图 ' + item['id']),
+                      'table_text': crop.crop((190 + item['box'][0] / 2.5, 204 + item['box'][1] / 2.5,
+                                              190 + item['box'][2] / 2.5, 204 + item['box'][3] / 2.5)).extract_text(layout=True).strip() if item['kind'] == 'table' else ''})
+    if regions:
+        lines.sort(key=lambda line: (line['top'], line['x0']))
     boxes = code_regions(crop)
     code_for = {}
     grouped = collections.defaultdict(list)
     for i, line in enumerate(lines):
+        if 'figure_name' in line:
+            continue
         mid = (line['top'] + line['bottom']) / 2
         for n, b in enumerate(boxes):
             if b[1] - 1 <= mid <= b[3] + 1:
                 code_for[i] = n
                 grouped[n].append(line)
                 break
-    # Do not linearize labels inside an already preserved figure. They read in
-    # graph order, not paragraph order, and would otherwise duplicate as gibberish.
-    figure_lines = set()
-    boundary = 205
-    for i, line in enumerate(lines):
-        caption = re.match(r'^图\s*[\dABC]+[-－–]\d+(?=\s|$)', clean(line['text']))
-        sizes = [c['size'] for c in line['chars'] if not c['text'].isspace()]
-        if caption and (not sizes or max(sizes) < 9.8):
-            for j in range(i):
-                if j not in code_for and lines[j]['top'] > boundary + 2 and lines[j]['bottom'] < line['top']:
-                    figure_lines.add(j)
-            boundary = line['bottom']
-        elif i in code_for or (sizes and max(sizes) >= 9.8):
-            boundary = line['bottom']
     output = []
     emitted = set()
     para = []
@@ -133,7 +143,16 @@ def extract(page, number, key, rendered):
     left = 204 if number % 2 else 209.7
     last_bottom = 205
     for i, line in enumerate(lines):
-        if i in figure_lines:
+        if 'figure_name' in line:
+            flush()
+            name = line['figure_name']
+            caption = line['caption'].replace('[', '&#91;').replace(']', '&#93;')
+            output.append(f"![{caption}](assets/figures/{name})")
+            if line['kind'] == 'table':
+                output.append('<details>\n<summary>表格文字（原表列关系见上图）</summary>\n\n```text\n' + '\n'.join(row.rstrip() for row in line['table_text'].splitlines()) + '\n```\n\n</details>')
+            else:
+                figures.append(name)
+            last_bottom = line['bottom']
             continue
         s = clean(line['text'])
         if not s:
@@ -146,6 +165,7 @@ def extract(page, number, key, rendered):
                 emitted.add(group)
             last_bottom = line['bottom']
             continue
+        s = s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
         heading = re.match(r'^(\d{1,2}|[ABC])\.\d+(?:\.\d+)?(?=\s)', s)
         cap = re.match(r'^(图|表|代码清单)\s*([\dABC]+[-－–]\d+)(?=\s|$)', s)
         sizes = [c['size'] for c in line['chars'] if not c['text'].isspace()]
@@ -153,22 +173,8 @@ def extract(page, number, key, rendered):
             flush()
             level = 2 if heading[0].count('.') == 1 else 3
             output.append('#' * level + ' ' + s)
-        elif cap:
+        elif cap and sizes and max(sizes) < 9.8:
             flush()
-            if cap[1] == '图' and ordinary:
-                # Diagram lettering is frequently converted to vector outlines.
-                # Bound the figure by the preceding ordinary paragraph, not glyph count.
-                top = last_bottom + 3
-                bottom = line['top'] - 2
-                if bottom - top > 18:
-                    name = f'p{number:03d}-{cap[2]}.png'
-                    # rendered is cropped to (190, 204, 632, 789), at 2.5 px/pt.
-                    area = (0, max(0, round((top - 204) * 2.5)), rendered.width,
-                            min(rendered.height, round((bottom - 204) * 2.5)))
-                    if area[3] > area[1]:
-                        rendered.crop(area).save(OUT / 'assets/figures' / name)
-                        output.append(f'![{s}](assets/figures/{name})')
-                        figures.append(name)
             output.append('**' + s + '**')
         elif (sizes and max(sizes) >= 18) or re.match(r'^第\s*\d+\s*章', s) or re.match(r'^Chapter\s+\d+', s):
             flush()
@@ -186,18 +192,26 @@ def extract(page, number, key, rendered):
             last_bottom = line['bottom']
     flush()
     transcription = ROOT / 'tools/page-transcriptions' / f'page-{number:03d}.md'
-    recovered = transcription.exists()
+    recovered = transcription.exists() and number not in {55, 120, 134, 137, 224, 239, 333}
     if recovered:
         output = [transcription.read_text().strip()]
-    for figure, _ in MANUAL_FIGURES.get(number, []):
-        name = f'p{number:03d}-{figure}.png'
+    for name, item in regions:
         if name not in '\n'.join(output):
-            output.append(f'![图 {figure}](assets/figures/{name})')
-        if name not in figures:
+            output.append(f"![图 {item['id']}](assets/figures/{name})")
+        if item['kind'] == 'figure' and name not in figures:
             figures.append(name)
+    # Preserve the typeset geometry of special-font mathematics in addition
+    # to searchable text; private-use glyphs cannot reliably render in Markdown.
+    math_images = []
+    for name, item in MATH_REGIONS.items():
+        if item['page'] == number:
+            rendered.crop(item['box']).save(OUT / 'assets/figures' / name)
+            math_images.append(f'![公式及特殊符号原貌，PDF 第 {number} 页](assets/figures/{name})')
+    if math_images:
+        output.append('<details>\n<summary>本页公式及特殊符号原貌</summary>\n\n' + '\n\n'.join(math_images) + '\n\n</details>')
     printed = number - 13 if ordinary else None
     text = f'<!-- PDF page {number}; printed page {printed} -->\n\n' + '\n\n'.join(output)
-    return text + '\n', {'pdf_page': number, 'printed_page': printed, 'code_regions': len(boxes), 'figures': figures, 'text_characters': sum(len(clean(l['text'])) for l in lines), 'manual_transcription': recovered}
+    return text + '\n', {'pdf_page': number, 'printed_page': printed, 'code_regions': len(boxes), 'figures': figures, 'tables': [name for name, item in regions if item['kind'] == 'table'], 'math_images': [name for name, item in MATH_REGIONS.items() if item['page'] == number], 'text_characters': sum(len(clean(l['text'])) for l in lines), 'manual_transcription': recovered}
 
 
 def render_page_image(doc, number):
@@ -228,8 +242,6 @@ def main():
             for number in range(start, end + 1):
                 page = book.pages[number - 1]
                 image = render_page_image(doc, number)
-                for figure, box in MANUAL_FIGURES.get(number, []):
-                    image.crop(box).save(OUT / 'assets/figures' / f'p{number:03d}-{figure}.png')
                 content, info = extract(page, number, key, image)
                 parts.append(content)
                 pages.append(info)
@@ -243,6 +255,7 @@ def main():
     rows = ['# 原文目录', '', '本文档集由本地 [PDF](../pdf/inside-llvm-codegen.pdf) 提取，未经技术修订。正文为可搜索 Markdown；原图裁剪保留在 `assets/figures/`。`source-layout.txt` 保存 Poppler 全文原始提取，`manifest.json` 记录 PDF 页码、清单区域、图片和文件校验值。完整版面可直接查阅原 PDF。', '', '| 内容 | PDF 页码 |', '| --- | --- |']
     for key, title, start, end in SECTIONS:
         rows.append(f'| [{title}](inside-llvm-codegen-{key}.md) | {start}–{end} |')
+    rows += ['', '图表完整性与逐章修复记录见 [原文转换完整性复核](../review/origin-completeness.md)。原表直接嵌入，表格文字在展开项中保留；特殊字体公式的原貌位于对应页末。']
     (OUT / 'README.md').write_text('\n'.join(rows) + '\n')
 
 

@@ -1,0 +1,516 @@
+cc1_main
+    ExecuteCompilerInvocation
+        std::unique_ptr<FrontendAction> Act(CreateFrontendAction(*Clang));
+            CreateFrontendBaseAction(CI);
+                case EmitObj: return std::make_unique<EmitObjAction>();
+                    EmitObjAction::EmitObjAction
+                        CodeGenAction::CodeGenAction(Backend_EmitObj, _VMContext)
+        Clang->ExecuteAction(*Act); => CompilerInstance::ExecuteAction
+            Act.PrepareToExecute(*this)
+                PrepareToExecuteAction
+            createTarget()
+                TargetInfo::CreateTargetInfo
+            for (const FrontendInputFile &FIF : getFrontendOpts().Inputs) if (Act.BeginSourceFile(*this, FIF)) Act.Execute() => FrontendAction::Execute()
+                Act.BeginSourceFile(*this, FIF) => FrontendAction::BeginSourceFile
+                    if (!isModelParsingAction()) CI.createPreprocessor(getTranslationUnitKind());
+                        Preprocessor::Preprocessor
+                    CI.InitializeSourceManager(Input) => CompilerInstance::InitializeSourceManager
+                    std::unique_ptr<ASTConsumer> Consumer = CreateWrappedASTConsumer(CI, PresumedInputFile);
+                        std::unique_ptr<ASTConsumer> Consumer = CreateASTConsumer(CI, InFile);
+                            std::unique_ptr<BackendConsumer> Result(new BackendConsumer(...));
+                ExecuteAction => CodeGenAction::ExecuteAction
+                    this->ASTFrontendAction::ExecuteAction(); => ASTFrontendAction::ExecuteAction()
+                        ParseAST
+---------------------------- Parse AST ----------------------------
+                            if (HaveLexer) for (bool AtEOF = P.ParseFirstTopLevelDecl(ADecl, ImportState); => Parser::ParseFirstTopLevelDecl
+                                ParseTopLevelDecl
+                                    ParseExternalDeclaration
+                                        ParseDeclarationOrFunctionDefinition
+                                            ParseDeclOrFunctionDefInternal
+                                                ParseDeclGroup
+                                                    if (D.isFunctionDeclarator()) if (!isDeclarationAfterDeclarator()) if (Context == DeclaratorContext::File) if (isStartOfFunctionDefinition(D)) Decl *TheDecl = ParseFunctionDefinition
+                                                        Actions.ActOnStartOfFunctionDef
+                                                            HandleDeclarator
+                                                                ProcessDeclAttributes
+                                                                    ProcessDeclAttributeList
+------------------------------------------------------------------------ Parse Section: __attribute__(section("kprobe/sys_execve")) ------------------------------------------------------------------------
+                                                                        case ParsedAttr::AT_Section: handleSectionAttr
+                                                                            S.checkStringLiteralArgumentAttr(AL, 0, Str, &LiteralLoc) => "kprobe/sys_execve"
+                                                                            ...
+                                                                            SectionAttr *NewAttr = S.mergeSectionAttr(D, AL, Str);
+                                                                            D->addAttr(NewAttr);
+                            Consumer->HandleTopLevelDecl(ADecl.get())
+                                Gen->HandleTopLevelDecl(D);
+                                    for (DeclGroupRef::iterator I = DG.begin(), E = DG.end(); I != E; ++I) Builder->EmitTopLevelDecl(*I);
+                                        case Decl::Function: EmitGlobal(cast<FunctionDecl>(D));
+                                            EmitGlobalDefinition
+                                                EmitGlobalFunctionDefinition
+                                                    GetAddrOfFunction
+                                                        GetOrCreateLLVMFunction
+                                                            if (const auto *SA = FD->getAttr<SectionAttr>()) F->setSection(SA->getName());
+                                                                if (!S.empty()) S = getContext().pImpl->Saver.save(S);
+                                                                getContext().pImpl->GlobalObjectSections[this] = S;
+---------------------------- Run Backend ----------------------------
+                            Consumer->HandleTranslationUnit(S.getASTContext()); => BackendConsumer::HandleTranslationUnit
+                                EmitBackendOutput
+                                    AsmHelper.EmitAssembly(Action, std::move(OS), BC); => EmitAssemblyHelper::EmitAssembly
+                                        CreateTargetMachine(RequiresCodeGen);
+                                            TheTarget->createTargetMachine => Target::createTargetMachine
+                                                TargetMachineCtorFn => BPFTargetMachine::Allocator
+                                                    TargetMachineImpl::TargetMachineImpl
+                                                        BPFSubtarget::BPFSubtarget
+                                                            BPFTargetLowering::BPFTargetLowering
+                                                                STI.getSelectionDAGInfo()
+                                                            allLoweringInfo.reset(new BPFCallLowering(*getTargetLowering()));
+                                                            new BPFRegisterBankInfo(*getRegisterInfo());
+                                                            createBPFInstructionSelector
+                                                                BPFInstructionSelector::BPFInstructionSelector // TargetMachine 初始化时构造/注册，非本次实际 ISel 主路径
+                                        RunCodegenPipeline
+-------------------------------------------- ADD Passes --------------------------------------------
+                                            DwoOS = openOutputFile(CodeGenOpts.SplitDwarfOutput);
+                                            AddEmitPasses(CodeGenPasses, Action, *OS, DwoOS ? &DwoOS->os() : nullptr))
+                                                TM->addPassesToEmitFile(CodeGenPasses, OS, DwoOS, CGFT,!CodeGenOpts.VerifyModule) => LLVMTargetMachine::addPassesToEmitFile
+                                                    addPassesToGenerateCode
+------------------------------------------------------- ADD IR Passes -------------------------------------------------------
+                                                        PassConfig->addISelPasses()
+                                                            if (TM->useEmulatedTLS()) addPass(LowerEmuTLS); => NO
+                                                            PM->add(TargetTransformInfoWrapperPass) => PassManager::add
+                                                            addPass(PreISelIntrinsicLoweringLegacyPass);
+                                                            addPass(ExpandLargeDivRemLegacyPass);
+                                                            addPass(ExpandLargeFpConvertLegacyPass);
+                                                            addIRPasses(); => BPFPassConfig::addIRPasses
+                                                                addPass(AtomicExpand);
+                                                                addPass(BPFCheckAndAdjustIR);
+                                                                TargetPassConfig::addIRPasses();
+                                                                    if (!DisableVerify) addPass(VerifierLegacyPass); => YES
+                                                                    if (getOptLevel() != CodeGenOptLevel::None) => NO
+                                                                        addPass(TypeBasedAAWrapperPass);
+                                                                        addPass(ScopedNoAliasAAWrapperPass);
+                                                                        addPass(BasicAAWrapperPass);
+                                                                        if (!DisableLSR)
+                                                                            addPass(CanonicalizeFreezeInLoops);
+                                                                            addPass(LoopStrengthReduce);
+                                                                            if (PrintLSR) addPass(PrintFunctionPassWrapper)
+                                                                        if (!DisableMergeICmps) addPass(MergeICmpsLegacyPass);
+                                                                        addPass(ExpandMemCmpLegacyPass);
+                                                                    addPass(LowerIntrinsics);
+                                                                    addPass(ShadowStackGCLowering);
+                                                                    addPass(LowerConstantIntrinsics);
+                                                                    if (TM->getTargetTriple().isOSBinFormatMachO() && !DisableAtExitBasedGlobalDtorLowering) addPass(LowerGlobalDtorsLegacyPass); => NO
+                                                                    addPass(UnreachableBlockElimLegacyPass);
+                                                                    if (getOptLevel() != CodeGenOptLevel::None && !DisableConstantHoisting) addPass(ConstantHoistingLegacyPass); => NO
+                                                                    if (getOptLevel() != CodeGenOptLevel::None) addPass(ReplaceWithVeclibLegacy); => NO
+                                                                    if (getOptLevel() != CodeGenOptLevel::None && !DisablePartialLibcallInlining) addPass(PartiallyInlineLibCallsLegacyPass); => NO
+                                                                    addPass(ExpandVectorPredication);
+                                                                    addPass(ScalarizeMaskedMemIntrinLegacyPass);
+                                                                    if (!DisableExpandReductions) addPass(ExpandReductions); => YES
+                                                                    if (getOptLevel() != CodeGenOptLevel::None) addPass(TLSVariableHoistLegacyPass); => NO
+                                                                    if (getOptLevel() != CodeGenOptLevel::None && !DisableSelectOptimize) addPass(SelectOptimize); => NO
+                                                            addCodeGenPrepare();
+                                                                if (getOptLevel() != CodeGenOptLevel::None && !DisableCGP) addPass(CodeGenPrepareLegacyPass); => NO
+                                                            addPassesToHandleExceptions();
+                                                                case ExceptionHandling::ZOS: addPass(DwarfEHPrepareLegacyPass);
+                                                            addISelPrepare();
+                                                                addPreISel();
+                                                                if (requiresCodeGenSCCOrder()) addPass(new DummyCGSCCPass);
+                                                                addPass(CallBrPrepare);
+                                                                addPass(SafeStackLegacyPass);
+                                                                addPass(StackProtector);
+                                                                if (PrintISelInput) addPass(PrintFunctionPassWrapper) => NO
+                                                                if (!DisableVerify) addPass(VerifierLegacyPass); => YES
+                                                            return addCoreISelPasses();
+                                                                addInstSelector()
+                                                                     addPass(BPFDAGToDAGISel);
+                                                                addPass(FinalizeISel);
+------------------------------------------------------- ADD Machine Passes -------------------------------------------------------
+                                                        PassConfig->addMachinePasses();
+                                                            if (getOptLevel() != CodeGenOptLevel::None) addMachineSSAOptimization(); else addPass(LocalStackSlotPass); => ELSE
+                                                            if (TM->Options.EnableIPRA) addPass(RegUsageInfoPropagation); => NO
+                                                            addPreRegAlloc();
+                                                            if (EnableFSDiscriminator) => NO
+                                                                addPass(MIRAddFSDiscriminators)
+                                                                if (!ProfileFile.empty() && !DisableRAFSProfileLoader)
+                                                                    addPass(MIRProfileLoaderPass)
+------------------------------------------------------------ ADD RegAlloc Pass ( '-O1' will use RAGreedy ) ------------------------------------------------------------
+                                                            if (getOptimizeRegAlloc()) addOptimizedRegAlloc(); 
+                                                                addPass(DetectDeadLanes);
+                                                                addPass(ProcessImplicitDefs);
+                                                                addPass(UnreachableMachineBlockElim);
+                                                                addPass(LiveVariables);
+                                                                addPass(MachineLoopInfo);
+                                                                addPass(PHIElimination);
+                                                                if (EarlyLiveIntervals) addPass(LiveIntervals); => NO
+                                                                addPass(TwoAddressInstructionPass);
+                                                                addPass(RegisterCoalescer);
+                                                                addPass(RenameIndependentSubregs);
+                                                                addPass(MachineScheduler);
+                                                                if (addRegAssignAndRewriteOptimized()) => YES
+                                                                    addRegAssignAndRewriteOptimized()
+                                                                        addPass(createRegAllocPass(true));
+                                                                            return createTargetRegisterAllocator(Optimized);
+                                                                                if (Optimized) return createGreedyRegisterAllocator(); => YES
+                                                                                    return new RAGreedy();
+                                                                                else return createFastRegisterAllocator();
+                                                                                    return new RegAllocFast();
+                                                                        addPreRewrite();
+                                                                        addPass(VirtRegRewriter);
+                                                                        addPass(RegAllocScoring);
+                                                                    addPass(StackSlotColoring);
+                                                                    addPostRewrite();
+                                                                    addPass(MachineCopyPropagation);
+                                                                    addPass(MachineLICM);
+------------------------------------------------------------ ADD RegAlloc Pass ( '-O0' will use RegAllocFast ) ------------------------------------------------------------
+                                                            else addFastRegAlloc(); => ELSE
+                                                                addPass(PHIElimination);
+                                                                addPass(TwoAddressInstructionPass);
+                                                                addRegAssignAndRewriteFast
+                                                                    addPass(createRegAllocPass(false));
+                                                                        return createTargetRegisterAllocator(Optimized);
+                                                                            if (Optimized) return createGreedyRegisterAllocator();
+                                                                                return new RAGreedy();
+                                                                            else return createFastRegisterAllocator(); => ELSE
+                                                                                return new RegAllocFast();
+                                                                    addPostFastRegAllocRewrite(); => NOTHING
+                                                            addPostRegAlloc(); => NOTHING
+                                                            addPass(RemoveRedundantDebugValues);
+                                                            addPass(FixupStatepointCallerSaved);
+                                                            if (getOptLevel() != CodeGenOptLevel::None) => NONE
+                                                                addPass(&PostRAMachineSinkingID);
+                                                                addPass(&ShrinkWrapID);
+                                                            if (!isPassSubstitutedOrOverridden(&PrologEpilogCodeInserterID)) addPass(PEI);
+                                                                PM->add(P);
+                                                                    PM->add(P);
+                                                                        schedulePass(P);
+                                                                            AnalysisPass = PI->createPass();
+                                                                                NormalCtor();
+                                                                                    return new MachineOptimizationRemarkEmitterPass();
+                                                                                    return new LazyMachineBlockFrequencyInfoPass();
+                                                            if (getOptLevel() != CodeGenOptLevel::None) addMachineLateOptimization(); => NO
+                                                            addPass(ExpandPostRA);
+                                                            addPreSched2();
+                                                            if (EnableImplicitNullChecks) addPass(&ImplicitNullChecksID); => NO
+                                                            if (getOptLevel() != CodeGenOptLevel::None && !TM->targetSchedulesPostRAScheduling()) => NO
+                                                                if (MISchedPostRA) addPass(&PostMachineSchedulerID); else addPass(&PostRASchedulerID);
+                                                            addGCPasses();
+                                                                addPass(GCMachineCodeAnalysis);
+                                                            if (getOptLevel() != CodeGenOptLevel::None) addBlockPlacement(); => NO
+                                                            addPass(FEntryInserter);
+                                                            addPass(XRayInstrumentation);
+                                                            addPass(PatchableFunction);
+                                                            addPreEmitPass();
+                                                                addPass(BPFMIPreEmitChecking);
+                                                                if (getOptLevel() != CodeGenOptLevel::None) if (!DisableMIPeephole) addPass(BPFMIPreEmitPeephole); => NO
+                                                            if (TM->Options.EnableIPRA) addPass(RegUsageInfoCollector);
+                                                            addPass(FuncletLayout);
+                                                            addPass(StackMapLiveness);
+                                                            addPass(LiveDebugValues);
+                                                            addPass(MachineSanitizerBinaryMetadata);
+                                                            if (TM->Options.EnableMachineOutliner && ...) if (AddOutliner) addPass(MachineOutliner); => NO
+                                                            if (GCEmptyBlocks) addPass(llvm::GCEmptyBasicBlocks); => NO
+                                                            if (EnableFSDiscriminator) addPass(MIRAddFSDiscriminators) => NO
+                                                            if (TM->getBBSectionsType() != llvm::BasicBlockSection::None) => NO
+                                                                if (TM->getBBSectionsType() == llvm::BasicBlockSection::List)
+                                                                    addPass(BasicBlockSectionsProfileReaderWrapperPass)
+                                                                    addPass(BasicBlockPathCloning);
+                                                                addPass(BasicBlockSections);
+                                                            else if (TM->Options.EnableMachineFunctionSplitter || EnableMachineFunctionSplitter) => NO
+                                                                if (!ProfileFile.empty()) if (EnableFSDiscriminator) addPass(MIRProfileLoaderPass)
+                                                                addPass(MachineFunctionSplitter);
+                                                            addPostBBSections();
+                                                            if (!DisableCFIFixup && TM->Options.EnableCFIFixup) addPass(CFIFixup); => NO
+                                                            PM->add(StackFrameLayoutAnalysisPass);
+                                                                --->> LazyMachineBlockFrequencyInfoPass
+                                                            addPreEmitPass2();
+---------------------------------------------------- Add AsmPrinter ----------------------------------------------------
+                                                    if (TargetPassConfig::willCompleteCodeGenPipeline()) addAsmPrinter
+                                                        createMCStreamer
+                                                            case CodeGenFileType::ObjectFile: 
+                                                                MCCodeEmitter *MCE = getTarget().createMCCodeEmitter(MII, Context);
+                                                                    MCCodeEmitterCtorFn => createBPFMCCodeEmitter
+                                                                        BPFMCCodeEmitter::BPFMCCodeEmitter
+                                                                MCAsmBackend *MAB = getTarget().createMCAsmBackend(STI, MRI, Options.MCOptions);
+                                                                    MCAsmBackendCtorFn => createBPFAsmBackend
+                                                                        BPFAsmBackend::BPFAsmBackend
+                                                                AsmStreamer.reset(...)
+                                                                    MAB->createObjectWriter(Out)
+                                                                        MCAsmBackend::createObjectWriter => BPFAsmBackend::createObjectTargetWriter
+                                                                            createBPFELFObjectWriter 
+                                                                                BPFELFObjectWriter::BPFELFObjectWriter
+                                                                        case Triple::ELF: createELFObjectWriter
+                                                                            ELFSingleObjectWriter::ELFSingleObjectWriter
+                                                                    getTarget().createMCObjectStreamer()
+                                                                        case Triple::ELF: ELFStreamerCtorFn => createBPFMCStreamer
+                                                                            MCELFStreamer::MCELFStreamer
+                                                        FunctionPass *Printer = createAsmPrinter
+                                                            AsmPrinterCtorFn => AsmPrinter::Allocator
+                                                                AsmPrinterImpl::AsmPrinterImpl => BPFAsmPrinter::BPFAsmPrinter
+                                                        PM.add(BPFAsmPrinter);
+                                                    PM.add(FreeMachineFunction);
+-------------------------------------------- RUN Passes --------------------------------------------
+                                            CodeGenPasses.run(*TheModule); => PassManager::run
+                                                PM->run(M); => PassManagerImpl::run
+                                                    getContainedManager(Index)->runOnModule(M); => MPPassManager::runOnModule
+                                                        MP->runOnModule(M); => PreISelIntrinsicLoweringLegacyPass::runOnModule
+                                                            PreISelIntrinsicLowering::lowerIntrinsics
+                                                        MP->runOnModule(M); => FPPassManager::runOnModule
+                                                            FP->runOnFunction(F); => ExpandLargeDivRemLegacyPass
+                                                            FP->runOnFunction(F); => ExpandLargeFpConvertLegacyPass
+                                                            FP->runOnFunction(F); => AtomicExpand
+                                                        MP->runOnModule(M); => BPFCheckAndAdjustIR::runOnModule
+                                                            adjustIR
+                                                                sinkMinMax
+                                                                    getAnalysis<LoopInfoWrapperPass>(F).getLoopInfo();
+                                                                        getAnalysisID<AnalysisType>(&AnalysisType::ID, F, Changed);
+                                                                            Resolver->findImplPass(this, PI, F); => AnalysisResolver::findImplPass
+                                                                                PM.getOnTheFlyPass(P, AnalysisPI, F); => MPPassManager::getOnTheFlyPass
+                                                                                    FPP->run(F); => FunctionPassManagerImpl::run
+                                                                                        getContainedManager(Index)->runOnFunction(F);
+                                                                                            LocalChanged |= FP->runOnFunction(F); => DominatorTreeWrapperPass
+                                                                                            LocalChanged |= FP->runOnFunction(F); => LoopInfoWrapperPass
+                                                                                            ...
+                                                        MP->runOnModule(M); => FPPassManager::runOnModule
+                                                            runOnFunction(F);
+---------------------------------------------------------------- IR Passes ----------------------------------------------------------------
+                                                                FP->runOnFunction(F); => VerifierLegacyPass
+                                                                FP->runOnFunction(F); => LowerIntrinsics
+                                                                FP->runOnFunction(F); => ShadowStackGCLowering
+                                                                FP->runOnFunction(F); => LowerConstantIntrinsics
+                                                                FP->runOnFunction(F); => UnreachableBlockElimLegacyPass
+                                                                FP->runOnFunction(F); => ExpandVectorPredication
+                                                                    getAnalysis<TargetTransformInfoWrapperPass>().getTTI(F); => TargetTransformInfoWrapperPass::getTTI
+                                                                        TIRA.run(F, DummyFAM); => TargetIRAnalysis::run
+                                                                            this->getTargetTransformInfo(F); => BPFTargetMachine::getTargetTransformInfo
+                                                                                BPFTTIImpl::BPFTTIImpl
+                                                                FP->runOnFunction(F); => ScalarizeMaskedMemIntrinLegacyPass
+                                                                FP->runOnFunction(F); => ExpandReductions
+                                                                FP->runOnFunction(F); => DwarfEHPrepareLegacyPass
+                                                                FP->runOnFunction(F); => CallBrPrepare
+                                                                FP->runOnFunction(F); => SafeStackLegacyPass
+                                                                FP->runOnFunction(F); => StackProtector
+                                                                FP->runOnFunction(F); => VerifierLegacyPass
+                                                                FP->runOnFunction(F); => DominatorTreeWrapperPass
+                                                                FP->runOnFunction(F); => BasicAAWrapperPass
+                                                                    ACT.getAssumptionCache(F) => AssumptionCacheTracker::getAssumptionCache
+                                                                        &TTIWP->getTTI(F) => TargetTransformInfoWrapperPass::getTTI
+                                                                            TIRA.run(F, DummyFAM); => TargetIRAnalysis::run
+                                                                FP->runOnFunction(F); => AAResultsWrapperPass
+                                                                FP->runOnFunction(F); => LoopInfoWrapperPass
+                                                                FP->runOnFunction(F); => PostDominatorTreeWrapperPass
+                                                                FP->runOnFunction(F); => BranchProbabilityInfoWrapperPass
+                                                                FP->runOnFunction(F); => AssignmentTrackingAnalysis
+                                                                FP->runOnFunction(F); => LazyBranchProbabilityInfoPass
+                                                                FP->runOnFunction(F); => LazyBlockFrequencyInfoPass
+---------------------------------------------------------------- DAGISel ----------------------------------------------------------------
+                                                                FP->runOnFunction(F); => BPFDAGToDAGISel
+                                                                    SelectionDAGISel::runOnMachineFunction(MF);
+                                                                        CurDAG->init() => SelectionDAG::init
+                                                                        FuncInfo->set(Fn, *MF, CurDAG); => FunctionLoweringInfo::set
+                                                                        SwiftError->setFunction(*MF);
+                                                                        SelectAllBasicBlocks
+                                                                            if (!FastIS) LowerArguments(Fn);
+                                                                                TLI->LowerFormalArguments => BPFTargetLowering::LowerFormalArguments
+                                                                                    CCState::CCState
+                                                                            for (const BasicBlock *LLVMBB : RPOT) 
+                                                                                if (FastIS) for (; BI != Begin; --BI) if (isa<CallInst>(Inst) && !isa<GCStatepointInst>(Inst) && !isa<GCRelocateInst>(Inst) && !isa<GCResultInst>(Inst)) SelectBasicBlock
+                                                                                SelectBasicBlock
+                                                                                    for (BasicBlock::const_iterator I = Begin; I != End && !SDB->HasTailCall; ++I) if (!ElidedArgCopyInstrs.count(&*I)) SDB->visit(*I); => SelectionDAGBuilder::visit
+                                                                                        visit(I.getOpcode(), I);
+                                                                                            visitRet
+                                                                                                DAG.getTargetLoweringInfo().LowerReturn => BPFTargetLowering::LowerReturn
+                                                                                                    CCState::CCState
+                                                                                    CodeGenAndEmitDAG
+                                                                                        getAnalysis<TargetTransformInfoWrapperPass>().getTTI(*FuncInfo->Fn);
+                                                                                        ...
+                                                                                        CurDAG->Combine(BeforeLegalizeTypes, AA, OptLevel); => SelectionDAG::Combine
+                                                                                            DAGCombiner::DAGCombiner
+                                                                                                D.getSubtarget().getSelectionDAGInfo())
+                                                                                        ...
+                                                                                        DoInstructionSelection
+                                                                                            Select => BPFDAGToDAGISel::Select
+                                                                                        ScheduleDAGSDNodes *Scheduler = CreateScheduler();
+                                                                                            ISHeuristic => createDefaultScheduler
+                                                                                                createSourceListDAGScheduler(IS, OptLevel);
+                                                                                                    new ScheduleDAGRRList => ScheduleDAGRRList::ScheduleDAGRRList
+                                                                                                        ScheduleDAGSDNodes::ScheduleDAGSDNodes
+                                                                                                            ScheduleDAG::ScheduleDAG
+                                                                                        Scheduler->Run(CurDAG, FuncInfo->MBB); => ScheduleDAGSDNodes::Run
+                                                                                            Schedule();
+                                                                                                ListScheduleBottomUp
+                                                                                                    while (!AvailableQueue->empty() || !Interferences.empty()) ScheduleNodeBottomUp
+                                                                                        LastMBB = FuncInfo->MBB = Scheduler->EmitSchedule(FuncInfo->InsertPt); => ScheduleDAGSDNodes::EmitSchedule
+                                                                                            InstrEmitter::InstrEmitter
+                                                                                            EmitNode
+                                                                                                Emitter.EmitNode(Node, IsClone, IsCloned, VRBaseMap); => InstrEmitter::EmitNode
+                                                                                                    EmitSpecialNode
+                                                                                                        case ISD::CopyToReg: BuildMI
+                                                                                                        case ISD::CopyFromReg: EmitCopyFromReg
+                                                                                                            BuildMI
+                                                                        RegInfo->EmitLiveInCopies(EntryMBB, TRI, *TII); => MachineRegisterInfo::EmitLiveInCopies
+                                                                            BuildMI
+---------------------------------------------------------------- MachineFunction Passes ----------------------------------------------------------------
+                                                                FP->runOnFunction(F); ==================> MachineFunctionPass begin
+                                                                    MMI.getOrCreateMachineFunction(F); => MachineModuleInfo::getOrCreateMachineFunction
+                                                                        MachineFunction::MachineFunction
+                                                                            init
+                                                                                MachineRegisterInfo::MachineRegisterInfo
+                                                                                    getTargetRegisterInfo()->getNumRegs();
+                                                                                getFnStackAlignment(STI, F)
+                                                                FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => FinalizeISel
+                                                                    ...
+                                                                    TLI->finalizeLowering(MF); => TargetLoweringBase::finalizeLowering
+                                                                        MF.getRegInfo().freezeReservedRegs(MF); => MachineRegisterInfo::freezeReservedRegs
+                                                                            getTargetRegisterInfo()->getReservedRegs(MF); => MachineRegisterInfo::getTargetRegisterInfo
+                                                                [NO-OP] FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => LocalStackSlotPass
+                                                                    if (LocalObjectCount == 0 || !TRI->requiresVirtualBaseRegisters(MF)) return false;
+                                                                FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => PHIElimination
+                                                                    ...
+                                                                    MRI->leaveSSA();
+                                                                    analyzePHINodes(MF);
+                                                                    ...
+                                                                    return Changed; => FALSE
+                                                                FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => TwoAddressInstructionPass
+                                                                    for (MachineBasicBlock &MBBI : *MF) for (MachineBasicBlock::iterator mi = MBB->begin(), me = MBB->end(); mi != me; )
+                                                                        if (mi->isRegSequence()) eliminateRegSequence(mi);
+                                                                            BuildMI
+                                                                        for (auto &TO : TiedOperands) processTiedPairs
+                                                                            BuildMI
+---------------------------------------------------------------- RegAlloc( '-O0' will use RegAllocFast ) ----------------------------------------------------------------
+                                                                FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => RegAllocFast
+                                                                    RegClassInfo.runOnMachineFunction(MF);
+                                                                        MRI.getCalleeSavedRegs(); => MachineRegisterInfo::getCalleeSavedRegs
+                                                                            getTargetRegisterInfo()->getCalleeSavedRegs(MF);
+                                                                    for (MachineBasicBlock &MBB : MF) allocateBasicBlock(MBB);
+                                                                        MBB.liveouts() => MachineBasicBlock::liveouts
+                                                                            liveout_begin()
+                                                                        for (MachineInstr &MI : reverse(MBB)) allocateInstruction
+                                                                            if (HasDef) if (HasVRegDef) if (!NeedToAssignLiveThroughs) while (ReArrangedImplicitOps) if (Reg.isVirtual()) defineVirtReg(MI, MI.getOperandNo(&MO), Reg);
+                                                                                spill
+                                                                                    TII->storeRegToStackSlot => BPFInstrInfo::storeRegToStackSlot
+                                                                            if (HasPhysRegUse) for (MachineOperand &MO : MI.operands()) usePhysReg(MI, Reg) for (MachineOperand &MO : MI.operands()) 
+                                                                                displacePhysReg
+                                                                                    for (MCRegUnit Unit : TRI->regunits(PhysReg))
+                                                                                        reload(ReloadBefore, VirtReg, LRI->PhysReg);
+                                                                                            TII->loadRegFromStackSlot => BPFInstrInfo::loadRegFromStackSlot
+                                                                                                BuildMI
+                                                                            while (ReArrangedImplicitMOs)
+                                                                                for (MachineOperand &MO : MI.operands())
+                                                                                    ReArrangedImplicitMOs = useVirtReg(MI, MO, Reg);
+                                                                                        allocVirtReg(MI, *LRI, Hint, false);
+                                                                                            MRI->isAllocatable(Hint0)
+                                                                                                getTargetRegisterInfo()->isInAllocatableClass(PhysReg)
+                                                                [NO-OP] FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => RemoveRedundantDebugValues
+                                                                    if (!MF.getFunction().getSubprogram()) return false;
+                                                                [NO-OP] FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => FixupStatepointCallerSaved
+                                                                    if (skipFunction(MF.getFunction())) return false; => YES
+                                                                [NO-OP] FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => LazyMachineBlockFrequencyInfoPass
+                                                                    MF = &F; return false;
+                                                                FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => MachineOptimizationRemarkEmitterPass
+                                                                    if (MF.getFunction().getContext().getDiagnosticsHotnessRequested()) MBFI = &getAnalysis<LazyMachineBlockFrequencyInfoPass>().getBFI(); else MBFI = nullptr; => ELSE
+                                                                    ORE = std::make_unique<MachineOptimizationRemarkEmitter>(MF, MBFI);
+                                                                    return false;
+                                                                FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => PEI
+                                                                    calculateCallFrameInfo(MF);
+                                                                    spillCalleeSavedRegs
+                                                                        TFI->determineCalleeSaves(MF, SavedRegs, RS); => BPFFrameLowering::determineCalleeSaves
+                                                                            MRI.isPhysRegModified(Reg))
+                                                                        assignCalleeSavedSpillSlots(MF, SavedRegs, MinCSFrameIndex, MaxCSFrameIndex);
+                                                                            F.getRegInfo().getCalleeSavedRegs();
+                                                                                getTargetRegisterInfo()->getCalleeSavedRegs(MF);
+                                                                    calculateFrameObjectOffsets(MF);
+                                                                        TFI.allocateScavengingFrameIndexesNearIncomingSP(MF);
+                                                                            RegInfo->hasStackRealignment(MF);
+                                                                                shouldRealignStack(MF)
+                                                                    if (!F.hasFnAttribute(Attribute::Naked)) insertPrologEpilogCode(MF);
+                                                                    replaceFrameIndicesBackward
+                                                                        TRI.eliminateFrameIndex => BPFRegisterInfo::eliminateFrameIndex
+                                                                            BuildMI
+                                                                FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => ExpandPostRA
+                                                                    if (!MI.isPseudo()) continue;
+                                                                    for (MachineBasicBlock &MBB : MF)
+                                                                        for (MachineInstr &MI : llvm::make_early_inc_range(MBB))
+                                                                            TII->expandPostRAPseudo(MI) => BPFInstrInfo::expandPostRAPseudo
+                                                                                expandMEMCPY
+                                                                                    BuildMI
+                                                                            switch (MI.getOpcode())
+                                                                                case TargetOpcode::COPY: TII->lowerCopy(&MI, TRI); => TargetInstrInfo::lowerCopy
+                                                                                    copyPhysReg => BPFInstrInfo::copyPhysReg
+                                                                                        BuildMI
+                                                                [NO-OP] FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => GCMachineCodeAnalysis
+                                                                    if (!MF.getFunction().hasGC()) return false; => YES
+                                                                        FI->setFrameSize(DynamicFrameSize ? UINT64_MAX : MFI.getStackSize());
+                                                                [NO-OP unless attr] FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => FEntryInserter
+                                                                    BuildMI(FirstMBB, FirstMBB.begin(), DebugLoc(), TII->get(TargetOpcode::FENTRY_CALL));
+                                                                [NO-OP unless attr] FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => XRayInstrumentation
+                                                                    if (!F.hasFnAttribute("xray-skip-entry")) BuildMI
+                                                                [NO-OP unless attr] FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => PatchableFunction
+                                                                    if (MF.getFunction().hasFnAttribute("patchable-function-entry")) BuildMI
+                                                                    else if (MF.getFunction().hasFnAttribute("patchable-function")) BuildMI
+                                                                [NO-OP] FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => BPFMIPreEmitChecking
+                                                                    if (!skipFunction(MF.getFunction())) => NO
+                                                                        initialize(MF);
+                                                                        return processAtomicInsts();
+                                                                FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => FuncletLayout
+                                                                    return MachineFunctionProperties().set(MachineFunctionProperties::Property::NoVRegs);
+                                                                [NO-OP] FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => StackMapLiveness
+                                                                    if (!MF.getFrameInfo().hasPatchPoint()) => YES
+                                                                        ++NumStackMapFuncSkipped;
+                                                                        return false;
+                                                                [NO-OP] FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => LiveDebugValues
+                                                                    TheImpl->ExtendRanges(MF, DomTree, TPC, InputBBLimit, InputDbgValueLimit);
+                                                                        if (!MF.getFunction().getSubprogram()) return false; => YES
+                                                                [NO-OP] FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => MachineSanitizerBinaryMetadata
+                                                                    MDNode *MD = MF.getFunction().getMetadata(LLVMContext::MD_pcsections); => NULL
+                                                                    if (!MD) return false; => YES
+                                                                [NO-OP] FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => LazyMachineBlockFrequencyInfoPass
+                                                                    MF = &F; return false;
+                                                                [NO-OP] FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => MachineOptimizationRemarkEmitterPass
+                                                                    if (MF.getFunction().getContext().getDiagnosticsHotnessRequested()) MBFI = &getAnalysis<LazyMachineBlockFrequencyInfoPass>().getBFI(); else MBFI = nullptr; => ELSE
+                                                                    ORE = std::make_unique<MachineOptimizationRemarkEmitter>(MF, MBFI);
+                                                                    return false;
+                                                                [NO-OP] FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => StackFrameLayoutAnalysisPass
+                                                                    if (!Ctx.getDiagHandlerPtr()->isAnalysisRemarkEnabled(DEBUG_TYPE)) return false; => YES
+---------------------------------------------------------------- AsmPrinter ----------------------------------------------------------------
+                                                                FP->runOnFunction(F); -> MachineFunctionPass::runOnMachineFunction(MF); => AsmPrinter
+                                                                    emitFunctionBody
+                                                                        emitFunctionHeader();
+---------------------------------------------------------------------------- Switch Section: __attribute__(section("kprobe/sys_execve")) ----------------------------------------------------------------------------
+                                                                            OutStreamer->switchSection(MF->getSection()); => Section.Name.Data => "kprobe/sys_execve"
+                                                                        for (auto &MBB : *MF) for (auto &MI : MBB) default: emitInstruction => BPFAsmPrinter::emitInstruction
+                                                                            MCInstLowering.Lower(MI, TmpInst); => BPFMCInstLower::Lower
+                                                                                LowerSymbolOperand
+                                                                            EmitToStreamer
+                                                                                S.emitInstruction(Inst, getSubtargetInfo()); => MCObjectStreamer::emitInstruction
+                                                                                    emitInstructionImpl(Inst, STI);
+                                                                                        emitInstToData
+                                                                                            Assembler.getEmitter().encodeInstruction(Inst, Code, Fixups, STI); => BPFMCCodeEmitter::encodeInstruction
+                                                                                                getBinaryCodeForInstr
+                                                                                                CB.push_back(Value >> 56);
+                                                                        OutStreamer->switchSection(MF->getSection());
+                                                                FP->runOnFunction(F); => FreeMachineFunction
+                                                                ... [LOOP] 
+                                                        for (int Index = getNumContainedPasses() - 1; Index >= 0; --Index) Changed |= getContainedPass(Index)->doFinalization(M); => FPPassManager::doFinalization
+                                                            for (int Index = getNumContainedPasses() - 1; Index >= 0; --Index) Changed |= getContainedPass(Index)->doFinalization(M); => AsmPrinter::doFinalization
+                                                                OutStreamer->finish(); => MCStreamer::finish
+                                                                    finishImpl => MCELFStreamer::finishImpl
+                                                                        emitFrames => MCObjectStreamer::emitFrames
+                                                                            if (!getNumFrameInfos()) return; => YES
+                                                                            ...
+                                                                        this->MCObjectStreamer::finishImpl(); => MCObjectStreamer::finishImpl
+                                                                            MCDwarfLineTable::emit(this, getAssembler().getDWARFLinetableParams());
+                                                                            MCPseudoProbeTable::emit(this);
+                                                                            flushPendingLabels();
+                                                                            resolvePendingFixups();
+                                                                            getAssembler().Finish(); => MCAssembler::Finish()
+                                                            return Changed; => FALSE
+                                                        // Changed == TRUE
+                                                        for (auto &OnTheFlyManager : OnTheFlyManagers) Changed |= FPP->doFinalization(M); => FunctionPassManagerImpl::doFinalization
+                                                            for (int Index = getNumContainedManagers() - 1; Index >= 0; --Index) Changed |= getContainedManager(Index)->doFinalization(M);
+                                                            for (ImmutablePass *ImPass : getImmutablePasses()) Changed |= ImPass->doFinalization(M); => NOTHING
+                                                        return Changed; => TRUE;
+                                                    for (ImmutablePass *ImPass : getImmutablePasses()) Changed |= ImPass->doFinalization(M);
+                                                    M.convertFromNewDbgValues();
+                                                    return Changed;
+                                Ctx.setDiagnosticHandler(std::move(OldDiagnosticHandler));
+                llvm::Error::success();
+            Act.EndSourceFile();
+            return !getDiagnostics().getClient()->getNumErrors();

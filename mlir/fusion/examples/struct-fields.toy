@@ -1,0 +1,18 @@
+struct Pair {
+  var a;
+  var b;
+}
+
+def multiply_transpose(Pair value) {
+  return transpose(value.a) * transpose(value.b);
+}
+
+def main() {
+  Pair value = {
+    [[1, 2, 3], [4, 5, 6]],
+    [[7, 8, 9], [10, 11, 12]]
+  };
+  print(value.a);
+  print(value.b);
+  print(multiply_transpose(value));
+}
