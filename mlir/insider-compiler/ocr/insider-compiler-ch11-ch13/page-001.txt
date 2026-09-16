@@ -1,0 +1,20 @@
+Cingptcs1
+第11章
+目标输出方言
+目前，在MLIR 社区中，目标方言输出主要分为3类，即C/C++代码、LLVM IR 和
+SPIR-V （Standard Portable Intermediate Representation-Vulkan，标准可移植中间表示 Vulkan版）
+代码。针对这3类输出，MLIR 社区定义了一系列相关方言。例如，emitc 方言主要输出C/
+C++代码，一般用于测试或验证场景，较少用于生产环境；spirv 方言输出SPIR-V代码，其中
+SPIRV 是一种IR 规范，适用于部分直接支持 SPIR-V格式的硬件。而LLVMIR 由多个方言组
+成，生成的LLVM IR 可作为LLVM编译器的输人，借助LLVM 中端优化与后端代码生成技
+术，生成能运行于目标架构的可执行文件。目前，最常用的输出便是L.LVM IR，本书仅关注
+LLVMIR的生成。
+生成的LLVM IR 又可细分为两类：狭义的 LLVM IR 指令与硬件相关的内建（intrinsic）
+指令。下面将分别对这两类方言展开介绍。
+11.1 llvm 方言
+Ivm 方言处于 MLIR 方言体系的最底层，主要职责是对接LLVM IR。MLIR 框架负责将
+Ilvm 方言翻译为 LLVM IR，也负责将 LLVM IR 翻译为 Ilvm 方言。
+本书仅关注从MLIR 到LLVM的翻译过程。鉴于多个方言可直接降级为 LLVM IR，
+MLIR 框架提供了 LLVMTranslationDialectInterface 接口。该接口包含 convertOperationO 方法，
+用于将方言中的操作降级为LLVM IR。若开发者定义的方言需直接降级为 LLVM IR，则可继
+承此接口并实现 convertOperationO 函数，以简化开发流程。

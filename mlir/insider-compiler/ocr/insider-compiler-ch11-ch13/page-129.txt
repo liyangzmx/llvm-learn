@@ -1,0 +1,32 @@
+第13 章 Triton DSL 的设计与编译优化 必 365
+动Triton 对MITA硬件的支持°。
+例如，13.3.3 节介绍的 TritonGPUAccelerateMatmul 优化实际上是针对 NVIDIA 硬件进行
+的加速，但是该优化位于 TritonGPU 方言内。而在支持多后端（如AMD后端）时，为了充
+分利用其硬件特性，Triton 就需要在 TritonAMIDGPU 方言中提供类似的功能，如针对矩阵乘
+法的 TritonAMDGPUAccelerateMatmul 优化。关于 Triton 在 AMD硬件上的编译过程，可以
+参考相关资料®
+综合 Triton 对 NVIDIA 和AMD硬件的支持机制，其当前面向多后端的编译流程如图13-6
+所示。
+Triton Kerel
+AST
+Triton IR
+TritonGPU IR +Triton
+AMDGPU IR
+rocdl+llvm
+TritonGPU IR +
+TritonNvidiaGPU IR
+triton：：nvym+nvymtllvm
+nvws
+LLVMIR
+LLVM IR
+GCN
+PTX
+HSACO
+CUBIN
+图13-6 Triton 多后端支持现状和编译流程
+理想的流程是使用TritonGPU 方言来处理所有公共GPU 优化，各硬件厂商可通过扩展该
+方言，加人针对特定硬件的优化。
+e参见 https://docs.google.com/presentation/d/ICd-X30A7c4sdjoK20GdESDV3qHmjglD/edittslide=id.p13, 2025年
+5月访问。
+© 参见 https:/tocm.blogs.amd.comu/software-tools-optimization/kernel-development-oplimizations-with-tifon-on-/README，
+btml，2025年5月访问。

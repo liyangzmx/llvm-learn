@@ -1,0 +1,23 @@
+第3章 类型、属性、操作和方言详解
+% 65
+affine：：AffineDialect，
+amdgpu： ：AMDGPUDialect，
+amx：：AMXDialect，
+arith：：ArithDialect，
+…
+≥冫
+1/注册扩展方言，以便对社区方盲进行扩展
+registry.addExtenstons<** *DialectExtension>（）；
+//将扩展方盲注册到MLIRContext中
+MLIRContext context （registry）；
+11后续 可以使用ML.IRContext 中的操作、类型、属性了
+3.6 本章小结
+本章主要围绕类型、属性、操作以及方言的定义展开介绍，阐述了如何借助 mlir-tblgen
+工具将TD 定义转化为记录以及C++代码，介绍了操作的内存布局以及操作的类型转换机制；
+然后讲解了编译上下文管理相关内容，包括方言对操作、类型和属性的管理方式以及方言受
+MLIRContext 管理的具体情形。
+当通过 MLIRContext注册方言时，会调用方言的构造函数，将类型、属性和操作注册到
+方言中。对于类型和属性而言，单例对象会在此时被实例化，而参数类型和属性则在使用时
+才会被实例化，并且类型和属性实例化后的对象在 ML.IRContext 中仅有一份。就操作来说，
+操作的元数据由MILIRContext负责管理。当需要操作对象时，会依据元数据来构造操作对象，
+操作对象与 MLIR 代码的产生和消亡过程同步。

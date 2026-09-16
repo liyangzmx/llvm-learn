@@ -1,0 +1,35 @@
+96
+第一部分 MLIR 基础知识
+代码清单 5-5 cse Pass 定义
+1/定义CSB，它只有一个Pass名字，并没有过调参数，所以适用于任何操作
+def CSE:Pass<"cse">
+〕
+同样，通过工具 mlir-tblgen 对代码清单5-5进行翻译，忽略记录信息，可以看到 cse Pass
+对应的C++ 代码如代码清单5-6所示。
+代码清单 5-6 cse Pass 对应的C++代码片段
+template<typename DerivedT>
+class CSBBase :public ：：mlir：：OperationPass<>（
+public：
+〕
+…
+在代码清单5-6中，CSEBase 继承自 mlir: OperationPass。这是一个较为特殊的类，它
+等价于 mlir: OperationPass <void>。在 ML.IR 社区中，该类被用于匹配任意的操作，这类操作
+也被称作 any 操作。
+4. Pass Pipeline
+为了实现对 Pass更有效的管理，MLIR 社区还提供了 Pass Pipeline。代码清单5-7展示了
+一个简单的 Pass Pipeline 实现样例。
+代码清单 5-7 Pass Pipeline 实现样例
+void pipelineBuilder （0pPassManager& pm）（
+pm.addPass （std： ：make_unique<MyPass>（））；
+Pm.addPass （std： ：make_unique <MyotherPass>（））；
+从代码清单 5-7 中不难看出，Pass Pipeline 本质上就是一个 OpPassManager, Pass 与 Pass
+Pipeline 的管理及执行工作由顶层的 OpPassManager 负责。为简化表述，此处用 PassManager
+替代 OpPassManager。PassManager 首先会把所有 Pass 以及 Pass Pipeline 中定义的依赖方言全
+部加载进来，只有经过加载的方言才可被使用。
+当 PassManager 中存在多个 Pass 时，通常会依照Pass 定义的先后顺序执行。因此，读者
+在定义 Pass Pipeline 时，务必考虑好 Pass 的执行顺序，否则可能引发一些错误9。目前，Pass
+的组织完全取决于使用者，MLIR社区尚未给出合理的解决方案。不过，对于连续多个Pas
+Pipeline 并存的情况，系统会对它们进行合并，并对 Pass 进行排序，遵循“特定操作的Pas
+优先、任意操作的 Pass 在后”的原则。
+e 最常见的问题出现在方言降级过程中，这部分内容将在第6章介绍。方言降级同样基于 Pass 框架实现，这
+过程需要考虑类型因素，而不同的 Pass执行顺序可能致使类型不存在，进而导致降级失败。

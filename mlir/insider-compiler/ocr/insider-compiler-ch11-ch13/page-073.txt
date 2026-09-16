@@ -1,0 +1,46 @@
+第13章 Triton DSL 的设计与编译优化
+309
+代码清单13-17 从blocked 布局到 dotOperand 布局的转换
+#AL = #triton_gpu.blocked<（sizeRerThread = ［1,4］， threadsPerWarp = ［4，
+8］，
+warpsPerCTA = ［4,1］，order - ［1,01）>
+#C- #triton_gpu.nvidia_mma<（versionMajor - 2, warpsPerCTA = 14,1］）>
+#A_DOT= #triton_gpu.dot_op< （opIdx - 0,parent - #C,kWidth= 2）>
+11显式转换，从blocked布局转換为dotOperand布局
+8a= triton_gPu.convert_layout &aL:tensor<128x32x£16，#AI>->
+tensor<128x32xf16，#A_DOT>
+7）使用triton_gpu.convert_layout 操作将 MMA 布局的数据加载到 blocked 布局中，如代
+码清单 13-18 所示。
+代码清单 13-18 从 MMA 布局到 blocked 布局的显式转换
+#blocked = #triton_gpu.blocked<（sizePerThread = ［1, 1］，threadsPerWarp = ［32,1］，
+warpsPerCTA = ［1,4］，order = ［0,1］）>
+#mna = #triton_gPu.nvidia_mma<（versionMajor = 2, versioninor = 0, warPsPeICTA =
+12, 21）≥
+//从MMA布局转换为blocked布局
+813 - triton_gpu.convert_layout 812 :tensor<32×32x £32，
+#mma>->
+tensor<32×32x£32，#blocked>
+8）使用triton_gpu.locak
+Lalloc 操作将 MIMA 布局的数据加载到 shared 布局中，如代码清
+单13-19所示。
+代码清单 13-19 从 MIMA 布局到 shared 布局的隐式转换
+#shared = #triton_gpu.shared<（vec = 8,perPhase = 1,maxPhase = 8,order = ［1,01，
+hasLeadingoffset = true）>
+#na = #triton_gpu.nvidia_mma< （verslonMajor = 3, versionMinor - 0, warpsPerCTA =
+［4,11,instrshape = ［16,128,16］）>
+1/隐式转换，从MMA布局转换为shared布局
+8b = triton_gpu.local_a11oc 8a
+（allocation.offset = 0： 132）：
+（tensor<128x128xE16，#mma>）-> ！tt.memdesc<128×128xf16，#shared, mutable>
+4. Triton 到 TritonGPU IR 的降级
+从 Triton IR 到 TritonGPU IR 的降级过程并不复杂，主要通过遍历每条指令，并将该指令
+的操作数和返回值的类型转换成 GPU 相关的类型。例如，arith.constant 操作的返回值类型会
+被转换成带有 blocked 布局属性的类型。
+执行命令 triton-opt 13-20.mlir -split-input-file -convert-triton-to-tritongpu=target-cuda:80 num-
+Warps=2'，
+即可将 Triton IR 降级为 TritonGPU IR，如代码清单 13-20所示。
+代码清单 13-20 Triton IR 到 TritonGPU IR 的降级示例
+module attributes （"triton_gpu.num-ctas" = 1:132，"triton_gpu.num-warps" = 2:132）（
+tt.func @ops （）（
+tziton_gpu.target = "cuda: 80"， "triton_gpu.threads-Per-warp" = 32 : 132） 11.*1）
+%a = arith.constant dense<1.00e+00>：tensor<128×32xf16>

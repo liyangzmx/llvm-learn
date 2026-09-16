@@ -1,0 +1,18 @@
+144
+必
+第一部分 MLIR 基础知识
+月的LLVM 峰会上，Jeff 和 Tom 介绍了数据流分析框架与 sccp，读者如需了解详细内容，可
+查阅相关资料『。
+7.12
+本章小结
+本章重点介绍了 MLIR 所提供的各类优化功能，如归一化、控制流下沉、循环不变量外
+提、内联以及数据流分析等。鉴于 MLIR采用SSA形式，多数优化在实现上与传统优化算法
+近乎一致。然而，MLIR 中的数据流分析与传统的数据流分析存在较大差异，主要原因在于其
+IR 结构引人了区域概念，这使得数据流分析需开展额外工作。此外，ML.IR 为数据流分析增
+添了分析组合特性，而这些是传统数据流分析未曾涉及的内容。
+注意：实际上区域的引人也会改变支配关系，但目前MLIR 忽略了这一点。对该部分内
+容感兴趣的读者可参考相关资料°。
+e參见 https:/Aivm.ong/devmtg/2023-05/slides/TechnicalTalks-May 10/07-TomEccles-JeftNiu-ML.IRDataflowAnalysis.pdl，
+2024年5月访问。
+e 参见 https://lvm.ong/devmtg/2023-05/slides/Quick Talks-May10/01%20-Multijple-Exi%20MLJR%20Blocks-BurOL.LVM%20
+2023.pdf，2024年5月访问。

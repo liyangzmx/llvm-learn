@@ -1,0 +1,41 @@
+322 必
+第三部分 MLIR 实战项目剖析
+tt.store %5，%4，%cst_O:tensor<128x128x!tt.Ptr<f32>，#blocked>
+tt.return
+）
+〕
+对比代码清单 13-33，代码清单 13-32 中的tt.dot 操作已被降级为 triton._nvidia Bpu.warp-
+group_dot操作。为了辅助 triton_nvidia_gpu.warp_group_dot 操作的输人，优化过程构造了
+新的shared 布局类型#shared 以及新的MMA布局类型 #mma。优化过程中，我们在triton_
+nvidia_gpu.warp_group_dot操作前还插人了 triton_gpu.local_alloc 以及 triton_gpu.convert_ layout
+操作，将 triton_nvidia_gpu.warp_group_dot 所需的操作数转換为 #shared 和#mma类型。
+6. TritonGPUPrefetch 优化
+TritonGPUPrefetch 优化用于对tt.dot 操作的操作数进行数据预取优化，将数据从共享内存
+提前加载至寄存器。该优化过程分为如下3步。
+第1步：进行 init处理，即识别符合优化条件的代码模式，必须同时满足以下两点。
+循环内有且仅有一条tt.dot指令。
+tt.dot 指令的返回值必须是 MMA 布局类型。
+第2步：进行 emitPrologue 优化，即 scf.for 语句的初始化参数生成预取指令 triton._BPu.
+memdesc_subview 和 triton_gpu.local_load.
+第3步：进行 createNewForOP 优化，即重新创建 scf.for 语句，为循环语句body 内的
+tt.dot 操作数生成预取指令。
+下面以代码清单 13-34为例来看一下 TritonGPUPrefetch 优化的具体过程。
+第1步：执行 triton-opt 13-34.mlir -split-input-file -tritongpu-prefetch -canonicalize 命令，将
+识别出可优化的tt.dot 指令（已加粗）。
+代码清单 13-34 TritonGPUPrefetch 优化示例
+#AL = #triton_gpu.blocked<（sizeRerThread = ［1, 41, threadsPerWarp = ［4, 81，
+warpsPerCTA = ［4,1］，order = ［1,01）>
+#BL = #triton_gpu.blocked<（sizePerThread = ［1、 4］，threadsPerWarp = ［1,321，
+warpsPerCTA = ［4,1］，order = ［1,0］）>
+#A=#tr1ton_gpu.shared<（vec = 2, perPhase - 2, maxPhase = 4,order = ［1,01）>
+#B= #triton_gpu.shared<（vec = 2,perPhase = 2,maxPhase = 4,order = ［1,01）>
+#C- #triton_gpu.nvidia_mmas（versionajor = 2,warpsPerCTA = ［4,1］）>
+#A_OP = #triton_gpu.dot_ops（opIdx = 0, parent = #C,kWidth = 21>
+#B_OP = #triton_gpu.dot_op<（opIdx = 1,Parent = #C,kWidth = 2）>
+1/通过triton_gpu.num-warps配置使用4个线程束
+1/矩阵乘法计算，输入为128×16和16×128的数组，输出为128×128的数组
+module attributes（ "triton_gpu.num-warps" = 4 ：132 ）1
+@matmul_100p_mixed（%1b： index，
+：index，%step:index，%A：！tt•
+Ptz<EBE5M2>，%B：Itt.Ptr<f16>） -> tensor<128×128xf32，#C>1
+%a_ptr_init = tt.splat %A:Itt.ptz<E8E5M2> -> tensor<128x16xltt.ptr<E8B5M2>，#AL>

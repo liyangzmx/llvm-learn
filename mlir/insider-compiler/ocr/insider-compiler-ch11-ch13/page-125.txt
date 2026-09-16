@@ -1,0 +1,56 @@
+第 13章
+Triton DSL 的设计与编译优化
+361
+%0 = "arith.constant"（）<（value = dense<0,000000e+00>：tensor<64xf32，#tr1ton_
+gPu.blocked<lsizePerThread =［1］，threadsPerWarp = ［32］， warpsPerCTA - ［4］，order
+=［0112>1>：（）-> tensor<64xf32，#tr1ton_gpu.blocked<lsizePerrhread = ［1］，
+threadsPerWarp = ［32］，warpsPerCTA =［4］，order = ［01）>>
+%1= "arith.constant"（）<（value - dense<1.000000e+00>：tensor<64xt32，#tz1ton_
+gpu.blocked<｛sizePerThread = ［1］、threadsPerWarp -［32］，warpsPerCTA = ［4］，order
+=［01）>>）>：（）-> tensor<64xf32，#riton_gpu.blockedslsizePerThread = ［1］，
+threadsPerWarp = ［32］，warpsPerCTA = ［4］，order = ［0］）>>
+%2 = "arith.select"（%arg2，%0，%1）：（11,tensor<64x£32，#triton_gpu.
+blocked<|sizePerThread - ［1］， threadsPerWarp = ［32］， warpsPerCTA = ［4］， order =
+［0］J>>，tensor<64x£32，#tr1ton_gpu.blocked<（sizePerThread -［1］，threadsPerWarp
+= ［32］，warpsPerCTA= ［41,order =
+［011>>）-> tensor<64xf32，#riton_gpu.
+blocked<（sizePerThread = ［1］， threadsPerWarp = ［32］， warpsPerCTA = ［4］， order =
+［0］≥>
+83 = "acf.if" （&arg2） （｛
+"tt.atore" （8argl，&argo） <｛boundaryCheck = array<132>，cache = 1 :132,evict
+=1：132）>：（tensor<64x!tt.Ptr<£32>，#tziton_gPu.blocked<｛sizePerThread = ［11，
+-hreadsPerNarp =［32］，wazpsPerCTA=［A1,ordez = ［01）>>，ten8or<64xf32，#triton_
+gpu.blocked<｛sizePerThread =［1］、 threadsPerWarp =［32］，warpsPerCTA =［4］，order =
+［0］）>>） -> （）
+"scf.yield"（）：（）-> （）
+〕，｛
+"scf.yield" （）：（）-> （）
+））：（11） -> tenaor<64x£32，#tr1ton_gpu.blockedlsizePerThread = ［1］，
+threadsPerWarP =［32］，warpsPerCTA = ［4］，order = ［01）>>
+"acf.if" （%arg2） （｛
+】，【
+］）： （11） -> （）
+"tt.store"（%argl，%2） <lboundaryCheck = array<132>，cache = 1: 132, evict =
+1
+：132）2：（tensor<64x!tt.ptr<f32>，#triton_gpu.blocked<（sizePerThread = ［1］，
+threadsPerWarp = ［32］，warpsPerCTA = ［4］，order = ［0］）>>，tensor<64xf32， #triton
+Jpu.blockeds|sizePermhread - ［1］，threadsPerNarp - ［32］，WarPSPeICTA = ［A］，order =
+［0］］>>）-> （）
+"tt.return"（）：（）-> （）
+］） 【noinline = false）： （）-> （）
+J）（'triton_gpu.num-ctas" = 1 :132，"tziton_gpu.num-warps" = 4
+：132,triton_
+gpu.target = "cuda:90"，"triton gpu.threads-per-warp" = 32 :132）：（）
+3）将 arith.select 操作的操作数%0和%1 分别插人步骤2所创建的i操作的真、假分支
+中，结果如代码清单 13-56所示。
+代码清单 13-56 处理 arith.select 语句操作数后的代码
+"builtin.module" （） （｛
+"tt.func"（）<｛function_type = （tensor<64xf32，#triton_gpu.blocked<（sizeRerThread
+= ［1］， threadsPerWarp =［32］，warpsPerCTA = ［4］，order = ［011>>，tensor<64x!tt.
+Ptrsf32>，#riton_gpu.blockedslsizePerrhread = ［1］，
+threadsPerWarp = ［32］，
+warpsPerCTA = ［4］，order = 1011>>，11）-> （）、9ym_name = "select_if_combine"，sym_
+visibility = "public"）>（｛
+^bb0（%argo:tensor<64xf32，#riton_gpu.blockeds（sizePerThread = ［1］，
+threadsPerWarp =［32］， warpsPerCTA =［4］、
+order = ［0］1>>，%argl: tensor<64x!tt.

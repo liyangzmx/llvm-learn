@@ -1,0 +1,48 @@
+174
+必
+第二部分 MLIR 方言详解
+<？X?xf32>）｛
+%extracted_slice = tensor.extract_slice %arg0 ［%arg3,01 ［2， %dim_21 ［1,11：
+tensor<？x?xf32> to tensor<2x?x£32>
+%1 = scf.for %arg5 = %c0 to %dim_1 step %c3 iter_args （%arg6 = %arg4） -> （tensor
+<？x?xf32>） ｛
+%2 = scf.for %arg7 = %C0 to %dim_O step %c4 iter_args （%arg8 = %arg6） -> （tensor
+<？x?xf32>）
+%extracted_slice_4 = tensor.extract_s1ice %arg8 ［%arg3， %arg5］ ［2, 3］ ［1，
+1〕：tensor<？x?xf32> to tensor<2×3xf32>
+%extracted_slice_5 = tensor.extract_slice %arg1［%arg7，%arg5l ［4, 31 ［1，
+1］：tensor<？x?xf32> to tensor<4x3xf32>
+%extracted_s1ice_6 = tensor.extract_s1ice %arg2［%arg3，%arg7］ ［2, 4］ ［1，
+1］：tensor<？x?xf32> to tensor<2x4xf32>
+%extracted
+_slice
+-7 = tensor.extract_s1ice %arg1l0， %arg7］ ［%dim_3, 41 ［1，
+1］：tensor<？x?xf32> to tensor<？x4xf32>
+83 = 1inalg.matmul ins（%extracted_slice， %extracted_slice_7：
+tensor<2x?xf32>， tensor<？x4xf32>） outs （%extracted_s1ice_6: tensor<2x4xf32>）
+->
+tensor<2x4xf32>
+84 = 1inalg.matmul ins（%3， %extracted_slice_5: tensor<2x4xf32>，
+tensor<4x3xf32>） outs （%extracted_slice_4:tensor<2x3xf32>）-> tensor<2x3xf32>
+%inserted
+_slice = tensor.insert_slice %4 into %arg8 ［%arg3， %arg5］ ［2, 3］
+［1,1］：tensor<2×3xf32> into tensor<？x?xf32>
+scf.yield %inserted_slice :tensor<？x?xf32>
+scf.yield %2
+：tensor<？×？×£32>
+scf.yield %1 :tensor<？x?xf32>
+return %0 : tensor<？x?xf32>
+该示例仅是激进融合策略的冰山一角。为实现算子融合的高收益效果，开发者除需采用
+融合高频计算模式、减少冗余计算与存储开销等通用融合策略外，还应结合具体硬件特性开
+展性能分析，进而设计定制化的融合策略。
+2. 向量化
+linalg 方言通常会被降级为循环处理模式。然而，转换后的循环体核心计算部分往往是基
+于逐元素的标量运算。在支持单指令多数据（Single Iustruction Multiple Data, SIMD） 等向量
+化运算的硬件环境下，这种标量运算为主的循环降级无法充分发挥硬件的并行计算能力，导
+致硬件资源的闲置浪费。为提高计算效率，在这类具备向量运算能力的设备上，可将linalg方
+言直接降级为向量运算形式，通过并行处理数据提升计算吞吐量。
+在 MLIR 官方代码中，实现从 linalg 方言到 vector 方言的降级 Pass 为 test-linalg-to-vector-
+patters。以卷积算法为例，该Pass 的优化步骤如下。
+1）获取卷积操作在 W 方向的步长和膨胀系数。若参数没有显式指定，默认值为1。
+2）使用 vector.transfer_read 操作将原本的输人张量数据转换为输人向量数据。根据内存
+排布方式的不同，此过程可能还需要进行相关的转置操作。

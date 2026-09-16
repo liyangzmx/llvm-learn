@@ -1,0 +1,48 @@
+302
+必
+第三部分 MLIR 实战项目剖析
+待执行 splat 和 elementwise 操作序列优化的示例如代码清单 13-8所示。
+代码清单 13-8 待执行 splat 和 elementwise 操作序列优化的示例
+tt.func @test_Splat_elementwise_pattern （%arg0：£32）->
+（tensor<128x128x£32>，
+tensor<128x128xltt.ptr<f32>>）｛
+%c1 = arith.constant 1:164
+%a = arith.constant dense<1.0>：tensor<128x128xf32>
+%b = tt.splat %argO :f32 -> tensor<128x128xf32>
+%add = arith.addf %a，%b：tensor<128x128xf32>
+8c1_t = tt.aplat 8cl:164 -> tensor<128x128x164>
+8ptr= tt.int_to_ptr 8c1_t: tensor<128x128x164> -> tensor<128x128x!tt.Ptr<E322>
+tt.return %add， %ptr :tensor<128x128xf32>，tensor<128x128x!tt.Ptr<f32>>
+〕
+该优化在执行时会自底向上遍历代码，得到第一条指令：ttretum %add， %ptr :tensor
+<128x128x132>， tensor≤128x128xltt.pt<t32>>，其操作数%add 和%ptr 并非来源于 splat指
+令的输出，不符合匹配模式。接下来遍历得到第二条指令%ptr = tt.int_to_ptr %cl_t: tensor
+<128x128xi64>> tensor<128x128xItt,pt<t32>>，其操作数%cl_t来自 splat 指令%cl_t=tt.splat
+%c1:i64-> tensor<128x128xi64>，符合匹配模式。
+代码清单 13-8中的代码经过指令变换后，得到的结果如代码清单 13-9所示。
+代码清单 13-9 经过指令变换后的结果
+module｛
+tt.func @test_sPlat，
+_elementwise_pattern （%arg0： £32） ->（tensor<128x128xf32>，
+tensor<128x128x!tt.ptr<f32>>）【
+%c1_164 = arith.constant 1:164
+%cst = arith.constant dense<1.000000e+00>：tensor<128x128xf32>
+%0 = tt.splat %argo :f32 -> tensor<128x128xf32>
+%1 = arith.addf %cst，%0:tensor<128x128xf32>
+%2 = tt.splat %C1_164 : 164 -> tensor<128x128x164>
+83 = tt.int_to_ptr 8c1_i64 :i64 -> ！tt.Ptrsf32>
+84 = tt.splat 83：！tt.ptr<f32> -> tensor128x128x!tt.ptr£32>>
+%5 = tt.int_to_ptr %2 :tensor<128x128x164> -> tensor<128x128x!tt.ptr<f32>>
+tt.return %1，%4：tensor<128×128x£32>，tensor<128×128x!tt.ptr<£32>>
+从代码清单13-9可以看出，为了简化实现，代码中增加了新的 splat 和 elementwise 指令
+（int_to_ptr）。接下来可以继续遍历指令进行进一步优化，也可以直接使用 triton-opt 工具传递
+参数 triton-reorder-broadcast 来得到优化后的结果，如代码清单 13-10所示。
+代码清单 13-10
+经过 triton-reorder-broadcast 优化后的结果
+module （
+tt,func
+eteat_SPlat_elementwise_pattern （%argo: f32） -> （tensor<128×128xf32>、
+tensor<128x128xltt.ptr<f32>>）（
+%¢1_164
+= arith.constant 1 : 164
+%cst = arith.conatant 1.000000e+00 ：£32

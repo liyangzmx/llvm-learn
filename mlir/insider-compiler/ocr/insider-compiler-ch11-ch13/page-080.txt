@@ -1,0 +1,61 @@
+316
+第三部分 MLIR 实战项目剖析
+#blocked）>>-> tensor<32×32x£32，#blocked>
+%5 = tt.splat %argo :Itt.ptr<£32> -> tensor<32x1xltt.ptz<E32>，#locked>
+%6 = tt.broadcast %5
+：tensor<32x1x!tt.Ptr<f32>，#blocked> -> tensor<32x32x!tt.
+Ptr<f32>，#locked>
+tt.store %6，%4：tensor<32x32xltt.ptr<f32>，#blocked>
+tt.return
+）
+对比代码清单13-27可以发现，代码清单13-26中的布局类型#locked = #uriton_gpu.
+blocked<｛sizePer Thread = ［1, 4］， threadsPer Warp = ［2, 16］， warpsPerCTA = ［1, 4］， order = ［1, 0］，
+CTASPerCGA=［2, 1］， CTASplitNum = ［L, 1］， CTAOrder =［1, OJ）>被优化成了#locked =#riton_
+gpu.blocked< ｛sizePerThread = ［1, 4］， threadsPer Warp = ［8, 4］， warpsPerCTA = ［4, 1J, order =［L，
+O1, CTAsPerCGA =［1, 21, CTASplitNum = ［1, 2］， CTAOrder =［1, 0］｝>。因此，该优化完成后，
+为保持布局一致，需在tt.dot 前插入两条 triton_gpu.convert_layout 指令，把操作数 %0与%1分
+别转换成新布局 %2 和%3。
+3. TritonGPURemoveLayoutConversions 优化
+TritonGPURemoveLayoutConversions 优化实际上是针对 TritonGPU IR 一些操作的合并优
+化，主要用于识别并转换表13-7中列出的几种常见操作序列。
+表 13-7
+变换前的搡作序列
+cvt（reshape）
+cvt（histogram）
+cvt（local_load）
+cvt（cat）
+cvt（typel,splat（type2,x））
+cvt（typel,make_
+range（type2,x））
+cvt（type,constant）
+alloc（cvt）
+reshape（cvt）
+histogram（cvt）
+local_store（cvt）
+TritonGPURemoveLayoutConversions 优化支持的常见操作序列
+变换后的操作序列
+说明
+reshape
+将 reshape 和 convert_layout 操作合并 reshape 操作
+histogram
+将 histogram 和 convert_Jayout 操作合并为 histogram操作
+local load
+将local_load 和 convert_layout操作合井为local_load操作
+cat
+将 cat 和 convert_layout 操作合并力cat操作
+splat（typel,x）
+将 splat 和 convert_layout 操作合并为 splat操作
+make_range（typel,x）
+将 make_range 和 convert_Jayout 操作合并为 make_range 操作
+constant
+alloc
+reshape
+histogram
+local_store
+将 constant 和 convert_layout 操作合并为 constant 操作
+将 convert_layout 和 alloc 操作合井 alloc操作
+将 convert_layout 和 reshape 操作合并为 reshape 操作
+将 convert_layout 和 histogram 操作合并 histogram 操作
+将 convert_layout 和 local_store 操作合并为 local_store 操作
+接下来以 cvt（type,constant）到 constant 的转换为例介绍该优化的具体过程，如代码清单 13-28
+所示。其余操作序列的处理方式与此类似，不再赘述。

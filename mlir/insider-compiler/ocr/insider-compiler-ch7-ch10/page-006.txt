@@ -1,0 +1,38 @@
+第7章 MLIR 中常见的通用优化技术 必133
+假设有一段待执行licm 优化的代码片段，如代码清单7-8所示。
+代码清单7-8 待执行 llcm 优化的代码片段
+func.func @nested_10ops_both_having_invariant_code （）！
+%m = memref.alloc（）：memref<10xf32>
+%cf7 = arith.constant 7.0：£32
+%cf8 = arith.constant
+8.0
+： £32
+affine.for %argo = 0 to 10 1
+%v0 = arith.addf %cf7，%cf8
+：£32
+affine.for %argl = 0 to 10｛
+%v1 = arith.addf %v0，%cf8：£32
+affine.store %v0，%m %argo］：memref<10xf32>
+〕
+return
+］
+代码清单7-8经licm优化后，结果如代码清单7-9所示。
+代码清单7-9 代码清单 7-8执行licm 优化后的结果
+func.func @nested_1oops_both_having_invariant_code（）1
+%m = memref.alloc（）：memref<10xf32>
+%cf7 = arith.constant 7.0：£32
+%cf8 = arith.constant 8.0:f32
+%v0 = arith.addf %cf7，%ct8:f32
+%v1 = arith.addf %v0，%ct8 ： £32
+affine.for %argo = 0 to 101
+affine.for %argl = 0 to 101
+affine.store %v0，%m %arg0］：memref<10xf32>
+］
+〕
+return
+对比代码清单7-9 不难发现，代码清单7-8中 affine.for 内定义的%vO和%v1经过优化后
+被提到了 affine.for外面。
+7.7 内存到寄存器转换
+内存到寄存器转換（mem2reg）本质上是对内存SSA 形式的优化，其核心是将非SSA 形
+式的内存访问操作转换为SSA形式的操作。通过该优化，不仅能够移除开销较大的内存访
+问，还能使后续的分析与优化工作更为便捷。此优化在LLVM 项目中得到了广泛应用，最初

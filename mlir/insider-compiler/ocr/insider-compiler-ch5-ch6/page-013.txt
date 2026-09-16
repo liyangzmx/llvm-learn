@@ -1,0 +1,38 @@
+第5章 Pass 系统的工作流程
+103
+iE（id == TypeID：：get<DominanceInfo> （））
+++count；
+）
+1/ Pass插桩的使用示例，使用前需要找到对应的上下文
+MLIRContext *ctx =
+PassManager pm （ctx）；
+1/将Pass插桩注册到PassManager中
+unsigned domInfoCount；
+pm.addInstrumentation （std：：make_unique<DominanceCounter Instrumentation>（domInfoCount.））；
+1/遍历操作，运行PassManager
+ModuleOp m=••.；
+i£ （failed（pm.run （m）））
+1/运行完成后则可以通过参数domInfoCount获取全部支配信息的计算次数
+11vm：：errs（）<< "DominanceInfo was computed" << domInfoCount << "times！ \n"；
+5.1.7
+标准插桩
+Pass 插桩是MLIR 框架中一项极为有用的功能。MLIR 社区提供了3个基于 Pass 插桩的
+实用实现，分别为时间统计、IR 打印以及 Pass失败捕获与重放机制。
+1. 时间统计
+实际应用中常常存在统计Pass执行时间的需求。为此，MLIR 框架在 PassManager 类中
+提供了一个名为 enable TimingO 的函数，使开发者能够统计 Pass的执行信息。例如，mlir-
+opt 工具便利用此函数实现了 Pass 信息统计功能。在使用时，只需给 mlir-opt 传递参数-mlir-
+timing 即可。这一功能是基于 Pass 插桩功能实现的，通过定义继承自 Passlnstrumentation 的
+PassTiming类，并在其中实现相应的钩子函数。具体来说，在 runBefore*这类钩子函数中记
+录起始时间，在 runAfter*这类钩子函数中获取结束时间。这样，当 PassManager 运行结束后，
+便可输出 Pass 的执行时间统计报告。
+需要注意的是，Pass 执行信息在申行执行和并行执行时的输出有所不同。读者若想深入
+了解时间统计的具体格式和含义，可参考官网相关内容。
+2. IR 打印
+IR 打印同样基于 Pass 插桩功能实现，具体方式是定义继承自 Passlnstrumentation 的 IRPrinter
+Instrumentation 类，通过实现 runBeforePassO、runAfterPassO、runA fterPassFailedO 等函数来截
+获执行的操作，并输出对应的IR 内容。基于这一Pass 插桩机制，MLIR 框架实现了与LLVM
+类似的IR 输出功能。
+为方便读者聚焦于所关注的 IR 部分，MLIR 社区提供了一系列参数来控制 IR 打印的范
+围。常见的命令参数如下。
+口 mlir-print-ir-before：在指定 Pass运行之前打印IR。

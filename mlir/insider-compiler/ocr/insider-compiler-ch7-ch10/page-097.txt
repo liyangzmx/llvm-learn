@@ -1,0 +1,51 @@
+224
+冬
+第二部分
+MLIR 方言详解
+使用 mli-opt 工具并传入 convert-complex-to-llvm参数对代码清单10-10中的代码进行降
+级处理后，所得到的结果如代码清单 10-11 所示。
+代码清单 10-11 代码清单 10-10中的代码降级后的结果
+module（
+func.func @complex_mul （%argO:complex<£32>，%arg1:complex<f32>）-> complex<£32>（
+%0 = builtin.unrealized_conversion_cast %argo :complex<f32> to !11vm.struct
+<（£32，£32）>
+%1 = builtin.unrealized_conversion_cast %argl :complex<f32> to 111vm.struct
+<（E32，£32）>
+%2 = 11vn.extractvalue %0 ［01:111v.structs （f32，£32）>
+%3 = 11vm.extractvalue %0［1］
+： 111vm.struct< （£32，£32）>
+%4 = 11vm.extractvalue %1［0］：！11vm.struct< （f32，£32）>
+%5 = 11vm.extractvalue %1 ［1］：！11vm.struct< （E32，
+£32）≥
+%6 = 11vm.mlir.undef:111vm.struct< （f32,f32）>
+%7 = 11vm.fmul %5，%3
+：£32
+%8 = 11vm.Emul %4，%2
+： £32
+%9 = 11vm.fsub %8，%7
+：£32
+%10 = 11vm.Emul %2，
+%5
+：£32
+%11 = 11vm. Emu1 %3，
+%4
+：£32
+%12 = 11vm.Eadd %11，%10 ： £32
+%13 = 11vm.insertvalue %9， %6［0］ ：！11vm.struct< （f32,E32）>
+%14 = 11vm.insertvalue %12，%13［1］：！11vm.struct< （f32，£32）>
+%15 = builtin.unrealized_conversion_cast %14 ：！11vm.struct< （f32， £32）>to complex<f32）
+return %15 :complex<E32>
+对比代码清单10-11，不难发现代码清单10-10中的complex.mul 操作已降级为1lvm.
+finul、1lvm.fsub 等操作。代码清单 10-10中存在 complex 类型，然而鉴于 1lvm 方言并不支持
+complex 类型，因此在降级过程中需要将 complex 类型转换 1lvm 方言中的struct 类型，其形
+式为 struct<type,type>。该结构体包含两个相同类型的字段，这意味着 complex 类型无法定义
+像 <int, float>这样的复数，与现实情况略有差异。之后，从 struct 类型中提取复数的实部和虚
+部分别进行计算，再将计算结果组合成 struct类型。这正是代码清单 10-11 中出现 1lvm.struct
+相关操作的原因。
+10.2.5 tensor 方言
+1. tensor 方言概述
+tensor 方言主要用于处理 tensor 类型，该类型分为 tensor 类型与 unranked_tensor类型。下
+文若未特别指明，tensor 类型既可以指 tensor 类型，也可以指 unranked
+1_tensor类型。它们在
+MLIR 中的语法略有不同，其中 tensor 类型的张量维度个数确定（每一维的长度可以是变量、
+常量或未知，若长度未知则用“？”表示），而 unranked_tensor类型是维度不确定的张量，通

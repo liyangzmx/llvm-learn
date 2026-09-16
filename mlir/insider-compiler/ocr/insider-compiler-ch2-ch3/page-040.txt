@@ -1,0 +1,51 @@
+第3章 类型、属性、操作和方言详解 必55
+ializeConstant 的函数声明，开发者需要自行实现此函数。其目的在于生成常量操作
+对象，比如在常量折叠过程中，就需要借助此函数生成一个新的常量对象。
+useDefaultAttributePrinterParser： 表明 mlir-tblgen 工具会次 arith 方言生成 parse-
+Attribute 和 printAttribute 两个函数声明，分别用于解析和输出属性。
+2. 从TD到记录
+单3-31 所示。
+使用 mlir-tblgen 工具解析 TD 文件，并将其翻译为记录。arith 方言对应的记录如代码清
+代码清单 3-31 arith 方盲对应的记录
+def Arith_Dialect （// Dialect
+string name = "arith"；
+string summary =？；
+code description = ［｛
+］；
+1ist<string> dependentDialects = ［］；
+1/该方盲依赖的其他方官，此处为空
+string cppNamespace = "：：mlir：：arith"；
+string extraClassDeclaration = ""；
+1/为arith方盲对应的类添加额外声明
+bit hasConstantMaterializer = 1；
+bit hasNonDefaultDestructor = 0；
+//是否提供默认的析构函数
+bit hasOperationAttrVerify = 0；
+1/是否添加操作属性验证函数
+bit hasRegionArgAttrVerify = 0；
+1/是否添加区域参数验证函数
+bit hasRegionResultAttrVerify = 0；
+//是否添加区域结果验证函数
+bit hasoperationInterfaceFallback = 0；
+1/方盲是否有操作接口回调
+bit useDefaultAttributePrinterParser = 1；
+1/方盲是否使用默认的属性解析器
+bit useDefaultrypePrinterParser = 0；
+//方盲是否使用默认的类型解析器
+bit hasCanonicalizer = 0；
+1/方盲是否有归一化函数
+bit isExtensible = 0；
+//该方盲是不是可扩展方盲
+bit usePropertiesForAttributes = 1；
+//是否允许将特性存储到属性中
+对比代码清单3-30的TD文件与该记录，不难发现，在TD文件中能够为方言定义诸多
+字段，这些字段各自有着特殊用途。在此，唯一需要留意的字段是 dependentDialects，它用于
+表明该方言所依赖的其他方言。在 MLIR 框架中，当对当前方言执行降级或变换操作时，或
+许会用到其他方言的操作，此时就必须指定依赖关系，否则可能引发错误。
+3. 从TD到C++代码
+使用mlir-tblgen 工具从记录中提取信息，进而生成C++类。对于代码清单3-31，利用
+mlir-tblgen 工具生成的C++类如代码清单3-32所示，此即 arith 方言对应的头文件。
+代码清单 3-32 arith 方言对应的C++类代码
+class ArithDialect ：public ：：mlir：：Dialect（
+/1使用arith方盲显式构造函数
+explicit ArithDialect （：：mlir：：MLIRContext *context）；

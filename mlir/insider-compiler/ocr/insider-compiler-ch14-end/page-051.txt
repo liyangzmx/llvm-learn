@@ -1,0 +1,34 @@
+附录 其他方言 417
+口 sharding：用于定义张量的分片规则。
+口 shard：用于标注张量在网格上的分片方式。
+mesh 方言还提供了诸多通信操作，如all_reduce（在设备网格上执行全局归约并同步分
+发结果）、all_gather、all_slice、all_to_all、broadcast、gather、reduce、reduce_scatter、scatter、
+recv、send 等操作。除此之外，mesh 方言也提供用于查询分片信息的辅助操作。
+（1）接口
+mesh 方言提供了一组接口，主要用于操作查询与信息提取，以便使用 mesh 方言。
+口 getLoopIteratorTypes：返回操作在可迭代维度上的迭代类型，结果类型为 Small
+Vectorsmesh：：Iterator Type>。
+口 getReductionL oopIteratorKinds： 获取操作在归约维度上的归约类型（如 ReductionKind：：
+Sum、ReductionKind：：Max 等）。
+口 getIndexingMaps：定义迭代空间到张量索引的映射关系，其返回类型为 SmallVector
+<AffineMap>，数组长度等于输人与输出的张量数量，每个 AffineMap 成员表示
+该张量的维度如何映射到接口 getlooplteratorTypes 所描述的维度上。
+口 getShardingOption：某些操作的操作数和返回值可能已带有分片注解，此接口利
+用这些信息来推断操作该如何进行分片。
+口 getShardingAnnotations：通过操作的分片选项和索引映射，为每个操作数和结果
+生成分片注解。
+口 addShardingAnnotations：基于给定的分片选项，为未标注分片注解的操作数和
+返回值添加 mesh.shard操作。
+口 spmdize：将操作转换为 SPMD 并行形式，主要步骤包括提取分片信息、转换分
+片计算、插人通信操作以及生成分片结果。
+（2）优化
+mesh 方言包含两个优化操作，具体如下。
+sharding-propagation：该优化旨在在整个计算图中传播分片信息，它要求输人
+代码至少包含部分分片标注。经过此优化后，每个操作的操作数和结果都会使用
+mesh.shard 操作进行标注。
+mesh-spmdization：此优化用于将 func 方言中的函数操作切分为可并行执行的 SPMDD
+形式。它要求输人操作必须完全标注，因此，该优化需紧跟在 sharding-propagation
+优化之后。这里所说的完全标注是指操作所涉及的张量输人、输出以及基本块的参
+数都要使用 mesh.shard 操作进行标注。此外，func 方言函数内部的所有操作都必
+须实现 ShardingInterface 接口，或者其所有张量操作数和结果必须具有“完全复
+制”分片。若函数存在多个终止块，那么为函数添加分片信息的开发人员有责任

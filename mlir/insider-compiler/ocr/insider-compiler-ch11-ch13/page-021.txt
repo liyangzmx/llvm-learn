@@ -1,0 +1,48 @@
+256
+第二部分 MLIR 方言详解
+init）
+%co1_1t = arith.cmpi alt，%col，%c512:index
+%in_bounds = arith.andi %row_1t，%col_1t:11
+scf.if %in bounds ｛
+//初始化累加器
+%sum_init = arith.constant 0.0:f32
+//循环计算矩阵乘法的内积
+%final_sum = scf.for %k = %cO to %c256 step %c1 iter_args （%sum_iter = %sum_
+->（£32）
+%a_val = memref.1oad %A ［%IOw，%k1
+： memref<128x256xf32>
+%b_val = memref.load %B ［%k，%co1］
+： memref<256x512xf32>
+%product = arith.mulf %a_val，%b_va1 ：£32
+%new_sum - arith.addf %sum_iter，%product : f32
+scf.yield %new_sum ：£32
+memzef.store %final_sum，%C［%row， %col］：memref<128x512xf32>
+gpu.return
+使用 mlir-opt 工具并传入 gpu-to-nvvm 参数对代码清单11-7中的代码进行处理后，所得到
+的结果如代码清单 11-8所示。
+代码清单 11-8 降级为 nvvm 方言后的结果
+module（
+9Pu.nodule @matmul_kernel （
+11vm.func @matmu1（%arg0： ！11vm.ptr， %argl： ！11vm.ptr， %arg2: 164， %arg3: 164，
+%arg4:164，%arg5:164，%arg6:164，%arg7：！11vm.ptr， %arg8：！11vm.ptr， %arg9: 164，
+%arg10:164，%arg11:i64，%arg12: i64，%arg13:i64，%arg14：！11vm.ptr， %arg15：！11vm.
+%0 = 11vm.mlir.poison ：！11vm.struct<（ptr,ptr, 164,array<2 x 164>，arrays2 x
+164>）>
+%1 = 11vm.insertvalue|
+%arg14，
+%0［0］：！11vm.struct<（ptr, ptr, 164, array<2 x
+164>，array<2 × i64>）>
+%2 = 11vm.insertvalue %arg15，%1［1］：！11vm.struct<（ptr, ptr, 164, arrays2 x
+164>，arrays2 × i64>）>
+%3 = 11vm.insertvalue %arg16，%2［2］：！11vm.struct<（ptr, ptr, 164,arrays2 x
+164>，arrays2 × 164>）>
+%4 = 11vm.insertvalue %arg17，%3［3,01:111vm.structs（ptr, ptr,164,arrays2 x
+164>，array≤2 × 164>）>
+%5 = 11vm.insertvalue %arg19，%4［4,01：！11vm.structs（ptr, ptr,164,arrays2 x
+164>，arrays2 × 164>）>
+%6 = 11vm.insertvalue %arg18，%5［3,1］：！11vm.struct<（ptr,ptr, 164,array<2 x
+164>，array<2 × i64>）>
+%7 = 11vm.insertvalue %arg20，%6［4,1］：！11vm.struct<（ptr,ptr,164,array<2 x
+164>，array<2 × i64>）＞
+%8 = 11vm.mlir.poison :111vm.struct<（ptr,ptr, i64,array<2 x 164>，arrays2 x
+%9 = 11vm.insertvalue %arg7，%8［0］： 111vm.struct<（ptr, ptr, 164,array<2 x

@@ -1,0 +1,52 @@
+第3章 类型、属性、操作和方言详解 必 41
+返回结果为“类似”无符号类型的整数，结果名为 result。
+口
+summary：对操作的简单描述。
+description：对操作的详细描述。
+hasFolder：表明 mlir-tblgen 工具会为该操作生成一个名为 fold 的函数声明，开发
+者需自行实现该函数的具体逻辑。FoldO函数用于对操作进行常量折叠优化。
+hasCanonicalizer：表明 mlir-tblgen 工具会为该操作生成一个名为 getCanonicalization-
+Patters 的函数声明，不过开发者需自行实现该函数。getCanonicalizationPatterns0
+函数用于对操作进行归一化优化。例如，对于加法操作，若存在一个变量操作数
+和一个常量操作数，规定变量在前、常量在后，这种行为即归一化。
+•
+assemblyFormat：表示操作的汇编格式。
+实际上，操作还可定义其他一些字段，例如 hasVerifier 用于表示是否需要开发者提供验
+证器（操作还可以定义其他字段），extraClassDeclaration 用于声明C++需要实现的函数等。默
+认情况下，对于开发者未定义的字段，mlir-tblgen 会提供默认值，且一般不会生成相应代码。
+2. 从TD到记录
+使用mlir-tblgen 工具解析TD文件，并将其转换为记录信息。addi操作对应的记录如代码
+清单3-19 所示。
+代码清单 3-19 addi 操作对应的记录
+def Arith AddIOp 1// Op Arith_Op Arith Arithop Arith Binaryop Arguments Results
+Arith_IntBinaryop Arith_TotalIntBinaryop
+1/这些是addi操作的基类
+Dialect opDialect = Arith_Dialect；
+1/所属方盲
+string
+OpName - "addi"；
+1/操作名称
+string cppNamespace = "：：mlir：：arith"；
+1/生成的C++代码所在的命名空间
+string
+summary = "integer addition operation"；//概述信息
+string description = ［｛
+//详细描述信息
+11...
+OpDocGroup opDocGroup = ？；
+//文档分组
+11操作参数定义，一般来说mlir-tblgen会根据arguments信息生成build（）函数
+dag arguments = （ins SignlessIntegerLike：$1hs，
+SignlessIntegerLike: Srhs）；
+dag results = （outs SignlessIntegerLike: Sresult）；//操作的返回值
+dag regions = （region）：//操作定义的区域
+dag successors = （succesSOr）；//操作定义的后继基本块
+1ist<OpBuilder> builders = ？；//用户自定义的构造函数
+bit skipDefaultBuilders = 0；//是否放弃自动生成构造函数
+//addi操作对应的汇编格式
+string assemblyFormat = "$1hs ，
+，'Srhs attr-dict ‘：type （Sresult）"；
+bit hascustomAssemblyFormat = 0;//是否使用自定义汇编格式
+bit hasverifier = 0://是否生成操作合法性验证函数
+11是否生成regionVerify（）函数，以验证操作区域是否合法
+bit hasRegionVerifier = 0；

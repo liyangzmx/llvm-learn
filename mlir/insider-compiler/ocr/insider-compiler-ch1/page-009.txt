@@ -1,0 +1,51 @@
+10
+第一部分 MLIR 基础知识
+%cst = arith.constant dense<"0xA270...">：tensor<1×10xf32>
+%cst_0 = arith.constant dense<"OxC44B...">：tensor<16x10xf32>
+%0
+= linalg.generic （indexing_maps =［#mapO，
+#mapl， #map2］，
+iterator types =
+［"parallel"，"parallel"， "reduction"］） ins （%argo， %cst_O:tensor<1x16xf32>，
+tensor<16x10xf32>） outs （%cst ：tensor<1x10xf32>）
+｛
+^Db0 （%arg1：£32，%arg2： £32，%arg3: f32）：
+%1 = arith.mulf %argl，%arg2:f32
+%2 = arith.addf %arg3，%1：£32
+1inalg•yield %2:f32
+）-> tensor<1×10x£32>
+return %0:tensor<1x10xf32>
+｝
+代码清单1-4中存在两类特殊的代码，分别是 affinemap 和 linalg.Bgenerico afine,map
+用于定义仿射变换的定义域和值域。例如，#mapO = affine_map<（d0, d1, d2）->（d0, d2）>表示
+定义了一个仿射映射。该仿射映射输人的定义域由3个维度（d0, d1, d2）确定，而输出的值域
+则由两个维度（d0, d2）确定。linalg-generic 用于描述基于循环实现的一些操作，它的输人包
+含仿射映射、迭代方式以及输人和输出参数，其内嵌的IR 区域则具体定义了所要执行的计
+算操作。
+对代码清单1-4 进行注释解读，整理后如代码清单1-5所示。
+代码清单1-5 对代码清单 1-4 进行注释解读
+1/定义仿射变换
+#mapo = affine_map<（d0,dl,d2） -> （d0,d2）>
+#map1 = affine_map<（d0,dl,d2） -> （d2,d1）>
+#map2 = affine_maps（do,dl,d2）-> （d0,d1）>
+func.func eforward（%argO: tensor<1x16xf32>）-> tensor<1×10xf32>｛
+%cst = arith.constant dense<"0xA270...">： tensor<1x10xf32>
+%cst_
+0 = arith.constant dense<"0xC44B...">：tensor<16x10xf32>
+/*定义1inalg的通用操作，用于接收属性indexing_map、iterator_types，实现对输入参数%aI9S0和
+%cst_O的送代，生成并输出%cst*/
+%0 = 1inalg.generic （indexing_maps =［#map0， #mapl， #map2］，iterator_types =
+［'paralle1"， "parallel"， "reduction"］） ins （%argo，%cst_O：
+tensor<1x16xf32>，
+tensor<16x10xf32>）
+outs （%cst : tensor<1x10xf32>）
+11这是一个基本块，和一般的SSA不同，该基本块有参数argl、arg2和arg3
+^bb0 （%argl: f32，%arg2: f32，%arg3： £32）：
+//arg1和arg2相乘后再和arg3相加，得到输出
+%1= arith.mulf %argl，%arg2: f32
+%2 = arith.addf %arg3，%1：£32
+//yield是一个终结操作，表示代码区域执行到此可以返回到上一层控制流中
+1inalg•yield %2：£32
+〕-> tensor<1x10xf32>
+return %0: tensor<1x10xf32>
+代码清单 1-5仅对其中一种降级方法进行演示。在这种方法中，乘法和加法操作都被置于

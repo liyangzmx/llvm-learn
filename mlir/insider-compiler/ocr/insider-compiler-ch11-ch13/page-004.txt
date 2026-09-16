@@ -1,0 +1,43 @@
+第11章 目标输出方言
+心 239
+11 al1gnedetr是a11ocateRtr拍针按照对齐要求调控后的指针
+Elem *alIgnedPtr；
+Index offaet；
+1/ 访问元素的起始位置
+Index sizes（Rankl；
+/*当memref对象的rank为0时，该字段不存在；如果zank不为O，使用数组描述
+memref对象每一维度的长度*/
+Index strides（Rank］；//当memref对象的rank为0时，该字段不存在；如果rank不为0，使用数组描述
+memref对象每一维度的访问问隔
+】；
+表11-1展示了不同 memref 类型对象降级为 Ilvm 方言后的结构体。
+表11-1 不同 memref 类型对象降级为 Ilvm 方盲后的结构体
+memref 类型对象
+降级为 Ilvm 方育后的结构体
+memref<f32>
+Ilvm.struct<（ptr, Pt, i64）>
+memref<1 x f32>
+Illvm.struct<（pt, pt, i64, array<1 x i64>， array<1 x i64>）>
+memref<7 x f32>
+Illvm.struct<（Pt5, Pt, i64, array<1 x i64>， array<1 x i64>）>
+memref<10x42x42x43x123 x f32>
+Illvm.struct<（ptr, pt, i64, array<5 x i64>， arraysS x i64>）>
+memref<10x7x42x7x123 x f32>
+IIlvm.struct<（pt, Pt, i64, array<S x i64>， array<S x i64>）>
+memref<lx7 x vector<4xf32>>
+IIlvm.struct<（ptr, ptr, i64, array <2 x i64>， array<2 x i64>）>
+11.1.2 属性
+在MLIR 方言中，属性作为操作的附属内容而存在，且属性并无严格的格式与规范。所
+以，LLVM IR 所使用的属性便是 Ilvm 方言能够接受的属性。例如，LLVM IR 中包含 comdata、
+cconv、linkage、loopinfo、debuginfo、asm、fastmath、atomic、atomic、ordering 等信息，在 1lym
+方言中同步实现对应的属性即可。当其他方言降级为 Ilvm 方言时，需要将属性翻译为 1lvm 方言
+中对应的属性。为简化翻译过程，通常上层方言、Ilvm 方言所使用的属性与LIVM IR 中的属
+性完全一致。
+11.1.3 操作
+Ilvm 方言中的操作主要分为以下3类。
+（1） 与 LLVM IR 指令直接对应的操作
+Ivm 方言通常会为LLVM IR 支持的指令设计一一映射的操作。例如，LLVM IR 中有
+IADD, FADD 等指令，Ilvm 方言中也都有与之对应的操作。在《深入理解 LLVM：代码生成》
+的附录中，LLVM IR 中的指令被划分为6类：算术指令、逻辑指令、比较指令、BB 块终止
+指令，内存管理指令和其他指令。前5类指令在 1Ivm 方言中均有一一对应的操作。然而，也
+有一些指令在 1lvm 方言中并不存在，但隐含了 LLVM IR 指令，如Phi指令没有与之对应的操

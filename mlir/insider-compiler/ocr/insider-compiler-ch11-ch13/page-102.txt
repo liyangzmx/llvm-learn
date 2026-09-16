@@ -1,0 +1,53 @@
+338
+必
+第三部分 MLIR 实战项目剖析
+= 〔4,11,instrshape = ［11>，kWidth = 2）>> * tensor<32x128xf16，#triton_gpu.dot.
+=1,parent - #tr1ton_gpu.nvidla_mma<（versionMajor - 2, versloninor：
+0,warpsPerCTA =［4,11,instrShape = ［］｝>，
+kWidth = 2）>> -> tensor<128×128x£32/
+#tr1ton_gpu.nvidia_mma<（versionMajor = 2, versionMinor = 0, warpsPerCTA = ［4,1］，
+instrShape = ［］］>>
+第4步：为与第3步中已调度指令存在Use-Def依赖的相关指令设置调度阶段，此时调
+度结果如代码清单 13-44 所示。至此，循环中所有指令都已被设置了合适的调度阶段。
+代码清单 13-44 为有 Use-Def 依赖的相关指令设置调度阶段
+---- ops in stage 0
+cluster: 2：
+%21 = triton_gpu.async_comnit_group %20
+cluster:2：
+%15 = arith.select %14，%13，%c0_132:132
+cluster: 2：
+%13 = arith.addi %arg9，%c1_
+_132:132
+cluster: 2：
+%28 = triton_gpu.async_comit_group %27
+cluster: 2：
+%14 = arith.cmpi slt，%13，%c2_
+-132:132
+cluster: 2：
+%20 = triton_gpu.async_copy_global_to_local %arg6，%19:tensor<128x32x!tt.Ptr<f16>，
+#triton_gPu.blocked<（sizePerThread = ［1, 4］， threadsPerWarp = ［4,8］， warpsPerCTA
+= ［4,1］，order - ［1,011>> -> <128x32x£16，#riton_gpu.shared<（vec = 8,perPhase
+= 2, maxPhase = 4,order = ［1, 0］，hasLeadingoffset = false）>，#triton_gpu.shared_
+memory,mutable>
+cluster: 2：
+%19 = triton_gpu.memdesc_subview %10［915，%c0_132_6，%c0_132_61：Itt.
+memdesc<2×128x32xf16，#tr1ton_gpu.shared<（vec = 8, perPhase = 2, maxPhase = 4，
+order = ［1,01，hasLeadingoffset = false）>，#triton_gPu.shared_memory, mutable〉->
+Itt.memdesc<128x32xf16，#triton_gpu.shared<（vec = 8,perPhase = 2, maxPhase = 4，
+order = ［1, 01,hasLeadingoffset = falsel>，#triton_gpu.shared_memory,mutable>
+cluster:2：
+%27 -triton_gpu.async_copy_globa1_to_1ocal %arg7， %26 mask %cst_1 other %cst._2
+：tensor<32x128xltt.Ptrsf16>，#riton_gpu.blocked<（sizePerThread = ［1,4］.
+threadsPerWarp - ［1,32］，warpsPerCTA = ［4,1］，order = ［1,01）>> -> <32x128xf16，
+#triton_gpu.shareds（vec = 8, perPhase = 1,maxPhase = 8, order = ［1, 0］，
+hasLeadingoffset = false）>，#triton_gpu.shared_memory,mutable>
+cluster:2：
+%26 = triton_gpu.memdesc_subview %111%15，%c0_132_7，%c0_132_7］：Itt.
+memdesc<2×32×128xf16， #triton_gpu.shared<（vec= 8,perPhase = 1,maxPhase = 8，
+order =［1, 01,hasleadingoffset = false）>，#triton_gpu.shared_memory, mutable>->
+.tt.memdesc<32x128xf16，#tr1ton_gpu.shared<（vec = 8, perPhase = 1, maxPhase
+order = ［1,01,hasleadingoffset = false）>，#triton_gpu.shared_memory, mutable>
+---- Ops in atage 1
+Cluster: 3：
+%18 = arith.select %17，%16，%c0_132:132
+cluster: 3：

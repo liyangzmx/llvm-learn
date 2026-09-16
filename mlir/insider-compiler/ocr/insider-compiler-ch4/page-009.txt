@@ -1,0 +1,36 @@
+74 %
+第一部分 MLIR 基础知识
+4.2.3 MLIR 中的常见特质
+MLIR 框架中定义了众多特质，下面对一些使用较为频繁的特质进行简要说明。
+口 AttrSizedOperandSegments：用于描述操作中变长参数的实际长度。一些操作会使
+用Variadic 参数，因此需要借助该特质进行约束，以明确该变长参数的真实长度。
+对于这个特质，mlir-tblgen 工具会为操作对应的C++类生成 operandSegmentSizes
+字段。该字段为 Array 类型，用于存储 Variadic 参数的真实长度。
+口 AttrSizedResultSegments：描述的是操作中变长结果参数的实际长度，与
+AttrSizedOperandSegments 极为相似。对于此特质，mlir-tblgen 工具会次操作对应
+的C++ 类生成 resultSegmentSizes 字段。该字段同样为 Array类型，用于存储变
+长结果参数的真实长度。
+IsolatedFromAbove：表明该操作与它之前区域的操作相互隔离。也就是说，该操
+作无法再使用上方区域中操作所定义的值。使用这一特质的主要目的在于重新界
+定值之间的支配关系。例如，FuncOp 操作会定义该特质，使每个 Func操作中定
+义的值不会受到其他 Func 操作的支配，任何跨 Func 的外部引用都必须借助参数
+或属性传递至其内部；再比如，在一些操作提升变换中，若某个操作定义了该特
+质，那么对应的操作提升就不能跨区域进行。在MLIR 框架中，有不少机制依赖
+此特质，如 OpPassManager 中的操作就必须标记该特质。
+口
+RegionKindInterface：用于描述操作中的区域属性，主要分为 SSACFG 和 Graph
+两种类型。其中，SSACFG 意味着操作中的Def-Use 关系符合SSA 和CFG 的特
+性，例如 Func 操作就是典型的SSACFG 类型；而Graph属性则表示区域中的操
+作不存在任何顺序要求。需要注意的是，如果当前区域为Graph 属性，则该区域
+只能包含一个基本块。例如，Module 操作就是典型的具有Graph 属性的操作，其
+内部所包含的操作并无执行顺序方面的要求。
+口 ConstantLike：表明操作定义了常量。MLIR 框架会利用该特质进行优化，例如在
+进行常量折叠操作时，可能会要求操作定义此特质。
+口 ConditionallySpeculatable：是一个操作接口（OpInterface）。因次 OpInterface 继承
+自 OpInterface Trait，所以同样会被视作特质，用于界定操作是否会产生未定义行
+或无限循环。例如，arith 方言中的 div 操作就需运用此特质，因为 div 操作可能出
+现溢出、除零等未定义行为；又如，针对数组、向量、张量等的访存操作，若允许
+越界，通常会将越界后的行为定义为未定义行为。一般而言，定义了该特质的操作
+需实现 getSpeculatabilityO 函数，以明确在何种情况下会产生何种结果。通常，结
+果可能 Speculation:NotSpeculatable（表示产生未定义行为）、Speculatable（表示
+未产生未定义行为）、RecursivelySpeculatable（表示需进一步依据操作所包含的子操

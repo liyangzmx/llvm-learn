@@ -1,0 +1,41 @@
+52
+第一部分 MLIR 基础知识
+/*docast（）函数用于执行从Erom*到To*的转换。进一步可以看到，在doCast（）的实现中调用了To类型的
+构迪函数并传递了参数f，即一定存在形如AddIOp （operation*）的构造函数*/
+static inline To doCast （From *f）
+（ return To （E）：）
+）；
+template <typename To,typename From,typename Derived>
+struct DefaultDoCastIfPosaible （
+/*这里是dyn_cast真正的实现，先通过1sPossible（）函数判断类型是否可以转换。如果可以，则调用
+doCast（）函数构造出真正的To对象*/
+static To doCastIfPossible （From f）（
+1f （！Derived：：1sPossible （f））
+return Derived：：castFailed（）；
+return Derived： ：doCast （f）；
+）；
+从代码清单3-26可以看出，在从 Operation*到AddIOp*的转换过程中，先判断是否可进
+行转换，若可以则构造对象。我们知道，具体操作（如 AddlOp）是通过 mlir-tbilgen 自动生成
+的，这样的转换功能实现起来稍显复杂。另外，所有具体操作都需要从 Operation*转换得到
+相应的类型。因此，MLIR 框架抽象出了模板类 Op，并实现了 classofO 函数以及构造函数，
+如代码清单3-27所示。
+代码清单3-27 模板类 Op 中的 classof（）函数以及构造函数
+template <typename ConcreteType,template <typename T> class... Traits>
+class Op:Public OpState,public Traits<ConcreteType>.•（
+public：
+static bool classof （Operation *op）（
+/*根据Operation获取具体操作的ID，ID参见代码清单3-20中的定义。如果ID和具体操作ID相同则可以
+转换，否则不能转换*/
+1f （auto info = op->getRegisteredInfo （））
+return TypeID：：get<ConcreteType>（） == info->getTypeID （）；
+return false；
+〕
+•••
+11这个就是构造函数，可以将Operation*转换为具体操作类型
+Op （std：：nullptr_t） ：OpState （nullptr） 1）
+…..
+至此，具体操作类对象的创建已完成。
+注意：操作对象的创建是通过函数buildO 实现的，而类型、属性的获取则是通过函数get0完成的。同样都是
+获取对象，为何MILIR 框架使用不同的函数呢？
+原因在于通常类型对象只需一份，使用get0 意味着创建的是同一个对象；而操作对象会随着IR随时生成，
+使用buidO 表示创建的是不同对象，所以框架通过使用不同的函数来区分获取对象含义的差异。

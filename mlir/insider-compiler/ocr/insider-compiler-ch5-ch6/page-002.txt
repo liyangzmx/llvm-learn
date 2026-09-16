@@ -1,0 +1,57 @@
+92
+必
+第一部分 MLIR 基础知识
+多个 Pass 有序序列，并通过 OpPassManager（实际上继承自 PassManager类）结构进行管理。
+因此，OpPassManager 同样会针对单个操作进行管理，并且一个普通的Pass 也是针对单个
+操作。这就意味着它们在功能对象层面地位相同，因此它们可以进一步组合成一个新的Pass
+Pipeline，由它们共同对父操作对应的 OpPassManager 进行管理。以此类推，所有的Pass 能够
+构成一个树状结构。
+假设存在一个最顶层操作，我们为其配备一个 Pass Pipeline，并由一个 OpPassManager 进
+行管理。在此 Pass Pipeline 中，设有两个子 Pass Pipeline，如图 5-1中的 Sub OpPassManagerl
+和 Sub OpPassManage:2所示。这两个子 Pass Pipeline 分别负责处理顶层操作的负载IR（参见
+2.1.2节）。其中 Sub OpPassManager1 所处理的负载操作还能够进一步包含负载 IR，基于此，便
+可以进一步设计 Pass Pipeline。该顶层操作所对应的 Pass执行顺序与结构布局如图5-1 所示。
+OpPassManagcr
+-•顶层操作定义的Pass流水线
+Passl
+* Sub OpPassManager l
+Pass2
+PassN
+• Sub OpPassManager 2
+Sub OpPassManagcr也
+是一个Pasi太线，它
+针对的是顶级操作中
+内嵌的操作。此外，
+Sub OpPassManagcr还
+可以进一步定义Sub
+OpPassManager，形
+成多层级的Pass管理
+结构
+Passl
+Sub OpPassManager
+Pass2
+PassN
+Passl
+Pass2
+针对某一特定操作所定
+-「义的Pass，可以与相应
+的Sub OpPassManager
+共同组织在同一个Pass
+流水线中。这里的Sub
+OpPassManager是指面
+向任意操作或特定提作
+的子级Pass流水线
+PassN
+Pass2
+图5-1
+Pass、Pass Pipeline 和 PassManager 结构示意图
+本节将对 Pass、Pass Pipeline 和执行框架等进行展开介绍。
+5.1.1 Pass 介绍
+在 MLIR 中，变换以操作为基础。因此，框架定义了基类 OperationPass，方便开发者针
+对特定操作定义 Pass。所有面向操作的 Pass 均继承自该基类。
+OperationPass 具有以下特性。
+口 操作过滤机制：针对特定的操作展开处理。对于普通 Pass 而言，若未指定操作，则
+默认对所有操作生效；但在 Pass Pipeline 中，必须指定目标操作类型，否则管道无
+法执行。
+口 调度判断接口：提供接口 canScheduleOn，用于判定 Pass 是否能够在特定操作上运行。
+口 分析结果获取接口：提供接口 getAnalysis，用于获取分析结果。

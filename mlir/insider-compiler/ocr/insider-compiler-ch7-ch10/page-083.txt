@@ -1,0 +1,37 @@
+210
+第二部分 MLIR 方言详解
+代码中的函数接人到 MLIR 社区方言中时，该函数可以被降级为 func 方言的形式；又如，对
+循环代码进行外提优化时，scf方言会为外提代码创建一个函数，此时 scf 方言便成为 func方
+言的上游。
+目前，在MLIR 社区中，func 方言的下游仅有1lvm 方言和 spirv 方言。例如，func 方言
+中的 func 操作会被降级为 1Ivm 方言的 func 操作。fune 方言的上下游关系如图10-1所示。
+async
+math
+linalg
+••
+scf
+func
+Ilvm
+spirv
+图10-1 func 方言的上下游关系
+注意：图10-1展示的是 func 方盲当前的上下游关系。实际上，func 方言在未来有可能被降级为其他方言。例如，
+在IREE 项目中，为了更有效地支持异构算力，会将 func 操作中的不同语句划分成不同函数，并分别降
+级到不同的硬件后端，如CPU、GPGPU。这一功能极具价值，未来不排除它从IREE 社区融入MILIR社
+区的可能性。
+3．优化和变换
+当前，MLIR 社区对 func 方言提供了一种优化方式和两种变换方法，具体说明如下。
+（1）优化
+优化是指 duplicate-function-elimination，旨在消除 func 操作中的冗余部分。其判断方式较
+为简单，当func 操作的参数、函数体以及返回值完全匹配时，便认定该 func操作是冗余的。
+（2）变换
+口
+apply_conversion_patterns.func.func_to_llvm：此变换允许程序开发者通过编写
+MLIR 代码将 func 方言降级为Ilvm 方言。
+口 func.cast_and_call： 该变换用于在 MLIR 代码中添加函数调用操作。它不仅能够
+为代码添加函数调用，还能用函数调用返回的结果替换原 MLIR 代码中的变量。
+此外，在func 方言中，编译器开发者还可对 inliner 和 mesh 优化的实现进行扩展。开发
+者只需针对相关方言实现 inliner 或 mesh 优化相关的接口及具体实现，然后进行注册，即可定
+制化 inliner 或 mesh 优化的功能。
+注意：在LLVM早期版本中，func 方盲还有一个名为 func-bufferize 的优化 Pass，此优化主要针对 func 操作、
+call操作展开。它可将 Ranked Tensor/UnrankedTensor 数据类型降级为 MemRef/UnrankedMemRef数据类型，
+以便后续进行级存优化。在降级过程中，为确保正确性，可能需要插入 to_tensor 或 to_memref 操作。值

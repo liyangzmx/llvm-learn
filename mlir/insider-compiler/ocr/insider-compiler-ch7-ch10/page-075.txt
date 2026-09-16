@@ -1,0 +1,41 @@
+202
+第二部分 MLIR 方言详解
+eliminate-empty-tensors
+empty-tensor-to-alloc-tensor
+one-shot-bufferize
+buffer-hoisting
+buffer-loop-hoisting
+buffer-results-to-out-params
+drop-equivalent-buffer-results
+promote-buffers-to-stack
+buffer-deallocation-pipeline
+optimize-allocation-liveness
+expand-realloc
+canonicalize
+ownership-based-buffer-deallocation
+canonicalize
+buffer-deallocation-simplification
+bufferization-lower-deallocations
+cse
+canonicalize
+图9-9 bufferization 方言中优化 Pass 的使用流程
+9.4.3
+降级示例
+假设有一段待降级的 bufferization 方言代码如代码清单9-35所示。
+代码清单 9-35 bufferization 方言待降级代码示例
+func.func @conversion_static （%arg0 :memref<2xt32>）-> memref<2×£32>（
+%0 = bufferization.clone %argo :memref<2xf32> to memref<2xf32>
+memref.dealloc %argo : memref<2xf32>
+return %0:memref<2xf32>
+使用 mlir-opt 工具并传人 convert-bufferization-to-memref 参数对代码清单9-35中的代码进
+行降级处理后，所得到的结果如代码清单9-36所示。
+代码清单9-36 降级后的结果
+module（
+func.func Cconversion_static （%arg0:memref<2xf32>）
+-> memref<2x£32>（
+%alloc = memref.alloc（）：memref<2xf32>
+memref.copy %argO，%a1loc :memref<2xf32> to memref<2xf32>
+memref.dealloc %argo: memref<2xE32>
+return %alloc:memref<2xf32>
+）
+）

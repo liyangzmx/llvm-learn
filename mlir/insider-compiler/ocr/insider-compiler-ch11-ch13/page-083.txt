@@ -1,0 +1,48 @@
+： Triton DSL 的设计与编详优化
+3）根据步骤2中得到的三维布局 #block2，更新与tt.reduce 操作数相关联的数据流类型
+和指令。
+对代码清单13-30中的代码执行 triton-opt 13-30.mlir -split-input-file -tritongpu-optimize-
+thread-locality -canonicalize 命令后，得到的结果如代码清单13-31所示，其中更新的代码已
+加粗。
+代码清单 13-31
+经过 TritonGPUOptimizeThreadLocality 优化后的结果
+#blocked = #triton_gpu.blocked<（sizeRerrhread = ［1,2］，threadsPerWarp = ［1,321、
+warpsPerCTA = ［4,11,order = ［1,011>
+= #triton_gpu.blocked<｛sizePerThread = ［1］，threadsPerWarp = ［32］，
+warpsPerCTA = ［4］，order = ［0］｝>
+#blocked2 = #triton_gpu.blocked<（aizePerThread = ［1, 1,21,threadsPerwazp =［1，
+32，1］，warpsPerCTA = ［4,1、1］，order = ［2,1,01）>
+attributes （"triton_gpu.num-ctas" = 1 ：132，"triton_gpu.numn-warps" = 4 ：
+132,triton_gpu.target = "cuda:80"，"triton_gpu.threads-per-warp" = 32 :132）（
+tt.func public @mul_reduce（%argO：！tt.ptr<f32> （tt.divisibility = 16 :132）、
+%argl：！tt.ptr<f32>（tt.divisibility = 16 ：132），%arg2: 132 ｛tt.divisibility
+=16:132，tt.max_divisibility = 8:132），%arg3: tensor<32x128x!tt.ptr<f32>，
+#blocked>（tt.divisibility = 16 :132），%arg4:132 （tt.divisibility = 16：132），
+%arg5:tensor<32x!tt.ptr<f32>，#blocked1>（tt.divisibility = 16 :132）） attributea
+｛noinline = false）（
+fcst = arith.constant dense<1.000000e+00>：tensor<32x32x£32，#triton_gPu.alice
+<｛dim = 2,parent = #b1ocked2）>>
+8c128_132 = arith.constant 128 :132
+%0 = tt.get_program_id y:132
+%1 = tt.get_num_programs y:132
+%2 = tt.make_range lend = 128 :132,start= 0:132）：tensor<128x132，#triton_
+gpu.slice<（dim = 0,parent = #blocked）>>
+%3 = acf.for %arg6 = %0 to %arga step %l iter_args（%arg7 = %ost） ->
+（tensor<32x32xf32，#triton_gpu.slice<（dim = 2, parent - #b1ocked2）>>）
+%6 = arith.muli %arg6，%C128_：
+%7 = tt.splat %6:132 -> tensor<128x132，#triton_gpu.slice<ldim = 0,Parent =
+#blocked）>>
+%8 - arith.addi %7，%2:tensor<128x132，#triton_gpu.slice<（dim = 0,parent =
+#blocked）>>
+%9 = tt.expand_dims %8 （axis = 0:132）：tensor<128x132，#triton_gpu.slice
+<ldim = 0, parent = #blocked）>> -> tensor<1x128x132，#blocked>
+%10 = tt.broadcast %9:tensor<1x128x132，#blocked>-> tensor<32x128x132，
+%11 = tt.addptr %arg3，%10：tensor<32x128x!tt.ptr<f32>，#locked>，
+tensor<32x128x132，#blocked>
+%12 = tt.load %11 ：tensor<32x128x!tt.ptr<f32>，#blocked>
+813 = tt.reshape 812 lal1ow_reorder = true,efficlent_layout）：tensor
+<32×128xf32，#blocked> -> tensor<32×32x4x£32，#blocked2>
+814 = "tt.zeduce" （&13） <｛axis = 2:132）>（｛
+^bb0（8arg8：£32,8arg9：£32）：
+816 = azith.mulf 8arg8,8arg9：£32
+tt.reduce.return 816： £32

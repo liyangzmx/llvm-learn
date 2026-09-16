@@ -1,0 +1,44 @@
+第13章
+Triton DSL 的设计与编译优化
+363
+tt.func public eselect_if_combine （%argo: tensor<64xf32，#b1ocked>，%argl：
+tensor<64xltt.Ptr<f32>，#blocked>，%arg2:11）
+attributes （noinline = false）I
+%cst = arith.constant dense<0.000000e+00>
+：tensor<64xf32，#blocked>
+%cst_0 = arith.constant dense<1.000000e+00>：tensor<64xf32，#blocked>
+80 = acf.if 8arg2 -> （tensor<64x£32，#blocked>）｛
+tt.atore &argl,8argo :tensor<64x!tt.ptr<£32>，#blocked>
+scf.yield &cst :tensor<64xf32，#blocked>
+） else ｛
+scf.yield &cst_O:tensor<64x£32，#b1ocked
+tt.store %argl，%0:tensor<64xltt.ptr<f32>，#blocked>
+tt.return
+13.3.6 基于 MLIR 社区方言的优化与降级
+在Triton 中，将 Triton IR、TritonGPU IR 和 TritonNvidiaGPU IR 降级 LLVM IR是一个关
+键步骤。这个过程不仅涉及方言的降级，还涉及在降级过程中进行优化，以确保生成的LIVM
+I 代码能够高效地在 NVIDIA GPU 上运行。Triton 使用 MLIR 框架中的 ConvertOpTOLLVM 模
+板类来完成这一降级过程，具体实现可以参考11.1节。
+在此过程中中，Triton 实现了一些优化，例如用于优化张量内存分配的 AllocateSharedMemory。
+AllocateSharedMemory 优化会为每个编译单元设置 tritongpu.shared 属性（较新的版本属性
+名为 ttg.shared）。triton_gpu.shared 的计算过程大致是：遍历函数内所有涉及 shared 布局的指令，
+包括 ttreduce、tt.scan、tthistogram、triton.gpu.convert Jayout、tt.atomic_zmw、tt.atomic_cas、tt.call 等，
+并计算操作所需要的共享内存大小。该属性可为运行时系统提供执行该函数所需的连续共享内
+存的大小。在编译生成 PTX时，该属性会被替换为可以识别的shared 属性，shared 属性等价
+于 CUDA 编程中的
+_Shared
+_属性。
+下面来看一个示例，待执行 AllocateSharedMemory优化的代码片段如代码清单 13-58
+所示。
+代码清单 13-58 待执行 AllocateSharedMemory 优化的代码片段
+#blocked = #triton_gpu.blocked<（sizePerThread = ［1,2］， threadsPerWarp = ［4，
+warpsPerCTA = ［4,11,order = ［1、0］、CTAsPerCGA = ［1,11,CTASplitNum = ［1,1］、
+CTAOrder = ［0,111>
+#mma = #triton_gpu.nvidia_mma<lversionMajor = 2, verslonMinor = 0, warpsPerCTA =
+［4,1］，CTAsPerCGA = ［1,11,CTASplitNum = ［1,11,CTAOrder = ［1,01,instrShape
+= 〔16,8］］>
+｛"triton_gpu.target"= "cuda:80"，"triton_gpu.num-ctas" = 1：
+132，"tztton_gpu.num-warps" = 4:132，"triton_gpu.threads-per-warp" = 32:132）1
+tt.func public @dont_divide_O（） attributes （noinline - false）｛
+%zero = arith.constant dense<0.000000e+00>：tensor<16x1x£32，#mma>
+Ycvt = tziton_gpu.convert_layout %zero :tensor<16x1xf32，#mma>-> tensor<16x1xf32，

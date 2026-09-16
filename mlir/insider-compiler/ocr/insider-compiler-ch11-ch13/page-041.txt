@@ -1,0 +1,45 @@
+276
+第二部分 MLIR 方言详解
+代码清单 12-5 在 arith 方盲中添加方盲接口的实现
+//ConvertTOLLVMPatternInterface定义了两个接口
+struct ArithToIIVMDialectInterface :public ConvertTOIIVMPatternInterface （
+using ConvertroLIVMPatternInterface：：ConvertTOLLVMPatternInterface；
+11定义依赖方盲
+void loadDependentDialects（MLIRContext *context）const final
+context->loadDialect<LLVM：：LLVMDialect>（）；
+11定义降级模式
+void populateConvertTOLIVMConversionPatterns（
+ConversionTarget &target,LLVMTypeConverter &typeConverter，
+RewritePatternset &patterns）const final（
+arith： ：populateCeilF1oorDivExpandopsPatterns （patterns）；
+arith：：populateArithToLIVMConversionRatterns （typeConverter,patterns）；
+）；
+1/对airht方盲进行扩展，实现方盲接口
+void mlir：：arith：：registerConvertArithTOLLVMInterface （
+DialectRegistry &registry）｛
+registry.addExtension （+［］ （ML,IRContext *ctx,arith：：ArithDialect *dialect）（
+dialect->addInterfaces<ArithTOLIVMDialectInterface>（）；
+］）；
+3. 为方言中的已知操作的接口实现多态
+如4.3.2节所述，可以通过ExteralModel 机制为已知操作提供接口实现。以arith 方言中
+的select操作为例，其多态扩展实现如代码清单 12-6所示。
+代码清单 12-6 arith 方言中的 select 操作的多态扩展实现
+//BufferDea11ocationOpInterface定义了process和materializeUniqueOwnershipForMemref两个
+接口
+struct SelectOpInterface
+：Public BufferDeallocationopInterface：：ExternalModel<SelectOpInterface，
+arith：：SelectOp> （
+Failureor<Operation *> process （Operation *op, Deallocationstate &state，
+const
+DeallocationOptions &options） const｛
+return op；
+//定义缓存处理机制的实现
+std：：pair<Value,Value>
+materializeUniqueOwnershipForMemref（Operation *op, DeallocationState &state, const
+DeallocationOptions &options, OpBuilder &builder, Value value） const（
+auto selectop = castsarith：：SelectOp>（op）；
+assert （value == selectOp.getResult（）&&
+"Value not defined by this operation"）；
+Block *block = value.getParentBlock （）；
+（Istate.getOwnership （selectOp.getTrueValue（）、block）.isUnique （）I| ！state、
+getOwnership （selectOp.getFalseValue （），block）.1sUnique （））

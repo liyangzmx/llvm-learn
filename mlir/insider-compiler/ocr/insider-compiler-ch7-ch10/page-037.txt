@@ -1,0 +1,50 @@
+164
+第二部分
+MLIR 方言详解
+linalg.matmul 应用示例如代码清单9-12 所示。通过第一个操作数的 affine_map 描述可知，
+在进行矩阵乘法运算前，需先对该操作数进行转置处理。具体而言，需将输人参数% argo 的
+形状从5×3转置为3×5，再与另一个形状为5x7的矩阵（右矩阵）相乘，最终得到形状
+3×7的结果矩阵。
+代码清单9-12 linalg.matmul 应用示例1：操作数转置
+1inalg.matmul indexing_maps = ［
+affine_map<（d0，
+d1，
+d2）->
+（d2,dO）>，11 transpose
+affine_map<（d0,dl,d2）
+->
+（d2,d1）>，
+affine_map< （d0, dl,d2）
+-> （d0,d1）>
+］
+ins （%argo，%argl : memref<5x3xf32>，memref<5x7xf32>）
+outs （8arg2: memref<3x7xf32>）
+另一个linalg.matmul 应用示例如代码清单9-13所示。代码中设置了操作数广播：先对第
+一个操作数进行扩展处理，使其形状从一维扩展为二维（3×5），然后与形状为5x7的右矩
+阵相乘，得到形状为3×7 的结果矩阵。
+代码清单 9-13 linalg.matmul 应用示例2：操作数广播
+1inalg.matmul indexing_maps = ［
+affine_map< （d0,dl,d2） -> （d2）>，
+1/广播操作
+affine_map<（d0,dl,d2）
+-> （d2,d1）>，
+affine_map<（dO,dl,d2）
+-> （d0,d1）>
+ins （%argo，%argl :memref<3xf32>，memref<5x7x£32>）
+outs （%arg2:memref<3x7xf32>）
+由此又产生了多种矩阵乘法操作的变体，例如：
+口 linalg.matmul_transpose.
+_a：将左矩阵转置后再进行矩阵乘法。
+linalg.matmul_transpose_b：将右矩阵转置后再进行矩阵乘法。
+3. 批量矩阵乘法
+linalg.batch
+._matmul 用于进行批量矩阵乘法计算，在深度学习、HPC等领域应用广泛。相
+较于 matmul操作，batch.
+Lmatmul 新增了batch（批次）维度，所以它能够对维度中的每个元
+素对应的矩阵分别执行矩阵乘法运算，即支持同时进行多个矩阵乘法操作。批量矩阵乘法是
+高效处理批量数据的关键操作，在深度学习领域应用得尤为频繁。例如，Transformer 架构中
+的自注意力机制便是依赖该操作实现的。在GPU环境下，batch_matmul 的执行效率远高于
+matmul，这是因为GPU 的并行计算特性允许batch_matmul 同时处理批次内所有矩阵对，从而
+显著提升运算效率。
+对两个给定的批矩阵进行批量矩阵乘法计算，其中A的形状为（6,m,k），B的形状为（b,K，
+n），进行矩阵乘法计算后，其结果矩阵的形状为C（b，m.，m），如图9-3所示。

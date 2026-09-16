@@ -1,0 +1,40 @@
+第4草
+谓词、特质和接口
+% 69
+MyOperation 对应的C++代码包含两个函数：verifyInvariantsO 和 verifyInvariantsImpl0。函数
+verifyInvariantsImpIO 负责对输人、输出类型进行验证°
+，验证规则源自 TD 的定义。F16、F32、
+F64等类型的验证规则依据字段 predExpr 生成相应代码，如代码清单4-3中F16类型谓词的
+字段 predExpr 在生成代码时，会将其中的＄_ slf替换为 MyOperation 中对应的参数。例如，
+针对F16 和F32的验证规则生成的代码如代码清单4-5所示。
+代码清单4-5 针对 F16和 F32的验证规则生成的代码
+static：：mlir：：LogicalResult
+_mlir_ods_local_type_constraint.
+_MyOperation0ps0（
+：：mlir：：Operation *op，：：mlir：：Type type，
+：：11vm：：StringRef valueKind, unsigned valueIndex）｛
+//判断类型是不是F16和F32，如果不是则报错
+i（！（（（type.isF16（）））I| （（type.isF32（）））））一
+return op->emitOpError （valueKind）<< " #"<< valueIndex
+<< " must be 16-bit float or 32-bit float,but got " << type；
+return ：：mlir：：success （）；
+验证规则所对应的代码_mlir_ ods_ local_ type_constraint_MyOperationOpsO 会在 MyOperation
+类中的verifyInvariantsImpl 0 函数中被调用。
+在构建操作对象之后，系统会对该对象进行验证。具体而言，创建操作对象后会调用
+veritylnvariants0 方法，该方法最终会执行具体的类型验证逻辑，也就是代码清单4-5中的
+_mlir_ods_local_type_constraint_MyOperationOps00 函数，以保证 MyOperation 对象的输人和
+输出均为合法类型。
+除了 mlir-tbigen 工具自动生成的类型、属性、区域、后继等信息的验证之外，MIL.IR 框架
+还支持开发者自定义验证函数。只需在操作定义中设置 let hasVerifier = 1， mlir-tblgen 工具便
+会生成 verifyO 函数的声明，函数的具体实现则需要开发者来完成。具体可参考3.3节的介绍。
+注意：调词和编译器中类型系统的异同点有哪些？类型系统的主要功能可以规纳为以下4点：①正确性，通过
+类型检查技术检测和避免运行时错误；②优化，将有效信息传递给编译器，方便进行优化；③抽象，提
+供抽象能力，让开发者能够关注高层业务设计；④可读性，通过明确类型，提高代码的可读性。
+4. 谓词的自定义和使用
+MLIR 社区定义了众多谓词，足以满足大多数场景的使用需求。当开发者面临一些需要
+额外约束的场景时，也可自定义谓词。例如，若要约束操作的操作数个数，可定义谓词 class
+CheckNumOperands<int i>：CPred<"S.
+op.getNumOperands0 一"#i>。定义完成后，即可在TD
+中直接使用该谓词。mlir-tblgen 工具会将此谓词转换为相应代码。不过需注意的是，此谓词属
+于功能谓词，并非类型或属性，可通过 PredTrait 机制来使用（4.2 节将进行介绍）。
+验证内容不仅涵盖输人、输出类型，还涉及区域个数、后继基本块信息、属性以及谓词特质信息。

@@ -1,0 +1,70 @@
+146
+第二部分 MLIR 方言详解
+omp
+mpi
+10SA
+acC
+~ml_program
+元编租
+transform
+linnlg
+shape
+pd
+sparsc_tcnsor
+pdl-intcrp
+complcx
+tcnsor
+1 affinc
+irdl
+indcx
+moth
+mcmrcf
+arith
+其他
+dlti
+vCCLOT
+mesh
+scf
+8PU
+ub
+func
+pr
+amdgpu
+nvgpu
+cf
+aSynC
+quant
+1lvm
+nvvm
+rocd.
+aVX
+x86vcctor
+ar_svc
+nCnO
+xcgpu
+arm_smc
+spirv
+polynomial
+LLVM IR
+SPIRV
+在上图中，方言之间的连线代表方言降级，不过图中并未呈现某些涉及方言提升的优化
+内容。另外，鉴于方言降级过程极为复杂，笔者在该图中仅列出了部分降级路径。更为详尽
+的介绍将在第8至12 章展开，届时在介绍每个方言的上下游关系时会深入阐述。为便于讲
+解，在此将MLIR 方言大致划分为6类，具体内容如下。
+（1）业务接人方言
+业务接人方言用于将业务代码接人 MLIR 框架所提供的方言体系，将在第8章介绍。
+以AI编译器为例，还可以分为：
+1）深度学习框架中间层：包括 tosa、stablehlo、ml_program 相关方言。其中，tosa和ml_
+program 由 MLIR 社区提供，stablehlo 则由 OpenXLA社区提供。
+2）深度学习框架上层：涵盖 torch、xla-hlo 相关方言。它们作为相应AI模型降级到
+MLIR 的接人层，分别适配不同的AI模型。
+对于传统应用来说，MLIR 框架提供了 acc、mpi、omp 等方言。
+（2）优化方言
+优化方言旨在提供公共优化能力，将在第9章详细介绍，主要包括：
+1）循环优化：affine 方言针对循环提供多面体优化。
+2）分块优化：vector 方言针对数据分块进行优化。
+3） 线性算法优化：linalg方言针对线性算法实施优化。
+4）其他优化：例如 bufferization 方言实现缓存优化。
+（3）结构方言与数据方言
+结构方言与数据方言用于表示程序控制流、数据及内存处理以及基础类型和运算功能，
+将在第10章详细介绍，具体可以分为：

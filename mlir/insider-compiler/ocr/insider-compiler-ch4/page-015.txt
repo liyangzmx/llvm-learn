@@ -1,0 +1,43 @@
+80
+第一部分 MLIR 基础知识
+OpState
+Op<ConcreteOpInterface〉
+Interface <ConcreteOpinterface, Operation *，
+ConcreteOpInterfaceTraits，
+Op<ConcreteOpinterface, OpTrait: TraitBase>
+concept
+Oplnterface<ConcreteOpInterface，
+ConcreteOpInterfaceTraits>
+图4-1 OpInterface 类的继承结构图
+3.3 节已经介绍过 OpState 类，它包含一个 Operation*类型的字段。而模板类 Op、Interface
+以及 OpInterface 在此基础上分别提供了不同的通用能力，尤其是 Interface 类，它实现了接口
+的动态绑定能力。下面对这3个类进行更深人的介绍。
+操作接口直接继承自 OpInterface，其定义如代码清单4-14所示。
+代码清单4-14 Oplnterface 的定义
+1/定义模板类OpInterface，它接收两个模板参数，分别是操作接口和特质
+template <typename ConcreteType,typename Traits>
+class OpInterface
+：public detail：：Interface<ConcreteType, Operation *，Traits，
+Op<ConcreteType>，OpTrait：：TraitBase〉（
+public：
+11定义辅助类型，简化代码编写
+using Base = OpInterface<ConcreteType, Traits>；
+using InterfaceBase = detail：：Interface<Concreterype, Operation *， Traits，
+Op<ConcreteType>，OpTrait：：TraitBase>；
+using
+InterfaceBase：：InterfaceBase；
+protected：
+/*根据给定操作返回对应的接口实例对象，这个函数也是将操作强制类型转换为操作接口的关键，dyn_cast
+会使用这个函数*/
+static typename InterfaceBase： ：Concept *getInterfaceFor （0peration *op）（
+OperationName name = op->getName （）；
+1/根据操作名获取操作元数据，元数据存放在ML.IRContext 中
+if （std：：optiona1<RegisteredOperationName> rInfo = name.getRegisteredInfo（））（
+1/若元数据中包含操作接口，直接返回接口实例
+if （auto *opIface = rInfo->getInterface<ConcreteType> （））
+return oplface；
+1/若元数据中不包含操作接口，则尝试从方盲接口中 找
+return rInfo->getDialect（）.getRegisteredInterfaceForOp<
+ConcreteType>（ op->getName （））；
+11如果没有操作元数据，则直接从方中查找接口
+if （Dialect *dialect = name.getDialect （））

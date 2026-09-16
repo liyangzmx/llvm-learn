@@ -1,0 +1,35 @@
+第12章 元编程方言參 279
+口匹配树与自动机构建：将多个模式构建为统一的匹配树，并实现为一个自动机，
+通过自动机对模式进行压缩。匹配树的构建过程运用了最佳分支算法。。
+口 字节码压缩存诸：在 FrozenRewritePatternSet 阶段，系统会将模式转换为字节码
+进行压缩，从而减小二进制文件的大小。
+注意：FrozenRewritePatterSet 正如其名，其主要功能是冻结匹配集。它将模式分为锚点模式、任意模式和pdll
+模式，并负责完成过滤操作，允许指定被强制关闭或必须运行的模式。
+pal interp 方言虽然使用字节码存储匹配树，但此处的字节码与 MLIR 中的字节码规范®
+并无关联，纯粹是为了简化模式的存储以及便于实现状态转换。
+关于优化的更多信息，可参考相关资料®。鉴于该方言多用在 ML.IR 内部，一般开发者较
+少涉及，本书不再展开阐述。
+12.2.3 pdll
+MILIR 社区中还有一个工具 mlir-pdll，其中pdll® 是用于编写模式匹配与重写规则的语言。
+可以简单理解为，pdl 方言被封装成一种新的语言，通过pdll工具进行解析，从而更便捷地生
+成匹配模式。当然，更准确地讲，引人 pdll是为了解决直接使用pdl 方言或直接编写TD文件
+的pat 模式时所面临的一些限制。例如，在 TD 文件中处理操作区域、操作的多个返回结果以
+及操作的变参等情况时较为困难，往往需要复杂的TD描述才能实现；而借助一种新的DSL
+（即pdll），则可为模式开发者提供更便利的编程方式。使用pdll开发的一个简单模式匹配示
+例如代码清单12-8所示。
+代码清单 12-8 使用pdll 开发的一个简单模式匹配示例
+Pattern ReplaceTenWithEleven（
+//匹配规则
+let constant = op<arith.constant> ｛value = attr<"10 :132">）；
+//如果有必要，还可以添加约束关系。本例中没有添加额外约束
+//重写规则
+rewrite constant with｛
+let newConst = opsarith.constant> （value = attr<"11 :132">）；
+replace constant with newConst；
+）；
+© 该算法由两位中国学者于 1965年最早提出，详见 https://en.wikipedia.org/wiki/Edmonds%27_algorithm,2025
+年3月访问。
+◎参见 https://mlir.llvm.org/docs/BytecodeFormat/，2025年3月访问。
+自参见 https:/docs.g00gle.com/presentation/d/1U3AHtn_ONR2D4-ENbgh YjqsgocuOVPw._2LLYj_A7Sc/edidkslide-id.
+87bb0231ec8_1_105，2025年3月访问。
+@参见 https://mlir.llvm.org/docs/PDLL/，2025年3月访问。

@@ -1,0 +1,39 @@
+第13章
+：Triton DSL 的设计与编译优化
+必301
+代码清单13-6中，%dot _out、%res 分别通过 dot、addf操作实现，满足 DotAddPattem 匹
+配模式，因此可以合并为一条 dot指令。使用 triton-opt 工具，并传递参数 ttiton-combine 对代
+码清单13-6中的代码进行处理后可以得到优化后的结果，如代码清单13-7所示。
+代码清单 13-7 执行操作合并优化后的结果
+tt.func etest_combine_dot._add_ pattern（）-> tensor<128×128xf32>（
+%cst = arith.constant dense<1.000000e+00>：tensor<128x128xf32>
+%cst_0 = arith.constant dense<2.000000e+00>：tensor<128×128xf32>
+%cst_1 = azith.constant dense<3.000000e+00>：tensor<128x128xf32>
+80 = tt.dot &cst,8cat_0,8cat_1:tensoz<128x128xf32>*tensor<128x128xf32>->
+tensor<128x128x£32>
+tt.return %0: tensor<128x128xf32>
+比较代码清单 13-6 和代码清单 13-7，可以看出 dot 和 add操作已被合并成一个 dot操作。
+3. TritonReorderBroadcast 优化
+TritonReorderBroadcast优化主要用于对如下两类场景进行相应的优化变换。
+（1）针对 splat 操作和 elementwise 操作的匹配优化
+针对 splat操作和 elementwise 操作的匹配模式描述了对 triton 方言中 splat 操作与 elementwise
+操作序列组合的优化。其中，splat操作属于升维操作，作用是将标量数据转换为张量数据。
+该优化的核心思想是将 elementwise 操作提前至splat操作之前，用形式化方式来描述该优化
+功能，即将操作序列 elementwise（splat（a），splat（b），.）优化为 splat（elementwise（a, b，.））。
+优化后 splat操作的运算量会大幅减少，整体计算性能得到有效提升。
+（2）针对 broadcast操作和 elementwise 操作的匹配优化
+针对 broadcast 操作和 elementwise 操作的匹配模式描述了对 triton 方言中broadcast操作
+与 elementwise 操作序列组合的优化。其中，broadcast操作属于升维操作，能将张量的形状从
+低维扩展到高维。该优化的核心思想是将 elementwise 操作提前至 broadcast 操作之前，用形
+式化方式描述该优化功能，即将操作序列 elementwise（broadcast（a），broadcast（b），）优化为
+broadcast（elementwise（a,b，…））。优化后 broadcast 的运算量会大幅减少，整体计算性能得到
+有效提升。
+（3）优化示例
+以 splat 和 elementwise 操作序列的优化为例，其优化过程可以分为3步。
+1）模式匹配：自底向上遍历指令序列，直至匹配到 elementwise 指令。若 elementwise 指
+令的操作数源自 splat 操作的输出，则判定为匹配成功。
+2）指令变换：生成新的 elementwise 指令，将其操作数类型和返回类型均设置对应
+splat 指令的操作数类型；随后生成新的splat指令，该指令的操作数为新生成的 elementwise
+指令的输出变量，返回类型则为原来 elementwise 指令的返回类型。
+3）重构依赖：为新生成的指令构建指令间的数据依赖关系，将原来冗余的splat 和
+elementwise 指令删除。

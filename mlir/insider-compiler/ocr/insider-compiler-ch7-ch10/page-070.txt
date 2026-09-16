@@ -1,0 +1,37 @@
+第9章 优化方言 必 197
+从 vector 方言降级为 Ilvm 方言后，所得到的结果如代码清单9-34所示。
+代码清单 9-34 降级后的结果
+func.func @vect （）-> vector<4x16xE32>【
+%cst = arith.constant dense<0.000000e+00> ： vector<16xf32>
+%cst_
+_0 = arith.constant dense<0.000000e+00>： vector<4x16xf32>
+%0 = builtin.unrealized_conversion_cast %cst_O:vector<4x16xf32> to 111vm.arrays4
+x vector<16xf32>>
+%1 = 11vm.insertvalue %cst， %0［0］：111vm.arrays4 x vector<16xf32>>
+%2 = 11vm.insertvalue %cst，
+%1［1］：！11vm.array<4 x vector<16xf32>>
+%3 = 11vm.insertvalue %cst，
+%2［2］：111vm.array<4 x vector<16xf32>>
+%4 = 11vm.insertvalue %cst，%3［3］ ：111vm.array<4 x vector<16xf32>>
+%5 = builtin.unrealized_conversion_cast %4 :111vm.array<4 x vector<16xf322> to
+vector<4x16xf32>
+return %5: vector<4x16xf32>
+代码清单9-33 中 vector 方言的broadcast 操作被降级为 1lvm 方言的 insertvalue 操作。值
+得注意的是，代码清单9-34中有一些在降级过程插人的builtin.unrealized_conversion_cast 操
+作，这意味着在降级时存在类型处理方面的问题。在本示例里，可通过添加参数convett-
+vector-to-llvm、convert-to-llvm、reconcile-unrealized-casts 来 消除builtin.unrealized_conversion_
+cast操作。
+9.4 bufferization 方言
+9.4.1 bufferization 方言概述
+1. bufferization 方言简介
+bufferization 方言是为优化从 tensor 类型向 memref类型的降级过程而引人的，也称为缓
+存机制。通常认为，bufferization 方言并不属于 tensor 方言降级的下游环节，其核心作用是通
+过缓存优化提升类型转换的效率。
+在引入缓存机制前，MLIR 代码大部分遵循 SSA 格式（图区域除外）。每个 tensor 类型对
+象虽可直接降级为 memref 对象，但该过程需要频繁分配 memref对象，并通过内存复制完成
+赋值操作，这对执行效率产生了极大影响。因此，引人缓存方言的主要目标有两个：①尽可
+能减少内存占用；②最大限度地降低内存复制操作。
+缓存的本质是实现多个 memref对象对同一内存区域的共享，然而这在技术实现上颇具挑
+战。基于 DPS®（Destination-Passing Style，目标传递风格）的思想，MLLIR 框架实现了 memref
+参见 Shaikhha 等人于 ACM SIGPLAN FHPC 2017发表的 Destination-passing style for effcient memory managemenk，
+地址为 https://www.microsoft.com/en-us/research/wp-contentluploads/2016/11/dps-submited.pdf, 2025 年3月访问。

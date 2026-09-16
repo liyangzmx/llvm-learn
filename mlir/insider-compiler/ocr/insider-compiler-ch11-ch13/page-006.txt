@@ -1,0 +1,33 @@
+第11章 目标输出方言 必241
+define float @test_scalar （float %0, float %1）|
+%3 = Eadd float %0，%1
+ret £loat %3
+111vm.module.flags = 1110）
+10=！（132 2,I"Debug Info Verslon"，132 3）
+代码清单 11-4所示的LLVM IR 代码可以被 LIVM 编译器工具链进一步编译和优化。
+注意：通常情况下，ML.IR 会依赖LLVM 进行代码生成。也就是说，MLIR 转换为 LLVM IR 后，还会复用
+LLVM 后端。目前，在整个编译过程中，LIVM 后端所耗费的时间占比极高。根据Mojo（专为AI打造
+的编程语盲）的数据，这一占比达到60%~80%，在笔者负责的项目中比例也与之类似。
+在实际工作中，可通过协同 MLR 优化与 LIVM 后端优化来缩短编译时间，减小编译产物大小。例如，
+可将循环优化、跨过程间优化等操作置于 ML.IR 层面进行，而把全局值编号（Global Value Numbering，
+GVN）、加载/ 存储优化（Load/Store Optimization）、循 环强度消减（Loop Strength Reduction，
+LSR）、标量优化（Scalar Optimization）等底层优化放在LLVM 层面处理。还有一些优化，像对性能影
+响较大的内联操作，既需要在ML.IR 层面完成，同时依赖LLVM 后端实现。若想获取更多信息，可参考
+相关资料°。
+11.2 硬件方言
+11.2.1 硬件方言概述
+我们可以将 MLIR 方言降级为1lvm 方言，并进一步将Ilvm 方言翻译为LLVM IR。这
+种翻译方式具有很强的通用性。然而，通过这种方式得到的可执行代码未必是最优的，主
+要原因是LLVM 对特硬件的支持尚不完善。LLVM的中端和后端优化主要侧重于通用
+CPU架构，对特殊架构或CPU架构中的特殊指令支持力度不足，因此生成的代码质量难
+以达到最优。相比之下，MLIR 项目为这些特殊硬件或特殊指令实现最优代码生成提供了可
+能性。
+目前，在MLIR项目中，与硬件相关的方言主要有 gpu、nvgpu、amdgpu、xegpu、nvvm、
+rocdl、amx、avx、sve、arm_sme 等，具体介绍如下。
+（1）gpu 方言
+8pu 方言用于抽象和表示GPU计算及操作，它提供了一套与硬件无关的操作和类型，用
+于对GPU编程中的关键概念进行建模。这些关键概念包括内核启动、内存分配、主机与设备
+之间的数据传输、线程同步以及线程层次结构等。在异构硬件的编译过程中，通过将高层方
+言降级为 gpu方言，可以充分利用MLIR 的代码生成能力，自动生成可在GPU硬件上执行的
+https://lvm.org/devmtg/2024-10/slides/techtalk/Weiwei-What-We-Leamed-Building-Mojo-OptimizationPipelinc.pdf，
+2026年1月访问。

@@ -1,0 +1,32 @@
+第12 章 元编程方言 必 281
+）；
+） // end namespace
+由于使用pdl 后能够获得性能优越且代码体积较小的编译结果，同时显著筒化了模式开
+发流程，因此在实际项目中更推荐使用 pdll编写模式匹配与重写规则。
+12.3 irdl方言
+12.3.1 概述
+irdl 方言是一种基于SSA 形式的动态方言，它使开发者能够通过声明式方式定义方言、
+操作、属性及类型，并支持验证器的结构化描述。irdl 方言旨在生成供 MLJR 框架使用的方言，
+这是因为它侧重于生成与分析的便捷性，而非编写与阅读的便利性。
+在irdl 方言中，开发者可借助 dialect操作定义新的方言，利用operation 操作定义操作，
+通过 type 操作定义类型，使用 attribute 操作定义属性。irdl 方言的使用示例如代码清单 12-11
+所示。
+代码清单 12-11 irdl 方言的使用示例
+irdl.dialect @cmath（
+irdl.type @complex（
+%0 = irdl.is £32
+%1 = irdl.is £64
+%2 = irdl.any_of （%0，%1）
+irdl.parameters （elem：%2）
+ird1.operation @mul ｛
+%0 = irdl.is £32
+%1 = irdl.is £64
+%2 = irdl.any_of （%0，%1）
+%3 = irdl.parametric @cmath：：@complex<%2>
+irdl.operands （args：%3,elem：%3）
+irdl.results （re：%3）
+代码清单 12-11定义了cmath 方言，并在该方言中定义了 complex 类型、mul 操作以及针
+对 complex类型和mul 操作的约束。其中，complex 类型和 mul 操作均借助SSA约束来表达
+对其参数的约束。
+在irdl 方言中，变量通过 mlir:Attribute 实现。为支持对 mlir:Type 的操作处理，irdl 方言
+把所有类型都封装在一个 mlir:TypeAtr属性中。

@@ -1,0 +1,44 @@
+第6章 操作匹配与重写机制
+121
+所以变换操作完成后，还需对类型进行相应转换。
+dialect
+La.bar 操作变换结束后，所有使用%1的地方都需要同步更新。于是，原本的
+dialcct_a.baz（%1）：（Idialect.
+La.bar）->0 实际上变为 dialect
+_a.baz（%1）：（ldialect_b.bar）->0。而我们
+在定义 dialect
+La.baz操作的匹配模式时依据的是 dialect_a.baz 操作的原始定义形式，此时代码
+中没有与之对应的匹配模式，进而无法进行匹配 dialect_
+La.baz操作。
+鉴于此，方言降级需要专门设计，目前存在两种实现方式。一种是延迟重写，即在成功
+匹配 dialect_a.bar 操作后，不能直接修改引用 dialect_a.bar 的 dialect_a.baz操作，而是要将所
+有匹配成功但尚未重写的操作记录下来，待所有操作匹配完成后统一进行重写；另一种是类
+型映射，即在操作匹配完成后重写 dialect_a.baz 操作的引用，但这需要一个额外的映射表，用
+于实现新旧类型的相互映射。如此一来，在匹配 dialect_a.baz 操作时，通过查询映射表就能知
+晓原始匹配模式，从而完成匹配。
+（2） MLIR 的降级机制
+结合方言降级需考虑事务性这一特点，显然第一种实现方式更为适宜。ML.IR 社区为降
+级重写提供了名为 ConversionPatter 的匹配模式。该模式会重载rewiter 类中的一些事件处
+理方法，例如在创建或删除操作时会额外处理操作的类型，并记录操作变换前后的信息。与
+此同时，ConversionPatter 中还重新定义了 matchAndRewiteO 方法，此方法额外提供了一个
+参数 operands，表示操作降级后使用的操作数。我们可以定义一个适用于方言降级的匹配类
+MyConversionPatter，具体实现如代码清单6-11 所示。
+代码清单 6-11 适用于方言降级的匹配类 MyConversionPattern
+struct MyConversionPattern :public ConversionPattern（
+/*模式最主要的重载函数为matchAndRewrite （），它和一般的RewriterPattern相比，有一个额外的参数
+operands，表示操作降级后的操作数*/
+virtual LogicalResult matchAndRewrite （Operation* op,ArrayRef<Value>
+operands,ConversionPatternRewriter& rewriter） const；
+〕；
+为何要传递一个额外的参数呢？这是因为在对操作进行匹配与重写的过程中，可能会用
+到已经降级后的操作数。例如，当一个操作被降级为多个低一级方言的操作时，可能需要新
+增一些操作，而这些新增操作会使用原操作降级后的操作数。
+MLIR 社区在方言降级中封装了类型转换工具 TypeConverter，
+以便进行类型转换操作。
+为处理降级过程中的非法类型，TypeConverter 提供了如下几个方法。
+addArgumentMaterializationO：在基本块参数签名转换过程中使用，用于确保将
+非法的基本块参数转换为合法的。
+addSourceMaterializationO：可将非法的目标类型转换原始类型。例如，若
+OperationA已经降级，其结果为合法的目标类型，但有其他操作使用OperationA
+的原始类型，此时就需要将 OperationA 的目标类型转换为原始类型，这样才能保
+证其他操作在降级时的正确性。

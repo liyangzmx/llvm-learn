@@ -1,0 +1,39 @@
+88
+必
+第一部分 MLIR 基础知识
+各方言还可定义仅适用于自身的操作接口、晨性接口以及类型接口。鉴于无法对所有接口逐
+一介绍，在此仅挑选几个较为常用的接口进行简要说明。
+口 Function OpInterface：这是一个 Oplnterface，其中定义了诸多与函数相关的 API，
+如 getFunction Type、getFunctionBody、getBlocks、getArguments、getArgAttrs 幾
+信息获取类操作以及针对这些操作的 Insert、Erase 等编辑类操作。
+RegionKindInterface：同样是一个 OpInterface，它定义了 getRegionKind0.
+hasSSADominance（） 等函数，其主要作用是区分不同类型的区域。
+口 OpAsmOpInter face：也是一个 OpInterface，通过该接口可与 AsmPrinter、AsmParser进
+行交互。它定义了 getAsmResultNames、getAsmBlockArgumentNames、getAsmBlock
+Names、getDefaultDialect 这4个 API。其中，前3个API更多用于输出定制化的
+IR，最后一个 API 则返回默认的方言名称。例如，arith 方言中的ConstOp 操作可实
+现 getAsmResultNames0方法。当常量结果的类型为i1 时，该函数会将结果1和0
+在输出中分别显示为 true 和 false。
+口
+CallOpInterface：同样属于 OpInterface，类似于函数调用，控制流可从一个
+子函数转移到另一个子函数，如直接函数调用、间接函数调用等场景。它提供
+了5个 API:getCallableForCallee、setCalleeFromCallable、getArgOperands、
+getArgOperandsMutable、resolveCallable。该接口主要应用于一些跨函数分析场景，
+如在内联、数据流分析等过程中，调用者需要使用该特质属性。
+CallableOpInterface：这是一个 OpInterface，主要用于对函数的被调用行为
+进行约束。它提供了 getCallableRegion、getArgumentTypes、getResults Types、
+getArgAttrsAttr、getResAttrsAttr、setArgAttrsAttr、setResAttrsAttr、
+removeArgAttrsAttr、removeResAttrsAttr 等相关 API。例如，FunctionOpInterface
+包含该特质，表明FuncOp 可作为被调用对象。此特质在优化场景中应用广泛，
+如内联、数据流分析以及调用图等。
+CastOpInterface：同样是一个 OpInterface，类似于 cast操作，能够将输人类型
+转换为输出类型。该接口提供了 areCastCompatible（）、foldCastInterfaceOp（）两
+个接口函数。借助此接口，可以判断操作是否能够进行相关类型的转换，并且
+在满足一定条件（如输人类型和输出类型完全相同）时还能通过该接口尝试折叠
+操作。
+BranchOpInterface：这是一个 OpInterface，用于为分支、跳转类操作定义相应特
+质，表明操作具备分支行为。例如，br、cond.
+L_br、switch 等操作便能够运用该特质。
+借助这个特质，能够确切识别出分支操作，在优化过程中作用显著。例如，在某
+些CFG 处理场景中，可借助它来查找分支指令，进而展开深人分析。
+口 RegionBranchOpInterface： 同样是一个 Oplnterface，用于描述如果操作所对

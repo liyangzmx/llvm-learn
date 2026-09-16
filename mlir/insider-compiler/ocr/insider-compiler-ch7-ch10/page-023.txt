@@ -1,0 +1,37 @@
+150必
+第二部分 MLIR 方言详解
+sin/cos/tanh/ceil/floor（逐元素执行函数运算）等。由于本书难以逐一介绍所有操作，建议读者
+参考 tosa 方言的规范文档。
+8.2.1 上下游关系
+tosa 方言通常作为AI模型的接人层，其上游要么是AI模型，要么是其他自定义的高级
+方言。tosa 方言的下游主要是linalg 方言，因为 linalg 方言定义的操作基本上能够涵盖 tosa 方
+言的绝大部分操作。不过仍有少部分操作需要降级为其他方言，包括 arith、scf、ml_program
+和 tensor 方言。tosa 方言的上下游关系如图8-1所示。
+tosa
+linalg
+tensor
+scf
+tosa 方言的上下游关系
+arith
+ml_ program
+图 8-1
+tosa 依据操作，可以降级为以下方言。
+口 arith 方言处理tosa 方言中的ApplyScale 操作，通过 applyScaleGenericOpConverter
+和 ApplyScale32BitOpConverter 这两个转换器实现降级。
+口 scf 方言处理tosa 方言中if、scatter 和while 操作的降级。
+口
+ml_program 方言处理tosa 方言中 variable、variable Write 以及 variableRead 操作
+的降级。
+口
+tensor 方言处理tosa 方言中 concat、pad、reshape 和 slice 操作的降级。
+口 linalg 方言处理tosa 方言中其他操作的降级。
+8.2.2优化
+tosa 方言提供了6个优化策略，具体说明如下。
+1） tosa-infer-shapes：该优化旨在对使用tosa 方言的操作进行形状推导，力求获取静态形
+状信息。其实现与10.2.8节所讨论的 shape 方言略有差异。此优化思路主要基于以下事实。在
+builtin 方言中，tensor类型继承自 shape 类型，这使得我们能够从 tensor 类型中获取形状信息；
+此外，tosa 方言中包含 cond_if、while_loop 等操作，这些操作的不同分支在降级过程中可能
+无法获得准确形状信息，从而使用了未知信息，但实际上这些形状有可能被推导出来；而且，
+tosa 方言中的部分操作实现了 shapeInterface 接口，该接口提供了操作返回值的类型，借助这
+一信息可进一步推导形状。
+2） tosa-layerwise-constant-fold：此优化针对 tosa 方言中的特定操作（如 transpose 操作，

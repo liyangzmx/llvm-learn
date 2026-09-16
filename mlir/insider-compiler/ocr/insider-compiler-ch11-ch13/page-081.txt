@@ -1,0 +1,36 @@
+第13章 Triton DSL 的设计与编译优化 必317
+代码清单 13-28 cvt（type,constant）到 constant 的转换过程
+#layouto = #tr1ton_gpu.blocked<（sizePerThread = ［1）， threadsPerWarp = ［32］、
+warpsPerCTA =［4］，order = ［01）>
+#layoutl = #triton_gpu.blocked<（sizePerThread = 14］， threadsPerWarp = ［32］，
+warpsPerCTA =［4］，order = ［0］）>
+module attributes（"triton_gpu.num-warps" = 4 :132，"triton_gpu.num-ctas" = 1 :132）（
+tt.func @cst（）-> tensor<1024x132，#1ayout1>（
+8cat = azith.constant dense<0>：tensor<1024x132，#layout0>
+81 = triton_gpu.convert_layout &cat: tensor<1024x132，#］ayouto> -> tensor
+<1024x132，#1ayout1>
+tt.return %1:tensor<1024x132，#layout1>
+使用命令triton-opt 13-28.mlir -split-input-file -tritongpu-remove-layout-conversions，可以将
+代码中的 arith.constant 和 triton_Bpu.convert_Layout 合并成 arith.constant，结果如代码清单 13-29
+所示。
+代码清单 13-29 代码清单 13-28中的示列经过 RemoveLayoutConversions 优化后的结果
+#blocked = #triton_gpu.blocked<lslzeRerrhread = ［4］， threadsPerNarp = ［32］，
+warpsPerCTA = ［4］，order =［01）>
+module attributes （rtriton_gpu.num-ctas" = 1 :132， "triton_gpu.nun-warps" = 4 :132） 1
+tt.func @cst（）-> tensor<1024x132，#blocked>|
+&cst = arith.constant dense<0> ： tensor<1024x132，#blocked>
+tt.return %cst:tensor<1024x132，#b1ocked>
+4. TritonGPUOptimizeThreadLocality 优化
+TritonGPUOptimizeThreadLocality 优化主要针对包含 tt.reshape 和 tt.reduce 的特定操作序
+列，旨在通过对tt.reshape 的输出进行布局优化以及对tt.reduce 的操作数进行布局优化，以减
+少ttreduce 操作中线程间的通信开销。下面以代码清单 13-30为例来描述该优化过程，其中包
+含tt.reshape 和 tt.reduce 操作。
+代码清单 13-30 包含tt.reshape 和 tt.reduce 操作的代码
+#blocked = #triton_gpu.blocked<｛sizePerrhread = ［1,2］，threadsPerVarp = ［1,32］，
+#b1ockedl = #tr1ton_gpu.blocked<（s1zeRerThread = ［1］，threadsPerNarp = 132］，
+（"tziton_gpu.target" = "cuda: 80"， "triton_gpu.num-ctas" = 1：
+132，"triton_gpu.num-warps" = 4:132，"triton_gpu.threads-per-warp" = 32:132）（
+tt.func public @mul_reduce （
+%argo：！tt.ptrsf32> ｛tt.divisibility = 16:132），
+%argl: Itt.ptr<f32>（tt.divisibility = 16 : 132），
+%arg2:132 （tt.dlvisibility = 16:132,tt.max_divislb1lity = 8:132），

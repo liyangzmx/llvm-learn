@@ -1,0 +1,45 @@
+第1章 绪论 必11
+基本块之中。当然，也可以采用先用一个基本块完成乘法运算，再用另一个基本块完成加法运
+算的方式。实际上，具体如何进行降级是一个极复杂的问题，后续章节会对此展开介绍。通
+过对代码清单1-5 的分析可知，该中间表示所实现的功能依旧与 Python 代码的功能是一致的。
+1.3.4 使用仿射描述代码
+linalg 方言中的操作颇为复杂，像通用操作仅阐述了其功能，具体的实现方式仍不明确。
+因此，需要进一步借助 affine（仿射，参见9.2节）操作来描述其实际实现过程。例如，代码
+清单1-4能够进一步降级为代码清单1-6所呈现的使用 affine 方言描述的形式。
+代码清单1-6 从linalg 方言降级为 affine 方言
+memref.global "private" constant @_constant_16x10xf32 ： memref<16×10xf32>
+=
+dense<"0xC44B...">
+memzef.global "private" constant @_constant_1x10xf32 :memref<1×10xf32>=
+dense<"0xA270...">
+func.func @forward （%argO: memref<1x16xf32>，%argl: memzef<1x10xf32>）（
+%0 = memref.get_global @__constant_1x10xf32 :memref<1×10xf32>
+%1 = memref.get_global @.
+_constant
+16x10xf32:memref<16x10xf32>
+memref.copy %0，%argl: memref<1x10xf32> to memref<1×10xf32>
+affine.for %arg2 = 0 to 10（
+affine.for %arg3 = 0 to 16（
+%2 = affine.load %arg0 ［0，%arg3］：memref<1×16xf32>
+%3 = affine.load %1 ［%arg3，%arg2］：memref<16x10xf32>
+%4 = affine.load %arg1 ［0，%arg2］： memref<1x10xf32>
+%5 = arith.mulf %2，%3：£32
+%6 = arith.addf %4，%5: f32
+affine.store %6，%arg1l0，%arg2］：memref<1×10xf32>
+return
+我们会发现代码清单1-6的实现形式已十分接近传统汇编代码，仅有少数操作存在差异。
+比如，memref类型用于描述数据的内存布局，affine.for 代表一个循环结构，afine.load 和 affine.
+store 则分别描述了如何从 memref 对象类型中加载数据以及向 memref对象类型中写人数据。
+对代码清单1-6进行注释解读后，整理得到代码清单 1-7。
+代码清单1-7 对代码清单 1-6 进行注释解读
+/1使用memref方盲的globa1操作定义两个全局常量，并提供初始化数据
+memref.global
+"private" constant @_constant_16x10xf32 :memref<16x10xf32> =
+dense<"0xC44B...">
+memref.global
+"private" constant @__constant_1x10xf32 :memref<1×10xf32> =
+dense<"0xA270...">
+func.func @forward（%argO: memref<1x16xf32>，%argl:memref<1x10xf32>）（
+%0 = memref.get_global @__constant_1x10xf32 :memref<1×10xf32>
+%1 = memref.get_global @_
+constant_16x10xf32 :memref<16x10xf32>

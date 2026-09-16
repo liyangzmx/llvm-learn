@@ -1,0 +1,49 @@
+314
+必
+第三部分 MLIR 实战项目剖析
+817 = tt.load 815,816:tensor<1024x!tt.Ptr£16>，#blocked1>
+818 = tr1ton_gPu.convert_layout 817:tensor1024x£16，
+#blocked1>->
+tenaor<1024x£16，#blocked>
+%19 = arith.extf %18：tensor<1024xf16，#blocked> to tensor<1024xf32，#blocked>
+%20 = arith.addf %12，%19:tensor<1024xf32，#blocked>
+%21 = tt.splat %arg2 ：！tt.ptr<f16> -> tensor<1024xltt.ptr<f16>，#blocked>
+%22 = tt.addptr %21，%4:tensor<1024xltt.ptr<£16>，#blocked>，tensor<1024x132，
+#blocked>
+%23 = arith.truncf
+%20
+tensor<1024x£32，
+#blocked> to tensor<1024x£16，
+#blocked>
+824 = triton_gpu.convert_layout 822：tensor<1024x!tt.Ptr<£16>，#locked）->
+tensor<1024x!tt.Ptrst16>，#1ocked1>
+825
+= triton_gpu.convert_layout 823:tensor<1024x£16，#locked->
+tensor<1024xf16，#blocked1>
+826 = triton_gpu.convert_layout 86:tensor<1024xi1，#blocked） ->tensor
+＜1024×11，#blocked1>
+tt.store %24，%25，%26:tensor<1024xltt.ptr<f16>，#b1ocked1>
+t return
+2. TritonGPUPlanCTA 优化
+TritonGPUPlanCTA优化专为NVIDIA硬件的CTA微架构设计，旨在为tt.dot、tt.reduce、
+tt.store 等操作重新设定更高效的CTA 布局。这涉及重新计算与操作数内存布局相关的属性，
+例如 CTAsPerCGA、CTASplitNum、CTAOrder、sizePer Thread、threadsPer Warp、warpsPerCTA
+等。这些属性的详细含义可以参考13.3.4节中关于内存布局的介绍。
+CTA 布局的计算过程大致可分为以下两步。
+1）CTA 相关属性计算：依据操作数张量的形状以及 CTA 数量，计算诸如 CTASplitNum、
+CTAsPerCGA 等CTA 相关属性。此步骤的目的在于将数据布局均匀地分配到各个 CTA 中。
+2）CTA 内部数据布局属性计算：根据步骤1得出的结果进一步计算CTA 内部数据布局
+的属性，如 sizePer Thread、threadsPerWarp、warpsPerCTA等。
+下面以包含t.dot 操作的CTAPlan 代码为例来描述优化的效果，如代码清单13-26所示。
+代码清单 13-26 包含tt.dot 操作的 CTAPlan 代码示例
+#b1ocked = #triton_gpu.blocked<IsizePerThread = ［1, 4］，threadsPerWarP = ［2, 16），
+warpsRerCTA = ［1,4］，order = ［1,01,CTASPerCGA = ［2,1］，CTASPlitNum = ［1,11，
+CTAOrder = ［1,0］）>
+#shared = #triton_gu.shared<（vec = 1,perPhase = 1,maxPhase 1,order = ［1,01，
+CTAsPeICGA = ［2,1］，CTASplitNum = ［1,11,CTAOrder = ［1,01）>
+#dot_operand_a = #triton_gpu.dot_op<lopIdx=0,parent=#blocked）>
+#dot_operand_b = #triton_gpu.dot_op<（opIdx=1,parent=#b1ocked）>
+nodule attributes （"triton_gpu.num-ctag"= 2 :132， "triton_gpu.num-warps" = 4
+132）【
+tt.func @matmul_fmadot （%ptr:ltt.Ptr<f32> （tt.divisib111ty = 16:132），
+%a:Itt.memdesc<32x32xt32， #ghared，#tziton_gpu.shared_memory>， %b:ltt.

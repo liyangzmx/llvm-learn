@@ -1,0 +1,46 @@
+172
+第二部分 MLIR 方言详解
+代码清单9-19 融合后的结果
+#map = affine_map<（d0,d1）-> （d0,d1）>
+module｛
+func.func @add_mul_fusion （%argo: tensor<？x?xE32>，
+%argl:tensor<？x?xf32>，%arg2：
+tensor<？x?xf32>）-> tensor<？x?xf32>（
+%co = arith.constant 0:index
+%cl = arith.constant 1: index
+%dim = tensor.dim %argo，%c0:tensor<？x?x£32>
+10 = tensor.dim %arg0， %cl:tensor<？x?xf32>
+%0 = tensor.empty （%dim，%dim_O） ：tensor<？x?xf32>
+%1 = 1inalg.generic （indexing_maps =［#ap，#map，#map，#map］，iterator_types =
+［"parallel"，"parallel"］）ins （%argo， %argl，%arg2 :tensor<？x?xf32>，
+tensor<？x?xf32>，
+tensor<？x?xf32>） outs （%0 ：tensor<？x?xf32>）｛
+^Db0 （%in:f32，%in_1： £32， %in_2： £32，%out： £32）：
+%2 = arith.addf %in，%in_1：£32
+%3 = arith.mulf %2，%in_2：£32
+linalg.yield %3：£32
+〕 -> tensor<？x?xf32>
+return %1:tensor<？x?xf32>
+显而易见，经过算子融合，两个循环体被合并为一个，可以减少中间产物%1的存储开销。
+注意：MLIR 官方考虑未来可能会減少使用甚至废弃 linalg-fuse-elementwise-ops 优化，因为该融合优化的效果
+高度依赖于融合前后算子在不同硬件上的运行开销。也就是说，其效果与最终代码运行的硬件环境密切
+相关。因此，更完备的做法是对融合前后的算子开销进行建模分析。
+（2）激进融合
+上述优化主要针对逐元素操作进行了较为基础的融合。这里的逐元素是指一个方法作用
+于一个张量的结果，等同于这个方法分别作用于张量中的每一个元素后再组合的结果。对于
+复杂的情况，开发者还可以实施更为激进的融合策略，示例如代码清单9-20所示。
+代码清单9-20中存在两个循环体：第一个循环体是 linalg.matmul，其输出%tO 的消费者
+并不是 linalg操作，而是tensor.extract_slice（用于从张量中提取效据）操作；tensor.extract_
+slice 操作的输出%6会被另一个 linalg操作消费，而这个 linalg 操作位于第二个循环体 scf.for
+的最内层。显然，前面介绍的 linalg-fuse-elementwise-ops 优化无法处理这种情况，MLIR 提供
+了激进融合优化 test-linalg-greedy-fusion 来专门处理此类场景。
+代码清单 9-20 linalg 算子激进融合示例
+func.func @matmul
+-tensors （%arg0: tensor<？x?x£32>，%arg1：
+tensor<？x?xf32>，%arg2：
+tensor<？x?xf32>）-> tensor<？x?xf32>｛
+8to = 1inalg.matmul ins（%argo，
+%argl:tensor<？x?xf32>，tengor<？x?xf32>）
+outs （%arg2: tensor<？x?xf32>）-> tensor<？x?xf32>
+%c4 = arith.constant 4:index
+%c2 = arith.constant 2:index

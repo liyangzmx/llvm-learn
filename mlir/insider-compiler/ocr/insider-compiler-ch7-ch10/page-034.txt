@@ -1,0 +1,51 @@
+第9章 优化方言
+<Ix3x8x£32>，%output:memref<4x2x8xf32>）（
+1inalg.conv_1d_nwc_wcf
+（dilations = dense<1>：tensor<1x164>，strides = dense<3> ：tensor<1x164>）
+ins （%input，%filter :memref<4x6x3xf32>，memref<1x3x8xf32>）
+outs （%output ： memref<4x2x8xf32>）
+通过调用 mlir-opt 工具并传入 test-linalg-transformn-patters=test-linalg-to-vector-patterns 参
+数对代码清单9-7中的代码进行处理后，linalg 方言降级为 vector 方言，结果如代码清单9-8
+所示。其中，原本的 linalg.con_1d.
+Lnwc_wcf操作被降级为vector 方言中的操作，这样原本大
+量的循环逐元素运算功能将会被几条向量运算代替（9.1.4节还会详细介绍向量化优化的相关
+内容）。
+代码清单 9-8 linalg 方言降级为 vector 方言后的结果
+#map = affine_map<（d0,dl,d2,d3） -> （d0,dl,d3）>
+#nap1 = affine_maps（d0,dl,d2,d3）-> （d3,d2）>
+#map2 = affine_map<（d0,dl,d2,d3）-> （d0,dl,d2）>
+func.func @convld
+_nwc_4x2x8
+_memref （%argo: memref<4x6x3x£32>，%argl: memref
+<1×3x8xf32>，%arg2: memref<4x2x8xf32>）｛
+%c0 = arith.constant O: index
+%cst = arith.constant 0.000000e+00 :f32
+%0 = vector.transfer_read %arg0 ［%c0，%c0，%c0l，%cst（in_bounds = ［true, true，
+true］〕：memref<4x6x3xf32>，vector<4x4x3xf32>
+= vector.transfer_read %arg1 ［%c0，%c0，%col，%cst （in_bounds = ［true, true，
+true］）：memref<1x3x8xf32>，vector<1×3x8xf32>
+%2 = vector.transfer_read %arg2 ［%c0，%c0，%c0l，%cst （in_bounds = Itrue, true，
+true］〕：memref<4x2x8xf32>，vector<4x2×8xf32>
+= vector.extract_strided
+_slice %0
+loffsets = ［0,0,01,sizes = ［4,1,3］，
+strides = ［1,1,1］）：vector<4x4x3xf32> to vector<4x1x3xf32>
+%4 = vector.extract_strided
+Lslice %0 loffsets = I0, 3, 01,sizes = ［4, 1, 31，
+strides = ［1,1,1］）：vector<4x4x3xf32> to vector<4x1x3xf32>
+%5 = vector.extract %1［0］ ： vector<3x8xf32> from vector<1x3x8xf32>
+%6 = vector.extract_strided_slice %2 loffsets = ［0, 0, 01,sizes - ［4,1, 8］，
+strides =［1,1,1］）：vector<4x2x8xf32> to vector<4x1x8xf32>
+%7 = vector.extract_strided_slice %2 loffsets = ［0, 1,01,sizes = ［4, 1,8］，
+strides = ［1,1,1］）：vector<4x2x8xf32> to vector<4x1x8xf32>
+%8 = vector.contract （indexing_maps =［#map，#map1， #map2］，iterator_types =
+［"parallel"，"parallel"，"parallel"，"reduction"］，kind = #vector.kind<add>） %3，%5，
+%6： vector<4x1×3xf32>，vector<3x8xf32> into vector<4x1x8xf32>
+%9 = vector.contract（indexing_maps =［#map， #map1， #map2］， iterator_types =
+［"parallel"，"parallel"，"paralle1"，
+"reduction"］，kind = #vector.kindsadd>） %4，%5，
+%7：vector<4x1x3xf32>，vector<3x8xf32> into vector<4x1x8xf32>
+%10 = vector.insert_strided_slice %8， %2 loffsets = ［0,0, 0］，strides = ［1, 1，
+： vector<4x1x8xf32> into vector<4x2x8xf32>
+%11 = vector.insert_strided_slice %9，%10 loffsets = ［0,1, 01,atrides = ［1, 1，
+11）：vector<4x1x8xf32> into vector<4x2x8xf32>

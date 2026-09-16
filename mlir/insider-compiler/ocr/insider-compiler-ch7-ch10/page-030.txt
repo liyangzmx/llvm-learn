@@ -1,0 +1,33 @@
+第9章 优化方言
+157
+Ihlo
+linalg
+分块、融合变换
+affine
+Loops
+gPu
+std
+vector
+图9-1 linalg 方言最初设计时的降级路线
+其中，linalg 方言的上游是 Ihlo 方言。作为高层次抽象中更接近硬件的表达形式，它负责
+将数据类型映射为内存形式。下游则主要是 scf 方言和 affine 方言。scf方言可进一步降级为
+具体硬件方言（如gpu方言）或通过库函数调用实现；affine 方言则可先进行优化，再降级力
+scf 方言或 vector 方言。这一降级设计思想自提出后持续发展演变，至今仍是MLIR 优化体系
+的重要组成部分。
+当前 linalg 方言的上游方言是tosa 方言，下游是std 方言、affine 方言、scf 方言和 vector
+方言，如图9-2所示。其中，std 方言并不是通常意义上的方言，而是作为标准库存在，它既
+包含社区已有的成熟库函数，也允许开发者出于追求高性能目的自定义开发算法库，并通过
+预编译的方式将其纳人标准库体系。
+tOSa
+linalg
+affine
+std
+scf
+vector
+图9-2 linalg 方言的上下游关系
+开发者可通过工具 mlir-opt 的tosa-to-linalg 参数将tosa 方言降级为 linalg 方言；对于
+Iinalg 方言，则可以通过工具 mlir-opt 的 convert-linalg-to-std、convert-linalg-to-affine-loops 和
+convert-linalg-to-loops，将其进一步降级为不同的下层方言。接下来分别介绍这几种转换。
+注意：开发者可以调用 mlir-opt 工具并传入 convert-elementwise-to-linalg 参数，将 arith 方盲中的多维张量运算
+转换为 linalg 方盲中的逐元素循环处理；或通过 mlir-opt 工具传递 convert-tensor-to-linalg 参数将 tensor 方
+盲中的pad 算子转换为linalg.fill算子，并通过循环实现填充操作。上述两类转换仅实现功能上的等价替换，

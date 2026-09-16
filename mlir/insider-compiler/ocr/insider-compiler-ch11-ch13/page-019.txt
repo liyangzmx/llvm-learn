@@ -1,0 +1,47 @@
+254
+第二部分 MLIR 方言详解
+口
+shuftle：利用寄存器级通信实现线程束内的数据交换。
+口 spgemm_copy：复制稀疏矩阵乘法的描述符或中间结果。
+口
+spgemm_create_descr：创建稀疏矩阵乘法的算法描述符。
+口 spgemm_destroy_descr：销毁稀疏矩阵乘法的描述符并释放关联资源。
+口 spmm_buffer_ size： 计算稀疏矩阵-稠密矩阵乘法（Sparse Matrix-Matrix Multiplication，
+SpMM）所需的临时缓冲区大小。
+口 spmm：执行稀疏矩阵与稠密矩阵的乘法操作。
+口 spmv_buffer_size：确定稀疏矩阵一向量乘法（Sparse Matrix-Vector Multiplication，
+SpMV）所需的临时内存空间。
+口
+口
+口
+spmv：执行稀疏矩阵与向量的乘法。
+spmat_get_size：获取稀疏矩阵的非零元素数量或维度信息。
+subgroup_mma_compute：执行子组级矩阵乘法累加（Matrix Multiply-Accumulate，
+MMA）操作。
+口
+口
+subgroup_mma_constant_matrix：将常量矩阵加载至 MMA 计算单元。
+subgroup_mma_elementwise：对 MMA 操作结果进行逐元素运算。
+subgroup_mma_load.
+_matrix：从内存加载矩阵数据至 MMA 专用寄存器。
+口
+subgroup_mma_store_matrix： 将 MMA 计算结果从寄存器写回内存。
+2. 上下游关系
+gpu 方言的上游有Linalg、affine、vector、scf 方言，下游主要是 1lvm、spirv、nvvm和rocdl
+方言，其上下游关系如图 11-5所示。
+affine
+linalg
+vector
+scf
+gpu
+llvm
+nvvm
+rocdl
+spriv
+图11-5 gpu 方言的上下游关系
+在 linalg 方言中，张量运算（如矩阵乘法、卷积）可以降级为 gPu 方言中的操作。例如，
+Iinalg.matmul 操作可以降级为 gpu.subgroup_mma 操作。同样，在 affine 和 scf 方言中，循环操
+作也可以降级为 gpu方言中的操作。例如，affine.parallel 可以降级为 gpu.launch操作。
+在gpu方言中，部分与硬件平台无关的操作可以降级为 1lvm 方言中的操作，与硬件有关
+的操作则可以直接降级为 nvvm 或rocdl 方言中的操作。此外，gpu 方言还可以降级为 spirv 方
+言，从而生成符合 Vulkan 开放标准的硬件代码。

@@ -1,0 +1,38 @@
+110
+第一部分 MLIR 基础知识
+：RewritePattern （MyOp：：getOperationName （），benefit, context）1）
+/*除了定义匹配锚点操作的模式外，还可以定义匹配任意操作的模式。例如，匹配任意操作的模式可以该置匹配
+类型为MatchAnyOprypeTag，它本质上是一个占位符，在匹配过程中会特处理这个类型*/
+MyPattern （PatternBenefit benefit）
+：RewritePattern （benefit, MatchAnyOpTypeTag （）） 1）
+/*重载match（）和rewrite（）函数，根据模式的锚点操作，match（）会进一步确定匹配操作的信息，比如可以
+要求操作数约束是否包含某一个特质或者某一种接口等*/
+LogicalResult match （Operation* op） const override；
+/*匹配成功后，调用rewrite（）函数完成操作重写，开发者根据业务需要可以删除、更新操作或者增加新的操作
+等*/
+void rewrite （Operation* op, PatternRewriter& rewriter）；
+/*将match（）和rewrite（）函数组合在一起，作为统一入口。注意：基类RewritePattern的
+matchAndRewrite （）就是调用match（）和rewrite（）函数，开发者只需重載match（）和rewzite（）函数，也
+可以直接重载matchAndRewrite （）函数*/
+LogicalResult matchAndRewrite （Operation* op, PatternRewriter& rewriter）；
+〕；
+当然，开发者若要指定匹配操作，可直接让 MyPatter 继承自模板类 OpRewritePattern，该
+模板类接收操作类型作参数。例如，可将模式定义 Struct MyPattem: public OpRewritePattem
+<MyOp>，如此一来，MyPattem 便仅匹配MyOp 操作。
+注意：第5章介绍的 Pass 机制同样能够完成操作匹配，那为何此处还需定义匹配模式来实现操作匹配呢？
+简而盲之，Pass 机制是在操作追历过程中依据操作名字（确切地说是字符串）来实现操作匹配的，匹配
+方法较为简单。而借助匹配模式则能够定义复杂的匹配规则，实现子图的匹配，功能更为强大。通常的
+做法是先使用 Pass 机制定位到对应的锚点操作，然后针对锚点操作的嵌套IR，运用匹配模式进行子图
+匹配，以实现两种匹配方式的协同。
+目前，MLIR 社区提供了3种模式的编写方式，具体如下。
+口通过C++代码直接实现模式匹配：如代码清单6-1所示。
+口通过 TDRR（Table-driven Declarative Rewrite，表格驱动的声明式重写）实现：
+将在 6.1.2 节的示例中具体展示其使用方法。
+口通过 pdll （pdl Language,pdl 语言）实现：其中，pdl侧重于如何定义模式，而
+pdll 则提供了语言规范，它支持 include、constraint等特性。这部分内容将在第12
+章详细介绍。
+这3种模式定义方式均能实现模式匹配与转换。其中，TDRR 和 pdll多用于简单的匹配与
+重写场景，但一些复杂规则无法直接在 TD 中实现，这种情况下可通过编写C++代码来实现。
+6.1.2 重写
+MLIR 社区提供了重写机制的基础能力，支持操作的修改、添加、更新和删除等。开发者
+仅需依据匹配结果，调用重写机制中的相关API 即可完成业务操作。当前，社区中实现重写

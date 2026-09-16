@@ -1,0 +1,36 @@
+78 必 第一部分 MLIR 基础知识
+1/方盲实现接口后，需要将接口注册到方盲中，通常在方盲的构进函数中完成
+AffineDialect：：AffineDialect （MLIRContext *context）•••一
+addInterfaces<AffineInlinerInterface>（）；
+）
+2.使用方法
+在使用方言接口时，需依据方言获取与之对应的接口，随后便可借助该接口来调用接口
+相关的API，具体使用方式示例见代码清单4-12。
+代码清单4-12 方盲接口具体使用方式示例
+//获取方言
+Dialect *dialect = ...
+1/将方盲强制转换为接口
+if （DialectInlinezInterface *interface =dyn_cast<DialectInlinerInterface>（dialect））（
+//强制转换成功，说明该方盲实现了相关的接口，可调用相关接口方法
+••
+方言与方言接口之间并不存在继承关系。实际上，这里是借助 dyn_ cast 的功能实现从方
+言对象到接口对象的转换。这一过程与从 Operation *到具体操作的强制类型转换（参见3.3.2
+节）颇为相似，不同之处在于方言对象本身已包含注册好的接口。所以在执行 dyn_ cast 时无
+须构造接口对象，只需在已注册的接口对象中查询是否包含目标强制类型转换的接口对象。
+若查询到，直接返回该接口对象；若未查询到，则返回空值。
+此外，MLIR 框架针对内联还辅助实现了一个集合类 DialectinterfaceCollection，用于辅助
+访问所有内联相关内容。该集合类能够便捷地找到各类对象所对应的方言，方便开发者通过
+集合对象统一访问方言接口。感兴趣的读者可查阅源码，了解详细信息。
+3. 常见的方言接口
+如4.3.1节所述，方言接口通过C++代码实现，开发者可按需为方言增添接口。在 MILIR
+社区中，常用的方言接口如下。
+口 OpAsmDialectInterface：此接口有两个用途，一是借助该接口判断别名信息，二
+是通过它设置和提取 Resource 成员。
+口 DialectInliner Inter face：该接口为方言提供了内联能力的支持，其中定义了多个关
+键函数。其中，isLegalToInlineO用于界定哪些操作可进行内联，handle TerminatorO
+则用于定义内联时终结符的处理方式。
+口 LLVMTranslationDialectInterface： 该接口用于支持将 MLIR 方言中的操作降级为
+LLVM IR。它定义了两个函数，分别是 convertOperation（ 和 amendOperationO，前
+者用于转换操作，后者用于根据方言属性对操作进行修正。
+口 Datal ayoutDialectInterface： 此接口主要用于定义DataLayout 的条目，并提供验
+证与合并功能。当前主要用于 dlti 方言中。

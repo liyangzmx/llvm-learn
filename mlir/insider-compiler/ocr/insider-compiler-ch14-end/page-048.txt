@@ -1,0 +1,14 @@
+414
+第四部分 MLIR 中的数学知识与应用
+15.6 本章小结
+本章首先介绍了整数规划相关的数学知识与求解算法，涵盖针对等式的高斯消元法、针
+对不等式的傅里叶—莫茨金消元法以及线性规划中的单纯形法、𤨣数规划中的分支定界法；
+接着简要阐述了 MLIR 中鳖数规划的实现情况，着重对无目标可行性求解进行了说明。
+考虑到本章旨在帮助读者理解源码实现，并未对相关数学内容进行深人展开。若读者希
+望深入学习更多专业内容，可阅读相关数学书籍。此外，本章所介绍的是当前 MLIR 中正在
+应用的整数规划求解器。值得一提的是，社区正在研发一款具有多项式时间复杂度的求解器，
+不过目前尚未完善，感兴趣的读者可以查阅相关论文°进一步了解。
+• 参见以下论文：① Sven Verdoolaege 于 2024年发表的 barvinok: User Guide； ② Alexander Barvinok、James E.
+Pommersheim 于 1999年在 New Perspectives in Geometric Combinatorics 杂志上发表的 An Algorithmic Theory
+of Laltice Points in Polyhedra 一文；③ Rui-Juan Jing、Marc Moreno Maza 于 2019年在 ACM Communications
+in Compurer Algebra 杂志上发表的 Computing the Integer Points ofa Polyhedron, L: Algoritm一文。

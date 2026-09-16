@@ -1,0 +1,41 @@
+4 必第一部分 MLIR 基础知识
+Java
+C/C++
+OpenCL
+Objcctivc-C
+CUDA
+Swif
+Java 字节码
+Clang AST
+SwifAST
+SILIR
+MIR IR
+LLVM IR
+Rust
+RustAST
+Julia
+Julia AST
+Julia IR
+图1-1 多语言编译至LLVM IR 的具体过程
+二是，随着技术的不断发展，越来越多的新型硬件应运而生，这些硬件通常应用于特定
+领域，编译器/编译框架需要适配多种硬件。这些领域往往会引人 DSL。在对DSL 进行编译
+优化时，除了需要运用传统的编译优化知识外，一般还需要具备相关的领域专业知识，而这
+一点在 LIVM IR 中通常很难被清晰地表达和有效地优化。以典型的AI框架 TensorFlow 为
+例，它能够在多种环境中运行，如 CPU、TPU （Tensor Processor Unit，张量处理器）或者其他
+环境（如在 Android手机上，但由于资源存在限制，需要进行额外的处理），其编译流程°如
+图1-2所示。
+XLAHLO
+LLVM IR
+Tensor RT
+TensorFlow
+计算图
+nGraph
+Core ML
+TPUIR
+其他
+NNAPI
+其他
+TensorFlow Lite
+图1-2 TensorFlow 的编译流程
+当执行一个 TensorFlow 的计算图时，存在多种可行途径，具体如下。
+e 这是截至作者写作时的流程，目前 TensorFlow 社区正在潮 MLIR 方向改进。

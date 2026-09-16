@@ -1,0 +1,35 @@
+240
+第二部分 MLIR 方言详解
+作。这是因为Phi指令蕴含在MLIR的IR结构中，体现为基本块参数。所以在将 Ilvm方言翻
+译 LLVM IR 时需要对基本块参数进行特处理，直接由基本块参数生成 Phi指令，无须先
+转换为 Phi操作（否则过程冗余且无实际价值）。1lvm方言通常以 “1lvm.”作为这类操作名字
+的前缀。
+（2） LLVM IR 中不支持或者 MLIR 中不存在对应概念的操作
+MLIR 与 LLVMIR 的设计理念并非完全一致，MLIR 将操作视为核心抽象（是“一级公
+民”）。例如，在 MLIR 中，常量在方言中通常被抽象为常量操作，而LLVMIR 中没有与常量
+相关的指令，主要原因在于硬件后端能够直接在指令中支持常量，无须专门定义常量操作。
+对于这种情况，1vm 方言中引入了一些特殊操作（如常量操作），并依据实际情况将常量翻译
+为合法的LLVM IR。除常量外，对于全局变量以及全局变量构造这类由语言层面提供的功能，
+LLVM IR 同样没有明确对应的指令，它们会被翻译为 LLVM IR 中的变量、常量等。此外，还
+有一类在LLVM IR 中特殊存在的操作，如Undef、Poison，它们用于描述指令的特殊状态。
+鉴于这些操作与运行时行为紧密相关，MLIR 中也为其补充了对应的操作，并在翻译为llvm
+方言时添加相应状态。总之，对于这类操作，1lvm 方言通常以“llvm.mlir：”作为命名前缀。
+（3）用于性能优化的内建操作
+LLVM 项目经过20多年的发展，积累了一些为追求极致性能而设计的内建函数，如
+sinO、cosO 等函数，它们通常由LIVM库实现。在Ilvm 方言的翻译过程中可能也需要使用这
+些内建函数，因此可将这些内建函数封装为操作，以便在将 1vm 方言翻译为LLVM IR 时能直
+接调用。Ilvm 方言通常以 “1lvm.intr”作为这类操作名字的前缀。
+11.1.4 降级示例
+假设有一段包含 1lvm 方言操作的待降级代码，具体如代码清单11-3所示。
+代码清单 11-3 包含llvm 方言操作的待降级代码
+module attributes 111vm.data_layout = ""）｛
+11vm.func @test_scalar （%arg0: f32，%arg1:f32） -> £32 （
+%0 = 11vm.fadd %arg0，%argl
+11vm.return %0:f32
+使用 mlir-translate 工具并传人 mlir-to-llvmir 参数对代码清单11-3中的代码进行处理后，
+得到的结果如代码清单 11-4所示。
+代码清单 11-4 降级后的结果
+； ModuleID = 'LLVMDialectModule'
+source_filename = "LIVMDialectModule"
+declare ptr @ma11oc （164）
+declare void Cfree （ptr）

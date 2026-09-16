@@ -1,0 +1,44 @@
+170
+第二部分 MLIR 方言详解
+代码清单9-17 linalg 方中张量逐元素加法的4种写法
+//写法1：使用1inalg•generic和arith.addf组合
+%add = linalg.generic
+ins （%A，%B:tensor<？x?xE32>，tenSOr<？x?xE32>）
+outs （%C:tensor<？x?xf32>）1
+^Db0 （%a： £32，%b：£32，%0：£32）：
+%d = arith.addf %a，%b
+：£32
+linalg.yield %d:E32
+］
+1/写法2：使用linalg.add
+%add = linalg.add ins（%A， %B
+：tensor<？x?xE32>，
+tensor<？x?xf32>） outs（%C：
+tensor<64x256xf32>）-> tensor<？x?xf32>
+1/写法3：使用1inalg.elementwise，指定运算类型为加法
+%add= linalg.elementwise
+kind=#1inalg.elementwise_kind<add>
+ins （%A:tensor<？x?xf32>，%B：tensor<？x?xf32>）
+outs（%C
+：tensor<？x?xf32>）-> tensor<？x?xf32>
+1/写法4：使用1inalg.map，指定它需要映射的操作运算为arith.addf
+%add = linalg.map ｛ arith.addf ｝
+ins （%1hs，%rhs:tensor<64xf32>，tensor<64xf32>）
+outs （8init: tensor<64xf32>）
+9.1.4 优化与变换
+在线性代数算法层，我们可以开展大量优化工作。当前 LLVM 版本中已有数十项优化是
+在linalg 层进行的。本节主要介绍 linalg 方言层常用的几种优化策略，如算子融合、向量化、
+数据分块等，并会简单介绍其他优化策略。
+1. 算子融合
+算子融合是深度学习领域中一种关键的优化手段，其核心是将多个小型计算算子合并成
+一个更大的计算单元，从而减少中间结果存储和访问开销，提高代码的整体运行效率。
+在MLIR 中，算子融合可以在多个层级开展：在高抽象层可以进行基于高级语义的宏观
+算子融合，在低抽象层则可以开展与硬件相关的精细算子融合。由于 linalg 方言的本质是显式
+循环和运算/访存操作的抽象，因此在这一层进行融合有利于算子依赖分析与合并的实施。
+linalg 方言中的 linalg-fuse-elementwise-ops 优化 Pass 是一个在高抽象层进行算子融合的
+典型示例。该优化 Pass 以 linalg.generic 操作为锚点，尝试将两个 linalg.generic 融合为一个
+linalg.generic，具体实现流程如下。
+1）遍历 MLIR 中的算子序列，识别出作为消费者的 linalg.generic 操作，根据其操作数间
+的依赖关系找到对应的生产者。
+2）如果生产者的输出结果在消费者以外的地方被使用，需要将其记录并保存在数组中。
+3）填充4个数组，分别记录消费者和生产者的输人操作数、各操作数对应的内存访问方

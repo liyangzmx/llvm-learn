@@ -1,0 +1,32 @@
+264
+第二部分 MLIR 方盲详解
+口 read.ptx.sreg.cluster.nctaid.［xlylz］：读取集群在 x/y/z 维度上的块数量。
+口 read.ptx.sreg.smid/read.ptx.sreg.nsmid：读取当前SM的ID 以及GPU 中SM的数量。
+口 read.ptx.sreg.clock/read.ptx.sreg.clock64：读取高精度时钟计数。
+read.ptx.sreg.envreg*：读取特的环境寄存器值（具体含义依赖于实现和硬件）。
+（5）集群操作
+集群操作是 Hopper 架构引人的集群级别的同步和通信原语，常用操作说明如下。
+cluster.arrive/cluster.arrive.relaxed：线程块可通过此操作宣告到达集群屏障，其
+relaxed版本具有更宽松的内存顺序保证。
+口 cluster.wait：当前线程块等待集群屏障满足条件。
+griddepcontrol.wait：等待网格依赖关系满足，用于管理依赖网格的启动。
+griddepcontrol.launch.dependents：在当前网格满足条件时，启动其依赖的网格）。
+（6） 特功能与调试支持
+特殊功能与调试支持操作用于执行特定硬件功能或辅助程序调试，常用操作说明如下。
+口 inline_ptx：支持在 MLIR 中嵌人原始的PTX汇编代码，用于访问 nvvm 方言未直
+接暴露的底层指令或特定优化。
+口 setmaxregister：提示编译器限制函数使用的寄存器数量。
+口 breakpoint：触发调试断点，用于程序调试。
+口
+tcgen05.*
+：一组与 Hopper 架构下 Tensor Core 特定内存管理和操作有关的底层原
+语，如分配、提交、复制、加载、存储、等待、栅栏等。这类指令通常由编译器
+生成，直接使用的情况较少。
+2.上下游关系
+如图 11-7所示。
+nvm 方言的上游方言是gpu 方言和 nvgpu方言，下游方言是 llvm 方言，其上下游关系
+8Pu
+nvgpu
+nvvm
+Ilvm
+图11-7 nvvm 方言的上下游关系

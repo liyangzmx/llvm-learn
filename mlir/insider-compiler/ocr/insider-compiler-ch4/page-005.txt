@@ -1,0 +1,35 @@
+70 第一部分 MLIR 基础知识
+4.1.2 MLIR 中的常见谓词
+MILIR 框架定义了众多基础谓词，方便开发者直接使用。按照谓词的作用对象进行划分，
+可将谓词分为类型谓词和属性谓词。鉴于谓词数量较多，下面仅列举几个常见谓词，其他谓
+词读者可参考源码。
+1.类型谓词
+类型谓词用于对类型进行约束，常见的约束如下。
+（1）基础类型约束
+以内建方言所涉及的类型为例，每种类型都有相应约束。比如对于整数类型，提供的谓词
+有11、I8、116、132、I64、1128，分别表示长度为1、8、16、32、64、128位的整数；对于无符
+号和有符号整数类型，提供的谓词分别为UI1、UI8、UI16、U132、U164、UI128以及SI1、SI8、
+SI16、S132、SI64、SI128；对于浮点数类型，提供的谓词有 AnyFloat、F16、F32、F64、F80、
+F128、BF16、TF32、F8E4M3FN、F8E5M2、F8E4M3、F8E4M3FNUZ、F8E4M3B11FNUZ、
+F8ESM2FNUZ、F8E3M4。当然，index、complex、memref、tensor 等类型也都有对应的谓词，
+如 Index、AnyComplex、ODTensorOf、IDTensorOf、2DTensorOf、3DTensorOf、4DTensorOf、
+AnyMemRef、AnyNonORankedMemRef、I1MemRef、I8MemRef、116MemRef、132MemRef、
+I64MemRef、BF16MemRef、F16MemRef、F32MemRef、F64MemRef等。
+（2）复合类型约束
+复合类型约束方便对操作接收多种类型作为参数的情况进行约束。例如，SignlessIntegerLike
+表示任意的有符号整数或者索引类型，实际上它是SII、SI8、SI16、SI32、SI64、SI128、
+Index 和任意长度有符号整数约束的组合。类似还有 FloatLike、SignlesslntegerOrFloatlike、
+SignlessIntegerL ikeOfAnyRank、BoolL ikeOfAnyRank 等复合类型约束。
+2. 属性谓词
+与类型谓词类似，属性谓词也可分为两类。
+（1）基础属性约束
+同样内建方言所涉及的属性为例，大多数属性都有相应约束。例如对于整数属性，提
+供的谓词有11At、I8At、116At、132Att、164At、1128At，分别表示长度为1、8、16、
+32、64、128位的整数；对于无符号和有符号整数属性，提供的谓词分别为UIIAtr、UI8At、
+UI16Atr、U132Atr、U164Attr、UI128Attr以及SI1Atr、SI8At、SI16Attr、S132Atr、SI64At、
+SI128At。除此之外，还有针对浮点数属性、字符串属性、单元属性、字典属性的谓词，如
+F32Atr、F64Atr、StrAttr、UnitAttr、DictionaryAttr 等。
+（2）复合属性约束
+复合属性约束方便设置操作接收满足多种条件的属性。例如，若要求一个属性输人为整数
+数组，且第N个元素的值必须等于一个确定的值，可使用 MLIR 已定义的 IntArrayNthElemEg
+属性谓词。类似的复合属性还有很多，读者可参考源码进一步了解。

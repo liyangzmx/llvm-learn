@@ -1,0 +1,61 @@
+296
+第三部分 MLIR 实战项目剖析
+132），%argl:ltt.ptrs£16> （tt.divisibillty = 16 : 132），%arg2: Itt.Ptrs£16> （tt.
+divisibility = 16 :132），%arg3：
+132 （tt.divisibility = 16 : 132），%arg4: 132 （tt.
+divisibility
+= 16
+：132），%arg5：
+132 （tt.dlvislbdlity = 16 :132），%arg6:132 （tt.
+divisibility
+= 16：132），%arg7：
+132 （tt.dlvialbility = 16 ：132），%arg8: 132 （tt.
+divisibility = 16 : 132）） attributes（noinline = false）｛
+%0 = tt.make_range （end = 128 ：132,atart = 0：132）：tensor<128x132>
+1oc（#10c1）
+%1 = tt.make_range （end = 256 ：132，start = 0：132）：tensor<256x132>
+1oc （#10c2）
+%2 = tt.make_range （end = 64:132,start = 0:132）：tensor<64x132> 1oc（#10c3）
+%3 = tt.expand_dims %0 （axis = 1:132）：tensor<128x132> -> tensor<128x1xi32>
+1oc（#10c4）
+%4 = tt.splat %arg6 :132 -> tensor<128x1x132> 1oc（#10c5）
+%5 = arith.muli %3，%4：tensor<128×1xi32>1oc（#10c5）
+%6 = tt.splat %argO ：！tt.ptr<f16> -> tensor<128x1x!tt.ptr<£16>> 1oc（#10c6）
+%7 = tt.addptr %6，
+：tensor<128x1x!tt.ptr<f16>>，tensor<128x1x132> 1oc（#10c6）
+%8 = tt.expand_dims
+｛axis=0:132）：tensor<64xi32> -> tensor<1x64xi32>
+1oc （#10c7）
+%C1_132 = arith.constant 1 :132 10c（#10c8）
+%cst = arith.constant dense<1> ：tensor<1x64x132> 1oc（#10c8）
+%9 = arith.muli %8，%cst ：tensor<1x64xi32> 10c（#10c8）
+%10 = tt.broadcast %7
+： tensor<128x1x!tt.ptr<f16>> -> tensor<128x64x!tt.
+ptr<f16>> 1oc（#10C9）
+%11 = tt.broadcast %9 :tensor<1x64xi32> -> tensor<128x64x132> 10c（#10c9）
+%12 = tt.addptr %10，%11:tensor<128x64x!tt.ptr<f16>>，tensor<128x64x132>
+1oc（#10c9）
+%13 = tt.expand_dims %2 ｛axis = 1 ：132）：tensor<64x132> -> tensor<64x1x132>
+1oc（#10c10）
+%14 = tt.splat %arg7:132 -> tensor<64x1xi32> loc （#10c11）
+%15 = arith.muli %13，%14:tensor<64x1xi32> 1oc （#1oc11）
+%16 = tt.splat %arg1：！tt.ptr<f16> -> tensor<64x1x!tt.ptr<f16>> loc （#10c12）
+%17= tt.addptr %16，%15:tengor<64xlx!tt.ptr<f16>>，tensor<64x1x132>
+1oc （#10c12）
+%18
+= tt.expand_dims %1 （axis = 0：132）：tensor<256x132> -> tensor<1x256x132>
+loc（#10c13）
+%c1_132_0 = arith.constant 1:132 1oc（#10c14）
+%cst_1 = arith.constant dense<1>：tensor<1x256x132>10c（#10c14）
+%19 = arith.muli %18， %cst_1 :tensor<1x256x132> 10c（#10c14）
+%20 = tt.broadcast %17：tensor<64x1x!tt.ptr<f16>> -> tensor<64x256x!tt.
+Ptr<f16>> 10c （#10C15）
+%21 = tt.broadcast %19 :tensor<1x256x132> -> tensor<64x256xi32> 10c（#10c15）
+%22 = tt.addptr %20，%21:tensor<64x256x!tt.ptr<f16>>， tensor<64x256x132>
+%23 = tt.cal1 @"zeros__Occonstexpr_（constexpr_128_，constexpr_256_）__1cconstexpr_
+fp32_"（）：（）-> tensor<128x256xf32> 1oc（#10c16）
+%c0_132 = arith.constant 0:132 10c（#10c17）
+%c64_132 = arith.constant 64 :132 1oc（#10017）
+%24 = arith.bitcast %c0_132 :132 to 132 10c（#10c17）
+%25 = arith.bitcast %arg5 : 132 to 132 loc（#10c17）
+%26 = arith.bitcast %c64_132 :132 to 132 10c（#10c17）

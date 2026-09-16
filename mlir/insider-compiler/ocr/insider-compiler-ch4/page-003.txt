@@ -1,0 +1,47 @@
+68冬
+第一部分 MLIR 基础知识
+class F<int width>
+：Type<CPreds"s_self.isF" # width # "（）">，
+width #"-bit float"，"：：mlir：：Floatrype">，
+Buildablerypes"$_builder.getF" # width # "Type（）">（
+int bitwidth = width：
+〕
+1/F16示例
+def F16 :F<16>；
+单4-3所示。
+使用 mlir-tblgen 工具对代码清单4-2进行编译，生成F16对应的完成记录类，如代码清
+代码清单4-3 F16对应的完成记录类
+//F16的记录
+def F16 （/* Constraint IypeConstraint Type BuildableType F，是F16的继承记录信息*/
+Pred predicate = anonymous_35；
+11谓词对应的记录类
+string sumary = "16-bit float"；
+//筒单描述
+string cppClassName = "：：mlir：：Floatrype"；
+/1cpp类名
+string description = ""i
+//描述信息
+string builderCal1 = "$_builder.getF16Iype （）"；1/对应的类型对象构造函数
+int bitwidth = 16：
+1/浮点数位宽
+〕
+//F16的调词
+def anonymous_35 ！
+//该谓词用于判断当前类型是否为16位浮点数类型
+string PredExPr = "（S_self.1sF16（））"；
+再如，MyOperation 操作可直接应用F16、F32、F64等类型约束。MyOperation 具有
+arguments 和 results 字段，分别代表MyOperation 的输人与输出。MyOperation 操作的示例代
+码如代码清单 4-4所示。
+代码清单4-4 MyOperation 操作的示例代码
+1/在MyDialect中定义操作MyOperation
+def MyOperation :MyDialect_Op<"wyoperation"，［Purel>（
+1/操作数有两个，分别是1hs和rhs，类型约束分别为F16和E32
+let arguments = （ins F16:S1hs,F32:Srhs）；
+1/操作的返回值，类型约束为F64
+let results = （outs F64:Sresult）；
+arguments 字段表明MyOperation 操作拥有两个参数，分别为 Ihs和rhs，它们的类型约束
+分别是F16 和F329
+'； results 字段表示 MyOperation 的输出变量为 result，类型约束为 F64。
+3. 验证机制的生成与执行
+利用 mlir-tblgen 工具对代码清单4-4编译，生成的C++代码与3.3 节中的addi操作类似。
+P16和F32 是MLIR 社区定义的浮点数类型，其类型为：mlir:FloatIype，宽度分别为16位和32位。

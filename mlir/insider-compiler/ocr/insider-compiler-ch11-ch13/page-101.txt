@@ -1,0 +1,52 @@
+第13章 Triton DSL 的设计与编译优化 337.
+tensor<128x128x£32，#tz1ton_gpu.nvidta_mma< （vers1onMajor = 2, vers1onMinor = 0，
+warpsPerCTA = ［4,1］，InstrShape = ［J］ ）>>，132,132
+）
+tt.return
+］
+】
+接着为循环体中新生成的指令设置调度阶段后，调度结果如代码清单 13-43所示。
+代码清单 13-43 为循环体中新生成的指令设置调度阶段后的调度结果
+---- Ops in stage 0
+cluster: 1：
+%21 = triton_gpu.async_commit_group %20
+cluster:1：
+%28 = triton_gpu.async_commit_group %27
+cluster：
+1：
+%20 = triton_gpu.async_copy_global.
+_to_local %arg6，%19:tensor<128x32xltt.Ptr<£16>，
+#triton_gpu.blocked<（sizePerThread - ［1,4］，threadsPerWarp = ［4,81,warpsPerCTA
+= ［4,1］，order = ［1,0112> -> <128×32xf16，#triton_gpu.shared<（vec = 8,pezPhase
+=2,maxPhase = 4,order = ［1, 0］，hasleadingoffset = falsel>，#triton_gpu.shared_
+memory，
+mutable>
+%27 = triton_gpu.async_copY_global_to_local %arg7，%26 mask %cst_1 other %cst_2
+：tensor<32x128xltt.Ptrsf16>，#riton_gpu.blockedslsizePerThread = ［1, 41，
+threadsPerWarp = ［1，
+32］，warpsPerCTA = ［4,11,order = ［1, 0112>-> <32×128xf16，
+#riton_gpu.shared<（vec = 8,perPhase = 1,maxPhase = 8, order = ［1, 01，
+hasleadingoffset = false）>，#triton_gpu.shared_memory,mutable>
+---- Ops in atage 1
+Cluster: 2：
+%22 = triton_gpu.async_wait %21
+（num =0:132）
+cluster:2：
+%30 = triton_gpu.memdesc_subvlew %11［%18，%c0_132_7，%c0_132_71：Itt.
+memdesc<2×32×128xt16，
+#triton_gpu.shared<lvec = 8, perPhase - 1, maxPhase - 8，
+order = ［1,0］，hasLeadingoffset = false）>，#triton_gpu.shared_memory, mutable> ->
+！tt.memdesC<32×128xf16，#triton_gpu.shared<（vec = 8,perPhase = 1, maxPhase = 8，
+order - ［1,0］，hasleadingoffset = false）>，#triton_gpu.shared_memory, mutable>
+cluster: 2：
+%29 = triton_gpu.async_wait %28 （num = 0:132）
+cluster: 2：
+%23 = triton_gpu.memdesc_subview %10［%18，%c0_132_6，%c0_132_61：！tt.
+memdesC<2x128x32xf16， #tr1ton_gpu.shared<lvec = 8, perPhase - 2, maxPhase = 4，
+order = ［1,01，hasLeadingoffset = false）>，#triton_gpu.shared_memory,mutable>->
+Itt.memdesc<128×32xf16，#triton_gpu.shared<（vec = 8, PerPhase = 2, maxPhase = 4，
+order = ［1,0］、hasLeadingoffset = false）>，#triton_gpu.shared_memory, mutable>
+---- Ops in atage 2
+cluster: 0：
+833 = tt.dot 825,832,8arg8:tensor<128x32xf16，#triton_gpu.dot_op<lopIdx = 0，
+Parent = #triton_gpu.nvidia_mma<（verslonMajor = 2, versioninor = 0,warpsPerCTA

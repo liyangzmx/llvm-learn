@@ -1,0 +1,32 @@
+194
+第二部分 MLIR 方言详解
+Matrix Extension，可伸缩矩阵扩展）硬件相关的 arm-sme 操作。
+口 Ilvm 方言：vector 方言的所有操作均可降级为 1Ivm 方言中的对应操作。
+口 spirv 方言：vector 方言的所有操作均可降级为 spirv 方言中的对应操作。
+注意：affine 方盲作为 vector 方盲的上游，其主要作用是什么？前面提到，使用 vector 方盲时需避免进行循环相
+关优化，而affine 方盲的主要目的恰恰是进行循环相关优化，那么图9-8是否存在错误？实际上，affine
+方盲中有一项名为“自动向量化”的优化，其目的是充分利用 vectr 方言，如将 affine 方言中的load.
+store 等操作提升为 vector 方盲中的transfer_read、transfer_ write 操作。
+9.3.4 优化与变换
+（1）优化
+vector 方言提供了两种优化方式，具体说明如下。
+口 lower-vector-mask： 当 vector 方言中的 transfer_read、transfer_write、gather操作
+与 mask 操作组合使用时，该优化可消除 mask 操作。
+lower-vector-multi-reduction：此优化可将 vector 方言中的 multi_reduction 操作
+降级为成本更低的其他 vector 方言操作，如transpose 操作等。
+（2）变换
+vector 方言提供了28种变换，操作，其中有的用于降级过程，有的则用于操作变换，具
+体说明如下。
+cast_away_vector_leading_one_dim：若 vector 方言中的某些操作的输人为多维向
+量类型（如 insert、insert_strided_slice、extract_strided_slice、transfer_read、transfer_
+wtite、contract、constant_mask以及逐位操作）且第一维向量长度为1时，通常可删
+除第一维，以简化原操作。必要时可插人 shape_cast 操作，以确保向量类型一致。
+drop_unit_dims_with_shape_cast： 针对 vector、scf方言里的部分操作，当输人
+为多维向量类型（如scf方言中的for 操作、vector 方言中的 transpose 操作和逐
+位操作）且某些维度的向量长度为1时，通过插人 shape_cast操作进行类型转换，
+能够简化原有的计算逻辑。
+口 fold_arith _extension：在 vector 方言的contract操作里，当其操作数使用了 arith
+方言的extf、extsi操作时，该变换能够直接使用原始类型。这是因为在部分后端
+中，contract 操作可直接利用硬件的混合精度计算能力。
+elementwise_to_vector：用于将 arith 方言中的 mulf、muli操作转化为 vector 方言
+中的 outerproduct 操作。

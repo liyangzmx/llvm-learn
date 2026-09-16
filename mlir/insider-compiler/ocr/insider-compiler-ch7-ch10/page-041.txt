@@ -1,0 +1,41 @@
+168%
+第二部分 MLIR 方言详解
+当酸熙泵教为2材，活化蓝1中相命子空门的同距变 2，則第1个食口随化相
+到的值是11；水平移动一步（步长为2）后，发现池化窗口超出了原输人矩阵的大小，超出
+的報分以0報充，第2个留口（？9池化后获取到的僅为1。以此类糖，顺终得到的结果
+11 11/。
+代码清单9-15所示。
+linalg 方言有3种池化策略：取最大值、取最小值、求和。linalg max 池化操作的示例如
+代码清单 9-15 linalg max 池化操作的示例
+func.func egeneralize_pooling_nwc_max_f32 （%input: tensor<1×16x1xf32>，
+%shape：
+tensor<2xf32>，%output: tensor<1x4x1xf32>）-> tensor<1x4×1xf32>（
+%0 = 1inalg.pooling_nwc_max （dilations = dense<［2］>：tensor<1xi64>， strides =
+dense<［4］>： tensor<1xi64>｝
+ins （%input，%shape :tensor<1x16x1xf32>，tensor<2xf32>） outs （%output:tensor
+<1×4×1x£32>） -> tensor<1x4x1xf32>
+return %0: tensor<1x4x1xf32>
+通过调用 mlir-opt 工具并传入 mlir-opt -linalg-generalize-named-ops -one-shot-bufferize -convert-
+linalg-to-loops 参数编译代码清单9-15 中的代码后，得到的结果如代码清单9-16所示。
+代码清单 9-16 降级为 scf 循环后的结果
+func.func @generalize_pooling_nwc_max_f32 （%arg0:tensor<1x16x1xf32>， %argl：
+tensor<2xf32>，%arg2: tensor<1x4x1xf32>）-> tensor<1x4x1xf32>（
+%c2 = arith.constant 2: index
+%c4 = arith.constant 4:index
+%c1 = arith.constant 1: index
+%c0 = arith.constant 0: index
+%0 = bufferization.to_memref %argo: tensor<1x16x1xf32> to memref<1×16x1xf32，
+strided<［？，？，？］，offset：？>>
+%1 = bufferization.to_memref %arg2: tensor<1x4x1xf32> to memref<1x4x1xf32，
+strided<［？，？，？］，offset：？>>
+%alloc = memref.alloc（）（alignment = 64：i64）：memref<1x4x1xf32>
+memref.copy %1，%alloc: memref<1x4x1xf32,strided<［？，？，？］，offset：？>> to
+memref<1x4x1xf32>
+scf.for %arg3 = %c0 to %cl step %cl（
+scf.for %arg4 = %c0 to %c4 step %cl（
+scf.for %arg5 = %c0 to %cl step %cl｛
+scf.for %arg6 = %c0 to %c2 step %cl |
+%3 = affine.apply #map （%arg4，%arg6）
+%4 = memref.load %0 ［%arg3，%3，%arg5］：memref<1x16x1xf32,strided<［？，？，
+？］，offset：？>>
+1/ 取8个数，［0，10,2,4,6,8,10,12,14），0］

@@ -1,0 +1,33 @@
+270
+冬
+第二部分 MLIR 方言详解
+any_op 中，%argo、%0均为操作类型的句柄。若要获取值对象，可以通过 transform.get_result
+%0［0］来实现。值对象可作为函数调用的参数或者操作对象的操作数。
+由于 transform方言能够提供更细粒度的控制，因此其应用范围也愈发广泛。除了前面提
+到的针对特定场景的优化外，MLIR 社区文档还提供了基于 transform 方言的代码调度实现®，
+此外，该方言还可用于调试、分析等场景，感兴趣的读者可参考相关资料°。
+12.1.2 transform 方言的扩展实现
+MLIR 框架在设计之初就考虑到如何为下游编译器开发者提供便利，使其能够更轻松地对
+上游社区代码进行扩展。3.4.2节已详细介绍过方言扩展的具体原理，transform 方言正是基于
+该机制来允许编译器开发者对其进行扩展。
+transform 方言的实现中提供了一个基类 TransformDialectExtension。该基类定义了一些方
+法，以便于为 transfor方言添加操作和类型。在添加过程中还需进行一些验证工作，比如不
+允许重复添加相同的操作和类型等。其他希望对操作进行细粒度控制优化的方言便可通过继
+承 TransformDialectExtension 类来实现自身的变换操作。MLIR 社区已有多种方言实现了自身
+的变换操作，例如，linalg 方言通过 LinalgTransformDialectExtension 类为 transform 方言添加
+了一系列专用变换操作。transform 方言扩展的继承示意图如图 12-2所示。
+DialectExtension
+TransformDialectExtension
+Linalg TransformDialectExtension
+AffineTransformDialectExtension
+SCFTransformDialectExtension
+图12-2 transform 方言扩展的继承示意图
+注意：为何各个方盲都借助方盲扩展机制将变换操作定义在 transform 方言中，而非定义在自身方盲内，或者另
+行定义一个新方盲来管理这些变换操作呢？
+在实际工作中，对于变换操作来说，将其作为 transform 方言的扩展进行实现，最主要的原因是 transfom
+方盲的处理稍微有一些特殊，它需要借助 transform-interpreter 对变换IR 进行解释执行，因此将所有的变
+换操作注册到 transform 方言中，可以直接复用 transform-interpreter 实现代码。
+对于非变换操作，通常通过定义一个新的方盲来管理方盲扩展操作，这样做既能保持自研代码的干净、
+鳖洁，又能表达和被扩展方言的关系，方便更新依赖的上游社区代码。
+•参见 https://mlir.llvm.org/docs/Tutorials/transform/，2025年3月访问。
+◎ 参见 htps://dl.acm.org/doi/pdf/10.1145/3696443.3708922，2025年3月访问。

@@ -1,0 +1,44 @@
+第9章 优化方言 必175
+3）沿w方向将输人向量展开，从中提取待计算数据。每次提取一个大小等于卷积核宽
+度的子向量，每次滑动步长为卷积核移动步长，依次得到输人向量、 、“、L。
+4）按相同滑动步长获取对应的子卷积核向量及、及、…、Rno
+5）使用 vector.outerproduct 计算每个子输人向量和子卷积核的积结果O、0z、“、0m，
+并将结果依次累加。该过程可表示为O。=工，*R。+0。-，其中O。=0，“*”为卷积操作。
+6）使用 vector.transfer_write 操作将最终累加结果写回结果张量。
+（1）标量循环降级分析
+代码清单9-22 是linalg操作向量化的一个示例，该示例实现了一维卷积功能。其中输人
+张量为11xt32 的一维张量，卷积核为 4xt32 的窗口张量，输出结果为 8x32 的张量。
+代码清单 9-22
+：linalg 操作向量化示例
+func.func @convld
+_8_tensor （%input: tensor<11xf32>，%filter: tensor<4xf32>，%output：
+tensor<8xf32>）-> tensor<8xf32>
+%0 = 1inalg.conv_1d ins （%input，
+%filter :tensor<11xf32>，tensor<4xf32>）
+outs （%output :tensor<8xf32>）-> tensor<8xf32>
+return %0:tensor<8xf32>
+通过调用 mlir-opt 工具并传人 -one-shot-bufferize-convert-linalg-to-loops 参数对代码清
+单9-22 中的代码进行处理后，该代码会被降级为如代码清单9-23所示的两层 scf.for操作。其
+中，外层循环的循环次数是8次，内层循环的循环次数是4次，总共需要完成32次循环迭
+代。每次循环都需要完成3次内存读取操作、2次标量计算操作、1次内存写人操作，核心循
+环共包含 192条运算指令。
+代码清单 9-23
+降级为 scf 方言后的结果
+#map = affine_map<（d0,d1） -> （d0 + d1）>
+module ｛
+func.func econvld_8_tensor （%argo: tensor<11xf32>，%argl: tensor<4xf32>，%arg2：
+tensor<8xf32>）-> tensor<8xf32>｛
+%c4 = arith.constant 4: index
+%c1 = arith.constant 1:index
+%c8 = arith.constant 8:index
+%co = arith.constant 0:index
+%0 = bufferization.to_memref %argl :tensor<4xf32> to memref<4xf32,strided<［？］，
+offset： ？>>
+%1 = bufferization.to_memref %argo : tensor<11xf32> to memref<11xf32, strided
+<［？］，offset：？>>
+%2 = bufferization.to_memref %arg2:tensor<8xf32> to memref<8xf32,strided<［？］，
+offset：？>>
+%alloc = memref.alloc（） ｛alignment = 64 ：164）：memref<8xf32>
+memref.copy %2，%alloc:memref<8xf32,strided<［？］，offset：？>> to memref<8xf32>
+Bcf.for %arg3 = %c0 to %c8 step %cl （
+Bcf.for %arg4 = %c0 to %c4 step %c1 |

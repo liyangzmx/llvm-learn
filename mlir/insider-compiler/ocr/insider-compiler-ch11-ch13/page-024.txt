@@ -1,0 +1,34 @@
+第11章 目标输出方言必 259
+1.部分操作概述
+nvgpu 方言中的操作可以分为6类，具体说明如下。
+1）异步内存操作：包括 device_asyne_copy（发起昇步设备内存传输）、device_async_
+create_group（创建昇步操作组，用于批量管理）、device_async_wait（等待昇步操作完成）。
+2）内存屏障同步操作：包括 mbarrier.create（创建内存屏障对象）、mbarrier.ini（初始化
+屏障预期计数），mbarrier.arive.*（屏障到达操作）、mbarrier.test.wait（屏障等待操作）。
+3）Tensor Core 矩阵运算：包括 mma.sync（执行标准矩阵乘加运算）、mma.sp.sync（执行
+稀疏矩阵运算）。
+4） Tensor Memory Access 操作：包括 tma.create.descriptor（创建描述符）、tma.prefetch.
+descriptor（预取描述符）、tma.async.load/store（异步加载存储）。
+5） 特殊数学运算操作：rcp（用于快速倒数的近似运算）。
+6） 数据加载操作：ldmatrix（用于将矩阵分块加载至寄存器）。
+2. 上下游关系
+nvgpu 方言上游关系和gpu 方言相同，下游方言为nvvm 方言，其上下游关系如图11-6
+所示。
+affine
+linalg
+vector
+scf
+nVgPU
+nvvm
+图 11-6 nvgpu 方言的上下游关系
+3.优化和变换
+nvgpu 方言只提供了一个优化 Pass，即 nvgpu-optimize-shared-memory，用于对 NVIDIA
+GPU 的共享内存访问模式进行自动优化，以解决bank 访问冲突问题。在GPU 的共享内存中，
+bank（存储体）被设计成多个并行的存储单元，每个 bank 在同一时间可以响应一个访问请求。
+当多个线程同时访问同一个bank的不同地址时，就会导致bank 冲突，使这些访问被强制序
+列化，从而降低内存带宽利用率。nvgpu-optimize-shared-memory优化可调整共享内存的访问
+模式，从而减少bank冲突。
+下面通过代码示例简单演示该优化的工作过程。待优化的代码如代码清单11-9所示。
+代码清单 11-9 待使用 nvgpu-optimize-shared-memory 优化的代码
+%smem = gpu.dynamic_shared_memory :memref<128x128xf32,3>
+&val = load &smem ［&threadIdx.x，&threadIdx.y］：£32

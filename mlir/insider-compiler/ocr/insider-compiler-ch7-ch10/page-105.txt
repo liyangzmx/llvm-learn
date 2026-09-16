@@ -1,0 +1,38 @@
+232
+必
+第二部分 MLIR 方言详解
+shape 方言定义的操作较多，大致可划分为如下6类。
+1）计算：包括 add（执行加法运算）、concat（实现形状的连接合并）、div（进行除法运算）、
+mul（执行乘法运算）、max（取最大值）、min（取最小值）、meet（求交集）。
+2）创建和转换：包括 any（生成 shape 或 tensor类型的组合对象）、broadcast（生成使用
+两个或多个形状类型进行广播后的新对象）、const_shape（创建常量的shape 对象）、const.size
+（创建常量的 size 对象）、const_witness（创建常量的witness 对象）、fom_extent_tensor（依
+据tensor 对象创建 shape 对象）、from_extents（根据标量创建 shape 对象）、index_to_size（将
+builtin 方言中的 index 对象转换 shape 方言中的size 对象）、size_to_index（将 shape 方言中
+的size 对象转换为builtin 方言中的 index 对象）、to_extent_tensor（把 shape 对象或 tensor 对
+象转换成由索引构成的 tensor 对象）、shape_of（依据 value 对象或者 shape 对象创建 shape 对
+象或者 tensor 对象）、split_at（将 shape 对象或 tensor 对象在给定索引处分割成两个对象）、
+value_as_shape（根据 value 对象创建 shape 对象）、with_shape（根据 value 对象和 shape对象
+构造新的value 对象）、reduce（对 shape 对象列表进行化简）。
+3）查询和判断：包括 dim（获取某一维度的长度）、get_extent（取 shape 对象某一维的
+元素个数或者获取 tensor 对象的索引）、rank（获取维度数量）、is_broadcastable（判断是否可
+以广播，返回 il类型的对象）、num_elements（获取 shape 对象的总元素个数或者获取tensor
+对象的索引）、shape_eq（判断 shape对象是否相等，返回il类型的对象）、value_of （返回
+value 对象中的值字段）。
+4） 函数：包括 func（定义函数）、return（函数的返回操作）、yield（函数的终止操作）、
+function_library（封装一个 func 操作以及一个额外的形状函数映射操作）。
+5）证据类型处理：包括 assuming（若 witness 类型对象为真，则执行该操作所包含的区
+域）、assuming_all（实现多个 witness 对象的逻辑与运算）、assuming_yield（assuming 操作的
+终止操作）、cst_broadcastable（判断形状是否可广播，返回 witness 对象）、cst_eq（判断两个
+形状对象是否相同）、cstr_require（判断条件是否为真，返回 witness 对象）。
+6） 其他操作：debug_print 操作用于在测试或验证过程中输出 shape 信息。
+注意：除非明确说明，否则所有返回形状且以形状为输入的函数，只要任一操作数是无效形状，则返回无效形状。
+这一机制避免了因单次验证失败而标记多个错误的情况。
+2.上下游关系
+shape 方言的上游来自外部输人或者通过编译优化添加的shape 方言操作，用于推断
+tensor 的形状；该方言的下游主要是 tensor、scf和 arith 方言的组合。如图10-9所示。
+shape
+tensor
+scftarith
+图10-9
+shape 方言的上下游关系

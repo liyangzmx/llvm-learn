@@ -1,0 +1,37 @@
+第10章 结构方言与数据方言 心233
+3. 优化
+目前，shape 方言提供了3种优化方式，具体说明如下。
+1）outline-shape-computation：把形状计算逻辑从主流程中提取出来，形成一个新的
+shape 方言中的func操作。该优化 Pass 主要用于处理其他 Pass 尚未覆盖的细粒度形状问题，
+所以需暂时“移除”具体的形状计算过程，以便能与其他优化 Pass 兼容。此外，当代码从一
+种方言转换为另一种方言后，可能需要重新计算形状，然而新的方言或许不支持形状计算逻
+辑，通过提取这样的 func 操作，就能够在新方言中完成形状计算。
+2） remove-shape-constraints：用实际的结论类型替换 shape 方言中所有的cstr操作。
+3） shape-to-shape-lowering：用于将 shape 方言降级为 arith、scf 方言。
+4. 降级示例
+下面展示 shape 方言到 arith 方言的降级过程，示例如代码清单 10-16所示。
+代码清单 10-16 shape 方盲到 arith 方言的待降级代码
+func.func @binary_ops （%lhs :index，%ths :index）！
+%sum = shape.add %lhs，%rhs
+：index,index -> index
+%product = shape.mul %lhs，
+%rhs:index,index -> index
+return
+］
+使用 mlir-opt 工具并为其传入 convert-shape-to-std参数对代码清单10-16中的代码进行降
+级处理后，所得到的结果如代码清单 10-17所示。
+代码清单 10-17 代码清单 10-16 中的代码降级后的结果
+module （
+func.func @binary_ops （%arg0: index，%argl:index）1
+%0 = arith.addi %argo，%argl :index
+%1 = arith.muli %argo， %argl :index
+return
+）
+10.2.9 math 方言
+math 方言旨在为高性能的数据计算提供基础的数值计算操作集合。该方言定义了 abs、
+asin、atan、ctz 等操作，不仅适用于标量，也适用于向量或张量类型。默认情况下，针对向
+量和张量类型的运算将按元素进行处理。
+1. 上下游关系
+math 方言所定义的操作相对较为高级，它可以被一些方言的复杂操作（如 complex 方言）
+在优化或者降级时依赖。math 方言中的操作既可以降级为 Ilvm 方言，也可以借助 libm 库来
+实现降级。math 方言的上下游关系如图10-10所示。

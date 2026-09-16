@@ -1,0 +1,45 @@
+364
+必
+第三部分 MLIR 实战项目剖析
+#blocked>
+tt.return
+〕
+）
+对代码清单 13-58 执行命令 triton-opt 13-58.mlir -split-input-file-allocate-shared-memory 后，
+得到的结果如代码清单 13-59所示。在代码清单 13-59中，为 module 添加了新的属性titon_
+gpu.shared = 128:i32。该属性的计算过程依赖于共享内存分配，在@dont._divide_0函数中涉
+及共享内存的指令是triton_gpu.convert_Jayout操作，该操作通过操作数的形状可以计算得到
+共享内存的大小，其计算过程为 shape * 64/8=16×64/8=128。
+代码清单 13-59 执行 AllocateSharedMemory 优化后的结果
+#blocked = #triton_gpu.blocked<（sizePerThread - ［1,2］，threadsPerNarP = ［4,81，
+warpsPerCTA = ［4，
+11，order = ［1,011>
+#na = #triton_gpu.nvidia_ma<（versionajor = 2, verslonMinor = 0, warpsPezCTA = ［4，
+1〕，instrShape = ［16,81）>
+module attributes（"triton_gpu.nun-ctas" = 1 ：132， "triton_gpu.num-warps" = 4 ：
+132，triton_gpu.shared = 128：
+132，tziton_gpu.target = "cuda:80"，"triton_gpu.
+threads-per-warp" = 32:132）1
+tt.func public edont_divide_O（） attributes （noinline = false） ｛
+%cst = arith.constant dense<0.000000e+00>：tensor<16x1xf32，#mma>
+%0 = triton_gpu.convert_layout %cst （allocation.offset = 0:132）
+： tensor
+<16x1xf32，#mma>-> tensor<16x1xf32，#blocked>
+tt.return
+）
+〕
+13.4 Triton 的未来发展趋势
+Triton 作为一种算子开发框架，已经在多种 AI框架中得到了广泛应用，如PyTorch、
+WLLM 和SGLang等。这主要得益于两大优势：一方面，Triton 大大降低了算子的开发难
+度°；另一方面，Triton 作为一款编译器，能够很好地支持多种硬件后端。例如，2024年9
+月，Triton 社区正式加入对AMDGPU 官方后端的支持。与此同时，多家厂商也在积极推动
+Triton 对其他硬件平合的适配：Intel 正在 Xe GPU 提供 Triton 后端支持°
+，Microsoft正在尝
+试将 Triton 运行在通用后端硬件上®，寒武纪将其运行在自研NPU之上⑧
+'，Meta 公司也在推
+日目前，Triton 实现的算子与手工算子相比仍有差距。以 PyTorch 社区针对大语言模型的测试为例，Triton版
+本的性能约为CUDA 算子的80%，具体参见 https://pytorch.org/blog/cuda-free-inference-for-lIms, 2025年5
+月访问。
+◎参见 https://github.com/intel/intel-xpu-backend-for-triton,2025年5月访问。
+©參见 https://github.com/microsof/titon-shared,2025年5月访问。
+@參见 https://github.com/Cambricon/triton-linalg,2025年5月访问。

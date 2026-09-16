@@ -1,0 +1,38 @@
+第9章 优化方言
+203
+对比代码清单9-36不难发现，代码清单9-35 中的bufferization.clone 操作已被降级为
+memref.alloc 与 memref.copy操作。
+9.5 应用示例
+1.降级策略
+本节以代码清单9-37所示的矩阵乘法为例，演示从 linalg 方言到 afine 方言再到 vector
+方言的降级过程。
+代码清单9-37 从 linalg 方言降级为 vector 方言的矩阵乘法示例
+module ｛
+func.func @matmu1 （%argo:tensor<1024x512xf32>，%argl: tensor<512x2000xf32>，%arg2：
+tensor<1024x2000xf32>）-> tensor<1024x2000xf32>｛
+80 = linalg.matmul ins（%argo，%argl: tensor<1024x512xf32>，tensor
+<512x2000xf32>） outs （%arg2 : tensor<1024x2000xf32>）-> tensor<1024x2000xf32>
+return %0 : tensor<1024x2000xf32>
+为代码清单9-37中的代码编写的 transform 变换规则如代码清单9-38所示。该变换规则
+主要包含两步：第一步是对原始Linalg.matmul 进行分块，第二步是对分块后的 linalg.matmul
+执行向量化操作。
+代码清单 9-38
+编写 transform 变换规则
+module attributes ｛transform.with_named_sequence）（
+transform.named_sequence @
+_transform_main （%argo：！transform.any_op （transform.
+readonly｝）｛
+1/步骤1：对1inalg.matmu1进行分块
+%0 = transform.structured.match ops｛［"1inalg.matmu1"］）in %argo：（！transform.
+any_op）-> ！transform.any_op
+%tiled_1inalg_op，%1o0ps:3 = transtorm.structured.tile_using_for %0 tile_sizes
+［8，［16］，11：（！transform.any_op）-> （！transform.any_op，！transform.op<"'scf.for">，
+！transform.op<"scf.for">，！transform.op<"scf. for">）
+1/步骤2：对分块后的1inalg.matmu1执行向量化操作
+%1 = transform.structured.match ops（［"1inalg.matmul"］） in %tiled_1inalg_op ：
+（！transform.any_op）->！transform.any_Op
+transforn.structured.vectorize %1 vector_sizes ［8， ［16］，11：！transform.any_op
+transform.yield
+2. 分块
+在代码清单9-38的变换代码中，指定分块大小为［8，［16］，1］。其中，［16］ 的外层方括号表
+示该维度的步长为“可扩展步长”，其实际步长与具体硬件紧密相关，数值为16* vscale。从

@@ -1,0 +1,1528 @@
+第5章
+Pass 系统的工作流程
+Chgpdcss
+ML.IR 中引入了变换与分析这两个重要概念。所谓变换，指的是对IR 进行优化处理，从
+而生成新的 IR。需要注意的是，它与方言降级有所区别，方言降级一般不涉及优化过程，只
+是简单地将某一操作转变为一个或多个其他类型的操作。而分析则是为优化过程提供相关
+信息。
+本章将重点探讨变换 Pass，并简要介绍 Pass 的分析与管理机制。
+注意：MLIR 中的分析与LLVM 中的分析存在显著区别。在LIVM 中，分析以 Pass的形式存在，并且能够穿
+插于各种变换之间。同时，LLVM 还提供了一套相对完善的使用方法，如可以缓存分析结果等。但在
+MLIR 中很难提供类似于LLVM 的分析Pass。这是因为 ML.IR 中的IR并不统一，基于某一种 IR所进行
+的分析很难直接应用于其他类型的 IR。这就导致难以构建一套既能在多种 IR 间共享数据，又能同时对
+多种IR进行分析的框架。所以，在 MIL.IR 中，分析是以类的形式呈现的，仅提供在多种 IR 间共享数据
+的能力。
+5.1 Pass、PassManager 与 Pass Pipeline 的应用
+MLIR 框架提供了 Pass、Pass Pipeline、OpPassManager 以及 PassManager 等功能，方便
+开发者进行优化工作或IR变换操作。其中，Pass 主要用于定义针对操作的具体变换；Pass
+Pipeline 则侧重于将多个 Pass 进行合理组合与排布，进而按序执行；PassManager 承担着管理
+Pass 和 Pass Pipeline的职责。
+为实现对 Pass 和 Pass Pipeline 的统一管理，MLIR 将 Pass Pipeline 设计为针对单个操作的
+
+92
+必
+第一部分 MLIR 基础知识
+多个 Pass 有序序列，并通过 OpPassManager（实际上继承自 PassManager类）结构进行管理。
+因此，OpPassManager 同样会针对单个操作进行管理，并且一个普通的Pass 也是针对单个
+操作。这就意味着它们在功能对象层面地位相同，因此它们可以进一步组合成一个新的Pass
+Pipeline，由它们共同对父操作对应的 OpPassManager 进行管理。以此类推，所有的Pass 能够
+构成一个树状结构。
+假设存在一个最顶层操作，我们为其配备一个 Pass Pipeline，并由一个 OpPassManager 进
+行管理。在此 Pass Pipeline 中，设有两个子 Pass Pipeline，如图 5-1中的 Sub OpPassManagerl
+和 Sub OpPassManage:2所示。这两个子 Pass Pipeline 分别负责处理顶层操作的负载IR（参见
+2.1.2节）。其中 Sub OpPassManager1 所处理的负载操作还能够进一步包含负载 IR，基于此，便
+可以进一步设计 Pass Pipeline。该顶层操作所对应的 Pass执行顺序与结构布局如图5-1 所示。
+OpPassManagcr
+-•顶层操作定义的Pass流水线
+Passl
+* Sub OpPassManager l
+Pass2
+PassN
+• Sub OpPassManager 2
+Sub OpPassManagcr也
+是一个Pasi太线，它
+针对的是顶级操作中
+内嵌的操作。此外，
+Sub OpPassManagcr还
+可以进一步定义Sub
+OpPassManager，形
+成多层级的Pass管理
+结构
+Passl
+Sub OpPassManager
+Pass2
+PassN
+Passl
+Pass2
+针对某一特定操作所定
+-「义的Pass，可以与相应
+的Sub OpPassManager
+共同组织在同一个Pass
+流水线中。这里的Sub
+OpPassManager是指面
+向任意操作或特定提作
+的子级Pass流水线
+PassN
+Pass2
+图5-1
+Pass、Pass Pipeline 和 PassManager 结构示意图
+本节将对 Pass、Pass Pipeline 和执行框架等进行展开介绍。
+5.1.1 Pass 介绍
+在 MLIR 中，变换以操作为基础。因此，框架定义了基类 OperationPass，方便开发者针
+对特定操作定义 Pass。所有面向操作的 Pass 均继承自该基类。
+OperationPass 具有以下特性。
+口 操作过滤机制：针对特定的操作展开处理。对于普通 Pass 而言，若未指定操作，则
+默认对所有操作生效；但在 Pass Pipeline 中，必须指定目标操作类型，否则管道无
+法执行。
+口 调度判断接口：提供接口 canScheduleOn，用于判定 Pass 是否能够在特定操作上运行。
+口 分析结果获取接口：提供接口 getAnalysis，用于获取分析结果。
+
+第6章 Pass 系统的工作流程 %93
+借助基类 OperationPass，能够便捷地过滤需要处理的操作。这构成了一种过漶条件，即
+只有操作类型满足要求，才会执行 Pass。MLIR 框架中还存在其他过滤条件。例如，MLIR 框
+架提供了另一个基类 InterfacePass，该Pass 仅作用于某些接口限定的操作。若操作没有对应
+的接口，相关Pass 将不会执行。
+注意：在Pass 执行过程中，可能会因操作不满足某些条件而无须执行Pass，这一功能可通过接口
+canScheduleOn 来实现。但需留意的是，由于针对一个操作可能存在多个 Pass，因此 Pass执行框架会先
+遗历该操作的所有Pass。若其中有一个Pass 无法执行，那么该操作的所有 Pass都不会执行，而井非仅
+跳过不能调度执行的 Pass。
+5.1.2 在TD 中定义 Pass
+1. PassBase 和 Pass 的相关代码
+在TD文件中可对 Pass 进行定义，称为自定义Pass。TD 内有名为 PassBase的记录，用
+于描述自定义Pass 所涉及的参数。通常，自定义Pass 继承自记录 Pass，记录Pass继承自
+PassBase。PassBase 和 Pass 相关的代码片段如代码清单5-1所示。
+代码清单 5-1 PassBase 和 Pass 相关的代码片段
+Class PassBase<string passArg,string base>（
+//Pass的名字，在opt命令行中使用
+String argument = passArg；
+11定义的Pass基类，这个基类指的是C++类
+String baseClass = base；
+//Pass的简单描述，使用opt --help命令可输出该描述
+String summary = "" ；
+//Pass的完整描述，这个描述会出现在自动生成的文档中
+String description = ""；
+1/Pass的构造函数。如果没有在TD文件中定义，则自动生成一个歌认的函数签名
+Code constructor=［｛）］；
+/*声明Pass依赖的方盲。只有在此处声明的方盲才可以在该Pass中使用。该字段对应的函数为
+get DependentDialects（），需将方盲注册到MLIRContext 中，这样Pass才可以使用方言。如果没有注册方
+盲，则Pass使用相关方言时会报错*/
+list<string> dependentDialects=［］；
+//Pass的参数列表
+1ist<Option> options=［l；
+/*Pass的统计信息，在统计Pass信息时使用。在亇D文件中定义变量名和描述信息后，就可以统计Pass的
+执行次数。可以通过PassManager中的enablestatistics（）函数启用统计功能，并在Pass执行结束后输出
+信息。在mlir-opt工具中可以通过参数mlir-pass-statistics直接使用该功能*/
+list<Statistic>
+statistics=［］；
+//Pass类继承自PassBase类，它在C++代码中的对应实现为OperationPass
+class Pass<string passArg,string operation = "">
+：PassBase<passArg，"：：mlir：：OperationPass<" # operation #">">；
+
+94
+必
+第一部分 MLIR 基础知识
+读者或许会对代码清单5-1 中的 dependentDialects 字段心存疑惑：为何要在 Pass 中显式
+定义所依赖的方言，而不是直接在 MLIR Context 中加载方言呢9？
+首先需要明确，Pass 中能够使用的方言必须是已经在 ML.IRContext 中加载过的。若方言
+尚未加载就贸然使用，便会报错（提示找不到对应方言）。
+然而，确定 MLIRContext 中已加载的方言并非易事。由于方言降级路径并非唯一，使得
+MLIRContext 中加载的方言具有不确定性，因此通常会在 Pass 中显式加载其所依赖的方言。
+如果方言已在 MLIRContext 中加载，就不会再重复加载。当然，若能确定所有进人该 Pass 的
+路径都已加载了相关方言，那么 Pass 便可以忽略对方言的加载。例如，若有一个 Pass 要处理
+linalg 方言中的操作，且无论通过何种路径进人该 Pass 时 linalg 方言都已加载，那么这个 Pass
+就无须再次添加依赖来加载 linalg 方言。
+另外，因为方言加载可能发生在多线程执行环境中，为避免出现“并发运行错误和不安
+全运行错误”，所以方言加载工作一般应置于 Pass 真正运行之前。
+2. Pass 的定义
+下面以 affine 方言中的循环不变量外提为例简要介绍 Pass 的定义。循环不变量外提即将
+循环不变量提升至循环体外部，以提高执行效率。AffineLoopInvariantCodeMotion 的定义如代
+码清单5-2所示。
+代码清单 5-2 AffineLooplnvariantCodeMotion 的定义
+11定义Pass，对应的C++类为AffineloopInvariantCodeMotion
+//Pass名称为affine-100p-invariant-code-motion
+1/该Pass仅适用于操作类型为FuncOp的场景
+def AffineloopInvariantCodeMotion
+：Pass<"affine-1oop-invariant-code-motion"， "func：：Funcop">｛
+//summary是简单描述
+let summary="Hoist loop invariant instructions out side of affine 1oops"；
+1/Pass的构造器，可通过下面的函数构造C++对象
+let constructor="mlir：：createAffineloopInvariantCodeMotionPass （） "；
+］
+通过工具 mlir-tblgen 对代码清单 5-2 进行翻译，得到 AffineLoopInvariantCodeMotion 的完
+整记录类，如代码清单 5-3所示。
+代码清单 5-3 AffineLooplnvariantCodeMotion 的完整记录类
+def AffineLoopInvariantCodeMotion（//记录的基类为Pass BasePass
+stzing argument="affine-10op-invariant-code-motion"；
+string baseClass=" ：：mlir：：OperationPass<func：：Funcop>"；
+string summary="Hoist 1oop invariant instructions out
+side of affine 1oops"；
+毕竟，MILJR框架提供的 mlir-opt、mlir-translate 等工具在开始执行前都会初始化 MLIRContext 并注册相应
+的方言，主要原因有两个：其一，这些工具在遍历IR时依赖对应的方言，若敏少相应方言，便无法识别操
+作，进而报错；其二，在进行变换或方言降级操作时同样常常依赖其他方言，这是由于在变换和降级过程
+中会生成其他方言中的操作。
+
+第5章 Pass 系统的工作流程
+95
+string description=""；
+String constructor="ml1r：：affine： ：createAffineloopInvariantCodeMotionPass （）"；
+1istsstring> dependentDialects=［］；
+1ist<Option>options=［］；
+list<Statistic> statistics=［］；
+〕
+继续使用工具 mlir-tblgen 运行代码清单 5-3，便能得到 A ffineLoopInvariantCodeMotion 对
+应的C++文件，其中与 Pass 定义相关的头文件如代码清单5-4所示。
+代码清单 5-4 AfineLooplnvariantCodeMotion 对应的C++文件代码片段
+templatestyename DerivedT>
+class AffineloopInvariantCodeMotionBase :public ：：mlir： ：OperationPass<func： ： Funcop>
+｛
+public：
+Using Base = AffineloopInvariantCodeMotionBase；
+1/辅助类，用于定义Pass
+AffineLoopInvariantCodeMotionBase （）：
+：：mlir：：OperationPass<func：：FuncOp>（：：mlir：：Ty
+peID：：get<DerivedT> （）） ｛｝
+AffineLoopInvariantCodeMotionBase （const AffineLoopInvariantCodeMotionBase &other）
+：：mlir：：OperationPass<func： ：FuncOp>（other） （｝
+//Pass名字，在命令行通过该名字关联Pass
+static const expr： ：11vm：：StringLiteral getArgumentName （） ｛
+return ：：11vm：：StringLiteral （"affine-loop-invariant-code-motion"）；
+1/支持LIVM开发体系中的dyn_cast功能
+static bool classof （const：：mlir：：Pass *pass） ｛
+return pass->getTypeID（）==：：mlir：：TypeID： ：get<DerivedT>（）；
+1/Pass依赖的方言，此处为空
+void getDependentDialects（：：mlir：：DialectRegistry&registry） const override（
+］
+11定义C++对象的ID宏，用于标识对象
+MLIR_DEFINE_EXPLICIT_INTERNAL_INLINE_TYPE_ID（AffineloopInvariantCodeMotionBas
+e<DerivedT>）
+〕；
+代码清单5-4表明，C++代码会为自定义 Pass 生成一个基类（即 AffineL oopInvariantCode
+MotionBase），它显式继承自C++模板类 mlir:OperationPass，这充分说明了在 MLIR 中，变换
+是以操作为基础的，故而框架中定义了模板类 OperationPass。该模板类构成了 MLIR 中 Pass
+执行的基础框架部分。
+3. 定义通用操作的Pass
+在TD 文件中定义通用操作的 Pass（即适用于任意操作的 Pass）也颇为简便。以MLIR
+框架中的cse（公共子表达式消除）Pass 为例，其定义如代码清单 5-5所示。
+
+96
+第一部分 MLIR 基础知识
+代码清单 5-5 cse Pass 定义
+1/定义CSB，它只有一个Pass名字，并没有过调参数，所以适用于任何操作
+def CSE:Pass<"cse">
+〕
+同样，通过工具 mlir-tblgen 对代码清单5-5进行翻译，忽略记录信息，可以看到 cse Pass
+对应的C++ 代码如代码清单5-6所示。
+代码清单 5-6 cse Pass 对应的C++代码片段
+template<typename DerivedT>
+class CSBBase :public ：：mlir：：OperationPass<>（
+public：
+〕
+…
+在代码清单5-6中，CSEBase 继承自 mlir: OperationPass。这是一个较为特殊的类，它
+等价于 mlir: OperationPass <void>。在 ML.IR 社区中，该类被用于匹配任意的操作，这类操作
+也被称作 any 操作。
+4. Pass Pipeline
+为了实现对 Pass更有效的管理，MLIR 社区还提供了 Pass Pipeline。代码清单5-7展示了
+一个简单的 Pass Pipeline 实现样例。
+代码清单 5-7 Pass Pipeline 实现样例
+void pipelineBuilder （0pPassManager& pm）（
+pm.addPass （std： ：make_unique<MyPass>（））；
+Pm.addPass （std： ：make_unique <MyotherPass>（））；
+从代码清单 5-7 中不难看出，Pass Pipeline 本质上就是一个 OpPassManager, Pass 与 Pass
+Pipeline 的管理及执行工作由顶层的 OpPassManager 负责。为简化表述，此处用 PassManager
+替代 OpPassManager。PassManager 首先会把所有 Pass 以及 Pass Pipeline 中定义的依赖方言全
+部加载进来，只有经过加载的方言才可被使用。
+当 PassManager 中存在多个 Pass 时，通常会依照Pass 定义的先后顺序执行。因此，读者
+在定义 Pass Pipeline 时，务必考虑好 Pass 的执行顺序，否则可能引发一些错误9。目前，Pass
+的组织完全取决于使用者，MLIR社区尚未给出合理的解决方案。不过，对于连续多个Pas
+Pipeline 并存的情况，系统会对它们进行合并，并对 Pass 进行排序，遵循“特定操作的Pas
+优先、任意操作的 Pass 在后”的原则。
+e 最常见的问题出现在方言降级过程中，这部分内容将在第6章介绍。方言降级同样基于 Pass 框架实现，这
+过程需要考虑类型因素，而不同的 Pass执行顺序可能致使类型不存在，进而导致降级失败。
+
+第5章 Pass 系统的工作流程 必97
+5.1.3
+注册 Pass 与 Pass Pipeline
+1. Pass 的注册
+Pass 和 Pass Pipeline 需注册到 MLIRContext中后方可使用。在 MLIRContext 中，Pass
+和 Pipeline 的注册信息分别由一个全局Map负责管理。Pass和 Pipeline会调用框架中的函数
+mlit: registerPassO 和 mlir:registerPassPipelineO 将 Pass 与 Pipeline 注册到全局变量中。在构造
+PassManager 时，系统会对相关的 Pass 和 Pipeline 进行初始化。
+使用 mlir-tblgen 运行代码清单5-3时，除生成代码清单5-4的内容外，还会生成用于注册
+Pass 的辅助代码，如代码清单5-8所示。
+代码清单 5-8 注册 pass 的辅助代码
+//注册licm Pass
+inline void registerAffineloopInvariantCodeMotion （） ｛
+：：mlir：：registerPass （［］（）->std：：unique_ptrs：：mlir：：Pass>/
+return mlir：：affine：：createAffineloopInvariantCodeMotionPass （）；
+）；
+在代码清单5-8中，函数 mlir:registerPass0 本质上通过一个全局变量来管理所有注册的
+Pass。该变量采用Map 结构，其中键为 TD 文件中的 passArg，代表 Pass 的名字；而值是一
+个结构体，包含 （passArg,description,functor）。其中，passArg 与键相同；description 用于对
+Pass 进行描述；functor 则是 mlir:registerPass（ 函数中的参数，该参数是一个函数指针，会调
+用 Pass 的构造器。
+除代码清单5-8外，工具 mlir-tblgen 还会生成用于注册 TD 文件中定义的所有 Pass 的辅
+助函数。这类辅助函数的名称形如 “register + groupName + PassesO”。例如，对于方言 affine
+中的所有 Pass，其对应的辅助函数为 registerA ffinePassesO。 registerA ffinePasses0 函数会调用
+每一个 Pass 的注册函数，比如会调用 registerA ffineLooplnvariantCodeMotionO，如代码清单 5-9
+所示。
+代码清单 5-9
+registerAffinePasses（）函数的代码片段
+//注册affine方盲中所有的Pass
+inline void registerAffinePasses （） ｛
+•••
+registerAffineLoopInvariantCodeMotion （）；
+•••
+除了自动生成的代码，开发者还需实现 Pass 的构造函数，以构造 Pass 对象。在实现过程
+中通常会定义一个类，使其继承自上述自动生成的类。例如，LooplnvariantCodeMotion 继承
+自代码清单5-4中的 AffineLoopInvariantCodeMotionBase，并在 Pass 的构造函效中完成对象的
+
+98冬
+第一部分 MLIR 基础知识
+实例化，如代码清单 5-10所示。
+代码清单 5-10 构造 LooplnvariantCodeMotion Pass 的代码片段
+//Pass对应的具休类，开发者实现runonoperation（）函数即可
+//runonoperation （）函数由MLIR框架调用
+struct LoopInvariantCodeMotion
+：public affine：：imp1：：AffineloopInvariantCodeMotionBase<
+LoopInvariantCodeMotion>｛
+void runonoperation （） override；
+••
+〕；
+1/创建Pass对象的函数
+std：：unique_ptr<operationPass<func：：FuncOp>>
+mlir：：affine：：createAffineloopInvariantCodeMotionPass（）1
+return std：：make_unique<LoopInvariantCodeMotion>（）；
+〕
+在代码清单 5-10中，最关键的函数是 runOnOperation0。此函数在模板类 mlir:OperationPass
+中属于虚函数，需要开发者予以实现，以实现 Pass 真正的工作内容。
+借助工具 mlir-tblgen，我们能够将 Pass的定义、注册与 MLIR 框架紧密结合起来。如此
+一来，开发者仅需显式调用已注册的 Pass，便能够触发其执行。而MLIR 框架届时会调用开
+发者所实现的 runOnOperationO函数，进而执行用户自定义的代码。
+2. Pass Pipeline 的注册
+与 Pass类似，MLIR 社区同样提供了 Pass Pipeline 的注册机制，该机制通过 passPipeline
+Registration 完成 Pipeline的注册操作。注册完成后，Pipeline 对象同样通过全局变量进行管理。
+例如，一个 Pass Pipeline 的注册示例如代码清单5-11 所示。
+代码清单 5-11 Pass Pipeline 的注册示例
+registerMyPasses （）｛
+//passPipelineRegistration接收一个函数对象，该函数对象定义一个Pass Pipeline
+passPipelineRegistration<>（
+"argument"， "description"， ［］ （OpPassManager &pm）｛
+Pm.addPass （std： ：make_unique<MyPass> （））；
+Pm.addPass （std：：make_unique<MyotherPass>（））；
+））；
+完成 Pass、Pass Pipeline 的注册后，便可以调用 Pass 或者 Pass Pipeline 了。以 mlir-opt 工
+具的实现为例，若要使用该工具执行 Pass，首先需将 Pass 注册到 mlir-opt 工具中（即本节介
+绍的相关注册函数），之后便可借助 mlir-opt 工具执行 Pass了。例如，MLIR 框架提供的 mlir
+opt 工具会调用 registerA ffinePasses，这意味着所有与 affine 方言相关的 Pass 都可通过 mlir-opl
+工具来使用。用户输人 mlir-opt -affine-loop-invariant-code-motion 命令即可触发相关的Pass，
+并执行代码清单 5-10中的 runOnOperationO 函数。
+
+第5章 Pass 系统的工作流程
+冬 99
+5.1.4 Pass 的执行顺序
+定义 Pass 时通常会约定要处理的操作，此操作也被称作 Pass 的锚点。Pass 的构造函数会
+返回模板类 OperationPass 与对应操作的实例（如 OperationPass<func：：FuncOp>这样的对象），
+这类 Pass 被称为特定操作Pass。此外，还有一些 Pass 能够处理任意操作，例如CSE，它继承
+自 mlir:OperationPasso，这类Pass被叫作通用操作 Pass，它们的构造函数会返回一个基类
+Pass 的措针。
+对于以锚点为导向的 Pass 而言，只需处理事先约定的操作，其他无关操作无须理会。在
+MLIR 中，操作具有层级结构。若Pass 的执行顺序与操作定义的层次保持一致，执行效率将
+会达到最高，因为如此一来，仅需对IR 进行一次遍历，便可完成所有 Pass 的执行。所以，管
+理Pass的 PassManager 所对应的Pass Pipeline 也应当体现 IR 的结构。官网给出了 Pass执行
+mlir 代码的示例，如代码清单 5-12所示。
+代码清单 5-12 Pass 执行 mlir 代码的示例
+module 1
+spirv.module "Logical" "GISL450"（
+func @foo （）｛
+代码清单5-12 所示的IR 层级如代码清单 5-13所示。
+代码清单5-13 代码清单5-12中的IR 层级
+'builtin.module、
+'spirv.module、
+spirv.func'
+代码清单5-13所定义的 Pass Pipeline 同样遵循这样的IR 层级结构。官网提供了一个示
+例，如代码清单5-14 所示。
+代码清单 5-14
+Pass Pipeline 和 IR 层级的对应关系示例
+1/定义顶层ModuleOp的PassManager
+auto pm = PassManager：：on<ModuleOp>（ctx）；
+//为顶层PassManage添加Pass
+pm.addPass （std：：make_unique<MyModulePass> （））；
+//定义子Pass Pipeline
+OpPassManager &nestedModulePM = pm.nest<spirv：：ModuleOp>（）；
+nestedModulePM.addPass （std：：make
+_unique<MySPIRVModulePass> （））；
+11为子Pass Pipeline再定义子Pass Pipeline
+OpPassManager &nestedFunctionPM = nestedModulePM.nest<func：：FuncOp>（）；
+nestedFunctionPM.addPass （std：：make_unique<MyFunctionPass>（））；
+OpPassManager &nestedAnyPM=nestedModulePM.nestAny （）；
+
+100冬
+第一部分 MLIR 基础知识
+nestedAnyPM.addPass （createCanonicalizePass （））；
+nestedAnyPM.addPass （createCSEPass （））；
+代码清单5-14对应的Pass 层次结构如代码清单 5-15所示。
+代码清单 5-15 代码清单 5-14对应的Pass 层次结构
+OpPassManager<Moduleop>
+1/最顶层的Pass Pipeline，只能处理Modu1eop
+MyModulePass
+OpPassManager<spirv：：Module0p>//中间层Pass Pipeline
+MySPIRVModulePass
+OpPassManager<func：：FuncOp>//最内层的Pass Pipeline
+MyFunctionPass
+OpPassManager<>
+1/可以处理任意操作
+Canonicalizer
+CSE
+例如，图5-1描述的就是一种层次化的 Pass Pipeline。
+注意：默认情况下，PassManager 要求文件中的顶层操作是 builin.module。若测试文件不符合此要求（如以 func.
+func作为顶层操作），直接运行将会报错，报错信息形如 “can't run func.func' passmanager on builtin
+module' op”。可通过在命令行中添加完整的操作层级来解决该问题，如“-pass - pipeline = "builtin.
+module（func.func（passname））"”。
+由于 Pass的执行流程与IR 结构是一致的，因此可在遍历IR结构的过程中运行 Pass。若
+操作是 Pass要处理的操作，则运行Pass，否则跳过该操作。关于 Pass执行顺序的约定如下。
+口 对于某一操作，将执行该 Pass Pipeline 下所有可运行的Pass。也就是说，对于两
+个类型相同的操作，它们会依次执行完各自可运行的所有 Pass°。
+口 若当前 Pass 是 OpPassManger，则对操作中的区域、基本块进行遍历，随后针对
+遍历到的每一个操作寻找对应的 Pass Pipeline 并执行。
+Pass 支持多线程执行。因为执行时可能依赖分析 Pass，所以只需为操作准备对应
+的分析 Pass 即可。当多个并行执行的Pass 中有一个失败，便认定并行执行失败。
+5.1.5 Pass 的约束
+在Pass执行过程中，所有处理都是针对操作进行的。因 Pass 框架从设计伊始就设定了
+可多线程执行的特性，所以 Pass 的实现必须遵循一定规则，主要限制如下。
+口 操作状态检查限制：禁止检查当前操作的同级操作状态，也不允许访问嵌套在这
+些同级操作之下的操作。这是因为其他线程可能正在并行修改这些操作，但允许
+e 这种设计有利于同一操作在不同 Pass 之同实现数据复用。当然，另一种可能的方案是按 Pass遍历操作，即
+依次对每个 Pass执行所有适用操作。此方案虽可行，但可能对缓存不太友好。
+
+第5章 Pass 系统的工作流程
+101
+检查祖先或父操作的状态。
+口 操作状态修改限制：不得修改、删除当前操作下嵌套操作以外的操作状态，包括
+从祖先或父块添加、修改或删除其他操作的情况，同样是考虑到其他线程可能同
+时在对这些操作进行处理。唯一的例外是当前操作的属性可自由修改，这是修改
+当前操作的唯一途径。
+口 可变状态维护限制：多个 Pass 的 runOnOperation（） 函数调用之间不得维护可变状
+态。这是因为同一个 Pass 可能会在众多不同操作上运行，且执行时并无严格的顺
+序保障。尤其在多线程处理时，特定的Pass 实例甚至可能不会在IR 内的所有操
+作上执行。所以，一个 Pass的运行不应依赖于所处理的操作。
+口 全局可变状态限制：禁止为 Pass 维护任何全局可变状态，包括使用静态变量。所
+有可变状态均应由 Pass的实例来维护。
+口 可复制构造要求：Pass 必须具备可复制构造性，因为 PassManager 可能会创建
+Pass 的多个实例，以便并行处理操作。
+口 操作类型要求：Pass 所针对的操作类型必须满足特定条件，即操作必须已注册且
+被标记为 IsolatedFromAbove特质°。
+尽管 Pass 的这些约束至关重要，但对开发者而言不太友好，在实现 Pass 的过程中可能会
+因违反约束而导致运行失败。为此，MLLIR 框架提供了便于操作匹配的重写机制，其中定义了
+诸多辅助函数，如添加、删除、修改等函数，方便开发者实现相关功能。这部分内容将在第6
+章进一步介绍。
+5.1.6 Pass 的插桩机制
+为便于跟踪 Pass 的执行，ML.IR框架提供了专门的插桩机制。这是一个极为灵活且可定制的
+插桩框架，借助 Passinstrumentation 类来监控 Pass 以及分析计算的执行情况。Passinstrumentation
+类提供了针对 PassManager 对象的钩子函数，用于观察各类事件。这些钩子函数如下。
+口 runBeforePipelineO：此钩子函数在执行 Pass Pipeline 之前运行。
+囗
+runAfterPipelineO：无论 Pass Pipeline 执行成功与否，该钩子函数都会在 Pass
+Pipeline 执行完毕后即刻运行。
+囗
+runBeforePassO：该钩子函数在执行 Pass 之前运行。
+口 runAfterPassO：此钩子函数在Pass 成功执行后马上运行。若该钩子函数被触发
+执行，那么另一个钩子函数 runA fterPassFailed0 将不会执行。
+e 若违反此要求，将会出现类似 “trying to schedule a pass on an operation not marked as IsolatedFromAbove ” 的
+错误。该约束本质上表明，Pass Pipeline 中的 Pass 不能实现跨Pass优化。读者需要知晓 Pass 的要求，并非
+任意操作都能作为 Pass 的锚点。
+
+102
+第一部分 MLIR 基础知识
+runAfterPassFailed0：此钧子函数在Pass执行失败后立即运行。若该钩子函数被
+触发执行，另一个钩子函数 runAferPass（）则不会执行。
+runBeforeAnalysisO：该钩子函数在进行分析计算之前运行。倘若分析需要另
+一个分析作为依赖项，那么可从当前钩子函数中调用依赖的 runBeforeAnalysis/
+runAfterAnalysiS。
+口 runAfterAnalysisO：此钩子函数在分析计算完成后即刻运行。
+与 Pass、Pass Pipeline 相关的API 会融入Pass的执行流程中。例如，若 PassManager 中仅包
+含单个 Pass，则 PassManager 的顶层为 Pass Pipeline。对 Pass 进行插桩后，其执行过程如图5-2
+所示。
+runBeforePipeline
+Pass
+runBeforePass
+runPass
+runAferPass
+runAferPassFailed
+nunAferPipeline
+图 5-2 Pass 进行插桩后的执行过程示意图
+开发者完成自定义Pass 插桩的实现后，借助 PassManager 的 addlnstrumentation 接口，
+就能将插桩注册到 PassManager 中，并在相应的调用点执行插桩中的回调函数。当然，开
+发者也可注册多个 Pass插桩，这些 Pass 插桩在 PassManager 中以类似堆栈的方式运作：最
+后注册的Pass插桩，其 ruBefore*钩子函数以及对应的runAfer*钩子函数将最先被执行。
+Passinstrumentation 类会确保钩子函数以线程安全的方式执行，因而无需额外的同步操作。代
+码清单 5-16 给出了一个 Pass插桩的示例，用来统计支配信息的计算次数。鉴于支配信息计算
+属于分析过程，所以该 Pass插桩需要对分析相关的钩子函数进行实现。
+代码清单 5-16 Pass 插桩的示例
+//自定义Pass插桩
+struct DominanceCounterInstrumentation: public PassInstrumentation（
+11设计一个计数器，用于存储支配信息计算的次数
+unsigned &count ；
+DominanceCounterInstrumentation （unsigned &count） ：count （count） （）
+11分析计算后调用该钩子函数。如果分析类型是支配信息，则累加计数器
+void runAfterAnalysis （11vm： ：StringRef, TypeID id, Operation*）override ｛
+
+第5章 Pass 系统的工作流程
+103
+iE（id == TypeID：：get<DominanceInfo> （））
+++count；
+）
+1/ Pass插桩的使用示例，使用前需要找到对应的上下文
+MLIRContext *ctx =
+PassManager pm （ctx）；
+1/将Pass插桩注册到PassManager中
+unsigned domInfoCount；
+pm.addInstrumentation （std：：make_unique<DominanceCounter Instrumentation>（domInfoCount.））；
+1/遍历操作，运行PassManager
+ModuleOp m=••.；
+i£ （failed（pm.run （m）））
+1/运行完成后则可以通过参数domInfoCount获取全部支配信息的计算次数
+11vm：：errs（）<< "DominanceInfo was computed" << domInfoCount << "times！ \n"；
+5.1.7
+标准插桩
+Pass 插桩是MLIR 框架中一项极为有用的功能。MLIR 社区提供了3个基于 Pass 插桩的
+实用实现，分别为时间统计、IR 打印以及 Pass失败捕获与重放机制。
+1. 时间统计
+实际应用中常常存在统计Pass执行时间的需求。为此，MLIR 框架在 PassManager 类中
+提供了一个名为 enable TimingO 的函数，使开发者能够统计 Pass的执行信息。例如，mlir-
+opt 工具便利用此函数实现了 Pass 信息统计功能。在使用时，只需给 mlir-opt 传递参数-mlir-
+timing 即可。这一功能是基于 Pass 插桩功能实现的，通过定义继承自 Passlnstrumentation 的
+PassTiming类，并在其中实现相应的钩子函数。具体来说，在 runBefore*这类钩子函数中记
+录起始时间，在 runAfter*这类钩子函数中获取结束时间。这样，当 PassManager 运行结束后，
+便可输出 Pass 的执行时间统计报告。
+需要注意的是，Pass 执行信息在申行执行和并行执行时的输出有所不同。读者若想深入
+了解时间统计的具体格式和含义，可参考官网相关内容。
+2. IR 打印
+IR 打印同样基于 Pass 插桩功能实现，具体方式是定义继承自 Passlnstrumentation 的 IRPrinter
+Instrumentation 类，通过实现 runBeforePassO、runAfterPassO、runA fterPassFailedO 等函数来截
+获执行的操作，并输出对应的IR 内容。基于这一Pass 插桩机制，MLIR 框架实现了与LLVM
+类似的IR 输出功能。
+为方便读者聚焦于所关注的 IR 部分，MLIR 社区提供了一系列参数来控制 IR 打印的范
+围。常见的命令参数如下。
+口 mlir-print-ir-before：在指定 Pass运行之前打印IR。
+
+104
+第一部分 MLIR 基础知识
+口
+口
+mlir-print-ir-before-all：在每个 Pass运行之前都打印IR。
+mlir-print-ir-after：在指定Pass运行之后打印 IR。
+mlir-print-ir-after-all：在每个 Pass 运行之后都打印 IR。
+mlir-print-ir-after-change：若Pass 改变了IR，则在 Pass执行后打印 IR。该选项
+需与 mlir-print-ir-after 或者 mlir-print-ir-after-all 配合使用。
+mlir-print-ir-after-failure：在 Pass 执行失败后打印IR，用于分析 Pass执行失败的
+原因。
+口 mlir-print-ir-module-scope：将当前操作的顶层操作全部打印出来。使用该参数
+时需要禁用 Pass 并发执行，即设置 mlir-disable-threading。
+3. Pass 失败捕获与重放机制
+Pass执行过程中极有可能出现错误。想要精准定位错误的具体位置难度极大。这是由于
+编译系统的输人通常包含大量操作，并且在编译过程中会运用多种 Pass 组合方式。一旦在编
+译过程中有某一个 Pass 执行失败，要准确找出究竟是哪个 Pass 在处理什么操作时出错，往往
+十分困难。为此，MLIR 框架提供了 Pass 失败捕获机制与重放机制。
+失败捕获机制的实现原理相对简单，它同样是基于 Pass的插桩机制达成的。该机制通过
+定义继承自 Pass Instrumentation 的 CrashReproducer Instrumentation 类，并实现 runBeforePassO、
+runAfterPassO、runAferPassFailedO 函数来截获执行的操作。当Pass执行失败时，系统会请
+用 runAferPassFailedO 函数，将 Pass执行失败的信息记录下来。为了精确记录 Pass执行失
+败的信息，还需记录 Pass执行的上下文信息。因此，失败捕获机制还会实现 Pass插桩中的
+runBeforePassO 和 runAferPassO函数。runBeforePass0函数会记录相关上下文信息，主要涵
+盖即将执行的 Pass 以及对应的操作；当 Pass 成功运行时，runA fterPassO 函数会删除该上下文
+信息。
+捕获回放机制则用于在 Pass 执行失败时，将操作以及 Pass Pipeline 执行情况记录下来。
+在 Pass执行过程中，可以使用不同参数来控制信息记录范围。例如，使用 mlir-pass-pipeline-
+crash-reproducer 可记录 Pass 执行失败时操作对应的完整 Pass Pipeline，而 mlir-pass-pipeline-
+local-reproducer 则仅记录 Pass执行失败时最后一段 Pass Pipeline 信息。mlir-pass-pipeline-local-
+reproducer 要求 Pass 执行不能并行进行（可通过参数 mlir-disable-threading 进行设置），原因
+在于并行执行时，最新记录的 Pass 上下文信息可能与失败 Pass 的信息不一致；而 mlir-pass-
+pipeline-crash-reproducer 则支持 Pass 并发执行。
+一个捕获回放机制的示例如代码清单5-17所示。为记录 Pass 执行失败的信息，在 Pass
+执行时需传递参数 mlir-pass-pipeline-crash-reproducer。
+代码清单 5-17 捕获回放机制的示例
+//通过失败捕获机制得到的两个func操作IR
+func. func @foo （）｛
+%0=arith.constant 0:132
+
+第6章 Pass 系统的工作流程
+必
+105
+return
+）
+Eunc. func Bbar（）！
+return
+）
+【-#
+//以下为回放配置，使用此命令可以重现问题
+external_resources：｛
+mlir_reproducer：（
+verify_each:true，
+pipeline："builtin.module （func.func （cse, canonicalize（max-iterations=1 max-
+nun-rewzites=-1 region-simplify=false top-down=false）））"，disable_threading:true
+〕
+〕
+#-）
+同时，MLIR 社区还提供了重放机制。例如，在 mlir-opt 工具中，通过参数-run-reproducer
+可以重新运行指定的操作和 Pass Pipeline。该功能的实现相对简便，只需从 mlir-reproducer 中
+获取 Pass Pipeline 等信息，然后针对相应的操作执行 Pass 即可。
+5.2 分析与分析管理
+与变换过程相仿，分析同样是一个关键概念。它在概念层面与变换过程类似，不同之处
+在于分析仅计算特定操作的相关信息，并不对其进行修改。
+在MLIR 中，分析并非Pass，而是独立的类。这些分析类按需延迟计算，并对结果进行
+缓存，以避免不必要的重新计算。也就是说，在 ML.IR 中进行分析时，需先定义一个分析类，
+用于描述分析过程与分析结果。在变换 Pass 中，要显式生成分析对象并调用分析过程。为方
+便使用，MLIR 引入了 AnalysisManager，专门负责管理分析对象。
+在MILIR 中，分析操作有明确限制，即不得对操作进行修改。当前，ML.IR 框架构造
+分析对象的方式有两种：一是使用单一的参数Operation*；二是使用参数组（Operation*，
+AnalysisManager&）。其中，AmalysisManager 参数用于查询和分析依赖。
+此外，分析类可能会提供额外的钩子函数，以控制各类行为。例如，钩子函数bool
+islnvalidated（const AnalysisManager: PreservedAnalyses &）用于判断是否需要保留分析集。若该
+分析集应被视为失效，islnvalidated0 函数将返回 true。这一机制使得即使分析结果未被显式
+标记为保留，系统也能够处理失效情况。在实际使用中，可以依据其他属性或其他分析集的
+结果，动态决定当前分析集的保存或失效状态。特别地，当一个分析依赖于另一个分析的结
+果时，那么它必须检查所依赖的分析是否有效。
+分析类主要提供两种结果处理方式：查询分析结果与保存分析结果。
+查询分析结果对应的 API 主要如下。
+
+106
+第一部分 MLIR 基础知识
+口 getAnalysis：对当前操作进行分析，若有必要则构建分析对象，一般在构建分析
+对象的过程中会同步进行分析。
+getCachedAnalysis：获取当前操作已有的分析结果。
+getCachedParentAnalysis：获取给定父操作已有的分析结果。
+getCachedChildAnalysis：获取给定子操作已有的分析结果。
+getChildAnalysis：获取给定子操作的分析结果，若有必要则构建分析对象。
+保存分析结果是指通过分析查询 API获取结果后，将其缓存起来供后续使用，这样做是
+为了避免再次使用时进行不必要的计算。然而，为防止使用过时的分析结果，所有分析结果
+在经过一次使用后都被默认无效。所以，若需多次使用同一分析结果，必须在 Pass 中明确标
+记出需要保留的分析项。相关 API 说明如下。
+markAIIAnalysesPreserved：用于保存所有的分析结果。
+markAnalysesPreserved：保存指定类型的分析结果。
+5.3
+本章小结
+本章系统阐述了 Pass 与 PassManager 的工作流程与核心机制，首先介绍了 Pass 与 PassPipeline
+的定义与注册方法，详细说明了开发 Pass 时必须遵循的约束条件；然后深人介绍了 Pass 插桩
+机制的设计原理与实现方式，阐述了包括标准插桩在内的3种典型应用场景；最后对分析管
+理机制进行了简要介绍。
+
+日日
+曰
+口
+口
+口
+第6章
+操作匹配与重写机制
+操作匹配与重写堪称 MILIR 中最为核心的概念，MLIR 借助它们得以实现方言降级与操作
+变换。
+匹配问题在编译原理中极为常见，例如编译器后端所实现的指令匹配。常见的匹配方法
+包含宏展开、树匹配、DAG（有向无环图）匹配等。其中，DAG匹配凭借匹配效率与性能方
+面的优势，在当下的编译器中得到广泛应用。由第2 章可知，每个操作中CFG 区域°的IR均
+满足 SSA 特性。依据SSA 特性，Use-Def关系极易获取，而整个程序的 Use-Def 信息通常呈
+现为一个 DAG。因此，构建一套基于 DAG的匹配与重写机制，或许能够满足 MLIR编译优
+化的多数场景需求。
+MLIR 的操作匹配与重写机制汲取了其他编译项目的长处，通过一套专门针对操作的匹配
+与重写框架，赋予了多种针对操作的模式匹配能力。该框架支持操作的一对一、一对多、多
+对一匹配重写。当前，MLIR的匹配/重写机制基于 Pass 框架实现。在Pass运行过程中，一
+且找到操作锚点，便将其作为待处理操作，针对操作内嵌的负载IR，进行DAG 图匹配与重
+写。为灵活应对DAG 匹配的优先级问题，该框架提供了匹配成本模型，开发者可借助此模型
+定义模式匹配的顺序。
+此外，在匹配过程中，常量折叠等优化具有较高的优先级。ML.IR 框架原生支持对操作进
+行常量折叠，开发者只需在定义操作时指定其常量折叠的具体实现，即可自动完成折叠过程。
+虽然 MLIR 中的区域可分为 CFG（控制流图）和图两种类型，但实际应用中绝大多数区域属于CFG区域。
+图区域仅用于少数对执行顺序无严格要求的场景，例如顶级模块（module）操作。在该模块中，所包含
+的global（全局定义）和 func（函数）等子操作之间并无明确的顺序依赖关系，因此 module 通常被定义为
+Graph类型的区域。
+
+108
+必
+第一部分 MLIR 基础知识
+然而，目前MLIR 框架提供的操作匹配与重写机制并非万能，并不适用于所有类型的操作优
+化。以CSE（公共子表达式消除）为例，该类优化虽然能广泛应用于各类操作，但若在 ML.IR
+框架中实现，则需为每个操作编写相应的匹配模板，这在实际中并不理想。因此，在MLIR
+社区中，此类优化通常基于更通用的Pass 机制来实现。同时，MLIR 中的Pass 机制要求操作
+具备 IsolatedFromAbove 特性，该特性会切断操作间的Def-Use 联系，导致操作匹配与重写框
+架无法跨 Pass锚点进行处理—这意味着该机制仅限于局部优化。同时，匹配、重写机制也
+需要遵循5.1.5 节介绍的 Pass 实现约束。
+本章首先分析 MLIR 中操作匹配的设计与实现，随后介绍MLIR 中操作变换与方言降级
+的实现方式，最后简要介绍 ML.IR 为开发者提供的3种操作匹配方法。
+6.1
+操作匹配的设计与实现
+MLIR 的匹配与重写机制围绕操作展开，其核心包含3个部分，即模式、重写和应用。
+（1）模式
+模式聚焦于为操作定义匹配模式，涵盖待匹配操作、操作约束（如操作的接口或特质）、
+匹配后生成的操作以及操作匹配的成本模型等信息。此外，模式还提供了匹配和重写函数，
+这些函数既能够借助 mlir-tblgen 工具自动生成，也可由开发者自行实现。
+（2）重写
+重写用于实现操作的添加、删除、移动、替换等，同时包含相关变化的通知功能。通知
+机制堪称框架的核心特征，借助这一机制对变化的操作进行跟踪，进而实现 6.2 节所介绍的贪
+婪匹配与方言降级。
+（3）应用
+作 将模式和重写相结合的驱动环节，应用允许定义多个匹配模式、重写实现以及成本
+模型。针对多个匹配模式，每次匹配时会依据成本模型挑选最优的匹配模式，随后执行匹
+配与重写操作。匹配过程中可能出现多种不同类型的模式，如常规模式、任意模式以及pdl
+（Pattern Descriptor Language，模式描述语言）方言模式。当多种类型模式并存且匹配条件重
+叠时，系统将按照常规模式、任意模式、pdl方言模式的顺序依次进行匹配与重写。
+接下来详细介绍这3部分的具体实现。
+6.1.1 模式
+在 MLIR 中，DAG匹配通过模式来识别图中的节点，此过程需反映操作的结构特征与约
+束条件。实际上，只需以操作为锚点，精确描述操作信息即可实现 DAG匹配。
+例如，对于要匹配的操作 Operation，假设它被另外两个操作所使用，且自身拥有3个操
+作数。其中，第1个操作数为常量，记为 Operandl；第2个和第3个操作数分别是另外两个
+
+第6章 操作匹配与重写机制
+109
+操作的输出，其类型分别记为 Sub-0p1 与Sub-0p2。进一步假设 Sub-Op1 也有两个操作数，
+分别为 Operand2 和 Sub-Op3。若要匹配该锚点操作，
+本质上就是在整个图中匹配相应子图，如图6-1 所示。
+MLIR 定义了 Pattem类来描述模式。其中，Pattem
+（Operation
+类所包含的数据成员主要为匹配所需的基础信息，
+涵盖匹配成本、待匹配目标以及匹配后生成的操作。
+在此基础上，MLIR 进一步派生出了 RewritePattem
+Operandl
+Sub-Op1）
+Sub-Op2）
+类，该类扩展了 matchO、rewriteO、matchAndRewriteO
+等成员函数。此外，为便于社区开发者使用，MLIR
+还定义了 ConversionPatter（继承自 RewritePattern）、
+Operand2
+Sub-Op3）
+OpRewritePattern、OpInterfaceRewritePattern、
+OpTraitRewitePattem 等专用模式类，分别用于支持类
+图6-1 待匹配操作的结构示意图
+型转换、匹配具体操作、匹配拥有特定接口的操作以
+及匹配具备某种特质的操作。目前，Patter 类的继承结构如图 6-2所示。
+Pattem
+RewritePattem
+ConvcrsionPattcm
+OpOrlnterfaccRcwrit-
+cPattcmBasc
+OpTraitRewritcPatte-
+m
+RcwritcPattcrn WithC.
+onvcrtcr
+UnrollElcmcntwiscP-
+attcm
+CastAwayElcmentwi-
+seLcadingOncDim
+SortCommutativeOp-
+erands
+LinalgRewricPattem
+FoldAffincOp
+ConvertAnyElementwiseMappabl-
+cOpOnRanked Tensors
+OncToNConversionP-
+attcm
+One ToNOpConversi-
+onPattcm
+VectorizationPattem
+图6-2 Pattern 类的继承结构图
+模式定义有3种方式，本节重点介绍通过C++代码定义模式的方法，其余两种方法将在
+后续章节介绍。假设要定义一个名为 MyPattern 的模式，其实现如代码清单6-1 所示。
+代码清单 6-1 MyPattern 模式定义实现示例
+1/定义模式MyPattern
+class MyPattern:public RewritePattern（
+Public：
+1/定义MyPattern的构造方式，模式匹配的操作为MyOp
+MyPattern（PatternBenefit benefit, MLIRContext* context）
+
+110
+第一部分 MLIR 基础知识
+：RewritePattern （MyOp：：getOperationName （），benefit, context）1）
+/*除了定义匹配锚点操作的模式外，还可以定义匹配任意操作的模式。例如，匹配任意操作的模式可以该置匹配
+类型为MatchAnyOprypeTag，它本质上是一个占位符，在匹配过程中会特处理这个类型*/
+MyPattern （PatternBenefit benefit）
+：RewritePattern （benefit, MatchAnyOpTypeTag （）） 1）
+/*重载match（）和rewrite（）函数，根据模式的锚点操作，match（）会进一步确定匹配操作的信息，比如可以
+要求操作数约束是否包含某一个特质或者某一种接口等*/
+LogicalResult match （Operation* op） const override；
+/*匹配成功后，调用rewrite（）函数完成操作重写，开发者根据业务需要可以删除、更新操作或者增加新的操作
+等*/
+void rewrite （Operation* op, PatternRewriter& rewriter）；
+/*将match（）和rewrite（）函数组合在一起，作为统一入口。注意：基类RewritePattern的
+matchAndRewrite （）就是调用match（）和rewrite（）函数，开发者只需重載match（）和rewzite（）函数，也
+可以直接重载matchAndRewrite （）函数*/
+LogicalResult matchAndRewrite （Operation* op, PatternRewriter& rewriter）；
+〕；
+当然，开发者若要指定匹配操作，可直接让 MyPatter 继承自模板类 OpRewritePattern，该
+模板类接收操作类型作参数。例如，可将模式定义 Struct MyPattem: public OpRewritePattem
+<MyOp>，如此一来，MyPattem 便仅匹配MyOp 操作。
+注意：第5章介绍的 Pass 机制同样能够完成操作匹配，那为何此处还需定义匹配模式来实现操作匹配呢？
+简而盲之，Pass 机制是在操作追历过程中依据操作名字（确切地说是字符串）来实现操作匹配的，匹配
+方法较为简单。而借助匹配模式则能够定义复杂的匹配规则，实现子图的匹配，功能更为强大。通常的
+做法是先使用 Pass 机制定位到对应的锚点操作，然后针对锚点操作的嵌套IR，运用匹配模式进行子图
+匹配，以实现两种匹配方式的协同。
+目前，MLIR 社区提供了3种模式的编写方式，具体如下。
+口通过C++代码直接实现模式匹配：如代码清单6-1所示。
+口通过 TDRR（Table-driven Declarative Rewrite，表格驱动的声明式重写）实现：
+将在 6.1.2 节的示例中具体展示其使用方法。
+口通过 pdll （pdl Language,pdl 语言）实现：其中，pdl侧重于如何定义模式，而
+pdll 则提供了语言规范，它支持 include、constraint等特性。这部分内容将在第12
+章详细介绍。
+这3种模式定义方式均能实现模式匹配与转换。其中，TDRR 和 pdll多用于简单的匹配与
+重写场景，但一些复杂规则无法直接在 TD 中实现，这种情况下可通过编写C++代码来实现。
+6.1.2 重写
+MLIR 社区提供了重写机制的基础能力，支持操作的修改、添加、更新和删除等。开发者
+仅需依据匹配结果，调用重写机制中的相关API 即可完成业务操作。当前，社区中实现重写
+
+第6章 操作匹配与重写机制
+111
+功能的类结构图如图 6-3所示。
+Builder
+OpBuilder
+不
+RcwritcrBasc
+PatterRewriter
+不
+IRRcwritcr
+OncToNPattcmRcwritcr
+ConversionPattcmRewricr
+TrivialPattemRewriter
+OrcedyPattemRcwriteDriver
+RogionPattcmRcwriteDriver
+MoltiOpPatterRewriteDriver
+图 6-3 Rewriter 类的继承结构图
+注意：代码清单6-1 的 rewriter0 方法需要使用 PatterRewriter 中的API 对操作进行更新、插入、删除等处理，
+而不能直接使用 Operation 类中的方法（尽管 Operation 也继承自 OpBuilder）。这是因为 PatterRewriter
+类的 rewiter0 函数不仅调用了Operation 类中的方法，还额外提供了通知机制。该机制可将相关操作的
+变化告知其他组件，确保递归处理的正确性。
+图6-3中有几处值得留意的地方。
+口 IRRewriter 与 PatternRewriter 的区别：除IRRewriter 外，其他派生类均继承自
+PatterRewriter。 IRRewriter 和 PatternRewriter 最大的不同在于：IRRewriter 能够
+对任意操作进行重写，但是只进行一次匹配/重写，因此执行速度较快，适用于
+特殊场景；而 PatternRewtiter 仅对当前正在处理的操作进行重写，其核心特性在
+于支持贪婪匹配/重写。
+ConversionPatternRewriter 的用途：ConversionPatterRewriter 主要用于方言降级场
+景，它提供了方言降级过程中所需的一些功能，如基本块参数类型的转换等方法。
+GreedyPatternRewriteDriver 的作用：GreedyPatternRewriteDriver 主要用于优化
+变换，它提供了贪婪算法，用于递归处理操作的匹配与重写。它有 RegionPattern
+RewriteDriver 和 MultiOpPatternRewriteDriver 两个派生类，分别用于对区域中的
+特定操作以及多个操作进行匹配与重写。
+下面通过 TD描述的方式演示如何定义一个模式的匹配与重写。
+首先定义两个操作：OpN 和 OpP，如代码清单6-2所示。
+代码清单 6-2 OpN 和 OpP 操作的定义
+//该代码片段来自社区
+/*在test方盲中定义操作OpN，该操作继承自TEST_Op记录，包含两个I32类型的操作数，输出为I32类型*/
+def OpN:TEST_Op<"op_n">！
+
+112
+必
+第一部分 MLIR 基础知识
+let arguments = （ins I32,I32）；
+let results = （outs I32）；
+］
+11定义OpP操作，它包括6个工32类型的操作数，输出为I32类型
+def OpR :TEST_Op<"OP_P">/
+let arguments =（ins I32，I32，I32,132,132,I32）；
+let results = （outs I32）；
+〕
+/*定义一个匹配模式，以匹配操作OpN。第1个操作数为变量b；第2个操作数为OpP操作定义的交量，因为OpP的
+输出为I32类型，所以OPP可以作为OpN操作的输入。OPP包含的6个操作数分别是变量a、b、c、d、e、E。匹配模式
+的重写规则为使用变量b替换整个OpN操作的结果*/
+def TestNestedOpEqualArgsPattern：
+Pat<（OpN Sb，（OpP Sa,Sb, Sc, Sd,Se, Sf）），（replaceWithValue Sb）>；
+通过 mlir-tblgen 工具将代码清单6-2编译为C++代码，如代码清单6-3所示。
+代码清单6-3 代码清单6-2编译后对应的C++代码片段
+/*定义模式restNestedOpEqualArgsPattern，并继承RewriteRattern。该模式的匹配目标是test.Op_n，
+即OpN操作，并设置优先级为2，原因是OpN包含子操作OpP。若没有包含子操作，则默认优先级为1。优先领高的
+操作一般会先匹配*/
+struct TestNestedOpEqualArgsPattern :public：：mlir：：RewritePattern｛
+TestNestedOpEqualArgsPattern（：：mlir：：MLIRContext *context）
+：
+：：mlir：：RewritePattern（"test.op_n"， 2, context，（J）｛J
+//重写matchAndRewrite（）函数
+：：mlir：：LogicalResult matchAndRewrite （：：mlir：：0peration *op0，
+：：mlir：：PatternRewriter &rewriter） const override｛
+11创建7个临时变量，用于存储OpN和OpP的操作数
+：：mlir：：Operation：：operana_range f（op0->getOperands （））；
+：：mlir：：Operation：：operand_range b （op0->getOperands （））；
+：：mlir：：Operation： ：operand_range b0 （op0->getOperands （））；
+：：11vm：：Smal1Vector<： ：mlir：：Operation *，4> tblgen_ops；
+/*定义匹配操作的图结构，需满足以下条件：OpP操作是OpN的第二个操作数，OpN的第一个操作数b和OpP
+的第二个操作数相同*/
+tblgen_ops.push_back （opO）；
+//0pN操作对象
+auto casted0p0 = ：：11vm： ：dyn_cast<：：test ：：0pN> （op0）；（void） castedOp0；
+1/获取第一个操作数，记为b0
+b0 = castedOp0.getODSOperands （0）；
+｛
+11获取第二个操作数，记为Op1，并验证其类型是否为OpP
+auto *op1 = （*castedOp0.getODSOperands （1）.begin （））•getDefiningOp （）；
+⋯
+auto castedOp1 = ：：11vm： ：dyn_cast<：：test ：：OpP> （0p1）；（void）casted0p1；
+if（！（castedOp1））｛
+return rewriter.notifyMatchFailure （op1， ［&］ （：：mlir：：Diagnostic &diag）
+diag << "casted0pl is not ：：test：：OpP type"；
+））；
+｝
+a = castedOp1.getODSOperands （0）；
+
+第6章 操作匹配与重写机制
+113
+•••
+f = castedOp1.getODSOperands （5）；
+tblgen_ops.push_back （op1）；
+1/要求OpN对象的第一个操作数和OpP的第二个操作数相同
+if （！ （*b.begin （） == *b0.begin （）））（
+return rewriter.notifyMatchFailure （op0，［&］ （：：mlir：：Diagnostic sdlag）（
+diag <s "operands 'b'and 'bo'must be equal"；
+］）；
+］
+1/重写，用b替換OpN操作的结果
+auto
+odsloc = rewriter.getFusedloc （（tb1gen_ops 101->getLoc（），tblgen_ops ［1］-
+>getLoc （）））：（void） odsLoc；
+（void） odsLoc：
+：：1lvm：：SmallVector<：：mlir：：Value,4> tblgen_rep1_values；
+for （auto v：：：11vm：：Smal1Vectors：：mlir：：Value, 4>1 b ］）（
+tblgen_rep1_values.push_back （v）；
+rewriter.replaceop （op0, tblgen_rep1_values）；
+return ：：mlir：：success （）；
+〕；
+〕；
+使用TD 方式与开发者直接编写自定义C++代码的方式在本质上具有一致性，但两者在
+灵活性及功能完备性方面存在细微差别。我们将在6.1.3节展开详细探讨。
+6.1.3
+应用
+开发者定义好匹配模式与重写机制后，便可将二者组合使用。为支持这种组合，ML.IR社
+区提供了 PatternApplicator 机制。该机制通过整合以下3类信息来运作。
+口 定义好的模式集合：其中每个模式都明确了操作的匹配与重写方式。
+口自定义的重写机制：若社区提供的 PatternRewriter 无法满足开发者需求，开发者
+可自行实现，并由 PatternApplicator 调用。
+口 自定义的模式成本模型：该模型允许开发者重新为模式定义收益。
+基于这3类信息，PatterApplicator 就可以对操作进行匹配和重写了。对于具体操作，通
+过调用其 matchAndRewrite（） 函效来实现匹配与重写。
+一个典型的模式匹配与重写使用示例如代码清单6-4所示。
+代码清单 6-4 模式匹配与重写使用示例
+1/定义匹配模式MyPattern，用于匹配MyOp
+Class MyPattern :public RewritePattern（
+publiC：
+
+114
+第一部分 MLIR 基础知识
+MyPattern （PatternBenefit benefit,ML.IRContext* context）
+：RewritePattern （MyOp： ： getOperationName （），benefit,context）1）
+11假设开发者实现了match（）和rewriter（）函数，此处忽略
+1/将所有待匹配的模式收集到一个集合中。这里只有一个模式MyPattern
+void collectMyPatterns （RewritePatternset& patterns,ML.IRContext * ctx） 1
+patterns.add<MyPattern>（/*benefit=*/1, ctx）；
+］
+//自定义重写机制PatternRewriter
+class MyPatternRewriter :public PatternRewriter（
+public：
+MyPatternRewriter （ML.IRContext* ctx）：PatternRewriter （ctx） （）
+//根据需要实现PatternRewriter相关的添加、删除、修改、更新等操作
+］；
+/1针对操作定义驱动
+void applyMyPatternDriver （Operation* op，
+const FrozenRewritePatternSet& patterns） ｛
+//初始化PatternRewriter
+MyPatternRewriter rewriter （op->getContext （））；
+//创建应用并为应用定义模式的成本模型
+PatternApplicator applicator （patterns）；
+applicator.applyCostModel （［］ （const Pattern& pattern）｛
+/*成本模型的输入为模式，输出为模式的收益，此处仅为演示示例。示例直接使用模式的收益，开发
+者可以根据自己的需要重新调整模式的收益*/
+return pattern.getBenefit （）；
+）；
+//对操作进行匹配和重写
+LogicalResult result = applicator.matchAndRewrite （op, rewriter）；
+if （failed （result））｛
+11代码略。若匹配或者重写失败，则没有任何模式适用，开发者可以输出必要的信息并返回
+11代码略。若模式匹配和重写成功，开发者也可以输出必要的信息并返回
+借助应用将匹配与重写机制加以组合，能够更为便捷地实现针对操作的匹配和重写。
+6.2 MLIR 框架中的两种典型应用
+MILIR 框架中提供了两种典型的匹配和重写应用，分别是贪婪匹配和方言降级，其中贪婪
+匹配主要用于操作变换。
+6.2.1 贪婪匹配
+贪婪匹配主要应用于匹配/重写操作后需再次运行模式的场景。本节将简要介绍其实现方
+式，并通过一个示例来演示匹配/重写的运行过程。
+
+第6章 操作匹配与重写机制
+必
+115
+1、实现方式
+在操作变换过程中，系统主要围绕操作展开匹配与重写工作。在这一过程中，可能会出
+现新增相同类型操作或者需要对现有操作进行修改、删除的情况，而且这些新增或修改后的
+操作依旧具备待优化处理的特征。所以需要一种合理机制，能够对已匹配过的操作再次实施
+匹配，这便是贪婪匹配的由来。
+MLIR 社区提供了GreedyPatterRewriteDriver 重写机制，专门用于贪婪匹配操作，并且依
+据操作匹配区域的差异实现了 RegionPatternRewriteDriver 和 MultiOpPatternRewriteDriver 这两
+种不同应用。其中，RegionPatterRewriteDriver 针对一个锚点操作所包含的区域内嵌套操作开
+展贪婪匹配，而 MultiOpPatterRewriteDriver 则针对多个锚点操作进行贪婪匹配。
+（1） RegionPatterRewriteDriver 的实现
+下面先来了解 RegionPattemRewriteDriver 的实现。它主要由函数 applyPattemsAndFoldGreedilyO
+完成，执行流程大致如下。
+1）判断锚点操作是否包含特质 IsIsolatedFromAbove，该特质表明贪婪匹配是局部优化，
+可参考4.2节、5.1.5节内容。
+2）依据配置确定是自底向上匹配还是自顶向下收集区域中的内嵌操作°，进而确定待处理
+的操作，并将其添加到 worklist 中。
+3）依次从 worklist 中取出操作，直至 worklist 为空，具体流程如下。
+口 处理死亡操作：若操作已死亡，则删除该操作，并将操作中的操作数添加到
+worklist 中，以便进行贪婪匹配。
+口 常量折叠处理：对操作执行常量折叠处理。
+口 执行匹配与重写：若操作发生替换、修改或有新操作生成，这些新操作会被插人
+到 worklist 中，继续进行贪婪匹配。
+4）针对特定区域开展优化工作，包括删除不可达区域、消除区域内的无效代码以及合并
+优化区域中的基本块。
+5）跳转至步骤2，再次对区域进行处理，直到区域中嵌套的IR 不再发生变化。
+上述处理过程属于递归过程。如果开发者未能妥善实现自己的 matchAndRewriter0方法，
+极有可能导致死循环。因此，框架除了将 worklist 为空作为循环终止条件外，还设置了最大执
+行次数这一终止条件。开发者可以配置匹配/重写执行的最大次数，一旦达到该次数，执行也
+会终止。该过程的执行流程图如图6-4所示。
+另外需要注意的是，同一个操作可能存在多个可同时匹配的模式，因此在应用过程中，
+系统会对开发者注册的模式进行排序，并按照模式的优先级依次执行。若优先级相同，则按
+照 NativePatter（通过C++或者 pat 方言定义的模式）、AnyPattern（针对任意操作的模式）和
+PDLPattern（通过pdl 方言定义的模式，pdl 方言将在第12章介绍）的顺序执行。在匹配过程
+© 默认采用自底向上匹配方式，因为这种方式可能匹配到更多操作；而自顶向下匹配性能更佳。
+
+116
+第一部分 MLIR 基础知识
+中，一个操作会从头到尾依次遍历所有相关模式并执行。只有在模式匹配成功或者遍历完所
+有模式后，才会返回并执行下一个操作。
+迭代数加！
+迭代次数超过阈值
+否
+结束
+是
+收来待匹配的Op
+1）自底向上收集Op。每个Op的祖先节点也会加人到匹配列表中：
+Opn.Opn-~paronl, Opn->parent->Ancestor，..，Opl, Opl->parent，
+opl-2paront-anccstor.
+2）自顶向下收集Op。每个Op的祖先也都会加人到匹配列表中：
+Opl,Opl->parcnt,opl->parent->nncestor.op2..
+䒑
+对待匹配的Op依次进行匹配。匹配时为了保证Dcf-Use关系，会
+保证Op从上到下依次匹配
+如果配置了Rogion优化，
+则执行Rcgion优化
+否
+是
+IR发生 化
+是
+worklist不为空或将
+IR修改次数不
+超过阈偵
+从worklist尼部取一个Op
+Op已经死亡
+（没有使用，并且不包
+含负面影响）
+将Op的操作数添加到worklist中，
+删除Op以及Op的子操作
+执行折登处理
+通过PattcmAppllicator执行模式
+的matchAndRcwrite（）函数
+如果成功，表示IR有修改
+且IR修改次数增加
+结束
+图6-4 贪婪匹配的执行流程图
+（2） MultiOpPatterRewriteDriver 的实现
+MultiOpPattemRewriteDriver 的实现主要由 applyOpPatternsAndFoldO 函数完成，其执行流
+程与 applyPattersAndFoldGreedily0 函数极为相似，其主要区别在于前者能够接收一组操作作
+为匹配输人。这些操作可能位于同一个区域，也可能分属不同区域。当它们同属一个区域时，
+处理方式与 applyPattersAndFoldGreedilyO 类似，在添加、删除、修改操作时也可以对同一区
+域内的其他关联操作进行匹配与重写。然而，当这些操作不属于同一个区域时，系统仅会对
+所传人的指定操作进行匹配与重写，不会执行贪婪匹配。
+下面通过一个例子来演示贪婪匹配的工作原理，如代码清单 6-5所示。
+代码清单6-5 贪婪匹配的工作原理
+func.func @E （%argo:i1）｛
+%0 = arith.constant 0:132
+%if = scf.if %arg0 -> （132）
+scf.yield %0:132
+）else｛
+scf.yield %0 :132
+｛
+%dead_Leaf - arith.addi %if，%if:132
+return
+为对贪婪匹配机制进行测试，ML.IR 社区专门定义了 test 方言以及一些相关模式，不过
+本示例中并未用到这些具体模式。若想深入了解贪婪匹配的详细工作过程，可借助debug
+
+第6章 操作匹配与重写机制
+117
+参数将匹配过程进行输出，具体命令格式为 mlir-opt-test-patterns=top-down=true' -debug-
+only=greedy-rewriter 6-5.mlir。执行该命令后得到的日志片段如代码清单6-6所示。
+代码清单 6-6 执行贪婪匹配后得到的日志片段
+//第一轮处理：对函数内的嵌套IR进行模式匹配
+The initial op to be processed at 1 times
+1/采取贪婪匹配筑略，按照自顶向下的方式依次处理操作
+1/注意：按照后序迪历方式访问时，数据结构中的元素按照先进后出的方式依次遍历
+func.return ,arith.addisct.yieldscf.yieldscf.if,arith.constant,func.func，
+1/首先匹配func操作，未找到匹配模式
+Processing operation ：'func.func'（0x555567e0bfcO）（
+〕-> failure：pattern
+failed to match
+Processing operation ：'arith.constant'（0x555567e08e70）｛
+%0 = "arith.constant" （）<｛value = 0 :132）>：（）-> 132
+〕 -> failure ：pattern
+failed to match
+Processing operation ： 'scf.if'（0x555567e0b9d0）｛
+〕-> failure:pattern failed to
+match
+Processing operation ： 'scf.yield' （0x555567e0b870）（
+"'scf.yield" （%0）：（132）-> （）
+〕 -> failure：pattern failed to
+match
+Processing operation ：'scf.yield' （0x555567e0b940）｛
+"'scf.yield" （%0）：（132）->（）
+）-> failure :pattern failed to match
+1/匹配addi操作，发现该操作是死代码，因此可以删除
+Processing operation ：'arith.addi'（0x555567e0bad0）
+｛
+%2 = "arith.addi" （%1，%1）：（132,132）-> 132
+** Erase
+：'arith.addi'（0x555567e0bad0）
+）-> success:operation is trivially dead
+Processing operation ：'func.return'（0x555567e08fc0）｛
+"func.return"（）：（）->（）
+）-> failure ：pattern failed
+to match
+1/由于删除了addi操作，addi的操作数%if变为死代码
+1/删除依赖%i王的yield操作和if条件分支
+** Erase
+：
+'scf.yield'（0x555567e0b940）
+** Erase
+：'scf.yield'（0x555567e0b870）
+** Erase
+：'scf.if'（0x555567e0b9d0）
+1/此时第一轮匹配结束，IR结构发生变化，因此会对代码进行第二轮模式匹配
+The initial op to be processed at 2 times
+//此时剩余3个操作
+func.return,arith.constant,func.func，
+Processing operation ：'func.func' （0x555567e0bfc0）｛
+）-> failure :pattern failed to match
+//constant此时也是死代码，因此可以删除
+Processing operation ：'arith.constant'（0x555567e08e70）｛
+%0 = "arith.constant"（）<｛value = 0 :132）>：（）-> 132
+** Erase
+：'arith.constant'（0x555567e08e70）
+）-> success:operation is trivially dead
+Processing operation ：'func.return'（0x555567e08fc0）｛
+"func.return"（）：（）-> （）
+）-> failure：pattern failed to match
+
+118
+第一部分 MLIR 基础知识
+11此时第二轮匹配结束，IR结构发生变化，因此会对代码进行第三轮模式匹配
+The initial op to be processed at 3 timea
+1/此时只剩下两个操作
+Func.return ,func.func，
+Processing operation ：'func.func' （0x555567e0bfc0）（
+1 -> failure :pattern failed to match
+Processing operation ：'func.return'（0x555567e08fcO）！
+"func.return"（）：（）->（）
+）-> failure :pattern failed to match
+//IR结构不再变化，最终优化结构如下
+module ｛
+Eunc.func BE （%arg0:i1）（
+为方便读者理解模式匹配过程中自底向上的效果，现使用命令 mlit-opt -test-patterns=top-
+down=false' -debug-only=greedy-rewriter 6-5.mlir 对代码清单6-5执行贪婪匹配，运行后得到的
+日志片段如代码清单6-7所示。
+代码清单6-7 自底向上执行贪婪匹配后得到的日志片段
+//第一轮模式匹配
+The initial op to be processed at 1 times
+/*操作的匹配版序为自底向上，基于DAG进行前序遍历，因此根节点的位置可能发生变化，例如constant出现
+在func之前*/
+arith.constant,func.func,scf.yield,scf.if,scf.yield,arith.addi,func.return，
+11先处理return操作，未匹配到任何操作
+Processing operation
+：'func.return'（0x555567e08fc0）｛
+"func.return"（）：（）-> （）
+： pattern failed to
+/*自底向上匹配模式对于判断死代码具有天然优势，因为操作更靠近出口，只要定义的操作值没有被使用，很有
+可能就是死代码（需要排除一些特珠情况，如内存副作用），所以处理到add主操作时，发现它是死代码就可以进
+Processing
+operation ：'arith.addi'（0x555567e0bad0）（
+%2 = "arith.addi" （%1， %1）：（i32,132）-> 132
+** Erase
+：'arith.addi'（0x555567e0bad0）
+）-> success : operation is trivially dead
+/*删除addi操作后，为addi操作产生数据的yield和立王操作也会变成死代码，继续遍历相关操作时，它们也会
+被删除*/
+Processing operation ：'scf.yield'（0x555567e0b940）｛
+"scf.yield" （%0）：（132）->（）
+〕-> failure :pattern failed to match
+Processing operation ：'scf.if' （0x555567e0b9d0）｛
+** Erase
+：'scf.yield'（0x555567e0b940）
+** Erase
+：'scf.yield'（0x555567e0b870）
+** Erase
+：'scf.if'（0x555567e0b9d0）
+〕-> success:operation is trivially dead
+•••
+1/第一轮匹配完成后，IR结构发生变化，因此会进行第二轮匹配，此时只剩下两个操作
+
+第6章 操作匹配与重写机制 心119
+The initial op to be processed at 2 times
+func.return,func.func，
+1/第二轮匹配代码未发生变化，因此终止匹配
+从本示例可以看出，自底向上的匹配模式在效果和执行速度方面可能更具优势。相较于
+自顶向下匹配，自底向上仅需两轮匹配便可完成。此外需要指出的是，尽管本示例中自底向
+上与自顶向下的匹配结果一致，但在其他场景下，二者的结果未必完全相同。一般而言，自
+底向上的匹配效果更佳。
+2. 应用示例
+假设有一段待匹配代码片段，如代码清单6-8所示。
+代码清单6-8 待匹配代码片段
+Op
+%0 = Opo % argo
+%1 = 0p1 %argl
+%2 = 0p2 %arg2
+%3 = 0p3 %1 %2
+在代码清单6-8 中，假设 Opl 存在两个匹配模式，Op2 存在一个匹配模式，Op3有n个匹配
+模式，则所有匹配模式集合 PattemSet 为Pop1_1、Pop1_2、 Pop2_1、Pop3_1、Pop3_2、•、POp3_no
+执行自底向上的贪婪匹配时，待匹配操作集合 worklist 会包含 0p3、0p2、Opl、Op0。
+在匹配过程中，系统依次从 worklist 中取出操作进行匹配。首先处理0p3，但0p3存在n个
+匹配模式，分别为Pop3_1、Pop3_2、“、POp3_n，此时该如何进行匹配呢？
+简单来讲，匹配是依据模式的优先级依次开展的，高优先级的模式会优先执行匹配操作。
+若高优先级的模式因操作数、属性或结构等条件不满足而无法匹配，则会选取下一个次高优
+先级的模式继续尝试匹配，直至遇到一个匹配成功的模式。如果所有模式都匹配失败，系统
+会从worklist 中取出下一个操作0p2 进行匹配。当某个操作没有对应的匹配模式时，该操作
+会被忽略，继续处理下一个操作。例如，OpO没有对应的匹配模式，所以会被直接忽略。
+假设0p3被某个模式成功匹配，系统就会执行重写操作。在重写过程中，可以创建新操
+作、修改现有操作或删除已有操作，这些操作会被添加到 worklist 中，以便再次执行匹配。例
+如，若0p3被模式 Pop3_2匹配，在重写过程中可能生成一些新的0p3操作（比如与原来的
+0p3相比，操作数从复合类型变为简单类型）。这些新生成的Op3需要继续进行匹配，因此它
+们会被添加到 worklist 中。
+当 worklist 中的所有操作都匹配完成后，贪婪匹配会启动新一轮迭代。这是因为此时IR
+结构已发生变化，可能存在一些新操作能够被 PattemSet 中的匹配模式再次匹配，从而触发进
+一步重写。所以，贪婪匹配能否终止在很大程度上取决于操作和匹配模式。若匹配模式的实
+现存在问题，就有可能导致死循环。为此，贪婪匹配机制内置了迭代次数限制，以防止死循
+环的发生。
+
+120
+第一部分 MLIR 基础知识
+6.2.2 方言降级
+在 MLIR 社区中，另一个匹配与重写的应用是方言降级。方言降级与贪婪匹配存在3个
+显著差异，具体如下。
+1）类型处理：在优化过程中，通常不需要特别考虑类型处理。然而，方言降级的情况
+然不同，方言降级意味着高一级方言的操作和类型均需被低一级方言的操作与类型所替代。
+也就是说，高一级方言的操作和类型不应再出现在代码中。因此，在方言降级时，必须将高
+级方言的类型降级为低级方言的类型。但在匹配与重写过程中，类型转换可能会使高级方言
+中的操作发生变化，进而使得后续的操作匹配与重写难以继续进行。
+2）匹配完备度设计：贪婪匹配更多聚焦于性能，致力于将原始代码转换为性能更优的代
+码。而方言降级除关注性能外，还需兼顾操作匹配的完备度、正确性以及效率，务必确保方
+言中的所有操作都能够成功降级到低一级的方言。
+3）降级事务性设计：方言降级具有事务性特点，即若存在操作匹配失败的情况，则需要
+回滚所有已降级的操作。只有当所有操作都能成功降级时，才会真正执行降级操作。那么，
+方言降级为何要设计事务性呢？可以设想，倘若方言降级过程中出现错误却不执行回滚操作，
+那么生成的代码将是错误的。但如果允许方言降级失败后回滚，就能够尝试其他的降级路径。
+接下来对这3个特点展开进一步介绍。
+1. 类型处理
+（1）同步变换面临的挑战
+在变换过程中，若采用贪婪匹配和重写的方式来处理操作，通常无须对操作中的类型进
+行处理。然而，当类型与操作必须同时进行变换时，常规的变换方法往往无法正常发挥作用。
+例如，代码清单 6-9所示的待降级的代码片段就属于这种情况。
+代码清单 6-9 待降级的代码片段
+%1 = dialect_a.barl id= 0:132）：！dialect_a.bar
+dialect_a.baz（81）：（！dialect_a.bar）-> （）
+我们希望对 dialect_a.bar 操作进行匹配，并将其变换为 dialect_b.bar操作，同时将变换后
+的结果类型从 dialect_a.bar 转变 dialect_b.bar；接着对 dialect_a.baz操作也进行匹配，并将
+其变换为 dialect_b.baz操作，且其操作数类型应调整力 dialect_b.baro dialect_a.bar 降级后的最
+终结果如代码清单6-10所示。
+代码清单 6-10 dialect_a.bar 降级后的最终结果
+%2 = dialect_b.barl id = 0:132）：！dialect_b.bar
+dialect_b.baz （82）：（！dialect_b.bar）->（）
+我们来分析一下操作变换的过程。当对 dialect_
+La.bar 操作进行变换时，需将其转換为
+dialect_b.bar 操作，这一过程本身相对简单。但需要留意的是，%1 的返回类型为 dialect_a.bar.
+
+第6章 操作匹配与重写机制
+121
+所以变换操作完成后，还需对类型进行相应转换。
+dialect
+La.bar 操作变换结束后，所有使用%1的地方都需要同步更新。于是，原本的
+dialcct_a.baz（%1）：（Idialect.
+La.bar）->0 实际上变为 dialect
+_a.baz（%1）：（ldialect_b.bar）->0。而我们
+在定义 dialect
+La.baz操作的匹配模式时依据的是 dialect_a.baz 操作的原始定义形式，此时代码
+中没有与之对应的匹配模式，进而无法进行匹配 dialect_
+La.baz操作。
+鉴于此，方言降级需要专门设计，目前存在两种实现方式。一种是延迟重写，即在成功
+匹配 dialect_a.bar 操作后，不能直接修改引用 dialect_a.bar 的 dialect_a.baz操作，而是要将所
+有匹配成功但尚未重写的操作记录下来，待所有操作匹配完成后统一进行重写；另一种是类
+型映射，即在操作匹配完成后重写 dialect_a.baz 操作的引用，但这需要一个额外的映射表，用
+于实现新旧类型的相互映射。如此一来，在匹配 dialect_a.baz 操作时，通过查询映射表就能知
+晓原始匹配模式，从而完成匹配。
+（2） MLIR 的降级机制
+结合方言降级需考虑事务性这一特点，显然第一种实现方式更为适宜。ML.IR 社区为降
+级重写提供了名为 ConversionPatter 的匹配模式。该模式会重载rewiter 类中的一些事件处
+理方法，例如在创建或删除操作时会额外处理操作的类型，并记录操作变换前后的信息。与
+此同时，ConversionPatter 中还重新定义了 matchAndRewiteO 方法，此方法额外提供了一个
+参数 operands，表示操作降级后使用的操作数。我们可以定义一个适用于方言降级的匹配类
+MyConversionPatter，具体实现如代码清单6-11 所示。
+代码清单 6-11 适用于方言降级的匹配类 MyConversionPattern
+struct MyConversionPattern :public ConversionPattern（
+/*模式最主要的重载函数为matchAndRewrite （），它和一般的RewriterPattern相比，有一个额外的参数
+operands，表示操作降级后的操作数*/
+virtual LogicalResult matchAndRewrite （Operation* op,ArrayRef<Value>
+operands,ConversionPatternRewriter& rewriter） const；
+〕；
+为何要传递一个额外的参数呢？这是因为在对操作进行匹配与重写的过程中，可能会用
+到已经降级后的操作数。例如，当一个操作被降级为多个低一级方言的操作时，可能需要新
+增一些操作，而这些新增操作会使用原操作降级后的操作数。
+MLIR 社区在方言降级中封装了类型转换工具 TypeConverter，
+以便进行类型转换操作。
+为处理降级过程中的非法类型，TypeConverter 提供了如下几个方法。
+addArgumentMaterializationO：在基本块参数签名转换过程中使用，用于确保将
+非法的基本块参数转换为合法的。
+addSourceMaterializationO：可将非法的目标类型转换原始类型。例如，若
+OperationA已经降级，其结果为合法的目标类型，但有其他操作使用OperationA
+的原始类型，此时就需要将 OperationA 的目标类型转换为原始类型，这样才能保
+证其他操作在降级时的正确性。
+
+122
+第一部分 MLIR 基础知识
+addTargetMaterializationO：将非法的源类型转换为合法的目标类型。比如在降
+级过程中，当需要使用降级后的操作数却遇到非法类型时，便可以使用该方法将
+其转换为合法类型。
+（3）应用示例
+下面给出一个简单示例，演示如何实现方言降级°。其中，自定义匹配模式 AddOpPat 的实
+现如代码清单6-12所示。
+代码清单 6-12 自定义匹配模式 AddOpPat 的实现
+//为自定义操作MyAddOp定义一个降级的匹配模式
+struct AddOpPat:OpConversionPattern<MyAddOp>｛
+using OpConversionPattern<MyAddOp> ：：OpConversionPattern；
+LogicalResult matchAndRewrite （MyAddop op,MyAddOpAdaptor adaptor，
+ConversionPatternRewriter& rewriter） const｛
+auto inputs = to_vector （adaptor.getInputs （））；
+auto result = inputs ［0］：
+for（size_t i= 1;1 < inputs.size （）：1++）1
+assert （inputs ［i］）；
+/*注意：当创建新的操作时，如果需要使用原操作的操作数，只能使用原操作降级后的操作数。这里为
+input，它来自adaptor*/
+result = rewriter.createsarith： ：AddIOp>（op->getLoc（），result,inputs ［i］）；
+］
+rewriter.replaceOp （op, ValueRange （result））；
+return success （）；
+〕
+〕；
+11定义转换Pass
+struct ConvertToyToArithPass
+：toy：：impl：：ConvertToyToArithBase<ConvertToyToArit
+hPass>｛
+using toy：：impl：：ConvertToyToArithBase<ConvertToyToArithPass>：：ConvertToyToArithBase；
+//设置Pass依赖的方言
+void getDependentDialects （DialectRegistry& registry） const final 〔
+registry.insert<arith：：ArithDialect>（）；
+｝
+// 重载runonOperation（）方法
+void runonoperation （）final｛
+ConversionTarget target （getContext （））；
+//指定降级后只有airth方言中的操作才是合法操作
+target.addLegalDialect<arith：：ArithDialect>（）；
+//定义合法性检查函数
+auto checkValid = ［］ （Operation*f）｛
+return 11vm： ：a11_of （f->getOperandTypes（），
+［］（Typet） ｛return !isa<ToyIntegerType>（t）：））；
+© 具体代码可以参考 https://github.com/KEKE046/mlir-tutorial/trce/833cd57278d92balbb0b627db7cf4ebacc669144.
+2024年9月访问。
+
+第6章 操作匹配与重写机制
+必
+123
+target.addDynamical1ylegal0p<Returnop, Ca110p>（checkValid）；
+TypeConverter converter：
+1/定义类型转换规则，将royIntegerType转换为IntegerType
+converter.addConversion （［&］ （ToyIntegerrype t） ->std：：optional<IntegerType>（
+return IntegerType： ：get （&getContext （），t.getWidth （））；
+〕；
+//定义降级过程中非法类型的处理方法，即创建UnrealizedversionCastOp
+converter.addTargetMaterialization（［］ （OpBuilder& builder,Type resultrype，
+ValueRange inputs, Location 1oc）-> std：：optional<Value> （
+return builder.create<UnrealizedConverslonCastOp>（1oc, resultType, inputs）.
+getResult （0）；
+］）；
+1/将所有的匹配模式收集起来，方便进行降级
+RewritePatternSet patterns （&getContext （））；
+patterns.add<AddOpPat,SubOpPat, ConstantOpPat,ReturnOpPat,Cal10pPat>（converter，
+&getContext（））；
+populateFunctionOpInterfaceTypeConversionPattern<FuncOp>（patterns，
+converter）；
+1/这是使用的部分降级方法，即降级过程中只对约定的匹配模式进行处理
+if（failed（applyPartialConversion （getOperation （）、target, std： ：move （patterns） ）））
+signalPassFailure （）；
+］；
+简单来讲，在方言降级过程的匹配与重写阶段不会对原操作进行修改，以确保匹配能
+够正常进行。然而，若读者仔细审视代码清单6-12 或许会留意到，代码借助 rewriter里的
+replaceOpO、createO、eraseOpO 等函数实现了原操作的替換、新操作的创建以及原操作的删
+除等功能。但按照之前所说的不修改原操作，若操作在此处发生变化，结果必然不正确。也
+就是说，rewriter 中的replaceOpO、create（）、eraseOpO 等函数并不会真正地修改操作对象。那
+么，操作对象的变化究竟发生在何时呢？这正是降级事务性设计所要阐述的内容。
+2.匹配完备度设计
+方言降级过程中还需考虑降级完备度。在进行贪婪匹配时，系统会将所有模式依据优先
+级排序，然后依次进行匹配与重写，这种实现方式旨在实现性能最大化。然而，该处理方式
+并不适用于方言降级，因为方言降级的首要条件是确保高级方言中的所有操作都能成功降级
+为低级方言中的操作。而单纯按照模式优先级进行处理，极有可能致使部分操作找不到合适
+的匹配模式，导致方言降级失败。
+在方言降级过程中，对于模式的处理方式为：先匹配被依赖的模式，再处理依赖模式。
+所谓模式依赖，是指若一个模式的输出是另一个模式的输人，那么产生输出的模式就被称为
+被依赖的模式。倘若开发者定义的模式完备，这种方式通常能够将所有操作成功降级。
+具体而言，方言降级首先会对模式进行处理，依据依赖关系构建模式树，随后从叶子节
+点开始自底向上依次执行模式匹配。同一个操作可能存在多个模式，这些模式会按照模式依
+赖树的遍历顺序依次执行。
+
+124
+第一部分 MLIR 基础知识
+下面通过示例来帮助读者理解。假设有一个高级方言HighDialect和一个低级方言
+LowDialect，其中 HighDialect 包含操作 OpA、OpB 和 OpC。
+下面定义3个降级模式，其中 Patteml用于匹配 OpA并将其降级为LowDialect 中的
+OpA'，Pattem2 用于匹配 OpB 并将其降级为 LowDialect 中的OpB'，Pattemn3 用于匹配 OpC并
+将其降级为 LowDialect 中的OpC'。同时假设 OpC 的输人依赖于 OpA 的输出，即 Pattern3依
+赖于 Patterl 的输出。
+此时，模式依赖关系：Patterl是被依赖的模式，Pattem3 是依赖模式。
+在进行方言降级时，系统会首先匹配 Patterl，将OpA 降级 OpA'；接着，因力 Pattemn3
+依赖 Patteml的输出，所以会在 Patteml匹配成功后处理Pattem3，将OpC 降级为 OpC'；最后
+处理Pattem2，将OpB 降级为 OpB’。通过这种按照模式依赖关系并自底向上遍历模式树的方
+式，系统能够确保所有操作都成功降级。
+3．降级事务性设计
+事务性的实现借助于重写类中的相关函数，如 replaceOpO、createO 等。这些函数并不会
+直接对操作进行真正的修改或创建，而是记录下相应的行为。当所有代码匹配完成后，才能
+依据这些记录来执行真正的操作修改与创建。
+不同的LLVM版本在实现上会略有差异。以LLVM 20为例，系统在方言降级过程中定义
+了11 种行为，如代码清单6-13所示。
+代码清单6-13 系统在方言降级过程中的11 种行为
+enum class Kind（
+1/ 基本块行为
+CreateBlock，
+EraseBl0Ck，
+InlineBlock，
+MoveB10Ck，
+BlockTypeConversion，
+ReplaceBlockArg，
+//操作行
+MoveOperation，
+ModifyOperation，
+ReplaceOperation，
+CreateOperation，
+UnresolvedMaterialization
+）；
+例如，当执行真正的操作创建时会调用 notifyOperationlnsertedO 钩子函数。在方言降级场
+景下，钩子函数 notifyOperationinsertedO 的实现如代码清单6-14所示。
+代码清单 6-14 钩子函数 notifyOperationlnserted（）的实现
+1/记录操作的创建或移动行为。注意：所有的行为使用Smal1Vector进行存储
+void ConversionPatternRewriterImpl：：notifyOperationInserted（
+Operation *op,OpBuilder：：InsertPoint previous）｛
+
+第6章 操作匹配与重写机制
+125
+⋯。。
+if （lprevious.isSet （））
+（
+1/记录创建行为，用CreateOperationRewrite表示
+//appendRewrite本质上是将行为对象放入Smal1Vector中
+appendRewrite<CreateOperationRewrite> （op）；
+return；
+1/如果不是创建行为，说明是移动操作，用MoveOperationRewrite表示
+Operation *prevop = previous.getPoint（）== previous.getBlock （）->end（）
+？nullptr：&*previous.getPoint （）；
+appendRewrite<MoveOperationRewrite> （op,Previous.getBlock （），PrevOp）；
+所有操作匹配完毕后，仅需执行 SmallVector 中记录的行为便可。
+4. 降级的3种方法
+方言降级是MLIR 框架提供的核心功能之一。在进行降级操作时，需要兼顾类型处理、
+匹配完备性以及事务性机制。此外，在方言降级过程中，既可以选择只对方言的部分操作进
+行降级，也可以对方言中的所有操作实施降级。为此，MLIR 社区提供了3种降级方法，具体
+如下。
+（1） applyPartialConversionO
+applyPartialConversion0方法允许只对方言中的部分操作进行降级。在降级过程中，只
+有被标记为“非法”的操作必须进行降级，而其他操作在降级后依然可以存在。通常情况下，
+在 MLIR 领域中，方言的降级大多会采用这一方法，主要原因在于方言降级过程中存在一些
+较为特殊的操作，这些操作仅封装了低级语义，无须对它们进行进一步分解。
+（2） applyFullConversionO
+applyFullConversionO方法要求对方言中的全部操作进行降级，降级后仅保留标记为
+“合法”的操作。一般而言，当把代码从 MILJIR 体系转换为其他体系（如LLVM）时会使用该
+方法，以确保MLIR 方言中的所有操作都能成功降级到其他体系。当然，实际情况可能更为
+复杂。例如，在将代码从 MLIR 体系转换为LIVM 体系时，若同时存在多个方言都需要翻译
+为LLVM IR，一方面，每个方言在翻译时都需运用该方法，以保证方言中的所有操作都能转
+化为 LLVM IR；另一方面，多个方言的翻译机制又颇为相似，所以还可借助接口机制来实
+现。第11 章将会对此进行更详细的介绍。
+（3） applyAnalysisConversion0
+applyAnalysisConversion0 方法用于分析降级过程中哪些操作是合法的，并不会执行重写
+机制，通常用于判断方言是否具备可降级性。
+在降级过程中，对于操作是否合法的判断，除了采用静态方法外，还可以进行动态判断。
+静态判断只需依据操作名即可完成，而动态判断则需在操作名的基础上额外增设条件。只有
+在满足这些额外条件的情况下，操作才会被认定为合法。这种动态判断在某些场景中极为有
+效。例如，当操作满足特定条件时，可以对其进行额外优化，而不是直接降级。此时，将合
+
+126
+第一部分 MLIR 基础知识
+法性判断设置动态方式就显得尤为重要。
+6.2.3 常量折叠与模式匹配机制
+1.常量折叠
+需要特别指出的是，在应用（无论是贪婪匹配还是方言降级）的执行过程中，系统会进
+行常量折叠。这主要是因为它能够加速匹配过程，并生成更优的代码。
+在3.3节介绍操作时曾提到，每个操作都可显式提供foldO方法，目的是允许开发者实现
+自定义的常量折叠。例如，若某一操作的操作数包含常量，在某些情况下，可将该常量作为
+操作的返回结果，这便是一种常量折叠的实现方式。由于常量折叠与操作紧密相关（既依赖
+于方言对常量的定义，又依赖于常量折叠的语义），经过常量折叠后的代码通常性能更优。
+按照常规思路，可将常量折叠实现为独立的 Pass，并在 Pass Pipeline 中进行合理排布。然
+而，通常情况下，执行完操作优化和方言降级后往往仍存在常量折叠的机会。因此，ML.IR社
+区将常量折叠这一功能整合到贪婪匹配和方言降级的执行过程中，始终优先执行常量折叠，
+再执行操作优化与方言降级。
+最后需要简要说明的是，常量折叠虽然嵌人在操作优化与降级过程中，但其实现具有一
+定特殊性。例如，执行常量折叠并不会删除任何操作节点，因而不会致使贪婪匹配中的循环
+迭代失效，执行效率也会更高。
+2. 贪婪匹配与方言降级比较
+在 MLIR 框架中，除了贪婪匹配和方言降级方式外，开发者还可以通过遍历操作并基于接
+口进行匹配与重写。这种方式通常仅对操作进行一次匹配与重写，速度相当快。不过在实际工
+作中，贪婪匹配和方言降级使用更为频繁。贪婪匹配和方言降级的主要异同点如表6-1所示。
+表 6-1 贪婪匹配和方言降级的主要异同点
+对比项
+贪婪匹配
+匹配方式
+匹配模式可作用于任意操作，持续对新增、修
+改、删除等操作进行处理，直到操作不再发生变化
+类型处理
+回滚
+不会特别考虑类型变化的场景
+无回滚机制
+方盲降级
+只处理被标记为“非法”的操作；降级
+过程中新产生的非法操作会递归进行降级
+提供 TypeConverter，必须处理类型变化
+有回滚机制，即事务性设计
+遍历顺序
+遍历顺序不影响正确性，开发者可以指定遍历
+自顶向下进行遍历
+顺序
+顺带执行优化
+执行过程中成功
+和失败的定义和
+对应的行为
+可以进行常量折叠和死代码消除优化
+①每次迭代返回 “成功”则继续执行，表示有
+操作发生变化；返回“失败”则停止执行。
+②如果返回“成功”但是没有修改操作，会导
+致死循环；如果修改了操作但是返回失败，则终
+止迭代，可能导致代码非最优且后续匹配失败
+可以执行常量折叠优化
+“成功”表示操作被匹配并被修改为合法
+操作；“失败”表示降级不成功，执行回滚
+
+第6章 操作匹配与重写机制
+必
+127
+（续）
+对比项
+贪婪匹配
+重写模式
+必须通过 PatterRewriter 实现重写，否则会导
+致运行时崩溃
+方盲降级
+必须通过 ConversionPatternRewriter 实现重
+写，否则会导致运行时崩溃，且 Conversion
+PatternRewriter 限制更为严格
+在2024年10月召开的 LLVM开发者大会上，Matthias Springer 介绍了当前模式匹配的现
+状，对贪婪匹配和方言降级进行了比较，并展望了未来的发展方向。感兴趣的读者可参考相
+关资料°。
+6.3 本章小结
+本章主要围绕操作模式的匹配、重写及其应用展开介绍，其中着重阐述了两种应用场景：
+贪婪匹配与方言降级。贪婪匹配主要用于优化，而方言降级则主要用于将高级方言降级为低
+级方言。需要说明的是，本书侧重于方言降级，但实际上方言转化既包括将高级方言降级为
+低级方言，也包括将低级方言提升至高级方言。相较于贪婪匹配，方言降级需要兼顾类型转
+化、匹配完备度以及转化过程中的事务性设计。
+•参见 https://1vm.org/devmtg/2024-10/slides/techtalk/Springer-Patter-Based-IR-Rewriting-in-MLIR.pdf, 2025年
+4月访问。

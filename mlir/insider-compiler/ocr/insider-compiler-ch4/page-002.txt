@@ -1,0 +1,44 @@
+第4章
+谓词、特质和接口%
+• 67
+代码清单4-1 谓词 CPred 的定义
+class CPredscode pred>：Pred（
+//谓词的真正实现代码（cpp代码）
+code predExpr = "（" # pred #"）"；
+］
+CPred 传递的类型是TD中定义的code 类型。CPred 允许在参数中传递特定的占位
+符，并将占位符与执行上下文相关联。例如，操作可使用的占位符有$
+_builder、S_op、$_
+self等，这些占位符会由 mlir-tblgen 工具替换为对应的运行时对象。比如，$_builder 会被
+替换为 mlir:Builder（表示对象构造），8_op 表示当前的操作，而＄_self则会依据上下文被
+替换为当前的对象。又如，一个简单的谓词可定义为 CPred<"：1lvm:isa<：mlir:F32>">，其
+中：lvm:isa<：：mlir:F32> 对应的代码为 IIvm:isa<Float32Type>，这里的F32表示 Float32
+Type，即使用该谓词可以约束操作的类型。
+MLIR 框架所提供的谓词可对类型、属性、区域和后继（泛指，可以是区域、基本块或指
+令）进行约束。其中，区域和后继约束作用于操作的负载IR结构，类型约束主要作用于操作
+的操作数和结果，属性约束则作用于操作中的属性。
+2. 类型约束的定义与实现
+在 MLIR 中，对每一种类型进行验证时，都会在TD 中定义相应的类。例如，若要验证
+类型是否为 Floatl6Type，TD 会定义F16 的类型约束，如代码清单4-2所示。
+代码清单 4-2 F16 类型约束的TD描述
+class Constraint<Pred pred, string
+desc = "！>｛
+1/谓词，用于描述约束条件
+Pred predicate = pred；
+//具体描述信息
+string summary = desc：
+1/类型约束类
+class TypeConstraint<Pred predicate,string summary = ""，
+string cppClassNameParam = "：：mlir：：Type">：
+Constraintspredicate, summary>｛
+1/限定生成的代码位于：：mlir：：Type命名空间内
+string cppClassName = CppClassNameParam；
+11类型的约束，在TD中用Type表示
+class rypesPred condition,string descr = ""，
+string cppClassName = "：：mlir：：Type">：
+TypeConstraintscondition,descr, CppClassName〉｛
+string description = ""；
+string builderCa11 = ""；//构造cpp中类型对象的函数
+class Buildablerype<code builder>
+code builderCal1 = builder；
+1/在TD中可用的浮点约束数记录类，以E开头，后跟数字

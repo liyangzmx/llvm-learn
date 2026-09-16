@@ -1,0 +1,37 @@
+第4章 谓词、特质和接口 必75
+作来判断是否产生未定义行为）这了种。
+口 AlwaysSpeculatablefmpITrait：定义了默认的可推测行为，具体表现为定义
+etSpeculatability（）函数并默认返回 Speculatable 结果。
+口 RecursivelySpeculatablefmplTrait： 同样定义了默认的可推测行为，具体表现火
+定义 getSpeculatability（） 函数并默认返回 RecursivelySpeculatable 结果。
+口 AlwaysSpeculatable： 是 ConditionallySpeculatable 与 AlwaysSpeculatableImplTrait
+这两个特质的结合体。在实际应用中，直接使用该特质的场景相对较少，更多情
+况下会使用后续提到的Pure 特质。
+口 RecursivelySpeculatable ： 由 ConditionallySpeculatable 和 RecursivelySpeculatableImplTrait 两
+个特质组合而成。例如，affine 方言中的迁操作以及 parallel 操作就直接采用了此特质。
+口 MemoryEffectsOpInterface： 是一个 OpInterface，其作用是追踪操作是否对内存
+进行修改。
+口 MemoryEffect：继承自 MemoryEffectsOpInterface，用于描述操作对内存的具
+体影响。为便于使用，系统预定义了多种内存行为参数，如Alloc（分配）、Free
+（释放）、Read（读取）、Write（写人）等基础行为，并进一步封装出MemAlloc、
+MemAllocAt、MemFree、MemFreeAt、MemRead、MemReadAt、MemWrite、
+Mem WriteAt 等具体效果类型。
+口
+MemoryEffects：接收 MemoryEffect类型的列表作为参数，并且继承自 SideEffects
+TraitBase。其作用是把 MemoryEffect 转换为可被 MLIR 系统识别的 MemoryEffects 特质。
+口 NoMemoryEffect：继承自 MemoryEffects，但不传递任何参数，这意味着具备此
+特质的操作不会对内存产生任何影响。
+口 RecursiveMemoryEffects：用于表明操作对内存的影响取决于其包含的子操作，
+因此需要递归处理操作所包含的子操作。
+口 Pure：是 AlwaysSpeculatable 与 NoMemoryEffect 两个特质的结合体。它表示具有
+此特质的操作既不存在内存影响，也不会产生未定义行为或无限循环行为，所以
+这类操作在优化过程中可以被提升或者下沉。
+AffineScope：主要用于限定多面体优化的范围。以 affine.func这类操作为例，当
+它定义了 AffineScope 时，就表明 func操作界定了多面体优化的范围。在此范围
+内，func 顶部的操作可供后续操作（如 affine.for、affine.load、affine.store 等）使用；
+对 func具有支配关系的操作，也能够被 func 内部的操作调用；另外，func 的参数
+同样可被 func内部的操作所使用。
+AutomaticAllocationScope：用于实现自动内存释放。比如，若 func 操作设定了该特质，
+那么在该操作需要使用临时变量时，就可以进行内存分配；再如，在进行 Bufferization
+优化时，编译器会主动寻找包含该特质的操作，将其作为缓存分配的位置。
+IsTerminator： 表明操作区域内最后一个基本块中的最后一个操作具备 Terminator

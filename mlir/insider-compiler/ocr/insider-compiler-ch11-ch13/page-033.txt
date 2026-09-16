@@ -1,0 +1,51 @@
+268 冬
+第二部分 MLIR 方言详解
+代码清单 12-1 transform 方言使用示例
+1/负载IR，共计3个函数
+func.func @basic_cast_and_cal1（）1
+"test.foo" （）：（）->（）
+func.return
+）
+func.func @second（）1
+"test.baz"（）：（）
+->（）
+func.return
+）
+func.func private @third（）
+//变换IR，入口为_transform_main
+module attributes （transform.with_named_sequence）｛
+transform.named
+sequence e__transform_main （%arg0：！transform.any_op）（
+1/在%argO中查找所有的func.func操作，可以找到3个函数定义或者声明
+%funcs = transform.structured.match ops （［"func.func"］） in %argo：（Itransform.
+any_op）->！transform.any_op
+1/将 找结果拆分为3个具体的函数，分别对应f#0、王# 、E#2
+%f:3 = transform.split_handle %funcs：（！transform.any_op） ->（！transform.any_
+OP，
+！transforn.any_op，！transform.any_op）
+11在f#0中查找是否存在test.E0o操作
+%foo = transtorm.structured.match ops（［"test.foo"］）In %f#0：（！transform.any-
+OP）
+-> Itransform.any_op
+1/在查找位置之前调用second函数，并更新返回结果（如有）
+transfozm.func.cast_and_call esecond before %foo ：（！transform.any_op） ->！transfomm.
+any_op
+1/在查找位置之后调用 #2函数（即third函数），并更新返回结果（如有）
+transform.func.cast_and_ca11 %f#2 after %foo：（Itransform.any_op，！transform.
+any_op）->！transform.any_op
+1/完成变换序列
+transform.yield
+）
+〕
+所示。
+使用 transform-interpreter 参数对代码清单 12-1 进行编译后，所得到的结果如代码清单12-2
+代码清单 12-2 经过 transform-interpreter 参数编译后的结果
+module｛
+func.func @basic_cast_and_cal1（）（
+//和变换之前相比，此处增加了second函数调用
+cal1 @second（）
+：（->（）
+"test.foo" （）：（）-> （）
+//和变换之前相比，此处增加了third函数调用
+cal1 @third（）：（）-> （）
+return

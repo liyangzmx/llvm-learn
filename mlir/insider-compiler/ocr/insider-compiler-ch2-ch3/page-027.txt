@@ -1,0 +1,41 @@
+42
+第一部分 MLIR 基础知识
+1/是否生成canonicalizer（）相关函数，用于对Pass执行过程进行归一化优化
+bit hasCanonicalizer = 1：
+bit hasCanonicalizeMethod = 0；
+11是否生成fold（）相关函数，用于对Pass执行过程进行折叠优化
+bit hasFolder = 1；
+bit useCustomPropertiesBncoding - 0;//是否有自定义编码
+1/操作特质列表，定义各种语义约束
+List<Trait>traits ［Comnutative,Pure,anonymous_443，
+SameOperandsAndResultType, anonymous_442,NoMemoryEffect,Elementwise，
+Scalarizable, Vectorizable,Tensorizable］：
+11为操作定义的C++代码
+string extraClassDeclaration = ？；
+string extraClassDefinition = ？；
+1/是操作的一个约束，该约束通过VectorUnr0110PInterface接口定义进行向量展开
+def anonymous_442 （/1 DeclareInterfaceMethods Interface Trait Nativerrait
+InterfaceTrait OpInterfaceTrait OpInterface DeclareOpInterfaceMethods
+string cppInterfaceName = "VectorUnro110pInterface" ；
+/*操作的一个约束，该约束通过InferIntRangeInterface接口定义进行整数范围推断*/
+def anonymous_443 （//
+DeclareInterfaceMethods Interface Trait
+NativeTrait
+InterfaceTrait OpInterfaceTrait OpInterface DeclareOpInterfaceMethods
+string cppInterfaceName = "InferIntRangeInterface"；
+在代码清单3-19 中，字段的含义已在代码中通过注释进行了说明。本章主要关注操作的
+定义以及与解析相关的字段，其他字段的使用将在后续章节介绍。
+3. 从记录到C++代码
+使用mlir-tblgen 工具从记录中提取信息，并生成C++类。以代码清单3-19为例，使用
+mlir-tblgen 工具生成的addi操作对应的C++类如代码清单3-20所示。
+代码清单 3-20 addi操作对应的C++类
+1/以下代码定义了AddIOpAdaptor，主要用于方盲降级
+namespace detail（
+class AddIOpGenericAdaptorBase（
+•••
+）；
+｝
+template <typename Ranger>
+class AddIOpGenericAdaptor : public detail：：AddIOpGenericAdaptorBase（
+•••
+）；

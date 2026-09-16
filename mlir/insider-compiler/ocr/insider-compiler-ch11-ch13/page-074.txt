@@ -1,0 +1,43 @@
+310
+必
+第三部分 MLIR 实战项目剖析
+%b = arith.constant dense<2.00e+00>：tensor<32×128x£16>
+%c = arith.constant dense<3.00e+00>：tengor<128×128xf32>
+%0 = tt.dot %a，%b，%c:tensor<128x32x£16> * tensor<32×128xf16> -> tensor<128x128xf32>
+｝
+降级过程先处理第一条指令 %a = arith.constant dense<1.00e+00> ： tensor<128x32xf16>，将
+其返回值%a 的类型从 tensor<128x32xf16>转换成带有布局属性的类型：tensor< 128x32xf16，
+#triton_gpu.blocked< ｛sizePer Thread = ［L］， threadsPer Warp = ［32］， warpsPerCTA = ［2］， order =［0］）>>，
+并依据新类型重新创建一条 arith.const指令，即 %cst = arith.constant dense<1,000000e+00>：
+tensor<128x32xf1 6， #triton_gpu.blocked< ｛sizePerThread = ［1, 1］， threadsPerWarp = ［L, 32］，
+warpsPerCTA =［2, 1］， order =［1,0J｝>>。
+类似地，接下来的两条 arith.const 指令也按照相同方式进行转换，结果也类似。
+接下来对代码清单 13-20中的代码执行tt.dot指令。tt.dot 指令的两个操作数必须采用
+dotOperand 布局，因此需要插人两条 triton_gpu.convert_layout 指令，将操作数类型从 blocked
+布局转换成 dotOperand 布局。最后，将tt.dot 的操作数类型转换为blocked 布局，并将多余的
+指令删除，得到最终的结果，如代码清单 13-21 所示。
+代码清单 13-21 降级后的结果
+#blocked = #triton_gpu.blocked<（sizePerThread = ［1, 1］，threadsPerWarp = ［1,32］，
+warpsPerCTA = ［2,11,order = ［1,01J>
+#blockedl = #tr1ton_gpu.blocked<（sizePerThread - ［1,11,threadsPerWarp -［1,32］，
+warpsPerCTA = ［1,2］，order = ［1,0］）>
+#blocked2 = #tr1ton_gpu.blocked<（sizePerrhread = ［4,41,threadsPerWarP -［1,32］，
+warpsPerCTA = ［2,1］，order = ［1,0］］>
+nodule attrtbutes （"triton_gpu.num-ctas" = 1 :132，"triton_gpu.num-warps" = 2：
+132,tziton_gpu.target = "cuda: 80"， "triton_gpu.threads-Per-warp" - 32:132）1
+%cst = arith.constant dense<1.000000e+00>：tensor<128x32xf16，#blocked>
+%cst_0 = arith.constant dense<2.000000e+00>：tensor<32×128xf16，#blocked1>
+%cst_1 = arith.constant dense<3.000000e+00>：tensor<128×128xf32，#blocked1>
+%0 = triton_gpu.convert_layout %cst : tensor<128x32x£16，
+#blocked>->
+tensor<128x32xf16，#triton_gpu.dot_op<（opIdx = 0,parent - #blocked2）>>
+%1 = triton_gpu.convert_layout %cst_O :tensor<32x128xf16，
+#blocked1>->
+tensor<32×128xf16，#triton_gpu.dot_opslopIdx = 1,parent = #blocked2）>>
+%2 = triton_gpu.convert_layout %cst_1:tensor<128x128xf32，
+#blocked1>->
+tensor<128x128xf32，#blocked2>
+%3 = tt.dot %0， %，%2 :tensor<128x32x£16，#triton_gpu.dot_op<（opIdx = 0, parent =
+#b1ocked2）>> * tensor<32×128xf16，#tr1ton_gpu.dot_op<（opIdx = 1, parent - #b1ocked2｝>>
+-> tensor<128×128xf32，#b10cked2>
+tt.return

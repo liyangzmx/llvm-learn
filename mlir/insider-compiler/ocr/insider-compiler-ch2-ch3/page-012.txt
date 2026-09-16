@@ -1,0 +1,47 @@
+第3章 类型、属性、操作和方言详解
+27
+/*定义类型的参数，分别是width和signedness，width要求是unsigned类型，
+一个自定义约束，类型为SignednessSemantics，认值为Signlesg*/
+TypeBuilders （ins "unsigned" ： Swidth，
+CArgs"SignednessSemantics"，
+"Signless">：Ssignedness）>
+gignedness要求是
+］；
+//IntegerType自定义了storageClass，
+可以节约空间
+let genStorageClass = 0；
+let skipDefaultBuilders =
+1；
+let genVerifyDecl = 1；
+let extraClassDeclaration
+= ［｛
+/11 定义整数的符号语义
+enum SignednessSemantics
+：uint32_t（
+Signless,11/ 整数没有符号语义
+Signed，
+/1/ 有符号整数
+Unsigned,111 无符号整数
+〕；
+//其他信息忽略
+〕］；
+为节省篇幅，笔者删减了记录类 Builtin_Integer 中的两个字段 description 和 extraClass-
+Declaration（后续类似情况不再赘述）。其中，description 字段用于描述 integer 类型的描述信
+息，主要在生成文档时使用；extraClassDeclaration 字段则用于描述开发者需在C++文件中为
+integer 类型额外添加的类型定义与函数声明/实现。
+以下对 integer 类型的实现进行简要介绍，各主要字段含义如下。
+summary/description：这两个字段用于描述 integer 类型的概要和详细信息，主要
+作用是辅助生成文档。
+parameters:integer 类型在 MLIR 中可接收两个参数，即 integer 类型的位宽与
+符号标志。通常，mlir-tblgen 工具会依据该字段生成类型构造函数，此过程需与
+skipDefaultBuilders 字段配合使用。
+builders：这是开发者自定义的用于构建 integer 类型对象的构造器。
+genStorageClass：该字段用于表明是否为 integer类型自动生成 StorageClass。
+Storage Class 用于定义 integer 类型的内存布局，当该值为0时，表示不会自动生成
+StorageClass，需要开发者自定义存储类。integer 类型的存储类为 IntegerIypeStorage，
+该类名由工具 mlir-tblgen 自动生成。
+口
+skipDefaultBuilders： 此参数决定是否为 integer 类型生成默认的构造函数，若值
+为1，则不生成。它需与 parameter 字段配合使用。
+gen VerifyDecl：该参数用于确定是否为 integer 类型生成默认的 verify 函数声明，
+若值为1，则生成。verify 函数主要用于校验生成的类型对象是否合法。

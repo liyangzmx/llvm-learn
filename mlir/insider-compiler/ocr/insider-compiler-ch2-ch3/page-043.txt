@@ -1,0 +1,44 @@
+58
+第一部分 MLIR 基础知识
+Smal1Vector<StringRef> dialectNames；
+//扩展功能类，第一个参数为扩展功能类，第二个参数为待扩展的方自
+template <typename Derivedr,typename••DialectsT>
+class DlalectExtension : public DialectExtensionBase （
+public：
+//扩展类需要实现apply（）函数。注意：该函数和基类的apply参数并不相同
+virtual void apply （MLIRContext *context,Dialectar *.•.dialects） const = 0；
+//扩展类实现的clone（）函数
+std： ：unique_ptr<DialectBxtensionBase> clone （）const final（
+return std：：make_uniquesDerivedT>（stat1c_castsconst DerivedT 6>（*this））；
+）
+protected：
+DialectExtension（） ： DialectExtensionBase （
+ArrayRef<StringRef>（（DialectsT：：getDialectNamespace （）...））） 〔）
+1/该函数用于重载基类的apply（）方法，同时调用派生类定义的apply（）虚函数
+void apply（MLIRContext *context，
+MutableArrayRef<Dialect *> dialects） const final （
+unsigned dialectIdx = 0；
+auto derivedDialects =
+std：：tuple<Dialectsr*..>（
+static_cast<DialectsT *>（dlalects ［dlalectIdx++］）••）；
+11此处调用派生类定义的apply（）函数
+std：：apply（［&］（Dialectsr *...dialect）（ applylcontext, dialect.•.）； ），
+derivedDialects）；
+）；
+DialectExtension 类中的 apply0方法接收 MLIRContext和方言作为参数。apply0方法的作
+用是对特定方言进行扩展，经扩展后，功能类中定义的操作、接口等内容都会被添加到该方
+言中。apply0 方法的调用由框架完成。DialectRegistry 中还定义了 applyExtensionsO方法，它
+会调用 MLIRContext的 extensions 字段中的 applyO 方法，以此实现对方言的扩展。
+换言之，要进行方言扩展，开发者仅需定义自身的扩展类，并使其继承 DialectExtension，
+同时实现 apply0 方法，MLIR 框架便能完成对方言的扩展操作。
+例如，在 MLIR 中可为方言添加一个接口，用于表明方言具备相同的特性。以 arith 方言
+为例，假设需要为其添加一个接口，用于表示将 arith 方言降级为LLVM IR（关于接口的详细
+内容将在第4章讨论），则动态添加方言接口的具体实现如代码清单3-35所示。
+代码清单 3-35 为 arith 方言动态添加方言接口的具体实现
+/1为arith方盲新增一个接口
+void mlir：：arith：：registerConvertArithToLLVMInterface （
+DialectRegistry &registry）〔
+//addExtension的参数为一个函数指针
+registry.addExtension （+［］（MLIRContext *ctx,arith：：ArithDialect *dialect）（
+dialect->addInterfaces<ArithToLLVMDialectInterface> （）；
+））；

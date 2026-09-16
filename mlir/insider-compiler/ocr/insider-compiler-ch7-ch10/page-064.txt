@@ -1,0 +1,42 @@
+第9章 优化方言
+必
+191
+口 constant_mask：用于创建常量掩码向量。
+create_mask：用于创建掩码向量。与 constant_mask 的不同之处在于，create_
+mask 的参数可以是符号和多维向量。
+（4） 矩阵乘法
+矩阵乘法操作包括 conttact、matrix_multiply、fma、outerproduct。
+口 contract：向量降维操作，允许对两个操作数执行并行和归约操作。在归约类型
+的迭代中，constract 会使用 mul 操作将两个向量相乘，然后通过add操作将其归
+约成单个元素；在并行类型的迭代中，会对向量进行展开并递归执行 contract操
+作。因此，contract 操作能够实现诸多高级算子的功能，如 outerproduct、dot、
+matmul、一维 elementwise 等操作。
+matrix_multiply：对一维向量执行矩阵乘法。由于 1lvm 方言中已定义了 matrix.
+multiply 操作，所以可直接将其降级为Ilvm 方言中的 matrix.multiply 操作。
+口 fma：执行向量乘加运算。
+口
+outerproduct：计算两个向量的外积。
+（5） 抽取和插人
+抽取和插人操作包括 extractelement、extract、extract_strided_slice、scalable_extract、
+insertelement、insert、insert_strided_slice、scalable_insert。
+口 extractelement：从零维或者一维向量中抽取元素，得到一个具体的元素。
+口 extract：从n维向量中抽取元素，结果可以是向量或元素。
+extract
+_strided，
+Lslice：提供更为复杂的元素或元组提取方法，支持通过 offset、
+size、stride 参数进行提取。
+口
+scalable_extract：从可扩展向量（即只能是一维向量）中提取一个子向量。
+insertelement：向零维或一维向量中插人元素，得到一个具体的向量。
+口
+insert：向n 维向量中插人元素，结果可以是向量或元素。
+insert_strided.
+Lslice：提供更为复杂的元素或元组插人方法，支持通过 offset、
+stride 参效（无须提供 size 参数）进行插人。
+口
+scalable_insert：向可扩展向量（即一维向量）中插人一个子向量。
+（6） 转置
+转置操作包括 flat_transpose、transpose。
+口 flat_transpose：对一维向量进行转置。该操作的输人是一维向量，输出也是一维
+向量。在转换过程中，实际是先将一维向量转换为矩阵，转置后再变回一维向量。
+transpose：对n维向量进行转置。该操作的输人为n维向量，输出也为n维向量，

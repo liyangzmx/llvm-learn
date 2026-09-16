@@ -1,0 +1,37 @@
+198
+第二部分 MLIR 方言详解
+对象的共享机制。DPS 的核心原理是：当函数返回一个对象时，返回值的内存空间由调用者
+分配，而非被调用者分配。这种方式为内存管理带来了诸多优化空间，尤其有助于加速高级
+语言中垃圾回收机制的执行。在MLIR 框架中，若 tensor 对象在使用前已完成分配，且操作
+的操作数和返回值能够实现共享，那么就无须为返回值的 tensor 类型单独分配 memref对象。
+下面通过一个简单示例来了解 DPS 在 MLIR 框架中的具体运用。假设语句 %r = tensor:insert
+%f int %t［%idx］： tensor<5xf32>的含义是将变量%f插人到张量%t的%idx 位置，得到结果%r（类型
+为tensor<Sxf32>）。若不采用缓存机制，执行此操作时需为 %r分配一个新的 memref 对象；而来
+用缓存机制后，需要判断是否真的要%分配新的 memref 对象，这正是缓存分配策略的关键
+所在。在此示例中，DPS 中的目标是%。若没有其他语句使用%t，或者虽有语句使用%t。但不
+存在内存使用冲突，那么%r便可复用%t的缓存对象；反之，则需为%r分配一个新的缓存对象。
+DPS 缓存优化的关键在于识别内存使用冲突。传统上，对变量的使用存在3种冲突类型：
+读后写（Read after Wite,RaW）、写后写（Write after Write, WaW）、写后读（Write after Read，
+WaR）。由于MLIR 代码遵循SSA格式，即一个变量被写人后会生成新的变量，所以写后写、
+写后读这两种情况都不会导致内存使用冲突。因此，在 MLIR 框架下实施 DPS 缓存优化时只需
+考虑读后写这一种情形。也就是说，如果发现变量在定义后存在读后写的情况，就不能重用目
+标的缓存区。此时，系统会先从原tensor 复制一个新的 tensor 对象，然后进行降级操作。
+2． 操作概述
+bufferization 方言包含7种操作，具体介绍如下。
+alloc
+tensor：用于为 tensor 对象分配一个缓存区，其返回值为 tensor 类型。
+clone：用于对 memref 对象进行复制。不过此复制行为仅创建输人和输出的别名
+关系，返回值依旧是 memref类型。
+dealloc：当某个 memref对象不存在别名引用时，释放此对象占用的资源。
+口 dealloc_tensor：此操作会利用tensor 对象的底层存储。一般情况下，开发者无须显
+式编写该操作，可借助 ownership-based-buffer-deallocation 优化来自动插人此操作。
+materialize_in_destination： 用于将一个 tensor 对象重新生成到一个新的tensor 或
+者memref对象中。通常，此操作会触发内存复制行为（如使用 memcpy），即将源
+数据复制到目标对象中。
+口 to_memref：基于已有的 tensor 对象创建对应的 memref对象。
+口
+to_tensor：基于已有的memref对象创建对应的 tensor 对象。
+9.4.2
+优化与变换
+1.优化
+bufferization 方言提供了12种优化 Pass，具体说明如下。

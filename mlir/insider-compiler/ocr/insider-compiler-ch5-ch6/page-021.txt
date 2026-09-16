@@ -1,0 +1,39 @@
+第6章 操作匹配与重写机制
+111
+功能的类结构图如图 6-3所示。
+Builder
+OpBuilder
+不
+RcwritcrBasc
+PatterRewriter
+不
+IRRcwritcr
+OncToNPattcmRcwritcr
+ConversionPattcmRewricr
+TrivialPattemRewriter
+OrcedyPattemRcwriteDriver
+RogionPattcmRcwriteDriver
+MoltiOpPatterRewriteDriver
+图 6-3 Rewriter 类的继承结构图
+注意：代码清单6-1 的 rewriter0 方法需要使用 PatterRewriter 中的API 对操作进行更新、插入、删除等处理，
+而不能直接使用 Operation 类中的方法（尽管 Operation 也继承自 OpBuilder）。这是因为 PatterRewriter
+类的 rewiter0 函数不仅调用了Operation 类中的方法，还额外提供了通知机制。该机制可将相关操作的
+变化告知其他组件，确保递归处理的正确性。
+图6-3中有几处值得留意的地方。
+口 IRRewriter 与 PatternRewriter 的区别：除IRRewriter 外，其他派生类均继承自
+PatterRewriter。 IRRewriter 和 PatternRewriter 最大的不同在于：IRRewriter 能够
+对任意操作进行重写，但是只进行一次匹配/重写，因此执行速度较快，适用于
+特殊场景；而 PatternRewtiter 仅对当前正在处理的操作进行重写，其核心特性在
+于支持贪婪匹配/重写。
+ConversionPatternRewriter 的用途：ConversionPatterRewriter 主要用于方言降级场
+景，它提供了方言降级过程中所需的一些功能，如基本块参数类型的转换等方法。
+GreedyPatternRewriteDriver 的作用：GreedyPatternRewriteDriver 主要用于优化
+变换，它提供了贪婪算法，用于递归处理操作的匹配与重写。它有 RegionPattern
+RewriteDriver 和 MultiOpPatternRewriteDriver 两个派生类，分别用于对区域中的
+特定操作以及多个操作进行匹配与重写。
+下面通过 TD描述的方式演示如何定义一个模式的匹配与重写。
+首先定义两个操作：OpN 和 OpP，如代码清单6-2所示。
+代码清单 6-2 OpN 和 OpP 操作的定义
+//该代码片段来自社区
+/*在test方盲中定义操作OpN，该操作继承自TEST_Op记录，包含两个I32类型的操作数，输出为I32类型*/
+def OpN:TEST_Op<"op_n">！

@@ -1,0 +1,40 @@
+98冬
+第一部分 MLIR 基础知识
+实例化，如代码清单 5-10所示。
+代码清单 5-10 构造 LooplnvariantCodeMotion Pass 的代码片段
+//Pass对应的具休类，开发者实现runonoperation（）函数即可
+//runonoperation （）函数由MLIR框架调用
+struct LoopInvariantCodeMotion
+：public affine：：imp1：：AffineloopInvariantCodeMotionBase<
+LoopInvariantCodeMotion>｛
+void runonoperation （） override；
+••
+〕；
+1/创建Pass对象的函数
+std：：unique_ptr<operationPass<func：：FuncOp>>
+mlir：：affine：：createAffineloopInvariantCodeMotionPass（）1
+return std：：make_unique<LoopInvariantCodeMotion>（）；
+〕
+在代码清单 5-10中，最关键的函数是 runOnOperation0。此函数在模板类 mlir:OperationPass
+中属于虚函数，需要开发者予以实现，以实现 Pass 真正的工作内容。
+借助工具 mlir-tblgen，我们能够将 Pass的定义、注册与 MLIR 框架紧密结合起来。如此
+一来，开发者仅需显式调用已注册的 Pass，便能够触发其执行。而MLIR 框架届时会调用开
+发者所实现的 runOnOperationO函数，进而执行用户自定义的代码。
+2. Pass Pipeline 的注册
+与 Pass类似，MLIR 社区同样提供了 Pass Pipeline 的注册机制，该机制通过 passPipeline
+Registration 完成 Pipeline的注册操作。注册完成后，Pipeline 对象同样通过全局变量进行管理。
+例如，一个 Pass Pipeline 的注册示例如代码清单5-11 所示。
+代码清单 5-11 Pass Pipeline 的注册示例
+registerMyPasses （）｛
+//passPipelineRegistration接收一个函数对象，该函数对象定义一个Pass Pipeline
+passPipelineRegistration<>（
+"argument"， "description"， ［］ （OpPassManager &pm）｛
+Pm.addPass （std： ：make_unique<MyPass> （））；
+Pm.addPass （std：：make_unique<MyotherPass>（））；
+））；
+完成 Pass、Pass Pipeline 的注册后，便可以调用 Pass 或者 Pass Pipeline 了。以 mlir-opt 工
+具的实现为例，若要使用该工具执行 Pass，首先需将 Pass 注册到 mlir-opt 工具中（即本节介
+绍的相关注册函数），之后便可借助 mlir-opt 工具执行 Pass了。例如，MLIR 框架提供的 mlir
+opt 工具会调用 registerA ffinePasses，这意味着所有与 affine 方言相关的 Pass 都可通过 mlir-opl
+工具来使用。用户输人 mlir-opt -affine-loop-invariant-code-motion 命令即可触发相关的Pass，
+并执行代码清单 5-10中的 runOnOperationO 函数。

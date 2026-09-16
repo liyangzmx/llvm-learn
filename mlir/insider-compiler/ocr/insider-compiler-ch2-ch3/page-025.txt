@@ -1,0 +1,43 @@
+40
+第一部分 MLIR 基础知识
+1. 在TD 中定义操作
+addi操作在TD 中的定义如代码清单3-18所示。
+代码清单3-18 addi 操作在TD 中的定义
+1/定义arith方盲中所有操作的公共基类，例如arith中所有操作都有一些约来
+class Arith_Opsstring memonic,11stsTrait> traita = ［J>：
+Op<Arith
+_Dialect, mnemonic，
+//trait意为操作特质，表示对操作的约束（详见第4章）
+traits #
+［DeclareOpInterfaceMethods<vectorUnro110pInterface>，NoMemoryBffect］#
+ElementwiseMappable.traits>；
+11 为所有撮作增加特质sameOperandsAndResultType，即操作数和返回值类型相同
+class Arith_Arithop<string mnemonic,11st<Trait> traits = ［J>：
+Arith_Opsmnemonic, traits # ［SameOperandsAndResultTypel>；
+11 所有二元操作的基类，这里为二元操作提供了相同的汇编格式
+class Arith_BinaryOpsstring mnemonic, 1ist<Trait>traits = ［J>：
+Arith_ArithOp<mnemonic,traits> ｛
+let
+assemblyFormat = "$lhs‘，'Srhs
+attr-dict‘：type （Sresult）"；
+11 整数类型的二元操作基类：定义2个操作数、1个返回值，支持整数范围推导接口
+class Arith_IntBinaryop<string memonic,11st<Trait> traits = ［］>：
+Arith
+BinaryOp<mnemonic,traits #
+［DeclareOpInterfaceMethods<InferIntRangeInterface>］>，
+Arguments< （ins SignlessIntegerLike：$1hs,SignlessIntegerLike: Srhs）>，
+Results< （outs SignlessIntegerLike:Sresult）>i
+11 无副作用的整数类型二元操作基类，即增加了Pure特质约束
+class Arith
+'_TotalIntBinaryop<string mnemonic, 11st<Trait> traits = ［］>：
+Arith_IntBinaryOp<memonic, traits # ［Purel>；
+11 addi操作的具体定义：使用addi作为助记符，Commutative特质表示操作数可交互的约束
+def Arith_AddIOp:Arith_TotalIntBinaryop<"addi"， ［Comutative］>｛
+let summary = "integer
+addition operation" ；
+let description = ［｛
+该示例代码较为简单，只包含了7个字段，各字段含义如下。
+arguments：继承自记录类 Arguments，用于描述操作的参数。在本示例中，addi操
+作接收两个参数，参数类型均为“类似”无符号类型的整数（如整数、索引、元素
+为整数的向量类型、元素为整数的张量类型等），参数名分别为 Ihs 和 rhs。
+results：继承自记录类 Results，用于描述操作的结果。在本示例中，addi操作的

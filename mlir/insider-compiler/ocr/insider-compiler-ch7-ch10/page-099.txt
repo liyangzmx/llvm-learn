@@ -1,0 +1,35 @@
+226
+第二部分 MLIR 方言详解
+3.优化
+目前，tensor 方言仅有一个优化 Pass:fold-tensor-subset-ops。该优化 Pass 会把张量子集
+操作折叠为生产者/消费者操作。当下，在条件允许的情况下，该优化主要实现以下两类折
+叠：将 tensor 方言中的extract_slice 操作折叠到 vector 方言中的transfer_read 操作中，或者把
+vector 方言中的transfer_ write操作折叠到 tensor 方言中的 insert_slice 操作中。
+4.降级示例
+tensor 方言的降级目标是memref方言和linalg 方言。tensor 方言中的大多数操作在
+memref 方言中都有相应定义，然而，二者的类型并不相同。因此，需要借助bufferization 方
+言的to_memref操作将 tensor类型降级为 memref类型，这样便能运用 memref 方言中的操作
+来表述 tensor 方言中的操作。在 tensor 方言中，仅有少数几个操作（如generate、pad、splat
+操作）可降级为 linalg 方言中的某些操作。
+下面展示 tensor 方言到 memref 方言的降级过程，示例如代码清单10-12所示。
+代码清单 10-12 tensor 方言到 memref 方言的待降级代码
+func.func etensor.extract （%arg0:tensor<？xf32>，%argl :index）-> £32|
+%0
+= tensor.extract %arg0 ［%arg1］：tensor<？xf32>
+return %0:f32
+使用 mlir-opt 工具并传人 one-shot-bufferize 参数对代码清单 10-12中的代码进行降级处理
+后，所得到的结果如代码清单 10-13所示。
+代码清单 10-13 代码清单10-12中的代码降级后的结果
+module｛
+func.func etensor.extract （%arg0: tensor<？xf32>，%arg1 : index）-> £32（
+%0 = bufferization.to_memref
+%argo：tensor<？xf32> to memref<？xf32,strided<［？］，
+offset：？>>
+%1 = memref.load %0 ［%arg1］：memref<？xf32,strided<［？］，offset：？>>
+return %1:f32
+10.2.6 sparse _tensor 方言
+sparse_tensor 方言是为处理稀疏张量而引人的，该方言定义了相关的数据类型、操作与优
+化方法。其引人的主要原因在于：随着模型规模的不断增大，许多张量愈发稀疏。使用稀疏
+张量进行计算，不仅能够压缩存储空间，还可提升计算效率。
+稀疏张量在 TACO（Tensor Algebra Compiler，张量代数编译器）项目°中已得到实际应
+参见 http:/ensor-compiler.org，2025年3月访问。

@@ -1,0 +1,49 @@
+308
+必
+第三部分 MLIR 实战项目剖析
+2）使用 triton_gpu.local_load 操作将 shared 布局的数据加载到 blocked 布局中，如代码清
+单13-13所示。
+代码清单13-13 从shared 布局到 blocked 布局的转换
+#AL - #triton_gpu.blocked<（sizePerThread - ［1, 41, threadsPervarp - ［4，
+81，
+warpsPerCTA = ［4,1］，order - ［1,01）>
+#A_SHARED - #tr立ton_gpu,shazed<（vec -2, perPhase = 2,maxPhase = 4,order = ［1,0J）>
+1/1oca1_1oad操作用于将数据从共享内存加栽到DRAM中
+82 = triton_gpu.1ocal_load 8a ：！tt.memdesc<16×16x£16，#A_SHARED，#七 1tOn_gPU.
+shared_memory>-> tensor<16×16xf16，#AL>
+3）使用triton_Bpu.convert_Layout 操作将 shared 布局的数据加载到父布局为MMA 的
+dotOperand 布局中，如代码清单 13-14所示。
+代码清单 13-14 从 shared 布局到 dotOperand 布局的转换
+#AL = #triton_gpu.blocked<（slzeRerThread = ［1, 41,threadsPerWarp =［4, 81，
+warpsPerCTA = ［4,1］，order = ［1,011>
+#C= #triton_gpu.nvidia_mma<（versionMajor = 2,warpsPerCTA = ［4,1］）>
+11从blocked布局到dotOperand布局的显式转换
+#A_DOT = #triton_gpu.dot_op<（opIdx = 0,parent = #C,kwidth = 2）>
+8a
+= triton_gPu.convert_layout 8a_：tensor<128x32x£16，
+#AL>->
+tensor<128x32xf16，#A_DOT>
+4）使用 triton_gpu./ocal_ store 操作将 blocked 布局的数据加载到 shared 布局中，如代码清
+单 13-15所示。
+代码清单 13-15 从 blocked 布局到shared 布局的转换
+#blocked = #triton_gpu.blocked<（sizePerThread -［1］， threadsPerNarp =［32］，
+warpsPerCTA = ［4］，order = ［011>
+#shared - #triton_gpu.shared<（vec = 1,perPhase = 1,maxPhase = 1,order = ［01，
+hasLeadingoffset = false）>
+triton_gPu.localstore 8arg0, 80
+：tensorslx£32，
+#blocked> -> ltt
+memdesc<1xf32，#shared，#triton_gpu.shared_memory,mutable>
+5）使用 triton_Bpu.local Joad操作将 shared 布局的数据加载到父布局为 MMA 的dotOperand
+布局中，如代码清单 13-16所示。
+代码清单 13-16 从shared 布局到 dotOperand 布局的转换
+#A= #triton_gpu.shared<（vec = 2,perPhase = 2,maxPhase = 4,order = ［1,0112
+#C - #triton_gpu.nvidia_mma<（versionMajor - 2, warpsPerCTA = ［4,1］）>
+1/隐式转换，从shared布局转換为dotOperand布局
+HA_OR = #triton_gpu.dot_op<lopIdx = 0,Parent = #C,kwidth = 2）>
+8a_OP-
+=triton_gPu.local_load
+%a： Itt.memdesc<128x16x E8B5M2,BA>->
+tensor<128×16x£8E5M2，#A_OP>
+6）使用triton_gpu.convert_layout 操作将blocked 布局的数据加载到父布局为MMA 的
+dotOperand 布局中，如代码清单 13-17所示。

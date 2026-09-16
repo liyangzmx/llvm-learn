@@ -1,0 +1,52 @@
+第13 章 Titon DSL 的设计与编译优化 必329
+代码清单 13-37 Pipeline 优化前的代码
+//Pipeline前：
+SCf.EOr %I = %CO to%N（
+S0 （I+0）
+$1 （I+0）
+$2 （I+0）
+〕
+所示。
+经过 Pipeline优化后，代码被重组为前言、Pipelined Kemel 和后序三部分，如代码清单 13-38
+代码清单 13-38 Pipeline 优化后的代码
+11前盲
+s0 （0） S0 （1） S1（0）
+scf.fOr %I = %CO to %N-2｛
+SO （I+2） S1 （I+1）
+S2 （I）
+//Pipelined Kernel
+S1 （N）
+S2 （N-1）
+S2 （N）
+/1后序
+下面以代码清单 13-39为例，通过执行 triton-opt 13-39.mlir -split-input-file -tritongpu-pipeline
+命令来分步展示 Pipeline 优化的完整过程。
+代码清单 13-39 Pipeline 优化示例代码
+#AL= #tr1ton_gpu.blocked<（stzeRerThread = ［1,4］，threadsPerNarp = ［4,81，
+warpsPerCTA = ［4,1］，order = ［1,0］）>
+#BL= #triton_gpu.blocked<（sizePerThread - ［1, 4］，
+threadsPerWarp = ［1,32］，
+warpsPerCTA = ［4,1］，order = ［1,0］）>
+#ALsO = #triton_gPu.slice<（parent=#AL,dim=o）>
+#BLso = #triton_gpu.slice<（parent=#BL,dim=0）>
+#C = #triton_gpu.nvidia_mma<（versionMajor = 2, warpsPerCTA = ［4,1］）>
+#A = #triton_gpu.dot_op<lopIdx = 0,parent = #C,kWidth=2）>
+#B=#triton_gpu.dot_op<lopIdx = 1,parent = #C,kwidth=2）>
+attributes（"triton_gpu.num-ctas" = 1 ：132， "triton_gpu.nun-warps" = 4：
+tt.func @matmu1_1oop （%lb:index，%ub:index，%step :index，
+：！tt.ptr<f16> （tt.divisibility = 16 :132），
+%B
+：
+！tt.ptr<f16> （tt.divisibility = 16 :132））1
+%aptr_splat = tt.splat %A：！tt.ptr<f16> -> tensor<128x32x!tt.Ptr<f16>，#AI>
+%a_tmpo = tt.make_range （end = 32:132,start = 0:132）：tensor<32x132，#AIs0>
+%a_tmpl = tt.expand_dims %a_tmpo laxis -0:132）：tensor<32x132，#ALS0> ->
+tensor<1x32xi32，#AL>
+%a_offs = tt.broadcast %a_tmp1:tensor<1x32x132，#AI>-> tensor<128x32x132，#AL>
+%aptr_init = tt.addptr %a_ptr_splat，%a_offs :tensor<128x32x!tt.Ptr<f16>，#AI>，
+tensor<128×32x132，#AL>
+%b ptz_splat = tt.splat %B：！tt.Ptr<f16> -> tensor<32x128x!tt.Ptr<f16>，#BI>
+%_tmpo = tt.make_range （end = 128:132,start = 0:132）：tensor<128x132，#BLs0>
+%b_tmpl = tt.expand_dims %b_tmpo （axis = 0：132）：tensor<128x132，#BLs0>->
+tensor<1×128x132，#BI>
+%b_offs = tt.broadcast %b_tmp1 :tensor<1×128x132，#BL.>->tensor<32×128x132，#BL>

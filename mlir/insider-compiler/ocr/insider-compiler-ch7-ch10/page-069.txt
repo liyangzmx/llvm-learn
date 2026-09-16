@@ -1,0 +1,37 @@
+196
+第二部分 MLIR 方言详解
+memref 方言中的subview 操作简化原有的计算逻辑。
+rewrite_narrow_types：对于 vector 方言的某些操作，若操作数使用较窄的数据类
+型或涉及 arith 方言中的类型转换操作（如 extui、extsi、sitofp、uitofp），可将 vector
+方言中这些操作的操作数类型提升为更宽的类型，以便后续更好地适配硬件。
+sink_ops：针对一些特的操作组合（如 elementwise 加 transpose 操作、cast 加
+broadcast 操作、elementwise 加broadcast 或splat 操作），此变换会重排这些操作
+的顺序，以便执行其他窥孔优化。
+口 split_transfer_full_partial： 根据 vector 方言中 transfer_read、transfer_write操作
+的 in-bounds 属性进行优化。当确定 in-bounds 都为 true 时，重用原有的memref
+对象；否则，开辟新的内存空间执行向量操作。
+口
+transfer_permutation_patterns： 若 vector 方言中的transfer 操作带有转置属性，
+此变换会将它们拆分为“transfer_read、transfer_write 加 transpose/broadcast ” 的
+组合。这样变换的目的是使 transfet_read、transfer_write 的转置属性尽可能保持
+变化前的顺序，从而减少内存搬运。
+transfer_to_scf：用于将 vector 方言中的transfer_read、transfer_write 操作从高维
+向量操作转換为低维向量操作（与lower_transfer 互补，用于处理复杂场景）。
+口
+reduction_to_contract：将符合匹配模式的reduction 操作转换为 contract 表示
+形式。
+口 vector_to_llvm：用于将 vector 方言中的所有操作降级为1lvm 方言，属于复合
+变换。
+9.3
+.5 降级示例
+MLIR 虽然提供了能够支持多维向量的vector类型，但在使用vector 方言时，每个维度的
+尺寸都必须是确定的，即仅支持静态形状，无法表达动态形状。为此，我们设计了一个 vector
+方言降级示例，其中参数采用静态形状的 vector 类型，并结合了 vector 方言中的broadcast 操
+作，具体如代码清单9-33所示。
+代码清单9-33 vector 方言降级示例
+func.func @vect （）-> vector<4x16xf32>（
+%10 = arith.constant 0.0: f32
+%11 = vector.broadcast %10 :f32 to vector<16xf32>
+%12 = vector.broadcast %11 : vector<16xf32> to vector<4x16xf32>
+return %12:vector<4x16xf32>
+开发者使用 mlir-opt 工具并为其传递 convert-vector-to-llvm 参数将代码清单9-33中的代码

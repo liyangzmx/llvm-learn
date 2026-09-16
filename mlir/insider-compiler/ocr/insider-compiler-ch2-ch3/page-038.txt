@@ -1,0 +1,61 @@
+第3章 类型、属性、操作和方言详解 心53
+3.3.3 文法
+操作同样存在序列化与反序列化过程，也就是将操作对象序列化为字符串或者把字符申
+转化为操作对象。与类型、属性类似，操作也采用 EBNF 进行定义，其文法如代码清单3-28
+所示。
+代码清单3-28 操作文法
+//操作对象包括三部分：结果、一般操作或自定义操作以及位置信息
+operation
+：：= op-result-1ist？ （generic-operation |
+custom-operation）
+trailing-location？
+/*一般操作包含名称字面量以及（）。（）中包含操作数（可以为空），还包括一些可选内容，如后继基本块、特
+性、区域、属性，以符号“；”以及操作的类型结尾*/
+generic-operation
+：：=
+string-literal、（、value-use-list？‘）、
+succesSOr-list? dictionary-properties？
+region-list? dictionary-attribute？
+：’
+function-type
+1/自定义操作格式，由开发者提供
+custom-operation
+：：= bare-id
+custom-operation-format
+1/操作结果，可以有多个，中间以符号“
+，”分隔
+op-result-list
+：：= op-result（''op-result）*，='
+1/每个结果还可以包括多个子结果，以符号“：”加数字的方式获取相应的子结果
+Op-result
+：：= value-id（'：integer-1iteral）？
+/*后继基本块以符号“［”开始，以符号“］”结束，中间是后继基本块，当存在多个后继基本块时以符号“，”
+分腸*/
+succesSOr-list
+：：='［successor（'，、succesSOr）*、］、
+11后继基本块，如果后继基本块有基本块参数，需要提供基本块参数
+suCCeSSOr
+：：= caret-id（'：block-arg-list）？
+1/操作特性，以符号“<”开头，以符号“>”结束，中间是字典属性
+dictionary-properties ：：=<'aictionary-attribute ，>'
+1/操作区域，以符号“（”开头，以符号“）”结束，当存在多个区域时以符号“，”分隔
+：：= 、（region （'、region）*、），
+1/字典属性，以符号“｛”开头，以符号“］”结束，当存在多个区域时以符号“，”分隔
+dictionary-attribute
+'｛（attribute-entry （'，、attribute-entry） *）？、｝、
+1/操作位置信息，以字符串
+“1oc”开头，后接位置信息（用括号括起来）
+trailing-location
+：：=、1oc、、（、location，）、
+2.1.2节提到，操作的结构是嵌套的，操作包含区域，区域又包含基本块。区域和基本块
+的文法如代码清单3-29 所示。
+代码清单 3-29 区域和基本块的文法
+1*区域文法，以符号“｛”开头，以符号“）”结束。中间可以包括0个或多个基本块，第一基本块称为“入口基
+本块”*/
+region
+：：=、｛、entry-block? block*、）、
+1/入口基本块内至少包括一个操作。和一般的基本块相比而盲，入口基本块可以没有标号
+entry-block ：：= operation+
+//基本块文法，由基本块标号和操作组成
+block
+：：= block-label operation+

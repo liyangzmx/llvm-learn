@@ -1,0 +1,35 @@
+第12章 元编程方言 必 273
+理、转换序列组织以及公共优化实施等通用机制。针对其他方言的特定优化操作通常并不在
+transfor 方言中直接定义，而是通过方言扩展机制进行定制化实现。
+12.1.5 transform 方言的应用与扩展
+1. transform 方言的应用
+下面通过一个简单示例展示 transfor 方言的应用。假设需要对一个迭代次数较多的循环
+进行优化，以充分发挥硬件性能，具体方法为：首先将该循环拆分为两个循环：第一个循环
+的选代次数能被某个与硬件缓存特性紧密相关数值（例如8）整除，剩余部分作为第二个循
+环；随后对第一个循环实施分块优化，对第二个循环进行展开优化。
+这种针对循环的组合优化难以通过单独的Pass 优化实现，原因在于：①循环的分块与
+展开过程依赖于第一个循环的拆分优化；②拆分之后需要区分两个循环方可分别进行处理；
+③该优化本质上是3种优化的组合，每种优化都能设置不同的参数，而且这3种优化可接不
+同顺序组合，可能会引发组合爆炸问题。
+使用 transfor 方言可轻松解决这一需求，其伪代码如代码清单12-3所示。
+代码清单 12-3，
+使用 transform 方言实现复合诉求的伪代码
+%parts:2 - transform.loop.split %1oop （upper_bound_dtvis1ble_by = 8）
+transform.10op.tile %parts#0 （ tile_sizes - ［81 ）
+transform.loop.unrol1 &parts#1 （ Eul1 ）
+代码清单 12-3十分契合细粒度的代码优化需，这也正是 transform 方言的价值所在。
+2. 自定义变换操作
+transform 方言定义了5个接口，以便开发者借助 transfor 机制自定义变换操作。
+口 TransformOpInterface：几乎所有 transform 方言中的操作都需实现 TransformOpInterface
+接口，它定义了 apply （transform: TransformRewriter &rewriter, transform: TransformResults
+&eresults, transform: TransformState &state）方法，是对负载操作进行变换的核心实现
+部分。通常，负载操作需通过参数 state 获取。然而也有极个别操作不需要实现该接
+口，例如终止操作，因为它们不涉及对负载操作的处理。
+MatchOpInterface：接口继承自 TransformOpInterface。ML.IR 赋予它特殊含义，即若
+transform 方言中的操作不对负载IR 进行修改，便继承此接口。此外，部分变换操
+作（如 collect_matching） 会要求引用的操作必须实现 MatchOpInterface接口。一
+般而言，实现该接口意味着对负载操作仅产生只读的内存副作用。
+口
+TransformHandleTypeInterface：用于限定变换操作中的操作数类型，通常为负
+载操作的返回值。它定义了 checkPayloadl方法，用于检查并验证对象的类型是
+否符合要求。

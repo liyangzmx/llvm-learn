@@ -1,0 +1,42 @@
+第11章 目标输出方言必255
+3.优化和变换
+当前 gpu方言中的优化 Pass 主要围绕并行效率提升、内存访问优化和硬件特性适配三大
+目标展开。下面选取其中两个典型优化 Pass 进行介绍。
+1） gpu-launch-sink-index-computations 的主要目标是通过调整线程和块索引计算的执行
+位置减少主机端与设备端之间的计算冗余，从而提升内核执行效率。在GPU编程中，内核启
+动时需指定网格和块的维度。这些维度参数的计算一由主机端完成，导致每次内核启动时
+都要重复计算相同的索引逻辑，增加额外开销。gpu-launch-sink-index-computations 会将原本
+在主机端执行的线程/块索引计算（如gpu.block_id、gpu.thread_id）下沉到GPU 内核内部，
+将其转化为设备端代码。这一降级避免了主机端的重复计算，同时允许编译器在设备端进一
+步优化索引逻辑。
+2） gpu-kernel-outlining 是 gpu 方言编译流程中的关键步骤，其核心作用是将内联的GPU
+操作（如gpu.launch 中的计算逻辑）提取独立的GPU 内核函数，并生成对应的主机端启动
+代码。这一过程将隐式绑定的计算逻辑显式化为可调用的设备函数。
+4. 降级示例
+下面通过一个例子展示 gpu 方言到 nvvm 方言的降级过程。待降级代码如代码清单11-7
+所示。
+代码清单11-7 gpu 方盲到 nvvm 方言的待降级代码
+1/高层次GPU内核定义
+gpu.module @matmul_kernel（
+gpu.func ematmu1 （%A: memref<128x256xf32>，
+%B：memref<256x512x£32>，
+%C:memref<128x512xf32>）｛
+1/定义常量（index类型）
+%c0 = arith.constant O:index
+%cl = arith.constant 1 :index
+%c128 = arith.constant 128 :index
+%c256 = arith.constant 256 :index
+%c512 = arith.constant 512 :index
+//获取索引类型的线程/块ID
+%tidx = gpu.thread_id x
+%tid_y = gpu.thread_id y
+%block_x = gpu.block_id x
+%block_y- gpu.block_id y
+//计算全局坐标（使用索引类型）
+%row_base = arith.muli %block_x，%c128:index
+%row = arith.addi %row_base， %tid_x:index
+%col_base = arith.muli %block_y，%c512:index
+%col = arith.addi %col_base，%tid_y:index
+//边界检查（使用索引类型）
+%row_1t = arith.cmpi slt，%row，%c128
+： index

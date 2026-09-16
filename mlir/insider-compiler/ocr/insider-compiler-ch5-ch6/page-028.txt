@@ -1,0 +1,51 @@
+118
+第一部分 MLIR 基础知识
+11此时第二轮匹配结束，IR结构发生变化，因此会对代码进行第三轮模式匹配
+The initial op to be processed at 3 timea
+1/此时只剩下两个操作
+Func.return ,func.func，
+Processing operation ：'func.func' （0x555567e0bfc0）（
+1 -> failure :pattern failed to match
+Processing operation ：'func.return'（0x555567e08fcO）！
+"func.return"（）：（）->（）
+）-> failure :pattern failed to match
+//IR结构不再变化，最终优化结构如下
+module ｛
+Eunc.func BE （%arg0:i1）（
+为方便读者理解模式匹配过程中自底向上的效果，现使用命令 mlit-opt -test-patterns=top-
+down=false' -debug-only=greedy-rewriter 6-5.mlir 对代码清单6-5执行贪婪匹配，运行后得到的
+日志片段如代码清单6-7所示。
+代码清单6-7 自底向上执行贪婪匹配后得到的日志片段
+//第一轮模式匹配
+The initial op to be processed at 1 times
+/*操作的匹配版序为自底向上，基于DAG进行前序遍历，因此根节点的位置可能发生变化，例如constant出现
+在func之前*/
+arith.constant,func.func,scf.yield,scf.if,scf.yield,arith.addi,func.return，
+11先处理return操作，未匹配到任何操作
+Processing operation
+：'func.return'（0x555567e08fc0）｛
+"func.return"（）：（）-> （）
+： pattern failed to
+/*自底向上匹配模式对于判断死代码具有天然优势，因为操作更靠近出口，只要定义的操作值没有被使用，很有
+可能就是死代码（需要排除一些特珠情况，如内存副作用），所以处理到add主操作时，发现它是死代码就可以进
+Processing
+operation ：'arith.addi'（0x555567e0bad0）（
+%2 = "arith.addi" （%1， %1）：（i32,132）-> 132
+** Erase
+：'arith.addi'（0x555567e0bad0）
+）-> success : operation is trivially dead
+/*删除addi操作后，为addi操作产生数据的yield和立王操作也会变成死代码，继续遍历相关操作时，它们也会
+被删除*/
+Processing operation ：'scf.yield'（0x555567e0b940）｛
+"scf.yield" （%0）：（132）->（）
+〕-> failure :pattern failed to match
+Processing operation ：'scf.if' （0x555567e0b9d0）｛
+** Erase
+：'scf.yield'（0x555567e0b940）
+** Erase
+：'scf.yield'（0x555567e0b870）
+** Erase
+：'scf.if'（0x555567e0b9d0）
+〕-> success:operation is trivially dead
+•••
+1/第一轮匹配完成后，IR结构发生变化，因此会进行第二轮匹配，此时只剩下两个操作

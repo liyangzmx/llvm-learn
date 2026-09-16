@@ -1,0 +1,44 @@
+第4章
+谓词、特质和接口
+必
+81
+return dialect->getRegisteredInterfaceForOp<ConcreteType> （name）；
+return nullptr；
+•..
+）；
+代码清单4-14的注释表明代码中最为关键的函数是 getinterfaceFor0。该函数旨在针对
+给定的操作获取其操作接口实现或者方言接口实现。借助此函数，开发者能够便捷地从操作
+对象获取其接口对象，而其实现过程同样需要借助 dyn_cast来达成。不过，需要注意的是，
+在 dyn_ cast执行强制类型转换的过程中，本质上是通过 Operation*重新构造了具体的操作接
+口，这一构造过程是在模板类 OpInterface 中完成的。模板类 OpInterface 继承自 Interface 类，
+Interface 类提供了一个至关重要的字段 Concept*。此指针不仅是各类操作（运算）的具体接
+口，也是实现动态绑定的关键所在。Interface 的实现如代码清单4-15所示。
+代码清单 4-15 Interface 的实现
+template <typename ConcreteIype,typename Valuer, typename Traits，
+typename BaseType，
+template <typename,template <typename> class> class BaseTrait>
+class
+Interface:public BaseType（
+Public：
+using Concept = typename Traits： ：Concept；
+//基于给定值构造Interface实例
+/*当把操作直接赋值给一个接口类型时，会调用该显式构造函数，在构造函数内部调用getInterfaceFor（）获
+取操作的具体接口实现*/
+explicit Interface （Valuer t = Valuer（））：Baserype （t），
+conceptImp1 （t ? ConcreteType：：getInterfaceFor（t）： nullptr）｛
+assert （（！tI| conceptImpl） &&
+"expected value to provide interface instance"）；
+1/另一种构造方式：可显式提供参数
+Interface （Valuer t, const Concept *conceptImp1）
+：BaseType （t），conceptImp1（const_cast<Concept *>（conceptImp1））〔
+assert （！t I| ConcreteType： ：getInterfaceFor （t） == conceptImp1）；
+）
+private：
+//concept.Imp1指针指向真正的接口实现对象
+Concept *conceptImpl；
+）；
+代码清单4-14 中定义了 getInterfaceForO 函数，代码清单4-15为 Interface 定义了构造函
+数。当开发者运用 dyn_cast<Interface>（concreteOp*）将具体操作对象转换为接口时，实际上就
+是调用模板类 Interface 的构造函数来完成这一转换过程。
+在模板类 Interface 中，最为关键的是 Concept* 字段，它指向操作接口的真实实现。当针
+对具体操作实现不同的 Concept 并将其注册到 Interface 中时，就能实现接口的动态绑定功能。

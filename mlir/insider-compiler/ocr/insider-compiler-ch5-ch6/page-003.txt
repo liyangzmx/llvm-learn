@@ -1,0 +1,40 @@
+第6章 Pass 系统的工作流程 %93
+借助基类 OperationPass，能够便捷地过滤需要处理的操作。这构成了一种过漶条件，即
+只有操作类型满足要求，才会执行 Pass。MLIR 框架中还存在其他过滤条件。例如，MLIR 框
+架提供了另一个基类 InterfacePass，该Pass 仅作用于某些接口限定的操作。若操作没有对应
+的接口，相关Pass 将不会执行。
+注意：在Pass 执行过程中，可能会因操作不满足某些条件而无须执行Pass，这一功能可通过接口
+canScheduleOn 来实现。但需留意的是，由于针对一个操作可能存在多个 Pass，因此 Pass执行框架会先
+遗历该操作的所有Pass。若其中有一个Pass 无法执行，那么该操作的所有 Pass都不会执行，而井非仅
+跳过不能调度执行的 Pass。
+5.1.2 在TD 中定义 Pass
+1. PassBase 和 Pass 的相关代码
+在TD文件中可对 Pass 进行定义，称为自定义Pass。TD 内有名为 PassBase的记录，用
+于描述自定义Pass 所涉及的参数。通常，自定义Pass 继承自记录 Pass，记录Pass继承自
+PassBase。PassBase 和 Pass 相关的代码片段如代码清单5-1所示。
+代码清单 5-1 PassBase 和 Pass 相关的代码片段
+Class PassBase<string passArg,string base>（
+//Pass的名字，在opt命令行中使用
+String argument = passArg；
+11定义的Pass基类，这个基类指的是C++类
+String baseClass = base；
+//Pass的简单描述，使用opt --help命令可输出该描述
+String summary = "" ；
+//Pass的完整描述，这个描述会出现在自动生成的文档中
+String description = ""；
+1/Pass的构造函数。如果没有在TD文件中定义，则自动生成一个歌认的函数签名
+Code constructor=［｛）］；
+/*声明Pass依赖的方盲。只有在此处声明的方盲才可以在该Pass中使用。该字段对应的函数为
+get DependentDialects（），需将方盲注册到MLIRContext 中，这样Pass才可以使用方言。如果没有注册方
+盲，则Pass使用相关方言时会报错*/
+list<string> dependentDialects=［］；
+//Pass的参数列表
+1ist<Option> options=［l；
+/*Pass的统计信息，在统计Pass信息时使用。在亇D文件中定义变量名和描述信息后，就可以统计Pass的
+执行次数。可以通过PassManager中的enablestatistics（）函数启用统计功能，并在Pass执行结束后输出
+信息。在mlir-opt工具中可以通过参数mlir-pass-statistics直接使用该功能*/
+list<Statistic>
+statistics=［］；
+//Pass类继承自PassBase类，它在C++代码中的对应实现为OperationPass
+class Pass<string passArg,string operation = "">
+：PassBase<passArg，"：：mlir：：OperationPass<" # operation #">">；

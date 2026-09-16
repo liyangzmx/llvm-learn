@@ -1,0 +1,46 @@
+122
+第一部分 MLIR 基础知识
+addTargetMaterializationO：将非法的源类型转换为合法的目标类型。比如在降
+级过程中，当需要使用降级后的操作数却遇到非法类型时，便可以使用该方法将
+其转换为合法类型。
+（3）应用示例
+下面给出一个简单示例，演示如何实现方言降级°。其中，自定义匹配模式 AddOpPat 的实
+现如代码清单6-12所示。
+代码清单 6-12 自定义匹配模式 AddOpPat 的实现
+//为自定义操作MyAddOp定义一个降级的匹配模式
+struct AddOpPat:OpConversionPattern<MyAddOp>｛
+using OpConversionPattern<MyAddOp> ：：OpConversionPattern；
+LogicalResult matchAndRewrite （MyAddop op,MyAddOpAdaptor adaptor，
+ConversionPatternRewriter& rewriter） const｛
+auto inputs = to_vector （adaptor.getInputs （））；
+auto result = inputs ［0］：
+for（size_t i= 1;1 < inputs.size （）：1++）1
+assert （inputs ［i］）；
+/*注意：当创建新的操作时，如果需要使用原操作的操作数，只能使用原操作降级后的操作数。这里为
+input，它来自adaptor*/
+result = rewriter.createsarith： ：AddIOp>（op->getLoc（），result,inputs ［i］）；
+］
+rewriter.replaceOp （op, ValueRange （result））；
+return success （）；
+〕
+〕；
+11定义转换Pass
+struct ConvertToyToArithPass
+：toy：：impl：：ConvertToyToArithBase<ConvertToyToArit
+hPass>｛
+using toy：：impl：：ConvertToyToArithBase<ConvertToyToArithPass>：：ConvertToyToArithBase；
+//设置Pass依赖的方言
+void getDependentDialects （DialectRegistry& registry） const final 〔
+registry.insert<arith：：ArithDialect>（）；
+｝
+// 重载runonOperation（）方法
+void runonoperation （）final｛
+ConversionTarget target （getContext （））；
+//指定降级后只有airth方言中的操作才是合法操作
+target.addLegalDialect<arith：：ArithDialect>（）；
+//定义合法性检查函数
+auto checkValid = ［］ （Operation*f）｛
+return 11vm： ：a11_of （f->getOperandTypes（），
+［］（Typet） ｛return !isa<ToyIntegerType>（t）：））；
+© 具体代码可以参考 https://github.com/KEKE046/mlir-tutorial/trce/833cd57278d92balbb0b627db7cf4ebacc669144.
+2024年9月访问。

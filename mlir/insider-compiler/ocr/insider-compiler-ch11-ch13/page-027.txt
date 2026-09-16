@@ -1,0 +1,37 @@
+262 第二部分 MLIR 方言详解
+到此处后才能继续向下执行。
+口 vote.sync：在活动线程中进行投票操作，如 all用于判断是否全部满足条件，any
+用于判断是否存在任意一个满足条件。
+口 shfl.sync：在线程束内的活动线程之间高效地交换或广播数据，而无须通过共享内
+存，显著提升了程序性能。
+口 match.sync：在线程束内的活动线程之间比较某个值，并广播比较结果。
+口
+redux.sync：在线程束内的活动线程之间对某个值进行归约操作，如add、min、
+max、and、oro
+口 elect.sync：在线程束内选出一个活动线程，通常是第一个活动线程。
+口 exit：提前终止当前线程的执行。
+口 breakpoint：用于在调试时触发或设置断点，以使程序暂停执行。
+（2）内存访问与一致性管理
+内存访问与一致性管理操作用于执行数据加载、存储、预取以及管理更复杂的内存同步
+原语，特别是针对共享内存和全局内存的异步复制操作。常用操作说明如下。
+口 cp.async.shared.global：基础异步复制操作，用于将数据从全局内存异步复制到共
+享内存。
+口 cp.async.commit.group/cp.async.wait.group：分别用于提交异步复制操作组以及等
+待已提交的异步复制操作组完成，适用于管理批量异步复制操作。
+口 cp.async.bulk.*：提供更强大的批量异步复制操作功能，支持线程块内共享内存到
+全局内存复制、集群内共享内存之间的异步复制和预取等。
+口 mbarrier.init/mbarrier.init.shared：初始化内存屏障对象，可在寄存器或共享内存中
+创建屏障。
+mbarrier.arrive/mbarrier.arrive.shared：线程通过此操作，通知内存屏障已完成指定
+任务，通常与异步复制操作配合使用。
+口
+mbarrier.arive.expect_tx/mbarrier.arrive.expect_tx.shared：线程在到达屏障时，可
+预先声明期望完成的事务数量，如异步复制操作的数量。
+口 mbarrier.test.wait/mbarrier.test.wait.shared： 测试内存屏障是否已满足等待条件，通
+常指期望的事务是否已全部处理完成。
+口 mbarrier.try_ wait.parity/mbarrier.try_wait.parity.shared： 尝试等待内存屏障进人特定
+的奇偶性状态。
+mbarrier.inval/mbarrier.inval.shared： 使内存屏障失效。
+口 fence.proxy/fence.sc.cluster：执行内存栅栏操作，确保特定类型内存操作（如代理
+访同、集群范围存储）的可见性和顺序性。acquire/release 版本用于指定内存顺序
+语义。

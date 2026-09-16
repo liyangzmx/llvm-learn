@@ -1,0 +1,35 @@
+第10章 结构方言与数据方言必223
+complex 方言既可降级为1vm 方言，也可降级为 math 和 arith 方言，这两种方法实现了
+相同功能。但为何它们会同时存在于社区中呢？要理解这个问题，需对complex 方言的一些
+操作进行分类：简单操作和复杂操作，具体说明如下。
+1）简单操作：可直接降级为 1Ivm 方言中的操作，包括 create、constant、im、re、abs、
+add、sub、mul、div。这些复数运算操作能够借助Ilvm 方言中的fadd、fsub、fnul、fdiv、
+fsqrt 等操作来完成。开发者在使用 mlir-opt 工具进行降级处理时，只需传入 convert-complex-
+to-livm 参数即可。
+2）复杂操作：在降级时首先会分解为 complex、arith、math 方言中相关的低级操作，随后通
+过其他 Pass 来完成最终的降级。例如，complex 方言中的sin 操作需借助 arith 方言中的add、mul、
+以此来推导降级时所使用的操作。复杂操作有 abs、angle、atan、eq、neq、conj、mul、div、exp 等。
+开发者在使用 mlir-opt 工具进行降级处理时，只需为其传入 convert-complex-to-standard参数
+即可完成上述流程。
+需要注意的是，操作add、sub、mul、div 既属于简单操作，也属于复杂操作，然而其降
+级方法存在差异。通过 convert-complex-to-llvm 参数可直接降级为 1lvm 方言，而通过 convert-
+complex-to-standard 参数则会降级为 arith、math 方言。
+以add操作为例，使用 convert-complex-to-standard 参数更多是从 complex 语义出发，
+即将其实现为两个复数的实部、虚部后分别相加；而 convert-complex-to-llvm 参数则运用数
+学语义，将复数的实部和虚部转换为浮点数后相加。由此，我们也能看出 MLIR 中IR 降级
+的意图，即尽可能保持语义。但为何要提供两种降级方式呢？在MLIR 社区中，最初实现
+的是从 complex 方言到 1lvm 方言的降级，之后才增加了 standard 方言的降级。在实际使用
+中，也是先使用 convert-complex-to-standard，再使用 convert-complex-to-Jvm。以 add 操作
+为例，直接降级为 IIvm 方言所使用的代码更少，但降级逻辑相对复杂，需要通过代码验证
+其性能。
+实际上，对于 cos、tanh、pow、sqrt、abs、sin、conj、log、angle 这些复杂操作，还可直
+接降级为 libm 库。只需在降级时使用 convet-complex-to-libm 参数即可实现，当然，前提是
+目标运行时环境已提供对 libm 库的支持。
+2．优化
+MILIR 框架仅提供简单的归一化操作，并没有额外的优化 Pass。
+3. 降级示例
+下面展示 complex 方言到 1lvm 方言的降级过程，示例代码如代码清单10-10所示。
+代码清单 10-10 complex 方盲到 IIvm 方言的待降级代码
+func.func @complex_mu1 （%1hs:complex<f32>，%rhs:complex<f32>）-> complex<£32>|
+%mul = complex.mul %lhs，%rhs:complex<£32>
+return %mul :complex<f32>

@@ -1,0 +1,35 @@
+130
+第一部分 MLIR 基础知识
+calizationPattems（ 函数，其函数原型为：
+static void getCanonicalizationPatterns （：：mlir：：RewritePatterns
+et &results，：：mlir：：MLIRContext *context）；
+在该函数中，开发者需要实现用于归一化的模式匹配。例如，arith 方言中针对 AndI操作
+实现的 getCanonicalizationPattemsO 方法如代码清单7-2所示。
+代码清单 7-2 getCanonicalizationPatterns（）方法
+void arith：：AndIOp：：getCanonicalizationPatterns （RewritePatternSet &patterns，
+MLIRContext *context）（
+Patterns.add<AndOfExtUI,AndofExtSI>（context）；
+从代码清单7-2 中可以看出，getCanonicalizationPattemsO 函数为匹配模式集添加了两个
+归一化模式：AndOfExtUI 和 AndOfExtSI，二者对应的模式定义如代码清单7-3所示。
+代码清单 7-3 AndOfExtUI 和 AndOfExtSI 对应的模式定义
+/*对extui和extsi操作执行and操作时，可以将and操作下沉，即and extui（x）和extu1（y）会被优化为
+extui （and （x, y）），而and extsi （x） 和extsi （y）会被优化为 extsi （and （x,y））*/
+def AndOfExtUI：
+Pat<（Arith_AndIOp （Arith_ExtUIOp Sx），（Arith_ExtUIOp Sy）），
+（Arith_ExtUIOp （Arith_AndIOp
+SX,SY）），
+［ （Constraint<CPreds"S0.getType（）== $1.getType（）">> Sx,Sy）］>；
+def AndOfExtSI：
+Pat<（Arith_AndIOp （Arith_ExtSIOp Sx），（Arith_ExtSIOp Sy）），
+（Arith_ExtSIOp （Arith_AndIOp Sx, SY）），
+［ （Constraint<CPred<"$0.getrype （）== $1.getType （）">> Sx,Sy）］>；
+在执行归一化处理时，如果遇到 airth 方言的 AndI操作且它符合上述两种匹配模式之一，
+代码会被重写。
+7.3 控制流下沉
+控制流下沉（即 control-flow-sink）所针对的操作需实现接口 RegionBranchOpInterface，
+此接口表明该操作具备分支特性。在使用 mlir-opt 工具时，可通过参数 control-flow-sink 启用
+控制流下沉功能。
+该优化需满足以下条件。
+口 分支区域最多执行一次，这些区域为代码下沉的目的地。例如，scf.if 中的i和 else
+分支最多执行一次，因此 if、else 分支均有可能成为代码下沉的目的地。
+口 针对区域展开处理。若区域外部定义的操作仅在区域内部被使用，那么可将该操

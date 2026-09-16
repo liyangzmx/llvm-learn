@@ -1,0 +1,50 @@
+318
+第三部分 MLIR 实战项目剖析
+%18:tensor<32×128xltt.ptr<f32>，#blocked>（tt.divislbil1ty = 16 :132），
+%11:132 （tt.divisiblllty - 16:132），
+%25:tensor<32xltt.ptr<f32>，#blocked1>（tt.divislb1l1ty = 16:132）
+） attributes （noinline - false）（
+%cst
+- arith.congtant dense<1.000000e+00>：tensor<32xf32，#r1ton_gpu.
+slicesldim = 1, parent = #blocked）>>
+%c128 132 = arith.constant 128:132
+%1=tt.get_program_id y:132
+%2 = tt.get_num_programs y:132
+%12= tt.make_range （end = 128:132,start = 0:132）：tensor<128x132，#triton_
+gpu.slice<（dim = 0, parent - #blocked）>>
+%19 = scf.for %arg3 = %1 to %11 step %2 iter_args （%arg4 = %cst）-> （tensor<32xf32，
+#triton_gpu.slice<（dim - 1,parent = #blocked）>>）：132 （
+%27 = arith.muli %arg3，%c128_132:132
+%28 = tt.splat %27:132 -> tensor<128x132，#triton_gpu.slice<（dim = 0, parent =
+#blocked）>>
+%29 = arith.addi %28，%12:tensor<128x132，#triton_gpu.slices（dim = 0, parent =
+#blocked）>>
+%30 = tt.expand_dims %29 （ax1s
+=0：132）：tensor<128x132，#r1ton_gpu.
+slices（dim = 0,parent = #b1ocked｝>>-> tensor<1x128x132，#blocked>
+%31 = tt.broadcast %30:tensor<1x128x132，#blocked>-> tensor<32x128x132，
+#blocked>
+%32 = tt.addptr %18，%31:tengor<32x128x!tt.Ptr<f32>，#b1ocked>，
+tensor<32x128x132，#blocked
+%33 = tt.load %32:tensor<32x128x!tt.Ptr<f32>，#blocked>
+834 = "tt.reduce" （&33） <｛axis = 1 : 132）> （｛
+^bb0 （8arg5： £32,8arg6： £32）：
+836 = arith.mlf 8arg5,8arg6：£32
+tt.zeduce.return 836：£32
+1）：（tensor<32x128xf32，#blocked>）-> tensor<32xf32，#triton_gpu.alices（dim = 1，
+parent = #blocked）>>
+%35 = arith.mulf %arg4， %34:tensor<32xf32，#triton_gpu.slices（dim = 1, parent =
+#blocked）>>
+scf.yleld $35 :tensor<32xf32，#riton_gpu.slice<（dim = 1,parent = #blocked）»>
+%26
+= triton_gpu.convert_layout %19 : tensor<32xf32，#triton_gpu.slices（dim = 1，
+parent = #blocked）>> -> tensor<32xf32，
+#blocked1>
+tt.store %25，%26 :tensor<32x!tt.ptr<f32>，#blocked1>
+tt return
+TritonGPUOptimizeThreadLocality 优化的实现过程说明如下。
+1）首先识别代码中适合进行 TitonGPUOptimizeThreadLocality 优化的tt.reduce 指
+令。如代码清单13-30中的加粗部分所示，其操作数的布局类型为#blocked = #uriton gpu.
+blocked< ｛sizePerThread = ［1, 2］， threadsPer Warp = ［1, 32］， warpsPerCTA = ［4, 1］， order =［1,0］｝>。
+2） 根据ttreduce 操作数的类型计算其优化后的布局：#locked2= #uriton_gpu.blocked
+<｛sizePer Thread = ［1, 1,2］， threadsPerWarp =［1, 32, 1］， warpsPerCTA =［4, 1, 1］， order =［2, 1,0］｝>。

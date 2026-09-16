@@ -1,0 +1,37 @@
+第3章 类型、属性、操作和方言详解
+必 35
+•Case<IntegerType> （［&］（Integerrype integerry）（
+if （integerTy.issigned（））
+Os << 'a'；
+else if （integerTy.isUnsigned （））
+os < 'u'：
+09 <<'1' << integerTy•getWidth （）；
+il此处是方盲格式的系列化，说明方盲类型和内建类型是同一优先级
+•Default （［&］ （Type type） （ return printDialectType （type）；］）；
+3.1.3 使用方式
+当完成类型定义并通过胶水代码将类型注册到方言中后，即可使用该类型。常见的使用
+方式有两种。
+1）在C++代码中使用：此方式较为简单。由于类型已转换为C++类并注册到方言中，
+开发者可直接通过方言接口获取所需的类型对象。
+2）在TD定义中使用：这里涉及类型解析问题，即把字符串解析为类型，并将该类型与
+具体要约束的变量相关联。这些变量包括操作的返回值、操作数、基本块参数等。
+需要明确的是，定义的类型属于元数据，类型实例化后的对象称为类型对象。类型对象较
+为特殊，用于修饰操作的结果或操作数。尽管结果或操作数的类型属于静态信息，但在运行系
+统中必须借助具体的类型对象来描述。一般情况下，一种类型在运行时只需一个类型对象，但
+部分类型在运行时会存在多个类型对象。例如，integer 类型可接收长度和符号信息，si16 表示
+16位有符号整数，ui32 表示32位无符号整数。单个整数类型对象无法同时描述这两种类型，
+通常的实现方式是让 IntegerType接收参数，并根据不同参数实例化出不同的整数类型对象。
+值得一提的是，对于同一类型，若实例化时参数不同，所产生的类型对象也不同；而基
+于相同参数实例化出的类型对象具有唯一性，即它们是同一个对象。例如，si16和 ui32 是不
+同的类型对象，而多次实例化si16 得到的是同一个对象。
+下面以 IntegerType 为例，介绍如何创建类型对象。
+代码清单3-8提供了获取整数类型对象的人口，它会调用代码清单3-7中的getl函数。
+在代码清单3-7中可以看到 getO 函数会调用 TypeUniquer 中的getO 函数。TypeUniquer 的代
+码片段如代码清单3-13所示。
+代码清单3-13 TypeUniquer 的代码片段
+struct TypeUniquer （
+/1/获取同一类型的唯一实例对象
+template <typename T,typename•••ArgS>
+static r get （MLIRContext *ctx, Args &&.•.args）（
+return getwithrypeID<T,Args...>（ctx,T： ：getTypeID（），
+std：：forward<Args> （args）...）；

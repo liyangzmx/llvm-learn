@@ -1,0 +1,41 @@
+第11章 目标输出方言
+必 261
+x vector<2xE16>>
+%2 = builtin.unrealized_conversion_cast %argo :vector<4x2xf16> to 111vm.array<4
+x vector<2x£16>>
+%3 = 11vm.extractvalue %2101 ：！11vm.array<4 x vector<2xf16>>
+%4 = 11vm.extractvalue %2［1］：！1.1vm.array<4 x vector<2xf16>>
+%5 = 11vm.extractvalue %2［2］ ：！11vm.array<4 x vector<2xf16>>
+%6 = 11vm.extractvalue %2［3］：！11vm.array<4 x vector<2xf16>>
+%7 = 11vm.extractvalue %1［01 ：！11vm.arrays2 x vector<2xf16>>
+%8 - 11vm.extractvalue %1 ［1］ ：！11vn.array<2 x vector<2xf16>>
+%9 = 11vm.extractvalue %0 ［0］：！11vm.array<2 x vector<2xf16>>
+%10 = 11vm.extractvalue %0［1］：！11vm.arrays2 x vector<2xf16>>
+%11 = nvvm.mma.sync A［%3，%4，%5，%6〕
+B［%7，%8］ C［%9，%10］ （layoutA = #nvvm.
+mna_layout<row>，layoutB = #nvvmn.mma_layout<col>，shape = #nvvm.shapesm = 16, n = 8，
+K = 16>）：（vector<2xf16>，V
+ector<2xf16>，vector<2xf16>）-> ！11vm.struct< （vector<2xf16>，vector<2xf16>）>
+%12 = 11vm.extractvalue %11［0］ ：！11vm.struct<（vector<2xf16>，vector<2xf16>）>
+%13 = 11vm.extractvalue %11［1］ ：！11vm.struct< （vector<2xf16>，vector<2xf16>）>
+%14 = 11vm.mlir.poison：！11vm.array<2 x vector<2xf16>>
+%15 = 11vm.insertvalue %12，%14［0］：！11vm.array<2 x vector<2x£16>>
+%16 = 11vm.insertvalue %13，%15［1］：！11vm.array<2 x vector<2x£16>>
+%17 = builtin.unrealized_conversion_cast %16：！11vm.array<2 x vector<2xf16>> to
+vector<2x2xf16>
+return %17: vector<2x2xf16>
+代码清单 11-11使用nvgpu方言中的操作，通过 nvgpu.mma.sync 指令完成了矩阵乘法操
+作，隐藏了底层的寄存器分配和数据结构细节，直接操作二维向量，同时使用原生MLIR 向
+量类型（vector<4x2xf16> 等）作为参数。降级后的代码清单11-12采用 nvvm 方言中的操作，
+将二维向量转换为一维向量后，通过 nvvm.mma.sync 操作完成计算。
+11.2.6 nvvm 方言
+nvvm 方言可生成高效的PTX代码，为硬件提供直接、精确的抽象。该方言中的操作可以
+直接降级为 PTX指令，包括特殊寄存器访问、内存空间管理、同步原语及 Tensor Core 指令等。
+1. 部分操作概述
+根据功能和应用场景，可以将 nvvm 方言中的操作分为如下6类。
+（1）线程控制与调度
+线程控制与调度操作用于协调同一线程束、线程块或集群内线程的执行顺序，实现屏障
+同步、数据交换和条件判断等。
+口 barriero/barrier：线程块级别的屏障同步，确保同一线程块内的所有线程都执行到
+此处后才能继续向下执行。
+口 bar.warp.sync：线程束级别的屏障同步，确保同一线程束内的所有活动线程都执行

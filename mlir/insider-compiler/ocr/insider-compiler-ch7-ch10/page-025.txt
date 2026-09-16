@@ -1,0 +1,45 @@
+152
+第二部分 MLIR 方言详解
+型提升的计算规则）。例如，若两个输人矩阵类型为fp16，累加器类型为 fp16，则输出矩阵类
+型为 印16；若两个输人矩阵类型为f16，累加器类型为 fp32，则输出矩阵类型为 fp32。
+鉴于 linalg 方言中的batch_matmnul能够完成 matmul 操作（参见第9章介绍），因此可以
+将 tosa 方言的 matmul 操作降级为 linalg 方言中的batch
+__matmul操作。
+代码清单8-1 经过 mlir-opt 工具降级为 linalg 方言（使用的参数为 -pass-pipeline="builtin.
+module（func.func（tosa-to-linalg-named））"），得到的结果如代码清单8-2所示。
+代码清单 8-2 代码清单8-1 从tosa 方言降级为 linalg 方言后的结果
+module｛
+func.func @matmul（%argo: tensor<1x5x3xf32>，%argl: tensor<1x3x6xf32>） ->
+tensor<1x5x6xf32>｛
+%0 = "tosa.const"（）<｛values = dense<0.000000e+00>：tensor<1xf32>｝>：（）->
+tensor<1xf32>
+%1 = "tosa.const" （）<｛values = dense<0.000000e+00>：tensor<1xf32>｝>：（）->
+tensor<1xf32>
+/1先申请一个结果矩阵，并将其初始化为0
+%cst = arith.constant 0.000000e+00
+：£32
+%2 = tensor.empty （）：tensor<1x5x6xf32>
+%3 = linalg.fill ins（%cst： f32） outs （%2: tensor<1x5x6xf32>） -> tensor
+<1×5x6xf32>
+11使用batch_matmu1完成matmu1操作
+%4 = 1inalg.batch_matmul ins （%argo， %arg1:tensor<1x5x3xf32>，tensor<1x3x6xf32>）
+outs （%3 :tensor<1x5x6xf32>）-> tensor<1x5x6xf32>
+return %4 : tensor<1x5x6xf32>
+在代码清单8-2中，根据tosa 规范，当tosa.matmul 操作中输人矩阵的类型为32时，其
+输出类型也为 f32，此时该操作会被降级为 linalg.batch
+_matmul ；如果 tosa.matmul 操作中输人
+矩阵的类型为 int8，则会被降级 linalg.quantized
+Lbatch
+Lmatmul（此过程涉及额外类型转换）。
+注意：在代码清单8-2 中，%0、%1属于死代码，可以使用cse 优化将其消除。
+最后，我们对tosa 方言的 matmul 操作与 linalg 方言的batch
+Lmatmul 设计稍做比较，借此
+推断这两个方言的设计理念。tosa 方言的 matmul 操作用于处理输人的tensor类型的三维矩阵。
+在实际处理时，该操作会将三维矩阵分为N个二维矩阵进行乘法运算。这一设计与真实的AI
+业务基本相符。
+linalg 方言中存在多个与matmul 相关的操作。其中，batch_matmul 操作针对三维矩阵进
+行乘法运算，matmul操作则用于二维矩阵乘法运算，还有一些由batch_matmu、matmul 和
+transpose 组合而成的操作。在 linalg 方言中，这些操作被称为命名操作，它们针对特定的输人
+实现特定的功能，本质上是 linalg 方言中 generic 操作的特例化形式，而 generic 操作本质上是
+对完美循环的通用抽象。
+由此，我们可得出一个简要结论：tosa 方言的设计目标是服务于机器学习框架，因此其操

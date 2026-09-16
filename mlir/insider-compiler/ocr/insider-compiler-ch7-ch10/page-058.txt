@@ -1,0 +1,32 @@
+第9章 优化方言 心185
+下游的4种方言分别承担了 affine 方言操作的降级任务，具体分工如下。
+口 scf 方言：负责将 affine 方言中的for、if、parallel、yield 操作进行降级。此外，
+scf 方言中的比较操作还能够承接 affine 方言中 min、max 操作的降级任务。
+arith 方言：负责 affine 方言中apply操作的降级，同时能处理 affine 方言中 min、
+max 操作的降级。
+口 memref 方言：负责 affine 方言中load、store、prefetch、dma_start、dma_wait 操
+作的降级。
+口 vector 方言：负责 affine 方言中 vector_load、vector_store 操作的降级。
+需要指出的是，affine 方言中的 linearize_index、delinearize_index 操作主要用于优化过程，
+在 affine-expand-index-ops 与 affine-expand-index-Ops-as-affine 优化过程中会对这些操作进行专
+门处理。
+9.2.5 优化与变换
+affine 方言提供了15种优化方式，具体说明如下。
+affine-data-copy-generate：专注于 memref 对象的复制过程，通过将load 和 store
+操作，提升至适当位置，并利用 DMA 指令等手段来实现数据传输优化。
+affine-expand-index-ops：通过简单的乘法、加法、除法或取余运算直接求解
+linearize_index 和 delinearize_index 操作中的索引值，从而避免使用仿射映射。
+affine-expand-index-ops-as-affine：在处理 linearize_index 和 delinearize_index 操
+作时，通过 apply操作结合仿射映射来表示索引值。
+affine-loop-coalescing： 用于将循环边界互不相关的嵌套循环合并为一个单一
+循环。
+口 affine-loop-fusion：用于将多个相邻循环合并为一个循环。
+affine-loop-invariant-code-motion： 负责将循环中不依赖迭代变量的代码提取到
+循环外部。
+affine-loop-normalize： 用于对由 for 操作和parallel 操作表示的循环进行规范化
+处理，例如将循环下界设为0、步长设为1，并重新计算上界以及循环不变量等。
+affine-loop-tile：用于对由 for 操作表示的完美循环进行分块处理。
+口 affine-loop-unroll ：用于对由for 操作表示的循环进行展开，支持通过参数控制展
+开次数。
+口 affine-loop-unroll-jam：在 affine. for 循环中，先对最外层循环进行展开，再将多
+个内层循环进行融合。

@@ -1,0 +1,50 @@
+第13 章 Triton DSL 的设计与编译优化 心323
+Ab_ptr_intt = tt.aplat %B：Itt.ptrsf16> -> tensor<16x128xltt.ptr<£16>，#BI>
+%a_mask = arith.constant densestrue>：tensor<128×16x1，#AL>
+8b_mask = arith.constant densestrue>：tensor<16×128x1，#BL>
+sb_other = arith.constant dense<0.00e+00>：tensor<16x128xf16，#BI>
+%c_init = arith.constant dense<0.00e+00>：tensor<128x128xf32，#C>
+%a_off = arith.constant dense<4>：tensor<128x16x132，#AL.>
+%b_off = arith.constant dense<4>
+：tensor<16×128×132，#BL>
+%a_ = tt.load %a_ptr_init，%a_mask，%a_other :tensor<128x16xItt.ptr<E8B5M2>，#AL>
+_init = triton_gpu.local_a1loc %a_：（tensor<128x16xfBE5M2，#AL>）->Itt.memdesc
+<128×16xE8E5M2，#A>
+%b_=tt.load %b_ptr_init，%b_mask，%b_other :tensor<16x128xltt.Ptr<£16>，#BL>
+%b.
+_init = triton_gpu.local_alloc %b_：（tensor<16x128xf16，#BL>）-> Itt.memdesc
+＜16×128×E16，#B>
+%1o0p:5 = acf.for %v = %lb to %ub step %step Iter_args （%a_ptr = %a_ptr_
+intt，%bptr = %b_ptr_init，%a -%a_init，%b=%b_init，
+%prev_C=%c_init）->
+（tensor<128x16x!tt.PtrsEBE5M2>，#AI>，tensor<16x128x!tt.Ptr<E16>，#BL>，！tt.
+memdesc<128×16xE8E5M2，#A>，！tt.memdesc<16x128xf16，#B>，tensor<128x128xf32，#C>）（
+%a_op_ = triton_gpu.local_load %a：
+Itt.memdesc<128×16xE8E5M2，#A>->
+tensor<128×16x£8E5M2，#A_OP>
+%a_op = tt.fp_to_fp %a_op_：tensor<128x16xf8E5M2，#A_OR> -> tensor<128x16xf16，
+#A_OP>
+%b_op = triton_gpu.local_load %b：！tt.memdesc<16x128xf16，#B>->
+tensor<16×128xf16，#B_OP>
+8c= tt.dot 8aop,8b_OP,8prev_C:tensoz<128x16xf16，#A_OP>*
+tensor<16x128x£16，#B_OP>-> tensor<128x128x£32，#C>
+%next_aptr - tt.addptr %a_ ptr， %a_off: tensor<128x16xltt.Ptr<f8B5M2>，#AI>，
+tensor<128x16x132，#AL>
+%nextbptr= tt.addptr %optr，%b_off:tensor<16x128x!tt.Ptr<£16>，#BL>，
+tensor<16×128×132，#BL>
+%next_a_
+= tt.load %next_aptr， %a_mask，%a_other :tensor<128x16xltt.
+Ptr<f8E5M2>，#AL>
+%next_a = triton_gpu.1ocal_alloc %next_a_：（tensor<128×16xf8E5M2，#AL>） >！tt
+memdesc<128x16xf8E5M2，#A>
+%next_b
+= tt.load %next_b_ptr，%b_mask，%b_other :tensor<16x128xltt.ptr<£16>，
+#BL>
+%nextb= triton_gpu.1ocal_alloc %b_：（tensor<16x128x£16，#BL>）->！tt.
+memdesc<16x128x£16，#B>
+scf.yield %next_aptr，%next_b ptr，%next_a，%next_b，%c:tensor<128x16x!tt.
+Ptr<f8E5M2>，#AL>，tensor<16x128xltt.ptr<£16>，
+#BI>，
+Itt.memdesc<128x16xE8E5M2，
+#A>，Itt.memdesc<16×128xf16，#B>，tensor<128×128xf32，#C>
+tt.return %1oop#4:tensor<128x128xf32，#C>

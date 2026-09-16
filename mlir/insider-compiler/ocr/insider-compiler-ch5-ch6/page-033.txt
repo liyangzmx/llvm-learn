@@ -1,0 +1,43 @@
+第6章 操作匹配与重写机制
+必
+123
+target.addDynamical1ylegal0p<Returnop, Ca110p>（checkValid）；
+TypeConverter converter：
+1/定义类型转换规则，将royIntegerType转换为IntegerType
+converter.addConversion （［&］ （ToyIntegerrype t） ->std：：optional<IntegerType>（
+return IntegerType： ：get （&getContext （），t.getWidth （））；
+〕；
+//定义降级过程中非法类型的处理方法，即创建UnrealizedversionCastOp
+converter.addTargetMaterialization（［］ （OpBuilder& builder,Type resultrype，
+ValueRange inputs, Location 1oc）-> std：：optional<Value> （
+return builder.create<UnrealizedConverslonCastOp>（1oc, resultType, inputs）.
+getResult （0）；
+］）；
+1/将所有的匹配模式收集起来，方便进行降级
+RewritePatternSet patterns （&getContext （））；
+patterns.add<AddOpPat,SubOpPat, ConstantOpPat,ReturnOpPat,Cal10pPat>（converter，
+&getContext（））；
+populateFunctionOpInterfaceTypeConversionPattern<FuncOp>（patterns，
+converter）；
+1/这是使用的部分降级方法，即降级过程中只对约定的匹配模式进行处理
+if（failed（applyPartialConversion （getOperation （）、target, std： ：move （patterns） ）））
+signalPassFailure （）；
+］；
+简单来讲，在方言降级过程的匹配与重写阶段不会对原操作进行修改，以确保匹配能
+够正常进行。然而，若读者仔细审视代码清单6-12 或许会留意到，代码借助 rewriter里的
+replaceOpO、createO、eraseOpO 等函数实现了原操作的替換、新操作的创建以及原操作的删
+除等功能。但按照之前所说的不修改原操作，若操作在此处发生变化，结果必然不正确。也
+就是说，rewriter 中的replaceOpO、create（）、eraseOpO 等函数并不会真正地修改操作对象。那
+么，操作对象的变化究竟发生在何时呢？这正是降级事务性设计所要阐述的内容。
+2.匹配完备度设计
+方言降级过程中还需考虑降级完备度。在进行贪婪匹配时，系统会将所有模式依据优先
+级排序，然后依次进行匹配与重写，这种实现方式旨在实现性能最大化。然而，该处理方式
+并不适用于方言降级，因为方言降级的首要条件是确保高级方言中的所有操作都能成功降级
+为低级方言中的操作。而单纯按照模式优先级进行处理，极有可能致使部分操作找不到合适
+的匹配模式，导致方言降级失败。
+在方言降级过程中，对于模式的处理方式为：先匹配被依赖的模式，再处理依赖模式。
+所谓模式依赖，是指若一个模式的输出是另一个模式的输人，那么产生输出的模式就被称为
+被依赖的模式。倘若开发者定义的模式完备，这种方式通常能够将所有操作成功降级。
+具体而言，方言降级首先会对模式进行处理，依据依赖关系构建模式树，随后从叶子节
+点开始自底向上依次执行模式匹配。同一个操作可能存在多个模式，这些模式会按照模式依
+赖树的遍历顺序依次执行。

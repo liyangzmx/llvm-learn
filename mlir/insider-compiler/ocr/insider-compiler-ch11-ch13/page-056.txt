@@ -1,0 +1,36 @@
+292 第三部分 MLIR 实战项目剖析
+注意：图13-2中虚线框中的优化依赖具体的硬件，图13-3、图14-4也是如此。
+图13-2中执行的优化说明如下。其中冒号前面的是 MLIR 中的Pass名，冒号后面的解
+释中提及的是这些是封装了 Pass的Python接口。图13-3及下面的说明内容与此类似，不再
+赘述。
+1） Inliner（对应图13-2中的 inliner）：内联优化（详情参考7.10节），通过将函数调用替
+换为函数体内容，从而减少函数调用开销，提升程序执行效率。
+2） TritonRewriteTensorPointer（对应图 13-2中的 ttir.zewrite_tensor_pointer）：消除张量地
+址操作指令（tt.make_tensor_ptr），可简化代码结构，降低与张量地址操作相关的复杂性。
+3）Canonicalizer（对应图13-2中的canonicalizer）：指令范式规范处理（参考7.2节），
+使代码遵循特定的范式，便于后续的优化和分析。
+4） TritonCombineOps（对应图 13-2中的 ttir.combine）：将一些可以合并的指令进行整合，
+以减少指令数量，提高代码的紧凑性和执行效率。
+5） TritonReorderBroadcast（对应图 13-2中的ttit.reorder_broadcast）：对特定指令（如
+tt.splat、tt.elementwise、tt.broadcast）进行调度重排，通过调整指令的执行顺序更充分地利用
+硬件资源，提升性能。
+6） cse：公共子表达式消除（参考7.4节），用于去除代码中重复计算的公共子表达式，
+减少计算量，提高程序执行效率。
+7） SymboIDCE（对应图13-2中的symbol_dce）：符号死代码消除，属于公共优化，用于
+将未使用的符号从符号表中删除。该优化在函数调用、内联、跨函数分析中均有应用，可参
+考4.3节的内容。
+上述优化执行完毕后，就可以将 Triton IR 降级为 TritonGPU IR，开始下一阶段的优化。
+2. TritonGPU IR 的优化与降级
+对 TritonGPU 方言的优化主要与流水线、数据预取等硬件操作相关。目前针对 TritonGPU
+IR 的优化如图 13-3所不。
+图13-3中执行的优化非常多，且以硬件优化为主。下面对几个重要的优化进行简单
+说明。
+在图13-3中执行的优化可简要总结如下。
+1） TritonGPUCoalesce（对应图13-3中的 ttgpuir.coalesce）：优化 GPU线程的数据布局，
+使数据在内存中的存储更符合GPU线程的访问模式，以减少内存访问冲突，提高数据访问
+效率。
+2） TritonGPUPlanCTAPass（对应图 13-3中的 ttnvgpuir.plan_cta）：针对 NVIDIA 微架构
+的 CTA（Compute Thread Array，计算线程阵列）优化数据布局，充分利用NVIDIA GPU 的微
+架构特性，提升计算性能。
+3） TrionGPURemoveLayoutConversions （对应图 13-3中的 ttgpuir.remove._Jayout_ conversions）：
+消除 triton_gpu.convert_layout操作，减少不必要的布局转换开销，优化代码执行流程。

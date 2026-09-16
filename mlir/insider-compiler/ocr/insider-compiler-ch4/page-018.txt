@@ -1,0 +1,56 @@
+第4章 谓词、特质和接口 必 83
+］；
+//Mode1是接口的歐认实现，即当开发者没有重载接口时会使用Mode1作为接口实现
+templatestypename ConcreteOp>
+class Model :public Concept（
+public：
+using Interface = ：：mlir：：ComputationCostInterface；
+1/通过继承关系将Mode1中的接口实现传递至基类
+Model（）：Concept｛getComputationCost）
+｛〕
+/1为接口中的API提供默认实现
+static inline int64
+Lt getcomputationCost （const Concept *impl，
+：imlir：：Operation
+*tablegen_opaque_val）；
+］；
+/*FallbackMode1是ML.IR框架提供的逃生模型，因为MLIR是开放生态，可能存在一些场景，例如使用了未
+注册的操作或者操作未实现接口。对于这样的情况，可以通过该机制定义逃生模型。一般该模型会与方盲关联。
+当开发者使用Fal1backMode1时需要通过动态方盲的注册机制才能使用。模板参数ConcreteOp指的是继承自
+Fallbackode1的具体接口实现*/
+templatestypename ConcreteOp>
+Class
+FallbackModel ： public Concept ｛
+public：
+using Interface = ：：mlir：：ComputationCostInterface；
+FallbackModel（）：Concept｛getComputationCost）｛）
+//为接口中的API提供默认实现
+static inline int64
+_t getComputationCost （const Concept *impl，：：mlir：：Operation
+*tablegen_opague_val）；
+）；
+/*Externa1Mode1是MILIR框架提供给开发者实现接口的基类，该接口也有默认实现，适用于开发者未重写接
+口的情况。Externa1Mode1有两个模板参数，第一个是接口实现类，第二个是适用的操作类型这样的设计可以
+确保ExternalMode1仅作用于具体操作*/
+templatestypename ConcreteModel,typename ConcreteOp>
+class
+ExternalModel ：public FallbackModel<ConcreteModel> ｛
+public：
+using ConcreteEntity = ConcreteOp；
+〕；
+〕；
+） // namespace detail
+11定义接口类
+class ComputationCostInterface :public ：：mlir：：OpInterface<ComputationCostInterface，
+detai1：：ComputationCostInterfaceInterfaceTraits> （
+public：
+using ：：mlir：：OpInterface<ComputationCost Interface，
+detail：：ComputationCostInt
+erfaceInterfaceTraits>： ：OpInterface；
+1/1定义辅助类，通过computationcostInterface：：Trait可访问特质
+/*这个特质非常童要，可自动将接口转化为特质，让接口和特质在实现层面统一，即在具体操作定义时把接口
+和特质看作是相同的*/
+template <typename ConcreteOp）
+struct Trait :public detail：：ComputationCostInterfaceTrait<ConcreteOp> （）；
+/1接口对外提供的API
+int64_t getComputationCost （）；

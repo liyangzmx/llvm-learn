@@ -1,0 +1,37 @@
+第3章 类型、属性、操作和方言详解
+%37
+auto derivedKey = getKey<Storage>（std： ： forward<Args> （args）...）；
+//根据键创建一个撒列值，用于判断键是否存在
+unsigned hashValue = getHash<Storage> （derivedKey）：
+1/定义键是否相等的函数
+auto isEqual = ［&derivedKey］ （const BaseStorage *existing）【
+return static_castsconst Storage &> （*existing）
+== derivedKeyi
+）；
+/*生成一个函数，用于调用构造存储类型对象的构造函数。对于IntegerTyPeStorage来说，此处调用的
+storage：：construct就是代码清单3-4中定义的construct（）函数*/
+auto ctorEn = ［&］ （StorageAllocator &allocator）（
+auto *storage = Storage： ：construct（allocator,std： ：move （derivedKey））；
+if （initEn）
+initFn （storage） ；
+return storage；
+）；
+最后需要说明的是，代码清单3-9中的 addTypes0 函数最终会调用代码清单3-13中的
+register TypeO 函数。register TypeO 函数负责创建类型对象，从而在执行 getO 操作时能够确定
+IntegerType 类型的对象已存在。不过，IntegerTypeStorage 是否存在要依据输人参数来确定。
+3.2 属性
+在MLIR 中，属性用于为操作和类型增添额外的语义表达，其定义和使用方式与类型颇
+为相似。依据属性提供者的不同，MLIR 框架中的属性可分为内建属性与自定义属性。
+对于内建属性（如FloatAttr、IntegerAttr、AffineMapAt 等），MLIR 框架负责完成属性
+的定义、格式解析等工作，开发者可以直接使用这些内建属性。当内建属性无法满足开发者
+的需求时，开发者便可以自定义属性。由于ML.IR 并未对自定义属性设置显式约束，开发者
+可按需自由定义属性。
+在 MLIR 中，属性分为 Attribute 和 Property 两类。为加以区分，本书将 Attribute 译为属
+性，将 Property译为特性。注意，特性是一种特殊的属性。
+3.2.1 定义与注册
+属性与类型极相似，下面借助内建属性 IntegerAtr 来快速介绍属性的定义与使用。
+IntegerAtt 在 TD 中的定义如代码清单3-15所示。
+代码清单 3-15 IntegerAttr 在TD 中的定义
+def Butltin_IntegerAttr :Builtin_Attr<"Integer"〉｛
+let summary = "An Attribute containing a integer value" ；
+let description = ［｛

@@ -1,0 +1,37 @@
+第4章 谓词、特质和接口 多•89
+应的区域内存在分支时应该如何处理。比如，for或if操作的内部区域就存在此
+类行为。该接口定义了 getEntrySuccessorOperands、getBntrySuccessorRegions、
+getSuccessorRegions、getRegionlnvocationBounds、areTypesCompatible、
+isRepetitiveRegion 等API，主要用于操作优化。例如，在bufferization 过程中，
+可依据该接口判断能否对数据和内存进行缓存，通过结合 BranchOpInterface、
+RegionBranchOpInterface、RegionBranchTerminatorOpInterface，能够找出操作
+所依赖的所有值，以确定缓存的位置；再如，在进行代码下沉优化时，可直接将
+RegionBranchOpInterface 对应的后续区域作为下沉的目标位置。
+口 DestinationStyleOpInterface： 这是一个用于描述目标传递风格（Destination-
+Passing Style）的接口。在优化过程中，它主要用于标识操作的输人和输出可以共
+用内存空间。
+口 InferIntRangeInterface：此接口意味着操作支持对结果边界的推断。例如，对
+于 arith 方言中的add操作，当输人范围确定时，便可以推断出结果的范围（当
+然，如果结果可能发生溢出，那么范围则为 Null）。要实现此功能，操作需实现
+inferResultRangesO b
+函数。该接口主要用于数据流分析中的整数范围推断。
+口 InferTypeOpInterface：该接口表明操作支持对结果类型的推断。
+口 LoopLikeOpInterface：此接口表示相关操作属于循环操作，如 for 操作就继承自
+该接口。该接口定义了一系列 API，可用于优化操作。
+PromotableAllocationOpInterface：此接口表明分配操作能够实现提升，不过这
+种提升需要借助支配关系来完成。例如，llvm 方言中的 alloc 操作就继承自该接
+口，在Mem2Reg 的优化过程中会对 alloca 的分配位置进行优化。
+PromotableMem OpInterface： 该接口意味着访存操作具备可提升性。Ilvm 方言
+中的load、store 操作便可以继承此接口。
+口 PromotableOpInterface：表示某些特定的内存操作支持提升优化。例如，Ilvm 方
+言中的 bitcast、addrspacecast、gep （getelementptr） 操作都可继承该接口。
+口 DestructurableAllocationOpInterface： 表示分配操作可进行 SROA（Scalar Replacement
+of Aggregates，聚合体线性替换）优化。例如，Ilvm 方言中的 alloca 操作以及 memref
+方言中的alloca 操作都在此列。
+SafeMemorySlotAccessOpInterface：该接口表明访存操作能够实现安全访问，这为
+调度IR提供了便利。例如，Ilvm 方言中的load、store、gep 操作都可以继承该接口。
+口 DestructurableAccessorOpInterface：此接口意味着访存操作能够进行安全析构。比
+如，1lvm 方言中的gep 操作以及 memref 方言中的load、store 操作均可继承此接口。
+口
+DestructurableTypelnterface：该接口表示操作中的类型能够分解为子类型进行处
+理。例如，Ilvm 方言中的 array 操作就可以分解为元素类型来处理。

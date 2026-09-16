@@ -1,0 +1,82 @@
+50
+必
+第一部分 MLIR 基础知识
+for （unsigned i = 0; 1 l= numkegions；
+++1）
+new （5op->getRegion （i）） Region （op）；
+1/初始化操作数存储空同
+i （needsOperandStorage）｛
+new （6op->getOperandStorage （））deta11：：0perandStorage （
+oP，op->getTrailingobjects<OpOperand>（），operands）；
+//初始化基本块空同
+auto blockOperands = op->getBlockOperands （）；
+EOr （unsigned i = 0; 1 1= numSuccessors；++1）
+new （&blockOperands ［i］）BlockOperand （op，
+successors ［i］）；
+return op；
+］
+根据代码清单3-24可知，具体操作对象的内存布局可分为三部分，分别是返回值、
+Operation 类本身的固有属性以及 TrailingObjects 类对象。从 MLIR 框架代码可知，Operation
+类的固有属性占64字节，而另外两部分的大小则取决于具体操作的实际情况。具体操作对象
+的内存布局示意图如图3-5所示。
+此处是对象的指针
+Opcration*
+Rcsult（返回
+值，变长）
+Operation（固定
+字段，64字节）
+Trailing Objecls（用于存储操作数概
+述、操作私有瓜性、区域、基本块、
+操作数信息等变长属性）
+0
+63
+股多6个InlineResult，
+更多返回值以OutO--
+fLincRcsul存储
+OutolLincResult*
+OuonLincRcsul
+InlincResult*
+InlincResult*
+InlincResul*
+InlincRcsul
+InlincResult*
+InlincResult*
+8
+16
+24
+32
+36
+44:0~23
+46:7~7
+47
+48
+56
+prev*
+next*
+block*
+location
+numRcsults
+numSuccs
+numRegions
+hasOperandStorage
+propStoragcSizc
+name
+attrs
+图 3-5
+具体操作对象的内存布局示意图
+OperandStorago*
+OpPropcrties*
+BlockOperand*
+BlockOperand*
+Region*
+…
+Region*
+OpOperand*
+OpOpcrand*
+在TraiingObjeels中，Block.
+Operand、Rcgion 可能有多
+个，OpOperand可能有0个或
+＞者多个。而OperandSiomgefi
+OpProperiles也可以为0个或
+者1个。当它们个数为0时，
+不会占用空间

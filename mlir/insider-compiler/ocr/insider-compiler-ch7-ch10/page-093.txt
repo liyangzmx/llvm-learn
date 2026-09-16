@@ -1,0 +1,35 @@
+220
+第二部分 MLIR 方言详解
+注意：笔者在一个项目中也曾将 arith 方盲中的部分操作降级为 ARM 后端的SVE/SMB 指令，也就是arm_sve
+和ar_sme 方盲中的操作，此举同样是为了充分发挥 SVE/SMIE 指令的能力。
+3.优化
+目前，arith 方言中的部分操作可进行归一化优化与简单的窥孔优化。除此之外，arith 方
+言中还包含6个优化Pass，具体说明如下。
+arith-emulate-unsupported-floats： 利用 arith 方言中的extf/trunct操作对不被支
+持的浮点数操作进行模拟。
+口 arith-emulate-wide-int：借助 N位运算操作，模拟 2N位整数运算。
+口 arith-expand：扩展 arith 方言中的部分操作，使其符合规范。
+口
+arith-int-range-narrowing：依据整数范围的分析结果，缩减整数运算的位宽。
+口
+arith-unsigned-when-equivalent：在确保语义等价的条件下，用无符号数操作替
+换有符号数操作。
+口 int-range-optimizations：基于整数范围的分析结果，对相关操作进行优化。
+4.降级示例
+在CPU执行环境中，arith 方言可降级为 IIvm 方言；而在其他场景下，arith 方言可降级为
+不同的目标方言。下面仅简单展示 arith 方言到 1lvm 方言的降级过程，示例代码如代码清单 10-6
+所示。
+代码清单 10-6 arith 方言到 llvm 方言的待降级代码
+func.func etest_scalar_bf16 （%arg0:bf16，%arg1:bf16）-> bf161
+%0 = "arith.addf" （%argO，%arg1）：（bf16,bf16）->b£16
+return %0:b£16
+〕
+使用 mlir-opt 工具并传入 convert-arith-to-lvm 参数可将 arith 方言降级为Ivm 方言。鉴于
+代码清单10-6使用了 arith 方言中的addf操作，而 Ilvm 方言同样存在addf操作，同时 arith
+方言与 1lvm 方言均支持bf16类型，因此无须进行额外转换，最终得到的结果如代码清单10-7
+所示。
+代码清单 10-7 代码清单 10-6中的代码降级后的结果
+module ｛
+func.func Btest_scalar_bf16 （%arg0: bf16， %arg1:Df16） -> Df16 1
+%0 = 11vm.fadd %argo，%argl:bf16
+return %0 ：b£16

@@ -1,0 +1,45 @@
+第13章
+Triton DSL 的设计与编译优化 311
+13.3.5 TritonGPU IR 的优化
+TritonGPU 方言中设计了大量的硬件亲和优化，本节以 TritonNvidiaGPU 中的相关优化为
+例进行说明。注意：TritonNvidiaGPU 是 TritonGPU 的补充，而非 TritonGPU的下游。
+1. TritonGPUCoalesce 优化
+TritonGPUCoalesce优化是将内存操作的数据以更优的布局映射到 GPU的硬件线程上。
+这里的内存操作包括 tt.load、tt.store、tt.atomic_rmw、ttatomic_cas 等操作，优化过程总结如下。
+1）遍历IR，只处理内存操作指令。假设当前指令操作数的内存布局为LI，系统会根据
+该内存操作相关操作数的形状以及模块属性中的CTA、线程束、线程等信息，计算出最适合
+的目标数据布局L2。
+2） 根据步骤1的计算结果，创建基于L2 布局的新数据类型。
+3）创建 triton_gpu.convert_layout 指令，将操作数从L1布局类型转换为L2 布局类型。
+4）创建新的内存操作指令，其操作数为步骤3中 triton_gpu.convert_layout 指令的输出。
+5）创建 triton_gpu.convert_layout 指令，将步骤4中新内存操作的输出从L2布局类型转
+换为LI类型。
+6） 替换所有使用原始内存操作指令的操作数，并删除多余指令。
+接下来演示 TritonGPUCoalesce 优化过程。执行命令 triton-opt 1422.mlir -split-input-file -triongpu-
+coalesce 即可完成该优化（需要处理的内存操作指令已加粗），如代码清单 13-22所示。
+代码清单 13-22 待执行 TritonGPUCoalesce 优化的代码
+#blocked = #triton_gpu.blocked<（sizePerThread = ［1］， threadsPerWarp = ［32］，
+warpsPerCTA =［4］，order = ［0］）>
+module attributes （"triton_gpu.num-ctas" = 1 :132，"tziton_gpu.num-wazps" = 4 ：
+132，"triton_gpu.threads-per-warp" = 32 : 132）（
+tt.func public @load tensors
+two_tyPes （%arg0：
+Itt.ptr<f32> （tt.divisibility = 16
+：132），%argl：！tt.ptr<£16> ltt.divisibility = 16 ：132），%arg2: Itt.Ptr<f16> （tt.
+divisibility = 16:132），%arg3:132） attributes （noinline = false）｛
+%c1024_132 = arith.constant 1024 :132
+%0 = tt.get_program_id x:132
+%1 = arith.mu11 %0，%c1024_132:132
+%2 = tt.make_range （end = 1024:132,start = 0:132）：tensor<1024×132，#blocked>
+%3 = tt.splat %1:132 -> tensor<1024x132，#blocked>
+%4 = arith.addi %3，%2:tensor<1024x132，#blocked>
+%5 = tt.splat %arg3:132 -> tensor<1024x132，#blocked>
+%6 = arith.cmpi "slt"，%4，%5:tensor<1024x132，#blocked>
+%7 = tt.splat %argo ：！tt.ptr<f32> -> tensor<1024x!tt.ptr<f32>，#blocked>
+%8 = tt.addptr %7，
+%4
+： tensor<1024xltt.ptr<f32>，#blocked>，tensor<1024x132，
+#blocked>
+89 = tt.load 88, 86：tenaor<1024xltt.Ptr<f32>，#blocked>
+%10 = tt.splat %argl ：Itt.ptr<f16> -> tensor<1024xltt.ptr<f16>，#b10cked>
+%11 = tt.addptr %10，%4 ：tensor<1024x!tt.ptr<f16>，#blocked>，tensor<1024x132，

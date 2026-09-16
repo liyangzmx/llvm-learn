@@ -1,0 +1,70 @@
+第13章
+：Triton DSL 的设计与编译优化
+•293
+tgpuir.coalesco
+ttgpuir.f32_dot_tc
+ttnvgpuir.plan_cta
+ttgpuir.remove_la
+* #gpuir. optimize_
+yout_conversions
+dot.operands
+•tgpuir.optimize_descriptor_encoding
+cse
+tgpuir.fusc_nested loops
+canonicalizer
+- ttir：.titon，_licm
+canonicalizer
+ttgpuir.combine.
+tensor_select_and_if
+ttgpuir.pipeline
+ttgpuir.fuse_nested
+loops
+canonicalizer
+ttir.trion_liom
++ ttgpuir. optimize.
+Laccumulator init
++ ttgpuit.hoist_tmemalloc
+tnvgpuir.promote_Ihs
+to_tmem
+ttgpuir.warp_
+specialize
+ttgpuir.pipeline
+ttgpuir.combine_tensor_
+select_and if
+ttnvgpuir.remove_
+tmem_tokens
+canonicalizer
+ttir.triton_licm
+ttgpuir.prefetch
+ttgpuir.WGMMA
+Prefetch
+ttgpuiroptimize_
+dot operands
++#gpuir.coalesce.
+asynccopy
+ttnvgpuir.optimize
+tmem_Jayouts
+ttgpuir.remove-
+layout_conversions
+ttgpuir.reduce_data.
+duplication
+ttgpuir.reorder_
+instructions
+cse
+symbol_dce
+5 ttnvgpuir.tma_
+lowering
+thnvgpuir.fence.
+insertion
+canonicalizer
+图13-3 针对 TritonGPU IR 的优化
+4） TritonGPUOptimize ThreadLocality（对应 Triton源码中的tritongpu-optimize-thread-locality
+选项，在图13-3中未显式体现）：优化数据局部性，减少跨线程通信；通过合理安排数据的
+存储和访问方式，使线程在执行过程中能更高效地获取所需数据，降低数据传输延迟。
+5） TritonGPUAccelerateMatmul（对应Triton源码中的tritongpu-accelerate-matmul 选项，
+在图13-3中未显式体现）：针对NVIDIA 硬件优化 tt.dot 操作，利用 NVIDIA GPU 的硬件特
+性加速矩阵乘法运算，提升计算效率。
+6） CSE（对应图13-3中的 cse）：公共子表达式消除，进一步减少 TritonGPU IR 的重复
+计算。
+7） TritonGPUPrefetch（对应图 13-3 中的 ttgpuir.prefetch）：对tt.dot 操作进行数据预取
+优化，提前将所需数据加载到缓存中，减少tt.dot 执行时的等待时间，提高计算效率。

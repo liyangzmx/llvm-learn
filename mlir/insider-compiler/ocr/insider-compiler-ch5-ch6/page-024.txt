@@ -1,0 +1,39 @@
+114
+第一部分 MLIR 基础知识
+MyPattern （PatternBenefit benefit,ML.IRContext* context）
+：RewritePattern （MyOp： ： getOperationName （），benefit,context）1）
+11假设开发者实现了match（）和rewriter（）函数，此处忽略
+1/将所有待匹配的模式收集到一个集合中。这里只有一个模式MyPattern
+void collectMyPatterns （RewritePatternset& patterns,ML.IRContext * ctx） 1
+patterns.add<MyPattern>（/*benefit=*/1, ctx）；
+］
+//自定义重写机制PatternRewriter
+class MyPatternRewriter :public PatternRewriter（
+public：
+MyPatternRewriter （ML.IRContext* ctx）：PatternRewriter （ctx） （）
+//根据需要实现PatternRewriter相关的添加、删除、修改、更新等操作
+］；
+/1针对操作定义驱动
+void applyMyPatternDriver （Operation* op，
+const FrozenRewritePatternSet& patterns） ｛
+//初始化PatternRewriter
+MyPatternRewriter rewriter （op->getContext （））；
+//创建应用并为应用定义模式的成本模型
+PatternApplicator applicator （patterns）；
+applicator.applyCostModel （［］ （const Pattern& pattern）｛
+/*成本模型的输入为模式，输出为模式的收益，此处仅为演示示例。示例直接使用模式的收益，开发
+者可以根据自己的需要重新调整模式的收益*/
+return pattern.getBenefit （）；
+）；
+//对操作进行匹配和重写
+LogicalResult result = applicator.matchAndRewrite （op, rewriter）；
+if （failed （result））｛
+11代码略。若匹配或者重写失败，则没有任何模式适用，开发者可以输出必要的信息并返回
+11代码略。若模式匹配和重写成功，开发者也可以输出必要的信息并返回
+借助应用将匹配与重写机制加以组合，能够更为便捷地实现针对操作的匹配和重写。
+6.2 MLIR 框架中的两种典型应用
+MILIR 框架中提供了两种典型的匹配和重写应用，分别是贪婪匹配和方言降级，其中贪婪
+匹配主要用于操作变换。
+6.2.1 贪婪匹配
+贪婪匹配主要应用于匹配/重写操作后需再次运行模式的场景。本节将简要介绍其实现方
+式，并通过一个示例来演示匹配/重写的运行过程。

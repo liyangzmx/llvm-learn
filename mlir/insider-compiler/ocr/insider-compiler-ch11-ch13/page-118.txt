@@ -1,0 +1,73 @@
+354 必 第三部分 MLIR 实战项目剖析
+［1,01，hasLeadingoffset = false）>， #triton_gpu.shared_memory, mutable> -> Itt.
+mendesc<32×128xf16，#triton_gpu.shared<（vec = 8,perPhase - 1, maxPhase = 8,order
+= ［1,01，hasleadingoffset = false）>，#triton_gpu.shared_memory, mutable>
+scf.yield %46，%47，%45，%50，%61，%62，%63，%64，%63，%54，%58：tengor
+<128x32xltt.ptr<f16>，#triton_gpu.blocked<（sizePerThread = ［1, 4］，threadsPerWarp
+=［4、81、warpsPerCTA = ［4、
+1］，order =〔1,01）>>，tensor<32×128x!tt.ptr<£16>，
+#triton_gpu.blocked<（sizePerrhread = ［1,41,threadsPerWarp = ［1,32］，warpsPerCTA =
+［4,1］，order = ［1,011>>，tensor<128x128xf32，#tr1ton_gpu.nvidda_mma<（verslonMajor
+= 2, versionMinor - 0, warpsPerCTA = ［4,1］，instrshape = ［］）>>，132,132，！tt.
+memdesc<128x32x£16，#triton_gpu. shared<（vec = 8,perPhase = 2,maxPhase = 4,order
+= ［1,01,hasleadingoffset = false）>，#triton_gpu.shared_memory, mutable>，Itriton_
+gpu.async.token，
+！tt.memdesc<32×128xf16，#tr1ton_gpu.shared<（vec= 8, perPhase =
+1,maxPhase = 8, order
+= ［1,0］，hasLeadingoffset = false）>，#triton_gpu.shared_
+memory,mutable>，！tziton_gpu.async.token,Itriton_gpu.async.token，！triton_gpu.
+async.token
+%37 = triton_gpu.async_wait
+（num = 0:132）
+triton_gpu.local_dealloc %10:Itt.memdesc<2×128x32x£16，#triton_gpu.shared<（vec
+= 8,perPhase = 2, maxPhase = 4, order = ［1,0］、hasLeadingoffset = false）>，
+#triton_gpu.shared_memory,mutable>
+triton_9pu.local_dealloc %11 :Itt.mendesc<2×32×128xf16，#triton_gpu. shared<（vec
+= 8, perPhase = 1，
+maxPhase = 8, order = ［1, 01, hasleadingoffset = false）>，
+#triton_gpu.shared_memory, mutable>
+tt.return
+）
+所示。
+8. TritonGPUOptimizeDotOperands 优化
+TritonGPUOptimizeDotOperands 优化支持与tt.dot 操作相关的4种操作序列，如表13-8
+表13-8 TritonGPUOptimizeDotOperands 优化支持的4 种操作序列
+变换后的操作序列
+变换前的操作序列
+说明
+效果
+cvt（trans（sre）） #dot.
+operand
+将tt.trans 操作分解成 triton_
+使用shared 布局数
+：vt（local_load（trans（local.
+lloc（src）））） #dot_operand
+gPu.local_load、triton_Bpu.
+据作为 trans 指令的操
+local_alloc操作
+作数
+cvt（elementwise（x）
+#dot_operand）
+dot（alloc（trans0
+#sharedl））
+clementwise（cvtx#dot_
+operand））
+将 triton_gpu.convert_Jayout
+将 clementwise 操作
+提到 elementwise 換作之前
+后置
+dot（trans（alloc（ #shared2））
+交換 tt trans 和 trion.gpu.local_
+alloc 操作
+将 trans 操作后置
+dot（cvt（Ihs #mma）
+#shared, rhs）#mma
+dot（cvt（lhs #mma）#dot_
+operand, rhs） #mma
+将 triton_Bpu.convert_layout
+使用MMA 布局数
+操作返回的类型从 #shared 转
+据作为tt.dot 指令的操
+换为 #dot_operand
+作数
+下面以 triton_Bpu.convert_Layout 和 elementwise 操作的变换为例说明该优化的具体过程，

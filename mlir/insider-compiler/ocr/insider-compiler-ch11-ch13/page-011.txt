@@ -1,0 +1,34 @@
+246
+第二部分 MLIR 方言详解
+（2）上下游关系
+ar_sme 方言的上游是 vector 方言。该方言是ML.IR体系的边界方言，它会被翻译成
+LLVM IR，可以认为 LLVM IR 是它的下游。ar_sme 方言的上下游关系如图11-2所示。
+vector
+arm_sme
+MLIR体系
+LIVM IR
+LLVM体系
+图 11-2 arm_sme 方言的上下游关系
+例如，vector.insert 操作在实现向量类型切片时会被降级为 arm_sme.insert_tile_slice 操作，
+vector.outproduct 操作会被降级为 arm_sme.outerproduct。
+注意：ML.IR社区提供了从arm_sme 方盲到 scf方盲的降级支持。然而，这种降级主要是为了优化ar_sme 方
+盲中的一些操作，如tile_load 和 tile_store 等，通过使用循环和SME 分块来优化执行性能。因此，本书
+并不会将 scf 方盲视为arm_sme 方言的下游方言。
+（3）优化和变换
+当前，arm_sme 方言提供了如下优化 Pass。
+1） enable-ar-streaming：核心目的是启用SME。这是使用SME 功能的基础，它明确划
+分了代码中需要使用SME 进行加速的部分，并确保正确的硬件状态与上下文切换。
+2） arm-sme-outer-product-fusion：识别、优化并融合外积操作模式，将其高效映射至
+ARM SME 的专用硬件外积指令。这是针对SME矩阵引擎的关键优化，该矩阵引擎的核心
+优势在于它高效的外积执行能力。这个 Pass 直接将高级向量操作转化为最底层的硬件加速指
+令，并通过融合机制有效减少指令数量与中间存储开销，是实现 SME 性能收益的最关键步骤
+之一。
+3） arm-sme-vector-legalization：其主要功能是将通用向量操作降级为符合SME 架构约束
+的形式。特别是对于涉及ZA 存储的操作，该Pass会重点关注那些无法直接或高效映射至单
+一SME 指令的向量操作，并对其进行优化。
+这3个优化Pass 在编译过程中通常按特定顺序执行，共同实现高效的SMB 代码生成，
+通常执行顺序如下。
+1） enable-arm-streaming：该Pass 会被首先运行，它会标记出需要使用SME 流式模式
+的函数或代码区域，并设置 arm_streaming 等属性。这些属性会被传递至L.IVM，从而允许
+LLVM 在代码生成时生成 SME指令。
+2） arm-sme-outer-product-fusion：该 Pass 在识别出使用SME的代码区域后运行。它会扫

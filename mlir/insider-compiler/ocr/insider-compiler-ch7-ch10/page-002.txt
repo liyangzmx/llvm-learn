@@ -1,0 +1,34 @@
+第7章 MLIR 中常见的通用优化技术 必129
+即按照深度优先遍历的方式依次进行比较。倘若仍然无法确定顺序，则按照操作数出现的顺
+序进行排序。假设有一段待排序的操作数，如代码清单7-1所示。
+代码清单 7-1 待排序的操作数
+%1 = foo.const 0
+%2 = foo.mul <block argument>，<block argument>
+%3 = E0o.mul %2，%1
+%4 = Eooadd %2，%1
+85 = foo.commutative 81,82,83,84
+假设 foo 方言有一个操作 commutative，它接收4个参数，如代码清单7-1中%5=f00.
+commutative %1， %2， %3， %4”所示，其中部分实参是其他操作的运算结果。经过操作数排序优
+化后，可以得到结果%5 =fo0.commutative %4，%3， %2，%1。
+提供这一优化的目的是为后续一些优化的执行提供便利，尤其是 DAG模式匹配。
+7.2 IR 归一化
+MLIR 提供了针对算子的归一化机制，支持自定义归一化操作，这使得 IR 归一化的实现
+更为便捷。当IR 完成归一化后，后续的优化工作将更容易开展。
+目前，框架提供了两类归一化操作，分别为 RewritePatter 和 fold，具体说明如下。
+（1） Rewrite Pattern
+RewritePattern 用于定义匹配模式并对IR进行重写。在TD 文件中，可通过设置 let has
+Canonicalizer =1 或者 let hasCanonicalizeMethod =1为算子生成相应的方法，即 getCanonicalization
+PattersO 和 canonicalizeO 方法。这两个方法的参数存在差异，getCanonicalizationPattemsO 可定义多
+个模式，而 canonicalize0一般直接对算子进行匹配。在 mlir-tblgen 工具处理TD文件中的生成代
+码时，canonicalizeO 会被整合到 getCanonicalizationPattemsO 中。从这个角度看，可以默认 getCan-
+onicalizationPattemsO仅实现了一个模式。
+（2） fold
+fold 用于定义折叠操作，此操作不能生成新的值。在TD文件中，可通过设置let
+hasFolder =1 为算子生成相应的方法，即 fold（FoldAdaptor adaptor） 或者 fold（FoldAdaptor adaptor，
+SmallVectorlmpl<OpFoldResult> &results）。
+getCanonicalizationPatternsO 和 foldO 函数是通过canonicalize 这个 Pass 来完成调用的。
+MLIR 所提供的 Pass 能够对操作进行归一化处理。在 mlir-opt 工具中，可通过参数 canonicalize
+来使用归一化功能。鉴于该优化方法可对任意操作进行归一化，所以在使用时需依据IR结构
+进行合理排布。此外，开发者也可直接在代码中创建 PassManager，并在 PassManager 中调用
+createCanonicalizerPassO 方法。
+归一化功能依赖于方言和操作所定义的归一化模式。在方言和操作中均能定义 getCanoni-

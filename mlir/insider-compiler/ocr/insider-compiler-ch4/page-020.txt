@@ -1,0 +1,44 @@
+第4章谓词、特质和接口 85
+它允许开发者提供不同的接口实现方式，并将这些接口实现注册到操作中，实现接口的
+动态绑定。
+4. 操作接口的定义、注册和使用
+操作接口的定义与使用相对复杂，这是因为在操作接口的定义过程中会生成特质以及接
+口实现类，导致操作接口中包含较多与多态派发相关的结构性信息。为帮助读者理解，下面
+先介绍 TD 中操作接口的定义与注册方式，最后阐述如何使用操作接口。
+（1）操作接口的定义
+代码清单4-13展示了一个简单的接口定义示例，借助 mlir-tblgen 工具将其编译为记录后，
+自定义操作接口 ComputationCostInterface 对应的记录类如代码清单4-18。
+代码清单 4-18 自定义操作接口 ComputationCostInterface 对应的记录类
+def ComputationCostInterface（
+//Interface Trait Nativerrait
+InterfaceTrait OpInterfaceTrait OpInterface
+code description = ［f... ］］；
+string cppInterfaceName = "ComputationCostInterface"；
+string
+CPpNamespace =
+"：：mlir"；
+list<InterfaceMethod>methods = 【•••1；//接口成员函数和静态函数
+string
+extraClassDeclaration = ""；
+code extraSharedClassDeclaration = ［1）］；
+string extraClassOf = ""；
+list<Interface> baseInterfaces = ［1］；
+string trait = "ComputationCostInterface：：Trait"；
+code extraConcreteClassDeclaration
+= 〔1］；
+code extraConcreteClassDefinition = ［11］；
+code extraTraitClassDeclaration = ［1）］；
+string verify = ""：
+bit verifyWithRegions = 0；
+1ist<Trait> dependentTraits = ［］；
+代码清单 4-18 中所展示的字段尽管当前可能为空，但在诸多场景中被广泛应用，具体说
+明如下。
+口 extraClassDeclaration：此字段用于为接口定义C++代码，这些代码会出现在
+接口类中，如代码清单4-17里的 ComputationCostInterface。这些代码仅在接口
+类中出现，并且开发者没有重写的机会，这就意味着所有继承该接口的具体操作
+都会共享这部分代码。所以通常会把接口实现过程中通用且不变的代码声明为
+extraClassDeclaration。当具体操作被强制转换为该接口时，便能够使用这些代码。
+extraTraitClassDeclaration：该字段用于为接口对应的特质定义C+代码，此代
+码仅会出现在特质中，如代码清单 4-17中的 ComputationCostInterfaceTrait。当接
+口以特质的形式被使用时，可通过此字段注人特定代码实现。
+extraSharedClassDeclaration：由于TD 中的接口定义会自动生成特质类和接口

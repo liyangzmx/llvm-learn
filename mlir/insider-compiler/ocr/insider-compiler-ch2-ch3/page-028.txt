@@ -1,0 +1,52 @@
+第3章 类型、属性、操作和方言详解
+必
+43
+class AddIOpAdaptor :Public AddIOpGenericAdaptor<：：mlir：：ValueRange>（
+public：
+using AddIOpGenericAdaptor：：AddIOpGenericAdaptor；
+AddIOpAdaptor （AddIOp op）；
+：：mlir：：LogicalResult verify （：：mlir： ：Location 10c）；
+class AddIOp :public ：：mlir：：0p<AddIOp，：：m1ir：：OpTrait：：ZeroRegions，..>1
+public：
+using
+Op：：Op；
+using Op：：printi
+//Adaptor提供给外部使用，在方盲降级中会用到该类型
+using Adaptor = AddIOpAdaptor：
+/*GenericAdaptor和FoldAdaptor用作fo1d（）函数的参数。为什么引入Adaptor类型？这里先留下一个
+疑问，在代码清单6-12中会有解释*/
+template <typename RangeT>
+GenericAdaptor = AddIOpGenericAdaptor<RangeT>：
+FoldAdaptor = GenericAdaptor<：：11vm：：ArrayRef<：：mlir：：Attribute>>；
+//以下函数用于获取操作相关的信息，包括属性名、操作名、操作数、返回值
+static ：：11vm：：ArrayRef<：：11vm：：StringRef> getAttributeNames （）｛
+return（）；
+static constexpr
+：：11vm：：StringLiteral getOperationName （） ｛
+return ：：11vm：：StringLiteral （"arith.andi"）；
+）
+std： ：pair<unsigned, unsigned> getoDsOperandIndexAndlength （unsigned index）；
+：：mlir：：Operation：：operand
+Lrange getonsoperands （unsigned index）；
+：：mlir：：Value getLhs （）；
+：：mlir：：Value getRhs （）；
+：：mlir：：OpOperand &getLhsMutable （）；
+：：mlir：：OpOperand &getRhsMutable （）；
+std：：pair<unsigned, unsigned> getoDsResultIndexAndlength （unsigned index）；
+：：mlir：：Operation：：result_range getODSResults （unsigned index）；
+：：mlir：：Value getResult （）；
+//以下的build（）函数用于构建AddIOp操作对象
+static void build（：：mlir：：OpBuilder &odsBuilder，：：mlir：：OperationState &odsState，
+：：mlir：：Type result，：：mlir：：Value 1hs，：：mlir：：Value rhs）；
+static void
+build（：：mlir：：OpBuilder &odsBuilder，：：mlir：：OperationState &odsState，
+：：mlir：：Value 1hs，
+：：mlir：：Value rhs）；
+static void build（：：mlir：：OpBuilder &odsBuilder，：：mlir：：OperationState &odsState，
+：：mlir：：TypeRange resultTypes，：：mlir：：Value 1hs，：：mlir：：Value rhs） ；
+static void build（：：mlir：：OpBuilder &，：：mlir：：OperationState &odsState，
+：：mlir：：TypeRange resultTypes，：：mlir：：ValueRange operands，：：11vm：：ArrayRef<：：mlir
+：：NamedAttribute> attributes = （））；
+static void build（：：mlir：：OpBuilder &odsBuilder，：：mlir：：OperationState &odsState，
+：：mlir：：ValueRange operands，：：11vm：：ArrayRef<：：mlir：：NamedAttribute> attributes = （））；
+1/验证AddIOp操作对象的合法性

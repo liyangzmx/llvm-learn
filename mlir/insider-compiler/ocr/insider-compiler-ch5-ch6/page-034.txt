@@ -1,0 +1,41 @@
+124
+第一部分 MLIR 基础知识
+下面通过示例来帮助读者理解。假设有一个高级方言HighDialect和一个低级方言
+LowDialect，其中 HighDialect 包含操作 OpA、OpB 和 OpC。
+下面定义3个降级模式，其中 Patteml用于匹配 OpA并将其降级为LowDialect 中的
+OpA'，Pattem2 用于匹配 OpB 并将其降级为 LowDialect 中的OpB'，Pattemn3 用于匹配 OpC并
+将其降级为 LowDialect 中的OpC'。同时假设 OpC 的输人依赖于 OpA 的输出，即 Pattern3依
+赖于 Patterl 的输出。
+此时，模式依赖关系：Patterl是被依赖的模式，Pattem3 是依赖模式。
+在进行方言降级时，系统会首先匹配 Patterl，将OpA 降级 OpA'；接着，因力 Pattemn3
+依赖 Patteml的输出，所以会在 Patteml匹配成功后处理Pattem3，将OpC 降级为 OpC'；最后
+处理Pattem2，将OpB 降级为 OpB’。通过这种按照模式依赖关系并自底向上遍历模式树的方
+式，系统能够确保所有操作都成功降级。
+3．降级事务性设计
+事务性的实现借助于重写类中的相关函数，如 replaceOpO、createO 等。这些函数并不会
+直接对操作进行真正的修改或创建，而是记录下相应的行为。当所有代码匹配完成后，才能
+依据这些记录来执行真正的操作修改与创建。
+不同的LLVM版本在实现上会略有差异。以LLVM 20为例，系统在方言降级过程中定义
+了11 种行为，如代码清单6-13所示。
+代码清单6-13 系统在方言降级过程中的11 种行为
+enum class Kind（
+1/ 基本块行为
+CreateBlock，
+EraseBl0Ck，
+InlineBlock，
+MoveB10Ck，
+BlockTypeConversion，
+ReplaceBlockArg，
+//操作行
+MoveOperation，
+ModifyOperation，
+ReplaceOperation，
+CreateOperation，
+UnresolvedMaterialization
+）；
+例如，当执行真正的操作创建时会调用 notifyOperationlnsertedO 钩子函数。在方言降级场
+景下，钩子函数 notifyOperationinsertedO 的实现如代码清单6-14所示。
+代码清单 6-14 钩子函数 notifyOperationlnserted（）的实现
+1/记录操作的创建或移动行为。注意：所有的行为使用Smal1Vector进行存储
+void ConversionPatternRewriterImpl：：notifyOperationInserted（
+Operation *op,OpBuilder：：InsertPoint previous）｛

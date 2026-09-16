@@ -1,0 +1,35 @@
+72 第一部分 MLIR 基础知识
+过模板继承的方式，也能让操作实现自身特有的功能，verifyTrait便是这样一个例子。它要求在模板中实现
+verityThait 接口，在操作中实现 verifyIraitlmplO 函数，模板中的 verify/Irait 会调用換作的 verifyTraitlmplO
+函数，以实现静态多态。具体的实现方法可参考《深入理解LLVM：代码生成》一书的附录C。
+4.2.2 特质的定义和使用
+下面以自定义特质为例，阐述如何定义与使用特质。
+1.定义特质
+由于特质的用途各异，其定义与实现方式也不尽相同。对于4.2.1 节描述的3种用途，前
+两种用途仅需在 TD文件中定义特质；最后一种用途除了要在 TD中进行定义外，还需在C++
+文件中实现相关接口。
+（1） 在TD 中定义特质
+特质分为4类，其中 Native Trait、ParamNativeTrait 以及 GenlnternalTrait 均可作为特质
+定义的基类。设定义两个特质 MyTrait、MyParametricTrait，其示例代码如代码清单4-6
+所示。
+代码清单4-6
+特质 MyTrait、MyParametricTrait 的示例代码
+1/定义特质MyTrait
+def MyTrait:NativeOpIrait<"MyTrait">；
+11定义带参数特质MyParametricTrait，第一个参数为cpP类名，第二个参数为字符串列表
+class MyParametricTrait<int prop>
+：
+NativeOpTrait<"MyParametricrrait"， ！cast<string> （！head （parameters））>；
+这两个特质均继承自 NativeOpTrait，表明它们是专门针对操作的特质。
+（2） 在C++ 中实现特质
+在TD 中定义特质后，借助 mlir-tblgen 工具先生成记录，进而生成C++代码。鉴于前文
+已对从TD到记录，再到C++代码的生成过程进行了详尽介绍，本节便不再赞述这一流程。
+默认情形下，开发者需实现 verifyTrait 和 foldTrait。当然，在特质定义时，可在TD 中确定是
+否生成相关函数签名。代码清单4-6中的特质 MyTrait、MyParametricTrait 的具体实现代码如
+代码清单4-7所示。
+代码清单4-7 特质 MyTrait、MyParametricTrait 的具体实现代码
+1/特质MyTrait的实现
+template <typename ConcreteType>
+class MyTrait :public OpTrait：：TraitBase<ConcreteType,MyTrait>（
+11为具体操作重载verifyTrait（）函数，用于验证具体操作的正确性
+static LogicalResult verifyTrait （0peration *op）｛

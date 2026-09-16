@@ -1,0 +1,46 @@
+312
+第三部分 MLIR 实战项目剖析
+#blocked>
+812 = tt.load 811,86:tensor<1024xltt.Ptz<£16>，#locked
+%13 = arith.extf %12 :tensor<1024x£16，#blocked> to tensor<1024xf32，#blocked>
+%14 = arith.addf %9，%13：tensor<1024xf32，#blocked>
+%15 = tt.splat %arg2 ：！tt.ptr<f16> -> tensor<1024x!tt.Ptr<f16>，#blocked>
+%16 = tt.addptr %15，%4: tensor<1024xltt.ptr<f16>，#blocked>，tensor<1024x132，
+#blocked>
+%17 = arith.truncf %14
+：tensor<1024x£32，
+#blocked＞ to
+tensor<1024x£16，
+#blocked>
+tt.atore 816,817,86 :tensor<1024x!tt.Ptz<£16>，#locked>
+tt.return
+代码清单13-22 中有3条内存操作，需要依次计算它们最佳的blocked 布局。这里以对%9
+的处理为例来讲解这一过程。
+首先，处理指令%9=tt.load %8， %6:tensor<1024xItt.ptr<t32>，#blocked>。该指令的操
+作数布局类型力#blocked = #uriton_gpu.blocked<｛sizePer Thread = ［1］， threadsPer Warp = ［32］，
+warpsPerCTA = ［4］， order =［0］｝>，其操作数的数据量为1024，CTA 数量为1，每个 CAT包含
+4个线程束，每个线程束包含32个线程。因此最适合的 sizePer Thread= 1024/ctas/warps/thread-
+per-warp=8。
+其次，创建L2布局类型#riton_gPu.blocked <｛sizePer Thread = ［8］， threadsPer Warp = ［32］，
+warpsPerCTA =［4］， order = ［0J｝>。
+最后，创建triton_gpu.convert_layout操作，将操作数从L1布局类型转换成L2布局类型。
+由于%9对应的load 操作使用%6作为目的操作数（也就是最后的结果存放在%6中），因此%66
+的blocked 布局也需要同步调整才能满足load指令的要求。为此需要额外创建两条 triton._Bpu.
+convert_Jayout 操作用于布局变换，然后才能将原来的load指令更新为使用新的数据布局类
+型。具体的转换代码如代码清单 13-23 所示。
+代码清单 13-23 为%9增加两条布局变换操作
+%9 = triton_gpu.convert_layout %8:tensor<1024x!tt.ptr<f32>，#riton_gpu.
+blocked<（sizeRerThread - ［1］，threadsPerWarP = ［32］，warpsPerCTA = ［4］， order =
+［011>> -> tensor<1024x!tt.ptr<f32>，#triton_gpu.blocked<（sizePerThread - ［8］，
+threadsPerWarp = ［32］，warpsPerCTA =［4］，order = ［0］）>>
+%10 = triton_gpu.convert_layout %6
+：tensor<1024x11，#triton_gpu.
+blocked<｛sizePerThread = ［1］，threadsPerWarp = ［32］，warpsPerCTA =［4］， order =
+［011>> -> tensor<1024x11，#triton_gpu.blocked<（sizeRerrhread - ［8］，threadsPerWarp
+=［32］，warpsPerCTA =［4］，order - ［0112>
+811 = tt.load 89，
+：tensor<1024x!tt.Ptr<f32>，#tr1ton_gPu.
+blocked<（sizePerThread = ［8］，threadsPerWarp = ［32］，warpsPerCTA =［41,order
+［0］］>>
+在代码清单13-22 中，%9被%14使用，但%14仍然使用旧的数据布局。而在代码清单
+13-23中，%9已被替换为%11，所以需要再增加额外的数据变换指令，以将%11 的数据布局转

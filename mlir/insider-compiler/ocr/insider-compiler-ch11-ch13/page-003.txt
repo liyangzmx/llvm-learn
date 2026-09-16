@@ -1,0 +1,39 @@
+238
+必
+第二部分 MLIR 方言详解
+（4） MLIR 中不存在的类型
+LLVM IR 支持一些 MLIR 中不存在的类型，如void类型、指针类型等。例如，在LLVM
+IR 中，load、store 指令处理的对象本质上都是内存°，即指针类型。因此，1lvm 方言中也需要
+定义指针类型，以处理 Ilvm 方言中相关操作的输人或输出。
+基于上述原则，当前Ilvm 方言中定义的类型主要有void、pointer、array、function、
+struct、fixedvector、scalablevector，这些类型均可直接转换为LLVM IR能够识别的类型。
+MLIR 中的其他类型则需要降级为 IIvm 方言中定义的类型。接下来以 vector 类型和 memref 类
+型为例介绍类型降级。
+2. 类型降级示例
+（1） vector 类型降级
+vector 类型降级相对简单，其结果取决于 vector 对象的维度，具体可分为以下3种情况
+（其中T表示数据类型）。
+口 0维向量类型：如 vector<T>会被降级力 vector<1*T>类型。
+口 1维向量类型：如vector<a * T>会被降级为 vectorca *T>类型。
+n（n>1）维向量类型：如vector<a *j.*k*T>会被降级为（n-1）维的数组（a、j、
+k表示相应维度的长度），即！lvm.arraysa * .•arraysj* vectorsk *T>>>。
+（2） memref 类型降级
+memref 类型的处理稍显复杂。首先，TD文件中也存在 memref 类型，它在TD文件中的
+伪代码如代码清单 11-1所示。
+代码清单 11-1
+memref 类型在TD 文件中对应的伪代码
+Struct memref（
+1nt64_t:Shape；
+Type: elementType；
+MemRefLayoutAttrInterface: layout；
+Attribute: memoryspace；
+）
+TD 中定义的 memref类型会被翻译成C++代码。访问 memref类型时，可通过相应字段
+进行操作，如使用 getShape 来获取 memref 类型对象的形状。在 1lvm 方言中，memref 类型需
+要降级为结构体，其伪代码如代码清单 11-2 所示。
+代码清单 11-2 memref 类型降级为结构体对应的伪代码
+Struct memref（
+// Elem是memref中的元素类型，allocatePtr指向ma11oc（）函数分配的地址空同
+Elem *allocatedPtr；
+虽然这些指令直接使用的操作数为虚拟寄存器，但虚拟寄存器均指向一块内存地址，无论是栈空间、堆空
+同还是全局变量。

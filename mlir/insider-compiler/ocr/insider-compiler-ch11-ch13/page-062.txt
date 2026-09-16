@@ -1,0 +1,46 @@
+298 必
+第三部分 MLIR 实战项目剖析
+13.3.3 Triton IR 的优化
+Triton IR 的优化主要集中在与硬件无关的优化上，其中大部分属于通用优化，这些优化
+在第7章已经详细介绍过，本节不再赘述。除了通用优化外，Triton 方言还实现了3个与类型
+和操作相关的特定优化，下面分别进行介绍。
+1. TritonRewrite TensorPointer 优化
+Triton 在DSL 层面提供了 make_block_ptr操作，方便算子开发者直接创建指向张量局部
+数据指针。通过该指针，开发者可以对部分张量数据进行访问和操作。
+在 Triton 方言中，make_tensor_ptr 操作与DSL层面的make_block_ptr操作直接对应。
+make_tensor_ptr操作的对象形式为 tt.ptr<tensor<8x8xf16>>，它通过tt,ptr 类型封装了一个张
+量类型的对象，该对象包含形状、步长和偏移等多个关键属性。关于 tensor类型的详细信息，
+可以参考3.4.4节的介绍。
+在 TritonRewriteTensorPointer 优化中，指针的显式使用被消除，直接使用指针所指向的张
+量。例如，当 make_tensor_ptr操作生成的指针被用于 advance（对指针指向的张量数据块进行
+偏移）、load（加载张量数据）或 store（存储张量数据）操作时，可以通过该优化直接操作张
+量数据，而无须通过指针访问。
+包含 make_tensor_ptr、advance操作的待优化示例如代码清单13-4所示。
+代码清单 13-4 包含 make_tensor_ptr、advance 操作的待优化示例
+tt.func public @asm_in_10op（%arg0：
+！tt.ptrcbf16> ｛tt.divisibility = 16: 132））
+attributes｛noinline = false）｛
+%c0_132 = arith.constant 0:132
+%c1_132 = arith.constant 1
+%c0 i64 = arith.constant 0: 164
+%c128_i64 = arith.constant
+//生成一个int32类型的一维张量，通过属性start、end指定张量长度
+%0 = tt.make_range （end = 16:132,start -0:132）：tensor<16x132>
+/*生成一个指针，指向一个张量。该张量包括5个参数，分别是基地址指针arg0、形状（%c128_164，%c128_
+164］、步长（%c128_164，%C0_164］、偏移1%C0_132，%c0_132］和版序属性（order = array<132:0，
+1>J*/
+= tt.make_tensor_Ptr &argo，［8c128_164，8c128_1641，［8c128_164，8c0_164］、
+［8C0_132,8c0_132］ lorder = array<132:0,1>）：！tt.Ptrstensor<128x128sb£16>>
+%2:1 = scf.fOr %arg1 = %c0_132 to
+-132 step %c1_132 iter_args （8arg2 = 81）->
+（！tt.ptrstensor<128x128xbf16>>）
+1/对张量%0执行内联汇编操作asm_multiple_results
+%3:2 = tt.elementwise_：
+_inline_asm "asm_multiple_results" （constraints =
+"=r，=r工"，packed_element = 1:132, Pure = true）
+%0
+： tensor<16x132> ->
+tensor<16x116>，tensor<16x116>
+1/使用advance操作对张量进行偏移，以获取新的数据
+84 = tt.advance 8arg2，［8c0_132,8c0_132］：！tt.Ptr<tensor<128×128xcb£16>>
+scf.yield 84：！tt.ptr<tensor<128x128xbf16>>

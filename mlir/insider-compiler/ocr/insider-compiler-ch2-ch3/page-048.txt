@@ -1,0 +1,37 @@
+第3章 类型、属性、操作和方言详解 冬63
+3. 操作
+内建方言定义了两个操作，分别是 ModuleOp 和 UnrealizedConversionCastOp。
+1）ModuleOp：用于定义IR 顶层操作，其包含区域的类型为 GraphRegion。这意味着区
+域内的操作无须满足SSA形式，甚至可以先使用后定义。鉴于它处于IR 的顶层，任意其他
+操作都应作为ModuleOp 的负载IR，即其他任意操作的顶级操作均为ModuleOp。
+2） UnrealizedConversionCastOp：用于在方言降级过程中，为处理类型缺失而插人的额
+外强制类型转换操作。
+3.5
+编译上下文管理
+MLIR 框架借助“全局”唯一的 MLIRContext来管理方言、内建类型、内建属性等内容，
+而方言自身则负责管理操作、类型和属性。方言内存布局如图3-7所示。
+Name
+ID
+context*
+unkownOpsAllowed
+unkownIypeAllowed
+registeredInterfaces
+unresolvedPromisedlnfs
+方言名称
+方言1D，用于标记方言
+指向MLIR Context的指针
+方言是否支持未注册的操作
+方言是否支持未注册的类型
+方言中所有已注册的接口，通过键-值对结构存储，其中键为接口的ID
+暂时还未实现的接口
+图3-7 方言内存布局图
+3.1.1 节与3.3.1节中提到需将类型、操作注册到方言里。然而，方言并没有对应的专门数
+据结构来存储这些信息。实际上，它们是被存储到了 MLIRContext 中。ML.IR Context的内存
+布局如图3-8所示。
+从图3-8 可以看出，内建类型（如 intlTy、floatIype 等）以及内建属性（如 falseAtt、unitAtt
+等）均存储在 MLIRContext 中。而注册到方言里的操作元数据存储在字段 registeredOperations
+中，类型存储在字段 typeUniquer 中，属性存储在字段 attributeUniquer 中。
+注意：当前，ML.IRContext 对对象的管理尚不够精细，这些元数据会始终存在于 MLIRContext 的整个生命周期。
+即便某些方盲不再被使用，与方盲相关联的元数据也不会被释放。另外，我们常说的“ML.IRContext是‘全
+局’唯一”这一表述并不精确。由于 MILIR 能够支持多线程并行编译，因此 MILIRContext仅在单个编译
+线程内是唯一的。

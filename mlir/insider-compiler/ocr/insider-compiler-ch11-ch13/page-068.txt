@@ -1,0 +1,60 @@
+304
+第三部分 MLIR 实战项目剖析
+（A1，A2:AnsAa Ahzg.，A2n2"，Aml Amzz..， Amn）
+在介绍布局之前，我们先简单介绍一下GPU架构中数据传输涉及的内存交换。站在
+GPGPU的视角来看，通常来说，片外内存（如CPU的DDR）和片上内存（如GPU的共享
+内存）需要通过DRAM 进行交换。而为了计算核心的高效利用，还需要将数据搬运至共享内
+存中，整个过程还可能涉及LI、L2缓存的使用。GPU 内存使用示意图如图13-5所示。
+片外内存
+片上内存
+片外内存
+DRAM
+（GDDR
+HBM）
+内存
+控制器
+L1 SRAM
+LI SRAM
+核心
+核心
+（共享内存）
+（共享内存）
+L2 SRAM
+LI SRAM
+LI SRAM
+核心
+核心
+（共享内存）
+（共享内存）
+图13-5 GPU 内存使用示意图
+内存
+控制器
+DRAM
+（GDDR/
+HBM）
+2. 数据布局
+布局优化主要针对 DRAM 和共享内存进行。为了便于进行优化，当前 TritonGPU 中定义
+了6种数据布局。
+（1） CTA 布局
+CTA 布局描述了张量在一个CTA集群（CGA）中的分布情况，它主要包含两个参数。
+口 CTASPerCGA：表示一个张量分布在几个 CTA 中以及 CTA 在CTA 集群中的布局
+形状。
+口 CTASplitNum：表示张量每个维度被切分成多少片。
+以如下的矩阵计算 tt.dot（A，B, C） 为例，其中A、B、C张量的相关信息如下。
+口张量A （2×1）：CTAsPerCGA =［2, 3］，CTASplitNum =［2, 1］。
+张量B （1×3）：CTASPerCGA =［2, 3］，CTASplitNum =［1, 3］。
+口张量 C（2×3）：CTAsPerCGA =［2, 3］，CTASplitNum = ［2, 3］。
+张量A、B、C对应的 CTA 布局如表13-2所示。
+表13-2 张量A、B、C对应的CTA 布局
+布局组合
+CTA［O， "］
+CTA［L， •］
+CTAI*，01
+CTA［*，11
+AI0, 0］ B10, 0］ C10,0］
+A10, 0］ B10, 11C10, 1］
+A［1, O］ B［O, 01 CL1,0］
+A［1, O］ BIO, 1］ CLL,1］
+CTA1*，21
+A［0, O］ B［0, 21 CT0,2］
+A［L, 0］ B［0, 2］ C11,2］

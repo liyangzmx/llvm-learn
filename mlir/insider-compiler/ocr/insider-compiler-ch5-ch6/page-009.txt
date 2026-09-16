@@ -1,0 +1,38 @@
+第5章 Pass 系统的工作流程
+冬 99
+5.1.4 Pass 的执行顺序
+定义 Pass 时通常会约定要处理的操作，此操作也被称作 Pass 的锚点。Pass 的构造函数会
+返回模板类 OperationPass 与对应操作的实例（如 OperationPass<func：：FuncOp>这样的对象），
+这类 Pass 被称为特定操作Pass。此外，还有一些 Pass 能够处理任意操作，例如CSE，它继承
+自 mlir:OperationPasso，这类Pass被叫作通用操作 Pass，它们的构造函数会返回一个基类
+Pass 的措针。
+对于以锚点为导向的 Pass 而言，只需处理事先约定的操作，其他无关操作无须理会。在
+MLIR 中，操作具有层级结构。若Pass 的执行顺序与操作定义的层次保持一致，执行效率将
+会达到最高，因为如此一来，仅需对IR 进行一次遍历，便可完成所有 Pass 的执行。所以，管
+理Pass的 PassManager 所对应的Pass Pipeline 也应当体现 IR 的结构。官网给出了 Pass执行
+mlir 代码的示例，如代码清单 5-12所示。
+代码清单 5-12 Pass 执行 mlir 代码的示例
+module 1
+spirv.module "Logical" "GISL450"（
+func @foo （）｛
+代码清单5-12 所示的IR 层级如代码清单 5-13所示。
+代码清单5-13 代码清单5-12中的IR 层级
+'builtin.module、
+'spirv.module、
+spirv.func'
+代码清单5-13所定义的 Pass Pipeline 同样遵循这样的IR 层级结构。官网提供了一个示
+例，如代码清单5-14 所示。
+代码清单 5-14
+Pass Pipeline 和 IR 层级的对应关系示例
+1/定义顶层ModuleOp的PassManager
+auto pm = PassManager：：on<ModuleOp>（ctx）；
+//为顶层PassManage添加Pass
+pm.addPass （std：：make_unique<MyModulePass> （））；
+//定义子Pass Pipeline
+OpPassManager &nestedModulePM = pm.nest<spirv：：ModuleOp>（）；
+nestedModulePM.addPass （std：：make
+_unique<MySPIRVModulePass> （））；
+11为子Pass Pipeline再定义子Pass Pipeline
+OpPassManager &nestedFunctionPM = nestedModulePM.nest<func：：FuncOp>（）；
+nestedFunctionPM.addPass （std：：make_unique<MyFunctionPass>（））；
+OpPassManager &nestedAnyPM=nestedModulePM.nestAny （）；

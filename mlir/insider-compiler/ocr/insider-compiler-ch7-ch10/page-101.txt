@@ -1,0 +1,50 @@
+228
+第二部分 MLIR 方言详解
+load：依据索引从 memref 对象中读取一个元素。
+alloc：分配一个 memref对象，可借助符号变量获取变长内存空间。
+alloca：分配一个局部 memref对象，默认将分配空间置于栈上。
+口
+alloca_scope：显式指定分配空间。
+口
+alloca
+-scope.retur：分配空间操作对应的返回操作。
+口
+dealloc：执行内存释放操作，与 alloc 配合使用。
+口
+dma_start：采用非阻塞式的 DMA 传输。
+口
+dma_wait：
+等待 DMA操作完成。
+get_global：获取指向全局的 memref对象。
+global：声明或定义一个全局的 memref对象。
+prefetch：对memref 对象进行预取，类似于load操作。
+口
+realloc：对一维memref对象进行重分配。realloc 操作在使用时存在一些约束，例
+如，realloc 必须在统一内存空间内进行，该操作与ISO C语言的库函数realloc0
+行为一致。
+store：向 memref 对象写人元素。
+（3）信息查询
+口 dim：获取 memref 对象某一维度的长度。
+extract_aligned_pointer_as_index：提取 memref 对象的底层对齐指针，并返回
+index 类型的值。memref类型降级为1lvm 方言时会被转换成一个结构体，该结构
+体包含5个字段，分别base、align、offset、sizes、strides。其中字段 align即对
+齐指针字段，将在第11章进行介绍。
+extract
+L_strided
+Lmetadata：提取 memref 对象的基缓冲区地址、步幅、偏移量信息。
+这些信息源自 memref 类型底层结构体信息中的base、offset、sizes、strides。
+口
+rank：获取 memref对象的维度数量。
+（4）转换操作
+口
+口
+cast： 将一种 memref类型对象强制转换另一种 memref类型对象，若最终形状
+不一致则转换失败。
+collapse_shape：
+缩小 memref类型的维度，从而形成一个新的 memref 对象。维度
+缩小通常意味着 memref 对象的形状会发生变化。
+reshape：将 memref对象从一种类型转换为具有指定形状和维度大小的类型对象。
+expand
+Lshape：扩大 memref类型的维度，从而形成一个新的 memref对象。维度
+扩大通常意味着 memref 的形状会发生变化。
+memory_space_cast：强制转换 memref对象的地址空间。

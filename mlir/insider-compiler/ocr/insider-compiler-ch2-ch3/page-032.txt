@@ -1,0 +1,39 @@
+第3章 类型、属性、操作和方言详解 心47
+TrailingObjcctsAligner<4>
+亻
+TrailingObjectsImpl<4, Operation, TrailingObjects<Operation, OperandStorage, OpProperties, BlockOperand, Region，
+OpOperand>，0pOperand>
+亻
+Trailing Objectsimpl<4, Operation,Trailing Objects<Operation, OperandStorage, OpProperties, BlockOperand, Region，
+OpOperand>，Rcgion,OpOperand>
+1
+TrailingObjectsImpl<4, Operation, TrailingObjects<Operation, OperandStorage, OpProperties, BlockOperand, Region，
+OpOperand>，BlockOperand, Region, OpOperand>
+亻
+TrailingObjectsImpl <4, Operation, TrailingObjects<Operation, OperandStorage, OpProperties, BlockOperand, Region，
+OpOperand>，OpProperties,BlockOperand, Region,OpOperand>
+TrailingObjectsImpl<4, Operation, TrailingObiects<Operation, OperandStorage, OpProperties, BlockOperand, Region，
+OpOperand>， OperandStorage, OpProperties, BlockOperand, Region, OpOperand>
+亻
+TrailingObjectsLmp/l<4, Operation, Trailing Objects<Operation, OperandStorage, OpProperties, BlockOperand, Region，
+OpOperand>， Operation, OperandStorags, OpProperties, BlockOperand, Region, OpOperand>
+亻
+TrailingObjects<Operation,detail: OperandStorage,detail: OpProperties, BlockOperand, Region,OpOperand>
+图 3-4
+TrailingObjects 类的继承关系
+4.将操作注册到方言中
+操作定义完成后，还需要将操作注册到方言中方可使用。以 arith 方言为例，其操作注册
+代码如代码清单3-22 所示。
+代码清单3-22 arith 方言的操作注册代码
+void arith：：ArithmeticDialect： ：initialize（）｛
+1/将已经定义好的操作类添加到方盲中。这里，addoperations（）是一个模板函数，接收操作类列表
+addOperations<
+/*GET_OP_LIST是由mlir-tblgen工具生成的宏，在生成的Arithmeticops.cpp.inc文件中，该宏会
+展开为所有操作类的列表，实际包含所有操作类的前向声明*/
+#define GET_OP_LIST
+#include "mlir/Dialect/Arithmetic/IR/Arithmeticops.cpp.inc"
+>（）；
+添加操作使用模板函数 addOperationsO，该函数接收多个操作类作参数。不过，操作注
+册与类型、属性注册略有不同。在注册操作时，initializeO 函数并不会真正实例化对象，而只
+是将操作元数据注册到方言中，以便于操作可以被多次实例化。
+MLIR 框架设计了 RegisteredOperationName类，用于存储操作类的标识符、名称等信息。

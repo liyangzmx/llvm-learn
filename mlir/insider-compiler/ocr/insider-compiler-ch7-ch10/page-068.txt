@@ -1,0 +1,42 @@
+第9章 优化方言
+195
+口 interleave_to_shuffle：针对 vector 方言中的 interleave操作，在满足特定条件时
+（如对一维向量执行 interleave 操作），可将其转换为 shuffle 操作。
+口 lower_bitcast：用于将 vector 方言中的bitcast 操作从高维向量操作转换为低维向
+量操作。
+lower_broadcast：用于将 vector 方言中的broadcast 操作从高维向量操作变为低
+维向量操作。
+口
+lower_contraction：用于将 vector 方言中的contract 类操作从高维向量操作降级
+为低维向量操作。
+lower_create_mask：对 vector 方言中的 create_mask操作进行转换，使其从高维
+向量操作转换为低维向量操作。
+lower_gather：用于将 vector 方言中的gather 操作从高维向量操作转换为低维向
+量操作。
+lower_interleave：用于将 vector 方言中的 interleave、deinterleave 操作从高维向
+量操作转换为低维向量操作。
+口
+lower
+「_masked.
+Ltransfers：用于将 vector 方言中的masked_transfer_read、masked_
+transfer_write、masked
+Lgather 操作从高维向量操作转换为低维向量操作。
+口 lower_masks：用于将 vector 方言中的 create_mask、constant_mask 操作从高维向
+量操作转换为低维向量操作。
+口 lower_multi_reduction：对 vector 方言中的multi_reduction 类操作进行转换，使
+其从高维向量操作转换为低维向量操作。
+口 lower_outerproduct：用于将 vector 方言中的 outerproduct操作从高维向量操作转
+换为低维向量操作。
+lower_scan：用于将 vector 方言中的scan操作从高维向量操作转换为低维向量
+操作。
+口 lower_shape_cast： 用于将 vector 方言中的 shape_cast操作从高维向量操作转換为
+低维向量操作。
+口 lower_transfer：对于 vector 方言中的transter_read、transfer_ write 操作，在简单
+场景下可通过该转换将其替换为 load、store 等基础向量操作。
+口 lower_transpose：用于将 vector 方言中的transpose 操作从高维向量操作转換为低
+维向量操作。
+materialize_masks： 用于将 vector 方言中的create_mask（特殊输人向量）、
+transfer_read、transfer_write、masked_gather 操作从高维向量操作转换为低维向量
+操作。
+reducing_subview _patterns： 对于 vector 方言中的transter_read、transter_
+write操作，若其输人为多维向量类型且某些维度的向量长度1，可通过插人

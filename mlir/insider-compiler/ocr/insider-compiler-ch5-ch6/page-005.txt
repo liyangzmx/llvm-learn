@@ -1,0 +1,42 @@
+第5章 Pass 系统的工作流程
+95
+string description=""；
+String constructor="ml1r：：affine： ：createAffineloopInvariantCodeMotionPass （）"；
+1istsstring> dependentDialects=［］；
+1ist<Option>options=［］；
+list<Statistic> statistics=［］；
+〕
+继续使用工具 mlir-tblgen 运行代码清单 5-3，便能得到 A ffineLoopInvariantCodeMotion 对
+应的C++文件，其中与 Pass 定义相关的头文件如代码清单5-4所示。
+代码清单 5-4 AfineLooplnvariantCodeMotion 对应的C++文件代码片段
+templatestyename DerivedT>
+class AffineloopInvariantCodeMotionBase :public ：：mlir： ：OperationPass<func： ： Funcop>
+｛
+public：
+Using Base = AffineloopInvariantCodeMotionBase；
+1/辅助类，用于定义Pass
+AffineLoopInvariantCodeMotionBase （）：
+：：mlir：：OperationPass<func：：FuncOp>（：：mlir：：Ty
+peID：：get<DerivedT> （）） ｛｝
+AffineLoopInvariantCodeMotionBase （const AffineLoopInvariantCodeMotionBase &other）
+：：mlir：：OperationPass<func： ：FuncOp>（other） （｝
+//Pass名字，在命令行通过该名字关联Pass
+static const expr： ：11vm：：StringLiteral getArgumentName （） ｛
+return ：：11vm：：StringLiteral （"affine-loop-invariant-code-motion"）；
+1/支持LIVM开发体系中的dyn_cast功能
+static bool classof （const：：mlir：：Pass *pass） ｛
+return pass->getTypeID（）==：：mlir：：TypeID： ：get<DerivedT>（）；
+1/Pass依赖的方言，此处为空
+void getDependentDialects（：：mlir：：DialectRegistry&registry） const override（
+］
+11定义C++对象的ID宏，用于标识对象
+MLIR_DEFINE_EXPLICIT_INTERNAL_INLINE_TYPE_ID（AffineloopInvariantCodeMotionBas
+e<DerivedT>）
+〕；
+代码清单5-4表明，C++代码会为自定义 Pass 生成一个基类（即 AffineL oopInvariantCode
+MotionBase），它显式继承自C++模板类 mlir:OperationPass，这充分说明了在 MLIR 中，变换
+是以操作为基础的，故而框架中定义了模板类 OperationPass。该模板类构成了 MLIR 中 Pass
+执行的基础框架部分。
+3. 定义通用操作的Pass
+在TD 文件中定义通用操作的 Pass（即适用于任意操作的 Pass）也颇为简便。以MLIR
+框架中的cse（公共子表达式消除）Pass 为例，其定义如代码清单 5-5所示。

@@ -1,0 +1,43 @@
+第11章 目标输出方言必247
+描这些区域，识别其中的外积计算模式并将它们转化为高效的 arm_sme.outerproduct 指令。这
+是性能提升的关键。
+3） arm-sme-vector-legalization：该 Pass 在核心外积优化之后运行，用于处理剩下的、更
+通用的向量操作（加载/存储ZA 子块、向量与子块交互、初始化、非外积计算等），将它们
+重写或分解为合法的、基于 ar_sme.move*、arm_sme.｛load, store｝_tile 等操作的低级序列。
+它确保整个函数在SME 硬件下是合法且可实现的。
+3. 降级示例
+下面通过一个示例详细说明从 arm_sme 方言到 Ilvm 方言的降级过程。待降级的arm_sme
+代码如代码清单11-5所示。
+代码清单 11-5 待降级的 arm_sme 代码
+func.func @arm_sme_1oad_tile （%srC:memref<？x?xf16>，%mask:vector<［8］x11>，%t11e_
+slice_index :index）1
+%c0 = arith.constant 0:index
+%tile - arm_sme.get_tile :vector<［81x［8］xf16>
+%tile_update = arm_sme.load_tile_slice %src ［%CO］，%mask，%tile，%tile_slice_index：
+memref<？x?x£16>，vector<［8］xi1>， vector<［8］x［81x£16>
+"test.some_use" （%ti1e_update）：（vector<［8］× ［8］xf16>） ->（）
+return
+使用 mlir-opt 工具并传人 -pass-pipeline="builtin.module（func.func（convert-arm-sme-to-llym,cse，
+canonicalize））”参数对代码清单11-5中的代码进行降级处理后，所得到的结果如代码清单11-6
+所示。
+代码清单 11-6 降级后的结果
+module（
+func.func @arm_sme_load_tile （%arg0: memref<？x?xf16>，%argl: vector<［8］xi1>，%arg2：
+index）｛
+%c0 = arith.constant 0:index
+%0 = builtin.unrealized
+_conversion_cast %argo :memref<？x?xf16> to !11vm.struct
+<（ptr,Ptr, 164,array<2 × 164>， arrays2 × 164>）>
+%1 = builtin.unrealized_conversion_cast %c0 :index to 164
+%2 - arm_sme.get_tile （tile_id =0: 132）：vector<［8Jx［8］xf16>
+%3 = 11vm.extractvalue %0［1］：！11vm.struct<（ptr,ptr, 164,array<2 x 164>，
+array<2 × 164>）>
+%4 = 11vm.extractvalue %0［4,0］：111vm.struct<（ptr,ptr, 164,array<2 x 164>，
+array<2 × i64>）>
+%5 = 11vm.mul %1，%4:164
+%6 = 11vm.getelementptr %3［%5］：（111vm.ptr,164）-> 111vm.ptr,f16
+%7 = arith.index_castui %arg2 : index to 132
+"arm_sme.intr.ld1h.horiz" （%arg1，%6，%7）<ltile_id - 0:132）>：（vector<［8］
+x11>，！11vm.ptr,132）->（）
+"test.some_use" （%2）：（vector<［8］x［8］xf16>）->（）
+return

@@ -1,0 +1,41 @@
+第3章 类型、属性、操作和方言详解
+必
+57
+4.方言接口
+MLIR 框架允许为方言定义接口，以便对方言进行统一处理。LLVM方言体系包含多
+个方言，如1vm（用于定义一般的LLVM IR）、sve（用于定义ARM CPU 中的SVE 指
+令）、gpu（用于定义GPGPU硬件的指令），这些方言将在第11章详细介绍。在将 1Ivm
+方言翻译为LLVM IR 的过程中，可通过定义接口对所有1vm 方言进行统一处理。目前，
+MLIR 框架针对这一翻译过程定义的接口是 LLVMTranslationDialectInterface。该接口提供了
+convertOperationO函数，其作用是将当前方言中的算子降级为LLVM IR。
+MLIR 框架还定义了 DialectinlineInterface 接口，用于判断call 调用、操作以及区域是否
+可以内联。各个需要支持内联的方言可据此实现自身的内联逻辑。例如，affine、bufferization、
+arith、cf、func 等方言都可依据自身业务特点，决定是否实施内联优化。同时，ML.IR 框架提
+供了 Inliner Pass，用于收集所有实现了 InlineInterface 的方言，并在该Pass 中对各方言依次执
+行内联功能。
+3.4.2 扩展
+MLIR 框架的设计十分出色，它赋予了方言强大的扩展能力。借助这一能力，我们可以对
+社区现有的方言加以扩展，以满足自定义需求。此外，对于 transform 方言（这是ML.IR 社区
+提供的一种方言，将在12.1 节介绍），我们还可增添新的操作来处理变换任务。所有这些功能
+均是基于方言扩展功能来实现的。
+从本质上讲，扩展方言就是为待扩展的方言增添额外的操作或者全新的接口，这些新增
+的操作和接口与已定义的操作和接口具有同等地位。
+MLIRContext 的 DialectRegistry 类除使用 map 结构来保存常规方言外，还使用了 extensions
+字段（其类型为vector）来存储扩展方言。扩展方言的目的在于对方言进行扩充，其基类如代
+码清单3-34所示。
+代码清单 3-34 扩展方言的基类
+1/所有要扩展方盲的基类
+class DialectExtensionBase（
+public：
+virtual ~DialectExtensionBase （）；
+//扩展方盲依赖的方言
+ArrayRef<StringRef> getRequiredDialects（）const （ return dialectNames； ）
+/*对方盲进行扩展时，第一个参数为功能类；第二个参数是一个方盲数组，表示可以同时对多个方盲进行扩
+展。此外，还可以将一个功能类扩展到多个方盲中*/
+virtual void apply（MLIRContext *context，
+MutableArrayRef<Dialect *> dialects） const = 0；
+virtual std：：unique_ptr<DialectExtensionBase> clone （）const = 0；
+protected：
+DialectExtensionBase （ArrayRef<StringRef> dialectNames）
+： dialectNames （dialectNames.begin （），dialectNames.end（）） 〔）
+private：

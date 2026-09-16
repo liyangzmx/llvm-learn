@@ -1,0 +1,50 @@
+160
+必
+第二部分 MLIR 方言详解
+scf.for %arg4 = %c0 to %argl atep %c1（
+acf.for %arg5 = %cO to %arg2 step %c1 （
+acf.For %arg6 = %c0 to %arg3 step %cl （
+%0 = memref.load %view ［%arg4，%arg6］：memref<？x?x£32>
+%i = menref.load %view_O %arg6， %arg5］：memzef<？x?xt32>
+%2 = memref.load %view_11%arg4， %arg5］
+： memref<？x?xf32>
+%3 = arith.mulf %0，%1：£32
+%4 = arith.addf %2，%3：£32
+memref.store %4，%view_1［%arg4，%arg5］
+memref<？x?xf32>
+｝
+return
+通过调用 mlir-opt 工具并传入 convert-linalg-to-parallel-loops 参数对代码清单9-3中的代码
+进行处理，可以得到如代码清单9-6所示的结果。在该代码中，原本的 linalg.matmul 算子被
+降级为两重 scf循环，其中内层循环为 scf.for，外层循环为 scf.parallel。
+代码清单 9-6 经 convert-linalg-to-parallel-loops 参数处理后的结果
+func.func @matmul （%arg0: memref<？xi8>，%argl:index，%arg2:index，%arg3: index）（
+%cl = arith.constant
+1
+：index
+%c0 = arith.constant 0: index
+%view = memref.view %arg0［%c0］［%argl，%arg3］：memref<？xi8> to memref<？x?x£32>
+%view_O = memref.view %argo［%c0］ ［%arg3，%arg2］ ：memref<？xi8> to memref<？x?xE32>
+%view_1 = memref.view %arg0 ［%c01 ［%argl，%arg2］：memref<？x18> to memref<？x?x£32>
+scf.parallel
+（%arg4，%arg5）= （%c0，%c0） to （%argl，%arg2）
+step （%c1，%c1）【
+scf.for %arg6 = %c0 to %arg3 step %cl ｛
+%0 = memref.load %view ［%arg4，%arg6］：memref<？x?xf32>
+%1 = memref.load %view_O［%arg6，%arg5］：memref<？x?xf32>
+%2 = memref.load %view_
+1［%arg4，%arg5］：memref<？x?xf32>
+%3 = arith.mulf %0， %1
+%4 = arith.addf %2， %3：£32
+memref.store %4，%view_1［%arg4，%arg5］：memref<？x?xt32>
+〕
+scf.reduce
+return
+〕
+可以看到，linalg 方言的降级主要采用逐元素循环来处理同类操作。这种处理方式仅能
+利用硬件上的标量计算单元。然而，如今许多硬件都已具备向量化运算能力，因此linalg
+方言的降级过程也需要适配这一特性。通过调用 mlir-opt 工具并传人 test-linalg-transform-
+patterns=test-linalg-to-vector-patterns 参数，可尝试将 linalg中的操作进行向量化处理，而非采
+用循环方式。如代码清单9-7所示，该代码片段实现的功能为一维卷积操作。
+代码清单9-7 一维卷积操作示例
+func.func cconvld_nwc_4x2x8_memref（%input: memref<4x6x3x£32>，%f1lter: memref

@@ -1,0 +1,39 @@
+第6章 Pass 系统的工作流程
+必
+105
+return
+）
+Eunc. func Bbar（）！
+return
+）
+【-#
+//以下为回放配置，使用此命令可以重现问题
+external_resources：｛
+mlir_reproducer：（
+verify_each:true，
+pipeline："builtin.module （func.func （cse, canonicalize（max-iterations=1 max-
+nun-rewzites=-1 region-simplify=false top-down=false）））"，disable_threading:true
+〕
+〕
+#-）
+同时，MLIR 社区还提供了重放机制。例如，在 mlir-opt 工具中，通过参数-run-reproducer
+可以重新运行指定的操作和 Pass Pipeline。该功能的实现相对简便，只需从 mlir-reproducer 中
+获取 Pass Pipeline 等信息，然后针对相应的操作执行 Pass 即可。
+5.2 分析与分析管理
+与变换过程相仿，分析同样是一个关键概念。它在概念层面与变换过程类似，不同之处
+在于分析仅计算特定操作的相关信息，并不对其进行修改。
+在MLIR 中，分析并非Pass，而是独立的类。这些分析类按需延迟计算，并对结果进行
+缓存，以避免不必要的重新计算。也就是说，在 ML.IR 中进行分析时，需先定义一个分析类，
+用于描述分析过程与分析结果。在变换 Pass 中，要显式生成分析对象并调用分析过程。为方
+便使用，MLIR 引入了 AnalysisManager，专门负责管理分析对象。
+在MILIR 中，分析操作有明确限制，即不得对操作进行修改。当前，ML.IR 框架构造
+分析对象的方式有两种：一是使用单一的参数Operation*；二是使用参数组（Operation*，
+AnalysisManager&）。其中，AmalysisManager 参数用于查询和分析依赖。
+此外，分析类可能会提供额外的钩子函数，以控制各类行为。例如，钩子函数bool
+islnvalidated（const AnalysisManager: PreservedAnalyses &）用于判断是否需要保留分析集。若该
+分析集应被视为失效，islnvalidated0 函数将返回 true。这一机制使得即使分析结果未被显式
+标记为保留，系统也能够处理失效情况。在实际使用中，可以依据其他属性或其他分析集的
+结果，动态决定当前分析集的保存或失效状态。特别地，当一个分析依赖于另一个分析的结
+果时，那么它必须检查所依赖的分析是否有效。
+分析类主要提供两种结果处理方式：查询分析结果与保存分析结果。
+查询分析结果对应的 API 主要如下。

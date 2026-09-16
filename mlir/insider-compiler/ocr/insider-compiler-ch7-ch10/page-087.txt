@@ -1,0 +1,38 @@
+214
+第二部分 MLIR 方言详解
+作的边界使用 afine.min 操作且 afine.min 中包含常量时，添加i操作，其中真分支
+会将循环边界替换为常量，便于进行向量化处理。
+scf-parallel-loop-tiling：对parallel 操作进行分块处理，目前仅针对最内层的
+parallel 操作执行此优化。
+scf-for-loop-range-folding：尝试将 for 操作中归约变量的上下界计算提取到循环
+外部预先执行。需要注意的是，当前该功能的实现有缺陷。
+scf-forall-to-for：将 forall 操作转换为for 操作。但目前此实现并不完善，尚未考
+虑 forall 操作中的 Mapping 属性。
+scf-forall-to-parallel：用于将 forall 操作转换为 parallel操作。
+scf-for-to-while：用于将 for操作转换为while 操作。这主要是因为在CPU 中，while
+操作对流水线更为友好。
+当前，scf 方言中的for操作仅实现了这11种优化方式。实际上，还可针对for操作开展
+一些传统优化，如 unswitching、spliting等，感兴趣的读者可自行尝试实现。
+注意：在LLVM早期版本中，scf 还有一个名为 scf-bufferize 的优化 Pass，主要用于对操作中的tensor 数据进
+行缓存。由于该优化与 one-shot-buferizer 功能等价，新版本中已将其删除。关于缓存功能的更多内容，
+可参考9.4节内容。
+（2）变换
+scf 方言提供了11种变换方式，具体说明如下。
+loop.forall
+L_to_for：与 scf-forall-to-for 优化的功能一致。
+loop.forall_to_parallel： 和scf-forall-to-parallel 优化的功能相同。
+口
+loop.outline：用于将 for 操作提取出来，封装成一个函数。
+loop.peel： 与 scf-for-loop-peeling 优化的功能相同。
+loop.pipeline：用于实现循环软流水的功能，以提升执行效率。
+loop.promote_if.
+Lone_iteration：若 for 操作仅迭代一次，此变换可将循环结构移
+除，简化代码结构。
+loop.unroll：用于对符合条件的for 操作进行展开。不过，当前实现在处理多重循
+环时会将其全部展开，这种做法不太合理，可能会导致代码量剧增，影响性能。
+loop.unroll_and_jam：用于对外层 for 操作进行展开，并对内层 for 操作进行代码
+合并，以提升循环执行效率。
+loop.coalesce：用于将多重循环（即 for 操作内嵌 for 操作）从最内层开始依次合
+并至最外层循环。但此操作的合理性有待商榷，建议在使用多层循环时慎重考虑，
+因为不当使用可能无法达到预期优化效果，甚至影响性能。
+scf.take_assumed_branch：此变换仅选取if操作中的一个分支执行，常用于特殊

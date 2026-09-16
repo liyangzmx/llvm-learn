@@ -1,0 +1,37 @@
+100冬
+第一部分 MLIR 基础知识
+nestedAnyPM.addPass （createCanonicalizePass （））；
+nestedAnyPM.addPass （createCSEPass （））；
+代码清单5-14对应的Pass 层次结构如代码清单 5-15所示。
+代码清单 5-15 代码清单 5-14对应的Pass 层次结构
+OpPassManager<Moduleop>
+1/最顶层的Pass Pipeline，只能处理Modu1eop
+MyModulePass
+OpPassManager<spirv：：Module0p>//中间层Pass Pipeline
+MySPIRVModulePass
+OpPassManager<func：：FuncOp>//最内层的Pass Pipeline
+MyFunctionPass
+OpPassManager<>
+1/可以处理任意操作
+Canonicalizer
+CSE
+例如，图5-1描述的就是一种层次化的 Pass Pipeline。
+注意：默认情况下，PassManager 要求文件中的顶层操作是 builin.module。若测试文件不符合此要求（如以 func.
+func作为顶层操作），直接运行将会报错，报错信息形如 “can't run func.func' passmanager on builtin
+module' op”。可通过在命令行中添加完整的操作层级来解决该问题，如“-pass - pipeline = "builtin.
+module（func.func（passname））"”。
+由于 Pass的执行流程与IR 结构是一致的，因此可在遍历IR结构的过程中运行 Pass。若
+操作是 Pass要处理的操作，则运行Pass，否则跳过该操作。关于 Pass执行顺序的约定如下。
+口 对于某一操作，将执行该 Pass Pipeline 下所有可运行的Pass。也就是说，对于两
+个类型相同的操作，它们会依次执行完各自可运行的所有 Pass°。
+口 若当前 Pass 是 OpPassManger，则对操作中的区域、基本块进行遍历，随后针对
+遍历到的每一个操作寻找对应的 Pass Pipeline 并执行。
+Pass 支持多线程执行。因为执行时可能依赖分析 Pass，所以只需为操作准备对应
+的分析 Pass 即可。当多个并行执行的Pass 中有一个失败，便认定并行执行失败。
+5.1.5 Pass 的约束
+在Pass执行过程中，所有处理都是针对操作进行的。因 Pass 框架从设计伊始就设定了
+可多线程执行的特性，所以 Pass 的实现必须遵循一定规则，主要限制如下。
+口 操作状态检查限制：禁止检查当前操作的同级操作状态，也不允许访问嵌套在这
+些同级操作之下的操作。这是因为其他线程可能正在并行修改这些操作，但允许
+e 这种设计有利于同一操作在不同 Pass 之同实现数据复用。当然，另一种可能的方案是按 Pass遍历操作，即
+依次对每个 Pass执行所有适用操作。此方案虽可行，但可能对缓存不太友好。

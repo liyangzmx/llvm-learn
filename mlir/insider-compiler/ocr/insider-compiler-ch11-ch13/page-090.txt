@@ -1,0 +1,49 @@
+326
+第三部分 MLIR 实战项目剖析
+false）>> -> tensor<16x128xf16，#triton_gpu.dot_op<lopIdx = 1, parent = #triton_gpu.
+nvidia_mmas（versionMajor = 2, verslonMinor = 0, warpsPerCTA = ［4,1］，instrShape =
+［］）>，kwidth = 2）>>
+%15 = tt.dot %13，%14，%arg10:tensor<128x16x£16，#riton_gpu.dot_
+op<lopIdx = 0, parent = #triton_gpu.nvidia_mma<lversionMajor = 2, versionMinor =
+0，warpsPerCTA = ［4,11,instrshape = ［］｝>，kWidth = 2）>> * tensor<16x128xf16，
+#triton_gpu.dot_opslopIdx = 1, parent = #triton_gpu.nvidia_ma<lversionMajor =
+2, versionMinor
+= 0,warpsPerCTA = ［4, 1］，instrShape = ［］）>，kwidth = 2）>> ->
+#triton_gpu.nvidia_mma<（versionMajor = 2, versionMinor = 0，
+warpsPerCTA =［4,11,instrShape = ［11>>
+%16 = tt.addptr %arg6，%cst_0:tensor<128x16xItt.ptr<f8E5M2>，#triton_gpu.
+blocked<｛sizePerThread = ［1, 4］， threadsPerWarp =［4,81,warpsPerCTA =［4,11，
+order = ［1,01］>>，tensor<128x16x132，#triton_gPu.blocked<｛sizePerThread = ［1,4］，
+threadsPerWarp = ［4,8］，warpsPerCTA = ［4,11,order = ［1,0］）>>
+%17 = tt.addptr %arg7，%cst:tensor<16x128x!tt.Ptr<t16>，#triton_gpu.
+blocked<｛sizePerThread = ［1, 4］， threadsPerWarp = ［1,32］，warpsPerCTA = ［4,11，
+order = ［1,011>>，tensor<16x128x132，#triton_gpu.blocked<｛sizeRermhread = ［1, 4］，
+threadsPerWarp =［1,32］，warpsPerCTA =［4,11,order = ［1,0］）>>
+%18 = tt.load %16，%cst_5，%cst_4:tensor<128x16x!tt.ptr<f8E5M2>，#riton_
+gPu.blocked<｛sizePerThread = ［1, 4］，threadsPerWarp = ［4,8］，warpsPerCTA = ［4,1］，
+order = ［1，
+= triton_gpu.local_alloc %18： （tensor<128x16xf8E5M2，#triton_gpu.
+blocked<｛sizePerThread = ［1, 4］，threadsPerWarp = ［4,8］，warpsPerCTA =［4, 11，
+order = ［1,0］）>>） -> ！tt.memdesc<128×16xf8E5M2， #triton_gpu.shared<lvec = 2，
+perPhase = 2,maxPhase = 4,order = ［1,0］，hasLeadingoffset = false｝>>
+%20 = triton_gpu.1ocal_a110c %4：（tensor<16x128xf16，#riton_gpu.
+blocked<｛sizePerThread = ［1, 4］，threadsPerWarp = ［1, 32］，warpsPerCTA =［4,1］，
+order = ［1,0］｝>>）-> ！tt.memdesc<16x128xf16，#triton_gpu.shared<｛vec = 2,perPhase
+=2,maxPhase = 4,order = ［1,0］，hasLeadingoffset = false）>>
+scf.yield %16，%17，%19，%20，%15:tensor<128x16x!tt.Ptr<f8E5M2>，#triton_
+gPu.blocked<｛sizePerThread = ［1, 4］，threadsPerWarp = ［4,81、warpsPerCTA =［4,11、
+order = ［1, 011>>，tensor<16x128x!tt.Ptr<f16>，#triton_gpu.blocked<｛sizePerThread
+=［1,41,threadsPerWarp = ［1,32］，warpsPerCTA = ［4,1］，order = ［1,01）>>，！tt.
+memdesc<128×16xf8E5M2，#triton_gpu.shared<lvec = 2, perPhase = 2, maxPhase = 4，
+order = ［1,01,hasLeadingorfset = false）>>， ！tt.memdesc<16x128xf16，#triton_gpu.
+= 2， perPhase = 2,maxPhase = 4，
+order = ［1,01,hasLeadingoffset
+false）>>，tenSor<128x128xf32，#triton_gPu.nvidia_mma<（versionMajor = 2, versionMinor
+=0,warpsPerCTA = ［4,1］，instrShape = ［］｝>>
+tt.return %11#4:tensor<128x128xf32，#triton_gPu.nvidia_mma<（vers1onajor = 2，
+versionMinor = 0,warpsPerCTA = ［4,1］，instrShape = ［］）>>
+第3步：新建 scf.for 循环，为代码清单13-35中循环体内的tt.dot 操作数插人预取指令，
+更新循环参数与 scf.yield 的返回值，并剔除冗余指令。优化后的结果见代码清单 13-36，其中
+加粗部分为新增的triton_gpu.memdesc_subview 预取指令。
+代码清单 13-36 经过 TritonGPUPrefetch 优化后的结果
+#blocked - #triton_gpu.blocked<（sizePerThread = ［1, 4］，threadsPerWarp = ［1,32］，
