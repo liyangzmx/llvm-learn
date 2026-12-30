@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 424" role="img" aria-labelledby="g45-pop-title g45-pop-desc">
+<title id="g45-pop-title">四环的乐观着色</title>
+<desc id="g45-pop-desc">先临时移走 p，再依次拿走 q、r 和 s。倒序放回时 p 的两个邻居都用 R0，p 仍能选 R1。</desc>
+<defs>
+<marker id="g45-pop-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="424" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">四个点的度都是 2，两只寄存器够吗？</text>
+<text x="160" y="94" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">1   暂时移去 p</text>
+<path d="M96 165 L224 165" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<path d="M224 165 L224 279" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M224 279 L96 279" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M96 279 L96 165" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<circle cx="96" cy="165" r="32" fill="#f5f5f5" stroke="#4f5d75" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="96" y="172" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">p</text>
+<circle cx="224" cy="165" r="28" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="224" y="173" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">q</text>
+<circle cx="224" cy="279" r="28" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="224" y="287" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">r</text>
+<circle cx="96" cy="279" r="28" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="96" y="287" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">s</text>
+<text x="160" y="342" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">余下 q—r—s 是一条路径</text>
+<text x="440" y="94" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">2   倒序放回 s、r、q</text>
+<path d="M376 165 L504 165" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<path d="M504 165 L504 279" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M504 279 L376 279" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M376 279 L376 165" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<circle cx="376" cy="165" r="32" fill="#f5f5f5" stroke="#4f5d75" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="376" y="172" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">p</text>
+<rect x="459" y="141" width="90" height="48" rx="10" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="504" y="172" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">q R0</text>
+<rect x="459" y="255" width="90" height="48" rx="10" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="504" y="286" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">r R1</text>
+<rect x="331" y="255" width="90" height="48" rx="10" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="376" y="286" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">s R0</text>
+<text x="440" y="342" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">q、s 共同占用一种颜色</text>
+<text x="720" y="94" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">3   最后给 p 选色</text>
+<path d="M656 165 L784 165" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M784 165 L784 279" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M784 279 L656 279" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M656 279 L656 165" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<rect x="611" y="141" width="90" height="48" rx="10" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="656" y="172" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">p R1</text>
+<rect x="739" y="141" width="90" height="48" rx="10" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="784" y="172" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">q R0</text>
+<rect x="739" y="255" width="90" height="48" rx="10" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="784" y="286" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">r R1</text>
+<rect x="611" y="255" width="90" height="48" rx="10" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="656" y="286" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">s R0</text>
+<text x="720" y="342" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">p 取 R1，所有边都合法</text>
+<path d="M300 74 L300 346" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M580 74 L580 346" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M32 364 L848 364" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="400" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">虚线表示暂时拿走的点和边。高度数只说明简化规则停住了，还不能判定无解。</text>
+</svg>

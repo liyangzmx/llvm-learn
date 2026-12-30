@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" role="img" aria-labelledby="g05-spans-title g05-spans-desc">
+<title id="g05-spans-title">两个 sum 在文件中的位置不同</title>
+<desc id="g05-spans-desc">从字节 14 开始的九个字符中，两个标识符为同一拼写，分别占用区间 14 至 17 前和 20 至 23 前。</desc>
+<defs>
+<marker id="g05-spans-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="420" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">相同的拼写，两个不同的源区间</text>
+<text x="440" y="87" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">把数字写在字符之间，起点算在内，终点留给下一个字符。</text>
+<rect x="80" y="142" width="80" height="52" rx="0" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="120.0" y="176" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">s</text>
+<rect x="160" y="142" width="80" height="52" rx="0" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="200.0" y="176" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">u</text>
+<rect x="240" y="142" width="80" height="52" rx="0" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="280.0" y="176" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">m</text>
+<rect x="320" y="142" width="80" height="52" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="360.0" y="176" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">␣</text>
+<rect x="400" y="142" width="80" height="52" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="440.0" y="176" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">=</text>
+<rect x="480" y="142" width="80" height="52" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="520.0" y="176" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">␣</text>
+<rect x="560" y="142" width="80" height="52" rx="0" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="600.0" y="176" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">s</text>
+<rect x="640" y="142" width="80" height="52" rx="0" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="680.0" y="176" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">u</text>
+<rect x="720" y="142" width="80" height="52" rx="0" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="760.0" y="176" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">m</text>
+<text x="80" y="126" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">14</text>
+<path d="M80 134 L80 142" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="160" y="126" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">15</text>
+<path d="M160 134 L160 142" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="240" y="126" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">16</text>
+<path d="M240 134 L240 142" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="320" y="126" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">17</text>
+<path d="M320 134 L320 142" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="400" y="126" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">18</text>
+<path d="M400 134 L400 142" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="480" y="126" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">19</text>
+<path d="M480 134 L480 142" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="560" y="126" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">20</text>
+<path d="M560 134 L560 142" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="640" y="126" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">21</text>
+<path d="M640 134 L640 142" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="720" y="126" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">22</text>
+<path d="M720 134 L720 142" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="800" y="126" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">23</text>
+<path d="M800 134 L800 142" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M82 212 v10 H318 v-10" fill="none" stroke="#eb6c36" stroke-width="3" stroke-linejoin="round"/>
+<text x="200" y="255" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">[14,17)</text>
+<path d="M200 270 V308 H322" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g05-spans-arrow)"/>
+<path d="M562 212 v10 H798 v-10" fill="none" stroke="#eb6c36" stroke-width="3" stroke-linejoin="round"/>
+<text x="680" y="255" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">[20,23)</text>
+<path d="M680 270 V308 H558" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g05-spans-arrow)"/>
+<text x="360" y="222" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">空格</text>
+<text x="520" y="222" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">空格</text>
+<text x="440" y="252" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">赋值号</text>
+<rect x="324" y="281" width="232" height="54" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="440" y="315" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">ID    拼写编号 3</text>
+<path d="M32 360 L848 360" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="396" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">两个词素各占 3 个字节。报告错误时还需要知道是哪一次使用。</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 388" role="img" aria-labelledby="g01-trace-title g01-trace-desc">
+<title id="g01-trace-title">四次取数与五次检查</title>
+<desc id="g01-trace-desc">进入循环时下标从零到四，前四个位置分别取三、负二、零和五，最后退出时累计值为八。</desc>
+<defs>
+<marker id="g01-trace-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="388" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">每到一次循环头，先看下标，再决定能否取数</text>
+<text x="40" y="112" text-anchor="start" style="fill:#2d3142" class="body" font-size="18" font-weight="600">下标 i</text>
+<text x="40" y="184" text-anchor="start" style="fill:#2d3142" class="body" font-size="18" font-weight="600">数组元素</text>
+<text x="40" y="280" text-anchor="start" style="fill:#2d3142" class="body" font-size="18" font-weight="600">进入时的和</text>
+<text x="208" y="112" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">0</text>
+<rect x="156" y="140" width="104" height="72" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="208" y="183" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">3</text>
+<path d="M248 272 L308 272" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g01-trace-arrow)"/>
+<text x="278" y="256" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="18" font-weight="600">+3</text>
+<rect x="168" y="248" width="80" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="208" y="279" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">0</text>
+<text x="348" y="112" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">1</text>
+<rect x="296" y="140" width="104" height="72" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="348" y="183" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">−2</text>
+<path d="M388 272 L448 272" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g01-trace-arrow)"/>
+<text x="418" y="256" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="18" font-weight="600">跳过</text>
+<rect x="308" y="248" width="80" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="348" y="279" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">3</text>
+<text x="488" y="112" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">2</text>
+<rect x="436" y="140" width="104" height="72" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="488" y="183" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">0</text>
+<path d="M528 272 L588 272" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g01-trace-arrow)"/>
+<text x="558" y="256" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="18" font-weight="600">跳过</text>
+<rect x="448" y="248" width="80" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="488" y="279" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">3</text>
+<text x="628" y="112" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">3</text>
+<rect x="576" y="140" width="104" height="72" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="628" y="183" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">5</text>
+<path d="M668 272 L728 272" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g01-trace-arrow)"/>
+<text x="698" y="256" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="18" font-weight="600">+5</text>
+<rect x="588" y="248" width="80" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="628" y="279" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">3</text>
+<text x="768" y="112" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">4</text>
+<rect x="716" y="140" width="104" height="72" rx="8" fill="none" stroke="#bfc0c0" stroke-width="2"/>
+<text x="768" y="184" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">退出</text>
+<rect x="728" y="248" width="80" height="48" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="768" y="279" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">8</text>
+<path d="M696 76 L696 220" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<path d="M32 328 L848 328" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="364" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">看最后一列。i 已经等于 n，程序直接带着 8 返回，不再去读第 5 个位置。</text>
+</svg>

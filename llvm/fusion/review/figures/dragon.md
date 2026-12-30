@@ -1,0 +1,544 @@
+# 龙书 · 图表原位置
+
+[图表总账](README.md) · [分节去向](../coverage/dragon.md) · [校勘证据](../dragon/README.md)
+
+按原文出现顺序登记。图像链接直接打开原文件，行号链接回到前后文。标题以图片类型、图号或邻近自动标注作检索提示，不能代替目视校读。
+
+## [第 1 章](../../../compiler-loong/origin/compiler-loong-ch1.md) · 14 处
+
+| 原图 | 所在行 | 节号 | 来源标注 | 新书主题章 |
+|---|---:|---|---|---|
+| [龙01-001](../../../compiler-loong/origin/images/a7b99b386bc7fe90e73ea32c1fd81355693ef60f730a8271092d577418d58839.jpg) | [17](../../../compiler-loong/origin/compiler-loong-ch1.md#L17) | 1.1 | 未标类别 | 1、2 |
+| [龙01-002](../../../compiler-loong/origin/images/9f032f6a7c430d6145b30b0bd064726baa8ecc174de3ff088d31de5db3c2eda5.jpg) | [27](../../../compiler-loong/origin/compiler-loong-ch1.md#L27) | 1.1 | 未标类别 | 1、2 |
+| [龙01-003](../../../compiler-loong/origin/images/d78458cf6fffea69895c04a56d50d83c308033737afabc44ce230ed7481d2177.jpg) | [34](../../../compiler-loong/origin/compiler-loong-ch1.md#L34) | 1.1 | 未标类别 | 1、2 |
+| [龙01-004](../../../compiler-loong/origin/images/270bda69e7a7b742f299f6f416244c4886ef82d68111170c6c357c76f987cddb.jpg) | [61](../../../compiler-loong/origin/compiler-loong-ch1.md#L61) | 1.1 | flowchart | 1、2 |
+| [龙01-005](../../../compiler-loong/origin/images/91c97bcf47eee6e54f9596147a199f8a085e33e309d5f61dc30c12832abb7aaa.jpg) | [78](../../../compiler-loong/origin/compiler-loong-ch1.md#L78) | 1.1 | flowchart | 1、2 |
+| [龙01-006](../../../compiler-loong/origin/images/68403f4800661bae6e238fc731dd70ad80ea93b160c80eacdd1e7b5ea497333e.jpg) | [133](../../../compiler-loong/origin/compiler-loong-ch1.md#L133) | 1.2 | flowchart | 2、3 |
+| [龙01-007](../../../compiler-loong/origin/images/10a9b2bd743dccc9561f95729292e17bbdc46b1a3000f9b03fd135db100a83ea.jpg) | [171](../../../compiler-loong/origin/compiler-loong-ch1.md#L171) | 1.2 | 未标类别 | 2、3 |
+| [龙01-008](../../../compiler-loong/origin/images/4fa67359505c0358416e55c7d947c124552fe417f9e4d2f302c7fc9517fe3206.jpg) | [174](../../../compiler-loong/origin/compiler-loong-ch1.md#L174) | 1.2 | flowchart | 2、3 |
+| [龙01-009](../../../compiler-loong/origin/images/25377e149e482ccefdd56378d1b443ea3a2acd67e0594a785067044b49adff00.jpg) | [576](../../../compiler-loong/origin/compiler-loong-ch1.md#L576) | 1.6 | flowchart | 17、18 |
+| [龙01-010](../../../compiler-loong/origin/images/22206bcc4e2e80c6845a3837a423186ed2754765f8931874b6634f0ed2351d4d.jpg) | [608](../../../compiler-loong/origin/compiler-loong-ch1.md#L608) | 1.6 | text_image | 17、18 |
+| [龙01-011](../../../compiler-loong/origin/images/83eb1af7b41b44c658b94ed042605fbba1c9ca71e21eb93884d5a2ea68c3a210.jpg) | [685](../../../compiler-loong/origin/compiler-loong-ch1.md#L685) | 1.6 | text_image | 17、18 |
+| [龙01-012](../../../compiler-loong/origin/images/de6d961c9d8a67f1192aa80f9696898e29f96926c6e40bbd565968560f17caf4.jpg) | [807](../../../compiler-loong/origin/compiler-loong-ch1.md#L807) | 1.6 | text_image | 17、18 |
+| [龙01-013](../../../compiler-loong/origin/images/36d94d740726a3ff5e713f90ee13aae4de58a40c090f4e927c3f3dcc5923cff6.jpg) | [827](../../../compiler-loong/origin/compiler-loong-ch1.md#L827) | 1.6 | text_image | 17、18 |
+| [龙01-014](../../../compiler-loong/origin/images/7e1b4070811a64df007f80f32c10eed0974bcbb404135a3f258c910100a929e0.jpg) | [862](../../../compiler-loong/origin/compiler-loong-ch1.md#L862) | 1.6 | text_image | 17、18 |
+
+## [第 2 章](../../../compiler-loong/origin/compiler-loong-ch2.md) · 36 处
+
+| 原图 | 所在行 | 节号 | 来源标注 | 新书主题章 |
+|---|---:|---|---|---|
+| [龙02-001](../../../compiler-loong/origin/images/95c8f7016137ea1409dc136f1dad228892cfb34acfc0f360c6e52e79f117405d.jpg) | [52](../../../compiler-loong/origin/compiler-loong-ch2.md#L52) | 2.1 | flowchart | 3 |
+| [龙02-002](../../../compiler-loong/origin/images/9e795abb75704bacc49e398a53a0f03340916a6b99045239865cb80e9ed21cfd.jpg) | [77](../../../compiler-loong/origin/compiler-loong-ch2.md#L77) | 2.1 | flowchart | 3 |
+| [龙02-003](../../../compiler-loong/origin/images/541ffbe17a32f78403627428a5dc4fcc6dcd05bee6c88b4fd20b997a385249a2.jpg) | [285](../../../compiler-loong/origin/compiler-loong-ch2.md#L285) | 2.2 | 未标类别 | 9 |
+| [龙02-004](../../../compiler-loong/origin/images/37ff53850912d43d80f3f27d75c9c4fb13dfe6b4ad1718075f1600ddb30ddb44.jpg) | [322](../../../compiler-loong/origin/compiler-loong-ch2.md#L322) | 2.2 | flowchart | 9 |
+| [龙02-005](../../../compiler-loong/origin/images/de7543f375c30953be09cdc636a29acf6158c73de7e4e701151d96ef9c8ec56d.jpg) | [361](../../../compiler-loong/origin/compiler-loong-ch2.md#L361) | 2.2 | flowchart | 9 |
+| [龙02-006](../../../compiler-loong/origin/images/1131c72338f12cc321f1c50f42ae40e8fef09f9f9be47de2aac9d8096478743a.jpg) | [407](../../../compiler-loong/origin/compiler-loong-ch2.md#L407) | 2.2 | 未标类别 | 9 |
+| [龙02-007](../../../compiler-loong/origin/images/a5f27631f4432793fd7666c6c5deca640a56e0b1de162b73eddf3a931f7414e8.jpg) | [468](../../../compiler-loong/origin/compiler-loong-ch2.md#L468) | 2.2 | text_image | 9 |
+| [龙02-008](../../../compiler-loong/origin/images/b8e01663a3ca91d05f78c78df8f2c3ce49625adfe33442b7e12eb1156bd693a8.jpg) | [594](../../../compiler-loong/origin/compiler-loong-ch2.md#L594) | 2.3 | flowchart | 16 |
+| [龙02-009](../../../compiler-loong/origin/images/a3291c0996ffb76e9eb5148c059a423e8f9c7d927d7886b96acf9cf0d56c2ce9.jpg) | [649](../../../compiler-loong/origin/compiler-loong-ch2.md#L649) | 2.3 | text_image | 16 |
+| [龙02-010](../../../compiler-loong/origin/images/227869f1a7b0a5cbb2aede2607112a6738c651a26a47c8236b11b4c8faf8b076.jpg) | [664](../../../compiler-loong/origin/compiler-loong-ch2.md#L664) | 2.3 | natural_image | 16 |
+| [龙02-011](../../../compiler-loong/origin/images/d6085f417bc596d02e70976d2e642b3eee49a1d5578dd6ff91f85691acefffa1.jpg) | [702](../../../compiler-loong/origin/compiler-loong-ch2.md#L702) | 2.3 | flowchart | 16 |
+| [龙02-012](../../../compiler-loong/origin/images/09c51f126779a04589c311dad344d21ec21f05b27eb3d3aa7b86543087157b92.jpg) | [721](../../../compiler-loong/origin/compiler-loong-ch2.md#L721) | 2.3 | flowchart | 16 |
+| [龙02-013](../../../compiler-loong/origin/images/3843393a3ad60f640b090a2c21c9f3b368c3c8871b8111e98ea6d6c2df942f3d.jpg) | [749](../../../compiler-loong/origin/compiler-loong-ch2.md#L749) | 2.3 | text_image | 16 |
+| [龙02-014](../../../compiler-loong/origin/images/ac19555df5b699e06a7a082bcc4b3184c11f66f2565e30de7a5bd0b74a6f5b59.jpg) | [803](../../../compiler-loong/origin/compiler-loong-ch2.md#L803) | 2.4 | text_image | 10 |
+| [龙02-015](../../../compiler-loong/origin/images/46be1eb2971c35c2a0dcaeeb4ac7568b6bbe49cfbacfd6f8009f7e5355acfe09.jpg) | [826](../../../compiler-loong/origin/compiler-loong-ch2.md#L826) | 2.4 | flowchart | 10 |
+| [龙02-016](../../../compiler-loong/origin/images/784c296b045d4c977427c386b3a5179b057d3032f941467f535577dd10b222da.jpg) | [855](../../../compiler-loong/origin/compiler-loong-ch2.md#L855) | 2.4 | flowchart | 10 |
+| [龙02-017](../../../compiler-loong/origin/images/479f815a6b11ea21c035b6c35139064ec0354c4539efc3fb6cb3ea12c9059dbf.jpg) | [1029](../../../compiler-loong/origin/compiler-loong-ch2.md#L1029) | 2.4 | 未标类别 | 10 |
+| [龙02-018](../../../compiler-loong/origin/images/45c2125cddfcbd6c5d7f383bc829cfc573f80f9ded186f44f43d6ea0dd2a4b25.jpg) | [1052](../../../compiler-loong/origin/compiler-loong-ch2.md#L1052) | 2.5 | text_image | 10、16 |
+| [龙02-019](../../../compiler-loong/origin/images/4bffff56a040337c5abca86066b4978fe8597ed542ed554354bacb2a8a24c12b.jpg) | [1084](../../../compiler-loong/origin/compiler-loong-ch2.md#L1084) | 2.5 | 未标类别 | 10、16 |
+| [龙02-020](../../../compiler-loong/origin/images/2a42aff5ebd2de6e57f534cf86b456702ca046de1d87ff773b6f579475144e76.jpg) | [1109](../../../compiler-loong/origin/compiler-loong-ch2.md#L1109) | 2.5 | text_image | 10、16 |
+| [龙02-021](../../../compiler-loong/origin/images/73ca5cc573c3b946ad1388d08e38c280fefc53d0976a0cc1c4cb99e27e7ca96d.jpg) | [1126](../../../compiler-loong/origin/compiler-loong-ch2.md#L1126) | 2.5 | flowchart | 10、16 |
+| [龙02-022](../../../compiler-loong/origin/images/983239b05185b8af6856d7e640236b8184c11e6cf550bc1ea35b98132fb11d55.jpg) | [1159](../../../compiler-loong/origin/compiler-loong-ch2.md#L1159) | 2.5 | text_image | 10、16 |
+| [龙02-023](../../../compiler-loong/origin/images/17478c74231cff0af4499511e256d89d628aa386ab1bdfdc39a885c051a1896c.jpg) | [1196](../../../compiler-loong/origin/compiler-loong-ch2.md#L1196) | 2.5 | text_image | 10、16 |
+| [龙02-024](../../../compiler-loong/origin/images/5f77fa747974c067b6d3382c79d57e1d336b3d69c5f6fef5ea22727148d39d2b.jpg) | [1306](../../../compiler-loong/origin/compiler-loong-ch2.md#L1306) | 2.6 | flowchart | 5 |
+| [龙02-025](../../../compiler-loong/origin/images/ddfddbbe92e008b0c290e0dae71321017802924f6aa0da9d4d1ed7f0318d248b.jpg) | [1346](../../../compiler-loong/origin/compiler-loong-ch2.md#L1346) | 2.6 | text_image | 5 |
+| [龙02-026](../../../compiler-loong/origin/images/6f5e94de2a0cd35dabfaba05aefcb6df774cd2fe0511d1214823889b5aaa1f97.jpg) | [1466](../../../compiler-loong/origin/compiler-loong-ch2.md#L1466) | 2.6 | flowchart | 5 |
+| [龙02-027](../../../compiler-loong/origin/images/6c35cfb10c9e17ed2c3ed3790dfdfd96826157543622585859e9b4fd67b6ac10.jpg) | [1700](../../../compiler-loong/origin/compiler-loong-ch2.md#L1700) | 2.7 | text_image | 17 |
+| [龙02-028](../../../compiler-loong/origin/images/71f94b183526ba950f14efb1e62089f7d237ef9df00e98ee324dd6544ae02144.jpg) | [1776](../../../compiler-loong/origin/compiler-loong-ch2.md#L1776) | 2.7 | text_image | 17 |
+| [龙02-029](../../../compiler-loong/origin/images/7454bc85594240c5dc06dd57260ce5def03c81e3e676945dd2b2f65cf0f0c686.jpg) | [1858](../../../compiler-loong/origin/compiler-loong-ch2.md#L1858) | 2.8 | 未标类别 | 19 |
+| [龙02-030](../../../compiler-loong/origin/images/2b52621b31ea33a96cb321f1e7dae648cf48d8b8f23bfcc860d87e7ac45fcaf7.jpg) | [1882](../../../compiler-loong/origin/compiler-loong-ch2.md#L1882) | 2.8 | flowchart | 19 |
+| [龙02-031](../../../compiler-loong/origin/images/34cad63d8803458d7f630a7e9a2c2f203950c131ee8a7079366fa9a5d294231d.jpg) | [1932](../../../compiler-loong/origin/compiler-loong-ch2.md#L1932) | 2.8 | flowchart | 19 |
+| [龙02-032](../../../compiler-loong/origin/images/c22a6241a663ba134f5147856a0baa5e69755ba8e864a14c61fd23cd07b707e8.jpg) | [1957](../../../compiler-loong/origin/compiler-loong-ch2.md#L1957) | 2.8 | text_image | 19 |
+| [龙02-033](../../../compiler-loong/origin/images/926a7ec0c09b969fe8326b10e4cec9a49dd5685a4cb6188f3372abad6dd74a73.jpg) | [2102](../../../compiler-loong/origin/compiler-loong-ch2.md#L2102) | 2.8 | text_image | 19 |
+| [龙02-034](../../../compiler-loong/origin/images/1a11dbb2626b1927ee05fcf316eea96f5f339cd10d8daa928aab18fdd713b937.jpg) | [2160](../../../compiler-loong/origin/compiler-loong-ch2.md#L2160) | 2.8 | text_image | 19 |
+| [龙02-035](../../../compiler-loong/origin/images/b2ad22763dbdb1167992a17c59096aa140f71326dada9da2277b044cf64f2891.jpg) | [2200](../../../compiler-loong/origin/compiler-loong-ch2.md#L2200) | 2.8 | text_image | 19 |
+| [龙02-036](../../../compiler-loong/origin/images/106c3ab8a03a6d8d0cfdda564bf5341b2b90674d6ecb882a2882311d2aa14085.jpg) | [2300](../../../compiler-loong/origin/compiler-loong-ch2.md#L2300) | 2.8 | flowchart | 19 |
+
+## [第 3 章](../../../compiler-loong/origin/compiler-loong-ch3.md) · 55 处
+
+| 原图 | 所在行 | 节号 | 来源标注 | 新书主题章 |
+|---|---:|---|---|---|
+| [龙03-001](../../../compiler-loong/origin/images/f4f231d750e969785da5a81ef4c92970675ad72daccbd2d081c51f9eb0d7a822.jpg) | [15](../../../compiler-loong/origin/compiler-loong-ch3.md#L15) | 3.1 | flowchart | 5 |
+| [龙03-002](../../../compiler-loong/origin/images/e0f9d9eae479fb64963db9afb2b1d09b8bc301c5a41e8bc0a275b9d26bb60bad.jpg) | [181](../../../compiler-loong/origin/compiler-loong-ch3.md#L181) | 3.2 | text_image | 5 |
+| [龙03-003](../../../compiler-loong/origin/images/6bc8ade8c18da675ca217ad6fbc6e2f4820ab7bbbecc42827fb66c68343d2636.jpg) | [210](../../../compiler-loong/origin/compiler-loong-ch3.md#L210) | 3.2 | text_image | 5 |
+| [龙03-004](../../../compiler-loong/origin/images/e2324b4c19b4a81c4f1d4657a79d3dcc87e1bd09a06101c5b88e220cd5b40d52.jpg) | [221](../../../compiler-loong/origin/compiler-loong-ch3.md#L221) | 3.2 | text_image | 5 |
+| [龙03-005](../../../compiler-loong/origin/images/981633e1c8cbd7645f80f3ba07582183721e86ea920823c6f7cad3265e22e0b4.jpg) | [506](../../../compiler-loong/origin/compiler-loong-ch3.md#L506) | 3.4 | flowchart | 7 |
+| [龙03-006](../../../compiler-loong/origin/images/50f2f53fbb7b2eb189f607aecfdb1d2872d4c6a83bd2b0578b61af0a9215967e.jpg) | [525](../../../compiler-loong/origin/compiler-loong-ch3.md#L525) | 3.4 | text_image | 7 |
+| [龙03-007](../../../compiler-loong/origin/images/1047126edf1710b4362f807731bda5affc59a2df1129c264647e6ccb228a9940.jpg) | [600](../../../compiler-loong/origin/compiler-loong-ch3.md#L600) | 3.4 | flowchart | 7 |
+| [龙03-008](../../../compiler-loong/origin/images/1969dda46de1f4173296bed320a7976433667c81861de9793edf608d44fafc06.jpg) | [628](../../../compiler-loong/origin/compiler-loong-ch3.md#L628) | 3.4 | flowchart | 7 |
+| [龙03-009](../../../compiler-loong/origin/images/9b7b3d37e5662121ff9e5b8da25ab7f05d25879f6f6ebb128c5e6b6601692bc7.jpg) | [652](../../../compiler-loong/origin/compiler-loong-ch3.md#L652) | 3.4 | flowchart | 7 |
+| [龙03-010](../../../compiler-loong/origin/images/0f54734809f6011cd4e77d3e3d94f2e1e4d23698070a6111016088917a4a291c.jpg) | [680](../../../compiler-loong/origin/compiler-loong-ch3.md#L680) | 3.4 | flowchart | 7 |
+| [龙03-011](../../../compiler-loong/origin/images/ab2885c6da31d98a3abdd736a3ba4735812d164ede6deb0db541065a8a3b6e72.jpg) | [710](../../../compiler-loong/origin/compiler-loong-ch3.md#L710) | 3.4 | flowchart | 7 |
+| [龙03-012](../../../compiler-loong/origin/images/74fef9fb8f30bb348a3ecea045212642d6030d590436c49f0935b7daf419ce8f.jpg) | [738](../../../compiler-loong/origin/compiler-loong-ch3.md#L738) | 3.4 | text_image | 7 |
+| [龙03-013](../../../compiler-loong/origin/images/e88230cc5db3f8b18e236e350f31cf0f9d2e14ee702401041072441d8a930214.jpg) | [786](../../../compiler-loong/origin/compiler-loong-ch3.md#L786) | 3.4 | flowchart | 7 |
+| [龙03-014](../../../compiler-loong/origin/images/0394286031fa1ecb0e4b513e1eef28ba867f14d5aebfbee2e282023eea1b647d.jpg) | [818](../../../compiler-loong/origin/compiler-loong-ch3.md#L818) | 3.4 | text_image | 7 |
+| [龙03-015](../../../compiler-loong/origin/images/39ff62562cbd594d781c7db378af8439f48e0890282445e675fdd3aa0ebea937.jpg) | [850](../../../compiler-loong/origin/compiler-loong-ch3.md#L850) | 3.4 | text_image | 7 |
+| [龙03-016](../../../compiler-loong/origin/images/4b8ec2023b019db43fed9ab43abb824a721c20ea88473e4bdbab635d790e144b.jpg) | [888](../../../compiler-loong/origin/compiler-loong-ch3.md#L888) | 3.4 | flowchart | 7 |
+| [龙03-017](../../../compiler-loong/origin/images/c0a4054e00660836736c7f34d890fea8c675e5ca26e3f81e2e790c9cb7574b09.jpg) | [953](../../../compiler-loong/origin/compiler-loong-ch3.md#L953) | 3.5 | flowchart | 8 |
+| [龙03-018](../../../compiler-loong/origin/images/256c7917ccdf11c2431f0d53180bc147f83b55db3ebe4afe6e7d969d087a6650.jpg) | [1154](../../../compiler-loong/origin/compiler-loong-ch3.md#L1154) | 3.6 | flowchart | 7 |
+| [龙03-019](../../../compiler-loong/origin/images/43799cd476dc479be9eef1ea3d907f1e06afc0a26a38362a39c5e99319b9696d.jpg) | [1213](../../../compiler-loong/origin/compiler-loong-ch3.md#L1213) | 3.6 | flowchart | 7 |
+| [龙03-020](../../../compiler-loong/origin/images/e25f7a1d2bcc94ad309de0cad5ec8d0db683de6512882cf8c24c1815ea73da1f.jpg) | [1253](../../../compiler-loong/origin/compiler-loong-ch3.md#L1253) | 3.6 | text_image | 7 |
+| [龙03-021](../../../compiler-loong/origin/images/62b8e125ead603c30b1f9c94c549fa7a9d030728ffc75562a173a5a86c2815d6.jpg) | [1278](../../../compiler-loong/origin/compiler-loong-ch3.md#L1278) | 3.6 | flowchart | 7 |
+| [龙03-022](../../../compiler-loong/origin/images/158f21c9c4b97a711d090ae31d6d378d4f1c0b2f6a7ef225cce2bbcabb01dcdd.jpg) | [1298](../../../compiler-loong/origin/compiler-loong-ch3.md#L1298) | 3.6 | flowchart | 7 |
+| [龙03-023](../../../compiler-loong/origin/images/d60dac3a5d9948672b6e794ce9e23c340a78a34addaddf14628b4ef5a1812a82.jpg) | [1329](../../../compiler-loong/origin/compiler-loong-ch3.md#L1329) | 3.7 | flowchart | 8 |
+| [龙03-024](../../../compiler-loong/origin/images/a91a5517497c58800646da35c4f4d89ddfa86df56f8a0112a4602b8bdcd0549d.jpg) | [1375](../../../compiler-loong/origin/compiler-loong-ch3.md#L1375) | 3.7 | text_image | 8 |
+| [龙03-025](../../../compiler-loong/origin/images/52af12e131cf2297a3e41a22a0b9052adae9ea2330ec13757636bb9653424ef7.jpg) | [1398](../../../compiler-loong/origin/compiler-loong-ch3.md#L1398) | 3.7 | text_image | 8 |
+| [龙03-026](../../../compiler-loong/origin/images/079fa93941e317206e19d43c02f347fe269a04edd2056543fa26adba8452365e.jpg) | [1427](../../../compiler-loong/origin/compiler-loong-ch3.md#L1427) | 3.7 | flowchart | 8 |
+| [龙03-027](../../../compiler-loong/origin/images/8873c36b1c1c7e9106987f62712a359463e4b1f9a0235c497d4c3e8eaee41276.jpg) | [1474](../../../compiler-loong/origin/compiler-loong-ch3.md#L1474) | 3.7 | flowchart | 8 |
+| [龙03-028](../../../compiler-loong/origin/images/108ceb5fcac639434e4bf3dda14ad189d2e0748788bea59bb960877213e452ef.jpg) | [1585](../../../compiler-loong/origin/compiler-loong-ch3.md#L1585) | 3.7 | 未标类别 | 8 |
+| [龙03-029](../../../compiler-loong/origin/images/25aad82155c4869e80e94f40ead00ed5f6bb582543f94e70c596489e2ad886cb.jpg) | [1591](../../../compiler-loong/origin/compiler-loong-ch3.md#L1591) | 3.7 | 未标类别 | 8 |
+| [龙03-030](../../../compiler-loong/origin/images/f892a414e1b7618384342f927beac18fb8c53aeb7b5815746bd27e6531684f95.jpg) | [1601](../../../compiler-loong/origin/compiler-loong-ch3.md#L1601) | 3.7 | flowchart | 8 |
+| [龙03-031](../../../compiler-loong/origin/images/c425655cd11f4ca726ee2acf2a3ce0d9dfd6de8fa6a82b44c8a310ee40fa6d5f.jpg) | [1619](../../../compiler-loong/origin/compiler-loong-ch3.md#L1619) | 3.7 | flowchart | 8 |
+| [龙03-032](../../../compiler-loong/origin/images/e96c2971c0522136643e3809ea93886f2f82617c3b68ddb29ebe5dd24b5cddb2.jpg) | [1644](../../../compiler-loong/origin/compiler-loong-ch3.md#L1644) | 3.7 | flowchart | 8 |
+| [龙03-033](../../../compiler-loong/origin/images/2b79b97321f719dbab060af793784e0a8e1b16b86a92b9b371726958c4769737.jpg) | [1668](../../../compiler-loong/origin/compiler-loong-ch3.md#L1668) | 3.7 | 未标类别 | 8 |
+| [龙03-034](../../../compiler-loong/origin/images/6253e9931bb7408879d7515db8c272b9d4a3ec869a950669c3c6a9a83917a49f.jpg) | [1672](../../../compiler-loong/origin/compiler-loong-ch3.md#L1672) | 3.7 | 未标类别 | 8 |
+| [龙03-035](../../../compiler-loong/origin/images/54cc411625348f16225399cd1cbadb21031b94381ce478231623283d09358ca6.jpg) | [1678](../../../compiler-loong/origin/compiler-loong-ch3.md#L1678) | 3.7 | flowchart | 8 |
+| [龙03-036](../../../compiler-loong/origin/images/92f86f4942578deef4098b562580da70eda0609d56e46dc96fcf228882565d72.jpg) | [1702](../../../compiler-loong/origin/compiler-loong-ch3.md#L1702) | 3.7 | flowchart | 8 |
+| [龙03-037](../../../compiler-loong/origin/images/ba1c73364dbab33867c613ae1449095389af281b604328cc2a75436d71448779.jpg) | [1725](../../../compiler-loong/origin/compiler-loong-ch3.md#L1725) | 3.7 | 未标类别 | 8 |
+| [龙03-038](../../../compiler-loong/origin/images/1ca27536ee145dde7cd72862eba87290de26c174fb251dcb3308cd7792973008.jpg) | [1729](../../../compiler-loong/origin/compiler-loong-ch3.md#L1729) | 3.7 | flowchart | 8 |
+| [龙03-039](../../../compiler-loong/origin/images/9278e8399bda522b74e3cccbab625817f6f49d317fcccf5f06a9b186c6b6aa2c.jpg) | [1758](../../../compiler-loong/origin/compiler-loong-ch3.md#L1758) | 3.7 | flowchart | 8 |
+| [龙03-040](../../../compiler-loong/origin/images/6559be87a5a9f3a44200b0538e95b512890ab8f47dd5a586a85348b3ad738d97.jpg) | [1796](../../../compiler-loong/origin/compiler-loong-ch3.md#L1796) | 3.7 | flowchart | 8 |
+| [龙03-041](../../../compiler-loong/origin/images/a5a9d01361776ecdc9ca53a92eee6a0fc3b517bf0d2d1aad289649775e06083d.jpg) | [1870](../../../compiler-loong/origin/compiler-loong-ch3.md#L1870) | 3.8 | flowchart | 8 |
+| [龙03-042](../../../compiler-loong/origin/images/839344675aece35e0b0c4e00517e65557b9b28c8ab0ecf5c693560c475f9315c.jpg) | [1901](../../../compiler-loong/origin/compiler-loong-ch3.md#L1901) | 3.8 | flowchart | 8 |
+| [龙03-043](../../../compiler-loong/origin/images/4779395c4aab7a045ddaa457575300bec6d5f7b03b774cdd946d36896ef31a8d.jpg) | [1918](../../../compiler-loong/origin/compiler-loong-ch3.md#L1918) | 3.8 | flowchart | 8 |
+| [龙03-044](../../../compiler-loong/origin/images/9b6acb7463b80bb811e50607f98bb82f7380b64a2b5fcb2218988122ab705c31.jpg) | [1942](../../../compiler-loong/origin/compiler-loong-ch3.md#L1942) | 3.8 | flowchart | 8 |
+| [龙03-045](../../../compiler-loong/origin/images/83f9fa76827dde8b129c520144157bfac70eefd3da1faa1ce9a9a14e4907de83.jpg) | [1978](../../../compiler-loong/origin/compiler-loong-ch3.md#L1978) | 3.8 | flowchart | 8 |
+| [龙03-046](../../../compiler-loong/origin/images/0e1071f40f36acbc9516f495f2fb6ec4bedda0b648b2354fad169c42282f4fdb.jpg) | [2002](../../../compiler-loong/origin/compiler-loong-ch3.md#L2002) | 3.8 | flowchart | 8 |
+| [龙03-047](../../../compiler-loong/origin/images/6583e4f2e57443216239eb7b97918f360f8e2734ff584e70664b2d7b9ab553f4.jpg) | [2049](../../../compiler-loong/origin/compiler-loong-ch3.md#L2049) | 3.8 | flowchart | 8 |
+| [龙03-048](../../../compiler-loong/origin/images/3ccaba50bee84bc109be94c6a841bafb8e93135c11ca72f151d77951acff13c4.jpg) | [2116](../../../compiler-loong/origin/compiler-loong-ch3.md#L2116) | 3.9 | flowchart | 8 |
+| [龙03-049](../../../compiler-loong/origin/images/a67f8ac6e1f6fc688685d2e33a473197a9726ba30264f053096e302734af5360.jpg) | [2141](../../../compiler-loong/origin/compiler-loong-ch3.md#L2141) | 3.9 | flowchart | 8 |
+| [龙03-050](../../../compiler-loong/origin/images/9a579c1770fa217c2b8e33058d9bfd0e3c6872678b5e43e850564e69d4212d11.jpg) | [2198](../../../compiler-loong/origin/compiler-loong-ch3.md#L2198) | 3.9 | flowchart | 8 |
+| [龙03-051](../../../compiler-loong/origin/images/c8bc02705861355c780ea78c4178eee21373c3eae841bd9b52f9293dde0ed698.jpg) | [2248](../../../compiler-loong/origin/compiler-loong-ch3.md#L2248) | 3.9 | flowchart | 8 |
+| [龙03-052](../../../compiler-loong/origin/images/32d0ab2858eb0dbe1a0dc7f55ceb685e60a9ee645b6a21fd5d4ab874074466eb.jpg) | [2281](../../../compiler-loong/origin/compiler-loong-ch3.md#L2281) | 3.9 | text_image | 8 |
+| [龙03-053](../../../compiler-loong/origin/images/53a1a38e0272723ae9837545a73fa19b501dfd023c26995304995e94447a1314.jpg) | [2305](../../../compiler-loong/origin/compiler-loong-ch3.md#L2305) | 3.9 | flowchart | 8 |
+| [龙03-054](../../../compiler-loong/origin/images/33bc22febe4fcf9c0154637e433adddb8087390e6d57b2f2b64e89a78ba31999.jpg) | [2357](../../../compiler-loong/origin/compiler-loong-ch3.md#L2357) | 3.9 | text_image | 8 |
+| [龙03-055](../../../compiler-loong/origin/images/2ce631e28890d8dd317fe3c58a5f4b2a385ecb37e8e7a4558aa1d102307245c6.jpg) | [2425](../../../compiler-loong/origin/compiler-loong-ch3.md#L2425) | 3.9 | text_image | 8 |
+
+## [第 4 章](../../../compiler-loong/origin/compiler-loong-ch4.md) · 39 处
+
+| 原图 | 所在行 | 节号 | 来源标注 | 新书主题章 |
+|---|---:|---|---|---|
+| [龙04-001](../../../compiler-loong/origin/images/a8e8ae08320eb1ac264ee16cbf3a869a6768b40725ce450c533f06c2073249d0.jpg) | [24](../../../compiler-loong/origin/compiler-loong-ch4.md#L24) | 4.1 | flowchart | 9 |
+| [龙04-002](../../../compiler-loong/origin/images/c9343eafaee97ffdf936bd35ed15f0d0f9f2c9fb60081119778882440c34e3c9.jpg) | [184](../../../compiler-loong/origin/compiler-loong-ch4.md#L184) | 4.2 | flowchart | 9 |
+| [龙04-003](../../../compiler-loong/origin/images/42152ccf1ca11f557c3b14cbe6d1102ea809b182846409913c84c01eb79e91a3.jpg) | [319](../../../compiler-loong/origin/compiler-loong-ch4.md#L319) | 4.2 | chemical | 9 |
+| [龙04-004](../../../compiler-loong/origin/images/7efc4707292137c6c1464d0e0a75da1716061a3e55aecc6258737a2259e42254.jpg) | [343](../../../compiler-loong/origin/compiler-loong-ch4.md#L343) | 4.2 | flowchart | 9 |
+| [龙04-005](../../../compiler-loong/origin/images/e8494dbe827b8f90b64ffb141f03dde41f5b714d05cb3b568fbdb3cba1ebd021.jpg) | [369](../../../compiler-loong/origin/compiler-loong-ch4.md#L369) | 4.2 | 未标类别 | 9 |
+| [龙04-006](../../../compiler-loong/origin/images/f8a4032503e5f109f7f87c9560c483e162c47491c15fac40c36d1dc0f0f4b987.jpg) | [435](../../../compiler-loong/origin/compiler-loong-ch4.md#L435) | 4.2 | flowchart | 9 |
+| [龙04-007](../../../compiler-loong/origin/images/9262d6063a30411c89e970b622c3b29f77b8b460ae2d750705690632ae15af35.jpg) | [533](../../../compiler-loong/origin/compiler-loong-ch4.md#L533) | 4.2 | text_image | 9 |
+| [龙04-008](../../../compiler-loong/origin/images/8deb3e1be286da2964a6b2f528daa23ac9b5fa2ed049e7aab1b912c541971aec.jpg) | [603](../../../compiler-loong/origin/compiler-loong-ch4.md#L603) | 4.3 | flowchart | 9 |
+| [龙04-009](../../../compiler-loong/origin/images/fb41e73bad2dd8d6138bbfc63005eb56d59ca7674ee4127e79a8f9b280121cc9.jpg) | [627](../../../compiler-loong/origin/compiler-loong-ch4.md#L627) | 4.3 | 未标类别 | 9 |
+| [龙04-010](../../../compiler-loong/origin/images/2557e6fa7a47287f293636a6c1f4f52b333e86fff2ba9d7c5f773d8ffaf0ec7b.jpg) | [636](../../../compiler-loong/origin/compiler-loong-ch4.md#L636) | 4.3 | text_image | 9 |
+| [龙04-011](../../../compiler-loong/origin/images/dcc4d24a4a6391022b9b492eedba98e03f56628561928c2db82065a7ea2540cc.jpg) | [699](../../../compiler-loong/origin/compiler-loong-ch4.md#L699) | 4.3 | 未标类别 | 9 |
+| [龙04-012](../../../compiler-loong/origin/images/16de8ef2ee797983ee045502deda1b7c3df69eebbe8edc2b281b3bfbdbab706c.jpg) | [867](../../../compiler-loong/origin/compiler-loong-ch4.md#L867) | 4.4 | 未标类别 | 10、11 |
+| [龙04-013](../../../compiler-loong/origin/images/0044d51252d4e7c373a45eff4dd1e3d5017207c67c506197fbc20d298ca079d6.jpg) | [900](../../../compiler-loong/origin/compiler-loong-ch4.md#L900) | 4.4 | text_image | 10、11 |
+| [龙04-014](../../../compiler-loong/origin/images/b30ada8c09774a662ef65f11d8521471a4b5e0f447524fec5fdd5c033c5892ab.jpg) | [919](../../../compiler-loong/origin/compiler-loong-ch4.md#L919) | 4.4 | text_image | 10、11 |
+| [龙04-015](../../../compiler-loong/origin/images/bc94286aeb40b1e8ad3604d7b2ff06e99fce5efe310320a71b135ead13fa4a05.jpg) | [957](../../../compiler-loong/origin/compiler-loong-ch4.md#L957) | 4.4 | text_image | 10、11 |
+| [龙04-016](../../../compiler-loong/origin/images/aeb403e2ba014f147dc2b086b92a58b1258c1ada935432d27a237d440e10f912.jpg) | [1030](../../../compiler-loong/origin/compiler-loong-ch4.md#L1030) | 4.4 | 未标类别 | 10、11 |
+| [龙04-017](../../../compiler-loong/origin/images/98a8303e76a2402cb63e1113d8f550bf22a82f8822bbf98971446cfffccffa00.jpg) | [1065](../../../compiler-loong/origin/compiler-loong-ch4.md#L1065) | 4.4 | text_image | 10、11 |
+| [龙04-018](../../../compiler-loong/origin/images/9a7f93f034c76fc928271d286842cdd9945233d7a41245334c054284f385b4c6.jpg) | [1107](../../../compiler-loong/origin/compiler-loong-ch4.md#L1107) | 4.4 | flowchart | 10、11 |
+| [龙04-019](../../../compiler-loong/origin/images/a166d56980f1fca79bc88c0f54fa75057afd8a87fa5638489ec9b480bdfa62fa.jpg) | [1138](../../../compiler-loong/origin/compiler-loong-ch4.md#L1138) | 4.4 | flowchart | 10、11 |
+| [龙04-020](../../../compiler-loong/origin/images/9d99efe2f8b36e59475e3e36be8728e7a99d31780b05749aa44003b7e1dbd966.jpg) | [1168](../../../compiler-loong/origin/compiler-loong-ch4.md#L1168) | 4.4 | text_image | 10、11 |
+| [龙04-021](../../../compiler-loong/origin/images/a68a1424b3cb5519f4e66e8f785e9f53de42150fdc325443e1b2c3455f1c9d98.jpg) | [1194](../../../compiler-loong/origin/compiler-loong-ch4.md#L1194) | 4.4 | text_image | 10、11 |
+| [龙04-022](../../../compiler-loong/origin/images/46b659755ffea3ec83dcb9c613f09fcd1eb712834cb29dff608bff84f6c8ff25.jpg) | [1334](../../../compiler-loong/origin/compiler-loong-ch4.md#L1334) | 4.4 | flowchart | 10、11 |
+| [龙04-023](../../../compiler-loong/origin/images/a7a25f4bb16d708e1a5c11db9d366e49dc0f5e028412dccdd4b8fd0b76c47687.jpg) | [1360](../../../compiler-loong/origin/compiler-loong-ch4.md#L1360) | 4.5 | flowchart | 12 |
+| [龙04-024](../../../compiler-loong/origin/images/caac5fadffe86afe856c908f6907be34bc1797e88b5851a5eb7d12e4565bfa0b.jpg) | [1439](../../../compiler-loong/origin/compiler-loong-ch4.md#L1439) | 4.5 | text_image | 12 |
+| [龙04-025](../../../compiler-loong/origin/images/06c48cc7112299e12501708b735fe7c5faba847f89c131daa7ce54ff48881a87.jpg) | [1487](../../../compiler-loong/origin/compiler-loong-ch4.md#L1487) | 4.5 | text_image | 12 |
+| [龙04-026](../../../compiler-loong/origin/images/af44c65df94079320fcd2aa33304a92bcae0c4eb75e9a7e6f76fcd6a9c97875e.jpg) | [1500](../../../compiler-loong/origin/compiler-loong-ch4.md#L1500) | 4.5 | text_image | 12 |
+| [龙04-027](../../../compiler-loong/origin/images/7bb896735f029728bddb241687b7940837a4f8a5114378b86ed4da77ce019e35.jpg) | [1662](../../../compiler-loong/origin/compiler-loong-ch4.md#L1662) | 4.6 | flowchart | 13 |
+| [龙04-028](../../../compiler-loong/origin/images/51c96b9694955220d17ef71d31a83e8b7a1bf7a8b19183444799d45246a98a40.jpg) | [1738](../../../compiler-loong/origin/compiler-loong-ch4.md#L1738) | 4.6 | text_image | 13 |
+| [龙04-029](../../../compiler-loong/origin/images/476590129001781a841d0a46f804464a95d0d8ae4aa079a1cdd7582cc2badbeb.jpg) | [1780](../../../compiler-loong/origin/compiler-loong-ch4.md#L1780) | 4.6 | flowchart | 13 |
+| [龙04-030](../../../compiler-loong/origin/images/a275b8bdcdb539c9352fc2266168c29426e625befe3ebc815b3da3b2aa700991.jpg) | [1884](../../../compiler-loong/origin/compiler-loong-ch4.md#L1884) | 4.6 | text_image | 13 |
+| [龙04-031](../../../compiler-loong/origin/images/b7e3bd1b755ab9b63aff746f3f6e7d9b087d0ab018922cee71e1b45f7159d4eb.jpg) | [2036](../../../compiler-loong/origin/compiler-loong-ch4.md#L2036) | 4.6 | text_image | 13 |
+| [龙04-032](../../../compiler-loong/origin/images/afe4a3747b1418dbdf0e45e3ca3a1834258a206e63c565abc63bdae9653849ab.jpg) | [2242](../../../compiler-loong/origin/compiler-loong-ch4.md#L2242) | 4.7 | text_image | 13 |
+| [龙04-033](../../../compiler-loong/origin/images/3279dea0f5db0842e746e4d27f701348c472306f0e0847e572037891b5c5abc6.jpg) | [2353](../../../compiler-loong/origin/compiler-loong-ch4.md#L2353) | 4.7 | flowchart | 13 |
+| [龙04-034](../../../compiler-loong/origin/images/9e0c4b74d24c03d615e089f8ae731eb86715eb89fb7135fadd57b7c5d1c14e2b.jpg) | [2895](../../../compiler-loong/origin/compiler-loong-ch4.md#L2895) | 4.8 | text_image | 13、14 |
+| [龙04-035](../../../compiler-loong/origin/images/849b4dfabd5ca6c822c9e5160fcc8766549475b574a1aa507deff71860a8d300.jpg) | [2917](../../../compiler-loong/origin/compiler-loong-ch4.md#L2917) | 4.8 | flowchart | 13、14 |
+| [龙04-036](../../../compiler-loong/origin/images/02c3167da56f7c68d9357d3dabfcf891006619165dbe983b72fb7abd662b2df4.jpg) | [2958](../../../compiler-loong/origin/compiler-loong-ch4.md#L2958) | 4.9 | flowchart | 13、14 |
+| [龙04-037](../../../compiler-loong/origin/images/b115981239e6f4bfc783b0786ec0f1e0e4f0d1a45b7fbc73cbc48690ce4e7868.jpg) | [3026](../../../compiler-loong/origin/compiler-loong-ch4.md#L3026) | 4.9 | text_image | 13、14 |
+| [龙04-038](../../../compiler-loong/origin/images/da1eb68270b3377185cb7742761639ff60792ca23b5f6bd321a17b5fe6f41b0a.jpg) | [3135](../../../compiler-loong/origin/compiler-loong-ch4.md#L3135) | 4.9 | text_image | 13、14 |
+| [龙04-039](../../../compiler-loong/origin/images/de9edafeeb22f42bb0f78fd1f0c3c9192a42497f08b29eb3a294769280ae19d0.jpg) | [3315](../../../compiler-loong/origin/compiler-loong-ch4.md#L3315) | 4.9 | text_image | 13、14 |
+
+## [第 5 章](../../../compiler-loong/origin/compiler-loong-ch5.md) · 27 处
+
+| 原图 | 所在行 | 节号 | 来源标注 | 新书主题章 |
+|---|---:|---|---|---|
+| [龙05-001](../../../compiler-loong/origin/images/87232e0d3dbc987c58ece3e0ac93a69c85e820e9fcd7d275c46a6dac789786ce.jpg) | [86](../../../compiler-loong/origin/compiler-loong-ch5.md#L86) | 5.1 | text_image | 16 |
+| [龙05-002](../../../compiler-loong/origin/images/8f52e43b2f3292e899610cebb76e7cb090505ddb27fa4a23ebe991cf01d53e89.jpg) | [107](../../../compiler-loong/origin/compiler-loong-ch5.md#L107) | 5.1 | flowchart | 16 |
+| [龙05-003](../../../compiler-loong/origin/images/9099610a4d41d457bbecc764468d9936a712f092f3459df9b5a3ed796f94e3fe.jpg) | [150](../../../compiler-loong/origin/compiler-loong-ch5.md#L150) | 5.1 | flowchart | 16 |
+| [龙05-004](../../../compiler-loong/origin/images/ccfe6239535f48bc41420090e0c2381820303efa5458124574b9a1b4796237e8.jpg) | [210](../../../compiler-loong/origin/compiler-loong-ch5.md#L210) | 5.2 | flowchart | 16 |
+| [龙05-005](../../../compiler-loong/origin/images/c00ad29c55079ac42e360d2bf0fa8c3feb047f6bd0c0a22186ca58e6e165e060.jpg) | [230](../../../compiler-loong/origin/compiler-loong-ch5.md#L230) | 5.2 | flowchart | 16 |
+| [龙05-006](../../../compiler-loong/origin/images/a0dcd4b1aa7a35c79f37a6fbf96da48bb667156c270f422a454f23918e95c5c2.jpg) | [374](../../../compiler-loong/origin/compiler-loong-ch5.md#L374) | 5.2 | flowchart | 16 |
+| [龙05-007](../../../compiler-loong/origin/images/f205832cb3e23c2ff1f1775cfff32ef07cc2a708226dd6dfc07f8f73691aa979.jpg) | [460](../../../compiler-loong/origin/compiler-loong-ch5.md#L460) | 5.3 | flowchart | 16 |
+| [龙05-008](../../../compiler-loong/origin/images/8b121dbfe8a3206602fd02f714edec3c9aa296d438b4861aceabb32b830172a7.jpg) | [518](../../../compiler-loong/origin/compiler-loong-ch5.md#L518) | 5.3 | text_image | 16 |
+| [龙05-009](../../../compiler-loong/origin/images/3fdb674f1af4a3345d0674608eb116905922fec6871861948b4989c44bca08b3.jpg) | [542](../../../compiler-loong/origin/compiler-loong-ch5.md#L542) | 5.3 | flowchart | 16 |
+| [龙05-010](../../../compiler-loong/origin/images/c2338f6000b715ee6040c8c02eefee0cf831566142ac20f4a4d759c194282669.jpg) | [562](../../../compiler-loong/origin/compiler-loong-ch5.md#L562) | 5.3 | flowchart | 16 |
+| [龙05-011](../../../compiler-loong/origin/images/12fb3c68de1ab3abdfb12f77cc66def1bb5b0c6b98e00884dc7876e67e97234f.jpg) | [592](../../../compiler-loong/origin/compiler-loong-ch5.md#L592) | 5.3 | flowchart | 16 |
+| [龙05-012](../../../compiler-loong/origin/images/1524ffaaabc9630b35f3c77704dc15efe81f58864cd785159094fe4804f3b611.jpg) | [654](../../../compiler-loong/origin/compiler-loong-ch5.md#L654) | 5.4 | text_image | 16 |
+| [龙05-013](../../../compiler-loong/origin/images/7b403b7e767292af5fd3f99749d17c653779e43de6c034129fc0a9ef1e9e5602.jpg) | [676](../../../compiler-loong/origin/compiler-loong-ch5.md#L676) | 5.4 | text_image | 16 |
+| [龙05-014](../../../compiler-loong/origin/images/9f2907fbc259a7db9f62e91c7f143690947d057c17e0153849b44eafe82adc5c.jpg) | [699](../../../compiler-loong/origin/compiler-loong-ch5.md#L699) | 5.4 | text_image | 16 |
+| [龙05-015](../../../compiler-loong/origin/images/502e317186761f932988de76578f1ffc91fb394c0c2b437f9654c3064ead3f67.jpg) | [739](../../../compiler-loong/origin/compiler-loong-ch5.md#L739) | 5.4 | text_image | 16 |
+| [龙05-016](../../../compiler-loong/origin/images/bf00dc17ebec40a90a1990f5f7916f87502302e2aa3a2c6de1a8851126b394ec.jpg) | [765](../../../compiler-loong/origin/compiler-loong-ch5.md#L765) | 5.4 | flowchart | 16 |
+| [龙05-017](../../../compiler-loong/origin/images/ae3701fde296c9ff9d5619e9bf1a6508bef7dcbf612e4ea28f75f12447856cdc.jpg) | [853](../../../compiler-loong/origin/compiler-loong-ch5.md#L853) | 5.4 | 未标类别 | 16 |
+| [龙05-018](../../../compiler-loong/origin/images/fe632de1c6f0822a3f53a23da6cf850096a35b3958ba7d14c16572ec0afcb7ba.jpg) | [903](../../../compiler-loong/origin/compiler-loong-ch5.md#L903) | 5.4 | text_image | 16 |
+| [龙05-019](../../../compiler-loong/origin/images/ef987f43b76f7c102384a37a8332f3e83049d82d88a45fcd260d7fb36724b481.jpg) | [955](../../../compiler-loong/origin/compiler-loong-ch5.md#L955) | 5.4 | text_image | 16 |
+| [龙05-020](../../../compiler-loong/origin/images/f7703d066841c235fc067081bae22160ca1d90ec4f37b734f4863e82c1699e1c.jpg) | [1130](../../../compiler-loong/origin/compiler-loong-ch5.md#L1130) | 5.5 | text_image | 16 |
+| [龙05-021](../../../compiler-loong/origin/images/ef89f10068b3e5fa22d4be3ef13f8340c2b24dc72b27a6840b0606c04823d413.jpg) | [1190](../../../compiler-loong/origin/compiler-loong-ch5.md#L1190) | 5.5 | text_image | 16 |
+| [龙05-022](../../../compiler-loong/origin/images/ca77af44477838c1065fb2663d8921f3816cb1fc20323123775527805d967ef7.jpg) | [1222](../../../compiler-loong/origin/compiler-loong-ch5.md#L1222) | 5.5 | text_image | 16 |
+| [龙05-023](../../../compiler-loong/origin/images/1293f4fe40d24f87fefffd2b509b701f15a5d4c4b1744b077df116bc7ffe7590.jpg) | [1266](../../../compiler-loong/origin/compiler-loong-ch5.md#L1266) | 5.5 | flowchart | 16 |
+| [龙05-024](../../../compiler-loong/origin/images/14d3facbf2136e6ad8d42fb4daec1d4f23720de61183429d465a8d522fe35f28.jpg) | [1294](../../../compiler-loong/origin/compiler-loong-ch5.md#L1294) | 5.5 | flowchart | 16 |
+| [龙05-025](../../../compiler-loong/origin/images/f2fafe912e7c50dc769bb44e2cdcaab44aeb67a0ddfcc2ea20caca29f9efd802.jpg) | [1325](../../../compiler-loong/origin/compiler-loong-ch5.md#L1325) | 5.5 | flowchart | 16 |
+| [龙05-026](../../../compiler-loong/origin/images/0b35ab9e002d12f3f1a34dfec5a15591c98bac3dd791e2810f301aba56e5b1de.jpg) | [1432](../../../compiler-loong/origin/compiler-loong-ch5.md#L1432) | 5.5 | text_image | 16 |
+| [龙05-027](../../../compiler-loong/origin/images/8d9817538ff6d07d20b952bcc9ffc378c43148a08abca7287f7968711a5d13ed.jpg) | [1456](../../../compiler-loong/origin/compiler-loong-ch5.md#L1456) | 5.5 | text_image | 16 |
+
+## [第 6 章](../../../compiler-loong/origin/compiler-loong-ch6.md) · 48 处
+
+| 原图 | 所在行 | 节号 | 来源标注 | 新书主题章 |
+|---|---:|---|---|---|
+| [龙06-001](../../../compiler-loong/origin/images/eeac939988cc5be77301ac3aeb55099a238646347499a16c80c9a81a91baf0a7.jpg) | [7](../../../compiler-loong/origin/compiler-loong-ch6.md#L7) | 章内 | flowchart | 15、17、18、20、21、22、23、32 |
+| [龙06-002](../../../compiler-loong/origin/images/26cf5fcee3fa953fefa555630ec448b48fc468ed134481285e742065d1c6582d.jpg) | [30](../../../compiler-loong/origin/compiler-loong-ch6.md#L30) | 章内 | flowchart | 15、17、18、20、21、22、23、32 |
+| [龙06-003](../../../compiler-loong/origin/images/1694515225ba47acd927ef12f78528f4614b3f6d869dbcb46f74f3d5e8c3ae78.jpg) | [66](../../../compiler-loong/origin/compiler-loong-ch6.md#L66) | 6.1 | chemical | 15、20 |
+| [龙06-004](../../../compiler-loong/origin/images/fa4b903fd3387941d8371a6d829a55fba99c674740541f94546d05531d6f6768.jpg) | [92](../../../compiler-loong/origin/compiler-loong-ch6.md#L92) | 6.1 | text_image | 15、20 |
+| [龙06-005](../../../compiler-loong/origin/images/05ebd185eee6416e5153aca40bb40fe25279ce1367c5a050457fd8bdfe3ea6c0.jpg) | [116](../../../compiler-loong/origin/compiler-loong-ch6.md#L116) | 6.1 | 未标类别 | 15、20 |
+| [龙06-006](../../../compiler-loong/origin/images/61a6d35c726456abf59627be53084124f02187e9bd5c4bbc37129eff822bf7ab.jpg) | [139](../../../compiler-loong/origin/compiler-loong-ch6.md#L139) | 6.1 | flowchart | 15、20 |
+| [龙06-007](../../../compiler-loong/origin/images/fff69820a781daee036616c5b47a791fbd127fc603f25ea593160cdfd4afc9d2.jpg) | [184](../../../compiler-loong/origin/compiler-loong-ch6.md#L184) | 6.2 | chemical | 20、32 |
+| [龙06-008](../../../compiler-loong/origin/images/fbc56716564bccbee313ee6eda079fd764bf94adb7414ef2b7dc2074d7ecb0c7.jpg) | [246](../../../compiler-loong/origin/compiler-loong-ch6.md#L246) | 6.2 | text_image | 20、32 |
+| [龙06-009](../../../compiler-loong/origin/images/590ca431a1b2160803b6cc9a9ae9bd8d1f458950001f0664425d163559410e4f.jpg) | [260](../../../compiler-loong/origin/compiler-loong-ch6.md#L260) | 6.2 | text_image | 20、32 |
+| [龙06-010](../../../compiler-loong/origin/images/fd0f5b07006e84b55a5ad4ed7403edbb86eb180bd9c2ceb5372ea62c1b7545dc.jpg) | [293](../../../compiler-loong/origin/compiler-loong-ch6.md#L293) | 6.2 | text_image | 20、32 |
+| [龙06-011](../../../compiler-loong/origin/images/2318d0c8533598c72c7fec969dc70a2503c2644096589e0036d835d7c8a4ae21.jpg) | [342](../../../compiler-loong/origin/compiler-loong-ch6.md#L342) | 6.2 | flowchart | 20、32 |
+| [龙06-012](../../../compiler-loong/origin/images/e735230f2a255d403613dca0d3c12450a6e170a37bfd55dc50bfc121571ac9ef.jpg) | [363](../../../compiler-loong/origin/compiler-loong-ch6.md#L363) | 6.2 | text_image | 20、32 |
+| [龙06-013](../../../compiler-loong/origin/images/f9cf772d3b083d83a520aee6f557066cdf1efc552e3d9848bed827e7394b1a5b.jpg) | [385](../../../compiler-loong/origin/compiler-loong-ch6.md#L385) | 6.2 | text_image | 20、32 |
+| [龙06-014](../../../compiler-loong/origin/images/7633c40c60301532d4bc62047a04f7fab887459868e99642beb933875b0b7484.jpg) | [400](../../../compiler-loong/origin/compiler-loong-ch6.md#L400) | 6.2 | text_image | 20、32 |
+| [龙06-015](../../../compiler-loong/origin/images/1750341bdd9330f7fd0f218fe5de00b4462769c25f97c6372d88ba9a2b1b1020.jpg) | [433](../../../compiler-loong/origin/compiler-loong-ch6.md#L433) | 6.2 | text_image | 20、32 |
+| [龙06-016](../../../compiler-loong/origin/images/db0bb86d2477c5ded6f48f7959d9096a77ee660785ad5fc23fb001424aa8e5c1.jpg) | [446](../../../compiler-loong/origin/compiler-loong-ch6.md#L446) | 6.2 | text_image | 20、32 |
+| [龙06-017](../../../compiler-loong/origin/images/96668e9da7f556bb1f612a83bf7012a6feb6d6738ea02e5c0405fe1100938007.jpg) | [505](../../../compiler-loong/origin/compiler-loong-ch6.md#L505) | 6.3 | flowchart | 17、22 |
+| [龙06-018](../../../compiler-loong/origin/images/d6b7d54381a67f6f46948011d994c81357a9064f4ac61963ee339e25c37eb4ab.jpg) | [604](../../../compiler-loong/origin/compiler-loong-ch6.md#L604) | 6.3 | text_image | 17、22 |
+| [龙06-019](../../../compiler-loong/origin/images/0f9c0527245c5afb0214b5f72436e345d887f70b03d3638c60905febcf915299.jpg) | [636](../../../compiler-loong/origin/compiler-loong-ch6.md#L636) | 6.3 | flowchart | 17、22 |
+| [龙06-020](../../../compiler-loong/origin/images/be368287056f513ec6f6a3ae90726a5bd0746d866fda6e0b7f33b5ea4a1fe389.jpg) | [654](../../../compiler-loong/origin/compiler-loong-ch6.md#L654) | 6.3 | text_image | 17、22 |
+| [龙06-021](../../../compiler-loong/origin/images/e6d8dbb76661c3d2809bdb12dfb167f81789f017837c7fb14376ba2145177ff4.jpg) | [710](../../../compiler-loong/origin/compiler-loong-ch6.md#L710) | 6.3 | text_image | 17、22 |
+| [龙06-022](../../../compiler-loong/origin/images/3bfbf580f25b16758f795b8ce09d7640a2af584e3a32ce05af46da6a952e0d99.jpg) | [861](../../../compiler-loong/origin/compiler-loong-ch6.md#L861) | 6.4 | text_image | 21、22 |
+| [龙06-023](../../../compiler-loong/origin/images/4c7a70e2bc4d14a5056d2f102d6d7948ae8b07d3bed7c84b33dda250f4318146.jpg) | [872](../../../compiler-loong/origin/compiler-loong-ch6.md#L872) | 6.4 | text_image | 21、22 |
+| [龙06-024](../../../compiler-loong/origin/images/ee4c31753be3dd34ae79fbaa6f3b166a78dab31e0ec0510befba648c57c77d83.jpg) | [931](../../../compiler-loong/origin/compiler-loong-ch6.md#L931) | 6.4 | flowchart | 21、22 |
+| [龙06-025](../../../compiler-loong/origin/images/4ffa19e2aedd0d0748c5f5eb3336b58c46a7ea71e2b4d022b12f16b80d2e27cd.jpg) | [951](../../../compiler-loong/origin/compiler-loong-ch6.md#L951) | 6.4 | text_image | 21、22 |
+| [龙06-026](../../../compiler-loong/origin/images/1d82e9cfc9e5facfe85390788f891e1d0339be19910e60d4434c900fdb0a6256.jpg) | [1082](../../../compiler-loong/origin/compiler-loong-ch6.md#L1082) | 6.5 | flowchart | 18 |
+| [龙06-027](../../../compiler-loong/origin/images/4897bba3fe84b86c68da7707d583608b9ae32bbce5b683454375f00ac865a0d7.jpg) | [1100](../../../compiler-loong/origin/compiler-loong-ch6.md#L1100) | 6.5 | flowchart | 18 |
+| [龙06-028](../../../compiler-loong/origin/images/487a472275165a9e5eb90b6db15625caf05d59a52d990a4b79d98231cf386b60.jpg) | [1226](../../../compiler-loong/origin/compiler-loong-ch6.md#L1226) | 6.5 | flowchart | 18 |
+| [龙06-029](../../../compiler-loong/origin/images/a043d234070c8b73dabdef0f4bacca341e8f54a4ac1214903de829a6a6bc8e9e.jpg) | [1325](../../../compiler-loong/origin/compiler-loong-ch6.md#L1325) | 6.5 | flowchart | 18 |
+| [龙06-030](../../../compiler-loong/origin/images/2736dd73aa1e584f8d58fee6e25aa0273f8b71992b41b18ec49a731bd28ff5b7.jpg) | [1393](../../../compiler-loong/origin/compiler-loong-ch6.md#L1393) | 6.5 | flowchart | 18 |
+| [龙06-031](../../../compiler-loong/origin/images/78cd5cb2d151acfcca29a0e9aa96a7f0867ffc9a1ae1ed58451be2a4c41a0559.jpg) | [1488](../../../compiler-loong/origin/compiler-loong-ch6.md#L1488) | 6.6 | text_image | 21 |
+| [龙06-032](../../../compiler-loong/origin/images/a2f1ef651533b073055e8ae108da774c2b867bc7309ba79f90535eea6e93bdf4.jpg) | [1510](../../../compiler-loong/origin/compiler-loong-ch6.md#L1510) | 6.6 | text_image | 21 |
+| [龙06-033](../../../compiler-loong/origin/images/1696984aed92c8bcbaadf527500926b8c8d2a1b7d0ac5f2c7d8c4984dd1448e3.jpg) | [1523](../../../compiler-loong/origin/compiler-loong-ch6.md#L1523) | 6.6 | text_image | 21 |
+| [龙06-034](../../../compiler-loong/origin/images/16fae780e4c1cb8999fa2b92e19fbac331275ad5787d09c0b663dc9936e6af19.jpg) | [1540](../../../compiler-loong/origin/compiler-loong-ch6.md#L1540) | 6.6 | text_image | 21 |
+| [龙06-035](../../../compiler-loong/origin/images/971c1630b4f42e6529a7b0bb9198a59ed2c01f3664b11e30b02c30374f99eded.jpg) | [1611](../../../compiler-loong/origin/compiler-loong-ch6.md#L1611) | 6.6 | text_image | 21 |
+| [龙06-036](../../../compiler-loong/origin/images/de68c92c919ea85bcbf048c69b033970125a93dee22177183a38b0ee114e66f9.jpg) | [1704](../../../compiler-loong/origin/compiler-loong-ch6.md#L1704) | 6.6 | text_image | 21 |
+| [龙06-037](../../../compiler-loong/origin/images/4e5a6c005c0e5c8de31a2491ae7c6210e10aadcaea1c55f5f6c3910261804ca4.jpg) | [1749](../../../compiler-loong/origin/compiler-loong-ch6.md#L1749) | 6.6 | text_image | 21 |
+| [龙06-038](../../../compiler-loong/origin/images/72cfcfce034ff1ce47d645142d25bef44356f47c3f8e186268223e0d4238d4ad.jpg) | [1824](../../../compiler-loong/origin/compiler-loong-ch6.md#L1824) | 6.7 | text_image | 21 |
+| [龙06-039](../../../compiler-loong/origin/images/bc2db1b64d6cdfc4d9c2aa8f3db244cb70691febd9f3c6a27dbe1d7cd5c3545b.jpg) | [1901](../../../compiler-loong/origin/compiler-loong-ch6.md#L1901) | 6.7 | flowchart | 21 |
+| [龙06-040](../../../compiler-loong/origin/images/e48e4e7e60b97be4045c61733c681cf92e982c1ec92f8ba04686a71405882bd1.jpg) | [1935](../../../compiler-loong/origin/compiler-loong-ch6.md#L1935) | 6.7 | text_image | 21 |
+| [龙06-041](../../../compiler-loong/origin/images/ddaa1a85edd10da09231ea375c38e5083922701be21a40e66f8f197dbafb3925.jpg) | [1949](../../../compiler-loong/origin/compiler-loong-ch6.md#L1949) | 6.7 | text_image | 21 |
+| [龙06-042](../../../compiler-loong/origin/images/db6a72dff0e405c4fa8beec1734ecd54a1ab66ef7e2327ea012bfde71ff94327.jpg) | [2063](../../../compiler-loong/origin/compiler-loong-ch6.md#L2063) | 6.7 | text_image | 21 |
+| [龙06-043](../../../compiler-loong/origin/images/1ca6b7b160c9ad73c86a7110abbae9c1ed89841f1a591e73f1c492c882e35ef0.jpg) | [2082](../../../compiler-loong/origin/compiler-loong-ch6.md#L2082) | 6.7 | text_image | 21 |
+| [龙06-044](../../../compiler-loong/origin/images/31ad540ea5a2ba79ca32e7a44aec68810d104a105e9718fbc4a318062b20107d.jpg) | [2122](../../../compiler-loong/origin/compiler-loong-ch6.md#L2122) | 6.8 | text_image | 21 |
+| [龙06-045](../../../compiler-loong/origin/images/040b3a1aa0e03ca8000e1a2215733a68cdfb5dfe6bce86695dd15dafd548a2fc.jpg) | [2166](../../../compiler-loong/origin/compiler-loong-ch6.md#L2166) | 6.8 | text_image | 21 |
+| [龙06-046](../../../compiler-loong/origin/images/dc0cf1cee015625b3507481e6174fb524d96c8832f0ebcc8749968278f02fa37.jpg) | [2192](../../../compiler-loong/origin/compiler-loong-ch6.md#L2192) | 6.8 | text_image | 21 |
+| [龙06-047](../../../compiler-loong/origin/images/3262da020333001bbf5d81f84be42851b614eab9582f1d855978163846dc6c04.jpg) | [2219](../../../compiler-loong/origin/compiler-loong-ch6.md#L2219) | 6.8 | text_image | 21 |
+| [龙06-048](../../../compiler-loong/origin/images/d8393d302936b72baf0349ec58889d50da855781e41b336d2dfd2cd02eddc972.jpg) | [2262](../../../compiler-loong/origin/compiler-loong-ch6.md#L2262) | 6.9 | text_image | 23 |
+
+## [第 7 章](../../../compiler-loong/origin/compiler-loong-ch7.md) · 27 处
+
+| 原图 | 所在行 | 节号 | 来源标注 | 新书主题章 |
+|---|---:|---|---|---|
+| [龙07-001](../../../compiler-loong/origin/images/1dcb5693b6752ae75ae62536c826bfb55a653f4c274c1bb8e622ff4c48d87a5b.jpg) | [19](../../../compiler-loong/origin/compiler-loong-ch7.md#L19) | 7.1 | flowchart | 22、23 |
+| [龙07-002](../../../compiler-loong/origin/images/c479f19bd6a0d3cc74540c94ccb6ebd41931a81c7ce11ea9026531e0c1bcf947.jpg) | [129](../../../compiler-loong/origin/compiler-loong-ch7.md#L129) | 7.2 | text_image | 23 |
+| [龙07-003](../../../compiler-loong/origin/images/63cac21727542eb61bdddd46d3cc2ff225796ddb423cfbff633593f79ce0695c.jpg) | [154](../../../compiler-loong/origin/compiler-loong-ch7.md#L154) | 7.2 | flowchart | 23 |
+| [龙07-004](../../../compiler-loong/origin/images/b7e090aa3ace65140849d5794b3e9be9440a6aa1b17ecf14e88cab47544c0a03.jpg) | [204](../../../compiler-loong/origin/compiler-loong-ch7.md#L204) | 7.2 | flowchart | 23 |
+| [龙07-005](../../../compiler-loong/origin/images/72ef63591660f41c72ae94829d1b4129c693f6583496830b0112026addabcd7f.jpg) | [228](../../../compiler-loong/origin/compiler-loong-ch7.md#L228) | 7.2 | 未标类别 | 23 |
+| [龙07-006](../../../compiler-loong/origin/images/9c750f94276cad6e664c3648942ab41b26f507d9f941cbf25e79f96e90ddd912.jpg) | [256](../../../compiler-loong/origin/compiler-loong-ch7.md#L256) | 7.2 | flowchart | 23 |
+| [龙07-007](../../../compiler-loong/origin/images/fa9208ac6ac5278d0044b8c9ceb9aaf796dcbcdee9ff3c731bc670ae2ba25bd2.jpg) | [300](../../../compiler-loong/origin/compiler-loong-ch7.md#L300) | 7.2 | flowchart | 23 |
+| [龙07-008](../../../compiler-loong/origin/images/f09eaada15eadf50b48c01e1f498b2cbc180d242d617f1c39498b339f75b3f45.jpg) | [359](../../../compiler-loong/origin/compiler-loong-ch7.md#L359) | 7.2 | text_image | 23 |
+| [龙07-009](../../../compiler-loong/origin/images/21c668f65229116d92fb4976ac4ff1230da852ea6681b5895e514828b6578bc2.jpg) | [507](../../../compiler-loong/origin/compiler-loong-ch7.md#L507) | 7.3 | flowchart | 24 |
+| [龙07-010](../../../compiler-loong/origin/images/9dbb8a0b8e433ebb7c6c81c73e289d17bdc1ee979248433f7fab5ba614d6a531.jpg) | [566](../../../compiler-loong/origin/compiler-loong-ch7.md#L566) | 7.3 | text_image | 24 |
+| [龙07-011](../../../compiler-loong/origin/images/d1d4da83a8ddbe8ebb43af5791a935c1e034c8010b4def2de245b47650b03851.jpg) | [592](../../../compiler-loong/origin/compiler-loong-ch7.md#L592) | 7.3 | text_image | 24 |
+| [龙07-012](../../../compiler-loong/origin/images/3cd7ada2e750b43acbc1a778ad3237e9f1af50cbdd65a9a5f6e0f7e299b450aa.jpg) | [607](../../../compiler-loong/origin/compiler-loong-ch7.md#L607) | 7.3 | text_image | 24 |
+| [龙07-013](../../../compiler-loong/origin/images/c7ec61c04a1479d4b41e618a883e22b0d5fc62c8dcfc91762a6fa866015d0368.jpg) | [639](../../../compiler-loong/origin/compiler-loong-ch7.md#L639) | 7.3 | 未标类别 | 24 |
+| [龙07-014](../../../compiler-loong/origin/images/0c3d773ea6394c03553235826e1c44559f3a3465c20298b59e193f2302cdd950.jpg) | [656](../../../compiler-loong/origin/compiler-loong-ch7.md#L656) | 7.3 | text_image | 24 |
+| [龙07-015](../../../compiler-loong/origin/images/706dc5193932b3e40c6751d6cb1a6e064b38159bc416defb93d18a63c617dc64.jpg) | [723](../../../compiler-loong/origin/compiler-loong-ch7.md#L723) | 7.4 | flowchart | 51 |
+| [龙07-016](../../../compiler-loong/origin/images/bdbaa370e6563cab0ea6865b2b9c81ff7b77138ea959b21bb771db1fdd598038.jpg) | [826](../../../compiler-loong/origin/compiler-loong-ch7.md#L826) | 7.4 | text_image | 51 |
+| [龙07-017](../../../compiler-loong/origin/images/aeec38918518fbda42d6bc404cab9060db8875c4d85076a992add0ad16f1e542.jpg) | [977](../../../compiler-loong/origin/compiler-loong-ch7.md#L977) | 7.5 | flowchart | 51 |
+| [龙07-018](../../../compiler-loong/origin/images/5b58355ee3742ee9b42f5bae0e8dc0fce63fd2747df09534405873db5fcaf3c5.jpg) | [1082](../../../compiler-loong/origin/compiler-loong-ch7.md#L1082) | 7.5 | flowchart | 51 |
+| [龙07-019](../../../compiler-loong/origin/images/8ebbcb7849a45362d82db6d3c39879f04711665cfe3078b83e084cda4734c2c4.jpg) | [1105](../../../compiler-loong/origin/compiler-loong-ch7.md#L1105) | 7.5 | flowchart | 51 |
+| [龙07-020](../../../compiler-loong/origin/images/a6cb02960e596a8b56bc6c994713423aaa52027633f4a94ab426540d6d58c4ee.jpg) | [1149](../../../compiler-loong/origin/compiler-loong-ch7.md#L1149) | 7.6 | text_image | 51 |
+| [龙07-021](../../../compiler-loong/origin/images/596903fadcd5163f0be0e1f4464cc48d6ead53bdd7970ab58dfa0be30a0e853f.jpg) | [1186](../../../compiler-loong/origin/compiler-loong-ch7.md#L1186) | 7.6 | flowchart | 51 |
+| [龙07-022](../../../compiler-loong/origin/images/1f6f3be6909d9b718f27d6769c2bf525805e4a9f684f3c7af4e8fcba7905105f.jpg) | [1262](../../../compiler-loong/origin/compiler-loong-ch7.md#L1262) | 7.6 | flowchart | 51 |
+| [龙07-023](../../../compiler-loong/origin/images/041502bc338a2701890e091031ad0349d2c0f0497eb65bff4ad48938f6b67292.jpg) | [1305](../../../compiler-loong/origin/compiler-loong-ch7.md#L1305) | 7.6 | flowchart | 51 |
+| [龙07-024](../../../compiler-loong/origin/images/7f16567ad4b3b505618327e43143e1924abeedcf4dee2276951eab3b81decf37.jpg) | [1329](../../../compiler-loong/origin/compiler-loong-ch7.md#L1329) | 7.6 | text_image | 51 |
+| [龙07-025](../../../compiler-loong/origin/images/e5f60e2f2894cd01d9faf93124b9b9db507402f51ab7bbb9c0606009b2a4a842.jpg) | [1434](../../../compiler-loong/origin/compiler-loong-ch7.md#L1434) | 7.6 | text_image | 51 |
+| [龙07-026](../../../compiler-loong/origin/images/02d63f05b2bc6c4f06130f4752748b0dbccea8bbe985aa1058f35c63d3f98298.jpg) | [1658](../../../compiler-loong/origin/compiler-loong-ch7.md#L1658) | 7.7 | flowchart | 51 |
+| [龙07-027](../../../compiler-loong/origin/images/d498ae1f346496cc3ea39da5d8a45c896b1cd74191005f2ce3b98ff58f59d7bc.jpg) | [1676](../../../compiler-loong/origin/compiler-loong-ch7.md#L1676) | 7.7 | flowchart | 51 |
+
+## [第 8 章](../../../compiler-loong/origin/compiler-loong-ch8.md) · 40 处
+
+| 原图 | 所在行 | 节号 | 来源标注 | 新书主题章 |
+|---|---:|---|---|---|
+| [龙08-001](../../../compiler-loong/origin/images/802c097ee56f3da4a980179f7cbc9c2490ba5659dd733558e42cf64cd738ff3b.jpg) | [5](../../../compiler-loong/origin/compiler-loong-ch8.md#L5) | 章内 | flowchart | 22、25、35、40、41、43、44、45、48 |
+| [龙08-002](../../../compiler-loong/origin/images/ff346bad41983b7cc69cad9b4ce322f2120bafa53ca558e6099370e4dfa8de45.jpg) | [158](../../../compiler-loong/origin/compiler-loong-ch8.md#L158) | 8.1 | 未标类别 | 40 |
+| [龙08-003](../../../compiler-loong/origin/images/59ca58a41d2ada7c82d75b033b6bd9cc8522490b8d6715690007e14c52af3b07.jpg) | [161](../../../compiler-loong/origin/compiler-loong-ch8.md#L161) | 8.1 | 未标类别 | 40 |
+| [龙08-004](../../../compiler-loong/origin/images/823ac59c96e6e739a3ba5fde84c7fee2bf0b64fceb486362e15efd3bd8ff3605.jpg) | [451](../../../compiler-loong/origin/compiler-loong-ch8.md#L451) | 8.3 | text_image | 22、40 |
+| [龙08-005](../../../compiler-loong/origin/images/f655bb2c98a07bea039c510d6579c636694e65882f47f9dbe1412799c2e451b1.jpg) | [530](../../../compiler-loong/origin/compiler-loong-ch8.md#L530) | 8.3 | text_image | 22、40 |
+| [龙08-006](../../../compiler-loong/origin/images/fda110727468a866e1ee46d8d1dd1b365148d78446129c538543077e0c29e778.jpg) | [557](../../../compiler-loong/origin/compiler-loong-ch8.md#L557) | 8.3 | text_image | 22、40 |
+| [龙08-007](../../../compiler-loong/origin/images/c26b7c5e5ec6fa933d78ac3998eb1cfae9c702a726f683720b8904bb58e751d2.jpg) | [587](../../../compiler-loong/origin/compiler-loong-ch8.md#L587) | 8.3 | text_image | 22、40 |
+| [龙08-008](../../../compiler-loong/origin/images/498198f2397bd6695d520a1034617effa6657e339198f3a2ca4533eeb3c65e9e.jpg) | [716](../../../compiler-loong/origin/compiler-loong-ch8.md#L716) | 8.4 | text_image | 25 |
+| [龙08-009](../../../compiler-loong/origin/images/13e597707e76c74c37d3c0cc18fd0cd27990966de384f5cc668ab8ab9f360caf.jpg) | [741](../../../compiler-loong/origin/compiler-loong-ch8.md#L741) | 8.4 | text_image | 25 |
+| [龙08-010](../../../compiler-loong/origin/images/e950a447ffe66ae4b93922353570d8efff92f29536541215f7dccff8f89ca392.jpg) | [809](../../../compiler-loong/origin/compiler-loong-ch8.md#L809) | 8.4 | flowchart | 25 |
+| [龙08-011](../../../compiler-loong/origin/images/89c1520cad0af45e231ddc5192113cfd6c83cf6f4f5af4fe093a73dc95d2dffb.jpg) | [855](../../../compiler-loong/origin/compiler-loong-ch8.md#L855) | 8.4 | text_image | 25 |
+| [龙08-012](../../../compiler-loong/origin/images/dda52a5dd22b14c61a33e140dc8e7c4bdd7b3f944c33b45e421e0b8a8048f016.jpg) | [881](../../../compiler-loong/origin/compiler-loong-ch8.md#L881) | 8.4 | text_image | 25 |
+| [龙08-013](../../../compiler-loong/origin/images/3d0481a178893c52af64570323ea23da352331f94ac31d260826dbbbac07bde9.jpg) | [939](../../../compiler-loong/origin/compiler-loong-ch8.md#L939) | 8.5 | flowchart | 35 |
+| [龙08-014](../../../compiler-loong/origin/images/f49f999d1ad98b20f5e26cafca15dc7b9eff92d1fd660bdb6f92394dc268a8d7.jpg) | [969](../../../compiler-loong/origin/compiler-loong-ch8.md#L969) | 8.5 | flowchart | 35 |
+| [龙08-015](../../../compiler-loong/origin/images/2a1514e3ae33ce6f2f216185f61af0e81bff7ed572e3369110e6694c62e3926e.jpg) | [1066](../../../compiler-loong/origin/compiler-loong-ch8.md#L1066) | 8.5 | flowchart | 35 |
+| [龙08-016](../../../compiler-loong/origin/images/a62db01aab73423d32be3028e1900eb8e011e3d147d0a0d0cf57efeefa0c260b.jpg) | [1096](../../../compiler-loong/origin/compiler-loong-ch8.md#L1096) | 8.5 | flowchart | 35 |
+| [龙08-017](../../../compiler-loong/origin/images/34f41131b5d66f9631677bfce26f2a9dafe37eb1f298d491321ee9df45d6da9b.jpg) | [1306](../../../compiler-loong/origin/compiler-loong-ch8.md#L1306) | 8.6 | text_image | 40 |
+| [龙08-018](../../../compiler-loong/origin/images/1b454cde4fb06cf83f66e782b2601aff86bdfc00e1c3307fd809fc5cc6d47e34.jpg) | [1571](../../../compiler-loong/origin/compiler-loong-ch8.md#L1571) | 8.8 | flowchart | 44、45 |
+| [龙08-019](../../../compiler-loong/origin/images/8a6ed9bbb1d7c4b061e5188145ea176df7df3a3fe5dfda1a23d0b33572af3c46.jpg) | [1602](../../../compiler-loong/origin/compiler-loong-ch8.md#L1602) | 8.8 | flowchart | 44、45 |
+| [龙08-020](../../../compiler-loong/origin/images/613f5af727dc9233c91ec27d242b3a90f7326e1763605ccdd1f5b092a5c90326.jpg) | [1668](../../../compiler-loong/origin/compiler-loong-ch8.md#L1668) | 8.9 | flowchart | 41 |
+| [龙08-021](../../../compiler-loong/origin/images/b663094bdb59543f401c345e9b6b79a4a73d33fbac178dd85a2f2e7999cf1769.jpg) | [1716](../../../compiler-loong/origin/compiler-loong-ch8.md#L1716) | 8.9 | 表内插图 | 41 |
+| [龙08-022](../../../compiler-loong/origin/images/836b3b97527d7f150d534853777fe27f74cb47c5d330cc4df744d28bfc01213d.jpg) | [1716](../../../compiler-loong/origin/compiler-loong-ch8.md#L1716) | 8.9 | 表内插图 | 41 |
+| [龙08-023](../../../compiler-loong/origin/images/85835da493ef1fb3575ea7876d7f6fd6d6095b500b328a8a48f9a5fe707079e7.jpg) | [1716](../../../compiler-loong/origin/compiler-loong-ch8.md#L1716) | 8.9 | 表内插图 | 41 |
+| [龙08-024](../../../compiler-loong/origin/images/94c8612e2bd9b96e4beb9f424cc3aed9092cfe584382993f98b650957e19758c.jpg) | [1716](../../../compiler-loong/origin/compiler-loong-ch8.md#L1716) | 8.9 | 表内插图 | 41 |
+| [龙08-025](../../../compiler-loong/origin/images/9ad410efae2e5dc981f3be54705f4dd45e4b90242ff64eed3aa7b3a7433bac2c.jpg) | [1716](../../../compiler-loong/origin/compiler-loong-ch8.md#L1716) | 8.9 | 表内插图 | 41 |
+| [龙08-026](../../../compiler-loong/origin/images/3ba57109abd87b8da2d3b92c625bbd885fe7b55f2e8762e50653c01c747d785a.jpg) | [1716](../../../compiler-loong/origin/compiler-loong-ch8.md#L1716) | 8.9 | 表内插图 | 41 |
+| [龙08-027](../../../compiler-loong/origin/images/a76859240b37ad32b95cbeee4b497d74cbcc7eca3327282f52a92fe8b43cf49e.jpg) | [1736](../../../compiler-loong/origin/compiler-loong-ch8.md#L1736) | 8.9 | flowchart | 41 |
+| [龙08-028](../../../compiler-loong/origin/images/94754d3436f1ef2fdc2f99f12e382672e3c5ec9a95e61ab6d1648784cbdda3af.jpg) | [1754](../../../compiler-loong/origin/compiler-loong-ch8.md#L1754) | 8.9 | 未标类别 | 41 |
+| [龙08-029](../../../compiler-loong/origin/images/d175ee2e3769d51ea1f069da0839109fce869cb3d63f5b6b326f4a8c545c7fb9.jpg) | [1758](../../../compiler-loong/origin/compiler-loong-ch8.md#L1758) | 8.9 | chemical | 41 |
+| [龙08-030](../../../compiler-loong/origin/images/5c0161b968f16a1ee6558b2618dad38bcd3d1347324440f82df5f6a88cd05dd9.jpg) | [1768](../../../compiler-loong/origin/compiler-loong-ch8.md#L1768) | 8.9 | 未标类别 | 41 |
+| [龙08-031](../../../compiler-loong/origin/images/5ce9f30c00ac899885422cdc02af2b196fd8734f9b336eb2861a5a4227e3e9d0.jpg) | [1772](../../../compiler-loong/origin/compiler-loong-ch8.md#L1772) | 8.9 | 未标类别 | 41 |
+| [龙08-032](../../../compiler-loong/origin/images/9534b14a72884c88a260d2bfaf1fdeb02c19a82e6f9ab5edbf07a420bcaa5318.jpg) | [1776](../../../compiler-loong/origin/compiler-loong-ch8.md#L1776) | 8.9 | 未标类别 | 41 |
+| [龙08-033](../../../compiler-loong/origin/images/fbd486bf91a0d4c49f35c848845a9f877a2d25cff317ecb319b591dc825b3996.jpg) | [1789](../../../compiler-loong/origin/compiler-loong-ch8.md#L1789) | 8.9 | 未标类别 | 41 |
+| [龙08-034](../../../compiler-loong/origin/images/5b94fc7ba36a0175a857ad21b6b695c05c035123166096bbcba9da3db4d179eb.jpg) | [1814](../../../compiler-loong/origin/compiler-loong-ch8.md#L1814) | 8.9 | text_image | 41 |
+| [龙08-035](../../../compiler-loong/origin/images/df4a49a7558178cdfbd74b5c983b667e9451a7d68e1be0b6a26a5bf5578f4213.jpg) | [1881](../../../compiler-loong/origin/compiler-loong-ch8.md#L1881) | 8.9 | flowchart | 41 |
+| [龙08-036](../../../compiler-loong/origin/images/9c5ce777fc8738c3c330ca72695c225e28270bd441639b97efc1c02037b44937.jpg) | [1951](../../../compiler-loong/origin/compiler-loong-ch8.md#L1951) | 8.10 | flowchart | 41、43 |
+| [龙08-037](../../../compiler-loong/origin/images/f28dc0cf1093bdfd43eee2db576f2cd9e3477c3adb07b01ad2dc37b570571eb7.jpg) | [2019](../../../compiler-loong/origin/compiler-loong-ch8.md#L2019) | 8.10 | text_image | 41、43 |
+| [龙08-038](../../../compiler-loong/origin/images/1158fa617ea41f79a5c5d0225bc569afdd90ae2e90d47c5e7d0589047d56dd17.jpg) | [2089](../../../compiler-loong/origin/compiler-loong-ch8.md#L2089) | 8.10 | text_image | 41、43 |
+| [龙08-039](../../../compiler-loong/origin/images/4a1d03903e4836c4ae948ef937939e843a258ef57c4b17dcec3ffd8bd65e673a.jpg) | [2143](../../../compiler-loong/origin/compiler-loong-ch8.md#L2143) | 8.11 | flowchart | 41 |
+| [龙08-040](../../../compiler-loong/origin/images/5cdba33f589f9b9fd6d71404c61bec1f83b59aafb42905e53b90d3115b8e7e8d.jpg) | [2197](../../../compiler-loong/origin/compiler-loong-ch8.md#L2197) | 8.11 | flowchart | 41 |
+
+## [第 9 章](../../../compiler-loong/origin/compiler-loong-ch9.md) · 49 处
+
+| 原图 | 所在行 | 节号 | 来源标注 | 新书主题章 |
+|---|---:|---|---|---|
+| [龙09-001](../../../compiler-loong/origin/images/4f030d6a1ef5152f5a399691b123cdf8f690a4068a6e306b0cc5467a04fb8f2d.jpg) | [71](../../../compiler-loong/origin/compiler-loong-ch9.md#L71) | 9.1 | text_image | 34、35、36、37 |
+| [龙09-002](../../../compiler-loong/origin/images/53749a9e3a457a05176038af58e1b6f9d034cc6e2e41fa2b5814f9d6463f1004.jpg) | [97](../../../compiler-loong/origin/compiler-loong-ch9.md#L97) | 9.1 | flowchart | 34、35、36、37 |
+| [龙09-003](../../../compiler-loong/origin/images/d54ad393620b73aa16f4539e8cf2441567d97c8903f626d0036be525dfbc74b5.jpg) | [129](../../../compiler-loong/origin/compiler-loong-ch9.md#L129) | 9.1 | text_image | 34、35、36、37 |
+| [龙09-004](../../../compiler-loong/origin/images/9326ae8ba86085511e99a130892fa199b0f95c41883f8f681001b1174be2fbf6.jpg) | [148](../../../compiler-loong/origin/compiler-loong-ch9.md#L148) | 9.1 | text_image | 34、35、36、37 |
+| [龙09-005](../../../compiler-loong/origin/images/ee4916274b21adbde9647d4718f4a9786cd7ff950dc93fa1054cb5bc714bc4ee.jpg) | [168](../../../compiler-loong/origin/compiler-loong-ch9.md#L168) | 9.1 | 未标类别 | 34、35、36、37 |
+| [龙09-006](../../../compiler-loong/origin/images/632c4f131b6eaac26906c123a1a3cee9a20b92df8039ea985d8df8b682ce713b.jpg) | [204](../../../compiler-loong/origin/compiler-loong-ch9.md#L204) | 9.1 | flowchart | 34、35、36、37 |
+| [龙09-007](../../../compiler-loong/origin/images/a9207ef90f12aea9f24312620e91ce910b4e9210b4f1ac69cd315a6203dacbb2.jpg) | [233](../../../compiler-loong/origin/compiler-loong-ch9.md#L233) | 9.1 | flowchart | 34、35、36、37 |
+| [龙09-008](../../../compiler-loong/origin/images/f48311ff0c557d9ae6f27fd939de9c36739604060b9e1017d68242651b0521e7.jpg) | [254](../../../compiler-loong/origin/compiler-loong-ch9.md#L254) | 9.1 | 未标类别 | 34、35、36、37 |
+| [龙09-009](../../../compiler-loong/origin/images/afa124edcaeb3dc970b3a0c5b1bb6e135e6684fbc38afadc7e1362bfee9bf5c1.jpg) | [318](../../../compiler-loong/origin/compiler-loong-ch9.md#L318) | 9.1 | flowchart | 34、35、36、37 |
+| [龙09-010](../../../compiler-loong/origin/images/c467fffd49c9574a6556e41dc34909a712ac19571c3168095267a024019f4a7e.jpg) | [343](../../../compiler-loong/origin/compiler-loong-ch9.md#L343) | 9.1 | flowchart | 34、35、36、37 |
+| [龙09-011](../../../compiler-loong/origin/images/797bc98f0a746f51b2f93fe373f91471b8a6833ba5b451f585f881d9cb2d81e4.jpg) | [382](../../../compiler-loong/origin/compiler-loong-ch9.md#L382) | 9.1 | flowchart | 34、35、36、37 |
+| [龙09-012](../../../compiler-loong/origin/images/fde7e6c454ecfbe0e1b2875185296dfda8da11fad0e028419d2ce8317f047730.jpg) | [407](../../../compiler-loong/origin/compiler-loong-ch9.md#L407) | 9.1 | text_image | 34、35、36、37 |
+| [龙09-013](../../../compiler-loong/origin/images/264dd1bf9cda6202c0ec383119528663f83fd7fce40f45120bfa0fd44a979c0d.jpg) | [455](../../../compiler-loong/origin/compiler-loong-ch9.md#L455) | 9.2 | flowchart | 26、27 |
+| [龙09-014](../../../compiler-loong/origin/images/d162caa6fa5e99a09dee8f57eb69f9aa485dfa8a18f9b0512f039f9cecf9e592.jpg) | [551](../../../compiler-loong/origin/compiler-loong-ch9.md#L551) | 9.2 | flowchart | 26、27 |
+| [龙09-015](../../../compiler-loong/origin/images/2bd729291b4eefdcaa5c3f0c6198c758ce439d73e75ecdfc1189e370ade1d350.jpg) | [712](../../../compiler-loong/origin/compiler-loong-ch9.md#L712) | 9.2 | text_image | 26、27 |
+| [龙09-016](../../../compiler-loong/origin/images/e8ec583bbca65fd17bff6f7a53329a8ae9985da9bfa326d89e75399f916b030b.jpg) | [801](../../../compiler-loong/origin/compiler-loong-ch9.md#L801) | 9.2 | text_image | 26、27 |
+| [龙09-017](../../../compiler-loong/origin/images/6ce2051f6531af71b037dfe7c1e3d7e5f86f07195becb16c69176f89721a42c3.jpg) | [835](../../../compiler-loong/origin/compiler-loong-ch9.md#L835) | 9.2 | 未标类别 | 26、27 |
+| [龙09-018](../../../compiler-loong/origin/images/268351f404e07b2c8db09ee15770b1c834574cbb878307540b2c7f26dce6af65.jpg) | [846](../../../compiler-loong/origin/compiler-loong-ch9.md#L846) | 9.2 | text_image | 26、27 |
+| [龙09-019](../../../compiler-loong/origin/images/5f20469dd20b69d1c47fb0d311135335cc0257c2aa21c86fa044e6babaaf993b.jpg) | [903](../../../compiler-loong/origin/compiler-loong-ch9.md#L903) | 9.2 | flowchart | 26、27 |
+| [龙09-020](../../../compiler-loong/origin/images/ebfb1ed3edc12c1c46a751e4fe67463c04ca4ccc195b83970a93030a7ed29a27.jpg) | [1119](../../../compiler-loong/origin/compiler-loong-ch9.md#L1119) | 9.3 | flowchart | 28、29 |
+| [龙09-021](../../../compiler-loong/origin/images/275507ded5dac90c6aaee25b1b579ad2d4cd5f9f3e0f2de81cf9236ce44f3ef8.jpg) | [1439](../../../compiler-loong/origin/compiler-loong-ch9.md#L1439) | 9.3 | flowchart | 28、29 |
+| [龙09-022](../../../compiler-loong/origin/images/ab4e3ac9db4506fd02da934f641e1d4aa4dc7027e59d272cc4c1477a270ff903.jpg) | [1531](../../../compiler-loong/origin/compiler-loong-ch9.md#L1531) | 9.4 | flowchart | 36 |
+| [龙09-023](../../../compiler-loong/origin/images/cb169469e4e37e779edd5781909caf071167d6d84078035e34ef1fed0c73dad6.jpg) | [1592](../../../compiler-loong/origin/compiler-loong-ch9.md#L1592) | 9.4 | flowchart | 36 |
+| [龙09-024](../../../compiler-loong/origin/images/31da64918a6b655efea14aa99858a6c05d68f4a63616115f41f6b72d4cc9c134.jpg) | [1625](../../../compiler-loong/origin/compiler-loong-ch9.md#L1625) | 9.4 | flowchart | 36 |
+| [龙09-025](../../../compiler-loong/origin/images/57eee8d62cb788f2125533cb0dd5b54acf00ccc57413259f8e6221c7597808e8.jpg) | [1678](../../../compiler-loong/origin/compiler-loong-ch9.md#L1678) | 9.5 | flowchart | 35 |
+| [龙09-026](../../../compiler-loong/origin/images/0f688b4be01222637bf7d0ce4bb63dcd455e4bbac00b8833b118caf92bc631bb.jpg) | [1786](../../../compiler-loong/origin/compiler-loong-ch9.md#L1786) | 9.5 | 未标类别 | 35 |
+| [龙09-027](../../../compiler-loong/origin/images/57547922486dec85620641ecf9ad116747f5c6c4e3cded5248ec45a619b3ed13.jpg) | [1793](../../../compiler-loong/origin/compiler-loong-ch9.md#L1793) | 9.5 | 未标类别 | 35 |
+| [龙09-028](../../../compiler-loong/origin/images/a858ad6e357d937fa48cd78997eac5f542896304dfe93222a963610d565ef97b.jpg) | [1850](../../../compiler-loong/origin/compiler-loong-ch9.md#L1850) | 9.5 | 未标类别 | 35 |
+| [龙09-029](../../../compiler-loong/origin/images/9490801fefa11d319fed941268c3019d7b824f10566aeceb01b7e2872331e2d5.jpg) | [1901](../../../compiler-loong/origin/compiler-loong-ch9.md#L1901) | 9.5 | flowchart | 35 |
+| [龙09-030](../../../compiler-loong/origin/images/69fefe481256c3337e64e80b0e2b072cf161fcb7d2ad4a19f59430242845c83b.jpg) | [1936](../../../compiler-loong/origin/compiler-loong-ch9.md#L1936) | 9.5 | flowchart | 35 |
+| [龙09-031](../../../compiler-loong/origin/images/900874e7ef71ae013cfba748f1cd952857101d4d6e5ee6908c217bbc402dfaf1.jpg) | [2050](../../../compiler-loong/origin/compiler-loong-ch9.md#L2050) | 9.5 | flowchart | 35 |
+| [龙09-032](../../../compiler-loong/origin/images/21d94b4b775b93f6e8233ae076c6a548113f541b23de22971dba9814adddb5d5.jpg) | [2092](../../../compiler-loong/origin/compiler-loong-ch9.md#L2092) | 9.6 | flowchart | 31 |
+| [龙09-033](../../../compiler-loong/origin/images/399d70f5ffbd17d7936fbdfe9594bda401e1fbad430065c33b0cb8791c1ba1a0.jpg) | [2121](../../../compiler-loong/origin/compiler-loong-ch9.md#L2121) | 9.6 | flowchart | 31 |
+| [龙09-034](../../../compiler-loong/origin/images/26bece128bddf39b4f974c845ce25a28a7f3cc513f69d8d19e81a5878095e42e.jpg) | [2179](../../../compiler-loong/origin/compiler-loong-ch9.md#L2179) | 9.6 | text_image | 31 |
+| [龙09-035](../../../compiler-loong/origin/images/4751d377a6d23f33dd36948f54e2dced28178ccc0f90dd76398d3390383b9977.jpg) | [2232](../../../compiler-loong/origin/compiler-loong-ch9.md#L2232) | 9.6 | flowchart | 31 |
+| [龙09-036](../../../compiler-loong/origin/images/76355221a96237856b449b99c08df8dc9ab0d5a546f63a72fe95bdd5f4aef7f9.jpg) | [2259](../../../compiler-loong/origin/compiler-loong-ch9.md#L2259) | 9.6 | text_image | 31 |
+| [龙09-037](../../../compiler-loong/origin/images/f3821e4f75f5cfd2d7ea0f1cc556ebb9a8429e7f05846a190b38c8e5ba0f6f0f.jpg) | [2287](../../../compiler-loong/origin/compiler-loong-ch9.md#L2287) | 9.6 | flowchart | 31 |
+| [龙09-038](../../../compiler-loong/origin/images/6fa208805793bba3bfa89eac56135e9d7d06fcc20331eac8d110b59ac0569e66.jpg) | [2362](../../../compiler-loong/origin/compiler-loong-ch9.md#L2362) | 9.6 | 未标类别 | 31 |
+| [龙09-039](../../../compiler-loong/origin/images/a92076d10b314d0bfaa0dd8943ca9028094f3e83ad8fab5d98476620d703ccac.jpg) | [2414](../../../compiler-loong/origin/compiler-loong-ch9.md#L2414) | 9.6 | flowchart | 31 |
+| [龙09-040](../../../compiler-loong/origin/images/7a9436a84759284cfc7f0229d9e163d83eade0336681405be83a6229abc71fcc.jpg) | [2583](../../../compiler-loong/origin/compiler-loong-ch9.md#L2583) | 9.7 | flowchart | 29 |
+| [龙09-041](../../../compiler-loong/origin/images/bac91556836e54a575caa30865c919bb6671f733a0d3830307cd7c35ca1841a4.jpg) | [2616](../../../compiler-loong/origin/compiler-loong-ch9.md#L2616) | 9.7 | flowchart | 29 |
+| [龙09-042](../../../compiler-loong/origin/images/e0d5ffecc4b2ae9d8bb30f1f2caac6dfa5dcc09bf79f1190ad74c8b6ef4fdf43.jpg) | [2636](../../../compiler-loong/origin/compiler-loong-ch9.md#L2636) | 9.7 | flowchart | 29 |
+| [龙09-043](../../../compiler-loong/origin/images/6b8161cd387d05625d8e7240a25eeff86c35aa5a18d6991a3f31ec3974a0aa8d.jpg) | [2667](../../../compiler-loong/origin/compiler-loong-ch9.md#L2667) | 9.7 | flowchart | 29 |
+| [龙09-044](../../../compiler-loong/origin/images/2ba21568a4fdd45d215a67cdcfa609cb31832b2c3acda01146e1fe3b5e65bcc3.jpg) | [2880](../../../compiler-loong/origin/compiler-loong-ch9.md#L2880) | 9.7 | text_image | 29 |
+| [龙09-045](../../../compiler-loong/origin/images/546218dff4d507812e1ed0591d07fb41f4e6544a2f6418cc05b4594e3ce5e686.jpg) | [2905](../../../compiler-loong/origin/compiler-loong-ch9.md#L2905) | 9.7 | flowchart | 29 |
+| [龙09-046](../../../compiler-loong/origin/images/56e8f69c2a34e78bfa2f7350727859cc42bf900c65d12445cd87eebd041c04c5.jpg) | [2968](../../../compiler-loong/origin/compiler-loong-ch9.md#L2968) | 9.8 | text_image | 37 |
+| [龙09-047](../../../compiler-loong/origin/images/d732f2fc5b0cd2dee30a9608fe48bad73acdf64d39fbf45c531f51e4522a8c74.jpg) | [3036](../../../compiler-loong/origin/compiler-loong-ch9.md#L3036) | 9.8 | text_image | 37 |
+| [龙09-048](../../../compiler-loong/origin/images/bb8fc94617443175cafa610648eea76093bb546372d988221aeb5f1a4ea2f8a8.jpg) | [3055](../../../compiler-loong/origin/compiler-loong-ch9.md#L3055) | 9.8 | flowchart | 37 |
+| [龙09-049](../../../compiler-loong/origin/images/683a4e36629f4d8d40c1f4921d4bda5253e8124bd2ac4ec076bb0fb36a623084.jpg) | [3236](../../../compiler-loong/origin/compiler-loong-ch9.md#L3236) | 9.8 | text_image | 37 |
+
+## [第 10 章](../../../compiler-loong/origin/compiler-loong-ch10.md) · 35 处
+
+| 原图 | 所在行 | 节号 | 来源标注 | 新书主题章 |
+|---|---:|---|---|---|
+| [龙10-001](../../../compiler-loong/origin/images/fc3130b9408cf109a8fb88f87d4abd595b94643b852dddb9b8f0be3829da884b.jpg) | [30](../../../compiler-loong/origin/compiler-loong-ch10.md#L30) | 10.1 | text_image | 43 |
+| [龙10-002](../../../compiler-loong/origin/images/80f2f64f7bf0e0ce41654084a0e5fa3becc333edfc326a9daaca506af831d77d.jpg) | [181](../../../compiler-loong/origin/compiler-loong-ch10.md#L181) | 10.2 | flowchart | 43、38 |
+| [龙10-003](../../../compiler-loong/origin/images/3677ebc73695a4a4149abb27ace20ca5368ccbb598e9318401454f9f18b902bc.jpg) | [200](../../../compiler-loong/origin/compiler-loong-ch10.md#L200) | 10.2 | text_image | 43、38 |
+| [龙10-004](../../../compiler-loong/origin/images/f62269032cd4650c326de2dda87ed5ea351582d6dcf8af38536e3782cb3ed19a.jpg) | [337](../../../compiler-loong/origin/compiler-loong-ch10.md#L337) | 10.2 | text_image | 43、38 |
+| [龙10-005](../../../compiler-loong/origin/images/5f7e3ff1ede9710e6703aa8cd737ad3eb53b3e7007e1d15fb3472a52fd5e4335.jpg) | [371](../../../compiler-loong/origin/compiler-loong-ch10.md#L371) | 10.2 | text_image | 43、38 |
+| [龙10-006](../../../compiler-loong/origin/images/32a6b913d7f30c23bdf9474f55ced8ea0f4a7d2bdd64dfe72a28e8c9062915fd.jpg) | [429](../../../compiler-loong/origin/compiler-loong-ch10.md#L429) | 10.3 | flowchart | 43 |
+| [龙10-007](../../../compiler-loong/origin/images/35362cc1619f07b5bc02fad08b0cdeeeba276853d77c7d1b9edf1347ba1997f2.jpg) | [475](../../../compiler-loong/origin/compiler-loong-ch10.md#L475) | 10.3 | text_image | 43 |
+| [龙10-008](../../../compiler-loong/origin/images/64dff1f1b1432b1ce9adfd05e083ff381c14a6f0c5420a657db70e0648744af8.jpg) | [511](../../../compiler-loong/origin/compiler-loong-ch10.md#L511) | 10.3 | text_image | 43 |
+| [龙10-009](../../../compiler-loong/origin/images/3b9725943770d73f0fb08e71493313db59d8cfbb2a119422a3402c511f2fa26d.jpg) | [536](../../../compiler-loong/origin/compiler-loong-ch10.md#L536) | 10.3 | 未标类别 | 43 |
+| [龙10-010](../../../compiler-loong/origin/images/5bd19fdd7458dbbf7888f759dd84fd77a22dde7c8ae1f1a54739e8a8095aa36e.jpg) | [553](../../../compiler-loong/origin/compiler-loong-ch10.md#L553) | 10.3 | text_image | 43 |
+| [龙10-011](../../../compiler-loong/origin/images/a94512ae6801c50d02764dc3bed403b139c572bf2ec9a6782980340dab5a5afe.jpg) | [586](../../../compiler-loong/origin/compiler-loong-ch10.md#L586) | 10.4 | 未标类别 | 43、56 |
+| [龙10-012](../../../compiler-loong/origin/images/1fa821361f4683f94e247e7001f9d09cb94ba32ae072f22a20d061c543e3f6c5.jpg) | [658](../../../compiler-loong/origin/compiler-loong-ch10.md#L658) | 10.4 | flowchart | 43、56 |
+| [龙10-013](../../../compiler-loong/origin/images/5d550fc81f3d7c7da18dc0ad6c7d30eda3ac86d44ab045f66467ad8eff7ed8cb.jpg) | [705](../../../compiler-loong/origin/compiler-loong-ch10.md#L705) | 10.4 | text_image | 43、56 |
+| [龙10-014](../../../compiler-loong/origin/images/1e537eb89cc9ef397bef1004ebe10a153869ef0559f31ff36bba9154534829b8.jpg) | [761](../../../compiler-loong/origin/compiler-loong-ch10.md#L761) | 10.4 | text_image | 43、56 |
+| [龙10-015](../../../compiler-loong/origin/images/2034e94366d4454f734435746222508c9a7c8086cfe3d494a59138239fb3082a.jpg) | [779](../../../compiler-loong/origin/compiler-loong-ch10.md#L779) | 10.4 | text_image | 43、56 |
+| [龙10-016](../../../compiler-loong/origin/images/d7b3f7f7fbf172700d03a17ae20a82e98b783e9f2150cc5db44536e6e3a80163.jpg) | [878](../../../compiler-loong/origin/compiler-loong-ch10.md#L878) | 10.5 | text_image | 56 |
+| [龙10-017](../../../compiler-loong/origin/images/2c1d08632bf7a1b07955d95aff95540a6b30c6477584c5a9efea8d213ad60355.jpg) | [908](../../../compiler-loong/origin/compiler-loong-ch10.md#L908) | 10.5 | text_image | 56 |
+| [龙10-018](../../../compiler-loong/origin/images/8f9c1066eb2b9adb99232ff5cc8c5f76a6c0785c7168e0a8263d4bf4072fc1f5.jpg) | [952](../../../compiler-loong/origin/compiler-loong-ch10.md#L952) | 10.5 | text_image | 56 |
+| [龙10-019](../../../compiler-loong/origin/images/4ec3f091264a64058fa82172ab76605269c88a248677f25c2691efc28e23a18c.jpg) | [978](../../../compiler-loong/origin/compiler-loong-ch10.md#L978) | 10.5 | text_image | 56 |
+| [龙10-020](../../../compiler-loong/origin/images/a2739e843aadf729ba8a1b0bb54924008f935c8a88f0edc41de3f64fcd58ee46.jpg) | [1017](../../../compiler-loong/origin/compiler-loong-ch10.md#L1017) | 10.5 | text_image | 56 |
+| [龙10-021](../../../compiler-loong/origin/images/2d91f346201a1f796837a35948bded9dbed691a06d861bd77a4299cd15574dfb.jpg) | [1036](../../../compiler-loong/origin/compiler-loong-ch10.md#L1036) | 10.5 | text_image | 56 |
+| [龙10-022](../../../compiler-loong/origin/images/373e928b95a5b18ef9e585923a3c55272260555f9c21983f7c03e4515468506a.jpg) | [1131](../../../compiler-loong/origin/compiler-loong-ch10.md#L1131) | 10.5 | text_image | 56 |
+| [龙10-023](../../../compiler-loong/origin/images/219564faabf242836349ac795a2ba69b1891e64bd22559623c8f75c3b1ec0080.jpg) | [1182](../../../compiler-loong/origin/compiler-loong-ch10.md#L1182) | 10.5 | flowchart | 56 |
+| [龙10-024](../../../compiler-loong/origin/images/4ecf5e60fd17dca436c1c44e65776f498fe0a35659580f7563f07631619e7125.jpg) | [1318](../../../compiler-loong/origin/compiler-loong-ch10.md#L1318) | 10.5 | flowchart | 56 |
+| [龙10-025](../../../compiler-loong/origin/images/68595c718a5cbf7793923232c15aa49d50948327bffaa5f2cd91eb8908bb50ff.jpg) | [1344](../../../compiler-loong/origin/compiler-loong-ch10.md#L1344) | 10.5 | text_image | 56 |
+| [龙10-026](../../../compiler-loong/origin/images/409a4c20b1a94ef4e0683aef9cc9e29a14aa52dd9d2b3255fb27d19576d9f48a.jpg) | [1358](../../../compiler-loong/origin/compiler-loong-ch10.md#L1358) | 10.5 | text_image | 56 |
+| [龙10-027](../../../compiler-loong/origin/images/ad40c2909232540418507ccd4a38dace2f4725780e058f97b4dd6a917f278361.jpg) | [1372](../../../compiler-loong/origin/compiler-loong-ch10.md#L1372) | 10.5 | text_image | 56 |
+| [龙10-028](../../../compiler-loong/origin/images/795ff5c05369fa3486781d87c6466dab78510049f84b8b0cfd31284eaf492497.jpg) | [1386](../../../compiler-loong/origin/compiler-loong-ch10.md#L1386) | 10.5 | text_image | 56 |
+| [龙10-029](../../../compiler-loong/origin/images/be7f8aac06a38c39257c77dc7461088be4680bb2899b54457d0a404ac088b951.jpg) | [1503](../../../compiler-loong/origin/compiler-loong-ch10.md#L1503) | 10.5 | 表内插图 | 56 |
+| [龙10-030](../../../compiler-loong/origin/images/8758c08fac12698e2de1a87e2ff89a461b30389110cb8da08545451f7aa47818.jpg) | [1503](../../../compiler-loong/origin/compiler-loong-ch10.md#L1503) | 10.5 | 表内插图 | 56 |
+| [龙10-031](../../../compiler-loong/origin/images/85e29ddb158a04d5cdc7c3d6fb67e19ef89df2c550fff8fedfa143c5eff7e58a.jpg) | [1503](../../../compiler-loong/origin/compiler-loong-ch10.md#L1503) | 10.5 | 表内插图 | 56 |
+| [龙10-032](../../../compiler-loong/origin/images/bf4396f715221c73f754c8126dc23163e8b3f8fe0294e048d54c15ee6224b843.jpg) | [1503](../../../compiler-loong/origin/compiler-loong-ch10.md#L1503) | 10.5 | 表内插图 | 56 |
+| [龙10-033](../../../compiler-loong/origin/images/17cc7408f57c00044532fd5e57b2de3c872bdb42de793e5d149b9af16a1c911c.jpg) | [1503](../../../compiler-loong/origin/compiler-loong-ch10.md#L1503) | 10.5 | 表内插图 | 56 |
+| [龙10-034](../../../compiler-loong/origin/images/1b178168efb3006bebf93437dc6fffe8fc02dcecab3d6d7248e3a4da832bd12a.jpg) | [1503](../../../compiler-loong/origin/compiler-loong-ch10.md#L1503) | 10.5 | 表内插图 | 56 |
+| [龙10-035](../../../compiler-loong/origin/images/a8655bcb5823a6441e9f8271216417a7d572a6a78f541ddd2ad43a30d14c0055.jpg) | [1651](../../../compiler-loong/origin/compiler-loong-ch10.md#L1651) | 10.5 | text_image | 56 |
+
+## [第 11 章](../../../compiler-loong/origin/compiler-loong-ch11.md) · 77 处
+
+| 原图 | 所在行 | 节号 | 来源标注 | 新书主题章 |
+|---|---:|---|---|---|
+| [龙11-001](../../../compiler-loong/origin/images/26e8f6c00409db2a7e8e49d67881dc053d3b51587a14416e1a3df42f58cb229c.jpg) | [57](../../../compiler-loong/origin/compiler-loong-ch11.md#L57) | 11.1 | flowchart | 55、57 |
+| [龙11-002](../../../compiler-loong/origin/images/ab909df48d75d68bde1e3ba0b03a1130c30a1d3a8898839457aa412d89d4eb9e.jpg) | [77](../../../compiler-loong/origin/compiler-loong-ch11.md#L77) | 11.1 | flowchart | 55、57 |
+| [龙11-003](../../../compiler-loong/origin/images/7890acd7ec1215cbf1d29d7b4b9b82c227a7749fb2910e1f541ff3cd6353dc3d.jpg) | [181](../../../compiler-loong/origin/compiler-loong-ch11.md#L181) | 11.1 | text_image | 55、57 |
+| [龙11-004](../../../compiler-loong/origin/images/f57de8cae04c3ee9cdb78ff0c890af16718fa3aaab8a539cd48ee1dc7903147d.jpg) | [193](../../../compiler-loong/origin/compiler-loong-ch11.md#L193) | 11.1 | text_image | 55、57 |
+| [龙11-005](../../../compiler-loong/origin/images/1f403ab7249d330eb0aef9d8bf0e47115816c1eed92f13a65fe3d2a37315b211.jpg) | [205](../../../compiler-loong/origin/compiler-loong-ch11.md#L205) | 11.1 | text_image | 55、57 |
+| [龙11-006](../../../compiler-loong/origin/images/6c51a02012eacc6513a38951de7f0dd72c53c6a70c09de80553327cd43714930.jpg) | [255](../../../compiler-loong/origin/compiler-loong-ch11.md#L255) | 11.1 | flowchart | 55、57 |
+| [龙11-007](../../../compiler-loong/origin/images/f898afdd0d7a37d409be88d501dd5bf0b3414dee33837b458649237fa9a5bbd9.jpg) | [290](../../../compiler-loong/origin/compiler-loong-ch11.md#L290) | 11.2 | text_image | 55、57 |
+| [龙11-008](../../../compiler-loong/origin/images/b6acaee7f3dafe776cb692e15f45ba50c62cd46088ecfdf7497d43e9707eca3a.jpg) | [320](../../../compiler-loong/origin/compiler-loong-ch11.md#L320) | 11.2 | text_image | 55、57 |
+| [龙11-009](../../../compiler-loong/origin/images/14f1254b63068e64299a5f0e124a755812a4abe311e2191bcc2e8cb4e0f68410.jpg) | [366](../../../compiler-loong/origin/compiler-loong-ch11.md#L366) | 11.2 | text_image | 55、57 |
+| [龙11-010](../../../compiler-loong/origin/images/b053d4e0fb3d2b5828a0199fd91df76b410f7de87d0e37aa9d81f567efeb9a4d.jpg) | [379](../../../compiler-loong/origin/compiler-loong-ch11.md#L379) | 11.2 | text_image | 55、57 |
+| [龙11-011](../../../compiler-loong/origin/images/85cdc23f19348b02c6a82834a268a80097ce1ea276538f28c383e8ea81bd7849.jpg) | [485](../../../compiler-loong/origin/compiler-loong-ch11.md#L485) | 11.3 | text_image | 57 |
+| [龙11-012](../../../compiler-loong/origin/images/0e5cfe5b44a9c0a51c89bc3a591dec68ffb79576a4a940fafef296672458d6e0.jpg) | [497](../../../compiler-loong/origin/compiler-loong-ch11.md#L497) | 11.3 | text_image | 57 |
+| [龙11-013](../../../compiler-loong/origin/images/0a39d037aee71013d64eea5af0638556b2340406a42a63e99d3b004021207184.jpg) | [521](../../../compiler-loong/origin/compiler-loong-ch11.md#L521) | 11.3 | text_image | 57 |
+| [龙11-014](../../../compiler-loong/origin/images/666f9538cc39d63e4b3bd1c92b1472860e8f4efdf3d4d3e293cf81480fcc1826.jpg) | [599](../../../compiler-loong/origin/compiler-loong-ch11.md#L599) | 11.3 | text_image | 57 |
+| [龙11-015](../../../compiler-loong/origin/images/52f0b75d7c179ed5664889aa853b0f13109c9c51dd800704b31d58f4e1c07c52.jpg) | [614](../../../compiler-loong/origin/compiler-loong-ch11.md#L614) | 11.3 | text_image | 57 |
+| [龙11-016](../../../compiler-loong/origin/images/77308f486e6772be164813782af1e9052eab2373686ff0f57ad15158334dcaa4.jpg) | [631](../../../compiler-loong/origin/compiler-loong-ch11.md#L631) | 11.3 | text_image | 57 |
+| [龙11-017](../../../compiler-loong/origin/images/1c3aa04f412bd2b2cb4c7427386b0258dad6a15586bc0b140170aa6c7f0fd938.jpg) | [711](../../../compiler-loong/origin/compiler-loong-ch11.md#L711) | 11.3 | text_image | 57 |
+| [龙11-018](../../../compiler-loong/origin/images/db8faeae7e8da3bdf9073ddc79b63f9cc2f2a20bbe07aafdc0e2f0682e0e83d5.jpg) | [741](../../../compiler-loong/origin/compiler-loong-ch11.md#L741) | 11.3 | 未标类别 | 57 |
+| [龙11-019](../../../compiler-loong/origin/images/5fcf718e107213b9dccb3d83e0aaaf51309d2428ae4a5019b17679313907bc94.jpg) | [755](../../../compiler-loong/origin/compiler-loong-ch11.md#L755) | 11.3 | text_image | 57 |
+| [龙11-020](../../../compiler-loong/origin/images/92998ae7d1812b2570a0b8be5bab0f1a977030ecd3852cc71056f048b6022e5c.jpg) | [784](../../../compiler-loong/origin/compiler-loong-ch11.md#L784) | 11.3 | 未标类别 | 57 |
+| [龙11-021](../../../compiler-loong/origin/images/f59473d439e2c53b052b462cefd8e3c6751d78fd62b7c7a31918880123e1bdfd.jpg) | [806](../../../compiler-loong/origin/compiler-loong-ch11.md#L806) | 11.3 | text_image | 57 |
+| [龙11-022](../../../compiler-loong/origin/images/ecc61c32bb5b29ec4e8ab6f77fb1607946c304529d38113865680bebf0b78b2c.jpg) | [818](../../../compiler-loong/origin/compiler-loong-ch11.md#L818) | 11.3 | text_image | 57 |
+| [龙11-023](../../../compiler-loong/origin/images/81a48721b66450229e13bab7e707853329ea7b2bb49cf9406fcfbfd9719c7088.jpg) | [830](../../../compiler-loong/origin/compiler-loong-ch11.md#L830) | 11.3 | text_image | 57 |
+| [龙11-024](../../../compiler-loong/origin/images/bc41e4a4540d45d28d9e85201b4887a3464d9e1c52d445f3085a47412429f4ef.jpg) | [1224](../../../compiler-loong/origin/compiler-loong-ch11.md#L1224) | 11.5 | text_image | 55 |
+| [龙11-025](../../../compiler-loong/origin/images/8d302da8d843a29863c6ddc670140f620c35e223fe2579b3c5f6da73ec465a64.jpg) | [1494](../../../compiler-loong/origin/compiler-loong-ch11.md#L1494) | 11.6 | 未标类别 | 57 |
+| [龙11-026](../../../compiler-loong/origin/images/750a49947100789a644b85f1bcd5eb64bba8543773cdce932f2344b9c7ef2baa.jpg) | [1520](../../../compiler-loong/origin/compiler-loong-ch11.md#L1520) | 11.6 | flowchart | 57 |
+| [龙11-027](../../../compiler-loong/origin/images/8fb966bcc5ea5ac9567e68096107f6ddbbe0d6c5359fae22c3d85442671f724c.jpg) | [1693](../../../compiler-loong/origin/compiler-loong-ch11.md#L1693) | 11.7 | text_image | 58 |
+| [龙11-028](../../../compiler-loong/origin/images/007942a056e73141c6180540fe164c4b57f53d8db788629f89c0b8ee8a723792.jpg) | [1731](../../../compiler-loong/origin/compiler-loong-ch11.md#L1731) | 11.7 | text_image | 58 |
+| [龙11-029](../../../compiler-loong/origin/images/1c435678bc45c593d09afff4b4750f06fe099c2522310006524ab2682cc35c77.jpg) | [1818](../../../compiler-loong/origin/compiler-loong-ch11.md#L1818) | 11.7 | flowchart | 58 |
+| [龙11-030](../../../compiler-loong/origin/images/338e129990c79a49775faf7c0ed4aba5cc7d86472902c266097015b0b9ae26d1.jpg) | [1844](../../../compiler-loong/origin/compiler-loong-ch11.md#L1844) | 11.7 | text_image | 58 |
+| [龙11-031](../../../compiler-loong/origin/images/519e3b8f4ee77fdc0bc868774a69a8a32e25b2df9fd3551b0772781c95526d12.jpg) | [1863](../../../compiler-loong/origin/compiler-loong-ch11.md#L1863) | 11.7 | scatter | 58 |
+| [龙11-032](../../../compiler-loong/origin/images/4a1909fcddde9be5ee312407f0057fd25923143e737abf7ca137041931b9f4eb.jpg) | [2066](../../../compiler-loong/origin/compiler-loong-ch11.md#L2066) | 11.7 | text_image | 58 |
+| [龙11-033](../../../compiler-loong/origin/images/10c303ef32e3f87727df4ae491411b37bcad781cddd0003da21e99da315d5611.jpg) | [2095](../../../compiler-loong/origin/compiler-loong-ch11.md#L2095) | 11.7 | text_image | 58 |
+| [龙11-034](../../../compiler-loong/origin/images/36e62ab0341f6cc8849ade109fdd83d6890f441e2f1f27f0d245b5cdc3a8725e.jpg) | [2221](../../../compiler-loong/origin/compiler-loong-ch11.md#L2221) | 11.7 | text_image | 58 |
+| [龙11-035](../../../compiler-loong/origin/images/fe3e8184d45c70b9e3905939174c2893d8b157567895e2bb9dfff47db733718a.jpg) | [2235](../../../compiler-loong/origin/compiler-loong-ch11.md#L2235) | 11.7 | text_image | 58 |
+| [龙11-036](../../../compiler-loong/origin/images/2874b966380092803378b63e1ec09012a33af931eb77725afccc172457cd7af0.jpg) | [2272](../../../compiler-loong/origin/compiler-loong-ch11.md#L2272) | 11.7 | text_image | 58 |
+| [龙11-037](../../../compiler-loong/origin/images/40cc6093de1f1fe63d5ebac84c6cb1424b097fe2f911e9b9022a48cad9c99434.jpg) | [2356](../../../compiler-loong/origin/compiler-loong-ch11.md#L2356) | 11.7 | text_image | 58 |
+| [龙11-038](../../../compiler-loong/origin/images/ee16ac08db849ece60fcaee1a2d4bef307b0338389cab3d7313f0f88246ecdba.jpg) | [2400](../../../compiler-loong/origin/compiler-loong-ch11.md#L2400) | 11.7 | 表内插图 | 58 |
+| [龙11-039](../../../compiler-loong/origin/images/a948eba4712de8c826f53e9dfec2b7b8431ae1ce0aed471e04c44537400f65e4.jpg) | [2400](../../../compiler-loong/origin/compiler-loong-ch11.md#L2400) | 11.7 | 表内插图 | 58 |
+| [龙11-040](../../../compiler-loong/origin/images/e01b9d0e3d42998781bead9f94bcb751fc72a881ed658a2597a8a8394f599295.jpg) | [2400](../../../compiler-loong/origin/compiler-loong-ch11.md#L2400) | 11.7 | 表内插图 | 58 |
+| [龙11-041](../../../compiler-loong/origin/images/a33de4a023ac7b1c48c118f84961657226372e72e31df2b51919d544df69db3d.jpg) | [2400](../../../compiler-loong/origin/compiler-loong-ch11.md#L2400) | 11.7 | 表内插图 | 58 |
+| [龙11-042](../../../compiler-loong/origin/images/3b892460b5531d7683664f63d802334e55a777c6d216921a127f2d72978ebe02.jpg) | [2400](../../../compiler-loong/origin/compiler-loong-ch11.md#L2400) | 11.7 | 表内插图 | 58 |
+| [龙11-043](../../../compiler-loong/origin/images/409617478540f706951db221468219263a1e0a4deeffe187cfd130178d3c3a4c.jpg) | [2400](../../../compiler-loong/origin/compiler-loong-ch11.md#L2400) | 11.7 | 表内插图 | 58 |
+| [龙11-044](../../../compiler-loong/origin/images/d29a6fe1362d1f4aaeb6851214e980d066d24bceda9f493a86ccf8c5a59e287c.jpg) | [2400](../../../compiler-loong/origin/compiler-loong-ch11.md#L2400) | 11.7 | 表内插图 | 58 |
+| [龙11-045](../../../compiler-loong/origin/images/996cc102f612d31415a77ede33801b0333d8c62d713e46894c4923f51293c5b8.jpg) | [2400](../../../compiler-loong/origin/compiler-loong-ch11.md#L2400) | 11.7 | 表内插图 | 58 |
+| [龙11-046](../../../compiler-loong/origin/images/5c801e868d097d0130228901b034efd710a1a70712a2890e1c93485f816175b1.jpg) | [2412](../../../compiler-loong/origin/compiler-loong-ch11.md#L2412) | 11.7 | 表内插图 | 58 |
+| [龙11-047](../../../compiler-loong/origin/images/c152e463f69f5200bd8ae5edb9f501c8881c3b87940b4e086c56f55ec1f5e0e6.jpg) | [2412](../../../compiler-loong/origin/compiler-loong-ch11.md#L2412) | 11.7 | 表内插图 | 58 |
+| [龙11-048](../../../compiler-loong/origin/images/f05abcce495c8f43c803ff3db1a88ca19fa31f6d79682c0b7ea1da78607643be.jpg) | [2412](../../../compiler-loong/origin/compiler-loong-ch11.md#L2412) | 11.7 | 表内插图 | 58 |
+| [龙11-049](../../../compiler-loong/origin/images/9fb3c58e190f42169107b11cadc9ac9a1aef50d17acb4d4f78b154bb5c52b1df.jpg) | [2412](../../../compiler-loong/origin/compiler-loong-ch11.md#L2412) | 11.7 | 表内插图 | 58 |
+| [龙11-050](../../../compiler-loong/origin/images/589524ce53cd32ccc04719fb320c56534d115b7d3c5e4d3266bd94d3299c0454.jpg) | [2412](../../../compiler-loong/origin/compiler-loong-ch11.md#L2412) | 11.7 | 表内插图 | 58 |
+| [龙11-051](../../../compiler-loong/origin/images/4fd3022531be326ebe9185721d734e3c6c906a4052654878dd1c7c679b1f94ed.jpg) | [2412](../../../compiler-loong/origin/compiler-loong-ch11.md#L2412) | 11.7 | 表内插图 | 58 |
+| [龙11-052](../../../compiler-loong/origin/images/4cf0d2e7577612ab6911ad1145584d4244a7207644790432dce71f3a076aeda1.jpg) | [2435](../../../compiler-loong/origin/compiler-loong-ch11.md#L2435) | 11.7 | text_image | 58 |
+| [龙11-053](../../../compiler-loong/origin/images/4fe88db224417b79b08df8a765032e4277746290f0332ad198006b58565434ac.jpg) | [2521](../../../compiler-loong/origin/compiler-loong-ch11.md#L2521) | 11.8 | text_image | 58 |
+| [龙11-054](../../../compiler-loong/origin/images/3ecd85c48d4a4ee41212bc4c541c37e7611019e40b0fac9cd0522e7935460d5f.jpg) | [2553](../../../compiler-loong/origin/compiler-loong-ch11.md#L2553) | 11.8 | text_image | 58 |
+| [龙11-055](../../../compiler-loong/origin/images/02de259a020bba0bcc36b5d24392e64185bdc78d91d73c401cfe33c7390803b4.jpg) | [2586](../../../compiler-loong/origin/compiler-loong-ch11.md#L2586) | 11.8 | 未标类别 | 58 |
+| [龙11-056](../../../compiler-loong/origin/images/40f59ffbc2cc51c6f829d12d12cf11968a9e25a997ef47e5c6dcb5280641b817.jpg) | [2608](../../../compiler-loong/origin/compiler-loong-ch11.md#L2608) | 11.8 | flowchart | 58 |
+| [龙11-057](../../../compiler-loong/origin/images/c4486b77bd24300b163ae01be867841bd12d81dc5f447da1087e718368653f61.jpg) | [2646](../../../compiler-loong/origin/compiler-loong-ch11.md#L2646) | 11.8 | text_image | 58 |
+| [龙11-058](../../../compiler-loong/origin/images/2086125dcaca126f881dfb6dcb097c6b6206c903d45262cc89807eb45becd569.jpg) | [2674](../../../compiler-loong/origin/compiler-loong-ch11.md#L2674) | 11.8 | flowchart | 58 |
+| [龙11-059](../../../compiler-loong/origin/images/43557af5eb052de6e9388a887ab03512478ebe126222ba1780bd57b77538c4bb.jpg) | [2711](../../../compiler-loong/origin/compiler-loong-ch11.md#L2711) | 11.8 | text_image | 58 |
+| [龙11-060](../../../compiler-loong/origin/images/600796ccf3a310965c8cbf5e071da52b3be498d578bbcfd3a6d2e43f80f0466f.jpg) | [2757](../../../compiler-loong/origin/compiler-loong-ch11.md#L2757) | 11.8 | text_image | 58 |
+| [龙11-061](../../../compiler-loong/origin/images/510872d4007276026c1d1f38248c438eb43d3bdd527ea6ff79c4eecb5ce75a34.jpg) | [2775](../../../compiler-loong/origin/compiler-loong-ch11.md#L2775) | 11.8 | text_image | 58 |
+| [龙11-062](../../../compiler-loong/origin/images/38f82cfb48a925f6bc75411af936b45ef71485c19c305303490207ed119ef0ee.jpg) | [2791](../../../compiler-loong/origin/compiler-loong-ch11.md#L2791) | 11.8 | text_image | 58 |
+| [龙11-063](../../../compiler-loong/origin/images/9ff7334993bc51c32fbaa999925a5e071d91cccefa6b1a93663707dbd10ce013.jpg) | [2855](../../../compiler-loong/origin/compiler-loong-ch11.md#L2855) | 11.9 | 未标类别 | 56 |
+| [龙11-064](../../../compiler-loong/origin/images/d5184b5230f5a361219f24f9a1f2ebf60187139be14031ac1edc49e6e9b8cad1.jpg) | [2876](../../../compiler-loong/origin/compiler-loong-ch11.md#L2876) | 11.9 | text_image | 56 |
+| [龙11-065](../../../compiler-loong/origin/images/5608df7c4b97fcce0c6056785ef48a3ef41600de962d73ae500f2049628599bb.jpg) | [2904](../../../compiler-loong/origin/compiler-loong-ch11.md#L2904) | 11.9 | text_image | 56 |
+| [龙11-066](../../../compiler-loong/origin/images/ad4c066baf3f174800c50df784ef20fb8a1f5c511dacbe0c642eeede2612c399.jpg) | [2941](../../../compiler-loong/origin/compiler-loong-ch11.md#L2941) | 11.9 | 未标类别 | 56 |
+| [龙11-067](../../../compiler-loong/origin/images/b5e864ee4088312e1ce3fa1f8e601c287a26e41c90528b9ac852ce4c1d67ef54.jpg) | [2981](../../../compiler-loong/origin/compiler-loong-ch11.md#L2981) | 11.9 | flowchart | 56 |
+| [龙11-068](../../../compiler-loong/origin/images/73361d55300b1f3ee28f42bab0571161b5dbc2bbd5366f3ceac6908d801cdc55.jpg) | [3315](../../../compiler-loong/origin/compiler-loong-ch11.md#L3315) | 11.9 | 未标类别 | 56 |
+| [龙11-069](../../../compiler-loong/origin/images/f3414fd4daf1dc20ff35e2993697aa53b4e525c3977b0d722e832a6d31044e90.jpg) | [3318](../../../compiler-loong/origin/compiler-loong-ch11.md#L3318) | 11.9 | flowchart | 56 |
+| [龙11-070](../../../compiler-loong/origin/images/edc90ac997f2c08ec52a9572c3e5abd48c0c3eb3dbd86a5b7267af9b72c45eea.jpg) | [3339](../../../compiler-loong/origin/compiler-loong-ch11.md#L3339) | 11.9 | flowchart | 56 |
+| [龙11-071](../../../compiler-loong/origin/images/d9e510c4eaee533584c0042679339d407aa7619614411b6e8910b5b6dc77dc1c.jpg) | [3376](../../../compiler-loong/origin/compiler-loong-ch11.md#L3376) | 11.9 | text_image | 56 |
+| [龙11-072](../../../compiler-loong/origin/images/c5d13a905ecfe15aea44b6cb92188373aa5bc443f7b372fd56a2ebd5ad047413.jpg) | [3584](../../../compiler-loong/origin/compiler-loong-ch11.md#L3584) | 11.10 | text_image | 57 |
+| [龙11-073](../../../compiler-loong/origin/images/789961165594558084755ccf15013024812d3dd51aa97a2617462037e60a450a.jpg) | [3678](../../../compiler-loong/origin/compiler-loong-ch11.md#L3678) | 11.10 | 未标类别 | 57 |
+| [龙11-074](../../../compiler-loong/origin/images/ff149e576bc5c83d1d46667975735818cc0f8d4c020f516db490fa50bbd2271f.jpg) | [3702](../../../compiler-loong/origin/compiler-loong-ch11.md#L3702) | 11.10 | text_image | 57 |
+| [龙11-075](../../../compiler-loong/origin/images/caeb7879aefeda725dd144472563c37fd5375effc41fa3d5408c6900aa4f8269.jpg) | [3716](../../../compiler-loong/origin/compiler-loong-ch11.md#L3716) | 11.10 | text_image | 57 |
+| [龙11-076](../../../compiler-loong/origin/images/fe8246e23bd72fb93fd52d983ee2a3028f44218b7682e8a659149b0e41ebc1f2.jpg) | [3735](../../../compiler-loong/origin/compiler-loong-ch11.md#L3735) | 11.10 | text_image | 57 |
+| [龙11-077](../../../compiler-loong/origin/images/d0564ff318b494225d37b02812dc1493de66e95938b26dcd9f0439ff2e87fe62.jpg) | [3753](../../../compiler-loong/origin/compiler-loong-ch11.md#L3753) | 11.10 | text_image | 57 |
+
+## [第 12 章](../../../compiler-loong/origin/compiler-loong-ch12.md) · 32 处
+
+| 原图 | 所在行 | 节号 | 来源标注 | 新书主题章 |
+|---|---:|---|---|---|
+| [龙12-001](../../../compiler-loong/origin/images/c1bf430d15f864a488a3e6e68daa7c3e15bd23bdf2bb7c3d80b4b4ede80de7f9.jpg) | [65](../../../compiler-loong/origin/compiler-loong-ch12.md#L65) | 12.1 | flowchart | 39 |
+| [龙12-002](../../../compiler-loong/origin/images/e86216adf84919b962f5905d4cd5d55f1a897f4cbea9640b6d8a3ce53b5513ea.jpg) | [87](../../../compiler-loong/origin/compiler-loong-ch12.md#L87) | 12.1 | flowchart | 39 |
+| [龙12-003](../../../compiler-loong/origin/images/788f25e60ac26ba4026b28101bfa63a1b0d51b0c4c93c4ec7eb2377b9b653579.jpg) | [116](../../../compiler-loong/origin/compiler-loong-ch12.md#L116) | 12.1 | text_image | 39 |
+| [龙12-004](../../../compiler-loong/origin/images/7a64cbec4477ba9a47ce0d576d7cf888d85fb66e2c0cab22d11cd7fc7ad3c30f.jpg) | [141](../../../compiler-loong/origin/compiler-loong-ch12.md#L141) | 12.1 | flowchart | 39 |
+| [龙12-005](../../../compiler-loong/origin/images/65d2fc29d01be199cf213ba7657c1876ddf78b51181a169f467f4c802dfcf4a0.jpg) | [183](../../../compiler-loong/origin/compiler-loong-ch12.md#L183) | 12.1 | text_image | 39 |
+| [龙12-006](../../../compiler-loong/origin/images/2dd8ac71ff357917641d9e4b4e644ffd03ce89c6cafade3524e8a537915cb9aa.jpg) | [204](../../../compiler-loong/origin/compiler-loong-ch12.md#L204) | 12.1 | text_image | 39 |
+| [龙12-007](../../../compiler-loong/origin/images/795f08f234d3851a5bd1a021976d1cdf616dc493c7438f2b01d5ce07587ac76b.jpg) | [241](../../../compiler-loong/origin/compiler-loong-ch12.md#L241) | 12.1 | text_image | 39 |
+| [龙12-008](../../../compiler-loong/origin/images/b7416739a55d62a66f167274a23fb6bf1d19c666f26d3bb15f6a1a56d5dcabef.jpg) | [279](../../../compiler-loong/origin/compiler-loong-ch12.md#L279) | 12.1 | text_image | 39 |
+| [龙12-009](../../../compiler-loong/origin/images/2d6a6792eaa1c645088537a60f9556efdfb8ab6974c30da24f04eac77c7a0b33.jpg) | [348](../../../compiler-loong/origin/compiler-loong-ch12.md#L348) | 12.1 | text_image | 39 |
+| [龙12-010](../../../compiler-loong/origin/images/c13328301e3bd9134747cdcc7f9eb462d6a4509db7dcabc5447169c8b645e7e8.jpg) | [382](../../../compiler-loong/origin/compiler-loong-ch12.md#L382) | 12.1 | text_image | 39 |
+| [龙12-011](../../../compiler-loong/origin/images/6a37fbdb60a6c3bdf4415b2de1e2796a097aac136d1d4a25a642a3b34ab0956c.jpg) | [587](../../../compiler-loong/origin/compiler-loong-ch12.md#L587) | 12.3 | 未标类别 | 39 |
+| [龙12-012](../../../compiler-loong/origin/images/464930fb13558659bd0a8a0d6c46cfcf27c117952deca123e34cf02552af1d2b.jpg) | [649](../../../compiler-loong/origin/compiler-loong-ch12.md#L649) | 12.3 | 未标类别 | 39 |
+| [龙12-013](../../../compiler-loong/origin/images/2105f58ac090c7213d64248e284cab4fdd8249ebe8c7a87136d89f9c0022cb80.jpg) | [675](../../../compiler-loong/origin/compiler-loong-ch12.md#L675) | 12.3 | text_image | 39 |
+| [龙12-014](../../../compiler-loong/origin/images/1a9a7d36fff0fe3727e725e28b8010ecc644210f1e6d38e273318d318f132d39.jpg) | [698](../../../compiler-loong/origin/compiler-loong-ch12.md#L698) | 12.3 | text_image | 39 |
+| [龙12-015](../../../compiler-loong/origin/images/b86eae65a50cd279dc412e99ce93a18c6ea4a2495b4ae2ef53f8b1c78559c047.jpg) | [731](../../../compiler-loong/origin/compiler-loong-ch12.md#L731) | 12.3 | text_image | 39 |
+| [龙12-016](../../../compiler-loong/origin/images/dbe6a852fc849b26ef7fb775f2f141641280cccc7bf00844c4b29f02efa34993.jpg) | [876](../../../compiler-loong/origin/compiler-loong-ch12.md#L876) | 12.3 | text_image | 39 |
+| [龙12-017](../../../compiler-loong/origin/images/49b5cc550b0c42ffa2bf10983e758d24ac4928e79abfbda52d523c302d5bf311.jpg) | [984](../../../compiler-loong/origin/compiler-loong-ch12.md#L984) | 12.4 | text_image | 38 |
+| [龙12-018](../../../compiler-loong/origin/images/442bdd3bd0586bd76f118982fa78b9eaf0dd867723d28f5d0063b75aa1e39767.jpg) | [1033](../../../compiler-loong/origin/compiler-loong-ch12.md#L1033) | 12.4 | text_image | 38 |
+| [龙12-019](../../../compiler-loong/origin/images/eec22b2353cf4dd69e6f6a0b4d8aa6c2ed72f39771805b19a02ea0c29aba547e.jpg) | [1059](../../../compiler-loong/origin/compiler-loong-ch12.md#L1059) | 12.4 | text_image | 38 |
+| [龙12-020](../../../compiler-loong/origin/images/8a8cf0ee91e47f9141542d46ae1d59d8d7b8cb089cfba2627561ec34ff7b9579.jpg) | [1084](../../../compiler-loong/origin/compiler-loong-ch12.md#L1084) | 12.4 | text_image | 38 |
+| [龙12-021](../../../compiler-loong/origin/images/9aee362a8dbcf76ba7963a087b4d5548ddf0623d55d58fb7f50648f0fe4b43a2.jpg) | [1122](../../../compiler-loong/origin/compiler-loong-ch12.md#L1122) | 12.4 | text_image | 38 |
+| [龙12-022](../../../compiler-loong/origin/images/b7b4417b922fa6da0c7853a107adac478b6cb83f72cfda897f62d8c2e623cc64.jpg) | [1152](../../../compiler-loong/origin/compiler-loong-ch12.md#L1152) | 12.4 | text_image | 38 |
+| [龙12-023](../../../compiler-loong/origin/images/44b9facb0411ac670ecce96f078ad9c0cbfecdb9e85b53e53c7f2509daa9fc50.jpg) | [1193](../../../compiler-loong/origin/compiler-loong-ch12.md#L1193) | 12.5 | text_image | 39 |
+| [龙12-024](../../../compiler-loong/origin/images/6e21a6659633e475c6ced6fb2f300041769c7d3351144b1609d9b8df1c36edfb.jpg) | [1232](../../../compiler-loong/origin/compiler-loong-ch12.md#L1232) | 12.5 | text_image | 39 |
+| [龙12-025](../../../compiler-loong/origin/images/e121381f2d8a116d5e993cf6bb219ddfaec729a8c360f36b8520cbdf6ca90b99.jpg) | [1371](../../../compiler-loong/origin/compiler-loong-ch12.md#L1371) | 12.6 | text_image | 38、39 |
+| [龙12-026](../../../compiler-loong/origin/images/cc7a0b9084fdb0631e6353d18f3655d90d280849837fed50104ef9e89200e12c.jpg) | [1399](../../../compiler-loong/origin/compiler-loong-ch12.md#L1399) | 12.6 | text_image | 38、39 |
+| [龙12-027](../../../compiler-loong/origin/images/2c33f8ab440604a3dc544e0a1405f60afb2afa481845beafb4d76b85ddf4b7a7.jpg) | [1449](../../../compiler-loong/origin/compiler-loong-ch12.md#L1449) | 12.7 | flowchart | 39 |
+| [龙12-028](../../../compiler-loong/origin/images/95fee74f1a45a01a1ffb43f82a494c84fe3daf2954218f93f3ab00ebe2b23ad7.jpg) | [1484](../../../compiler-loong/origin/compiler-loong-ch12.md#L1484) | 12.7 | flowchart | 39 |
+| [龙12-029](../../../compiler-loong/origin/images/b2b9965fc360c1f845540f101f50b28715ecfe0023f70802d97e067dfd94afbe.jpg) | [1502](../../../compiler-loong/origin/compiler-loong-ch12.md#L1502) | 12.7 | text_image | 39 |
+| [龙12-030](../../../compiler-loong/origin/images/ced0e5894cfc2f8fd707fe355b87d121cc23c2f531a816617289396f0ada0864.jpg) | [1579](../../../compiler-loong/origin/compiler-loong-ch12.md#L1579) | 12.7 | flowchart | 39 |
+| [龙12-031](../../../compiler-loong/origin/images/7774ca19bf9e80ad88620b1f81ccdfff94be1db895cd831bc16d0241ce6d134d.jpg) | [1594](../../../compiler-loong/origin/compiler-loong-ch12.md#L1594) | 12.7 | text_image | 39 |
+| [龙12-032](../../../compiler-loong/origin/images/f1e3d5a5a252e1ba4d4fdb894bb8b08d6428bdfc70010a8e16221b0488b61812.jpg) | [1607](../../../compiler-loong/origin/compiler-loong-ch12.md#L1607) | 12.7 | flowchart | 39 |

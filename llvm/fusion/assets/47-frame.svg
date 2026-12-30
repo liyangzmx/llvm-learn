@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 488" role="img" aria-labelledby="g47-frame-title g47-frame-desc">
+<title id="g47-frame-title">按字节对齐的三十二字节栈帧</title>
+<desc id="g47-frame-desc">从调整后的栈指针向高地址看，R4 与 LR 各占八字节，临时槽占四字节，四字节填充后数组才能按八字节对齐。</desc>
+<defs>
+<marker id="g47-frame-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="488" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">从新 SP 算起的 32 个字节</text>
+<text x="177" y="92" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">偏移</text>
+<text x="180" y="114" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">32</text>
+<path d="M204 108 L220 108" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="180" y="186" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">24</text>
+<path d="M204 180 L220 180" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="180" y="222" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">20</text>
+<path d="M204 216 L220 216" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="180" y="258" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">16</text>
+<path d="M204 252 L220 252" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="180" y="330" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">8</text>
+<path d="M204 324 L220 324" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="180" y="402" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">0</text>
+<path d="M204 396 L220 396" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<rect x="220" y="108" width="260" height="72" rx="0" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="350" y="151" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">8 字节数组</text>
+<rect x="220" y="180" width="260" height="36" rx="0" fill="white" stroke="#2d3142" stroke-width="2"/>
+<path d="M220 192 L232 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M220 204 L244 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M220 216 L256 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M232 216 L268 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M244 216 L280 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M256 216 L292 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M268 216 L304 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M280 216 L316 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M292 216 L328 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M304 216 L340 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M316 216 L352 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M328 216 L364 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M340 216 L376 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M352 216 L388 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M364 216 L400 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M376 216 L412 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M388 216 L424 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M400 216 L436 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M412 216 L448 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M424 216 L460 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M436 216 L472 180" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M448 216 L480 184" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M460 216 L480 196" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M472 216 L480 208" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<rect x="313" y="183" width="74" height="30" rx="2" fill="#f5f5f5" stroke="none" stroke-width="2"/>
+<text x="350" y="205" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">填充</text>
+<rect x="220" y="216" width="260" height="36" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="350" y="241" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">4 字节临时槽</text>
+<rect x="220" y="252" width="260" height="72" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="350" y="295" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">保存 LR</text>
+<rect x="220" y="324" width="260" height="72" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="350" y="367" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">保存 R4</text>
+<path d="M70 110 L70 390" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g47-frame-arrow)"/>
+<text x="70" y="92" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">旧 SP</text>
+<text x="70" y="418" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">新 SP</text>
+<text x="106" y="204" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">栈</text>
+<text x="106" y="229" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">增</text>
+<text x="106" y="254" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">长</text>
+<text x="106" y="279" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">方</text>
+<text x="106" y="304" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">向</text>
+<path d="M489 108 L560 108" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g47-frame-arrow)"/>
+<text x="576" y="115" text-anchor="start" style="fill:#2d3142" class="body" font-size="20" font-weight="600">旧 SP = 4096</text>
+<path d="M489 180 L560 180" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g47-frame-arrow)"/>
+<text x="576" y="187" text-anchor="start" style="fill:#2d3142" class="body" font-size="20" font-weight="600">数组起点 4088</text>
+<path d="M489 216 L560 216" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g47-frame-arrow)"/>
+<text x="576" y="223" text-anchor="start" style="fill:#2d3142" class="body" font-size="20" font-weight="600">下一空位 4084</text>
+<path d="M489 396 L560 396" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g47-frame-arrow)"/>
+<text x="576" y="403" text-anchor="start" style="fill:#2d3142" class="body" font-size="20" font-weight="600">新 SP = 4064</text>
+<text x="670" y="290" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">20 向上对齐至 24</text>
+<text x="670" y="326" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">补 4 字节，数组起点才是</text>
+<text x="670" y="352" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">8 的整数倍。</text>
+<path d="M32 428 L848 428" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="464" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">高地址在上，栈向低地址增长。箭头所指的地址都是字节边界。</text>
+</svg>

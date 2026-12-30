@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>插图册 · 杨的编译原理学习指南</title>
+<style>
+:root{color-scheme:light;--ink:#2d3142;--text:#4f5d75;--rule:#cfd5dd;--accent:#eb6c36}
+*{box-sizing:border-box}
+body{width:min(92%,880px);margin:0 auto;color:var(--ink);font:16px/1.65 system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif;background:white}
+header{margin:2.6rem 0 1.3rem}
+h1,h2,p,figure{margin:0}
+h1{font:700 clamp(1.5rem,4vw,2.25rem)/1.3 "Songti SC","Noto Serif CJK SC",serif;margin:.25rem 0 .7rem}
+h1 span{display:inline-block}
+h2{font-size:clamp(1.1rem,3vw,1.5rem);line-height:1.3;margin:.25rem 0 1rem}
+p,figcaption{color:var(--text)}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.25em}
+a:hover{color:#2e5aa8}
+:focus-visible{outline:3px solid #2e5aa8;outline-offset:3px}
+form{position:sticky;top:0;background:white;display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:1rem 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);z-index:1}
+select,input,button{border:1px solid #9da8b9;border-radius:5px;background:white;font:inherit;font-size:.94rem;color:inherit;min-width:0;height:2.5rem;padding:0 .6rem}
+select{max-width:100%}
+input[type=search]{flex:1 1 12rem;width:100%}
+label{display:flex;align-items:center;gap:.35rem;white-space:nowrap}
+input[type=checkbox]{accent-color:var(--ink);width:1.1rem;height:1.1rem;margin:0}
+button,label,select{cursor:pointer}
+button{background:var(--ink);color:white;border:0;padding:0 1rem}
+button:hover{background:#4f5d75}
+button:disabled{opacity:.5;cursor:default}
+output{font-variant-numeric:tabular-nums;margin-left:auto}
+figure{padding:2rem 0;border-bottom:1px solid var(--rule);scroll-margin-top:6rem;break-inside:avoid}
+.meta{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;color:var(--text);font-size:.9rem}
+.meta span{white-space:nowrap;font-variant-numeric:tabular-nums;border-left:4px solid var(--accent);padding-left:.6rem}
+.image,img{display:block;width:100%;height:auto}
+figcaption{margin-top:.9rem}
+.gray img{filter:grayscale(1)}
+.gray .meta span{border-color:var(--ink)}
+#empty{text-align:center;padding:4rem 0}
+@media(max-width:720px){
+ header{margin-top:1.5rem}form{position:static}select{width:100%}
+ figure{scroll-margin-top:1rem;padding:1.4rem 0}
+}
+@page{size:A4 landscape;margin:12mm}
+@media print{
+ body{width:auto;margin:0;print-color-adjust:exact}
+ header,form,#empty{display:none}
+ figure{padding:0;border:0;break-after:page}
+ .meta{font-size:10pt}.meta a{text-decoration:none}
+ h2{font-size:15pt;margin:1mm 0 3mm}
+ img{width:100%;height:144mm;object-fit:contain;object-position:center}
+ figcaption{margin-top:3mm;font-size:11pt;line-height:1.45}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>杨的编译原理学习指南<span>　插图册</span></h1>
+<p>点图可放大，点章名可打开 Markdown 原文。打印时每张选中的图独占一页，推荐使用 A4 横向。</p>
+</header>
+<form role="search">
+<select aria-label="按篇筛选" id="part">
+<option value="">全书十篇与实验</option>
+<!--PARTS-->
+</select>
+<input id="query" type="search" placeholder="搜索章号、图名或读图提示" aria-label="搜索章号、图名或读图提示">
+<label><input id="gray" type="checkbox">灰度预览</label>
+<output id="count" aria-live="polite"><!--COUNT--> 幅</output>
+<button type="button" id="print">打印选图</button>
+</form>
+<main>
+<p id="empty" hidden>没有符合条件的插图。请换个关键词或调整篇目。</p>
+<!--FIGURES-->
+</main>
+<script>
+const get=id=>document.getElementById(id)
+const figures=[...document.querySelectorAll('figure')]
+function filter(){
+  const term=get('query').value.trim().toLowerCase()
+  const chap=term.match(/^(?:第\s*)?(\d{1,2})\s*章?$/)
+  let total=0
+  for(const f of figures){
+    const match=chap ? Number(f.dataset.chapter)===Number(chap[1]) : f.textContent.toLowerCase().includes(term)
+    f.hidden=!(match && (!get('part').value || f.dataset.part===get('part').value))
+    if(!f.hidden)total++
+  }
+  get('count').value=total+' / '+figures.length+' 幅'
+  get('empty').hidden=total!==0
+  get('print').disabled=total===0
+}
+for(const id of ['part','query'])get(id).addEventListener('input',()=>{
+  filter()
+  if(window.scrollY>get('part').form.offsetTop)window.scrollTo(0,get('part').form.offsetTop)
+})
+get('gray').addEventListener('change',()=>document.body.classList.toggle('gray',get('gray').checked))
+get('print').addEventListener('click',()=>window.print())
+get('part').form.addEventListener('submit',e=>e.preventDefault())
+window.addEventListener('pageshow',()=>{
+  filter()
+  document.body.classList.toggle('gray',get('gray').checked)
+})
+</script>
+</body>
+</html>

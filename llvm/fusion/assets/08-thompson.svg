@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 416" role="img" aria-labelledby="g08-thompson-title g08-thompson-desc">
+<title id="g08-thompson-title">从 a 出发，继续读任意多个 b 或 c</title>
+<desc id="g08-thompson-desc">读 a 后可以沿空边跳到终态，也能在 b 和 c 间选择，每次读完回到选择点或结束。</desc>
+<defs>
+<marker id="g08-thompson-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="416" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">a(b|c)*    先读一个 a，再决定是否进入循环</text>
+<path d="M16 200 L36 200" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g08-thompson-arrow)"/>
+<path d="M84 200 L140 200" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g08-thompson-arrow)"/>
+<text x="112" y="188" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">a</text>
+<path d="M188 200 H244" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g08-thompson-arrow)" stroke-dasharray="8 6"/>
+<path d="M292 200 H348" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g08-thompson-arrow)" stroke-dasharray="8 6"/>
+<path d="M268 176 V96 Q268 88 276 88 H812 Q820 88 820 96 V176" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g08-thompson-arrow)" stroke-dasharray="8 6"/>
+<path d="M372 176 V148 Q372 140 380 140 H464" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g08-thompson-arrow)" stroke-dasharray="8 6"/>
+<path d="M512 140 L584 140" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g08-thompson-arrow)"/>
+<text x="548" y="128" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">b</text>
+<path d="M632 140 H692 Q700 140 700 148 V176" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g08-thompson-arrow)" stroke-dasharray="8 6"/>
+<path d="M372 224 V252 Q372 260 380 260 H464" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g08-thompson-arrow)" stroke-dasharray="8 6"/>
+<path d="M512 260 L584 260" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g08-thompson-arrow)"/>
+<text x="548" y="248" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">c</text>
+<path d="M632 260 H692 Q700 260 700 252 V224" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g08-thompson-arrow)" stroke-dasharray="8 6"/>
+<path d="M724 200 H796" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g08-thompson-arrow)" stroke-dasharray="8 6"/>
+<path d="M716 218 V316 Q716 324 708 324 H364 Q356 324 356 316 V218" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g08-thompson-arrow)" stroke-dasharray="8 6"/>
+<circle cx="60" cy="200" r="24" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="60" y="208" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">0</text>
+<circle cx="164" cy="200" r="24" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="164" y="208" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">1</text>
+<circle cx="268" cy="200" r="24" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="268" y="208" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">8</text>
+<circle cx="372" cy="200" r="24" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="372" y="208" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">6</text>
+<circle cx="488" cy="140" r="24" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="488" y="148" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">2</text>
+<circle cx="608" cy="140" r="24" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="608" y="148" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">3</text>
+<circle cx="488" cy="260" r="24" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="488" y="268" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">4</text>
+<circle cx="608" cy="260" r="24" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="608" y="268" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">5</text>
+<circle cx="700" cy="200" r="24" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="700" y="208" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">7</text>
+<circle cx="820" cy="200" r="24" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<circle cx="820" cy="200" r="18" fill="none" stroke="#2d3142" stroke-width="2"/>
+<text x="820" y="208" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">9</text>
+<path d="M32 356 L848 356" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="392" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">实线消耗所标字符，虚线为 ε 转移。8 直接到 9 时，括号里的部分重复零次。</text>
+</svg>

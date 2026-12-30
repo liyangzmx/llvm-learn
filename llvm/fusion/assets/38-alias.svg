@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 484" role="img" aria-labelledby="g38-alias-title g38-alias-desc">
+<title id="g38-alias-title">两次读取之间，写入的是哪个对象</title>
+<desc id="g38-alias-desc">p 和 q 各指一个对象时，写 q 不会改变 p 所读的 3。两者都指向 x 时，第二次读 p 获得 9。</desc>
+<defs>
+<marker id="g38-alias-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="484" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">两次读取之间，写入的是哪个对象</text>
+<path d="M440 78 L440 404" fill="none" stroke="#bfc0c0" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="220" y="94" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">地址不同</text>
+<rect x="66.0" y="127.0" width="112" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="122" y="159.16" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">p</text>
+<path d="M122 175 L122 258" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g38-alias-arrow)"/>
+<rect x="262.0" y="127.0" width="112" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="318" y="159.16" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">q</text>
+<path d="M318 175 L318 258" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g38-alias-arrow)"/>
+<rect x="43.0" y="258.0" width="158" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="122" y="293.48" text-anchor="middle" style="fill:#2d3142" class="code" font-size="22" font-weight="600">x = 3</text>
+<rect x="239.0" y="258.0" width="158" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="318" y="293.48" text-anchor="middle" style="fill:#2d3142" class="code" font-size="22" font-weight="600">y = 9</text>
+<text x="220" y="353" text-anchor="middle" style="fill:#2d3142" class="code" font-size="22" font-weight="600">*p : 3 → 3</text>
+<text x="220" y="392" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">返回 0，仍读到原值</text>
+<text x="658" y="94" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">指向同一对象</text>
+<rect x="504.0" y="127.0" width="112" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="560" y="159.16" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">p</text>
+<path d="M560 175 L560 258" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g38-alias-arrow)"/>
+<rect x="700.0" y="127.0" width="112" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="756" y="159.16" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">q</text>
+<path d="M756 175 L756 208 Q756 216 748 216 L604 216 Q596 216 596 224 L596 258" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g38-alias-arrow)"/>
+<rect x="481.0" y="258.0" width="158" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="560" y="293.48" text-anchor="middle" style="fill:#2d3142" class="code" font-size="22" font-weight="600">x = 9</text>
+<rect x="677.0" y="258.0" width="158" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="756" y="293.48" text-anchor="middle" style="fill:#2d3142" class="code" font-size="22" font-weight="600">y = 4</text>
+<text x="658" y="353" text-anchor="middle" style="fill:#2d3142" class="code" font-size="22" font-weight="600">*p : 3 → 9</text>
+<text x="658" y="392" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">返回 1，读到不同的值</text>
+<path d="M32 424 L848 424" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="460" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">两边开始时都取 x = 3、y = 4。粗箭头表示通过 q 写入 9，浅底标出被改写的对象。</text>
+</svg>

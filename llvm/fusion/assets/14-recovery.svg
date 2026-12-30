@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 506" role="img" aria-labelledby="g14-recovery-title g14-recovery-desc">
+<title id="g14-recovery-title">所缺的右方括号能插在哪里</title>
+<desc id="g14-recovery-desc">a[i 大于 0 缺右方括号。在 i 后补成先取下标，再比较。在 0 后补成先比较，再取下标。对下标 2 和示例数组，前者为假后者为真。</desc>
+<defs>
+<marker id="g14-recovery-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="506" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">只差一个 ]，却能得到两种合法的条件</text>
+<rect x="305" y="77" width="270" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="440" y="110" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">if (a[i &gt; 0)</text>
+<path d="M440 130 V146 H222 V184" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g14-recovery-arrow)"/>
+<path d="M440 130 V146 H658 V184" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g14-recovery-arrow)"/>
+<circle cx="440" cy="146" r="4" fill="#4f5d75"/>
+<text x="66" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">i</text>
+<text x="92" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">f</text>
+<text x="118" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600"> </text>
+<text x="144" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">(</text>
+<text x="170" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">a</text>
+<text x="196" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">[</text>
+<text x="222" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">i</text>
+<rect x="235" y="187" width="26" height="40" rx="3" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="248" y="215" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="23" font-weight="600">]</text>
+<text x="274" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600"> </text>
+<text x="300" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">&gt;</text>
+<text x="326" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600"> </text>
+<text x="352" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">0</text>
+<text x="378" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">)</text>
+<path d="M222 278 L222 309" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g14-recovery-arrow)"/>
+<text x="222" y="267" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">a[2] 取出 0</text>
+<path d="M222 346 L222 377" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g14-recovery-arrow)"/>
+<text x="222" y="335" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">0 &gt; 0 不成立</text>
+<text x="222" y="403" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">条件为假</text>
+<text x="502" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">i</text>
+<text x="528" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">f</text>
+<text x="554" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600"> </text>
+<text x="580" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">(</text>
+<text x="606" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">a</text>
+<text x="632" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">[</text>
+<text x="658" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">i</text>
+<text x="684" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600"> </text>
+<text x="710" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">&gt;</text>
+<text x="736" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600"> </text>
+<text x="762" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">0</text>
+<rect x="775" y="187" width="26" height="40" rx="3" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="788" y="215" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="23" font-weight="600">]</text>
+<text x="814" y="215" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">)</text>
+<path d="M658 278 L658 309" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g14-recovery-arrow)"/>
+<text x="658" y="267" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">2 &gt; 0 得到 1</text>
+<path d="M658 346 L658 377" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g14-recovery-arrow)"/>
+<text x="658" y="335" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">a[1] 取出 −2</text>
+<text x="658" y="403" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">条件为真</text>
+<path d="M440 178 L440 416" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<path d="M32 446 L848 446" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="482" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">这里取 i = 2，数组是 {3, −2, 0, 5}。框出的是补入的 ]。相同编辑次数不能保证相同语义。</text>
+</svg>

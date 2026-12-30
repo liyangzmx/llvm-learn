@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 540" role="img" aria-labelledby="g35-pre-title g35-pre-desc">
+<title id="g35-pre-title">两条路都算过，汇合后就能直接复用</title>
+<desc id="g35-pre-desc">改写之前真路径在 B 与 D 计算两次 a 加 b。改写后 B、C 分别准备临时值 t，D 只读取 t，两条路各算一次。</desc>
+<defs>
+<marker id="g35-pre-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="540" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">两条路都算过，汇合后就能直接复用</text>
+<path d="M440 78 L440 460" fill="none" stroke="#bfc0c0" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="218" y="92" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">原程序</text>
+<rect x="128.0" y="118.0" width="180" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="218" y="151.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">A  ·  c ?</text>
+<path d="M168 170 L168 189 Q168 197 160 197 L128 197 Q120 197 120 205 L120 231" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g35-pre-arrow)"/>
+<text x="86" y="206" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">真</text>
+<rect x="33" y="231" width="174" height="98" rx="10" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="120" y="258" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">B</text>
+<text x="120" y="288" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">u = a + b</text>
+<text x="120" y="314" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">y = u × u</text>
+<path d="M120 329 L120 343 Q120 351 128 351 L148 351 Q156 351 156 359 L156 380" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g35-pre-arrow)"/>
+<path d="M268 170 L268 189 Q268 197 276 197 L308 197 Q316 197 316 205 L316 231" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g35-pre-arrow)"/>
+<text x="350" y="206" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">假</text>
+<rect x="229" y="231" width="174" height="98" rx="10" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="316" y="258" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">C</text>
+<text x="316" y="314" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">y = 0</text>
+<path d="M316 329 L316 343 Q316 351 308 351 L288 351 Q280 351 280 359 L280 380" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g35-pre-arrow)"/>
+<rect x="48.0" y="380.0" width="340" height="54" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="218" y="414.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">D  ·  z = (a + b) + y</text>
+<text x="218" y="463" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">真路 2 次，假路 1 次</text>
+<text x="660" y="92" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">消除部分冗余后</text>
+<rect x="570.0" y="118.0" width="180" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="660" y="151.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">A  ·  c ?</text>
+<path d="M610 170 L610 189 Q610 197 602 197 L570 197 Q562 197 562 205 L562 231" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g35-pre-arrow)"/>
+<text x="528" y="206" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">真</text>
+<rect x="475" y="231" width="174" height="98" rx="10" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="562" y="258" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">B</text>
+<text x="562" y="288" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">t = a + b</text>
+<text x="562" y="314" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">y = t × t</text>
+<path d="M562 329 L562 343 Q562 351 570 351 L590 351 Q598 351 598 359 L598 380" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g35-pre-arrow)"/>
+<path d="M710 170 L710 189 Q710 197 718 197 L750 197 Q758 197 758 205 L758 231" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g35-pre-arrow)"/>
+<text x="792" y="206" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">假</text>
+<rect x="671" y="231" width="174" height="98" rx="10" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="758" y="258" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">C</text>
+<text x="758" y="288" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">t = a + b</text>
+<text x="758" y="314" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">y = 0</text>
+<path d="M758 329 L758 343 Q758 351 750 351 L730 351 Q722 351 722 359 L722 380" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g35-pre-arrow)"/>
+<rect x="490.0" y="380.0" width="340" height="54" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="660" y="414.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">D  ·  z = t + y</text>
+<text x="660" y="463" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">真路 1 次，假路 1 次</text>
+<path d="M32 480 L848 480" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="516" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">对比真路 B 和假路 C。判断收益时要数一条路径上实际计算了几次 a + b。</text>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 436" role="img" aria-labelledby="g52-dispatch-title g52-dispatch-desc">
+<title id="g52-dispatch-title">一处动态调用，两个方法实现</title>
+<desc id="g52-dispatch-desc">两个接收者都从第零槽得到函数地址。方法使用接收者自己的字段，分别给出三和十五。</desc>
+<defs>
+<marker id="g52-dispatch-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="436" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">分派选择了代码，接收者提供了数据</text>
+<text x="136" y="104" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">接收者</text>
+<text x="424" y="104" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">表的第 0 槽</text>
+<text x="724" y="104" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">方法入口与结果</text>
+<rect x="52" y="138" width="168" height="60" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="136" y="175" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">&amp;a</text>
+<rect x="312" y="138" width="224" height="60" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="424" y="175" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">normal[0]</text>
+<rect x="616" y="138" width="216" height="60" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="724" y="175" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">base_score</text>
+<path d="M220 168 L312 168" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g52-dispatch-arrow)"/>
+<path d="M536 168 L616 168" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g52-dispatch-arrow)"/>
+<text x="724" y="228" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">3</text>
+<rect x="52" y="258" width="168" height="60" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="136" y="295" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">&amp;b.base</text>
+<rect x="312" y="258" width="224" height="60" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="424" y="295" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">round_ops[0]</text>
+<rect x="616" y="258" width="216" height="60" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="724" y="295" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">disk_score</text>
+<path d="M220 288 L312 288" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g52-dispatch-arrow)"/>
+<path d="M536 288 L616 288" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g52-dispatch-arrow)"/>
+<text x="724" y="348" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">3 × 5 = 15</text>
+<text x="136" y="228" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">weight = 3</text>
+<text x="136" y="348" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">weight = 3, radius = 5</text>
+<path d="M32 376 L848 376" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="412" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">两次调用的形参都是 Shape 指针，实际入口取决于对象保存的 ops。</text>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 356" role="img" aria-labelledby="g51-barrier-title g51-barrier-desc">
+<title id="g51-barrier-title">为何黑对象的新引用不能悄悄写入</title>
+<desc id="g51-barrier-desc">A 已经扫描过。当它接手 C 指向 D 的唯一引用后，若不补登记，尚未扫描的 D 将被漏掉。</desc>
+<defs>
+<marker id="g51-barrier-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="356" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">一条边换了起点，扫描器还会见到 D 吗？</text>
+<text x="216" y="104" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">写入之前</text>
+<rect x="40" y="176" width="72" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="76" y="211" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">A</text>
+<text x="76" y="264" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">已扫</text>
+<rect x="184" y="176" width="72" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="220" y="211" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">C</text>
+<text x="220" y="264" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">待扫</text>
+<rect x="328" y="176" width="72" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="364" y="211" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">D</text>
+<text x="364" y="264" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">未发现</text>
+<path d="M256 204 L328 204" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g51-barrier-arrow)"/>
+<text x="660" y="104" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">先新增 A → D，再删除 C → D</text>
+<rect x="484" y="176" width="72" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="520" y="211" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">A</text>
+<text x="520" y="264" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">已扫</text>
+<rect x="628" y="176" width="72" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="664" y="211" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">C</text>
+<text x="664" y="264" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">待扫</text>
+<rect x="772" y="176" width="72" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="808" y="211" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">D</text>
+<text x="808" y="264" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">未发现</text>
+<path d="M520 176 V144 Q520 136 528 136 H800 Q808 136 808 144 V176" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g51-barrier-arrow)"/>
+<path d="M700 204 L772 204" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="736" y="212" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">×</text>
+<path d="M440 80 L440 272" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<path d="M32 296 L848 296" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="332" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">只追踪 C 的后继会漏掉 D。插入屏障可以在 A 指向 D 时，把 D 也列为待扫描。</text>
+</svg>

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 424" role="img" aria-labelledby="g13-pop-title g13-pop-desc">
+<title id="g13-pop-title">归约要从旧路径的起点查 GOTO</title>
+<desc id="g13-pop-desc">用 T 乘 v 归约为 T 时，弹掉三对符号和状态。剩余栈顶为 4，沿 T 转到 6，不从 7 查找。</desc>
+<defs>
+<marker id="g13-pop-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="424" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">规则 3    用一条 T 边代替三条旧边</text>
+<path d="M76 157 L76 338" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<path d="M218 157 L218 338" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<path d="M360 157 L360 338" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<path d="M103 129 L191 129" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-pop-arrow)"/>
+<text x="147" y="113" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">E</text>
+<path d="M245 129 L333 129" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-pop-arrow)"/>
+<text x="289" y="113" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">−</text>
+<path d="M387 129 L475 129" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-pop-arrow)"/>
+<text x="431" y="113" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">T</text>
+<path d="M529 129 L617 129" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-pop-arrow)"/>
+<text x="573" y="113" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">*</text>
+<path d="M671 129 L759 129" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-pop-arrow)"/>
+<text x="715" y="113" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">v</text>
+<circle cx="76" cy="129" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="76" y="137" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">0</text>
+<circle cx="218" cy="129" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="218" y="137" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">1</text>
+<circle cx="360" cy="129" r="26" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="360" y="137" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">4</text>
+<circle cx="502" cy="129" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="502" y="137" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">6</text>
+<circle cx="644" cy="129" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="644" y="137" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">5</text>
+<circle cx="786" cy="129" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="786" y="137" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">7</text>
+<path d="M103 309 L191 309" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-pop-arrow)"/>
+<text x="147" y="293" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">E</text>
+<path d="M245 309 L333 309" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-pop-arrow)"/>
+<text x="289" y="293" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">−</text>
+<path d="M387 309 L475 309" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-pop-arrow)"/>
+<text x="431" y="293" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">T</text>
+<circle cx="76" cy="309" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="76" y="317" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">0</text>
+<circle cx="218" cy="309" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="218" y="317" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">1</text>
+<circle cx="360" cy="309" r="26" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="360" y="317" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">4</text>
+<circle cx="502" cy="309" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="502" y="317" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">6</text>
+<path d="M412 180 v10 H815 v-10" fill="none" stroke="#eb6c36" stroke-width="3" stroke-linejoin="round"/>
+<text x="612" y="224" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">弹掉 T 6、* 5、v 7</text>
+<rect x="154" y="205" width="128" height="32" rx="0" fill="#f5f5f5" stroke="none" stroke-width="2"/>
+<text x="218" y="229" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">原样保留</text>
+<path d="M816 216 V302 H565" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-pop-arrow)"/>
+<text x="687" y="286" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">GOTO(4, T) = 6</text>
+<path d="M32 364 L848 364" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="400" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">左边的前缀保持不变。先恢复状态 4，再压入 T 和状态 6。输入位置始终没动。</text>
+</svg>

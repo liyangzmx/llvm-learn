@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 384" role="img" aria-labelledby="g45-color-title g45-color-desc">
+<title id="g45-color-title">溢出并合并前后的冲突图</title>
+<desc id="g45-color-desc">左图的 a、b、c 构成三角形。拆短 c 并合并复制后只剩两条冲突边和一个孤立点。</desc>
+<defs>
+<marker id="g45-color-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="384" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">原冲突图</text>
+<text x="492" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="20" font-weight="600">把 c 暂存到栈上，再合并 t 和 x</text>
+<path d="M440 28 L440 292" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M96 112 L224 192" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M96 272 L224 192" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M96 112 L96 272" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M348 112 L224 192" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M348 272 L224 192" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M348 112 L348 272" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<circle cx="96" cy="112" r="28" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="96" y="120" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">a</text>
+<circle cx="96" cy="272" r="28" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="96" y="280" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">b</text>
+<circle cx="224" cy="192" r="28" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="224" y="200" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">c</text>
+<circle cx="348" cy="112" r="28" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="348" y="120" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">t</text>
+<circle cx="348" cy="272" r="28" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="348" y="280" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">x</text>
+<text x="400" y="200" text-anchor="middle" style="fill:#2d3142" class="body" font-size="16" font-weight="400">复制</text>
+<path d="M532 112 L532 272" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M784 112 L784 272" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="532" cy="112" r="28" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="532" y="120" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">a</text>
+<circle cx="532" cy="272" r="28" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="532" y="280" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">b</text>
+<circle cx="656" cy="192" r="28" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="656" y="200" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">c₁</text>
+<circle cx="784" cy="112" r="28" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="784" y="120" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">q</text>
+<circle cx="784" cy="272" r="28" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="784" y="280" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">c₂</text>
+<path d="M32 324 L848 324" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="360" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">实线表示不能同色，虚线表示倾向同色。c₁ 用于写出，c₂ 用于重载，q 代表 t 和 x。</text>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 384" role="img" aria-labelledby="g02-interfaces-title g02-interfaces-desc">
+<title id="g02-interfaces-title">公共接口怎样减少重复实现</title>
+<desc id="g02-interfaces-desc">两套前端经由共同的中间表示连到三套后端。语言差异仍要在前端翻译时明确表示。</desc>
+<defs>
+<marker id="g02-interfaces-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="384" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">两种语言，三类机器，一份公共约定</text>
+<text x="144" y="104" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">源程序</text>
+<text x="440" y="104" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">公共表示</text>
+<text x="736" y="104" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">目标代码</text>
+<path d="M236 164 H284 Q292 164 292 172 V180 Q292 188 300 188 H348" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g02-interfaces-arrow)"/>
+<path d="M236 260 H284 Q292 260 292 252 V244 Q292 236 300 236 H348" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g02-interfaces-arrow)"/>
+<path d="M532 188 H572 Q580 188 580 180 V148 Q580 140 588 140 H644" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g02-interfaces-arrow)"/>
+<path d="M532 236 H572 Q580 236 580 244 V276 Q580 284 588 284 H644" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g02-interfaces-arrow)"/>
+<path d="M532 212 L644 212" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g02-interfaces-arrow)"/>
+<rect x="52" y="136" width="184" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="144" y="171" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">语言 A</text>
+<rect x="52" y="232" width="184" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="144" y="267" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">语言 B</text>
+<rect x="644" y="112" width="184" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="736" y="147" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">机器 1</text>
+<rect x="644" y="184" width="184" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="736" y="219" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">机器 2</text>
+<rect x="644" y="256" width="184" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="736" y="291" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">机器 3</text>
+<rect x="348" y="162" width="184" height="100" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="440" y="219" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">IR</text>
+<path d="M32 324 L848 324" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="360" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">每套前端都按同一套规则表达计算。特殊语义仍要显式编码，不能在接口处丢掉。</text>
+</svg>

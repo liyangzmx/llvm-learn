@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 558" role="img" aria-labelledby="g39-bdd-title g39-bdd-desc">
+<title id="g39-bdd-title">读两位就能判断它们是否相等</title>
+<desc id="g39-bdd-desc">根节点先测试 v，选择节点 2 或 3 再测试 o。输入 0、0 和 1、1 到终端 1，另两种到终端 0。</desc>
+<defs>
+<marker id="g39-bdd-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="558" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">读两位就能判断它们是否相等</text>
+<path d="M548 75 L548 482" fill="none" stroke="#bfc0c0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M234 140 L160 140 Q152 140 152 148 L152 206" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g39-bdd-arrow)" stroke-dasharray="8 6"/>
+<path d="M310 140 L382 140 Q390 140 390 148 L390 206" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g39-bdd-arrow)"/>
+<text x="176" y="121" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">0</text>
+<text x="368" y="121" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">1</text>
+<path d="M114 244 L74 244 Q66 244 66 252 L66 436 Q66 444 74 444 L112 444" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g39-bdd-arrow)" stroke-dasharray="8 6"/>
+<path d="M428 244 L472 244 Q480 244 480 252 L480 436 Q480 444 472 444 L430 444" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g39-bdd-arrow)"/>
+<path d="M190 244 L214 244 Q222 244 222 252 L222 314 Q222 322 230 322 L356 322 Q364 322 364 330 L364 416" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g39-bdd-arrow)"/>
+<path d="M352 244 H318 Q310 244 310 252 V310 C294 310 294 334 310 334 V360 Q310 368 302 368 H188 Q180 368 180 376 V416" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g39-bdd-arrow)" stroke-dasharray="8 6"/>
+<text x="86" y="231" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">0</text>
+<text x="460" y="231" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">1</text>
+<text x="208" y="231" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">1</text>
+<text x="328" y="231" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">0</text>
+<circle cx="272" cy="140" r="38" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="272" y="148" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">v</text>
+<circle cx="152" cy="244" r="38" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="152" y="252" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">o</text>
+<circle cx="390" cy="244" r="38" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="390" y="252" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">o</text>
+<text x="272" y="84" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">节点 4</text>
+<text x="96" y="187" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">节点 2</text>
+<text x="446" y="187" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">节点 3</text>
+<rect x="112.0" y="416.0" width="80" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="152" y="452.84" text-anchor="middle" style="fill:#2d3142" class="code" font-size="26" font-weight="600">1</text>
+<rect x="350.0" y="416.0" width="80" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="390" y="452.84" text-anchor="middle" style="fill:#2d3142" class="code" font-size="26" font-weight="600">0</text>
+<text x="704" y="123" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">试走输入 (1, 0)</text>
+<text x="584" y="200" text-anchor="start" style="fill:#2d3142" class="body" font-size="22" font-weight="600">先读 v = 1</text>
+<text x="584" y="240" text-anchor="start" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">从节点 4 走实线到 3。</text>
+<text x="584" y="306" text-anchor="start" style="fill:#2d3142" class="body" font-size="22" font-weight="600">再读 o = 0</text>
+<text x="584" y="346" text-anchor="start" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">从节点 3 走虚线到 0。</text>
+<text x="584" y="412" text-anchor="start" style="fill:#2d3142" class="body" font-size="22" font-weight="600">结果为假</text>
+<text x="584" y="452" text-anchor="start" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">两位不同，关系不成立。</text>
+<path d="M32 498 L848 498" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="534" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">圆圈测试变量，方框给出结果。取 0 沿虚线，取 1 沿实线。交叉处没有新节点。</text>
+</svg>

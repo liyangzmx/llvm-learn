@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 530" role="img" aria-labelledby="g10-recursion-title g10-recursion-desc">
+<title id="g10-recursion-title">读完下标 i 后，哪一层消费右方括号</title>
+<desc id="g10-recursion-desc">处理 a[i] 时，外层 parseP 发起子调用。最内层读完 i 后，四层调用共用右方括号，只有外层 parseP 真正消费它。</desc>
+<defs>
+<marker id="g10-recursion-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="530" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">a[i]    谁来读右方括号？</text>
+<rect x="57" y="77" width="166" height="50" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="140" y="109" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">外层 parseP</text>
+<path d="M140 128 L140 427" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<rect x="257" y="77" width="166" height="50" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="340" y="109" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">parseE</text>
+<path d="M340 128 L340 427" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<rect x="452" y="77" width="166" height="50" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="535" y="109" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">parseT</text>
+<path d="M535 128 L535 427" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<rect x="647" y="77" width="166" height="50" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="730" y="109" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">内层 parseP</text>
+<path d="M730 128 L730 427" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<path d="M140 170 L338 170" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g10-recursion-arrow)"/>
+<text x="240" y="158" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">已读 a[</text>
+<circle cx="140" cy="170" r="4" fill="#4f5d75"/>
+<path d="M340 216 L533 216" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g10-recursion-arrow)"/>
+<text x="437" y="204" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">分析一项</text>
+<circle cx="340" cy="216" r="4" fill="#4f5d75"/>
+<path d="M535 262 L728 262" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g10-recursion-arrow)"/>
+<text x="632" y="250" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">分析因子</text>
+<circle cx="535" cy="262" r="4" fill="#4f5d75"/>
+<path d="M730 320 L537 320" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g10-recursion-arrow)" stroke-dasharray="8 6"/>
+<text x="632" y="308" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="19" font-weight="600">读完 i</text>
+<circle cx="730" cy="320" r="4" fill="#4f5d75"/>
+<path d="M535 366 L342 366" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g10-recursion-arrow)" stroke-dasharray="8 6"/>
+<text x="437" y="354" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="19" font-weight="600">返回 i</text>
+<circle cx="535" cy="366" r="4" fill="#4f5d75"/>
+<path d="M340 412 L142 412" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g10-recursion-arrow)" stroke-dasharray="8 6"/>
+<text x="240" y="400" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="19" font-weight="600">返回 i</text>
+<circle cx="340" cy="412" r="4" fill="#4f5d75"/>
+<rect x="593" y="349" width="230" height="68" rx="8" fill="#fff" stroke="#bfc0c0" stroke-width="2"/>
+<text x="708" y="375" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">三次返回期间</text>
+<text x="708" y="403" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">向前看都是 ]</text>
+<rect x="45" y="241" width="192" height="79" rx="8" fill="#fff0e8" stroke="#4f5d75" stroke-width="2"/>
+<text x="141" y="273" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">等待下标</text>
+<text x="141" y="303" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="400">保留基址 a</text>
+<path d="M140 416 L140 438" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g10-recursion-arrow)"/>
+<text x="254" y="444" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">消费 ]</text>
+<path d="M32 470 L848 470" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="506" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">从上往下读。实线发起调用，虚线向左交还结果，外层最后构成 Index(a,i)。</text>
+</svg>

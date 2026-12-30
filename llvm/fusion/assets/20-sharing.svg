@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 440" role="img" aria-labelledby="g20-sharing-title g20-sharing-desc">
+<title id="g20-sharing-title">从表达式树到共享节点</title>
+<desc id="g20-sharing-desc">左边重复求两个和，右边只算一次，两条使用边分别提供乘法的左操作数与右操作数。</desc>
+<defs>
+<marker id="g20-sharing-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="440" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">树    同一写法出现两次</text>
+<text x="496" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">DAG    一个和，两次使用</text>
+<path d="M440 28 L440 348" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M88 292 V264 Q88 256 96 256 H116 Q124 256 124 248 V232" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g20-sharing-arrow)"/>
+<path d="M184 292 V264 Q184 256 176 256 H156 Q148 256 148 248 V232" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g20-sharing-arrow)"/>
+<path d="M136 180 V164 Q136 156 144 156 H208 Q216 156 216 148 V126" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g20-sharing-arrow)"/>
+<path d="M280 292 V264 Q280 256 288 256 H308 Q316 256 316 248 V232" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g20-sharing-arrow)"/>
+<path d="M376 292 V264 Q376 256 368 256 H348 Q340 256 340 248 V232" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g20-sharing-arrow)"/>
+<path d="M328 180 V164 Q328 156 320 156 H256 Q248 156 248 148 V126" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g20-sharing-arrow)"/>
+<circle cx="88" cy="320" r="24" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="88" y="328" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">a</text>
+<circle cx="184" cy="320" r="24" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="184" y="328" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">b</text>
+<circle cx="136" cy="208" r="28" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="136" y="216" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">+</text>
+<circle cx="280" cy="320" r="24" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="280" y="328" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">a</text>
+<circle cx="376" cy="320" r="24" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="376" y="328" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">b</text>
+<circle cx="328" cy="208" r="28" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="328" y="216" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">+</text>
+<path d="M608 292 V264 Q608 256 616 256 H636 Q644 256 644 248 V232" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g20-sharing-arrow)"/>
+<circle cx="608" cy="320" r="24" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="608" y="328" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">a</text>
+<path d="M704 292 V264 Q704 256 696 256 H676 Q668 256 668 248 V232" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g20-sharing-arrow)"/>
+<circle cx="704" cy="320" r="24" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="704" y="328" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">b</text>
+<circle cx="656" cy="208" r="28" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="656" y="216" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">+</text>
+<circle cx="232" cy="104" r="28" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="232" y="112" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">×</text>
+<circle cx="656" cy="104" r="28" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="656" y="112" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">×</text>
+<path d="M640 185 L640 128" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g20-sharing-arrow)"/>
+<path d="M672 185 L672 128" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g20-sharing-arrow)"/>
+<text x="592" y="164" text-anchor="middle" style="fill:#2d3142" class="body" font-size="16" font-weight="400">左输入</text>
+<text x="720" y="164" text-anchor="middle" style="fill:#2d3142" class="body" font-size="16" font-weight="400">右输入</text>
+<path d="M32 380 L848 380" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="416" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">箭头由操作数指向使用者。乘法仍需要两个输入位置。</text>
+</svg>

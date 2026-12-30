@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 370" role="img" aria-labelledby="g16-dependency-title g16-dependency-desc">
+<title id="g16-dependency-title">综合属性的计算依赖</title>
+<desc id="g16-dependency-desc">数字九经 T 与 E 层传播。九和五共同得到四，再由四和二共同得到二。箭头由已知值指向依赖它的结果。</desc>
+<defs>
+<marker id="g16-dependency-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="370" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">9 − 5 − 2    哪些属性必须先算？</text>
+<rect x="32" y="94" width="140" height="72" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="102" y="123" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">T9.val</text>
+<text x="102" y="154" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="23" font-weight="600">9</text>
+<rect x="215" y="94" width="140" height="72" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="285" y="123" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">E9.val</text>
+<text x="285" y="154" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="23" font-weight="600">9</text>
+<rect x="215" y="209" width="140" height="72" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="285" y="238" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">T5.val</text>
+<text x="285" y="269" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="23" font-weight="600">5</text>
+<rect x="430" y="94" width="140" height="72" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="500" y="123" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">E95.val</text>
+<text x="500" y="154" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="23" font-weight="600">4</text>
+<rect x="430" y="209" width="140" height="72" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="500" y="238" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">T2.val</text>
+<text x="500" y="269" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="23" font-weight="600">2</text>
+<rect x="679" y="94" width="140" height="72" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="749" y="123" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">E952.val</text>
+<text x="749" y="154" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="23" font-weight="600">2</text>
+<path d="M172 130 L213 130" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g16-dependency-arrow)"/>
+<path d="M355 130 L429 130" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g16-dependency-arrow)"/>
+<path d="M570 130 L678 130" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g16-dependency-arrow)"/>
+<path d="M355 245 H390 V153 H429" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g16-dependency-arrow)"/>
+<path d="M570 245 H622 V153 H678" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g16-dependency-arrow)"/>
+<text x="389" y="95" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">9 − 5</text>
+<text x="622" y="95" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">4 − 2</text>
+<text x="738" y="242" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">先有 4，才可</text>
+<text x="738" y="272" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">计算最后一减。</text>
+<path d="M32 310 L848 310" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="346" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">箭头表示数据依赖。叶子 T2 的值可以提前读出，但不能把 5 和 2 先相减。</text>
+</svg>

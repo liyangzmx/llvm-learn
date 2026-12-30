@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 494" role="img" aria-labelledby="g56-kernel-title g56-kernel-desc">
+<title id="g56-kernel-title">四轮求和的软件流水</title>
+<desc id="g56-kernel-desc">每行一轮，横向为周期。第 4 周期同时启动第 2 轮的读和第 0 轮的累加，第 12 周期最终结果可用。</desc>
+<defs>
+<marker id="g56-kernel-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="494" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">启动间隔 2，单轮从加载到结果需 6 周期</text>
+<text x="149" y="106" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">0</text>
+<path d="M149 120 L149 364" fill="none" stroke="#c2c9d2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="203" y="106" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">1</text>
+<path d="M203 120 L203 364" fill="none" stroke="#c2c9d2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="257" y="106" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">2</text>
+<path d="M257 120 L257 364" fill="none" stroke="#c2c9d2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="311" y="106" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">3</text>
+<path d="M311 120 L311 364" fill="none" stroke="#c2c9d2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="365" y="106" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">4</text>
+<rect x="339" y="120" width="52" height="246" rx="0" fill="#fff0e8" stroke="#eb6c36" stroke-width="2"/>
+<text x="419" y="106" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">5</text>
+<path d="M419 120 L419 364" fill="none" stroke="#c2c9d2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="473" y="106" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">6</text>
+<path d="M473 120 L473 364" fill="none" stroke="#c2c9d2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="527" y="106" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">7</text>
+<path d="M527 120 L527 364" fill="none" stroke="#c2c9d2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="581" y="106" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">8</text>
+<path d="M581 120 L581 364" fill="none" stroke="#c2c9d2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="635" y="106" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">9</text>
+<path d="M635 120 L635 364" fill="none" stroke="#c2c9d2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="689" y="106" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">10</text>
+<path d="M689 120 L689 364" fill="none" stroke="#c2c9d2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="743" y="106" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">11</text>
+<path d="M743 120 L743 364" fill="none" stroke="#c2c9d2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="797" y="106" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">12</text>
+<path d="M797 120 L797 364" fill="none" stroke="#c2c9d2" stroke-width="1" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="77" y="106" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">周期</text>
+<text x="78" y="161" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">第 0 轮</text>
+<path d="M149 154 L472 154" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g56-kernel-arrow)"/>
+<rect x="129" y="135" width="40" height="38" rx="7" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="149" y="161" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">L</text>
+<rect x="291" y="135" width="40" height="38" rx="7" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="311" y="161" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">M</text>
+<rect x="345" y="135" width="40" height="38" rx="7" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="365" y="161" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">A</text>
+<circle cx="473" cy="154" r="7" fill="#2d3142"/>
+<path d="M473 162 V194" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g56-kernel-arrow)"/>
+<text x="78" y="221" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">第 1 轮</text>
+<path d="M257 214 L580 214" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g56-kernel-arrow)"/>
+<rect x="237" y="195" width="40" height="38" rx="7" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="257" y="221" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">L</text>
+<rect x="399" y="195" width="40" height="38" rx="7" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="419" y="221" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">M</text>
+<rect x="453" y="195" width="40" height="38" rx="7" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="473" y="221" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">A</text>
+<circle cx="581" cy="214" r="7" fill="#2d3142"/>
+<path d="M581 222 V254" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g56-kernel-arrow)"/>
+<text x="78" y="281" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">第 2 轮</text>
+<path d="M365 274 L688 274" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g56-kernel-arrow)"/>
+<rect x="345" y="255" width="40" height="38" rx="7" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="365" y="281" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">L</text>
+<rect x="507" y="255" width="40" height="38" rx="7" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="527" y="281" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">M</text>
+<rect x="561" y="255" width="40" height="38" rx="7" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="581" y="281" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">A</text>
+<circle cx="689" cy="274" r="7" fill="#2d3142"/>
+<path d="M689 282 V314" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g56-kernel-arrow)"/>
+<text x="78" y="341" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">第 3 轮</text>
+<path d="M473 334 L796 334" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g56-kernel-arrow)"/>
+<rect x="453" y="315" width="40" height="38" rx="7" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="473" y="341" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">L</text>
+<rect x="615" y="315" width="40" height="38" rx="7" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="635" y="341" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">M</text>
+<rect x="669" y="315" width="40" height="38" rx="7" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="689" y="341" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">A</text>
+<circle cx="797" cy="334" r="7" fill="#2d3142"/>
+<text x="439" y="406" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">L 加载　　M 取较大值　　A 累加　　实心点为累加结果就绪</text>
+<path d="M32 434 L848 434" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="470" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">顺着行读单次迭代，沿列看重叠工作。周期 4 的 A 和 L 使用不同端口。</text>
+</svg>

@@ -1,0 +1,88 @@
+# 第一版通读稿的验证记录
+
+[全书目录](../README.md) · [校勘](README.md) · [进度与边界](../PROGRESS.md) · [实测文件与讲解](../examples/README.md)
+
+本轮验证日期为 2026 年 12 月 30 日，原书所在 Git 基线为 `34158c5`。下列结果区分教材检查、模型复算与真实编译。章节中的小型教学机、手算成本与历史实验不能当作本机的性能测量。
+
+## 一、教材可以怎样读
+
+| 检查 | 观察结果 | 覆盖范围 |
+|---|---|---|
+| 章节与导航 | 10 篇共 59 章，每章一份 Markdown、一组折叠解答，有目录和前后章入口 | [结构脚本](../scripts/check_book.py)检查编号、相对路径、表格列数、代码围栏、公式分隔和 46 份来源指纹 |
+| 解析章节 | Markdown-it 14.1.0 识别 59 个章标题、59 组解答、141 张表和 86 处 SVG 插图 | [独立解析脚本](../scripts/check_markdown.cjs)不模拟特定阅读器的所有扩展 |
+| 数学与流程图 | 教材、术语与校勘文档中的 1,058 段公式通过 KaTeX 0.16.22 排版检查。第 42 章 Mermaid 采用 11.12.0 在无头浏览器中实际渲染 | [数学与流程图检查](../scripts/render_math.cjs)，跳过代码围栏的字面记号。可排版不能证明公式正确 |
+| 插图 | 86 幅正文 SVG 加 1 幅实验 SVG。全部可渲染，带标题和描述。浏览器在本机字体下检查 1,863 个文字节点，未报告相撞或越出图框 | [图形检查](../scripts/check_figures.cjs)与 librsvg 2.62.0 的窄幅渲染。另对图文含义和箭头做了视觉复查。未逐页模拟 Obsidian、GitHub 或纸质打印 |
+| [离线图册](../figures.html) | 375 和 1,200 像素宽度下页面未出现横向滚动。检查所有图片和相对链接，测试按篇、按章筛选与灰度开关。Chrome 生成 A4 横向打印预览，全册 87 页，逐页提取图号与顺序相符。灰度筛选第 57 章为 2 页 | 图册和正文共用 SVG。检查的是屏幕和印前输出，尚未在实体打印机上打样 |
+| 原始图表 | [1,019 处引用](figures/README.md)都可解码。原章 367 个 Mermaid 定义有 37 个未通过语法解析，已分 [12](figures/front-review.md)、[11](figures/analysis-review.md)、[14](figures/backend-review.md) 处按原图复核 | 统计包含原书截图、表格及公式裁片。未逐图做无误承诺 |
+| 原始公式 | 15,637 段候选有 [13 个位置](coverage/formulas.md)未通过排版，[另列原因](README.md) | 正文分章文件，CodeGen 取校订稿。此数不包括代码块、图片文字或完全失去定界符的公式 |
+
+## 二、计算结果从哪里来
+
+| 范围 | 独立检查 | 本次结果 |
+|---|---|---|
+| 龙书校勘 | [复算脚本](dragon/recheck.py) | 12 章指纹一致。对照 2,047 个短串、2,420 组出口及 81 组循环域 |
+| 虎书校勘 | [活跃性复算](tiger/recheck.py) | 表 10-1 的 84 格一致。表 10-2 前两轮 24 格一致，转写末轮缺列，3 处 OUT 有分歧。详见[重建表](tiger/README.md) |
+| 前端 | [词法和分析表检查](dragon/front_check.py) | 第 8 章五子集共 15 个输入转移。第 11 章 30 个表格单元和 14 行栈轨迹。第 13 章 8 个状态、48 格 SLR 表，另枚举 9,841 个短输入。C 示例与比较 IR 在两个优化等级各对 201 次比较 |
+| 运行时 | [实码与地址模型](../scripts/check_runtime.py) | 从第 22、23、24、52、53 章提取 C 片段编译执行。Item 大小 12，字段偏移 0、4、8。另验短路路径、行优先地址、复制共享和位掩码 |
+| 分析与优化 | [分析复算](../scripts/check_analysis.py) | 六种工作表起始顺序、32 组区域输入、2,432 张指定入口全可达的无自环四节点图，另验冗余、常量、循环、字节范围及调用摘要 |
+| 寄存器及目标机器 | [后端复算](../scripts/check_backend.py) | 指令选择、调度、分配、PBQP、对象编码、缓存、软件流水、循环优化八组通过。包括 9,841 个小输入的向量与归约检查 |
+| 第 3、32 章 | [编译脚本](../scripts/llvm-lab.sh)、[分析脚本](../scripts/check_analysis.py) | 每个优化等级，单步 C 与手写 IR 比较 4,225 组，正数求和与预期值核对 19,531 组枚举和 3 组固定输入。第 32 章另将 SSA 版本与 C 和预期值三方比较 |
+
+## 三、LLVM 工具链与实际输出
+
+仓库此前记载的 `/opt/llvm-project/build` 在本次环境不可用。本轮以临时目录中的 conda-forge osx-arm64 包进行复测，核对下载包 SHA-256 和各工具报告的版本。未替换系统编译器，未在仓库中引入工具二进制。以下为本次临时位置，不能假设另一台机器也有相同路径。
+
+- 目录为 `/tmp/yangbook.4rbA75/local/direct/bin`，工具为 clang、llvm-as、llvm-dis、opt、llc、llvm-objdump，均报告 18.1.8。包为 clang-18 和 libclang-cpp18.1 的 default_h5c12605_1，以及 llvm-tools 和 libllvm18 的 h5090b49_1。
+- 宿主为 arm64 macOS。系统 cc 用于链接实验脚本产生的宿主对象。直接使用该发行包的 Clang 驱动链接时，系统 ld 要求 LTO 库文件名为 libLTO.dylib。本轮在临时目录给同一库加无版本号的别名，驱动包装只将链接器参数中的库文件名指向此别名，并设置系统 SDK。未使用 LTO。可正常链接的 Clang 安装无须此调整。
+- 第 32 章的 opt 实验从正文提取函数，得到 H 的直接支配者 E，T 和 X 的直接支配者 H，P 和 L 的直接支配者 T。循环头 H，回到头部的块 L。LCSSA 在 X 增加一个来自 H 的 φ。具体命令见[该章](../05-program-analysis/32.md)。
+- 使用 `aarch64-unknown-linux-gnu` 生成[IR](../examples/aarch64/sum.ll)、[选指后的 MIR](../examples/aarch64/sum.mir)、[汇编](../examples/aarch64/sum.s)和[反汇编](../examples/aarch64/sum.dump)。去掉行尾空白、临时目录名，保留指令和编号。实测对象为 ELF64，偏移 0x1c 是 bic，0x24 的 b.ne 跳回 0x14。仅编译和反汇编该交叉目标，数值运行在宿主完成。
+- 交付前逐行比较四份快照与工具输出，发现汇编在清理行尾空白时误删了 `.text` 和两处 `ret` 的最后一个字母。已直接保存 llc 原始汇编。脚本会验证随书的 IR、MIR，用 Clang 重汇编该文件再与反汇编清单对照，修订后通过。
+- [原书的既有实验](../../inside-llvm-codegen/review/experiments-summary.json)与这里的版本号相同，构建、目标与时间另计。第 46 章历史分配器对比数据未用本次工具重跑。
+
+## 四、复跑方法
+
+从 `llvm/fusion/` 执行。Python 只用标准库。不要关闭断言。第一组不需要编译器，最后两项包含对原书已知差异的断言，待原章修订后应重新校勘。
+
+```sh
+python3 scripts/check_book.py
+python3 scripts/check_runtime.py
+python3 scripts/check_analysis.py
+python3 scripts/check_backend.py
+python3 review/dragon/front_check.py
+python3 review/dragon/recheck.py
+python3 review/tiger/recheck.py
+```
+
+在 PATH 中准备可以编译和链接宿主 C 程序的 LLVM 18.1.8，以及带 AArch64 后端的 llc。
+
+```sh
+bash scripts/llvm-lab.sh
+python3 scripts/check_analysis.py --opt opt --clang clang
+python3 scripts/check_runtime.py --cc clang
+python3 review/dragon/front_check.py --clang clang
+```
+
+文档校验使用 Python 3.14.3、Node.js 22.22.3、Chrome 159。以下将依赖与中间输出放进临时目录。CHROME 指向本机浏览器可执行文件，这里给出 macOS 示例。
+
+```sh
+work=$(mktemp -d)
+npm install --prefix "$work" --no-audit --no-fund \
+  katex@0.16.22 markdown-it@14.1.0 mermaid@11.12.0 puppeteer-core@24.31.0
+export NODE_PATH="$work/node_modules"
+export CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+python3 scripts/check_book.py "$work/book.json"
+node scripts/check_markdown.cjs
+node scripts/render_math.cjs "$work/book.json"
+node scripts/check_figures.cjs
+```
+
+仅在重新整理原章或更换插图时执行下面一组。它会更新本书中的分节清单、扫描结果、位图总账、语法报告、插图目录和离线图册，不会修改原书。仅更新教材插图时，运行 `python3 scripts/catalog.py` 和 `node scripts/check_figures.cjs` 即可。原章版本变动时先保存旧指纹，比较校勘依据后再更新清单。
+
+```sh
+python3 scripts/survey.py "$work/math.json"
+node scripts/source-math.cjs "$work/math.json"
+python3 scripts/source_figures.py "$work/sourcefigs.json"
+node scripts/source_mermaid.cjs
+python3 scripts/catalog.py
+node scripts/check_figures.cjs "$work/sourcefigs.json"
+```

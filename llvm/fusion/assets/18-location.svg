@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 476" role="img" aria-labelledby="g18-location-title g18-location-desc">
+<title id="g18-location-title">下标表达式作目标与作操作数的区别</title>
+<desc id="g18-location-desc">读取指针 a 和下标 i 后，Index 产生元素位置。赋值目标直接使用位置，参与加法时还要读取当前位置的值。</desc>
+<defs>
+<marker id="g18-location-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="476" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">同一个 a[i]，什么时候还要多做一次读取？</text>
+<rect x="137" y="81" width="190" height="54" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="232" y="115" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">Read(a)</text>
+<rect x="553" y="81" width="190" height="54" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="648" y="115" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">Read(i)</text>
+<path d="M232 136 V163 H382 V192" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g18-location-arrow)"/>
+<path d="M648 136 V163 H498 V192" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g18-location-arrow)"/>
+<text x="232" y="191" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">指针值</text>
+<text x="648" y="191" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">整数下标</text>
+<rect x="319" y="194" width="242" height="58" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="440" y="230" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">Index    元素位置</text>
+<path d="M440 253 V277 H229 V308" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g18-location-arrow)"/>
+<path d="M440 253 V277 H651 V308" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g18-location-arrow)"/>
+<circle cx="440" cy="277" r="4" fill="#4f5d75"/>
+<rect x="111" y="309" width="236" height="54" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="229" y="343" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">a[i] = sum</text>
+<rect x="533" y="309" width="236" height="54" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="651" y="343" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">sum + a[i]</text>
+<text x="229" y="387" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">直接用位置写入</text>
+<text x="651" y="387" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">先读出元素，再参与加法</text>
+<path d="M32 416 L848 416" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="452" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">两条路径都先确定元素的位置。只有右侧表达式需要读取这个元素的旧值。</text>
+</svg>

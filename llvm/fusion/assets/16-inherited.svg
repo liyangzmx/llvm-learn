@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 472" role="img" aria-labelledby="g16-inherited-title g16-inherited-desc">
+<title id="g16-inherited-title">继承值向内传，综合值向外返回</title>
+<desc id="g16-inherited-desc">从 R0 到 R2 依次接收 9、4、2。空产生式把累积值直接返回，三层 out 全是 2。</desc>
+<defs>
+<marker id="g16-inherited-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="472" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">减法落在递归之前，返回时只传结果</text>
+<text x="126" y="99" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">剩余输入</text>
+<text x="354" y="99" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">进入   in</text>
+<text x="689" y="99" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">返回   out</text>
+<text x="126" y="163" text-anchor="middle" style="fill:#2d3142" class="body" font-size="22" font-weight="600">−5−2</text>
+<rect x="282" y="129" width="144" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="354" y="162" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">R0.in = 9</text>
+<rect x="617" y="129" width="144" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="689" y="162" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">R0.out = 2</text>
+<path d="M354 183 L354 234" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g16-inherited-arrow)"/>
+<path d="M689 234 L689 183" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g16-inherited-arrow)" stroke-dasharray="8 6"/>
+<text x="431" y="215" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">减 5</text>
+<text x="756" y="215" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">原样传回</text>
+<text x="126" y="270" text-anchor="middle" style="fill:#2d3142" class="body" font-size="22" font-weight="600">−2</text>
+<rect x="282" y="236" width="144" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="354" y="269" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">R1.in = 4</text>
+<rect x="617" y="236" width="144" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="689" y="269" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">R1.out = 2</text>
+<path d="M354 290 L354 341" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g16-inherited-arrow)"/>
+<path d="M689 341 L689 290" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g16-inherited-arrow)" stroke-dasharray="8 6"/>
+<text x="431" y="322" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">减 2</text>
+<text x="756" y="322" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">原样传回</text>
+<text x="126" y="377" text-anchor="middle" style="fill:#2d3142" class="body" font-size="22" font-weight="600">空</text>
+<rect x="282" y="343" width="144" height="52" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="354" y="376" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">R2.in = 2</text>
+<rect x="617" y="343" width="144" height="52" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="689" y="376" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">R2.out = 2</text>
+<path d="M426 369 L615 369" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g16-inherited-arrow)"/>
+<text x="521" y="349" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="18" font-weight="600">取空产生式</text>
+<path d="M202 77 L202 395" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M32 412 L848 412" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="448" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">沿实线从 9 算到 2，再沿虚线从最深一层返回。没有一次减法留到回程。</text>
+</svg>

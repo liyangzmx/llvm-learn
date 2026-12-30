@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 456" role="img" aria-labelledby="g25-leaders-title g25-leaders-desc">
+<title id="g25-leaders-title">同一行可因为两条规则成为块首</title>
+<desc id="g25-leaders-desc">指令 1 是入口，3、7、9 是跳转目标，4、6、9 在转移指令之后。去重后九行代码划成六个基本块。</desc>
+<defs>
+<marker id="g25-leaders-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="456" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">同一行可因为两条规则成为块首</text>
+<text x="40" y="108" text-anchor="start" style="fill:#2d3142" class="body" font-size="20" font-weight="600">行号</text>
+<text x="40" y="167" text-anchor="start" style="fill:#2d3142" class="body" font-size="20" font-weight="600">入口</text>
+<text x="40" y="218" text-anchor="start" style="fill:#2d3142" class="body" font-size="20" font-weight="600">跳转目标</text>
+<text x="40" y="269" text-anchor="start" style="fill:#2d3142" class="body" font-size="20" font-weight="600">紧接转移后</text>
+<text x="40" y="353" text-anchor="start" style="fill:#2d3142" class="body" font-size="20" font-weight="600">基本块</text>
+<text x="208" y="109" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">1</text>
+<circle cx="208" cy="160" r="10" fill="#2e5aa8"/>
+<circle cx="208" cy="160" r="4" fill="#f5f5f5"/>
+<circle cx="208" cy="211" r="3" fill="#bfc0c0"/>
+<circle cx="208" cy="262" r="3" fill="#bfc0c0"/>
+<text x="282" y="109" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">2</text>
+<circle cx="282" cy="160" r="3" fill="#bfc0c0"/>
+<circle cx="282" cy="211" r="3" fill="#bfc0c0"/>
+<circle cx="282" cy="262" r="3" fill="#bfc0c0"/>
+<text x="356" y="109" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">3</text>
+<circle cx="356" cy="160" r="3" fill="#bfc0c0"/>
+<circle cx="356" cy="211" r="10" fill="#2e5aa8"/>
+<circle cx="356" cy="211" r="4" fill="#f5f5f5"/>
+<circle cx="356" cy="262" r="3" fill="#bfc0c0"/>
+<text x="430" y="109" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">4</text>
+<circle cx="430" cy="160" r="3" fill="#bfc0c0"/>
+<circle cx="430" cy="211" r="3" fill="#bfc0c0"/>
+<circle cx="430" cy="262" r="10" fill="#2e5aa8"/>
+<circle cx="430" cy="262" r="4" fill="#f5f5f5"/>
+<text x="504" y="109" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">5</text>
+<circle cx="504" cy="160" r="3" fill="#bfc0c0"/>
+<circle cx="504" cy="211" r="3" fill="#bfc0c0"/>
+<circle cx="504" cy="262" r="3" fill="#bfc0c0"/>
+<text x="578" y="109" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">6</text>
+<circle cx="578" cy="160" r="3" fill="#bfc0c0"/>
+<circle cx="578" cy="211" r="3" fill="#bfc0c0"/>
+<circle cx="578" cy="262" r="10" fill="#2e5aa8"/>
+<circle cx="578" cy="262" r="4" fill="#f5f5f5"/>
+<text x="652" y="109" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">7</text>
+<circle cx="652" cy="160" r="3" fill="#bfc0c0"/>
+<circle cx="652" cy="211" r="10" fill="#2e5aa8"/>
+<circle cx="652" cy="211" r="4" fill="#f5f5f5"/>
+<circle cx="652" cy="262" r="3" fill="#bfc0c0"/>
+<text x="726" y="109" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">8</text>
+<circle cx="726" cy="160" r="3" fill="#bfc0c0"/>
+<circle cx="726" cy="211" r="3" fill="#bfc0c0"/>
+<circle cx="726" cy="262" r="3" fill="#bfc0c0"/>
+<rect x="768" y="80" width="64" height="212" rx="8" fill="#fff0e8" stroke="none" stroke-width="2"/>
+<text x="800" y="109" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">9</text>
+<circle cx="800" cy="160" r="3" fill="#bfc0c0"/>
+<circle cx="800" cy="211" r="10" fill="#2e5aa8"/>
+<circle cx="800" cy="211" r="4" fill="#f5f5f5"/>
+<circle cx="800" cy="262" r="10" fill="#2e5aa8"/>
+<circle cx="800" cy="262" r="4" fill="#f5f5f5"/>
+<path d="M208 284 L208 316" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g25-leaders-arrow)"/>
+<rect x="175.0" y="318.0" width="140" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="245" y="349.48" text-anchor="middle" style="fill:#2d3142" class="code" font-size="22" font-weight="600">E</text>
+<path d="M356 284 L356 316" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g25-leaders-arrow)"/>
+<rect x="323.0" y="318.0" width="66" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="356" y="349.48" text-anchor="middle" style="fill:#2d3142" class="code" font-size="22" font-weight="600">H</text>
+<path d="M430 284 L430 316" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g25-leaders-arrow)"/>
+<rect x="397.0" y="318.0" width="140" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="467" y="349.48" text-anchor="middle" style="fill:#2d3142" class="code" font-size="22" font-weight="600">T</text>
+<path d="M578 284 L578 316" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g25-leaders-arrow)"/>
+<rect x="545.0" y="318.0" width="66" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="578" y="349.48" text-anchor="middle" style="fill:#2d3142" class="code" font-size="22" font-weight="600">P</text>
+<path d="M652 284 L652 316" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g25-leaders-arrow)"/>
+<rect x="619.0" y="318.0" width="140" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="689" y="349.48" text-anchor="middle" style="fill:#2d3142" class="code" font-size="22" font-weight="600">L</text>
+<path d="M800 284 L800 316" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g25-leaders-arrow)"/>
+<rect x="767.0" y="318.0" width="66" height="48" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="800" y="349.48" text-anchor="middle" style="fill:#2d3142" class="code" font-size="22" font-weight="600">X</text>
+<path d="M32 396 L848 396" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="432" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">第 8 行跳回 H。虽然第 9 行紧跟它，控制流却不能从 8 直接走到 9。</text>
+</svg>

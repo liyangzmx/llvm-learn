@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 528" role="img" aria-labelledby="g29-queue-title g29-queue-desc">
+<title id="g29-queue-title">工作表如何避免重复排队</title>
+<desc id="g29-queue-desc">H、L、X 首次依次出队。L 把 H 重新排队，X 发现 H 已在队内。H、L、H 再出队一次便求得稳定解。</desc>
+<defs>
+<marker id="g29-queue-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="528" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">工作表如何避免重复排队</text>
+<text x="85" y="94" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">步</text>
+<text x="212" y="94" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">出队前</text>
+<text x="396" y="94" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">更新</text>
+<text x="594" y="94" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">出队后</text>
+<text x="766" y="94" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">处理</text>
+<text x="85" y="143" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">1</text>
+<rect x="117.0" y="116.0" width="46" height="40" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="140" y="143.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">H</text>
+<rect x="173.0" y="116.0" width="46" height="40" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="196" y="143.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">L</text>
+<rect x="229.0" y="116.0" width="46" height="40" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="252" y="143.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">X</text>
+<rect x="499.0" y="116.0" width="46" height="40" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="522" y="143.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">L</text>
+<rect x="555.0" y="116.0" width="46" height="40" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="578" y="143.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">X</text>
+<path d="M304 136 L332 136" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-queue-arrow)"/>
+<text x="405" y="143" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">i, n</text>
+<path d="M472 136 L494 136" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-queue-arrow)"/>
+<text x="765" y="143" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">L 已在队</text>
+<text x="85" y="199" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">2</text>
+<rect x="117.0" y="172.0" width="46" height="40" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="140" y="199.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">L</text>
+<rect x="173.0" y="172.0" width="46" height="40" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="196" y="199.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">X</text>
+<rect x="499.0" y="172.0" width="46" height="40" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="522" y="199.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">X</text>
+<rect x="555.0" y="172.0" width="46" height="40" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="578" y="199.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">H</text>
+<path d="M304 192 L332 192" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-queue-arrow)"/>
+<text x="405" y="199" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">i, n</text>
+<path d="M472 192 L494 192" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-queue-arrow)"/>
+<text x="765" y="199" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">加入 H</text>
+<rect x="36" y="223" width="808" height="50" rx="8" fill="#e8eef8" stroke="none" stroke-width="2"/>
+<text x="85" y="255" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">3</text>
+<rect x="117.0" y="228.0" width="46" height="40" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="140" y="255.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">X</text>
+<rect x="173.0" y="228.0" width="46" height="40" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="196" y="255.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">H</text>
+<rect x="499.0" y="228.0" width="46" height="40" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="522" y="255.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">H</text>
+<path d="M304 248 L332 248" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-queue-arrow)"/>
+<text x="405" y="255" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">s</text>
+<path d="M472 248 L494 248" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-queue-arrow)"/>
+<text x="765" y="255" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">H 已在队</text>
+<text x="85" y="311" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">4</text>
+<rect x="117.0" y="284.0" width="46" height="40" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="140" y="311.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">H</text>
+<rect x="499.0" y="284.0" width="46" height="40" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="522" y="311.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">L</text>
+<path d="M304 304 L332 304" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-queue-arrow)"/>
+<text x="405" y="311" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">i, n, s</text>
+<path d="M472 304 L494 304" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-queue-arrow)"/>
+<text x="765" y="311" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">加入 L</text>
+<text x="85" y="367" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">5</text>
+<rect x="117.0" y="340.0" width="46" height="40" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="140" y="367.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">L</text>
+<rect x="499.0" y="340.0" width="46" height="40" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="522" y="367.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">H</text>
+<path d="M304 360 L332 360" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-queue-arrow)"/>
+<text x="405" y="367" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">i, n, s</text>
+<path d="M472 360 L494 360" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-queue-arrow)"/>
+<text x="765" y="367" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">加入 H</text>
+<text x="85" y="423" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">6</text>
+<rect x="117.0" y="396.0" width="46" height="40" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="140" y="423.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">H</text>
+<text x="522" y="423" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">空</text>
+<path d="M304 416 L332 416" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-queue-arrow)"/>
+<text x="405" y="423" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">不变</text>
+<path d="M472 416 L494 416" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-queue-arrow)"/>
+<text x="765" y="423" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">停止</text>
+<path d="M32 468 L848 468" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="504" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">每行先取出左端方格。第 3 步的 H 已经在队内，之后只需处理一次。</text>
+</svg>

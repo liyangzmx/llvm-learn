@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 452" role="img" aria-labelledby="g08-last-accept-title g08-last-accept-desc">
+<title id="g08-last-accept-title">试探游标与最后的接受边界</title>
+<desc id="g08-last-accept-desc">扫描 12e+x，接受 12 后尝试识别指数。读至加号的下一项时失败，回到数字 2 后面的边界继续。</desc>
+<defs>
+<marker id="g08-last-accept-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="452" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">读到 x 走不通，应该从哪里重新开始？</text>
+<text x="352" y="91" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">最近成功处  2</text>
+<text x="608" y="91" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">试探位置  4</text>
+<path d="M352 104 L352 143" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g08-last-accept-arrow)"/>
+<path d="M608 104 L608 143" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g08-last-accept-arrow)"/>
+<rect x="96" y="148" width="128" height="52" rx="0" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="160.0" y="182" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">1</text>
+<rect x="224" y="148" width="128" height="52" rx="0" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="288.0" y="182" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">2</text>
+<rect x="352" y="148" width="128" height="52" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="416.0" y="182" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">e</text>
+<rect x="480" y="148" width="128" height="52" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="544.0" y="182" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">+</text>
+<rect x="608" y="148" width="128" height="52" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="672.0" y="182" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">x</text>
+<text x="96" y="232" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">0</text>
+<text x="224" y="232" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">1</text>
+<text x="352" y="232" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">2</text>
+<text x="480" y="232" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">3</text>
+<text x="608" y="232" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">4</text>
+<text x="736" y="232" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">5</text>
+<path d="M98 252 v10 H350 v-10" fill="none" stroke="#eb6c36" stroke-width="3" stroke-linejoin="round"/>
+<path d="M354 252 v10 H606 v-10" fill="none" stroke="#4f5d75" stroke-width="3" stroke-linejoin="round"/>
+<text x="224" y="298" text-anchor="middle" style="fill:#2d3142" class="body" font-size="22" font-weight="600">INT 已成功</text>
+<text x="480" y="298" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">还缺指数数字</text>
+<text x="672" y="298" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">x 未消费</text>
+<path d="M608 320 V344 H352 V320" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g08-last-accept-arrow)"/>
+<text x="480" y="367" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">退回两格</text>
+<path d="M32 392 L848 392" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="428" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">返回区间 [0,2) 上的整数 12，下一次分词从 e 开始。</text>
+</svg>

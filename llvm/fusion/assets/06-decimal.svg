@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 442" role="img" aria-labelledby="g06-decimal-title g06-decimal-desc">
+<title id="g06-decimal-title">小数点两侧至少有一边带数字</title>
+<desc id="g06-decimal-desc">第一条路径先读一位或多位数字，再读点，末尾可无数字。第二条路径从点开始，后面至少读一位数字。</desc>
+<defs>
+<marker id="g06-decimal-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="442" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">小数点出现时，哪一侧可以空着？</text>
+<text x="440" y="85" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">D 表示一位数字，按从左到右的顺序读完任一路径。</text>
+<path d="M50 222 L116 222" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g06-decimal-arrow)"/>
+<path d="M116 222 V154 H186" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g06-decimal-arrow)"/>
+<path d="M692 154 H762 V222" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M116 222 V286 H186" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g06-decimal-arrow)"/>
+<path d="M692 286 H762 V222" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="116" cy="222" r="4" fill="#4f5d75"/>
+<circle cx="762" cy="222" r="4" fill="#4f5d75"/>
+<path d="M762 222 L836 222" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g06-decimal-arrow)"/>
+<rect x="188" y="128" width="116" height="52" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="246" y="161" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">D+</text>
+<path d="M304 154 L390 154" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g06-decimal-arrow)"/>
+<rect x="392" y="128" width="96" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="440" y="161" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">&quot;.&quot;</text>
+<path d="M488 154 L574 154" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g06-decimal-arrow)"/>
+<rect x="576" y="128" width="116" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="634" y="161" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">D*</text>
+<rect x="188" y="260" width="208" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="292" y="293" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">&quot;.&quot;</text>
+<path d="M396 286 L482 286" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g06-decimal-arrow)"/>
+<rect x="484" y="260" width="208" height="52" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="588" y="293" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">D+</text>
+<text x="246" y="119" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="18" font-weight="600">至少一位</text>
+<text x="634" y="119" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">可为零位</text>
+<text x="588" y="337" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="18" font-weight="600">至少一位</text>
+<text x="440" y="211" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">可读 2. 或 2.5</text>
+<text x="292" y="337" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">可读 .5</text>
+<path d="M32 382 L848 382" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="418" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">只给一个点，两条路径都会在 D+ 处失败。这也解释了为什么不能两边都写 D*。</text>
+</svg>

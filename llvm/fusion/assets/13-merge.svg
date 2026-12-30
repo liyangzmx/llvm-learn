@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 435" role="img" aria-labelledby="g13-merge-title g13-merge-desc">
+<title id="g13-merge-title">相同核心的两个 LR 状态为何不能在此合并</title>
+<desc id="g13-merge-desc">前缀 ac 和 bc 的两个归约后继恰好互换。按核心合并后，A 与 B 都能在 d 和 e 上归约，导致冲突。</desc>
+<defs>
+<marker id="g13-merge-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="435" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">合并集合时，前缀与后继的对应关系丢失了</text>
+<text x="219" y="94" text-anchor="middle" style="fill:#2d3142" class="body" font-size="22" font-weight="600">已读 ac</text>
+<rect x="70" y="112" width="298" height="88" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="219" y="146" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">[A → c ·, d]</text>
+<text x="219" y="180" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">[B → c ·, e]</text>
+<path d="M219 201 V227 H366 V256" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-merge-arrow)"/>
+<text x="661" y="94" text-anchor="middle" style="fill:#2d3142" class="body" font-size="22" font-weight="600">已读 bc</text>
+<rect x="512" y="112" width="298" height="88" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="661" y="146" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">[A → c ·, e]</text>
+<text x="661" y="180" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">[B → c ·, d]</text>
+<path d="M661 201 V227 H514 V256" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-merge-arrow)"/>
+<rect x="261" y="258" width="358" height="104" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="440" y="296" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">[A → c ·, {d,e}]</text>
+<text x="440" y="337" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">[B → c ·, {d,e}]</text>
+<text x="130" y="294" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">现在遇见 d</text>
+<text x="130" y="326" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">两条归约都可选</text>
+<text x="750" y="294" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">现在遇见 e</text>
+<text x="750" y="326" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">两条归约都可选</text>
+<path d="M32 375 L848 375" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="411" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">上方每个状态都能按下一字符唯一选择。下方同一列出现两次归约。</text>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" role="img" aria-labelledby="g43-dependence-title g43-dependence-desc">
+<title id="g43-dependence-title">五个调度节点与两条关键路径</title>
+<desc id="g43-dependence-desc">两条互相独立的加载加一链在最后相加。两条链各需五周期，但受单发射限制最早六周期完成。</desc>
+<defs>
+<marker id="g43-dependence-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="390" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">依赖边与发射端口是两类约束</text>
+<path d="M190 120 L316 120" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g43-dependence-arrow)"/>
+<path d="M456 120 H556 L620 178 H682" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g43-dependence-arrow)"/>
+<rect x="42" y="92" width="148" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="116" y="127" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">A  加载</text>
+<rect x="317" y="92" width="138" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="386" y="127" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">B  x + 1</text>
+<text x="252" y="104" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">等 3 周期</text>
+<text x="528" y="104" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">等 1 周期</text>
+<path d="M190 236 L316 236" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g43-dependence-arrow)"/>
+<path d="M456 236 H556 L620 178 H682" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g43-dependence-arrow)"/>
+<rect x="42" y="208" width="148" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="116" y="243" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">C  加载</text>
+<rect x="317" y="208" width="138" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="386" y="243" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">D  y + 2</text>
+<text x="252" y="220" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">等 3 周期</text>
+<text x="528" y="220" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">等 1 周期</text>
+<rect x="685" y="150" width="146" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="758" y="185" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">E  求和</text>
+<path d="M758 206 L758 265" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g43-dependence-arrow)"/>
+<text x="670" y="248" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">等 1 周期</text>
+<text x="758" y="298" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">结果可用</text>
+<text x="320" y="302" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">两次加载争同一个发射位置，必须错开。</text>
+<path d="M32 330 L848 330" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="366" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">从 A 或 C 到结果，单条路径都要 3 + 1 + 1 = 5 周期。后一条加载最早在周期 1 发射。</text>
+</svg>

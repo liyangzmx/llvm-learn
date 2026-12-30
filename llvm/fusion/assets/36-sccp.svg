@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 596" role="img" aria-labelledby="g36-sccp-title g36-sccp-desc">
+<title id="g36-sccp-title">沿已证实可执行的边传播常量</title>
+<desc id="g36-sccp-desc">k 等于 2，只走 A；J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。</desc>
+<defs>
+<marker id="g36-sccp-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="596" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">沿已证实可执行的边传播常量</text>
+<rect x="131.0" y="87.0" width="230" height="54" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="246" y="121.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">E   ·   k = 2</text>
+<path d="M174 141 L174 164 Q174 172 166 172 L142 172 Q134 172 134 180 L134 208" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g36-sccp-arrow)"/>
+<text x="96" y="178" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">真</text>
+<rect x="36.0" y="208.0" width="196" height="52" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="134" y="240.8" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">A   ·   x = 7</text>
+<path d="M134 260 L134 286 Q134 294 142 294 L166 294 Q174 294 174 302 L174 332" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g36-sccp-arrow)"/>
+<path d="M318 141 L318 164 Q318 172 326 172 L350 172 Q358 172 358 180 L358 208" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g36-sccp-arrow)" stroke-dasharray="8 6"/>
+<text x="396" y="178" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">假</text>
+<rect x="260.0" y="208.0" width="196" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="358" y="240.8" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">B   ·   y = 9</text>
+<path d="M358 260 L358 286 Q358 294 350 294 L326 294 Q318 294 318 302 L318 332" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g36-sccp-arrow)" stroke-dasharray="8 6"/>
+<rect x="131.0" y="332.0" width="230" height="52" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="246" y="365.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">J   ·   t = 7</text>
+<path d="M174 384 L174 408 Q174 416 166 416 L142 416 Q134 416 134 424 L134 450" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g36-sccp-arrow)"/>
+<text x="96" y="422" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">真</text>
+<rect x="36.0" y="450.0" width="196" height="52" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="134" y="483.14" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">R   ·   返回 8</text>
+<path d="M318 384 L318 408 Q318 416 326 416 L350 416 Q358 416 358 424 L358 450" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g36-sccp-arrow)" stroke-dasharray="8 6"/>
+<text x="396" y="422" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">假</text>
+<rect x="260.0" y="450.0" width="196" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="358" y="483.14" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">S   ·   返回 0</text>
+<path d="M488 78 L488 505" fill="none" stroke="#bfc0c0" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="532" y="118" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="21" font-weight="600">1</text>
+<text x="564" y="118" text-anchor="start" style="fill:#2d3142" class="body" font-size="21" font-weight="600">先判断 k == 2</text>
+<text x="532" y="158" text-anchor="start" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">E 只会把执行机会交给 A。</text>
+<text x="532" y="230" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="21" font-weight="600">2</text>
+<text x="564" y="230" text-anchor="start" style="fill:#2d3142" class="body" font-size="21" font-weight="600">检查 φ 的来路</text>
+<text x="532" y="270" text-anchor="start" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">B 到 J 的虚线没有生效。</text>
+<text x="532" y="342" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="21" font-weight="600">3</text>
+<text x="564" y="342" text-anchor="start" style="fill:#2d3142" class="body" font-size="21" font-weight="600">再判断 t &lt; 8</text>
+<text x="532" y="382" text-anchor="start" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">常量 7 使第二个条件为真。</text>
+<text x="532" y="454" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="21" font-weight="600">4</text>
+<text x="564" y="454" text-anchor="start" style="fill:#2d3142" class="body" font-size="21" font-weight="600">折叠返回式 t + 1</text>
+<text x="532" y="494" text-anchor="start" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">R 的返回值是 8。</text>
+<path d="M32 536 L848 536" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="572" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">虚线表示在这组常量条件下不会执行的边。若 k 未知，B 带来的 9 就不能忽略。</text>
+</svg>

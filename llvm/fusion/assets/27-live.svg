@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 464" role="img" aria-labelledby="g27-live-title g27-live-desc">
+<title id="g27-live-title">同步更新时，每一轮只能沿边多传一步</title>
+<desc id="g27-live-desc">在同步迭代中，返回值 s 的需求先出现在 X，然后传到 H，第三轮抵达 L，第四轮复查没有变化。</desc>
+<defs>
+<marker id="g27-live-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="464" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">同步更新时，每一轮只能沿边多传一步</text>
+<text x="128" y="96" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">第 1 轮</text>
+<path d="M128 215 L128 174" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g27-live-arrow)"/>
+<path d="M128 314 L128 273" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g27-live-arrow)"/>
+<path d="M188 144 L204 144 Q212 144 212 152 L212 236 Q212 244 204 244 L188 244" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g27-live-arrow)" stroke-dasharray="8 6"/>
+<rect x="68.0" y="116.0" width="120" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="128" y="151.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">L: —</text>
+<rect x="68.0" y="216.0" width="120" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="128" y="251.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">H: —</text>
+<rect x="68.0" y="316.0" width="120" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="128" y="351.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">X: s</text>
+<path d="M232 72 L232 388" fill="none" stroke="#bfc0c0" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="336" y="96" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">第 2 轮</text>
+<path d="M336 215 L336 174" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g27-live-arrow)"/>
+<path d="M336 314 L336 273" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g27-live-arrow)"/>
+<path d="M396 144 L412 144 Q420 144 420 152 L420 236 Q420 244 412 244 L396 244" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g27-live-arrow)" stroke-dasharray="8 6"/>
+<rect x="276.0" y="116.0" width="120" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="336" y="151.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">L: —</text>
+<rect x="276.0" y="216.0" width="120" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="336" y="251.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">H: s</text>
+<rect x="276.0" y="316.0" width="120" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="336" y="351.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">X: s</text>
+<path d="M440 72 L440 388" fill="none" stroke="#bfc0c0" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="544" y="96" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">第 3 轮</text>
+<path d="M544 215 L544 174" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g27-live-arrow)"/>
+<path d="M544 314 L544 273" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g27-live-arrow)"/>
+<path d="M604 144 L620 144 Q628 144 628 152 L628 236 Q628 244 620 244 L604 244" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g27-live-arrow)" stroke-dasharray="8 6"/>
+<rect x="484.0" y="116.0" width="120" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="544" y="151.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">L: s</text>
+<rect x="484.0" y="216.0" width="120" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="544" y="251.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">H: s</text>
+<rect x="484.0" y="316.0" width="120" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="544" y="351.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">X: s</text>
+<path d="M648 72 L648 388" fill="none" stroke="#bfc0c0" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="752" y="96" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">确认轮</text>
+<path d="M752 215 L752 174" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g27-live-arrow)"/>
+<path d="M752 314 L752 273" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g27-live-arrow)"/>
+<path d="M812 144 L828 144 Q836 144 836 152 L836 236 Q836 244 828 244 L812 244" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g27-live-arrow)" stroke-dasharray="8 6"/>
+<rect x="692.0" y="116.0" width="120" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="752" y="151.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">L: s</text>
+<rect x="692.0" y="216.0" width="120" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="752" y="251.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">H: s</text>
+<rect x="692.0" y="316.0" width="120" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="752" y="351.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">X: s</text>
+<path d="M32 404 L848 404" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="440" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">只画 s 这一位。箭头沿需求传播方向，虚线表示 H 的需求还会受 L 影响。</text>
+</svg>

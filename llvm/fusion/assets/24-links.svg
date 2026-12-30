@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" role="img" aria-labelledby="g24-links-title g24-links-desc">
+<title id="g24-links-title">一次调用有两种父关系</title>
+<desc id="g24-links-desc">动态链每层退回调用者。静态链使两个 read 活动和 caller 都直接指向 outer 的环境。</desc>
+<defs>
+<marker id="g24-links-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="500" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">谁调用了我？谁定义了我要读的 x？</text>
+<text x="212" y="96" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">动态链    找调用者</text>
+<text x="644" y="96" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">静态链    找词法父层</text>
+<path d="M420 72 L420 420" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<rect x="114" y="126" width="196" height="52" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="212" y="159" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">outer(7)</text>
+<rect x="514" y="126" width="196" height="52" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="612" y="159" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">outer(7)</text>
+<rect x="114" y="206" width="196" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="212" y="239" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">caller()</text>
+<rect x="514" y="206" width="196" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="612" y="239" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">caller()</text>
+<path d="M212 206 L212 178" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g24-links-arrow)"/>
+<path d="M710 232 H746 Q754 232 754 224 V176 Q754 168 746 168 H710" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g24-links-arrow)"/>
+<rect x="114" y="286" width="196" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="212" y="319" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">read(1)</text>
+<rect x="514" y="286" width="196" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="612" y="319" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">read(1)</text>
+<path d="M212 286 L212 258" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g24-links-arrow)"/>
+<path d="M710 312 H782 Q790 312 790 304 V160 Q790 152 782 152 H710" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g24-links-arrow)"/>
+<rect x="114" y="366" width="196" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="212" y="399" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">read(0)</text>
+<rect x="514" y="366" width="196" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="612" y="399" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">read(0)</text>
+<path d="M212 366 L212 338" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g24-links-arrow)"/>
+<path d="M710 392 H818 Q826 392 826 384 V144 Q826 136 818 136 H710" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g24-links-arrow)"/>
+<text x="72" y="238" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="600">x = 99</text>
+<text x="72" y="158" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="600">x = 7</text>
+<path d="M32 440 L848 440" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="476" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">从最下面的 read(0) 沿右图只走一次就到 outer，跳过 caller 内的同名局部量。</text>
+</svg>

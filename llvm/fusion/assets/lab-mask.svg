@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 336" role="img" aria-labelledby="glab-mask-title glab-mask-desc">
+<title id="glab-mask-title">用算术右移生成符号掩码</title>
+<desc id="glab-mask-desc">正数右移三十一位成为全零，负数成为全一。取反再按位与得到原非负数或零。</desc>
+<defs>
+<marker id="glab-mask-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="336" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">从位型看懂一条 bic</text>
+<text x="128" y="108" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">输入的 32 位</text>
+<text x="336" y="108" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">算术右移 31 位</text>
+<text x="544" y="108" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">对掩码取反</text>
+<text x="752" y="108" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">与原数按位与</text>
+<rect x="48" y="138" width="160" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="128" y="171" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">00000003</text>
+<path d="M208 164 L256 164" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#glab-mask-arrow)"/>
+<rect x="256" y="138" width="160" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="336" y="171" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">00000000</text>
+<path d="M416 164 L464 164" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#glab-mask-arrow)"/>
+<rect x="464" y="138" width="160" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="544" y="171" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">ffffffff</text>
+<path d="M624 164 L672 164" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#glab-mask-arrow)"/>
+<rect x="672" y="138" width="160" height="52" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="752" y="171" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">00000003</text>
+<rect x="48" y="214" width="160" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="128" y="247" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">fffffffe</text>
+<path d="M208 240 L256 240" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#glab-mask-arrow)"/>
+<rect x="256" y="214" width="160" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="336" y="247" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">ffffffff</text>
+<path d="M416 240 L464 240" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#glab-mask-arrow)"/>
+<rect x="464" y="214" width="160" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="544" y="247" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">00000000</text>
+<path d="M624 240 L672 240" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#glab-mask-arrow)"/>
+<rect x="672" y="214" width="160" height="52" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="752" y="247" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">00000000</text>
+<path d="M32 276 L848 276" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="312" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">每个数字串都是十六进制。第二行的输入是 −2，最后交给加法器的是 0。</text>
+</svg>

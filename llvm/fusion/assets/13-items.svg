@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 526" role="img" aria-labelledby="g13-items-title g13-items-desc">
+<title id="g13-items-title">八个 LR 项目集之间的全部非空转移</title>
+<desc id="g13-items-desc">I0 沿 E、T、v 到达 I1、I2、I3。I1 经减号进入 I4，I4 经 v 或 T 到 I3 或 I6。I2 和 I6 经乘号同到 I5，I5 经 v 到 I7。</desc>
+<defs>
+<marker id="g13-items-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="526" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">LR(0) 项目集    给圆点右边的符号找一条边</text>
+<path d="M142 126 L283 126" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-items-arrow)"/>
+<text x="212" y="114" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">E</text>
+<path d="M343 126 L497 126" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-items-arrow)"/>
+<text x="420" y="114" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">−</text>
+<path d="M557 126 L712 126" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-items-arrow)"/>
+<text x="634" y="114" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">v</text>
+<path d="M112 156 L112 262" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-items-arrow)"/>
+<text x="92" y="215" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">T</text>
+<path d="M527 156 L527 262" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-items-arrow)"/>
+<text x="547" y="215" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">T</text>
+<path d="M142 292 L283 292" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-items-arrow)"/>
+<text x="212" y="282" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">*</text>
+<path d="M497 292 L343 292" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-items-arrow)"/>
+<text x="420" y="282" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">*</text>
+<path d="M112 96 V78 Q112 70 120 70 H734 Q742 70 742 78 V96" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-items-arrow)"/>
+<rect x="406" y="54" width="33" height="30" rx="0" fill="#f5f5f5" stroke="none" stroke-width="2"/>
+<text x="423" y="78" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">v</text>
+<path d="M313 322 L313 364" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-items-arrow)"/>
+<text x="335" y="347" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">v</text>
+<path d="M42 126 L80 126" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g13-items-arrow)"/>
+<circle cx="112" cy="126" r="29" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="112" y="134" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">I0</text>
+<circle cx="313" cy="126" r="29" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="313" y="134" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">I1</text>
+<circle cx="112" cy="292" r="29" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="112" y="300" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">I2</text>
+<circle cx="742" cy="126" r="29" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="742" y="134" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">I3</text>
+<circle cx="527" cy="126" r="29" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="527" y="134" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">I4</text>
+<circle cx="313" cy="292" r="29" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="313" y="300" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">I5</text>
+<circle cx="527" cy="292" r="29" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="527" y="300" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">I6</text>
+<circle cx="313" cy="394" r="29" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="313" y="402" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">I7</text>
+<text x="112" y="351" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">E → T ·</text>
+<text x="112" y="378" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">T → T · * v</text>
+<text x="527" y="351" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">E → E − T ·</text>
+<text x="527" y="378" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">T → T · * v</text>
+<text x="314" y="189" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">E′ → E ·</text>
+<text x="314" y="217" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="18" font-weight="600">遇 $ 接受</text>
+<text x="744" y="217" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">I3 的完成项</text>
+<text x="744" y="246" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">T → v ·</text>
+<text x="746" y="330" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">I5 的点后是 v</text>
+<text x="745" y="362" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">T → T * · v</text>
+<path d="M32 466 L848 466" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="502" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">圈内为状态号，箭头只画 GOTO 转移。I2 和 I6 都能继续读乘号，也各有一个归约候选。</text>
+</svg>
