@@ -35,13 +35,31 @@
     ['D', 'b', 'M630 241 Q669 171 580 171 H177 C106 171 88 215 140 249', 460, 163]
   ];
 
-  function draw(input, pos, oldSet, set, prev, state) {
+  // Keep the same transition order, but make room above each row for its caption.
+  const phoneN = [
+    ['M39 181 C-5 130 105 130 61 181', 111, 154],
+    ['M75 200 H126', 100, 190],
+    ['M175 200 H226', 200, 190],
+    ['M275 200 H326', 300, 190]
+  ];
+  const phoneD = [
+    ['M75 351 H126', 100, 341],
+    ['M39 332 C-2 287 102 287 61 332', 88, 309],
+    ['M139 332 C98 287 202 287 161 332', 188, 309],
+    ['M175 351 H226', 200, 341],
+    ['M239 372 Q200 421 162 372', 200, 418],
+    ['M275 351 H326', 300, 341],
+    ['M350 375 C350 467 150 467 150 375', 272, 434],
+    ['M368 335 Q406 282 325 282 H65 C18 282 -7 310 28 342', 245, 274]
+  ];
+
+  function draw(input, pos, oldSet, set, prev, state, portrait = false) {
     const ch = input[pos - 1];
     const decision = state === 'D' ? '接受' : '拒绝';
     const status = (pos === input.length ? '整串' : '此刻结束会') + decision;
     const prefix = input.slice(0, pos) || '空串';
-    const id = 'a07-' + input + '-' + pos;
-    let svg = `<svg viewBox="0 0 680 354" role="img"
+    const id = 'a07-' + input + '-' + pos + (portrait ? '-p' : '');
+    let svg = `<svg viewBox="0 0 ${portrait ? '400 458' : '680 354'}" role="img"
       aria-label="已读${prefix}，NFA 的可达集合为 ${show(set)}，DFA 在 ${state}，${status}。"><defs>`;
     for (const color of ['muted', 'accent']) {
       svg += `<marker id="${id}-${color}" viewBox="0 0 12 12" refX="11" refY="6"
@@ -49,21 +67,26 @@
         <path d="M0 0 L12 6 L0 12Z" fill="var(--${color})"/></marker>`;
     }
     svg += '</defs>' + text(67, 33, `已读 ${pos} / ${input.length}`, 17, 'muted', true)
-      + text(568, 33, status, 19, state === 'D' ? 'teal' : 'ink', true);
+      + text(portrait ? 290 : 568, 33, status, 19, state === 'D' ? 'teal' : 'ink', true);
+    const line = portrait ? 41 : 0;
     [...input].forEach((c, i) => {
-      const x = 128 + i * 45;
+      const x = (portrait ? 203.5 - input.length * 22.5 : 128) + i * 45;
       const last = i === pos - 1;
       const color = last ? 'accent' : i < pos ? 'teal' : 'muted';
-      svg += `<rect x="${x}" y="6" width="38" height="38" rx="6"
+      svg += `<rect x="${x}" y="${6 + line}" width="38" height="38" rx="6"
         fill="var(--${last ? 'tint' : i < pos ? 'panel' : 'paper'})"
         stroke="var(--${last ? 'accent' : 'rule'})" stroke-width="${last ? 2.5 : 1}"/>`
-        + text(x + 19, 32, c, 22, color, i < pos);
-      if (i < pos) svg += `<path d="M${x + 5} 49h28" stroke="var(--teal)" stroke-width="3"/>`;
+        + text(x + 19, 32 + line, c, 22, color, i < pos);
+      if (i < pos) svg += `<path d="M${x + 5} ${49 + line}h28" stroke="var(--teal)" stroke-width="3"/>`;
     });
-    svg += text(53, 115, 'NFA', 19, 'muted', true) + text(53, 142, show(set), 20, 'accent', true)
+    if (portrait) {
+      svg += text(58, 121, 'NFA', 19, 'muted', true) + text(328, 121, show(set), 20, 'accent', true)
+        + text(58, 252, 'DFA', 19, 'muted', true) + text(328, 252, state, 21, 'accent', true);
+    } else svg += text(53, 115, 'NFA', 19, 'muted', true) + text(53, 142, show(set), 20, 'accent', true)
       + text(53, 251, 'DFA', 19, 'muted', true) + text(53, 278, state, 21, 'accent', true);
 
-    function edge([from, labels, path, x, y], sources) {
+    function edge([from, labels, ...wide], sources, narrow) {
+      const [path, x, y] = portrait ? narrow : wide;
       const used = sources.includes(from) && labels.includes(ch);
       const color = used ? 'accent' : 'muted';
       svg += `<path d="${path}" fill="none" stroke="var(--${color})" stroke-width="${used ? 4 : 1.6}"
@@ -74,8 +97,8 @@
           + text(x, y, ',', 17, 'muted') + text(x + 14, y, 'b', 19, ch === 'b' ? 'accent' : 'muted', ch === 'b');
       }
     }
-    nEdges.forEach(e => edge(e, oldSet));
-    dEdges.forEach(e => edge(e, [prev]));
+    nEdges.forEach((e, i) => edge(e, oldSet, phoneN[i]));
+    dEdges.forEach((e, i) => edge(e, [prev], phoneD[i]));
     function node(x, y, label, active, terminal) {
       const color = active ? 'accent' : 'muted';
       svg += `<circle cx="${x}" cy="${y}" r="22" fill="var(--${active ? 'tint' : 'paper'})"
@@ -84,8 +107,9 @@
       svg += text(x, y + 7, label, 20, active ? 'accent' : 'ink', active);
     }
     Object.keys(dfa).forEach((name, i) => {
-      node(162 + i * 150, 121, i, set.includes(i), i === 3);
-      node(162 + i * 150, 257, name, state === name, name === 'D');
+      const x = portrait ? 50 + i * 100 : 162 + i * 150;
+      node(x, portrait ? 200 : 121, i, set.includes(i), i === 3);
+      node(x, portrait ? 351 : 257, name, state === name, name === 'D');
     });
     return svg + '</svg>';
   }
@@ -95,7 +119,8 @@
     const steps = [{
       title: '还没读入字符，A 代表 {0}',
       note: '目标是让整个串以 abb 结尾。每次只读一个字符，上排合并所有能到达的状态，下排只查一格。',
-      html: draw(input, 0, [], set, null, state)
+      html: draw(input, 0, [], set, null, state),
+      portrait: draw(input, 0, [], set, null, state, true)
     }];
     [...input].forEach((ch, i) => {
       const oldSet = set, prev = state;
@@ -113,7 +138,8 @@
       steps.push({
         title: `读第 ${i + 1} 个字符 ${ch}，${prev} → ${state}`,
         note: `${union}。${why}`,
-        html: draw(input, i + 1, oldSet, set, prev, state)
+        html: draw(input, i + 1, oldSet, set, prev, state),
+        portrait: draw(input, i + 1, oldSet, set, prev, state, true)
       });
     });
     return {label: input, steps};

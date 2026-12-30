@@ -28,7 +28,11 @@
       fill="var(--${bg})" stroke="var(--${line})" stroke-width="${stroke}"/>`;
   }
 
-  function graph({points, edges, move}, stack, colors, focus, spill, live) {
+  function graph({points:original, edges, move}, stack, colors, focus, spill, live, portrait) {
+    // Use one position map for vertices, halos, and the corresponding conflict edges.
+    const points = portrait
+      ? Object.fromEntries(Object.entries(original).map(([v, [x,y]]) => [v, [x + 33, 41 + (y - 69) * 0.85]]))
+      : original;
     let g = '';
     for (const pair of (move ? [...edges, move] : edges)) {
       const [v, w] = pair, [x, y] = points[v], [u, z] = points[w];
@@ -44,11 +48,11 @@
       const assigned = reg != null, color = assigned ? palette[reg] : highlight ? 'accent' : removed ? 'muted' : 'ink';
       const label = spill === v ? '溢出' : assigned ? 'R' + reg : removed ? '栈' : '·';
       if (highlight || live?.includes(v)) {
-        g += `<circle cx="${x}" cy="${y}" r="40" stroke="var(--accent)" fill="none" stroke-width="2"/>`;
+        g += `<circle cx="${x}" cy="${y}" r="${portrait ? 35 : 40}" stroke="var(--accent)" fill="none" stroke-width="2"/>`;
       }
-      g += `<circle cx="${x}" cy="${y}" r="33" fill="var(--${highlight ? 'tint' : removed ? 'panel' : 'paper'})"
+      g += `<circle cx="${x}" cy="${y}" r="${portrait ? 29 : 33}" fill="var(--${highlight ? 'tint' : removed ? 'panel' : 'paper'})"
         stroke="var(--${color})" stroke-width="${assigned ? 3 : 1.8}" stroke-dasharray="${removed ? '4 4' : 'none'}"/>`;
-      g += text(x, y - 2, name(v), 21, color, true) + text(x, y + 21, label, 16, color, assigned || spill === v);
+      g += text(x, y - 2, name(v), 21, color, true) + text(x, y + (portrait ? 18 : 21), label, 16, color, assigned || spill === v);
     }
     return g;
   }
@@ -61,36 +65,41 @@
     function frame(title, note, focus, action, detail, spill = null) {
       const visible = Object.keys(model.points).filter(v => !stack.includes(v));
       const colored = Object.keys(colors).map(v => `${v} 用 R${colors[v]}`).join('，');
-      let svg = `<svg viewBox="0 0 680 322" role="img" aria-label="${title}。${action}。${detail}。栈底到栈顶为 ${stack.join('、') || '空'}。${colored}">`;
-      svg += graph(model, stack, colors, focus, spill)
-        + text(167, 311, model.move ? '实线冲突 · 虚线偏好 · 点线暂移' : '实线冲突 · 点线暂移', 16, 'muted')
-        + rect(338, 13, 334, 126, 'panel')
-        + text(358, 43, '简化栈 · 栈底 → 栈顶', 17, 'ink', true, 'start')
-        + text(650, 43, 'K = ' + K, 17, 'ink', true, 'end');
-      for (let i = 0; i < 5; i++) {
-        const x = 358 + i * 60;
-        const top = i === stack.length - 1;
-        svg += rect(x, 61, 52, 55, top ? 'tint' : 'paper', top ? 'accent' : 'rule', 7)
-          + text(x + 26, 96, stack[i] || '·', 20, top ? 'accent' : stack[i] ? 'ink' : 'muted', true);
+      function draw(portrait) {
+        let svg = `<svg viewBox="0 0 ${portrait ? '400 488' : '680 322'}" role="img" aria-label="${title}。${action}。${detail}。栈底到栈顶为 ${stack.join('、') || '空'}。${colored}">`;
+        svg += graph(model, stack, colors, focus, spill, null, portrait)
+          + text(portrait ? 200 : 167, portrait ? 252 : 311, model.move ? '实线冲突 · 虚线偏好 · 点线暂移' : '实线冲突 · 点线暂移', 16, 'muted')
+          + (portrait ? '<g transform="translate(-305 250)">' : '')
+          + rect(338, 13, 334, portrait ? 76 : 126, 'panel')
+          + text(358, portrait ? 36 : 43, '简化栈 · 栈底 → 栈顶', 17, 'ink', true, 'start')
+          + text(650, portrait ? 36 : 43, 'K = ' + K, 17, 'ink', true, 'end');
+        for (let i = 0; i < 5; i++) {
+          const x = 358 + i * 60;
+          const top = i === stack.length - 1;
+          svg += rect(x, portrait ? 46 : 61, 52, portrait ? 34 : 55, top ? 'tint' : 'paper', top ? 'accent' : 'rule', 7)
+            + text(x + 26, portrait ? 70 : 96, stack[i] || '·', 20, top ? 'accent' : stack[i] ? 'ink' : 'muted', true);
+        }
+        if (portrait) svg += '</g><g transform="translate(-305 184)">';
+        svg += text(505, 175, action, 20, 'ink', true)
+          + text(505, 204, detail, 17, 'muted')
+          + rect(338, 224, 334, 81, 'panel');
+        const popping = Boolean(focus && !stack.includes(focus));
+        if (popping) {
+          registers.forEach(r => {
+            const x = 338 + (r + 0.5) * 334 / K;
+            const blockers = neighbors(focus).filter(w => colors[w] === r);
+            svg += text(x, 253, 'R' + r, 18, palette[r], true)
+              + text(x, 282, blockers.length ? blockers.join('、') + ' 占用' : colors[focus] === r ? '已选' : '可选',
+                16, blockers.length ? 'muted' : palette[r], true);
+          });
+        } else {
+          svg += text(505, 254, '余图节点 · ' + visible.length, 17, 'muted')
+            + text(505, 284, visible.length ? visible.map(v => v + '(' +
+              neighbors(v).filter(w => visible.includes(w)).length + ')').join('  ') : '图已空，准备逆序恢复', 18, 'ink', true);
+        }
+        return svg + (portrait ? '</g>' : '') + '</svg>';
       }
-      svg += text(505, 175, action, 20, 'ink', true)
-        + text(505, 204, detail, 17, 'muted')
-        + rect(338, 224, 334, 81, 'panel');
-      const popping = Boolean(focus && !stack.includes(focus));
-      if (popping) {
-        registers.forEach(r => {
-          const x = 338 + (r + 0.5) * 334 / K;
-          const blockers = neighbors(focus).filter(w => colors[w] === r);
-          svg += text(x, 253, 'R' + r, 18, palette[r], true)
-            + text(x, 282, blockers.length ? blockers.join('、') + ' 占用' : colors[focus] === r ? '已选' : '可选',
-              16, blockers.length ? 'muted' : palette[r], true);
-        });
-      } else {
-        svg += text(505, 254, '余图节点 · ' + visible.length, 17, 'muted')
-          + text(505, 284, visible.length ? visible.map(v => v + '(' +
-            neighbors(v).filter(w => visible.includes(w)).length + ')').join('  ') : '图已空，准备逆序恢复', 18, 'ink', true);
-      }
-      steps.push({title, note, html: svg + '</svg>'});
+      steps.push({title, note, html: draw(false), portrait: draw(true)});
     }
     function begin() {
       frame('检查初始冲突', model === square
@@ -143,21 +152,26 @@
     let r0 = null, r1 = null, slot = null, stores = 0, loads = 0;
     function emit(op, note, active = []) {
       const values = [r0, r1, slot].map(v => v == null ? '—' : v);
-      let g = `<svg viewBox="0 0 680 322" role="img" aria-label="${op}。R0、R1、栈槽的有效内容依次是 ${values.join('、')}。">`;
-      g += graph(post, [], allocation, '', null, active)
-        + text(167, 311, '外圈标出仍活跃的寄存器值', 16, 'muted')
-        + rect(338, 19, 334, 77, 'panel')
-        + text(505, 47, 'i = 5     ·     j = 7     ·     k = 12', 17, 'muted')
-        + text(505, 78, op, 20, 'ink', true);
-      ['R0', 'R1', '栈槽 S'].forEach((name, n) => {
-        const x = 340 + n * 114, value = values[n];
-        g += rect(x, 118, 102, 104, value === '—' ? 'panel' : 'paper', value === '—' ? 'rule' : palette[n])
-          + text(x + 51, 151, name, 18, palette[n], true)
-          + text(x + 51, 199, value, 28, value === '—' ? 'muted' : 'ink', true);
-      });
-      g += text(505, 263, `额外访存 · 写 ${stores} 次，读 ${loads} 次`, 18, 'ink', true)
-        + text(505, 296, '— 表示该位置可复用', 16, 'muted');
-      steps.push({title: '改写后 · ' + op, note, html: g + '</svg>'});
+      function draw(portrait) {
+        let g = `<svg viewBox="0 0 ${portrait ? '400 488' : '680 322'}" role="img" aria-label="${op}。R0、R1、栈槽的有效内容依次是 ${values.join('、')}。">`;
+        g += graph(post, [], allocation, '', null, active, portrait)
+          + text(portrait ? 200 : 167, portrait ? 252 : 311, '外圈标出仍活跃的寄存器值', 16, 'muted')
+          + (portrait ? '<g transform="translate(-305 245)">' : '')
+          + rect(338, 19, 334, portrait ? 64 : 77, 'panel')
+          + text(505, portrait ? 42 : 47, 'i = 5     ·     j = 7     ·     k = 12', 17, 'muted')
+          + text(505, portrait ? 70 : 78, op, 20, 'ink', true);
+        if (portrait) g += '</g><g transform="translate(-305 216)">';
+        ['R0', 'R1', '栈槽 S'].forEach((name, n) => {
+          const x = 340 + n * 114, value = values[n];
+          g += rect(x, 118, 102, portrait ? 85 : 104, value === '—' ? 'panel' : 'paper', value === '—' ? 'rule' : palette[n])
+            + text(x + 51, portrait ? 146 : 151, name, 18, palette[n], true)
+            + text(x + 51, portrait ? 185 : 199, value, 28, value === '—' ? 'muted' : 'ink', true);
+        });
+        g += text(505, portrait ? 232 : 263, `额外访存 · 写 ${stores} 次，读 ${loads} 次`, 18, 'ink', true)
+          + text(505, portrait ? 258 : 296, '— 表示该位置可复用', 16, 'muted');
+        return g + (portrait ? '</g>' : '') + '</svg>';
+      }
+      steps.push({title: '改写后 · ' + op, note, html: draw(false), portrait: draw(true)});
     }
     emit('重新构造冲突图', '把 c 拆成存入前的 c₁ 和重载后的 c₂。现在只剩 a—b 与 q—c₂ 两条冲突边，按图分好寄存器后再执行。');
     r0 = (k - 3) >>> 0;

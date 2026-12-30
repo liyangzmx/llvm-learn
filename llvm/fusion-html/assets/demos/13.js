@@ -31,31 +31,35 @@
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"
       fill="var(--${fill})" stroke="var(--${line})" stroke-width="${stroke}"/>`;
 
-  function draw(stack, rest, key, popCount, effect) {
+  function draw(stack, rest, key, popCount, effect, portrait = false) {
     const top = stack[stack.length - 1], col = symbols.indexOf(key);
     const lookup = (col < 4 ? 'ACTION' : 'GOTO') + '(' + top + ', ' + key + ')';
     const result = table[top][col] || '错误';
-    let svg = `<svg viewBox="0 0 680 360" role="img"
+    let svg = `<svg viewBox="0 0 ${portrait ? '400 480' : '680 360'}" role="img"
       aria-label="栈为 ${stack.join(' ')}，剩余输入 ${rest}，${lookup} 得到 ${result}。${effect}。">`;
-    svg += text(54, 35, '分析栈', 18, 'muted', true)
-      + text(54, 82, '余下输入', 18, 'muted', true);
+    const origin = portrait ? 80 : 124, pitch = portrait ? 29 : 44;
+    const size = portrait ? 24 : 34;
+    svg += text(portrait ? 34 : 54, 35, '分析栈', portrait ? 16 : 18, 'muted', true)
+      + text(portrait ? 34 : 54, 82, portrait ? '输入' : '余下输入', 18, 'muted', true);
     const start = stack.length - 2 * popCount;
-    if (popCount) svg += box(102 + start * 44, 6, 2 * popCount * 44, 44, 'tint', 'accent', 2, 7);
+    if (popCount) svg += box(origin + (start - .5) * pitch, 6, 2 * popCount * pitch, 44, 'tint', 'accent', 2, 7);
     stack.forEach((s, i) => {
-      const x = 124 + i * 44;
+      const x = origin + i * pitch;
       const active = i === stack.length - 1;
-      if (i % 2 === 0) svg += box(x - 17, 11, 34, 34, active ? 'accent' : 'panel', active ? 'accent' : 'rule', 1.4);
+      if (i % 2 === 0) svg += box(x - size / 2, 11, size, 34, active ? 'accent' : 'panel', active ? 'accent' : 'rule', 1.4);
       svg += text(x, 35, s, 20, active ? 'paper' : i >= start ? 'accent' : 'ink', active || i % 2 === 1);
     });
-    svg += text(625, 35, popCount ? '待弹出' : '右端为顶', 16, popCount ? 'accent' : 'muted', true);
+    if (!portrait) svg += text(625, 35, popCount ? '待弹出' : '右端为顶', 16, popCount ? 'accent' : 'muted', true);
     [...rest].forEach((s, i) => {
-      const x = 124 + i * 35;
+      const x = origin + i * (portrait ? 30 : 35);
       if (!i) svg += box(x - 16, 57, 32, 34, 'tint', 'accent', 2);
       svg += text(x, 82, s, 21, i ? 'ink' : 'accent', !i);
     });
-    svg += text(546, 81, col < 4 ? '向前看 ' + rest[0] : '仍看 ' + rest[0] + '，沿 ' + key + ' 转移', 17, 'muted');
+    const look = col < 4 ? '向前看 ' + rest[0] : '仍看 ' + rest[0] + '，沿 ' + key + ' 转移';
+    svg += text(portrait ? 311 : 546, 81, look, portrait ? 16 : 17, 'muted');
 
     const rowY = i => 151 + 27 * i, colX = i => 91 + 52 * i;
+    if (portrait) svg += '<g transform="translate(6 0)">';
     svg += box(9, 101, 370, 251, 'paper', 'rule', 1.5, 8)
       + box(11, 103, 366, 33, 'panel')
       + box(11, rowY(top) - 13, 366, 26, 'panel')
@@ -72,8 +76,17 @@
           selected ? 'accent' : !value ? 'muted' : k < 4 ? 'ink' : 'teal', selected);
       });
     });
-    svg += '<path d="M63 102v249 M273 102v249" stroke="var(--rule)" stroke-width="1.5"/>'
-      + text(403, 128, lookup + ' = ' + result, 20, 'accent', true, 'start')
+    svg += '<path d="M63 102v249 M273 102v249" stroke="var(--rule)" stroke-width="1.5"/>';
+    if (portrait) {
+      svg += '</g>' + text(103, 379, lookup + ' = ' + result, 16, 'accent', true)
+        + text(295, 379, effect, 16, 'ink', true)
+        + '<path d="M15 392h370" stroke="var(--rule)" stroke-width="1.5"/>';
+      ['I' + top + ' 的项目', ...items[top]].forEach((label, i) => {
+        svg += text(102 + i % 2 * 192, 415 + Math.floor(i / 2) * 26, label, 17, i ? 'ink' : 'muted', !i);
+      });
+      return svg + '</svg>';
+    }
+    svg += text(403, 128, lookup + ' = ' + result, 20, 'accent', true, 'start')
       + text(403, 161, effect, 18, 'ink', true, 'start')
       + '<path d="M403 180h259" stroke="var(--rule)" stroke-width="1.5"/>'
       + text(403, 209, 'I' + top + ' 的项目', 17, 'muted', true, 'start');
@@ -90,7 +103,8 @@
     let rest = input + '$';
     const top = () => stack[stack.length - 1];
     function frame(key, title, note, effect, popCount = 0) {
-      steps.push({title, note, html: draw(stack, rest, key, popCount, effect)});
+      steps.push({title, note, html: draw(stack, rest, key, popCount, effect),
+        portrait: draw(stack, rest, key, popCount, effect, true)});
     }
     for (;;) {
       const s = top(), look = rest[0];

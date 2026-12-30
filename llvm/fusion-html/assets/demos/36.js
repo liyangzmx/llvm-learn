@@ -30,7 +30,9 @@
       fill="var(--${bg})" stroke="var(--${line})" stroke-width="${stroke}"/>`;
   }
 
-  function render(active, state, marked, fresh, changed, rhs, expr) {
+  function render(active, state, marked, fresh, changed, rhs, expr, portrait = false) {
+    const marker = portrait ? 'd36v-' : 'd36-';
+    const compactY = {E:23, A:80, B:80, J:137, R:194, S:194};
     const lines = [
       ['k','3 − 1'], ['c',rhs.unknown ? '外部参数' : 'k = 2 ?'], ['x','k + 5'], ['y', String(rhs.y)],
       ['t','φ(x, y)'], ['q','t ＜ 8 ?'], ['result','返回值']
@@ -41,38 +43,45 @@
     };
     const known = [...marked].map(edge => edge.split('').join('→')).join('、') || '无';
     const evidence = lines.map(([key]) => (key === 'result' ? '返回值' : key) + ' 为 ' + show(state[key])).join('，');
-    let svg = `<svg viewBox="0 0 680 359" role="img" aria-label="当前块 ${active}。已标记的边有 ${known}。${evidence}。"><defs>`;
+    let svg = `<svg viewBox="0 0 ${portrait ? '400 485' : '680 359'}" role="img" aria-label="当前块 ${active}。已标记的边有 ${known}。${evidence}。"><defs>`;
     for (const color of ['accent','teal','muted']) {
-      svg += `<marker id="d36-${color}" orient="auto" viewBox="0 0 10 10"
+      svg += `<marker id="${marker}${color}" orient="auto" viewBox="0 0 10 10"
         markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="9" refY="5">
         <path d="M0 0 L10 5 L0 10Z" fill="var(--${color})"/></marker>`;
     }
     svg += '</defs>';
-    for (const [key, x, y, u, v] of edges) {
+    if (portrait) svg += '<g transform="translate(36 0)">';
+    for (const [key, x, start, u, end] of edges) {
+      const y = portrait ? compactY[key[0]] + 19 : start;
+      const v = portrait ? compactY[key[1]] - 21 : end;
       const ok = marked.has(key), color = fresh.includes(key) ? 'accent' : ok ? 'teal' : 'muted';
       svg += `<path d="M${x} ${y} L${u} ${v}" stroke="var(--${color})" stroke-width="${ok ? 3.5 : 1.6}"
-        stroke-dasharray="${ok ? 'none' : '4 4'}" marker-end="url(#d36-${color})"/>`;
+        stroke-dasharray="${ok ? 'none' : '4 4'}" marker-end="url(#${marker}${color})"/>`;
     }
-    for (const [id, x, y] of boxes) {
+    for (const [id, x, wideY] of boxes) {
+      const y = portrait ? compactY[id] : wideY, half = portrait ? 17 : 24;
       const current = id === active;
       const reached = id === 'E' || [...marked].some(edge => edge.endsWith(id));
       const color = current ? 'accent' : reached ? 'teal' : 'muted';
-      svg += rect(x - 72, y - 24, 144, 48, current ? 'tint' : reached ? 'paper' : 'panel',
+      svg += rect(x - 72, y - half, 144, 2 * half, current ? 'tint' : reached ? 'paper' : 'panel',
           reached ? color : 'rule', 10, current ? 2.5 : 1.5)
         + text(x - 51, y + 7, id, 19, color, true)
         + text(x + 14, y + 6, nodes[id], 17, current ? 'accent' : reached ? 'ink' : 'muted', current);
     }
-    svg += rect(336, 7, 336, 294)
+    if (portrait) svg += '</g><g transform="translate(-304 215)">';
+    svg += rect(336, 7, 336, portrait ? 207 : 294)
       + text(376, 33, '名字', 16, 'muted', true)
       + text(494, 33, '来源', 16, 'muted', true)
       + text(607, 33, '当前证据', 16, 'muted', true);
     lines.forEach(([name, source], i) => {
-      const y = 69 + i * 36, moved = changed.includes(name);
-      if (moved) svg += rect(342, y - 24, 324, 32, 'tint', 'tint', 5);
+      const y = portrait ? 58 + i * 24 : 69 + i * 36, moved = changed.includes(name);
+      if (moved) svg += rect(342, y - (portrait ? 18 : 24), 324, portrait ? 23 : 32, 'tint', 'tint', 5);
       svg += text(376, y, name === 'result' ? '出口' : name, 18, 'ink', true)
         + text(494, y, source, 17, 'muted')
         + text(607, y, show(state[name]), 19, moved ? 'accent' : state[name] === bottom ? 'muted' : 'ink', true);
     });
+    if (portrait) return svg + '</g>' + rect(8, 438, 384, 40, 'panel')
+      + text(200, 464, expr, 16, 'ink', true) + '</svg>';
     return svg + rect(9, 313, 663, 40, 'panel')
       + text(340, 340, expr, 18, 'ink', true) + '</svg>';
   }
@@ -89,7 +98,8 @@
       }
       const fresh = edges.filter(e => !marked.has(e));
       for (const edge of fresh) marked.add(edge);
-      steps.push({title, note, html: render(block, state, marked, fresh, changed, {unknown, y}, expr)});
+      const draw = portrait => render(block, state, marked, fresh, changed, {unknown, y}, expr, portrait);
+      steps.push({title, note, html: draw(false), portrait: draw(true)});
     }
     function branch(test, yes, no) {
       if (test === bottom) return [];

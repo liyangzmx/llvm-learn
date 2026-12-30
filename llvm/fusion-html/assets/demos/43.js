@@ -15,11 +15,16 @@
       fill="var(--${bg})" stroke="var(--${line})" stroke-width="${stroke}"/>`;
   }
 
-  function timeline({clock, start, end, height, latency, ready, waiting, busy, launched}) {
-    const center = n => 217 + 46 * n;
+  function timeline({clock, start, end, height, latency, ready, waiting, busy, launched}, portrait = false) {
+    const center = n => portrait ? 114 + 30 * n : 217 + 46 * n;
+    const half = portrait ? 12 : 18;
     const summary = ids.filter(v => v in start).map(v => `${v} 在 ${start[v]} 发射，${end[v]} 就绪`).join('。');
-    let g = `<svg viewBox="0 0 680 350" role="img" aria-label="周期 ${clock}。${summary}。可发射 ${list(ready)}。等待数据 ${list(waiting)}。等待设备 ${list(busy)}。">`;
-    g += rect(6, 5, 668, 260)
+    let g = `<svg viewBox="0 0 ${portrait ? '406 454' : '680 350'}" role="img" aria-label="周期 ${clock}。${summary}。可发射 ${list(ready)}。等待数据 ${list(waiting)}。等待设备 ${list(busy)}。">`;
+    if (portrait) {
+      g += rect(4, 5, 398, 331)
+        + rect(center(clock) - 14, 10, 28, 321, 'tint', 'tint', 5)
+        + text(52, 33, '操作 / 周期', 16, 'muted', true);
+    } else g += rect(6, 5, 668, 260)
       + rect(center(clock) - 21, 11, 42, 247, 'tint', 'tint', 6)
       + text(60, 33, '操作', 16, 'muted', true)
       + text(132, 33, '高度', 16, 'muted', true)
@@ -27,11 +32,16 @@
     for (let t = 0; t <= 9; t++) {
       g += text(center(t), 33, t, 17, t === clock ? 'accent' : 'muted', true);
     }
-    g += `<path d="M13 43 H667" stroke="var(--rule)"/>`;
+    g += `<path d="M13 43 H${portrait ? 395 : 667}" stroke="var(--rule)"/>`;
     ids.forEach((v, row) => {
-      const y = 71 + 42 * row, current = launched === v;
+      const y = portrait ? 79 + 58 * row : 71 + 42 * row, current = launched === v;
       const tint = current ? 'accent' : end[v] <= clock ? 'teal' : 'ink';
-      g += text(22, y, v, 17, tint, true)
+      if (portrait) {
+        g += text(15, y - 11, v, 17, tint, true)
+          + text(61, y - 11, labels[row].replace(' = ', '='), 16, tint, current)
+          + text(52, y + 12, `高 ${height[v]} · 延迟 ${latency[v]}`, 14, 'muted');
+        if (row) g += `<path d="M10 ${y - 36} H396" stroke="var(--rule)"/>`;
+      } else g += text(22, y, v, 17, tint, true)
         + text(72, y, labels[row], 16, tint, current)
         + text(132, y, height[v], 17, 'muted')
         + text(174, y, latency[v], 17, 'muted');
@@ -42,16 +52,26 @@
         return;
       }
       const first = center(start[v]), last = center(end[v]);
-      g += rect(first - 18, y - 23, last - first + 36, 32, 'panel', current ? 'accent' : 'rule', 6)
-        + rect(first - 18, y - 23, 36, 32, 'accent', 'accent', 6)
+      g += rect(first - half, y - 23, last - first + 2 * half, 32, 'panel', current ? 'accent' : 'rule', 6)
+        + rect(first - half, y - 23, 2 * half, 32, 'accent', 'accent', 6)
         + text(first, y, '发', 16, 'paper', true);
       for (let t = start[v] + 1; t < end[v]; t++) {
         g += text(center(t), y, '·', 20, 'muted', true);
       }
       const done = end[v] <= clock;
-      g += rect(last - 18, y - 23, 36, 32, done ? 'teal' : 'paper', 'teal', 6)
+      g += rect(last - half, y - 23, 2 * half, 32, done ? 'teal' : 'paper', 'teal', 6)
         + text(last, y, done ? '到' : '待', 16, done ? 'paper' : 'teal', true);
     });
+    if (portrait) {
+      g += text(203, 361, '「发」启动指令　「待」预计到达　「到」结果可用', 15, 'muted')
+        + rect(5, 374, 396, 72, 'panel');
+      [ready, waiting, busy].forEach((group, i) => {
+        const x = 71 + i * 132;
+        g += text(x, 400, ['就绪', '等数据', '等设备'][i], 16, 'muted')
+          + text(x, 432, list(group), 19, i ? 'ink' : 'teal', true);
+      });
+      return g + '</svg>';
+    }
     g += text(339, 289, '「发」启动指令　「待」预计到达　「到」结果可用', 16, 'muted')
       + rect(6, 302, 668, 41, 'panel')
       + text(112, 329, '就绪  ' + list(ready), 17, 'teal', true)
@@ -116,8 +136,9 @@
         const times = waiting.map(v => v + ' 要等到周期 ' + Math.max(...pred[v].map(w => end[w])));
         note = times.join('，') + '。当前没有其他可发射的指令。';
       }
+      const state = {clock, start, end, height, latency, ready, waiting, busy, launched};
       steps.push({title: `周期 ${clock} · ${action}`, note,
-        html: timeline({clock, start, end, height, latency, ready, waiting, busy, launched})});
+        html: timeline(state), portrait: timeline(state, true)});
       if (finished) break;
     }
     return {label, steps};

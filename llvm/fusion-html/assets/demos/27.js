@@ -34,22 +34,29 @@
       fill="var(--${bg})" stroke="var(--${line})" stroke-width="${stroke}"/>`;
   }
 
-  function draw(r, bit, name) {
+  function draw(r, bit, name, portrait = false) {
+    const marker = portrait ? 'd27v-' : 'd27-';
     const now = rounds[r], old = rounds[r - 1] || rounds[0];
-    let svg = `<svg viewBox="0 0 680 306" role="img" aria-label="第 ${r} 轮入口活跃集。${
+    let svg = `<svg viewBox="0 0 ${portrait ? "400 490" : "680 306"}" role="img" aria-label="第 ${r} 轮入口活跃集。${
       blocks.map((b,i) => b.id + ' 为 ' + show(now[i])).join('，')}。箭头沿需求传播方向。"><defs>`;
     for (const c of ['muted', 'accent']) {
-      svg += `<marker id="d27-${c}" orient="auto" viewBox="0 0 10 10" markerUnits="userSpaceOnUse"
+      svg += `<marker id="${marker}${c}" orient="auto" viewBox="0 0 10 10" markerUnits="userSpaceOnUse"
         markerWidth="12" markerHeight="12" refX="9" refY="5">
         <path d="M0 0 L10 5 L0 10Z" fill="var(--${c})"/></marker>`;
     }
-    svg += '</defs>' + text(150, 27, '逆着控制流追踪 ' + name, 19, 'ink', true)
-      + text(504, 27, '每轮结束时的 IN', 19, 'ink', true);
+    svg += '</defs>';
+    if (portrait) {
+      svg += text(200, 24, '逆着控制流追踪 ' + name + ' · 每轮的 IN', 18, 'ink', true)
+        + '<g transform="translate(50 -15)">';
+    } else {
+      svg += text(150, 27, '逆着控制流追踪 ' + name, 19, 'ink', true)
+        + text(504, 27, '每轮结束时的 IN', 19, 'ink', true);
+    }
     for (const [from, to, d] of paths) {
       const passes = Boolean(old[from] & bit & ~blocks[to].def);
       const color = passes ? 'accent' : 'muted';
       svg += `<path d="${d}" fill="none" stroke="var(--${color})" stroke-width="${passes ? 3.5 : 1.7}"
-        stroke-dasharray="${passes ? 'none' : '5 4'}" marker-end="url(#d27-${color})"/>`;
+        stroke-dasharray="${passes ? 'none' : '5 4'}" marker-end="url(#${marker}${color})"/>`;
     }
     blocks.forEach(({id, code, x, y}, i) => {
       const active = Boolean(now[i] & bit), fresh = active && !(old[i] & bit);
@@ -61,18 +68,23 @@
         svg += text(cx, y + 20, live ? v : '·', 18, live && v === name ? 'paper' : live ? 'ink' : 'muted', live);
       });
     });
+    if (portrait) {
+      svg += '</g>' + text(200, 276, '实线表示本轮传入的需求', 16, 'muted')
+        + '<g transform="translate(-299 239)">';
+    }
     const cols = [353, 427, 525, 622];
-    svg += rect(324, 47, 350, 224);
+    svg += rect(324, 47, 350, portrait ? 177 : 224);
     ['轮次', 'H', 'L', 'X'].forEach((h, k) => { svg += text(cols[k], 73, h, 17, 'muted', true); });
     rounds.forEach((row, j) => {
-      const y = 109 + 37 * j;
-      if (j === r) svg += rect(329, y - 24, 340, 32, 'tint', 'tint', 5);
+      const y = portrait ? 102 + 27 * j : 109 + 37 * j;
+      if (j === r) svg += rect(329, y - (portrait ? 19 : 24), 340, portrait ? 25 : 32, 'tint', 'tint', 5);
       svg += text(cols[0], y, j, 17, j === r ? 'accent' : 'muted', j === r);
       row.forEach((set, k) => {
         const changed = j === r && j > 0 && set !== old[k];
         svg += text(cols[k + 1], y, j <= r ? show(set) : '…', 18, j > r ? 'muted' : changed ? 'accent' : 'ink', j === r);
       });
     });
+    if (portrait) return svg + '</g>' + text(200, 484, '∅ 为空集，… 表示尚未计算', 15, 'muted') + '</svg>';
     return svg + text(150, 296, '实线表示本轮传入的需求', 16, 'muted')
       + text(500, 296, '∅ 为空集，… 表示尚未计算', 16, 'muted') + '</svg>';
   }
@@ -100,7 +112,7 @@
             : r === rounds.length - 1
               ? ['全表连续两轮相等', 'H、L 都需要 i、n、s，X 只需要 s。最后一次复算没有改变任何一位，可以停止。']
               : explanation.slice(2 * r - 2, 2 * r);
-          return {title: '第 ' + r + ' 轮 · ' + title, note, html: draw(r, bit, name)};
+          return {title: '第 ' + r + ' 轮 · ' + title, note, html: draw(r, bit, name), portrait: draw(r, bit, name, true)};
         })
       };
     })

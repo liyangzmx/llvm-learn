@@ -45,7 +45,36 @@
         text(81, 250, '1 字节操作码', 17, 'muted') + text(303, 250, '4 字节位移 · 低字节在左', 17, 'muted') +
         text(568, 250, '计算跳转的基准', 17, 'muted');
       const aria = title + '。' + formula + (written ? '。小端字节 ' + encoded.join(' ') : '');
-      steps.push({ title, note, html:
+      // In portrait, lay out successive instruction addresses from top to bottom.
+      const field = encoded.map((v, i) => {
+        const x = 10 + i * 94;
+        return box(x, 205, 88, 52, stage === 3 || stage === 5) +
+          text(x + 44, 239, written ? v : '??', 24, written ? 'accent' : 'muted', 700) +
+          text(x + 44, 281, i ? 'P + ' + i : 'P', 16, 'muted', 600);
+      }).join('');
+      const portrait = `<svg viewBox="0 0 390 414" role="img" aria-label="${aria}">
+        ${box(10, 8, 162, 95, stage === 0)}${box(218, 8, 162, 95, stage === 1)}
+        ${text(91, 32, 'main.o · 外部引用', 16, 'muted')}
+        ${text(299, 32, 'sum.o · 全局定义', 16, 'muted')}
+        ${text(91, 61, 'sumPositive', 20, 'ink', 650)}
+        ${text(299, 61, 'sumPositive', 20, 'ink', 650)}
+        ${text(91, 88, layout ? '起点 ' + hex(main) : '.text + 0x0c', 17, 'ink', 600)}
+        ${text(299, 88, layout ? 'S = ' + hex(target) : '.text + 0', 17, layout ? 'teal' : 'ink', 600)}
+        ${stage === 0 ? text(195, 65, '?', 26, 'accent', 700)
+          : '<path d="M178 55H212m-9 -7l9 7-9 7" fill="none" stroke="var(--teal)" stroke-width="3"/>'}
+        ${box(10, 118, 370, 42, false)}
+        ${text(22, 146, '调用操作码 · 1 字节', 17, 'ink', 600, 'start')}
+        ${text(368, 146, located ? hex(p - 1) : '起点', 18, 'muted', 600, 'end')}
+        ${text(11, 190, '4 字节位移 · 低字节在左', 16, 'muted', 600, 'start')}
+        ${text(379, 190, located ? 'P = ' + hex(p) : 'P 待定位', 18, located ? 'accent' : 'muted', 650, 'end')}
+        ${field}
+        ${box(10, 297, 370, 44, stage === 6)}
+        ${text(22, 325, '下一条 · 跳转基准', 17, 'ink', 600, 'start')}
+        ${text(368, 325, located ? 'P + 4 = ' + hex(next) : 'P + 4', 18, located ? 'teal' : 'muted', 650, 'end')}
+        <rect x="10" y="356" width="370" height="48" rx="7" fill="var(--panel)"/>
+        ${text(195, 387, formula, 19, stage === 6 ? 'teal' : 'ink', 650)}
+      </svg>`;
+      steps.push({ title, note, portrait, html:
         `<svg viewBox="0 0 680 340" role="img" aria-label="${aria}">
           ${binding}${addressLine}${instruction}
           <rect x="16" y="269" width="648" height="58" rx="8" fill="var(--panel)"/>

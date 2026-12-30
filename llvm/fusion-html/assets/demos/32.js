@@ -21,40 +21,54 @@
       fill="var(--${bg})" stroke="var(--${line})" stroke-width="${stroke}"/>`;
   }
 
-  function draw(values, rows, edge, expr) {
+  // Keep full-size type and shorten the space between successive blocks.
+  const compactY = {E:24, H:83, X:83, T:142, P:142, L:201};
+  const compactEdges = {
+    EH:'M99 42 V61', HT:'M99 101 V120', HX:'M155 83 H194',
+    TP:'M155 142 H194', TL:'M99 160 V179',
+    PL:'M254 160 V191 Q254 201 244 201 H159',
+    LH:'M43 201 H18 Q8 201 8 191 V93 Q8 83 18 83 H39'
+  };
+  function draw(values, rows, edge, expr, portrait = false) {
+    const marker = portrait ? 'd32v-' : 'd32-';
     const current = edge.slice(-1), prev = edge.slice(0, -1);
-    let svg = `<svg viewBox="0 0 680 354" role="img" aria-label="${prev ? prev + ' 进入 ' : ''}${current}。${expr}">
+    let svg = `<svg viewBox="0 0 ${portrait ? '400 488' : '680 354'}" role="img" aria-label="${prev ? prev + ' 进入 ' : ''}${current}。${expr}">
       <defs>`;
     for (const color of ['accent','muted']) {
-      svg += `<marker id="d32-${color}" orient="auto" viewBox="0 0 10 10"
+      svg += `<marker id="${marker}${color}" orient="auto" viewBox="0 0 10 10"
         markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="9" refY="5">
         <path d="M0 0 L10 5 L0 10Z" fill="var(--${color})"/></marker>`;
     }
     svg += '</defs>';
+    if (portrait) svg += '<g transform="translate(40 0)">';
     for (const [key, path] of edges) {
       const active = key === edge, color = active ? 'accent' : 'muted';
-      svg += `<path d="${path}" fill="none" stroke="var(--${color})" stroke-width="${active ? 4 : 1.6}"
-        stroke-dasharray="${active ? 'none' : '5 4'}" marker-end="url(#d32-${color})"/>`;
+      svg += `<path d="${portrait ? compactEdges[key] : path}" fill="none" stroke="var(--${color})" stroke-width="${active ? 4 : 1.6}"
+        stroke-dasharray="${active ? 'none' : '5 4'}" marker-end="url(#${marker}${color})"/>`;
     }
-    for (const [key, x, y, action] of blocks) {
-      const active = current === key;
-      svg += rect(x - 55, y - 21, 110, 42, active ? 'tint' : 'paper',
+    for (const [key, x, wideY, action] of blocks) {
+      const active = current === key, y = portrait ? compactY[key] : wideY;
+      const half = portrait ? 17 : 21;
+      svg += rect(x - 55, y - half, 110, 2 * half, active ? 'tint' : 'paper',
         active ? 'accent' : key === prev ? 'teal' : 'rule', 9, active || key === prev ? 2.5 : 1.5)
         + text(x - 31, y + 7, key, 20, active ? 'accent' : key === prev ? 'teal' : 'ink', true)
         + text(x + 16, y + 6, action, 17, active ? 'accent' : 'ink', active);
     }
-    svg += text(251, 35, 'n = ' + values.length, 19, 'ink', true)
-      + text(209, 238, '%added', 16, 'muted')
-      + text(139, 223, '%s', 16, 'muted')
-      + text(500, 34, 'a = [' + values.map(fmt).join(', ') + ']', 19, 'ink', true)
-      + rect(329, 54, 344, 226);
+    const input = 'a = [' + values.map(fmt).join(', ') + ']';
+    svg += text(251, portrait ? 22 : 35, 'n = ' + values.length, 19, 'ink', true)
+      + text(209, portrait ? 184 : 238, '%added', 16, 'muted')
+      + text(139, portrait ? 178 : 223, '%s', 16, 'muted');
+    if (portrait) {
+      svg += text(251, 46, input, 17, 'ink', true) + '</g><g transform="translate(-301 177)">';
+    } else svg += text(500, 34, input, 19, 'ink', true);
+    svg += rect(329, 54, 344, portrait ? 184 : 226);
     const cols = [360, 422, 482, 551, 632];
     ['%i', '%s', '%v', '入 L', 'carry'].forEach((key, j) => {
       svg += text(cols[j], 80, key, 16, 'muted', true);
     });
     rows.forEach((row, j) => {
-      const y = 115 + 37 * j, last = j === rows.length - 1;
-      if (last) svg += rect(335, y - 24, 332, 32, 'tint', 'tint', 5);
+      const y = portrait ? 109 + 29 * j : 115 + 37 * j, last = j === rows.length - 1;
+      if (last) svg += rect(335, y - (portrait ? 21 : 24), 332, portrait ? 27 : 32, 'tint', 'tint', 5);
       const values = [fmt(row.i), fmt(row.s), fmt(row.v), row.pred ? row.pred + '→L' : '—', fmt(row.carry)];
       const hot = {H:[0,1], T:[2], P:[], L:[3,4], X:[1]}[current];
       values.forEach((v, col) => {
@@ -66,16 +80,23 @@
       svg += text(500, 162, '每次进入 H 增加一行', 18, 'muted')
         + text(500, 193, '未执行的读取或赋值记作 —', 16, 'muted');
     }
-    svg += rect(8, 297, 665, 49, 'panel', 'rule')
-      + text(66, 328, prev ? prev + ' → ' + current : '开始', 19, 'accent', true)
-      + text(393, 328, expr, 18, 'ink', true);
+    const route = prev ? prev + ' → ' + current : '开始';
+    if (portrait) {
+      svg += '</g>' + rect(8, 426, 384, 55, 'panel')
+        + text(200, 447, route, 17, 'accent', true)
+        + text(200, 472, expr, 17, 'ink', true);
+    } else {
+      svg += rect(8, 297, 665, 49, 'panel', 'rule')
+        + text(66, 328, route, 19, 'accent', true)
+        + text(393, 328, expr, 18, 'ink', true);
+    }
     return svg + '</svg>';
   }
 
   function trace(values, label) {
     const rows = [], steps = [];
     const visit = (edge, expr, title, note) => {
-      steps.push({title, note, html: draw(values, rows, edge, expr)});
+      steps.push({title, note, html: draw(values, rows, edge, expr), portrait: draw(values, rows, edge, expr, true)});
     };
     visit('E', 'E 直接跳转到 H', '从入口块出发',
       '先找 H 的两条入边。第一次从 E 来，以后才可能从 L 带着上轮的结果回来。');

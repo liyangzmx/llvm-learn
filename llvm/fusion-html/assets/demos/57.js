@@ -26,11 +26,12 @@
     const delta = distance(time(...order[edges[0].producer]), time(...order[edges[0].consumer]));
     const matrix = copy(), steps = [];
 
-    function draw(k, title) {
+    function draw(k, title, portrait = false) {
       const [row, col] = order[k] || [-1, -1];
-      let plot = text(16, 31, 'θ(i, j) = ' + formula, 21, 'ink', 650, 'start') +
-        text(660, 31, '距离 ' + pair(delta).replace('-', '−') + (legal ? '　顺序合法' : '　依赖逆序'),
-          20, legal ? 'teal' : 'accent', 650, 'end');
+      const timing = 'θ(i, j) = ' + formula;
+      const direction = '距离 ' + pair(delta).replace('-', '−') + (legal ? '　顺序合法' : '　依赖逆序');
+      let plot = text(portrait ? 9 : 16, 31, timing, portrait ? 17 : 21, 'ink', 650, 'start') +
+        text(portrait ? 381 : 660, 31, direction, portrait ? 16 : 20, legal ? 'teal' : 'accent', 650, 'end');
       for (let j = 0; j < 4; j++) plot += text(88 + 84 * j, 68, 'j = ' + j, 17, 'muted');
       for (let i = 0; i < 3; i++) {
         plot += text(23, 111 + i * 56, 'i=' + i, 17, 'muted');
@@ -52,28 +53,42 @@
         const x = 88 + col * 84, y = 105 + row * 56;
         plot += `<path d="M${x + 60} ${y - 40}l-36 24m4 -11l-4 11 12 0" stroke="var(--teal)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
       }
-      plot += text(531, 68, '循环内写入 → 使用', 18, 'muted', 600);
+      if (portrait) {
+        plot += text(10, 270, '箭头从读处指向写处', 16, 'teal', 600, 'start') +
+          text(380, 270, '✓ 正确　× 结果不同', 16, 'muted', 550, 'end') +
+          text(195, 304, '循环内写入 → 使用', 17, 'muted', 600);
+      } else plot += text(531, 68, '循环内写入 → 使用', 18, 'muted', 600);
       edges.forEach(({ producer, consumer }, index) => {
         const y = 80 + index * 84, forward = producer < consumer;
         const active = k === producer || k === consumer, color = forward ? 'teal' : 'accent';
+        if (portrait) {
+          const x = 9 + index * 191;
+          plot += `<rect x="${x}" y="316" width="181" height="72" rx="7" stroke="var(--${active ? color : 'rule'})" stroke-width="${active ? 2.5 : 1.5}" fill="var(--${active && !forward ? 'tint' : 'paper'})"/>` +
+            text(x + 91, 344, pair(order[producer]) + ' → ' + pair(order[consumer]), 19, 'ink', 650) +
+            text(x + 91, 373, '第 ' + (producer + 1) + ' 步 → 第 ' + (consumer + 1) + ' 步 · ' + (forward ? '先写' : '先读'), 15, color, 600);
+          return;
+        }
         plot += `<rect x="400" y="${y}" width="262" height="77" rx="7" stroke="var(--${active ? color : 'rule'})" stroke-width="${active ? 2.5 : 1.5}" fill="var(--${active && !forward ? 'tint' : 'paper'})"/>` +
           text(531, y + 30, pair(order[producer]) + ' → ' + pair(order[consumer]), 21, 'ink', 650) +
           text(531, y + 60, '第 ' + (producer + 1) + ' 步 → 第 ' + (consumer + 1) + ' 步　' +
             (forward ? '先写' : '先读'), 18, color, 600);
       });
-      plot += text(16, 274, '箭头从读位置指向写位置', 17, 'teal', 600, 'start') +
+      if (!portrait) plot += text(16, 274, '箭头从读位置指向写位置', 17, 'teal', 600, 'start') +
         text(663, 274, '✓ 已写对　× 与逐行结果不同', 17, 'muted', 500, 'end');
       order.forEach((p, index) => {
-        const x = 16 + 109 * index, current = k === index;
-        plot += `<rect x="${x}" y="291" width="102" height="43" rx="7" fill="var(--${current ? 'tint' : index < k ? 'paper' : 'panel'})" stroke="var(--${current ? 'accent' : 'rule'})" stroke-width="${current ? 2.5 : 1.5}"/>` +
-          text(x + 51, 320, pair(p), 20, current ? 'accent' : index < k ? 'teal' : 'ink', 650);
+        const x = portrait ? 9 + 63 * index : 16 + 109 * index, current = k === index;
+        const w = portrait ? 57 : 102, y = portrait ? 406 : 291;
+        plot += `<rect x="${x}" y="${y}" width="${w}" height="43" rx="7" fill="var(--${current ? 'tint' : index < k ? 'paper' : 'panel'})" stroke="var(--${current ? 'accent' : 'rule'})" stroke-width="${current ? 2.5 : 1.5}"/>` +
+          text(x + w / 2, y + 29, pair(p), portrait ? 16 : 20, current ? 'accent' : index < k ? 'teal' : 'ink', 650);
       });
       const values = matrix.map(r => r.join('、')).join('。');
-      return `<svg viewBox="0 0 680 350" role="img" aria-label="${title}。时序 ${formula}。矩阵各行依次为 ${values}。">${plot}</svg>`;
+      const dimensions = portrait ? '390 462' : '680 350';
+      return `<svg viewBox="0 0 ${dimensions}" role="img" aria-label="${title}。时序 ${formula}。矩阵各行依次为 ${values}。">${plot}</svg>`;
     }
 
     function record(k, title, note) {
-      steps.push({ title, note, html: draw(k, title) });
+      const portraitNote = k < 0 ? '按最下方六个坐标依次写入。第 0 行和第 3 列是边界。矩阵下方列出了两条内部依赖的写入和使用步次。' : note;
+      steps.push({ title, note, portraitNote, html: draw(k, title), portrait: draw(k, title, true) });
     }
     record(-1, '从同一份矩阵出发', '按下方六个坐标依次写入。第 0 行和第 3 列是边界。右侧列出两条内部依赖各自发生的步次。');
     let wrong = 0;

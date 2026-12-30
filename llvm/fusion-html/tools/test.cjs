@@ -136,7 +136,7 @@ async function main(){
       await p.click('#stage [data-full]')
       await p.waitForFunction(()=>!document.fullscreenElement)
     }
-    await p.select('#stage select','1400')
+    await p.select('#stage [data-speed]','1400')
     await p.click('#stage [data-run]')
     await p.waitForFunction(()=>+document.querySelector('#stage .rail input').value>1)
     await p.click('#stage [data-run]');await p.keyboard.press('Escape')

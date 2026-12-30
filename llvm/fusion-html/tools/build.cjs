@@ -106,7 +106,7 @@ function frame(title,content,where='',scripts=[]){
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title===book?book:title+' · '+book)}</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
 <link rel="stylesheet" href="assets/katex/katex.css">
@@ -119,14 +119,18 @@ ${['assets/search.js','assets/book.js',...scripts].map(s=>`<script defer src="${
 <header class="mast"><div class="wrap">
   <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
   <nav aria-label="全书">${nav('index.html#contents','目录','book')}${nav('demos.html','互动演示','demos')}${nav('figures.html','图册','figures')}${nav('glossary.html','术语','glossary')}${nav('lab.html','LLVM 实验','lab')}</nav>
-  <div class="tools"><button data-search aria-label="搜索全书">${icon('search')}<span>搜索全书</span><kbd>/</kbd></button>
+  <div class="tools"><button data-jump hidden aria-controls="jump" aria-haspopup="dialog">${icon('list')}<span></span></button><button data-search aria-label="搜索全书">${icon('search')}<span>搜索全书</span><kbd>/</kbd></button>
   <button id="theme" aria-label="切换深浅色" title="切换深浅色">${icon('moon')}</button>
   <button id="menu" aria-label="展开导航" aria-expanded="false">${icon('menu')}</button></div>
 </div><div id="progress"></div></header>
 <main id="main">${content}</main>
 <footer class="wrap"><a href="index.html">${book}</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="${github}review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
 <dialog id="search" aria-label="全文搜索"><div class="search-head">${icon('search')}<input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索">${icon('x')}</button></div><div id="results"></div></dialog>
-<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图">${icon('x')}</button><img alt=""><p></p></dialog>
+<dialog id="jump" aria-labelledby="jump-title"><div class="dialog-head"><strong id="jump-title"></strong><button data-close aria-label="关闭目录">${icon('x')}</button></div><nav></nav></dialog>
+<dialog id="zoom" aria-label="查看插图">
+  <div class="dialog-head"><button data-fit>适应窗口</button><button data-out aria-label="缩小插图">${icon('minus')}</button><output aria-live="polite"></output><button data-in aria-label="放大插图">${icon('plus')}</button><button data-close aria-label="关闭插图">${icon('x')}</button></div>
+  <div class="zoom-pane" tabindex="0"><img alt=""></div><p></p>
+</dialog>
 <dialog id="stage" aria-label="放映"></dialog>
 </body>
 </html>`

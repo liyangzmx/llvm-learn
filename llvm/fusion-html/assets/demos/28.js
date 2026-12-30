@@ -34,17 +34,18 @@
       fill="var(--${bg})" stroke="var(--${line})" stroke-width="${stroke}"/>`;
   }
 
-  function diagram(rule, trace, index) {
+  function diagram(rule, trace, index, portrait = false) {
+    const marker = portrait ? 'd28v-head' : 'd28-head';
     const from = trace[Math.max(0, index - 1)], to = trace[index];
     const points = [[156, 220], [62, 145], [250, 145], [156, 70]];
     const caption = index ? `${sets[from]} → ${sets[to]}` : '从 ' + sets[from] + ' 开始';
-    let g = `<svg viewBox="0 0 680 322" role="img" aria-label="${rule.label}。${caption}。灰线表示集合包含关系。">
-      <defs><marker id="d28-head" viewBox="0 0 10 10" markerWidth="12" markerHeight="12"
+    let g = `<svg viewBox="0 0 ${portrait ? '400 480' : '680 322'}" role="img" aria-label="${rule.label}。${caption}。灰线表示集合包含关系。">
+      <defs><marker id="${marker}" viewBox="0 0 10 10" markerWidth="12" markerHeight="12"
         refX="9" refY="5" markerUnits="userSpaceOnUse" orient="auto">
         <path d="M0 0 L10 5 L0 10Z" fill="var(--accent)"/></marker></defs>
-      <path d="M156 220 L62 145 L156 70 L250 145 Z" stroke="var(--rule)" stroke-width="3" fill="none"/>`;
-    g += text(156, 26, '向上读包含关系', 18, 'ink', true)
-      + text(503, 26, rule.label, 18, 'ink', true);
+      ${portrait ? '<g transform="translate(44 0)">' : ''}<path d="M156 220 L62 145 L156 70 L250 145 Z" stroke="var(--rule)" stroke-width="3" fill="none"/>`;
+    g += portrait ? text(156, 26, '向上读包含关系 · ' + rule.label, 18, 'ink', true)
+      : text(156, 26, '向上读包含关系', 18, 'ink', true) + text(503, 26, rule.label, 18, 'ink', true);
     if (index) {
       const [x, y] = points[from], [u, v] = points[to];
       let path;
@@ -56,7 +57,7 @@
         path = `M${x+(u-x)*t} ${y+(v-y)*t} L${u+(x-u)*t} ${v+(y-v)*t}`;
       }
       g += `<path d="${path}" stroke="var(--accent)" stroke-width="3.5"
-        stroke-linecap="round" fill="none" marker-end="url(#d28-head)"/>`;
+        stroke-linecap="round" fill="none" marker-end="url(#${marker})"/>`;
     }
     points.forEach(([x,y], set) => {
       const output = index && set === to;
@@ -65,22 +66,25 @@
         output ? 'accent' : input ? 'teal' : 'rule', 12, input || output ? 2.5 : 1.5)
         + text(x, y + 7, sets[set], 20, output ? 'accent' : input ? 'teal' : 'ink', input || output);
     });
-    g += rect(334, 44, 338, 198)
+    if (portrait) g += '</g><g transform="translate(-303 210)">';
+    g += rect(334, 44, 338, portrait ? 160 : 198)
       + text(404, 70, '输入 S', 17, 'teal', true)
       + text(594, 70, '输出 F(S)', 17, 'accent', true);
     sets.forEach((s, i) => {
-      const y = 106 + i * 39;
-      if (i === from) g += rect(340, y - 25, 326, 33, index ? 'tint' : 'panel', 'rule', 6, 0);
+      const y = portrait ? 100 + i * 30 : 106 + i * 39;
+      if (i === from) g += rect(340, y - (portrait ? 20 : 25), 326, portrait ? 28 : 33, index ? 'tint' : 'panel', 'rule', 6, 0);
       g += text(404, y, s, 18, i === from ? 'teal' : 'ink', i === from)
         + text(501, y, '→', 18, i === from && index ? 'accent' : 'muted')
         + text(594, y, sets[rule.apply(i)], 18, i === from && index ? 'accent' : 'ink', i === from);
     });
-    g += rect(8, 261, 664, 53, 'panel', 'rule')
-      + text(65, 294, '迭代轨迹', 17, 'ink', true);
+    const trailY = portrait ? 455 : 294;
+    g += portrait
+      ? '</g>' + rect(8, 425, 384, 47, 'panel') + text(40, trailY, '轨迹', 16, 'ink', true)
+      : rect(8, 261, 664, 53, 'panel', 'rule') + text(65, trailY, '迭代轨迹', 17, 'ink', true);
     trace.slice(0, index + 1).forEach((item, i) => {
-      const x = 179 + i * 139;
-      if (i) g += text(x - 69, 294, '→', 19, 'muted');
-      g += text(x, 294, sets[item], 19, i === index ? (index ? 'accent' : 'teal') : 'ink', i === index);
+      const x = portrait ? 91 + i * 87 : 179 + i * 139;
+      if (i) g += text(x - (portrait ? 43 : 69), trailY, '→', 19, 'muted');
+      g += text(x, trailY, sets[item], portrait ? 17 : 19, i === index ? (index ? 'accent' : 'teal') : 'ink', i === index);
     });
     return g + '</svg>';
   }
@@ -93,11 +97,11 @@
         let title, note;
         if (k === 0) {
           title = '选取初值 ' + sets[start];
-          note = rule.hint + ' 先查右表，猜猜下一步走向哪个集合。左右两个单元素集合互不包含。';
+          note = rule.hint + ' 先查函数表，猜猜下一步走向哪个集合。左右两个单元素集合互不包含。';
         } else if (out === input) {
           title = '再算一次，集合不变';
           note = rule === rules.infer
-            ? '输入和输出都是 {x, y}。对照右表，其他三行的左右两项都不同，所以这个不动点唯一。'
+            ? '输入和输出都是 {x, y}。对照函数表，其他三行的左右两项都不同，所以这个不动点唯一。'
             : '交换空集里的名字仍得空集。全集也不变，但从底出发已经找到了最小不动点。';
         } else if (out === start) {
           title = '回到了起点，还会继续往返';
@@ -115,7 +119,7 @@
           title = '已有 x，这一轮可推出 y';
           note = '输出包含 x 和 y。到达顶元素后再算一次，检查两轮的集合是否相同。';
         }
-        return {title: k ? `第 ${k} 轮 · ${title}` : title, note, html: diagram(rule, trace, k)};
+        return {title: k ? `第 ${k} 轮 · ${title}` : title, note, html: diagram(rule, trace, k), portrait: diagram(rule, trace, k, true)};
       })
     };
   }

@@ -3,9 +3,10 @@
   const text = (x, y, value, size = 19, color = 'ink', weight = 500, anchor = 'middle') =>
     `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" style="fill:var(--${color})">${value}</text>`;
 
-  function stack(live, frames, a0, returning) {
+  function stack(live, frames, a0, returning, portrait = false) {
     const sp = 4096 - 16 * frames.length;
-    const top = 97 + frames.length * 47;
+    const first = portrait ? 133 : 97, stride = portrait ? 59 : 47;
+    const top = first + frames.length * stride;
     const activities = live.map((n, k) => {
       const current = k === live.length - 1, x = 95 + k * 67;
       return `${k ? text(x - 34, 35, '→', 18, 'muted') : ''}
@@ -14,9 +15,18 @@
     }).join('');
     // Addresses decrease down the drawing. Padding stays between n and the saved RA.
     const storage = Array.from({ length: 4 }, (_, k) => {
-      const frame = frames[k], y = 97 + 47 * k;
-      if (!frame) return `<rect x="159" y="${y}" width="502" height="47" fill="var(--panel)" stroke="var(--rule)" stroke-dasharray="6 5"/>`;
+      const frame = frames[k], y = first + stride * k;
       const active = k === frames.length - 1;
+      if (portrait) {
+        if (!frame) return `<rect x="99" y="${y}" width="282" height="59" fill="var(--panel)" stroke="var(--rule)" stroke-dasharray="6 5"/>`;
+        return `<rect x="99" y="${y}" width="282" height="59" fill="var(--${active ? 'tint' : 'paper'})" stroke="var(--rule)"/>
+          <path d="M220 ${y}v59 M294 ${y}v59" stroke="var(--rule)" stroke-width="2"/>
+          ${text(159, y + 23, frame.ra, 16)}
+          ${text(159, y + 47, frame.base + 8, 17, 'muted', 600)}
+          ${text(257, y + 36, '—', 17, 'muted')}
+          ${text(338, y + 37, 'n = ' + frame.n, 20, active ? 'accent' : 'ink', 700)}`;
+      }
+      if (!frame) return `<rect x="159" y="${y}" width="502" height="47" fill="var(--panel)" stroke="var(--rule)" stroke-dasharray="6 5"/>`;
       return `<rect x="159" y="${y}" width="502" height="47" fill="var(--${active ? 'tint' : 'paper'})" stroke="var(--rule)"/>
         <path d="M410 ${y}v47 M536 ${y}v47" stroke="var(--rule)" stroke-width="2"/>
         ${text(285, y + 31, frame.ra + ' · ' + (frame.base + 8), 19)}
@@ -24,12 +34,30 @@
         ${text(599, y + 32, 'n = ' + frame.n, 22, active ? 'accent' : 'ink', 700)}`;
     }).join('');
     const axis = Array.from({ length: 5 }, (_, k) => {
-      const y = 97 + k * 47, current = k === frames.length;
-      return text(141, y + 7, 4096 - 16 * k, 20, current ? 'accent' : 'muted', current ? 700 : 500, 'end');
+      const y = first + k * stride, current = k === frames.length;
+      return text(portrait ? 91 : 141, y + 7, 4096 - 16 * k, portrait ? 17 : 20, current ? 'accent' : 'muted', current ? 700 : 500, 'end');
     }).join('');
     const state = !live.length ? '已返回外部' : live[live.length - 1] === 0
       ? '基例不建帧' : returning ? '取回保存的 n' : '等待建帧';
-    return `<svg viewBox="0 0 680 352" role="img" aria-label="存活参数依次为 ${live.join('、') || '无'}。栈帧 ${frames.length} 个，SP 为 ${sp}。A0 中的${returning ? '结果' : '参数'}为 ${a0}。">
+    const aria = `存活参数依次为 ${live.join('、') || '无'}。栈帧 ${frames.length} 个，SP 为 ${sp}。A0 中的${returning ? '结果' : '参数'}为 ${a0}。`;
+    if (portrait) {
+      return `<svg viewBox="0 0 390 424" role="img" aria-label="${aria}">
+        ${text(15, 35, '活动', 18, 'muted', 600, 'start')}
+        ${activities || text(95, 35, '无', 20)}
+        ${text(12, 81, (returning ? '结果' : '参数') + '　A0 = ' + a0, 20, 'teal', 700, 'start')}
+        ${text(381, 81, state, 18, 'teal', 650, 'end')}
+        ${text(49, 113, '地址 ↓', 16, 'muted')}
+        ${text(159, 113, 'RA · 槽地址', 16, 'muted')}
+        ${text(257, 113, '空 4 B', 16, 'muted')}
+        ${text(338, 113, '保存 n', 16, 'muted')}
+        ${storage}${axis}
+        <path d="M99 ${top}H381" stroke="var(--accent)" stroke-width="3"/>
+        ${text(6, top + 7, 'SP', 17, 'accent', 700, 'start')}
+        <path d="M30 ${top}h13m-6 -6l6 6-6 6" stroke="var(--accent)" stroke-width="2.5" fill="none"/>
+        ${text(195, 407, live.length + ' 次活动　' + frames.length + ' 个栈帧　' + (4096 - sp) + ' 字节', 19, 'ink', 600)}
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 680 352" role="img" aria-label="${aria}">
       ${text(15, 35, '活动', 19, 'muted', 600, 'start')}
       ${activities || text(95, 35, '无', 20)}
       ${text(663, 36, (returning ? '结果' : '参数') + '　A0 = ' + a0, 22, 'teal', 700, 'end')}
@@ -50,7 +78,7 @@
     const steps = [], live = [n], frames = [];
     let a0 = n, returning = false;
     function record(title, note) {
-      steps.push({ title, note, html: stack(live, frames, a0, returning) });
+      steps.push({ title, note, html: stack(live, frames, a0, returning), portrait: stack(live, frames, a0, returning, true) });
     }
     record('进入 triangular(' + n + ')', n
       ? '入口 SP 为 4096。上方最后一格是当前活动。下方虚线区尚未分配，地址向下减小。'

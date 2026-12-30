@@ -51,18 +51,19 @@
   function trace(input) {
     const steps = [], tokens = [];
     let p = 0, j = 0, best = null, q = 'start';
-    const x = i => 340 + (i - input.length / 2) * 78;
-
-    function frame(title, note, event = '', previous = j) {
+    function draw(event, previous, portrait) {
+      const pitch = portrait ? 48 : 78;
+      const x = i => (portrait ? 200 : 340) + (i - input.length / 2) * pitch;
       const probe = input.slice(p, j) || '空';
       const matches = (outputs[q] || []).join('、') || '无';
       const saved = best ? `(${best.end}, ${best.kind})` : '无';
       const result = tokens.join('  ') || '暂无';
       const rollback = p < previous && event === 'commit';
       const desc = `p 为 ${p}，j 为 ${j}，试读 ${probe}，最近成功 ${saved}，已交出 ${result}。`;
-      let svg = `<svg viewBox="0 0 680 322" role="img" aria-label="${desc}">`;
+      let svg = `<svg viewBox="0 0 ${portrait ? '400 450' : '680 322'}" role="img" aria-label="${desc}">`;
       function pointer(at, label, color) {
-        return text(x(at), 25, label, 18, color, true)
+        const spread = portrait && j === p + 1 ? (at === p ? -9 : 9) : 0;
+        return text(x(at) + spread, 25, label, 18, color, true)
           + path(`M${x(at)} 33v19m-6 -7l6 7 6 -7`, color, 2.5);
       }
       if (p === j) svg += pointer(p, 'p = j = ' + p, 'ink');
@@ -72,12 +73,12 @@
         const savedPart = best && i >= p && i < best.end;
         const pending = i >= p && i < j && !savedPart;
         const color = failed || pending ? 'accent' : savedPart ? 'teal' : 'rule';
-        svg += `<rect x="${x(i) + 3}" y="60" width="72" height="46" rx="6"
+        svg += `<rect x="${x(i) + 3}" y="60" width="${pitch - 6}" height="46" rx="6"
           fill="var(--${pending ? 'tint' : i < p ? 'panel' : 'paper'})"
           stroke="var(--${color})" stroke-width="${failed || pending || savedPart ? 2.5 : 1.4}"
           stroke-dasharray="${failed ? '5 4' : 'none'}"/>`
-          + text(x(i) + 39, 91, c, 23, i < p ? 'muted' : color === 'rule' ? 'ink' : color, i >= p);
-        if (i < p) svg += path(`M${x(i) + 21} 99h36`, 'muted');
+          + text(x(i) + pitch / 2, 91, c, 23, i < p ? 'muted' : color === 'rule' ? 'ink' : color, i >= p);
+        if (i < p) svg += path(`M${x(i) + (portrait ? 12 : 21)} 99h${portrait ? 24 : 36}`, 'muted');
       });
       for (let i = 0; i <= input.length; ++i) svg += text(x(i), 128, i, 16, 'muted');
       if (rollback) {
@@ -88,27 +89,37 @@
           + text((x(p) + x(best.end)) / 2, 169, `候选 ${input.slice(p, best.end)}`, 17, 'teal', true);
       } else {
         const hint = event === 'fail' ? '没有可用的候选' : p === input.length ? '已到输入末尾' : '从位置 ' + p + ' 开始找下一个词';
-        svg += text(340, 161, hint, 17, 'muted');
+        svg += text(portrait ? 200 : 340, 161, hint, 17, 'muted');
       }
-      svg += `<rect x="10" y="182" width="660" height="72" rx="8" fill="var(--panel)"/>`
-        + path('M230 193V243 M450 193V243', 'rule', 1.5);
+      svg += portrait
+        ? '<rect x="10" y="182" width="380" height="129" rx="8" fill="var(--panel)"/>'
+          + path('M25 225H375 M25 268H375', 'rule', 1.5)
+        : '<rect x="10" y="182" width="660" height="72" rx="8" fill="var(--panel)"/>'
+          + path('M230 193V243 M450 193V243', 'rule', 1.5);
       ['试读区间 [p, j)', '整段能匹配的规则', '最近成功 best'].forEach((s, k) => {
-        svg += text(120 + k * 220, 207, s, 16, 'muted')
-          + text(120 + k * 220, 239, [probe, matches, saved][k], 20, k === 2 && best ? 'teal' : 'ink', true);
+        const y = 210 + k * 43;
+        svg += text(portrait ? 102 : 120 + k * 220, portrait ? y : 207, s, 16, 'muted')
+          + text(portrait ? 284 : 120 + k * 220, portrait ? y : 239, [probe, matches, saved][k],
+            20, k === 2 && best ? 'teal' : 'ink', true);
       });
-      svg += text(59, 298, '已交出', 18, 'muted', true);
+      svg += text(portrait ? 200 : 59, portrait ? 338 : 298, '已交出', 18, 'muted', true);
       let cursor = 117;
-      if (!tokens.length) svg += text(cursor + 20, 298, '暂无', 18, 'muted');
+      if (!tokens.length) svg += text(portrait ? 200 : cursor + 20, portrait ? 383 : 298, '暂无', 18, 'muted');
       tokens.forEach((token, k) => {
-        const w = token.length * 11 + 22;
+        const w = portrait ? 181 : token.length * 11 + 22;
+        const y = portrait ? 350 + Math.floor(k / 2) * 48 : 270;
+        if (portrait) cursor = 13 + k % 2 * 193;
         const newToken = event === 'commit' && k === tokens.length - 1;
-        svg += `<rect x="${cursor}" y="270" width="${w}" height="42" rx="6"
+        svg += `<rect x="${cursor}" y="${y}" width="${w}" height="42" rx="6"
           fill="var(--${newToken ? 'tint' : 'paper'})" stroke="var(--${newToken ? 'accent' : 'rule'})"
           stroke-width="${newToken ? 2.5 : 1.5}"/>`
-          + text(cursor + w / 2, 298, token, 17, newToken ? 'accent' : 'ink', newToken);
+          + text(cursor + w / 2, y + 28, token, 17, newToken ? 'accent' : 'ink', newToken);
         cursor += w + 9;
       });
-      steps.push({title, note, html: svg + '</svg>'});
+      return svg + '</svg>';
+    }
+    function frame(title, note, event = '', previous = j) {
+      steps.push({title, note, html: draw(event, previous, false), portrait: draw(event, previous, true)});
     }
 
     frame('把起点和试探位置放在一起', 'p 之前的词已经交出。j 指向下一个要试的字符，best 只在有规则成功时更新。');

@@ -2,6 +2,7 @@
 'use strict'
 const $=(q,root=document)=>root.querySelector(q), all=(q,root=document)=>Array.from(root.querySelectorAll(q))
 const paths={
+ list:'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1', plus:'M4 12h16M12 4v16',minus:'M4 12h16',
  back:'M20 12H4m7-7-7 7 7 7', next:'M4 12h16m-7-7 7 7-7 7',
  search:'M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',
  menu:'M3 6h18M3 12h18M3 18h18', x:'M5 5l14 14M5 19 19 5',
@@ -26,8 +27,15 @@ theme(html.dataset.theme||'light')
 $('#theme').onclick=()=>{
   theme(html.dataset.theme==='dark'?'light':'dark');save('theme',html.dataset.theme)
 }
-$('#menu').onclick=e=>e.currentTarget.setAttribute('aria-expanded',$('.mast').classList.toggle('open'))
-$('.mast nav').onclick=()=>{$('.mast').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')}
+function menu(open){
+  $('.mast').classList.toggle('open',open)
+  $('#menu').setAttribute('aria-expanded',String(open))
+  $('#menu').setAttribute('aria-label',open?'收起导航':'展开导航')
+}
+$('#menu').onclick=()=>menu(!$('.mast').classList.contains('open'))
+document.addEventListener('click',e=>{if(!e.target.closest('#menu')&&$('.mast.open'))menu(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.mast.open'))menu(false)})
+matchMedia('(min-width:740px)').addEventListener('change',()=>menu(false))
 const num=reader?.dataset.id
 if(/^\d\d$/.test(num))save('chapter',num)
 const last=load('chapter')
@@ -46,6 +54,27 @@ if($('[data-size]'))$('[data-size]').onclick=()=>{
   save('size',size);resize()
 }
 const items=all('.parts a,aside nav a').map(a=>[a,document.getElementById(a.hash.slice(1))])
+const jump=$('#jump'),jumpButton=$('[data-jump]')
+if(items.length){
+  const name=$('aside b')?.textContent||'分篇目录'
+  jumpButton.hidden=false
+  $('span',jumpButton).textContent=name.slice(0,2)
+  jumpButton.setAttribute('aria-label',name)
+  $('#jump-title').textContent=name
+  const links=items.map(([a])=>a.cloneNode(true))
+  $('nav',jump).append(...links)
+  jumpButton.onclick=()=>{
+    links.forEach((a,i)=>{
+      if(items[i][0].classList.contains('active')) a.setAttribute('aria-current','location')
+      else a.removeAttribute('aria-current')
+    })
+    jump.showModal()
+    $('a[aria-current]',jump)?.scrollIntoView({block:'nearest'})
+  }
+  $('nav',jump).onclick=e=>{if(e.target.closest('a'))jump.close()}
+  // The original in-page outline remains available if JavaScript is disabled.
+  $('.local-mobile')?.setAttribute('hidden','')
+}
 function scrollState(){
   if(stage.open)return
   const bottom=html.scrollHeight-innerHeight
@@ -66,16 +95,68 @@ all('[data-copy]').forEach(b=>b.onclick=async()=>{
   }
   setTimeout(()=>b.innerHTML=ic('copy')+'复制',2000)
 })
+// Some browsers hide scrollbars on touch screens. Mark only content that overflows.
+const wideBlocks=all('article .table-wrap,article .equation,article .listing pre')
+function checkWidth(el){
+  const box=el.closest('.listing')||el
+  const wide=el.clientWidth>0&&el.scrollWidth>el.clientWidth+2
+  let hint=box.nextElementSibling
+  if(!hint?.matches('.pan-hint')){
+    if(!wide)return
+    hint=document.createElement('small')
+    hint.className='pan-hint'
+    hint.textContent='↔ 左右滑动查看更多'
+    box.after(hint)
+  }
+  hint.hidden=!wide
+  if(el.matches('.table-wrap')){
+    const row=$('tr',el)
+    el.classList.toggle('can-scroll',wide)
+    el.classList.toggle('pin',wide&&row?.cells.length>=4&&row.cells[0].offsetWidth<el.clientWidth*.3)
+  }
+}
+const watchWidth=new ResizeObserver(entries=>entries.forEach(e=>checkWidth(e.target)))
+wideBlocks.forEach(el=>watchWidth.observe(el))
+document.fonts.ready.then(()=>wideBlocks.forEach(checkWidth))
 all('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
-for(const d of [search,$('#zoom')]) d.addEventListener('click',e=>{
+for(const d of [search,jump,$('#zoom')]) d.addEventListener('click',e=>{
   const r=d.getBoundingClientRect()
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()
 })
-all('[data-zoom]').forEach(b=>b.onclick=()=>{
-  const img=$('img',b),d=$('#zoom')
-  $('img',d).src=img.src;$('img',d).alt=img.alt;$('p',d).textContent=img.alt
-  d.classList.toggle('grayscale',!!$('.gallery.grayscale'))
-  d.showModal();d.scrollTo(0,0)
+// Pan only the image, leaving the toolbar and caption within reach.
+const viewer=$('#zoom'),pane=$('.zoom-pane',viewer),picture=$('img',pane)
+let scale=1
+function zoomTo(value,reset=false){
+  const ratio=(offset,visible,total)=>reset ? .5 : (offset+visible/2)/Math.max(1,total)
+  const x=ratio(pane.scrollLeft,pane.clientWidth,pane.scrollWidth)
+  const y=ratio(pane.scrollTop,pane.clientHeight,pane.scrollHeight)
+  scale=Math.min(4,Math.max(1,value))
+  const fit=Math.min(pane.clientWidth,pane.clientHeight*parseFloat(picture.dataset.ratio))
+  picture.style.width=Math.round(fit*scale)+'px'
+  $('output',viewer).textContent=Math.round(scale*100)+'%'
+  $('[data-out]',viewer).disabled=scale===1
+  $('[data-in]',viewer).disabled=scale===4
+  pane.scrollLeft=pane.scrollWidth*x-pane.clientWidth/2
+  pane.scrollTop=reset?0:pane.scrollHeight*y-pane.clientHeight/2
+}
+$('[data-in]',viewer).onclick=()=>zoomTo(scale+.5)
+$('[data-out]',viewer).onclick=()=>zoomTo(scale-.5)
+$('[data-fit]',viewer).onclick=()=>zoomTo(1,true)
+picture.onclick=()=>zoomTo(scale>1?1:2,true)
+new ResizeObserver(()=>{if(viewer.open)zoomTo(scale)}).observe(pane)
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-zoom]')
+  if(!b)return
+  const img=$('img',b)
+  picture.src=img.src;picture.alt=img.alt;$('p',viewer).textContent=img.alt
+  picture.dataset.ratio=img.naturalHeight?img.naturalWidth/img.naturalHeight:2
+  picture.onload=()=>{
+    picture.dataset.ratio=picture.naturalWidth/picture.naturalHeight
+    zoomTo(scale,true)
+  }
+  viewer.classList.toggle('grayscale',!!$('.gallery.grayscale'))
+  viewer.showModal()
+  zoomTo(Math.min(2,Math.ceil(2*img.clientWidth*1.25/pane.clientWidth)/2),true)
 })
 if($('.gallery')){
   const g=$('.gallery'),pics=all('figure',g)
@@ -156,6 +237,7 @@ function project(title,controller,restoreView){
   presentation=controller;restore=restoreView
   stage.innerHTML=`<div class="stage-top"><span>${esc(title)}</span><div class="stage-tools">${button('full','全屏','expand')}${button('quit','退出','x')}</div></div>`
   const full=$('[data-full]',stage)
+  full.setAttribute('aria-label','全屏')
   full.hidden=!document.fullscreenEnabled
   full.onclick=async()=>{
     try{
@@ -172,7 +254,11 @@ function project(title,controller,restoreView){
 document.addEventListener('fullscreenchange',()=>{
   if(!document.fullscreenElement)ownsFullscreen=false
   const b=$('[data-full]',stage)
-  if(b)b.innerHTML=ic('expand')+(document.fullscreenElement?'退出全屏':'全屏')
+  if(b){
+    const label=document.fullscreenElement?'退出全屏':'全屏'
+    b.innerHTML=ic('expand')+label
+    b.setAttribute('aria-label',label)
+  }
 })
 stage.addEventListener('close',()=>{
   if(ownsFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})
@@ -185,6 +271,46 @@ stage.addEventListener('close',()=>{
 })
 const clamp=(x,n)=>Math.max(0,Math.min(x,n-1))
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const portrait=matchMedia('(max-width:600px) and (orientation:portrait)')
+function drawing(step){
+  return portrait.matches&&step.portrait
+    ? [step.portrait,step.portraitNote||step.note] : [step.html,step.note]
+}
+const zoomControl='<button class="scene-size" aria-label="放大推演图" aria-pressed="false">'+ic('expand')+'<span>放大</span></button>'
+function sizeControl(host,zoomed){
+  const button=$('.scene-size',host)
+  host.classList.toggle('magnified',zoomed)
+  button.setAttribute('aria-pressed',String(zoomed))
+  button.setAttribute('aria-label',zoomed?'恢复整幅推演图':'放大推演图')
+  $('span',button).textContent=zoomed?'全图':'放大'
+  $('.scene',host).scrollTo(0,0)
+}
+document.addEventListener('click',e=>{
+  const control=e.target.closest('.scene-size')
+  if(control)sizeControl(control.closest('.demo'),control.getAttribute('aria-pressed')!=='true')
+})
+// Rotation changes only the drawing. Do not replay the algorithm or reset its case.
+portrait.addEventListener('change',()=>{
+  player?.redraw()
+  if(presentation!==player)presentation?.redraw()
+})
+let swipe
+stage.addEventListener('touchstart',e=>{
+  swipe=null
+  const t=e.touches[0]
+  if(e.touches.length!==1||t.clientX<25||t.clientX>innerWidth-25)return
+  if(e.target.closest('a,button,input,select,.magnified .scene,.zoom-pane'))return
+  const local=e.target.closest('pre,.equation,.table-wrap')
+  if(local&&local.scrollWidth>local.clientWidth+1)return
+  swipe=[t.clientX,t.clientY]
+},{passive:true})
+stage.addEventListener('touchend',e=>{
+  if(!swipe)return
+  const t=e.changedTouches[0],dx=t.clientX-swipe[0],dy=t.clientY-swipe[1]
+  swipe=null
+  if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))presentation?.move(dx<0?1:-1)
+},{passive:true})
+stage.addEventListener('touchcancel',()=>{swipe=null})
 function sceneChange(box,content,animate){
   // Move a uniquely labelled object from its previous coordinate, never animate duplicated labels.
   function labels(){
@@ -216,22 +342,19 @@ window.lessonDemo=data=>{
   host.innerHTML=`<div class="demo-head"><div><small>互动演示</small><h3>${esc(data.title)}</h3></div>
     <button type="button" class="present">${ic('screen')}放映</button></div>
     <div class="demo-intro">${esc(data.intro)}</div>
-    <div class="variants" role="group" aria-label="演示案例">${data.cases.map((c,i)=>`<button type="button" data-case="${i}">${esc(c.label)}</button>`).join('')}</div>
-    <button class="scene-size" aria-pressed="false">放大推演图</button>
+    <div class="demo-config">
+      <div class="variants" role="group" aria-label="演示案例">${data.cases.map((c,i)=>`<button type="button" data-case="${i}">${esc(c.label)}</button>`).join('')}</div>
+      <label class="case-picker">案例<select aria-label="选择演示案例">${data.cases.map((c,i)=>`<option value="${i}">${esc(c.label)}</option>`).join('')}</select></label>
+      ${zoomControl}
+    </div>
     <div class="scene" tabindex="0" aria-label="推演图"></div>
     <div class="step-caption" aria-live="polite" aria-atomic="true"><div class="step-head"><strong></strong><b></b></div><span></span></div>
     <div class="demo-ctrl"><div class="rail"><input type="range" min="1" value="1" aria-label="定位到演示步骤"></div>
-      <div class="buttons">${button('run','播放','play')}<select aria-label="播放速度"><option value="5600">0.5×</option><option value="2800" selected>1×</option><option value="1400">2×</option></select></div>
+      <div class="buttons">${button('run','播放','play')}<select data-speed aria-label="播放速度"><option value="5600">0.5×</option><option value="2800" selected>1×</option><option value="1400">2×</option></select></div>
       <div class="buttons">${button('prev','上一步','back')}${button('next','下一步','next',true)}</div></div>`
   let choice=0,index=0,timer=null
-  const magnify=$('.scene-size',host)
-  magnify.onclick=()=>{
-    const zoomed=host.classList.toggle('magnified')
-    magnify.setAttribute('aria-pressed',String(zoomed))
-    magnify.textContent=zoomed?'恢复全图 · 左右滑动查看':'放大推演图'
-    if(!zoomed)$('.scene',host).scrollLeft=0
-  }
-  const run=$('[data-run]',host),speed=$('select',host),prev=$('[data-prev]',host),next=$('[data-next]',host),rail=$('input',host)
+  const picker=$('.case-picker select',host)
+  const run=$('[data-run]',host),speed=$('[data-speed]',host),prev=$('[data-prev]',host),next=$('[data-next]',host),rail=$('input',host)
   const steps=()=>data.cases[choice].steps
   function status(){
     run.innerHTML=timer?ic('pause')+'暂停':index===steps().length-1?ic('replay')+'重播':ic('play')+'播放'
@@ -242,10 +365,13 @@ window.lessonDemo=data=>{
     index=clamp(n,count)
     const s=steps()[index]
     for(const b of all('[data-case]',host))b.setAttribute('aria-pressed',String(+b.dataset.case===choice))
-    sceneChange($('.scene',host),s.html,animate)
+    picker.value=String(choice)
+    const [content,note]=drawing(s)
+    sceneChange($('.scene',host),content,animate)
     $('.step-head strong',host).textContent=s.title
     $('.step-head b',host).textContent=(index+1)+' / '+count
-    $('.step-caption>span',host).textContent=s.note
+    $('.step-caption>span',host).textContent=note
+    $('.step-caption',host).scrollTop=0
     rail.max=count;rail.value=index+1
     prev.disabled=!index;next.disabled=index===count-1
     if(next.disabled)stop()
@@ -257,14 +383,16 @@ window.lessonDemo=data=>{
     if(index===steps().length-1)show(0,false)
     timer=setInterval(()=>show(index+1),+speed.value);status()
   }
-  all('[data-case]',host).forEach(b=>b.onclick=()=>{
-    stop();choice=+b.dataset.case;show(0,false);$('.scene',host).scrollLeft=0
-  })
+  function selectCase(n){
+    stop();choice=n;show(0,false);$('.scene',host).scrollTo(0,0)
+  }
+  all('[data-case]',host).forEach(b=>b.onclick=()=>selectCase(+b.dataset.case))
+  picker.onchange=()=>selectCase(+picker.value)
   speed.onchange=()=>{if(timer){stop();play()}}
   prev.onclick=()=>move(-1);next.onclick=()=>move(1);run.onclick=play
   rail.oninput=()=>{stop();show(+rail.value-1,false)}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
-  player={move,stop,play}
+  player={move,stop,play,redraw(){sizeControl(host,false);show(index,false)}}
   function launch(){
     const holder=document.createElement('div')
     holder.style.height=host.offsetHeight+'px'
@@ -287,12 +415,12 @@ function openDeck(){
     buf=[];length=0
   }
   function add(el){
-    if(el.matches('h2'))return
+    if(el.matches('h2,.pan-hint'))return
     if(el.id==='demo'){
       flush()
       const c=lesson?.cases[0]
       if(c)for(const [i,s] of c.steps.entries())slides.push({
-        label:lesson.title,scene:s.html,caption:s.note,step:s.title,count:(i+1)+' / '+c.steps.length,example:c.label
+        label:lesson.title,scene:s,count:(i+1)+' / '+c.steps.length,example:c.label
       })
       return
     }
@@ -315,14 +443,16 @@ function openDeck(){
   }
   let page=0
   function render(n){
+    const zoomed=!!$('.slide-demo.magnified',stage)
     page=clamp(n,slides.length)
     const s=slides[page],area=$('.slide-box')
     if(s.scene){
-      area.innerHTML=`<div class="demo slide-demo"><div class="variants">${esc(s.label)} · ${esc(s.example)}</div><div class="scene">${s.scene}</div><div class="step-caption"><div class="step-head"><strong>${esc(s.step)}</strong><b>${s.count}</b></div><span>${esc(s.caption)}</span></div></div>`
+      const [content,note]=drawing(s.scene)
+      area.innerHTML=`<div class="demo slide-demo"><div class="demo-config"><b>${esc(s.label)} · ${esc(s.example)}</b>${zoomControl}</div><div class="scene" tabindex="0">${content}</div><div class="step-caption"><div class="step-head"><strong>${esc(s.scene.title)}</strong><b>${s.count}</b></div><span>${esc(note)}</span></div></div>`
+      if(zoomed)sizeControl($('.demo',area),true)
     }else{
       area.innerHTML=`<div class="slide"><h2>${esc(s.label)}</h2>${s.html}</div>`
       all('[id]',area).forEach(el=>{if(!el.closest('svg'))el.removeAttribute('id')})
-      all('[data-zoom]',area).forEach(b=>{b.disabled=true;b.removeAttribute('aria-label')})
     }
     area.scrollTop=0
     $('[data-page]',stage).textContent=(page+1)+' / '+slides.length
@@ -331,7 +461,7 @@ function openDeck(){
     $('[data-pick]',stage).value=page+1
   }
   const move=by=>render(page+by)
-  project(title,{move})
+  project(title,{move,redraw(){if(slides[page].scene)render(page)}})
   stage.insertAdjacentHTML('beforeend',`<div class="slide-box" tabindex="0" aria-live="polite"></div>
     <div class="stage-bottom"><span>← → 翻页　·　Esc 退出</span><input aria-label="跳转到页码" data-pick type="range" min="1" max="${slides.length}"><div class="stage-tools">${button('prev','上一页','back')}<b data-page></b>${button('next','下一页','next',true)}</div></div>`)
   $('[data-prev]',stage).onclick=()=>move(-1)
@@ -342,6 +472,7 @@ function openDeck(){
 if($('[data-deck]'))$('[data-deck]').onclick=openDeck
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.defaultPrevented)return
+  if(viewer.open||jump.open)return
   if(e.key==='Escape'&&stage.open){e.preventDefault();stage.close();return}
   if(e.target.matches('input,textarea,select,[contenteditable=true]'))return
   if(!document.querySelector('dialog[open]')&&e.key==='/'){e.preventDefault();$('[data-search]').click();return}

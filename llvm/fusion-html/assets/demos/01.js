@@ -4,30 +4,56 @@
   const text = (x, y, value, size = 19, color = 'ink', weight = 500, anchor = 'middle') =>
     `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" style="fill:var(--${color})">${value}</text>`;
 
-  function scene(a, state, operation, focus) {
+  function scene(a, state, operation, focus, portrait = false) {
     const { i, value, sum, tests, reads, adds } = state;
-    const x0 = 340 - (a.length + 1) * 65;
-    const pointer = x0 + 65 + i * 130;
+    const half = portrait ? 38 : 65;
+    const x0 = (portrait ? 195 : 340) - (a.length + 1) * half;
+    const pointer = x0 + half + i * half * 2;
     const memory = a.map((v, k) => {
-      const x = x0 + k * 130, active = k === i;
+      const x = x0 + k * half * 2, active = k === i;
       const color = active ? 'accent' : k < i ? 'teal' : 'ink';
       return `<g>
-        <rect x="${x + 3}" y="52" width="124" height="102" rx="8" fill="var(--${active ? 'tint' : 'paper'})" stroke="var(--${active ? 'accent' : 'rule'})" stroke-width="${active ? 3 : 1.5}"/>
-        ${text(x + 65, 74, 'a[' + k + ']', 18, color)}
-        ${text(x + 65, 113, number(v), 30, color, 700)}
-        ${text(x + 65, 142, 4096 + 4 * k, 18, 'muted')}
+        <rect x="${x + 3}" y="52" width="${half * 2 - 6}" height="102" rx="8" fill="var(--${active ? 'tint' : 'paper'})" stroke="var(--${active ? 'accent' : 'rule'})" stroke-width="${active ? 3 : 1.5}"/>
+        ${text(x + half, 74, 'a[' + k + ']', 18, color)}
+        ${text(x + half, 113, number(v), 30, color, 700)}
+        ${text(x + half, 142, 4096 + 4 * k, 18, 'muted')}
       </g>`;
     }).join('');
-    const last = x0 + 130 * a.length + 65;
+    const last = x0 + half * (2 * a.length + 1);
     const registers = [['I', '下标', i], ['V', '最近读数', value], ['S', '累计值', sum]]
       .map(([name, description, v], index) => {
         const x = 16 + index * 219, active = name === focus;
+        if (portrait) {
+          const center = 69 + index * 126;
+          return `<rect x="${center - 59}" y="231" width="118" height="94" rx="8" fill="var(--${active ? 'tint' : 'panel'})" stroke="var(--${active ? 'accent' : 'rule'})" stroke-width="${active ? 2 : 1}"/>
+            ${text(center, 259, name + ' · ' + description, 17, active ? 'accent' : 'ink', 600)}
+            ${text(center, 306, number(v), 33, active ? 'accent' : 'ink', 700)}`;
+        }
         return `<rect x="${x}" y="200" width="210" height="76" rx="8" fill="var(--${active ? 'tint' : 'panel'})" stroke="var(--${active ? 'accent' : 'rule'})" stroke-width="${active ? 2 : 1}"/>
           ${text(x + 15, 232, name, 24, active ? 'accent' : 'ink', 700, 'start')}
           ${text(x + 15, 258, description, 17, 'muted', 500, 'start')}
           ${text(x + 189, 250, number(v), 34, active ? 'accent' : 'ink', 700, 'end')}`;
       }).join('');
-    return `<svg viewBox="0 0 680 332" role="img" aria-label="${operation}。下标 ${i}，最近读数 ${number(value)}，累计值 ${sum}。已检查 ${tests} 次，读取 ${reads} 次，累加 ${adds} 次。">
+    const aria = `${operation}。下标 ${i}，最近读数 ${number(value)}，累计值 ${sum}。已检查 ${tests} 次，读取 ${reads} 次，累加 ${adds} 次。`;
+    if (portrait) {
+      return `<svg viewBox="0 0 390 382" role="img" aria-label="${aria}">
+        ${text(195, 28, operation, 22, 'ink', 650)}
+        ${text(195, 58, 'A = ' + (a.length ? '4096' : 'NULL') + '　N = ' + a.length, 18, 'muted')}
+        <g transform="translate(0 25)">
+          ${memory}
+          <rect x="${last - 35}" y="52" width="70" height="102" rx="8" fill="var(--panel)" stroke="var(--${i === a.length ? 'accent' : 'rule'})" stroke-width="2" stroke-dasharray="6 5"/>
+          ${text(last, 94, 'I = N', 18, 'ink', 650)}
+          ${text(last, 121, '停止读取', 15, 'muted')}
+          <path d="M${pointer} 158 l-9 12 h18 Z" fill="var(--accent)"/>
+          ${text(pointer, 190, 'I = ' + i, 18, 'accent', 700)}
+        </g>
+        ${registers}
+        ${text(69, 360, '检查 ' + tests + ' 次', 18, 'ink', 600)}
+        ${text(195, 360, '读取 ' + reads + ' 次', 18, 'ink', 600)}
+        ${text(321, 360, '累加 ' + adds + ' 次', 18, 'ink', 600)}
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 680 332" role="img" aria-label="${aria}">
       ${text(18, 31, operation, 21, 'ink', 650, 'start')}
       ${text(662, 31, 'A = ' + (a.length ? '4096' : 'NULL') + '　N = ' + a.length, 19, 'muted', 500, 'end')}
       ${memory}
@@ -47,7 +73,7 @@
     const s = { i: 0, value: null, sum: 0, tests: 0, reads: 0, adds: 0 };
     const steps = [];
     function record(title, note, operation, focus) {
-      steps.push({ title, note, html: scene(a, s, operation, focus) });
+      steps.push({ title, note, html: scene(a, s, operation, focus), portrait: scene(a, s, operation, focus, true) });
     }
     record('初始化下标和累计值', a.length
       ? '每格最下方是起始字节地址。先看 I 指向哪里，第一次比较通过后才会读取。'

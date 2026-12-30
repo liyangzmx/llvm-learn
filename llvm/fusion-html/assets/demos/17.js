@@ -29,54 +29,66 @@
         visible[change.name] = change.old;
       }
     }
-    function frame(title, note, focus = '') {
+    function draw(focus, portrait) {
       const line = steps.length;
       const log = undo.map(u => u ? u.name + ' → ' + (u.old || '无') : '⊥');
       const mapping = name => name + ' → ' + (visible[name] || '无');
       const records = entries.map(({name, id}) =>
         [id, name, !values.has(id) ? '已退出' : visible[name] === id ? '可见' : '被遮蔽', values.get(id) ?? '—']);
-      let svg = `<svg viewBox="0 0 680 354" role="img"
+      let svg = `<svg viewBox="0 0 ${portrait ? '400 480' : '680 354'}" role="img"
         aria-label="${code[line]} 处理后，${mapping('x')}，${mapping('y')}。声明、可见性和执行值为 ${records.map(r => r.join(' ')).join('，') || '空'}。撤销日志 ${log.join('，')}。">`;
-      svg += box(10, 7, 242, 264, 'panel');
+      svg += portrait ? box(10, 4, 380, 216, 'panel') : box(10, 7, 242, 264, 'panel');
       code.forEach((stmt, i) => {
         const active = i === line;
         const indent = i === 0 || i === code.length - 1 ? 0 : i >= 4 && i < code.length - 3 ? 2 : 1;
-        if (active) svg += box(15, 13 + i * 25, 232, 26, 'tint', 'accent', 1.8);
-        svg += text(28 + 20 * indent, 32 + i * 25, stmt, 17, active ? 'accent' : 'ink', active, 'start');
+        const y = portrait ? 23 + i * 21 : 32 + i * 25;
+        if (active) svg += portrait ? box(15, y - 16, 370, 21, 'tint', 'accent', 1.6)
+          : box(15, y - 19, 232, 26, 'tint', 'accent', 1.8);
+        svg += text(28 + 20 * indent, y, stmt, 17, active ? 'accent' : 'ink', active, 'start');
       });
-      svg += text(364, 32, mapping('x'), 20, 'teal', true)
+      if (portrait) {
+        svg += text(100, 243, mapping('x'), 19, 'teal', true)
+          + text(300, 243, mapping('y'), 19, 'teal', true)
+          + box(10, 251, 380, 131, 'paper', 'rule', 1.5)
+          + box(11, 252, 378, 27, 'panel');
+      } else svg += text(364, 32, mapping('x'), 20, 'teal', true)
         + text(565, 32, mapping('y'), 20, 'teal', true)
         + box(267, 49, 402, 183, 'paper', 'rule', 1.5)
         + box(268, 50, 400, 36, 'panel');
-      const columns = [313, 404, 508, 614];
+      const columns = portrait ? [54, 135, 230, 334] : [313, 404, 508, 614];
       ['声明', '拼写', '查找状态', '执行值'].forEach((h, i) => {
-        svg += text(columns[i], 74, h, 16, 'muted', true);
+        svg += text(columns[i], portrait ? 272 : 74, h, 16, 'muted', true);
       });
       records.forEach((r, i) => {
         const active = r[0] === focus;
-        const y = 111 + 35 * i;
-        if (active) svg += box(272, y - 23, 392, 32, 'tint', 'accent', 1.6);
+        const y = portrait ? 298 + i * 25 : 111 + 35 * i;
+        if (active) svg += portrait ? box(14, y - 17, 372, 23, 'tint', 'accent', 1.5)
+          : box(272, y - 23, 392, 32, 'tint', 'accent', 1.6);
         r.forEach((s, k) => {
           const color = active ? 'accent' : k === 2 && s === '可见' ? 'teal' : r[2] === '已退出' ? 'muted' : 'ink';
           svg += text(columns[k], y, s, 17, color, active || !k);
         });
       });
-      if (!entries.length) svg += text(468, 163, '还没有局部声明', 17, 'muted');
+      if (!entries.length) svg += text(portrait ? 200 : 468, portrait ? 335 : 163, '还没有局部声明', 17, 'muted');
       const result = line === code.length - 2;
       const caption = result
         ? `返回 ${values.get(visible.x)} + ${values.get(visible.y)} = ${values.get(visible.x) + values.get(visible.y)}`
         : '上方按名字查找，表内按声明保存值';
-      svg += text(468, 261, caption, result ? 20 : 16, result ? 'accent' : 'muted', result)
-        + text(15, 300, '撤销日志', 17, 'ink', true, 'start')
-        + text(118, 300, '从左往右压入，遇到 ⊥ 就是块边界', 16, 'muted', false, 'start');
-      let cursor = 15;
+      svg += text(portrait ? 200 : 468, portrait ? 406 : 261, caption, result ? 20 : 16, result ? 'accent' : 'muted', result)
+        + text(15, portrait ? 431 : 300, '撤销日志', 17, 'ink', true, 'start')
+        + text(portrait ? 100 : 118, portrait ? 431 : 300, '从左往右压入，遇到 ⊥ 就是块边界', 16, 'muted', false, 'start');
+      let cursor = portrait ? 10 : 15;
+      const logTop = portrait ? 438 : 312;
       log.forEach(u => {
-        const width = u === '⊥' ? 45 : 111;
-        svg += box(cursor, 312, width, 34, u === '⊥' ? 'panel' : 'paper', 'rule', 1.5)
-          + text(cursor + width / 2, 335, u, 17, u === '⊥' ? 'muted' : 'ink', true);
-        cursor += width + 9;
+        const width = portrait ? (u === '⊥' ? 31 : 73) : (u === '⊥' ? 45 : 111);
+        svg += box(cursor, logTop, width, 34, u === '⊥' ? 'panel' : 'paper', 'rule', 1.5)
+          + text(cursor + width / 2, logTop + 23, u, portrait ? 16 : 17, u === '⊥' ? 'muted' : 'ink', true);
+        cursor += width + (portrait ? 5 : 9);
       });
-      steps.push({title, note, html: svg + '</svg>'});
+      return svg + '</svg>';
+    }
+    function frame(title, note, focus = '') {
+      steps.push({title, note, html: draw(focus, false), portrait: draw(focus, true)});
     }
 
     undo.push(null);

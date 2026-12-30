@@ -30,37 +30,63 @@
     [7, 8, 'M213 294H459']
   ];
 
-  function graph(i, force, path, value) {
+  // In the narrow layout the two tests on the left keep a direct path to 7.
+  // The bypass from 1 reaches 5 on the right without crossing the 4 → 5 edge.
+  const phoneNodes = [
+    [12, 46, 151], [226, 46, 116], [12, 112, 151],
+    [12, 178, 151], [226, 178, 116], [204, 245, 164],
+    [233, 313, 132], [12, 379, 151], [223, 379, 145]
+  ];
+  const phoneEdges = [
+    ['M164 65H223', 194, 57],
+    ['M88 85V109', 108, 104],
+    ['M343 65H381Q389 65 389 73V256Q389 264 381 264H371'],
+    ['M88 151V175'],
+    ['M164 197H223', 194, 189],
+    ['M56 217V376', 76, 316],
+    ['M284 217V242'],
+    ['M299 284V310', 319, 303],
+    ['M203 264H142Q134 264 134 272V376', 154, 316],
+    ['M299 352V376'],
+    ['M164 398H220']
+  ];
+
+  function graph(i, force, path, value, portrait = false) {
     const current = path[path.length - 1];
-    const id = 'd21-' + [i, force, current].join('-');
+    const id = 'd21-' + [i, force, current].join('-') + (portrait ? '-p' : '');
     const load = value === undefined ? '未读数组' : `v = a[${i}] = ${value}`;
     const route = path.join(' → ');
-    let svg = `<svg viewBox="0 0 680 356" role="img"
+    let svg = `<svg viewBox="0 0 ${portrait ? '400 460' : '680 356'}" role="img"
       aria-label="i 为 ${i}，n 为 4，force 为 ${force}。${load}。访问顺序 ${route}。"><defs>`;
     for (const color of ['muted', 'teal']) {
       svg += `<marker id="${id}-${color}" orient="auto" viewBox="0 0 12 12" markerWidth="11"
         markerHeight="11" markerUnits="userSpaceOnUse" refX="11" refY="6">
         <path d="M0 0 L12 6 L0 12Z" fill="var(--${color})"/></marker>`;
     }
-    svg += '</defs>' + text(114, 26, `i = ${i}，n = ${a.length}`, 18, 'ink', true)
-      + text(336, 26, load, 18, value === undefined ? 'muted' : 'teal', true)
-      + text(563, 26, `force = ${force}`, 18, 'ink', true);
-    for (const [source, target, curve, label, x, y] of edges) {
+    const columns = portrait ? [65, 203, 342] : [114, 336, 563];
+    const font = portrait ? 16 : 18;
+    svg += '</defs>' + text(columns[0], 26, `i = ${i}，n = ${a.length}`, font, 'ink', true)
+      + text(columns[1], 26, load, font, value === undefined ? 'muted' : 'teal', true)
+      + text(columns[2], 26, `force = ${force}`, font, 'ink', true);
+    edges.forEach(([source, target, d, label, lx, ly], index) => {
+      const [curve, x, y] = portrait ? phoneEdges[index] : [d, lx, ly];
       const k = path.indexOf(source);
       const used = k >= 0 && path[k + 1] === target;
       const color = used ? 'teal' : 'muted';
       svg += `<path d="${curve}" stroke="var(--${color})" fill="none" stroke-width="${used ? 4 : 1.6}"
         marker-end="url(#${id}-${color})"/>`;
       if (label) svg += text(x, y, label, 16, color, used);
-    }
-    nodes.forEach(([x, y, w, name], index) => {
+    });
+    nodes.forEach((node, index) => {
+      const [x, y, w] = portrait ? phoneNodes[index] : node;
+      const name = node[3];
       const active = index === current, visited = path.includes(index);
       const color = active ? 'accent' : visited ? 'teal' : 'muted';
       svg += box(x, y, w, 38, active ? 'tint' : visited ? 'panel' : 'paper', visited ? color : 'rule', active ? 3.5 : 1.7)
         + text(x + 19, y + 25, index, 17, color, true)
         + text(x + w / 2 + 13, y + 25, name, 17, active ? 'accent' : 'ink', visited);
     });
-    return svg + text(340, 346, '已执行   ' + route, 18, 'teal', true) + '</svg>';
+    return svg + text(portrait ? 200 : 340, portrait ? 447 : 346, '已执行   ' + route, 18, 'teal', true) + '</svg>';
   }
 
   function run(i, force) {
@@ -68,7 +94,8 @@
     let value;
     function visit(pc, title, note) {
       path.push(pc);
-      steps.push({title: `第 ${pc} 条　${title}`, note, html: graph(i, force, path, value)});
+      steps.push({title: `第 ${pc} 条　${title}`, note, html: graph(i, force, path, value),
+        portrait: graph(i, force, path, value, true)});
     }
     const inBounds = i < a.length; // All preset indices are nonnegative.
     visit(0, '先检查下标', inBounds
@@ -113,24 +140,32 @@
     const steps = stages.map(([count, changes, yes, no, title, note]) => {
       changes.forEach(([pc, goal]) => targets.set(pc, goal));
       const fills = changes.map(([pc, goal]) => pc + ' → ' + goal).join('，') || '暂不回填';
-      let svg = `<svg viewBox="0 0 680 356" role="img" aria-label="${title}，${fills}。待填真出口 ${show(yes)}，待填假出口 ${show(no)}。">`;
-      svg += box(14, 8, 336, 337, 'paper', 'rule', 1.4)
+      const start = bounds => `<svg viewBox="0 0 ${bounds}" role="img" aria-label="${title}，${fills}。待填真出口 ${show(yes)}，待填假出口 ${show(no)}。">`;
+      let table = box(14, 8, 336, 337, 'paper', 'rule', 1.4)
         + text(40, 37, '号', 17, 'muted', true)
         + text(163, 37, '指令', 17, 'muted', true)
         + text(310, 37, '目标', 17, 'muted', true);
       instructions.slice(0, count).forEach((s, pc) => {
         const y = 70 + 32 * pc;
         const fresh = changes.some(([source]) => source === pc);
-        if (fresh) svg += box(19, y - 22, 326, 29, 'tint', 'accent', 1.5);
-        svg += text(40, y, pc, 17, 'muted', true) + text(80, y, s, 17, 'ink', fresh, 'start');
-        if (s.endsWith('goto')) svg += text(310, y, targets.get(pc) ?? '_', 19, fresh ? 'accent' : 'teal', true);
+        if (fresh) table += box(19, y - 22, 326, 29, 'tint', 'accent', 1.5);
+        table += text(40, y, pc, 17, 'muted', true) + text(80, y, s, 17, 'ink', fresh, 'start');
+        if (s.endsWith('goto')) table += text(310, y, targets.get(pc) ?? '_', 19, fresh ? 'accent' : 'teal', true);
       });
+      let svg = start('680 356') + table;
+      let portrait = start('400 460') + '<g transform="translate(18 0)">' + table + '</g>'
+        + box(12, 356, 376, 96, 'panel');
       ['本次回填', '待填真出口', '待填假出口'].forEach((label, k) => {
         const y = 8 + k * 115;
+        const result = [fills, show(yes), show(no)][k];
         svg += box(368, y, 298, 107, 'panel') + text(517, y + 35, label, 17, 'muted', true)
-          + text(517, y + 76, [fills, show(yes), show(no)][k], k ? 21 : 18, k ? 'teal' : 'accent', true);
+          + text(517, y + 76, result, k ? 21 : 18, k ? 'teal' : 'accent', true);
+        const x = k === 1 ? 105 : 295;
+        portrait += k === 0
+          ? text(65, 381, label, 16, 'muted', true) + text(247, 381, result, 17, 'accent', true)
+          : text(x, 410, label, 16, 'muted', true) + text(x, 438, result, 19, 'teal', true);
       });
-      return {title, note, html: svg + '</svg>'};
+      return {title, note, html: svg + '</svg>', portrait: portrait + '</svg>'};
     });
     return {label: '回填目标', steps};
   }

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>第 47 章　栈帧布局、函数序言与尾声 · 杨的编译原理学习指南</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
 <link rel="stylesheet" href="assets/katex/katex.css">
@@ -16,7 +16,7 @@
 <header class="mast"><div class="wrap">
   <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
   <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
-  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <div class="tools"><button data-jump hidden aria-controls="jump" aria-haspopup="dialog"><i data-i="list" aria-hidden="true"></i><span></span></button><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
   <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
   <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
 </div><div id="progress"></div></header>
@@ -183,7 +183,11 @@
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
 <dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
-<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="jump" aria-labelledby="jump-title"><div class="dialog-head"><strong id="jump-title"></strong><button data-close aria-label="关闭目录"><i data-i="x" aria-hidden="true"></i></button></div><nav></nav></dialog>
+<dialog id="zoom" aria-label="查看插图">
+  <div class="dialog-head"><button data-fit>适应窗口</button><button data-out aria-label="缩小插图"><i data-i="minus" aria-hidden="true"></i></button><output aria-live="polite"></output><button data-in aria-label="放大插图"><i data-i="plus" aria-hidden="true"></i></button><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button></div>
+  <div class="zoom-pane" tabindex="0"><img alt=""></div><p></p>
+</dialog>
 <dialog id="stage" aria-label="放映"></dialog>
 </body>
 </html>
