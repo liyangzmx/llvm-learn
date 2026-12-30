@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 424" role="img" aria-labelledby="g28-convergence-title g28-convergence-desc">
+<title id="g28-convergence-title">有限步内能到达最小不动点吗</title>
+<desc id="g28-convergence-desc">有限幂集从底上升两次便到顶。自然数加无穷构成的链也有最大元素，但每轮加一只到下一个有限数。</desc>
+<defs>
+<marker id="g28-convergence-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="424" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">有限步内能到达最小不动点吗</text>
+<text x="40" y="99" text-anchor="start" style="fill:#2d3142" class="body" font-size="22" font-weight="600">有限高度</text>
+<text x="536" y="98" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="20" font-weight="400">最多加入两个新事实</text>
+<path d="M177 156 L240 156" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g28-convergence-arrow)"/>
+<path d="M393 156 L456 156" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g28-convergence-arrow)"/>
+<path d="M609 156 L672 156" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g28-convergence-arrow)"/>
+<rect x="32.0" y="128.0" width="144" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="104" y="164.16" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">∅</text>
+<rect x="248.0" y="128.0" width="144" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="320" y="164.16" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">{x}</text>
+<rect x="464.0" y="128.0" width="144" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="536" y="164.16" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">{x, y}</text>
+<rect x="680.0" y="128.0" width="144" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="752" y="164.16" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">{x, y}</text>
+<path d="M32 218 L848 218" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="40" y="263" text-anchor="start" style="fill:#2d3142" class="body" font-size="22" font-weight="600">无限上升链</text>
+<text x="532" y="262" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="20" font-weight="400">有限轮后仍只得到自然数</text>
+<path d="M117 315 L165 315" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g28-convergence-arrow)"/>
+<circle cx="85" cy="315" r="30" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="85" y="323" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">0</text>
+<path d="M229 315 L277 315" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g28-convergence-arrow)"/>
+<circle cx="197" cy="315" r="30" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="197" y="323" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">1</text>
+<path d="M341 315 L389 315" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g28-convergence-arrow)"/>
+<circle cx="309" cy="315" r="30" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="309" y="323" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">2</text>
+<path d="M453 315 L501 315" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g28-convergence-arrow)"/>
+<circle cx="421" cy="315" r="30" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="421" y="323" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">3</text>
+<circle cx="533" cy="315" r="30" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="533" y="323" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">4</text>
+<path d="M568 315 L661 315" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<path d="M693 288 L693 342" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<rect x="728.0" y="287.0" width="104" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="780" y="325.2" text-anchor="middle" style="fill:#2d3142" class="body" font-size="30" font-weight="600">∞</text>
+<path d="M32 364 L848 364" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="400" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">两种情形都有最小不动点。是否能在有限轮到达，还要看迭代经过的链。</text>
+</svg>

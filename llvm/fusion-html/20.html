@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 20 章　三地址代码、树与 DAG · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="20">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p4"><i data-i="back" aria-hidden="true"></i>第四篇　中间表示与运行时环境</a>
+    <h1><span>第 20 章</span>三地址代码、树与 DAG</h1>
+    <p>重复子树何时可以只算一次？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">20.1 从树到有向无环图</a><a href="#s2" class="">20.2 把中间结果命名</a><a href="#s3" class="">20.3 怎样知道两个节点能合并</a><a href="#s4" class="">20.4 为什么要先整理副作用</a><a href="#s5" class="">练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>假设每次加法都要花一枚筹码。计算 <code>(a+b)*(a+b)</code> 需要几枚加法筹码？沿着表达式树从左到右发，会花两枚。若第一次算完后把结果留在手边，就只花一枚。这个小问题同时揭示了两件事，重复计算可以共享，保存共享值也会占用空间。</p>
+</section>
+<section id="s1" data-label="20.1 从树到有向无环图"><h2>20.1 从树到有向无环图</h2>
+<p><button id="fig-28" class="plate" type="button" data-zoom aria-label="放大插图 · 左边两棵加法子树各算一次，右边的乘法两次使用同一加法结果"><img width="880" height="440" src="assets/images/20-sharing.svg" alt="左边两棵加法子树各算一次，右边的乘法两次使用同一加法结果"><span><b>图 28</b>从表达式树到共享节点<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>先约定 a、b 是普通整数，两次读取之间值不变，计算在范围内。树上每个非根节点只有一个父节点。把两个加法节点合并，乘法的左右操作数位置都指向这个加法。我们仍能沿“先算操作数，再算使用者”的顺序执行，因为依赖中没有环。带方向而无环的图称为 DAG。</p>
+<p>别把两个操作数位置丢了。若用一个普通集合记录乘法的孩子，两次出现的 t 可能被去重成一次。只存依赖关系足够安排先后次序，要真正生成 <code>t*t</code>，还必须存下操作数序列。</p>
+</section>
+<section id="s2" data-label="20.2 把中间结果命名"><h2>20.2 把中间结果命名</h2>
+<p>三地址代码（three-address code）让一条常见算术指令带一个结果、两个来源。这里的地址可以是变量、常量或临时名，不要求都落在内存里。以下是未共享的写法。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>t1 = a + b
+t2 = a + b
+t3 = t1 * t2
+z  = t3</code></pre></div>
+<p>共享后让第二次出现直接返回 t1，第三行就变为 <code>t3 = t1 * t1</code>。假设 a=2、b=3，两种写法都得到 25。若乘法直接写 z，结尾复制还可以省下。不要由此断言目标机恰好只需两条指令，取数和放置结果尚未计费。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>逻辑次序</th>
+<th>四元式（操作、源一、源二、结果）</th>
+<th>三元式（行号代指结果）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>(add, a, b, t1)</td>
+<td>(add, a, b)</td>
+</tr>
+<tr>
+<td>1</td>
+<td>(mul, t1, t1, t3)</td>
+<td>(mul, (0), (0))</td>
+</tr>
+<tr>
+<td>2</td>
+<td>(copy, t3, —, z)</td>
+<td>(assign, z, (1))</td>
+</tr>
+</tbody>
+</table></div>
+<p>四元式给结果取了稳定的名字。三元式省掉名字，代价是重排时要小心行号。假如在三元式前插入一次无关加法却不修改 (0)，乘法就改读了别的值。间接三元式再用一张顺序表保存指向记录的引用。重排时改变顺序表，记录身份可以保持稳定。当然，不能把真正的使用排到定义之前。</p>
+</section>
+<section id="s3" data-label="20.3 怎样知道两个节点能合并"><h2>20.3 怎样知道两个节点能合并</h2>
+<p>做一个小字典。给 a、b 的当前值分别编号 1、2，给每个表达式建立“操作、类型、孩子编号”的键。第一次遇到 <code>(add,int,1,2)</code> 时，分配编号 3 并登记。第二次遇到同一键就取回 3。乘法的键是 <code>(mul,int,3,3)</code>，分配 4。值编号关心的是现在能证明相同的值，不要求操作写在相邻两行。</p>
+<p>若中途有 <code>a = a + 1</code>，新的 a 得到另一个编号。即使下一行又写了 <code>a+b</code>，查找键也不同。若读的是 <code>*p</code>，还须考虑哪些写操作可能改变那个位置。第 35 和 38 章会补全字典里的这些条件。</p>
+</section>
+<section id="s4" data-label="20.4 为什么要先整理副作用"><h2>20.4 为什么要先整理副作用</h2>
+<p>虎书的树形语言允许“先做语句，再产生值”的组合，可记为 <code>ESEQ(语句, 表达式)</code>。考虑规定从左到右求值的教学树，初始 x=4。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>ADD(READ(x), ESEQ(WRITE(x,9), READ(x)))</code></pre></div>
+<p>左边先读到 4，右边写 9 后读出 9，答案 13。若把所有内嵌语句一股脑提前，得到的却是 18。只有在能证明提前的语句不影响左侧求值与可观察顺序时才可以交换。否则引入临时量。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>saved = x
+x = 9
+answer = saved + x</code></pre></div>
+<p>这是树语言的次序约定。C 里直接写成 <code>x + (x = 9)</code> 会让对同一对象的读与修改缺少所需的先后关系，不能拿这个表达式验证 13。可以改成 C 的三条独立语句。语言语义决定哪些变换可以用，例子本身也要遵守语义。</p>
+</section>
+<section id="s5" data-label="练习"><h2>练习</h2>
+<ol>
+<li><code>(a+b)-(a+b)</code> 共享之后，根节点有几个操作数位置，几个不同的直接来源？</li>
+<li>用值编号处理 <code>u=a+b; v=u; w=v*b;</code>，从 a=1 号、b=2 号开始。复制需要新值号吗？</li>
+<li><code>f()+f()</code> 可否按完全相同的拼写合并？构造一个能否决该策略的函数。</li>
+</ol>
+<details>
+<summary>答案与推理</summary>
+<ol>
+<li>两个位置，一个直接来源。对于纯整数运算还可另行证明结果为 0，但这属于使用运算性质进行简化。</li>
+<li>加法键分配 3，u 和 v 都绑定到 3。乘法键用 (3,2)，分配 4。复制建立了新名字，仍是同一值。</li>
+<li>例如 <code>int f(void) { static int k; return ++k; }</code>，从零开始两次调用给出 1、2，和为 3，k 最终为 2。若只调一次再加自身，和是 2，k 也只到 1。共享需要可复用的语义证据。</li>
+</ol>
+</details>
+<p><strong>来源</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC7%E7%AB%A0-%E7%BF%BB%E8%AF%91%E6%88%90%E4%B8%AD%E9%97%B4%E4%BB%A3%E7%A0%81.md">虎书 §7.1</a>与<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC8%E7%AB%A0-%E5%9F%BA%E6%9C%AC%E5%9D%97%E5%92%8C%E8%BD%A8%E8%BF%B9.md">第 8 章</a>提供树与规范化问题，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch6.md">龙书 §6.1–6.2</a>提供线性表示和 DAG。</p>
+</section></article>
+    <nav class="pager"><a href="19.html"><small>上一章 · 第 19 章</small><strong>为什么需要中间表示</strong></a><a href="21.html"><small>下一章 · 第 21 章</small><strong>表达式、条件与控制语句的翻译</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">20.1 从树到有向无环图</a><a href="#s2" class="">20.2 把中间结果命名</a><a href="#s3" class="">20.3 怎样知道两个节点能合并</a><a href="#s4" class="">20.4 为什么要先整理副作用</a><a href="#s5" class="">练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/04-ir-and-runtime/20.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

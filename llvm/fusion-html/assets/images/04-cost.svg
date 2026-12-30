@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 484" role="img" aria-labelledby="g04-cost-title g04-cost-desc">
+<title id="g04-cost-title">两种编译策略在六百次时持平</title>
+<desc id="g04-cost-desc">累计时间等于编译成本与运行总成本之和。第一次构建较慢的方案在执行六百次后才开始占优。</desc>
+<defs>
+<marker id="g04-cost-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="484" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">一次构建，运行多少次才值得？</text>
+<text x="112" y="88" text-anchor="start" style="fill:#2d3142" class="body" font-size="16" font-weight="400">累计秒数</text>
+<text x="88" y="374.0" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">0</text>
+<path d="M120 368.0 L804 368.0" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="88" y="322.0" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">20</text>
+<path d="M120 316.0 L804 316.0" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="88" y="270.0" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">40</text>
+<path d="M120 264.0 L804 264.0" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="88" y="218.0" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">60</text>
+<path d="M120 212.0 L804 212.0" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="88" y="166.0" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">80</text>
+<path d="M120 160.0 L804 160.0" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="88" y="114.0" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">100</text>
+<path d="M120 108.0 L804 108.0" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="120.0" y="396" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">0</text>
+<text x="284.0" y="396" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">200</text>
+<text x="448.0" y="396" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">400</text>
+<text x="612.0" y="396" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">600</text>
+<text x="776.0" y="396" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">800</text>
+<path d="M120 104 L120 368" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M120 368 L808 368" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M120 362.8 L776 113.2" fill="none" stroke="#2d3142" stroke-width="3" stroke-linejoin="round"/>
+<path d="M120 316 L776 128.8" fill="none" stroke="#eb6c36" stroke-width="4" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<path d="M612 176 L612 368" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<circle cx="612" cy="175.6" r="6" fill="#2d3142"/>
+<text x="544" y="144" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">600 次，74 秒</text>
+<path d="M316 84 L372 84" fill="none" stroke="#2d3142" stroke-width="3" stroke-linejoin="round"/>
+<text x="384" y="90" text-anchor="start" style="fill:#2d3142" class="body" font-size="18" font-weight="400">快速构建</text>
+<path d="M536 84 L592 84" fill="none" stroke="#eb6c36" stroke-width="4" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="604" y="90" text-anchor="start" style="fill:#2d3142" class="body" font-size="18" font-weight="400">深入优化</text>
+<text x="440" y="416" text-anchor="middle" style="fill:#2d3142" class="body" font-size="16" font-weight="400">运行次数</text>
+<path d="M32 424 L848 424" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="460" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">黑实线从 2 秒开始，橙虚线从 20 秒开始。看交点右侧，累计时间较短的一条在下方。</text>
+</svg>

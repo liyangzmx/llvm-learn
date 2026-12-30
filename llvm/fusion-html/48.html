@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 48 章　后期优化、机器码与目标文件 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="48">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p7"><i data-i="back" aria-hidden="true"></i>第七篇　从中间表示到机器指令</a>
+    <h1><span>第 48 章</span>后期优化、机器码与目标文件</h1>
+    <p>指令、布局与符号何时变成字节？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">48.1 名字相同的寄存器，内容未必相同</a><a href="#s2" class="">48.2 摆放基本块也能消除跳转</a><a href="#s3" class="">48.3 怎样从一长串指令中找重复段</a><a href="#s4" class="">48.4 从位域拼成一个指令字</a><a href="#s5" class="">48.5 为何已经有字节，还需要一张待修正的表</a><a href="#s6" class="">48.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>假如寄存器已经分好，栈偏移也有了，剩下的工作似乎只是把每行指令换成几个字节。先试着删掉一条多余的复制。后面的标签会向前移，前方跳到这个标签的分支需要重新算距离，附近的对齐填充还可能吸收掉这次变化。指令、位置和编码在这里连成了一个问题。</p>
+</section>
+<section id="s1" data-label="48.1 名字相同的寄存器，内容未必相同"><h2>48.1 名字相同的寄存器，内容未必相同</h2>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>1   MOV    R2,R0
+2   ADD32  R0,R0,1
+3   ADD32  R3,R2,R1</code></pre></div>
+<p>设最初 R0 为 5，R1 为 2。第三条得 7。若把第三条的 R2 换成 R0，删除第一条，结果变成 8。复制传播得查看从复制到使用之间有没有重写源的位置。改写某个窄别名、调用可能破坏该寄存器、指令隐式写标志，都会改变判断。</p>
+<p>若第二条改为只操作一只独立的 R4，R0 沿途不变，第三条允许用 R0，且此后 R2 的副本无人需要，就有机会删掉复制。一次局部简化需要同时证明替换时值相同、指令允许新位置、被删动作没有其他必要效果。窥孔优化的窗口虽小，论证不能缩成只对几行文本做比较。</p>
+</section>
+<section id="s2" data-label="48.2 摆放基本块也能消除跳转"><h2>48.2 摆放基本块也能消除跳转</h2>
+<p>设入口 E 以 90% 概率去 H，以 10% 去 C，两边最终都返回。机器允许条件跳转的一条路径顺序落入下一个块。把 H 放在 E 后面，条件写成“若冷则跳 C”，一千次平均只有一百次执行已取分支。把 C 放在 E 后面，反过来就有九百次。两种安排仍然都执行一千次条件判断。已取次数、预测失败次数、执行的分支指令数是三种不同指标。</p>
+<p>再设 H、C 各以同样四条指令结束，每条 4 字节。有两份尾部就占 32 字节。若 H 顺序落入共享尾部，C 另添一条 4 字节跳转，合计 20，节省 12 字节。必须检查共享入口处每个活跃寄存器的含义和隐含状态。两条路径要返回的具体数值可以不同，只要共享尾部都从约定位置得到各自应有的值。</p>
+<p>反过来，若一条很短的公共尾部隔断热点的直线路径，把它复制回两个前驱有时可省跳转，还能暴露常量。尾合并与尾复制方向相反，选择取决于代码大小、执行频率与后续优化的收益。</p>
+</section>
+<section id="s3" data-label="48.3 怎样从一长串指令中找重复段"><h2>48.3 怎样从一长串指令中找重复段</h2>
+<p>把已经确认可以比较的机器指令映成符号，差异显著的操作数也要编码。先拿短序列 <code>A B A B A</code> 练习。起点 0 和 2 的后缀为 <code>ABABA</code> 与 <code>ABA</code>，最长共同前缀长 3。若用一条调用替换每个 <code>ABA</code>，位置 2 会同时属于两次替换，无法照做。改选长度 2 的 <code>AB</code>，两次恰好不重叠。</p>
+<p>后缀树把所有后缀放进一棵前缀树，再压缩没有分叉的路径。附加仅出现一次的结束符 <code>#</code>，使一个后缀不会在另一个后缀中途结束。两条叶路径从根到分叉处共同读到的串就是共同前缀。边标签可只存原串的起止下标，避免复制每个后缀。</p>
+<p>拿 <code>ABA#</code> 看一次在线构造的关键动作。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>已读</th>
+<th>新发生的事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>根下有一条到叶子的 A 边</td>
+</tr>
+<tr>
+<td>AB</td>
+<td>旧叶边延长为 AB，根下新建 B 边</td>
+</tr>
+<tr>
+<td>ABA</td>
+<td>两条叶边随文本延长，新的短后缀 A 已可沿第一条边走到，停在边中</td>
+</tr>
+<tr>
+<td>ABA#</td>
+<td>旧后缀 ABA、BA 延长。短后缀 A 之后要接 #，旧边下一字却是 B，因此在 A 后拆边，另加 #。根还需一条单独的 # 边</td>
+</tr>
+</tbody>
+</table></div>
+<p>最终沿路径可以分别读出 <code>ABA#</code>、<code>BA#</code>、<code>A#</code>、<code>#</code>。停在边中是隐式位置，遇到分歧才需要显式节点。Ukkonen 算法用共享的叶边终点一次延长所有叶子，保留上次停止的活动位置。一个内部节点代表 <code>xα</code> 时，后缀链接帮助转到表示 <code>α</code> 的节点。已知一段能匹配时可按整条边的长度跳过，无须每轮从根逐字符重读。待处理的计数针对尚未显式完成的后缀扩展，一次新字符可能触发多次拆边。</p>
+<h3>多拆两次边，再看后缀链接</h3>
+<p>刚才的例子只有一次分叉。把输入延长为 <code>ABABA#</code>，按 0 起算下标。加到最后一个 A 时，两条长叶边读作 <code>ABABA</code> 和 <code>BABA</code>，短后缀 <code>ABA</code>、<code>BA</code>、<code>A</code> 的终点还在边的内部。结尾符到来，原长叶自动延长为 <code>ABABA#</code>、<code>BABA#</code>，其余四项工作依次展开。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">新后缀的起点</th>
+<th>先前已经匹配的路径</th>
+<th>冲突位置</th>
+<th>拆开后的分叉</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">2</td>
+<td>ABA</td>
+<td>原来再往下读 B，现在需要 #</td>
+<td>ABA 后接 <code>BA#</code> 或 <code>#</code></td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>BA</td>
+<td>原来仍接 B</td>
+<td>BA 后接 <code>BA#</code> 或 <code>#</code></td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>A</td>
+<td>刚形成的 ABA 路径要在更浅处拆开</td>
+<td>A 后接通往 ABA 的 <code>BA</code>，或直接接 <code>#</code></td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>空</td>
+<td>根下还没有 #</td>
+<td>根下新建 <code>#</code> 叶</td>
+</tr>
+</tbody>
+</table></div>
+<p>把起点逐一列出可以核对结果。沿 A 分支下去，先有起点 4 的短叶，再到 ABA 的分叉找起点 2、0。沿 B 分支下去，在 BA 处分到起点 3、1。最后是起点 5 的单独结束符。六个叶子各不相同。第一次拆边后，后来再拆 A 只改变到达 ABA 的途中有几个节点，没有改变从根读出 ABA 这件事。</p>
+<p>在树里找出下标 0 和 2 的两个叶子。它们直到读完 ABA 才分开。再找下标 4，它在更浅的 A 处就转向结束符。</p>
+<p><button id="fig-68" class="plate" type="button" data-zoom aria-label="放大插图 · 六片叶子对应 ABABA 后加结束符的六个后缀"><img width="880" height="588" src="assets/images/48-suffix.svg" alt="六片叶子对应 ABABA 后加结束符的六个后缀"><span><b>图 68</b>ABABA 后加结束符的压缩后缀树<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>内部路径 ABA 去掉首字母得到 BA，BA 再去首字母得到 A，A 再去首字母就回到根。由这些关系建立后缀链接，目的在于处理相邻后缀时复用已知匹配。真正在线构造时，后一个分叉可能尚未出现，需要等它产生后补上前一个链接。活动位置可由所在显式节点、下一条边及已经深入的长度记住。若拆的是文本区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>l</mi><mo separator="true">,</mo><mi>r</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[l,r)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.01968em;">l</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mclose">)</span></span></span></span> 标记的边，已深入 k 项，原标签改作 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>l</mi><mo separator="true">,</mo><mi>l</mi><mo>+</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[l,l+k)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.01968em;">l</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.01968em;">l</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mclose">)</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>l</mi><mo>+</mo><mi>k</mi><mo separator="true">,</mo><mi>r</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[l+k,r)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.01968em;">l</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mclose">)</span></span></span></span> 两段即可，不能重复或漏掉分割处字符。</p>
+<h3>用重复段估算是否值得提取</h3>
+<p>找到候选只是第一步。设每份重复段占 L 字节，有 m 份互不重叠的出现，每处改成 C 字节调用，抽出的公共体还需 R 字节返回或保存开销。净节省为</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>m</mi><mi>L</mi><mo>−</mo><mo stretchy="false">(</mo><mi>L</mi><mo>+</mo><mi>m</mi><mi>C</mi><mo>+</mo><mi>R</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">mL-(L+mC+R).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">m</span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">m</span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
+<p>若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mn>3</mn><mo separator="true">,</mo><mi>L</mi><mo>=</mo><mn>12</mn><mo separator="true">,</mo><mi>C</mi><mo>=</mo><mn>4</mn><mo separator="true">,</mo><mi>R</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">m=3,L=12,C=4,R=4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">12</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>，原来 36 字节，现在 28，省 8。若有一处因活跃寄存器不兼容而不能提取，只剩两处，节省降为零。实际还要检查栈、跳转目标、指令位置相关语义与额外运行时间。</p>
+</section>
+<section id="s4" data-label="48.4 从位域拼成一个指令字"><h2>48.4 从位域拼成一个指令字</h2>
+<p>换用一条特制的 16 位加法编码演示。高 4 位为操作码 1，随后三组各 2 位表示目的、左源、右源，最低 6 位为零。计算 <code>add r1,r2,r3</code>。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>内容</th>
+<th>位段</th>
+<th>所写位</th>
+<th>对指令字的贡献</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>操作码</td>
+<td>15–12</td>
+<td>0001</td>
+<td><code>0x1000</code></td>
+</tr>
+<tr>
+<td>目的 r1</td>
+<td>11–10</td>
+<td>01</td>
+<td><code>0x0400</code></td>
+</tr>
+<tr>
+<td>左源 r2</td>
+<td>9–8</td>
+<td>10</td>
+<td><code>0x0200</code></td>
+</tr>
+<tr>
+<td>右源 r3</td>
+<td>7–6</td>
+<td>11</td>
+<td><code>0x00c0</code></td>
+</tr>
+<tr>
+<td>保留</td>
+<td>5–0</td>
+<td>000000</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>图中上排按指令字段分隔，下排每四位重新分组。目的和左源各两位，凑在一起才形成十六进制的第二个数字。</p>
+<p><button id="fig-69" class="plate" type="button" data-zoom aria-label="放大插图 · 十六位指令的字段拼接、十六进制分组和字节输出次序"><img width="880" height="462" src="assets/images/48-word.svg" alt="十六位指令的字段拼接、十六进制分组和字节输出次序"><span><b>图 69</b>16 位加法的位域与字节序<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>各项不重叠，按位或得 <code>0x16c0</code>。小端写到内存是 <code>c0 16</code>，大端为 <code>16 c0</code>。若传入 r4，编号 4 超出两位范围，截去高位会误选 r0，必须拒绝或换编码。这个例子只定义一条指令，尚没有完整的处理器。</p>
+</section>
+<section id="s5" data-label="48.5 为何已经有字节，还需要一张待修正的表"><h2>48.5 为何已经有字节，还需要一张待修正的表</h2>
+<p>再看真实格式的例子，改用<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch12.md">库内保存的 BPF 反汇编</a>。编号从 0 开始，一个槽占 8 字节。第 7 槽的条件跳转目标是第 14 槽，该类指令按<strong>下一槽</strong>计算距离，于是位移为</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>14</mn><mo>−</mo><mo stretchy="false">(</mo><mn>7</mn><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mn>6.</mn></mrow><annotation encoding="application/x-tex">14-(7+1)=6.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">14</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6.</span></span></span></span></span></div>
+<p>小端 16 位字段写成 <code>06 00</code>。从 7 直接减会误得 7，改用字节差又会误得 48。遇到占两槽的宽立即数还要数实际槽数。第 12 槽的外部调用在对象中保留了 <code>-1</code> 占位，关联重定位的位置是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>×</mo><mn>8</mn><mo>=</mo><mn>96</mn></mrow><annotation encoding="application/x-tex">12\times8=96</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">96</span></span></span></span>，即 <code>0x60</code>。这里的字节偏移定位给链接工具，不能拿来当调用位移。</p>
+<p>机器层最后还可能有便于分析的伪指令、调试位置、栈展开说明和标签。实际编码前要展开伪指令，把可发射的操作转为具体操作码、操作数和符号表达式。LLVM 把处理汇编与机器码的这一层称为 MC。机器指令表示（MIR）里对调度有用的虚拟值关系、活跃信息和帧对象编号，到了写字节时必须已经落实或完成转换。发射层还要按顺序传递“切换到代码节”“定义这个标签”“写下这条指令”等事件。写汇编文本时可以保留符号名字，写二进制对象时则要得到位域和符号修正信息。</p>
+<p>遇到还算不出的字段先记一个修正请求（fixup）。节内布局确定后，一部分请求可以直接办完。仍需外部信息或按目标约定必须保留的部分写成目标文件里的重定位。若某条短跳转放不下位移，要尝试较长的形式并重新布局，这个过程常称为松弛。</p>
+</section>
+<section id="s6" data-label="48.6 练习"><h2>48.6 练习</h2>
+<ol>
+<li><strong>基础。</strong> 对 16 位教学指令 <code>0x16c0</code>，右移 8 位后只取低两位，得到哪个字段？</li>
+<li><strong>手算。</strong> 某条同类 BPF 跳转从槽 13 回到槽 4，按 16 位补码写出小端位移。</li>
+<li><strong>设计。</strong> 每份长度 16，调用占 4，额外固定开销 8。至少多少份合法重复才值得按大小提取？为何不能直接数后缀树下的叶子？</li>
+</ol>
+<details>
+<summary>解码和成本核算</summary>
+<ol>
+<li>原位 9–8，值为二进制 10，即左源 r2。</li>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>−</mo><mo stretchy="false">(</mo><mn>13</mn><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">4-(13+1)=-10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">13</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">10</span></span></span></span>，补码 <code>0xfff6</code>，小端字节 <code>f6 ff</code>。</li>
+<li>需 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mi>m</mi><mo>&gt;</mo><mn>16</mn><mo>+</mo><mn>4</mn><mi>m</mi><mo>+</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">16m\gt 16+4m+8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">16</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span>，即 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">m\gt 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>，至少三份。叶子记录出现位置，两个出现可能重叠，也可能在调用约定上不兼容。</li>
+</ol>
+</details></section>
+<section id="s7" data-label="延伸阅读"><h2>延伸阅读</h2>
+<p><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC8%E7%AB%A0-%E5%9F%BA%E6%9C%AC%E5%9D%97%E5%92%8C%E8%BD%A8%E8%BF%B9.md">虎书第 8 章</a> 介绍基本块和轨迹，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch8.md">龙书第 8 章</a> 第 8.7 节讨论窥孔。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/origin/inside-llvm-codegen-ch11.md">代码生成第 11 章</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/origin/inside-llvm-codegen-ch12.md">代码生成第 12 章</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/origin/inside-llvm-codegen-ch13.md">代码生成第 13 章</a> 分别提供后期处理、对象发射和目标编码实例。后缀树的拆边过程可对照 <a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch11.md">代码生成第 11 章校订稿</a>。ELF 节与修正记录的区别见 <a href="https://gabi.xinuos.com/elf/03-sheader.html">ELF 节表</a>和<a href="https://gabi.xinuos.com/elf/06-reloc.html">重定位</a>。</p>
+</section></article>
+    <nav class="pager"><a href="47.html"><small>上一章 · 第 47 章</small><strong>栈帧布局、函数序言与尾声</strong></a><a href="49.html"><small>下一章 · 第 49 章</small><strong>汇编、符号、重定位与链接</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">48.1 名字相同的寄存器，内容未必相同</a><a href="#s2" class="">48.2 摆放基本块也能消除跳转</a><a href="#s3" class="">48.3 怎样从一长串指令中找重复段</a><a href="#s4" class="">48.4 从位域拼成一个指令字</a><a href="#s5" class="">48.5 为何已经有字节，还需要一张待修正的表</a><a href="#s6" class="">48.6 练习</a><a href="#s7" class="">延伸阅读</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/07-code-generation/48.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

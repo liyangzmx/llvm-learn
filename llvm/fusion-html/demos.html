@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>互动演示 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents">目录</a><a href="demos.html" aria-current="page">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="wrap"><div class="page-title"><h1>互动演示</h1><p>选一幅图进入放映。用 ← 和 → 逐步推演，空格键控制自动播放，Esc 返回正文。</p></div><div class="tiles"><div class="tile"><a href="01.html#play"><div class="tile-pic"><img src="assets/images/01-trace.svg" alt=""><span><i data-i="play" aria-hidden="true"></i></span></div><div class="tile-copy"><small>第 1 章　·　3 个案例</small><h2>纸上机器怎样算出正数之和</h2><p>四次取数为何要检查五次条件？</p></div></a><a class="read-more" href="01.html#demo">回到正文 <i data-i="next" aria-hidden="true"></i></a></div>
+<div class="tile"><a href="07.html#play"><div class="tile-pic"><img src="assets/images/07-automata.svg" alt=""><span><i data-i="play" aria-hidden="true"></i></span></div><div class="tile-copy"><small>第 7 章　·　4 个案例</small><h2>两台自动机同步读一个串</h2><p>为什么保留四种前缀状态就够了？</p></div></a><a class="read-more" href="07.html#demo">回到正文 <i data-i="next" aria-hidden="true"></i></a></div>
+<div class="tile"><a href="08.html#play"><div class="tile-pic"><img src="assets/images/08-thompson.svg" alt=""><span><i data-i="play" aria-hidden="true"></i></span></div><div class="tile-copy"><small>第 8 章　·　5 个案例</small><h2>试探到哪里，词就在哪里结束吗？</h2><p>扫描器如何回到最后一次成功的位置？</p></div></a><a class="read-more" href="08.html#demo">回到正文 <i data-i="next" aria-hidden="true"></i></a></div>
+<div class="tile"><a href="13.html#play"><div class="tile-pic"><img src="assets/images/13-items.svg" alt=""><span><i data-i="play" aria-hidden="true"></i></span></div><div class="tile-copy"><small>第 13 章　·　4 个案例</small><h2>跟着 LR 分析栈查表</h2><p>怎样根据状态判定移进还是归约？</p></div></a><a class="read-more" href="13.html#demo">回到正文 <i data-i="next" aria-hidden="true"></i></a></div>
+<div class="tile"><a href="17.html#play"><div class="tile-pic"><img src="assets/images/17-shadow.svg" alt=""><span><i data-i="play" aria-hidden="true"></i></span></div><div class="tile-copy"><small>第 17 章　·　2 个案例</small><h2>离开内层以后，哪个值会留下？</h2><p>离开内层后如何找回原先的声明？</p></div></a><a class="read-more" href="17.html#demo">回到正文 <i data-i="next" aria-hidden="true"></i></a></div>
+<div class="tile"><a href="21.html#play"><div class="tile-pic"><img src="assets/images/21-short.svg" alt=""><span><i data-i="play" aria-hidden="true"></i></span></div><div class="tile-copy"><small>第 21 章　·　5 个案例</small><h2>沿真假出口追踪短路求值</h2><p>短路条件怎样决定某个值根本不该读？</p></div></a><a class="read-more" href="21.html#demo">回到正文 <i data-i="next" aria-hidden="true"></i></a></div>
+<div class="tile"><a href="23.html#play"><div class="tile-pic"><img src="assets/images/23-calls.svg" alt=""><span><i data-i="play" aria-hidden="true"></i></span></div><div class="tile-copy"><small>第 23 章　·　3 个案例</small><h2>递归到零，为什么少一个栈帧</h2><p>递归中四份同名参数存在哪里？</p></div></a><a class="read-more" href="23.html#demo">回到正文 <i data-i="next" aria-hidden="true"></i></a></div>
+<div class="tile"><a href="27.html#play"><div class="tile-pic"><img src="assets/images/27-live.svg" alt=""><span><i data-i="play" aria-hidden="true"></i></span></div><div class="tile-copy"><small>第 27 章　·　3 个案例</small><h2>沿回边追踪活跃变量</h2><p>什么时候取并集，什么时候取交集？</p></div></a><a class="read-more" href="27.html#demo">回到正文 <i data-i="next" aria-hidden="true"></i></a></div>
+<div class="tile"><a href="28.html#play"><div class="tile-pic"><img src="assets/images/28-powerset.svg" alt=""><span><i data-i="play" aria-hidden="true"></i></span></div><div class="tile-copy"><small>第 28 章　·　4 个案例</small><h2>同一张格图上的不同迭代</h2><p>怎样区分存在解与有限步找到解？</p></div></a><a class="read-more" href="28.html#demo">回到正文 <i data-i="next" aria-hidden="true"></i></a></div>
+<div class="tile"><a href="32.html#play"><div class="tile-pic"><img src="assets/images/32-phi.svg" alt=""><span><i data-i="play" aria-hidden="true"></i></span></div><div class="tile-copy"><small>第 32 章　·　3 个案例</small><h2>沿入边选择 φ 的值</h2><p>如何给每个值唯一的定义点？</p></div></a><a class="read-more" href="32.html#demo">回到正文 <i data-i="next" aria-hidden="true"></i></a></div>
+<div class="tile"><a href="36.html#play"><div class="tile-pic"><img src="assets/images/36-sccp.svg" alt=""><span><i data-i="play" aria-hidden="true"></i></span></div><div class="tile-copy"><small>第 36 章　·　3 个案例</small><h2>让常量与控制流互相验证</h2><p>哪些块会执行，哪些值能变成常量？</p></div></a><a class="read-more" href="36.html#demo">回到正文 <i data-i="next" aria-hidden="true"></i></a></div>
+<div class="tile"><a href="43.html#play"><div class="tile-pic"><img src="assets/images/43-dependence.svg" alt=""><span><i data-i="play" aria-hidden="true"></i></span></div><div class="tile-copy"><small>第 43 章　·　4 个案例</small><h2>把五条指令排进发射槽</h2><p>五条指令为何至少要等六个周期？</p></div></a><a class="read-more" href="43.html#demo">回到正文 <i data-i="next" aria-hidden="true"></i></a></div>
+<div class="tile"><a href="45.html#play"><div class="tile-pic"><img src="assets/images/45-color.svg" alt=""><span><i data-i="play" aria-hidden="true"></i></span></div><div class="tile-copy"><small>第 45 章　·　3 个案例</small><h2>从冲突图到寄存器</h2><p>没有低度点就一定需要溢出吗？</p></div></a><a class="read-more" href="45.html#demo">回到正文 <i data-i="next" aria-hidden="true"></i></a></div>
+<div class="tile"><a href="49.html#play"><div class="tile-pic"><img src="assets/images/49-displace.svg" alt=""><span><i data-i="play" aria-hidden="true"></i></span></div><div class="tile-copy"><small>第 49 章　·　3 个案例</small><h2>链接器怎样填好一次调用</h2><p>两个目标文件如何确定一次跨文件调用？</p></div></a><a class="read-more" href="49.html#demo">回到正文 <i data-i="next" aria-hidden="true"></i></a></div>
+<div class="tile"><a href="51.html#play"><div class="tile-pic"><img src="assets/images/51-heap.svg" alt=""><span><i data-i="play" aria-hidden="true"></i></span></div><div class="tile-copy"><small>第 51 章　·　3 个案例</small><h2>两个指针怎样共用一份副本</h2><p>引用计数为什么会留下不可达对象？</p></div></a><a class="read-more" href="51.html#demo">回到正文 <i data-i="next" aria-hidden="true"></i></a></div>
+<div class="tile"><a href="55.html#play"><div class="tile-pic"><img src="assets/images/55-sets.svg" alt=""><span><i data-i="play" aria-hidden="true"></i></span></div><div class="tile-copy"><small>第 55 章　·　4 个案例</small><h2>一次命中如何改变下一次淘汰</h2><p>访问次序如何改变缓存缺失？</p></div></a><a class="read-more" href="55.html#demo">回到正文 <i data-i="next" aria-hidden="true"></i></a></div>
+<div class="tile"><a href="57.html#play"><div class="tile-pic"><img src="assets/images/57-order.svg" alt=""><span><i data-i="play" aria-hidden="true"></i></span></div><div class="tile-copy"><small>第 57 章　·　4 个案例</small><h2>交换内外层后，哪一步读到了旧值</h2><p>怎样判断换序后会不会读到旧值？</p></div></a><a class="read-more" href="57.html#demo">回到正文 <i data-i="next" aria-hidden="true"></i></a></div></div></div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 504" role="img" aria-labelledby="g34-cost-title g34-cost-desc">
+<title id="g34-cost-title">何时值得用更多算术换掉分支</title>
+<desc id="g34-cost-desc">按教学成本，保留分支的期望成本从 5 线性升至 15 周期，条件选择固定为 7 周期，两者在失误率 20% 时相遇。</desc>
+<defs>
+<marker id="g34-cost-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="504" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">何时值得用更多算术换掉分支</text>
+<path d="M116 354 L796 354" fill="none" stroke="#bfc0c0" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="82" y="361" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">5</text>
+<path d="M116 306 L796 306" fill="none" stroke="#bfc0c0" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="82" y="313" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">7</text>
+<path d="M116 234 L796 234" fill="none" stroke="#bfc0c0" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="82" y="241" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">10</text>
+<path d="M116 114 L796 114" fill="none" stroke="#bfc0c0" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="82" y="121" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">15</text>
+<path d="M116 88 L116 378" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M116 378 L808 378" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="42" y="82" text-anchor="start" style="fill:#2d3142" class="body" font-size="20" font-weight="600">周期</text>
+<path d="M116.0 378 L116.0 386" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="116.0" y="407" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">0%</text>
+<path d="M252.0 378 L252.0 386" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="252.0" y="407" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">20%</text>
+<path d="M388.0 378 L388.0 386" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="388.0" y="407" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">40%</text>
+<path d="M524.0 378 L524.0 386" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="524.0" y="407" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">60%</text>
+<path d="M660.0 378 L660.0 386" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="660.0" y="407" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">80%</text>
+<path d="M796.0 378 L796.0 386" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="796.0" y="407" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">100%</text>
+<path d="M116 306 L796 306" fill="none" stroke="#2e5aa8" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<path d="M116 354 L796 114" fill="none" stroke="#2d3142" stroke-width="3" stroke-linejoin="round"/>
+<path d="M252.0 306 L252.0 378" fill="none" stroke="#eb6c36" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<circle cx="252.0" cy="306" r="8" fill="#eb6c36"/>
+<text x="435" y="148" text-anchor="middle" style="fill:#2d3142" class="body" font-size="22" font-weight="600">保留分支   5 + 10p</text>
+<text x="650" y="285" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="21" font-weight="600">条件选择   7</text>
+<path d="M252 320 L252 246 Q252 238 244 238 L198 238" fill="none" stroke="#eb6c36" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="153" y="227" text-anchor="start" style="fill:#2d3142" class="body" font-size="20" font-weight="600">两者相同</text>
+<text x="648" y="432" text-anchor="start" style="fill:#2d3142" class="body" font-size="18" font-weight="600">预测失误率 p</text>
+<path d="M32 444 L848 444" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="480" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">只考虑这个教学模型。若每次预测失败的额外损失减半，交点会向哪边移动？</text>
+</svg>

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 59 章　现代编译器的架构与演进 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="59">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p10"><i data-i="back" aria-hidden="true"></i>第十篇　现代编译器的进阶优化</a>
+    <h1><span>第 59 章</span>现代编译器的架构与演进</h1>
+    <p>在整条流水线上如何选择分析和变换时机？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">59.1 表示一变，容易回答的问题就变了</a><a href="#s2" class="">59.2 把“做一次优化”拆成几份职责</a><a href="#s3" class="">59.3 同一项优化为什么隔一会儿还要再做</a><a href="#s4" class="">59.4 编译工作可以推迟到何时</a><a href="#s5" class="">59.5 如果现在要支持一台新机器</a><a href="#s6" class="">59.6 一次贯穿全书的自测</a><a href="#s7" class="">延伸阅读</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>请最后一次看这段<a href="examples/sum.c">求和程序</a>。把它交给编译器，某次输出保留条件分支，另一次输出用向量选择，还有一次在调用它的地方只剩一个常数。它们可以都正确。整本书要带走的能力，就是能指出这三种结果各自依赖哪些信息，又要拿什么证据确认它们。</p>
+</section>
+<section id="s1" data-label="59.1 表示一变，容易回答的问题就变了"><h2>59.1 表示一变，容易回答的问题就变了</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>手中表示</th>
+<th>对 <code>sumPositive</code> 能直接追问什么</th>
+<th>下一步会逐渐消失的信息</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>字符和记号</td>
+<td><code>++</code> 是一个自增还是两个加号？</td>
+<td>空白和注释的精确排布</td>
+</tr>
+<tr>
+<td>带类型的语法树</td>
+<td><code>a[i]</code> 产生什么类型的值，比较遵循哪套规则？</td>
+<td>下标、循环等高级语法的原貌</td>
+</tr>
+<tr>
+<td>控制流与 SSA</td>
+<td>哪条边让旧和继续有效，哪里要合并新旧值？</td>
+<td>源变量与当前值的一一对应</td>
+</tr>
+<tr>
+<td>目标相关的机器表示</td>
+<td>选哪种寻址，哪些值同时活跃，调用破坏谁？</td>
+<td>表达式的高级结构、抽象类型</td>
+</tr>
+<tr>
+<td>编码和目标文件</td>
+<td>位移能否装下，哪些符号还等着链接？</td>
+<td>大多数显式定义使用关系</td>
+</tr>
+<tr>
+<td>运行中的进程</td>
+<td>哪条路径最热，读取是否命中缓存？</td>
+<td>单次运行看不到的其他合法输入</td>
+</tr>
+</tbody>
+</table></div>
+<p>这个表解释了为什么编译器需要许多层。检查“把数组名当成了函数”应尽量趁类型与源位置齐全时做。决定一条复合寻址能否用，需要了解指令。若等到机器码再发现数组下标是一个规则的线性函数，就要重新从移位、加法和指针更新中恢复规律。</p>
+<p>共享中间表示还带来组织上的便利。三种前端、四种目标若直接两两对接，有十二种组合。让前端能产生同一种明确约定的表示，各后端消费它，理想化的适配部件只需三加四个。仍有十二条端到端路径要验证，运行时约定、目标布局、异常处理和向量能力也没有消失。共享接口节约的是重复实现，不能把它当作语义天然一致的保证。</p>
+</section>
+<section id="s2" data-label="59.2 把“做一次优化”拆成几份职责"><h2>59.2 把“做一次优化”拆成几份职责</h2>
+<p>编译器常把若干有明确输入与作用范围的处理步骤称作遍（pass）。有的计算事实，例如给出循环中的不变量。有的改变程序，例如把满足条件的计算挪到循环外。后者能否复用前者，取决于中间发生过什么。</p>
+<p>设有菱形控制流，入口 E 分别去 A、B，两者都去 J。J 的两个前驱为 A、B，直接支配者是 E。现在常量传播证明 E 只会去 A，化简控制流后删掉 B，得到 E→A→J。此时 J 的直接支配者已经变成 A。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>已缓存的事实</th>
+<th>正确处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初次分析</td>
+<td><code>idom(J)=E</code>，J 有两个前驱</td>
+<td>可复用</td>
+</tr>
+<tr>
+<td>只把 A 中 <code>2+3</code> 换成 5</td>
+<td>控制流边完全未改</td>
+<td>支配关系仍有效，表达式相关分析可能失效</td>
+</tr>
+<tr>
+<td>删除不可达 B 及相关边</td>
+<td>旧支配树和前驱数已过期</td>
+<td>同步维护或作废后重算</td>
+</tr>
+<tr>
+<td>简化单输入 φ</td>
+<td>旧的值使用关系又发生变化</td>
+<td>更新相关记录，不能拿旧使用次数判死</td>
+</tr>
+</tbody>
+</table></div>
+<p>比较两张图时，先在左图找一条绕开 A 到达 J 的路，再试着在右图重复一次。消失的这条路正是旧分析结果失效的原因。</p>
+<p><button id="fig-86" class="plate" type="button" data-zoom aria-label="放大插图 · 删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><img width="880" height="460" src="assets/images/59-invalidate.svg" alt="删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><span><b>图 86</b>删除一条分支后刷新支配信息<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>“这个分析必须有”“已有就用”“本次修改以后它仍有效”是三个声明。第一个要求没有时先计算，第二个允许缺席，第三个承诺结果没有过期。若凭空作出第三项承诺，旧事实可能让下一遍错误地移动代码。反之每做一件小事就把所有分析丢弃，虽较保守，编译开销也可能很大。</p>
+<p>作用范围同样重要。循环遍处理单个循环，函数遍能看见整个函数，模块遍能看见一组定义。涉及相互递归函数时，可以按调用图强连通分量一起处理。适配器负责从较大范围遍历到较小范围。先对函数 F 做完甲、乙两遍再处理 G，与先对所有函数做甲再做乙，可能有不同的缓存局部性，若甲乙依赖跨函数信息，还要重新核实顺序。</p>
+<p>在本书参照的 LLVM 18.1.8 中，常规中端优化使用新遍管理器，传统目标代码生成路径仍大量使用旧管理体系。理解依赖与失效原则比背诵某版流程名单更持久，版本背景可查<a href="https://releases.llvm.org/18.1.8/docs/NewPassManager.html">该版遍管理说明</a>。</p>
+</section>
+<section id="s3" data-label="59.3 同一项优化为什么隔一会儿还要再做"><h2>59.3 同一项优化为什么隔一会儿还要再做</h2>
+<p>给求和函数加一个调用者，固定传入数组 <code>{3,-2,0,5}</code> 和长度 4，且数组在调用期间无人改写。先用一个小模型追踪优化机会。</p>
+<ol>
+<li>未见定义时，外部函数可能读写参数指向的对象，调用者不能靠函数名猜出结果。</li>
+<li>看到并确认实际定义以后，内联使常量 4 和循环上界出现在一起。循环仍然存在，但已有了固定次数。</li>
+<li>若展开这四轮并证明各次加载都来自已知初值，可以把比较折叠成真、假、假、真。</li>
+<li>消去不可能到达的边，合并点的多个候选常只剩一个。再传播一次常量，部分和依次得到 3、3、3、8。</li>
+<li>若调用者只比较返回值是否为 8，比较也能消掉。初始化数组与中间加法如果再没有可观察用途，就成为新的死代码候选。</li>
+</ol>
+<p>一开始单独做死代码消除，看不出这个数组可以丢掉。经过内联、展开、传播以后又值得做一次。实际编译器会设置展开阈值和代码大小预算，完全可能保留一个更通用的循环。若参数来自外部输入、函数定义允许被其他模块替换，或者数组访问包含可观察效果，刚才的证明会在相应步骤停住。</p>
+</section>
+<section id="s4" data-label="59.4 编译工作可以推迟到何时"><h2>59.4 编译工作可以推迟到何时</h2>
+<p>在 2004 年 Lattner 与 Adve 的 <a href="https://llvm.org/pubs/2004-01-30-CGO-LLVM.html">LLVM 论文</a>中，跨程序生命周期开展分析和变换已是重要设计问题。用同一条求和调用比较几种时间选择，就能看到承诺越晚通常能得到什么，又要支付什么。</p>
+<p><strong>提前编译（AOT）。</strong> 发布前准备机器代码，运行时不必等这段代码重新生成。分开处理模块时，编译一个调用者可能只知道函数声明。给程序换一个输入仍能复用已有代码。</p>
+<p><strong>链接时优化（LTO）。</strong> 保留可供链接阶段处理的中间表示，让链接器给出的符号解析和可见性参与优化。上一节的跨文件内联就有了机会。完整方案面对很多模块时会有内存和并行编译压力。ThinLTO 用摘要建立全局索引，决定值得导入哪些定义，再由各模块开展后续工作。摘要帮助挑选，真正需要分析函数内部行为时仍要获得相应内容。参见 <a href="https://releases.llvm.org/18.1.8/docs/LinkTimeOptimization.html">LTO 说明</a>和 <a href="https://releases.llvm.org/18.1.8/tools/clang/docs/ThinLTO.html">ThinLTO 说明</a>。</p>
+<p><strong>即时编译（JIT）。</strong> 程序运行时才生成部分机器代码，可以结合当前目标和运行时信息。若一次专门化花费 2 毫秒，每次执行平均节省 50 纳秒，至少要 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mtext> </mtext><mn>000</mn><mtext> </mtext><mn>000</mn><mi mathvariant="normal">/</mi><mn>50</mn><mo>=</mo><mn>40</mn><mtext> </mtext><mn>000</mn></mrow><annotation encoding="application/x-tex">2\,000\,000/50=40\,000</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">000</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">000/50</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">40</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">000</span></span></span></span> 次才抵回编译时间。若专门化只适合长度恰为 4 的情形，还需入口检查和其他输入的退路，额外开销会提高门槛。即时产生代码与是否使用运行画像是两个决定。提前编译也能利用之前收集的画像，JIT 也可以不做热度分析。参见 <a href="https://releases.llvm.org/18.1.8/docs/ORCv2.html">LLVM ORC 的即时编译组织</a>。</p>
+</section>
+<section id="s5" data-label="59.5 如果现在要支持一台新机器"><h2>59.5 如果现在要支持一台新机器</h2>
+<p>先从 <code>return 7;</code> 出发，一次只给测试增加一个新要求。这样某一步失败时才能知道该查什么。下表中的正例都需要结果检查，不能只检查编译器返回成功。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>小程序</th>
+<th>必须补足的能力</th>
+<th>有辨识度的检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>返回常量 7</td>
+<td>目标标识、寄存器、常量形成与返回约定</td>
+<td>用独立调用者读取结果，换超出立即数字段的常量</td>
+</tr>
+<tr>
+<td>两参数相加</td>
+<td>参数进入的位置、加法合法化与模式匹配</td>
+<td>分别试寄存器加数和立即数，试跨低半字进位</td>
+</tr>
+<tr>
+<td>条件求和</td>
+<td>有符号比较、分支、地址布局和循环回边</td>
+<td>测试负数、空数组与多轮后退跳转</td>
+</tr>
+<tr>
+<td>一次普通的跨函数调用</td>
+<td>调用破坏集合、保存恢复、对齐与栈参数</td>
+<td>让一个值活着跨过调用，逐渐增加实参</td>
+</tr>
+<tr>
+<td>生成可链接模块</td>
+<td>位域、字节序、符号和重定位</td>
+<td>用另一工具反汇编，交叉链接，再运行比较</td>
+</tr>
+</tbody>
+</table></div>
+<p>目标描述可以生成寄存器表、指令匹配和编码数据。第 48 章的 <code>0x16c0</code> 能证明给定位域的合成正确，却没有验证函数返回、栈布局、外部调用等能力。遇到不支持的操作，要么有语义正确的展开或辅助调用，要么给出清楚诊断。静默截窄成另一项合法操作最难排查。</p>
+</section>
+<section id="s6" data-label="59.6 一次贯穿全书的自测"><h2>59.6 一次贯穿全书的自测</h2>
+<ol>
+<li><strong>追踪。</strong> 只把数组中的 −2 换成 −7，哪些中间数会变，最终返回值是否变化？若某次编译得到常量 8，能否拿这个机器码版本处理任意数组？</li>
+<li><strong>证明。</strong> 已知函数 G 只有一个调用者 F，能否无条件把 G 内联并删除其对外定义？再列出两项需要检查的事实。</li>
+<li><strong>设计。</strong> 为一种自称更快的向量循环设计五组有区分力的输入，并说明怎样把正确性与速度分开评估。</li>
+</ol>
+<details>
+<summary>用失效条件检查自己的答案</summary>
+<ol>
+<li>被读到的位型改变，比较仍为假，取正后仍是 0，最终为 8。若专门化依赖数组值已知，便不能将它冒充对任意输入有效的函数。只有在前提得以保证的调用点才可使用。</li>
+<li>只统计可见的直接调用不足以证明。要看地址是否逃逸、是否向其他模块导出、符号是否可能绑定到不同定义，以及内联时能否保持调用与异常语义。允许内联一个调用点，也未必能删除原定义。</li>
+<li>以四通道为例可用空输入、三项全负、四项正负零混合、五项且只有最后一项为正、较长且地址合法但不在向量边界对齐的数组。先与独立标量实现逐项比较结果，核对读写范围和整数条件。再固定机器、编译参数与输入分布，区分预热与稳定运行，重复计时并汇报波动。</li>
+</ol>
+</details>
+<p>把这段程序从头读到尾，源语言层的“只加正数”最后可能落在一次跳转、一次向量掩码选择，甚至一条返回常量的指令上。每次走到新的表示，都可以先写下同一个检查条件。<strong>处理完前 i 项，已有的贡献恰好等于前 i 项中正数的总和。</strong> 只要知道这句话在当前表示里对应哪些值、哪些边和哪些可观察行为，再陌生的优化也有了可以逐步核对的起点。</p>
+</section>
+<section id="s7" data-label="延伸阅读"><h2>延伸阅读</h2>
+<p><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch1.md">龙书第 1 章</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch12.md">龙书第 12 章</a> 从编译系统与过程间分析切入，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC12%E7%AB%A0-%E6%95%B4%E5%90%88%E4%B8%BA%E4%B8%80%E4%BD%93.md">虎书第 12 章</a> 讨论各部件怎样组合。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/origin/inside-llvm-codegen-ch1.md">代码生成第 1 章</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/origin/inside-llvm-codegen-ch13.md">代码生成第 13 章</a> 和 <a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/origin/inside-llvm-codegen-appendix-c.md">代码生成附录 C</a> 补充目标适配与遍管理。涉及版本与演进的外部资料已放在相应段落。</p>
+</section></article>
+    <nav class="pager"><a href="58.html"><small>上一章 · 第 58 章</small><strong>向量化与并行化</strong></a><a href="index.html#contents">回到全书目录</a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">59.1 表示一变，容易回答的问题就变了</a><a href="#s2" class="">59.2 把“做一次优化”拆成几份职责</a><a href="#s3" class="">59.3 同一项优化为什么隔一会儿还要再做</a><a href="#s4" class="">59.4 编译工作可以推迟到何时</a><a href="#s5" class="">59.5 如果现在要支持一台新机器</a><a href="#s6" class="">59.6 一次贯穿全书的自测</a><a href="#s7" class="">延伸阅读</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/10-advanced-optimization/59.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

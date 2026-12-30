@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 580" role="img" aria-labelledby="g30-semi-title g30-semi-desc">
+<title id="g30-semi-title">半支配者可以被绕开</title>
+<desc id="g30-semi-desc">半支配定义允许一条从 1 到 4 的直达边。另一条从 0 经 5、3 到 4 的路径绕开 1，因此 4 的直接支配者是 0。</desc>
+<defs>
+<marker id="g30-semi-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="580" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">半支配者可以被绕开</text>
+<text x="218" y="94" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">控制流图  ·  数字是 DFS 先序号</text>
+<text x="663" y="94" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">抵达 4 的两份证据</text>
+<path d="M444 80 L444 470" fill="none" stroke="#bfc0c0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M194 144 L158 144 Q150 144 150 152 L150 194" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g30-semi-arrow)"/>
+<path d="M246 144 L326 144 Q334 144 334 152 L334 194" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g30-semi-arrow)"/>
+<path d="M150 246 L150 304" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g30-semi-arrow)"/>
+<path d="M176 330 L188 330 Q196 330 196 338 L196 356" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g30-semi-arrow)"/>
+<path d="M334 246 L334 374 Q334 382 326 382 L222 382" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g30-semi-arrow)"/>
+<path d="M196 408 L196 437" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g30-semi-arrow)"/>
+<path d="M124 220 L70 220 Q62 220 62 228 L62 455 Q62 463 70 463 L170 463" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g30-semi-arrow)" stroke-dasharray="8 6"/>
+<circle cx="220" cy="144" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="220" y="152" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">0</text>
+<circle cx="150" cy="220" r="26" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="150" y="228" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">1</text>
+<circle cx="334" cy="220" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="334" y="228" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">5</text>
+<circle cx="150" cy="330" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="150" y="338" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">2</text>
+<circle cx="196" cy="382" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="196" y="390" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">3</text>
+<circle cx="196" cy="463" r="26" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="196" y="471" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">4</text>
+<text x="480" y="150" text-anchor="start" style="fill:#2d3142" class="body" font-size="20" font-weight="600">虚线  ·  合格的候选</text>
+<text x="650" y="194" text-anchor="middle" style="fill:#2d3142" class="code" font-size="26" font-weight="600">1 → 4</text>
+<text x="480" y="236" text-anchor="start" style="fill:#4f5d75" class="body" font-size="20" font-weight="400">没有内部节点，直接合格。</text>
+<text x="480" y="268" text-anchor="start" style="fill:#4f5d75" class="body" font-size="20" font-weight="400">从 0 出发则避不开较早节点。</text>
+<text x="480" y="328" text-anchor="start" style="fill:#2d3142" class="body" font-size="20" font-weight="600">粗线  ·  反例路径</text>
+<text x="650" y="372" text-anchor="middle" style="fill:#2d3142" class="code" font-size="26" font-weight="600">0 → 5 → 3 → 4</text>
+<text x="480" y="414" text-anchor="start" style="fill:#4f5d75" class="body" font-size="20" font-weight="400">它的内部节点 3 先于 4，</text>
+<text x="480" y="446" text-anchor="start" style="fill:#4f5d75" class="body" font-size="20" font-weight="400">却足以说明 1 并非必经点。</text>
+<path d="M472 292 L842 292" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M32 520 L848 520" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="556" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">判半支配要检查所有内部节点的编号。否定支配只需找到一条绕行路径。</text>
+</svg>

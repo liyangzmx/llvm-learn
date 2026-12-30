@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 460" role="img" aria-labelledby="g59-invalidate-title g59-invalidate-desc">
+<title id="g59-invalidate-title">删除一条分支后刷新支配信息</title>
+<desc id="g59-invalidate-desc">删去不可达分支 B 后，原有两条到 J 的路径只剩经 A 的一条，直接支配者从 E 改为 A。</desc>
+<defs>
+<marker id="g59-invalidate-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="460" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">化简前    有两条路到 J</text>
+<text x="498" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="22" font-weight="600">化简后    每条路都经过 A</text>
+<path d="M440 34 L440 370" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M214 118 L129 191" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g59-invalidate-arrow)"/>
+<path d="M129 233 L214 301" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g59-invalidate-arrow)"/>
+<path d="M250 118 L321 191" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g59-invalidate-arrow)"/>
+<path d="M321 233 L250 301" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g59-invalidate-arrow)"/>
+<circle cx="232" cy="98" r="26" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="232" y="106" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">E</text>
+<circle cx="112" cy="212" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="112" y="220" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">A</text>
+<circle cx="338" cy="212" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="338" y="220" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">B</text>
+<circle cx="232" cy="322" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="232" y="330" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">J</text>
+<path d="M594 124 L594 181" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g59-invalidate-arrow)"/>
+<path d="M594 238 L594 295" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g59-invalidate-arrow)"/>
+<circle cx="594" cy="98" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="594" y="106" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">E</text>
+<circle cx="594" cy="212" r="26" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="594" y="220" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">A</text>
+<circle cx="594" cy="322" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="594" y="330" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">J</text>
+<text x="232" y="383" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">idom(J) = E</text>
+<text x="652" y="383" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">idom(J) = A</text>
+<text x="736" y="155" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">E 仍支配 J</text>
+<text x="736" y="212" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">A 距 J 更近</text>
+<path d="M688 232 H664 L624 217" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<path d="M32 400 L848 400" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="436" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">图中箭头是控制流，浅色圆是 J 的直接支配者。删边后要维护或重新计算分析结果。</text>
+</svg>

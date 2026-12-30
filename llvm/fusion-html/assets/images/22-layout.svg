@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 316" role="img" aria-labelledby="g22-layout-title g22-layout-desc">
+<title id="g22-layout-title">一个 Item 占用的十二个字节</title>
+<desc id="g22-layout-desc">tag 在偏移零，value 在四到七，count 在八和九，另有三字节内部填充与两字节尾部填充。</desc>
+<defs>
+<marker id="g22-layout-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="316" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">Item    偏移用字节计</text>
+<text x="88" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">0</text>
+<text x="152" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">1</text>
+<path d="M122 184 L134 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M138 184 L150 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M154 184 L166 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M170 184 L182 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="216" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">2</text>
+<path d="M186 184 L198 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M202 184 L214 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M218 184 L230 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M234 184 L246 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="280" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">3</text>
+<path d="M250 184 L262 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M266 184 L278 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M282 184 L294 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M298 184 L310 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="344" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">4</text>
+<text x="408" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">5</text>
+<text x="472" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">6</text>
+<text x="536" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">7</text>
+<text x="600" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">8</text>
+<text x="664" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">9</text>
+<text x="728" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">10</text>
+<path d="M698 184 L710 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M714 184 L726 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M730 184 L742 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M746 184 L758 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="792" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">11</text>
+<path d="M762 184 L774 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M778 184 L790 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M794 184 L806 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<path d="M810 184 L822 128" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<rect x="56" y="120" width="64" height="72" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="88" y="164" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">tag</text>
+<rect x="120" y="120" width="192" height="72" rx="0" fill="none" stroke="#2d3142" stroke-width="2"/>
+<rect x="132" y="140" width="168" height="32" rx="0" fill="#f5f5f5" stroke="none" stroke-width="2"/>
+<text x="216" y="164" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">内部填充</text>
+<rect x="312" y="120" width="256" height="72" rx="0" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="440" y="164" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">value</text>
+<rect x="568" y="120" width="128" height="72" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="632" y="164" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">count</text>
+<rect x="696" y="120" width="128" height="72" rx="0" fill="none" stroke="#2d3142" stroke-width="2"/>
+<rect x="708" y="140" width="104" height="32" rx="0" fill="#f5f5f5" stroke="none" stroke-width="2"/>
+<text x="760" y="164" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">尾部填充</text>
+<path d="M56 196 L56 208" fill="none" stroke="#eb6c36" stroke-width="4" stroke-linejoin="round"/>
+<path d="M312 196 L312 208" fill="none" stroke="#eb6c36" stroke-width="4" stroke-linejoin="round"/>
+<path d="M568 196 L568 208" fill="none" stroke="#eb6c36" stroke-width="4" stroke-linejoin="round"/>
+<path d="M824 196 L824 208" fill="none" stroke="#eb6c36" stroke-width="4" stroke-linejoin="round"/>
+<text x="440" y="236" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">每隔 4 字节出现一个可用的 int 对齐边界</text>
+<path d="M32 256 L848 256" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="292" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">字段合计 7 字节，填充合计 5 字节。数组中下一项从偏移 12 开始。</text>
+</svg>

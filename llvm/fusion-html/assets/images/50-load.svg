@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 442" role="img" aria-labelledby="g50-load-title g50-load-desc">
+<title id="g50-load-title">从一个文件段映射到一段更长的内存</title>
+<desc id="g50-load-desc">384 字节的文件数据进入段的前半部分，另 384 字节由装载过程清零。相对段首 0x50 的位置保持不变。</desc>
+<defs>
+<marker id="g50-load-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="442" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">装载数据段时，文件只提供前半段</text>
+<text x="74" y="135" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">文件</text>
+<rect x="156" y="99" width="318" height="58" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<rect x="212" y="99" width="20" height="58" rx="0" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="342" y="135" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">384 字节</text>
+<text x="156" y="82" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">0x2000</text>
+<text x="474" y="82" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">0x2180</text>
+<text x="74" y="305" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">内存</text>
+<rect x="156" y="269" width="318" height="58" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<rect x="212" y="269" width="20" height="58" rx="0" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="342" y="305" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">384 字节</text>
+<text x="156" y="252" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">0x403000</text>
+<text x="474" y="252" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">0x403180</text>
+<rect x="474" y="269" width="318" height="58" rx="0" fill="white" stroke="#2d3142" stroke-width="2"/>
+<path d="M474 281 L486 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M474 293 L498 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M474 305 L510 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M474 317 L522 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M476 327 L534 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M488 327 L546 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M500 327 L558 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M512 327 L570 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M524 327 L582 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M536 327 L594 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M548 327 L606 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M560 327 L618 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M572 327 L630 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M584 327 L642 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M596 327 L654 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M608 327 L666 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M620 327 L678 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M632 327 L690 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M644 327 L702 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M656 327 L714 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M668 327 L726 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M680 327 L738 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M692 327 L750 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M704 327 L762 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M716 327 L774 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M728 327 L786 269" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M740 327 L792 275" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M752 327 L792 287" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M764 327 L792 299" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M776 327 L792 311" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M788 327 L792 323" fill="none" stroke="#bfc0c0" stroke-width="1.8" stroke-linejoin="round"/>
+<rect x="526" y="278" width="214" height="40" rx="3" fill="#f5f5f5" stroke="none" stroke-width="2"/>
+<text x="633" y="305" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">补零 384 字节</text>
+<text x="792" y="252" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">0x403300</text>
+<path d="M222 157 L222 266" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g50-load-arrow)"/>
+<text x="334" y="203" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">段内偏移不变</text>
+<text x="649" y="144" text-anchor="middle" style="fill:#2d3142" class="code" font-size="22" font-weight="600">0x2050</text>
+<text x="650" y="210" text-anchor="middle" style="fill:#2d3142" class="code" font-size="22" font-weight="600">0x403050</text>
+<path d="M650 156 L650 185" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g50-load-arrow)"/>
+<text x="474" y="362" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">装载后总长 0x300，合计 768 字节</text>
+<path d="M32 382 L848 382" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="418" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">上排标文件偏移，下排标虚拟地址。标记对应距各自起点 0x50 字节的位置。</text>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 496" role="img" aria-labelledby="g11-follow-title g11-follow-desc">
+<title id="g11-follow-title">表达式文法的 FOLLOW 从哪来</title>
+<desc id="g11-follow-desc">E 后可出现右括号与结束标记。R 和 U 可空，故 T 还继承 E 的后继，F 还继承 T 的后继。</desc>
+<defs>
+<marker id="g11-follow-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="496" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">FOLLOW    用产生式把后继传给内层</text>
+<rect x="306" y="81" width="234" height="66" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="341" y="122" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">E</text>
+<path d="M375 82 L375 146" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="458" y="121" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">)   $</text>
+<rect x="306" y="208" width="234" height="66" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="341" y="249" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">T</text>
+<path d="M375 209 L375 273" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="458" y="248" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">-   )   $</text>
+<rect x="306" y="335" width="234" height="66" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="341" y="376" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">F</text>
+<path d="M375 336 L375 400" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="458" y="375" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">*   -   )   $</text>
+<rect x="654" y="81" width="190" height="66" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="685" y="122" text-anchor="middle" style="fill:#2d3142" class="body" font-size="22" font-weight="600">R</text>
+<path d="M714 82 L714 146" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="777" y="121" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">)   $</text>
+<path d="M541 114 L652 114" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g11-follow-arrow)"/>
+<text x="597" y="103" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="17" font-weight="400">在末尾</text>
+<rect x="654" y="208" width="190" height="66" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="685" y="249" text-anchor="middle" style="fill:#2d3142" class="body" font-size="22" font-weight="600">U</text>
+<path d="M714 209 L714 273" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="777" y="248" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="20" font-weight="600">-   )   $</text>
+<path d="M541 241 L652 241" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g11-follow-arrow)"/>
+<text x="597" y="230" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="17" font-weight="400">在末尾</text>
+<path d="M423 149 L423 206" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g11-follow-arrow)"/>
+<text x="487" y="185" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">R 可空</text>
+<rect x="54" y="213" width="182" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="145" y="248" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">- 来自 R</text>
+<path d="M236 241 L305 241" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g11-follow-arrow)" stroke-dasharray="8 6"/>
+<path d="M423 276 L423 333" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g11-follow-arrow)"/>
+<text x="487" y="312" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">U 可空</text>
+<rect x="54" y="340" width="182" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="145" y="375" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">* 来自 U</text>
+<path d="M236 368 L305 368" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g11-follow-arrow)" stroke-dasharray="8 6"/>
+<text x="145" y="108" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">开始符号与</text>
+<text x="145" y="133" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">括号内的 E</text>
+<path d="M236 114 L305 114" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g11-follow-arrow)" stroke-dasharray="8 6"/>
+<text x="742" y="355" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">字母右侧列出</text>
+<text x="742" y="383" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">该符号的 FOLLOW。</text>
+<path d="M32 436 L848 436" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="472" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">实线传递整个后继集合，虚线提供新的终结符。图中省去重复传递同一事实的边。</text>
+</svg>

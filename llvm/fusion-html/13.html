@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 13 章　LR、SLR、LR(1) 与 LALR · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+<script defer src="assets/demos/13.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="13">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p2"><i data-i="back" aria-hidden="true"></i>第二篇　从字符到语法结构</a>
+    <h1><span>第 13 章</span>LR、SLR、LR(1) 与 LALR</h1>
+    <p>怎样根据状态判定移进还是归约？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">13.1 圆点把一条规则切成已见与待见</a><a href="#s2" class="">13.2 把所有可达状态列全</a><a href="#s3" class="">13.3 SLR 用全局 FOLLOW 过滤</a><a href="#s4" class="">13.4 归约时为什么要弹出状态</a><a href="#demo" class="demo-link">演示 · 跟着 LR 分析栈查表</a><a href="#s5" class="">13.5 SLR 看得太宽时</a><a href="#s6" class="">13.6 LALR 合并了什么，又可能失去什么</a><a href="#s7" class="">13.7 生成器怎样按优先级裁决一格</a><a href="#s8" class="">练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>上章两次遇到同一栈顶 <code>E - T</code>，一次要移进乘号，一次要归约减法。我们知道答案，因为眼睛能扫过整行，脑中已经有了乘法优先的约定。现在要让程序只看一个状态编号和下一个输入符号也能做出正确决定。这个编号里究竟藏了什么？</p>
+<p>LR 的 L 表示从左向右读输入，R 表示重建最右推导的逆过程。接下来先造一台只看<strong>栈上文法符号</strong>的有限自动机，再用向前看信息决定何时归约。前一台机器认识可行前缀，整套分析器还要保留一叠历史状态，因而能处理任意深度的嵌套。</p>
+</section>
+<section id="s1" data-label="13.1 圆点把一条规则切成已见与待见"><h2>13.1 圆点把一条规则切成已见与待见</h2>
+<p>暂去括号，把因子简化为 v。重编规则号，加入只用于判断成功的新开始符号 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>E</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow><annotation encoding="application/x-tex">E&#x27;</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span></span>。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>0  E' → E
+1  E  → E - T
+2  E  → T
+3  T  → T * v
+4  T  → v</code></pre></div>
+<p>规则 1 有四种进度，例如 <code>E → E - · T</code> 表示在当前候选中左侧 E 和减号已识别，接下来需要一个 T。这种带点的规则叫 <strong>LR(0) 项目</strong>（item）。圆点在最右边说明右部已经齐备，出现一个归约候选。可能同时有几条规则与已读前缀相容，所以状态必须是一组项目。</p>
+<p>从 <code>E' → · E</code> 出发。点后是 E，若要看到 E，就应允许从任何 E 规则的开头出发，故添入规则 1、2 的起点。规则 2 又要求先看到 T，再添入 3、4 的起点。递归产生的相同项目只收一次。直到没有新项目为止，这个操作叫闭包（closure）。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>I0
+    E' → · E
+    E  → · E - T
+    E  → · T
+    T  → · T * v
+    T  → · v</code></pre></div>
+<p>从某一集合 I 沿符号 X 前进，把所有圆点紧靠 X 左侧的项目向右挪一位，再求闭包，所得集合记作 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">GOTO</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>I</mi><mo separator="true">,</mo><mi>X</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{GOTO}(I,X)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">GOTO</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mclose">)</span></span></span></span>。初态沿 T 前进，第三、第四行都能走，因此新状态中既有 <code>E → T ·</code>，又有 <code>T → T · * v</code>。若只取第一个命中项，乘法就会无故消失。</p>
+</section>
+<section id="s2" data-label="13.2 把所有可达状态列全"><h2>13.2 把所有可达状态列全</h2>
+<p>按出现顺序给不同集合编号。看过 I0 后，先求 E、T、v 三个目标，再逐个处理新状态。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>I1  E' → E ·                  I2  E → T ·
+    E  → E · - T                  T → T · * v
+
+I3  T → v ·                   I4  E → E - · T
+                                  T → · T * v
+                                  T → · v
+
+I5  T → T * · v               I6  E → E - T ·
+                                  T → T · * v
+
+I7  T → T * v ·</code></pre></div>
+<p>I1 经减号到 I4。I4 的点后需要 T，闭包添了两个项目。沿 T 前进得到 I6，沿 v 前进却回到已经存在的 I3。I2 与 I6 都可以经乘号到 I5，再经 v 到 I7。到此已列完所有点后有符号的项目，构造闭合。项目总数有限，集合也有限。和第 7 章相似，可以按集合去重，但这里边上还允许出现非终结符，归约后会用到这些边。</p>
+<p>沿图从 I0 分别走 <code>T</code> 和 <code>E - T</code>，两次都会到达既能结束一条规则、又有乘号出边的状态。再沿乘号走一步，两条路线就汇合了。</p>
+<p><button id="fig-17" class="plate" type="button" data-zoom aria-label="放大插图 · 八个 LR 项目集的转移。I2、I6 都能移进乘号进入 I5，随后读 v 到 I7。"><img width="880" height="526" src="assets/images/13-items.svg" alt="八个 LR 项目集的转移。I2、I6 都能移进乘号进入 I5，随后读 v 到 I7。"><span><b>图 17</b>八个 LR 项目集之间的全部非空转移<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>LR(0) 若看见完成项目就对所有输入列要求归约，I2 的乘号列同时又要求移进。I6 也一样。问题可以问得更准确些。若此时把 T 当成整个 E，文法里真的有紧跟在 E 后面的乘号吗？</p>
+</section>
+<section id="s3" data-label="13.3 SLR 用全局 FOLLOW 过滤"><h2>13.3 SLR 用全局 FOLLOW 过滤</h2>
+<p>从规则 0、1 得 E 后面只可能是结束或减号。T 在规则 1、2 的末尾，继承 E 的 FOLLOW，又在规则 3 遇见乘号。</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">FOLLOW</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>E</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mo>−</mo><mo separator="true">,</mo><mi mathvariant="monospace">$</mi><mo stretchy="false">}</mo><mo separator="true">,</mo><mspace width="2em"/><mi mathvariant="normal">FOLLOW</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mo>−</mo><mo separator="true">,</mo><mo>∗</mo><mo separator="true">,</mo><mi mathvariant="monospace">$</mi><mo stretchy="false">}</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\operatorname{FOLLOW}(E)=\{\mathtt{-},\mathtt{\$}\},\qquad
+\operatorname{FOLLOW}(T)=\{\mathtt{-},\mathtt{*},\mathtt{\$}\}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm" style="margin-right:0.01389em;">FOLLOW</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">−</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathtt">$</span><span class="mclose">}</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mord mathrm" style="margin-right:0.01389em;">FOLLOW</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">−</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∗</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathtt">$</span><span class="mclose">}</span><span class="mord">.</span></span></span></span></span></div>
+<p>简单 LR（SLR）只在完成项目左部的 FOLLOW 列放归约。移进仍按终结符边填写，非终结符边放到 GOTO 区。新增的第 0 条完成时只在结束标记上接受。记 s4 为移进后到状态 4，r2 为按规则 2 归约。空格以横线表示。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>v</th>
+<th><code>-</code></th>
+<th><code>*</code></th>
+<th><code>$</code></th>
+<th>GOTO E</th>
+<th>GOTO T</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>s3</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>1</td>
+<td>—</td>
+<td>s4</td>
+<td>—</td>
+<td>接受</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>2</td>
+<td>—</td>
+<td>r2</td>
+<td>s5</td>
+<td>r2</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>3</td>
+<td>—</td>
+<td>r4</td>
+<td>r4</td>
+<td>r4</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>4</td>
+<td>s3</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>6</td>
+</tr>
+<tr>
+<td>5</td>
+<td>s7</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>6</td>
+<td>—</td>
+<td>r1</td>
+<td>s5</td>
+<td>r1</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>7</td>
+<td>—</td>
+<td>r3</td>
+<td>r3</td>
+<td>r3</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>核查状态 6。它的完成项目左部是 E，因此 r1 只进减号和结束列。乘号边仍到 5，两种请求分开了。状态 3 完成的是 T，故它的乘号列反而必须归约 4。乘号在两种场合起不同作用，取决于左边已经识别到什么程度。</p>
+</section>
+<section id="s4" data-label="13.4 归约时为什么要弹出状态"><h2>13.4 归约时为什么要弹出状态</h2>
+<p>手算 <code>v-v*v</code>。把文法符号写在两个状态号中间，表示前一状态沿该符号走到后一状态。每行只看最右边的状态号与剩余输入的首项查表。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>栈</th>
+<th>剩余输入</th>
+<th>动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td><code>v-v*v$</code></td>
+<td>s3</td>
+</tr>
+<tr>
+<td><code>0 v 3</code></td>
+<td><code>-v*v$</code></td>
+<td>r4</td>
+</tr>
+<tr>
+<td><code>0 T 2</code></td>
+<td><code>-v*v$</code></td>
+<td>r2</td>
+</tr>
+<tr>
+<td><code>0 E 1</code></td>
+<td><code>-v*v$</code></td>
+<td>s4</td>
+</tr>
+<tr>
+<td><code>0 E 1 - 4</code></td>
+<td><code>v*v$</code></td>
+<td>s3</td>
+</tr>
+<tr>
+<td><code>0 E 1 - 4 v 3</code></td>
+<td><code>*v$</code></td>
+<td>r4</td>
+</tr>
+<tr>
+<td><code>0 E 1 - 4 T 6</code></td>
+<td><code>*v$</code></td>
+<td>s5</td>
+</tr>
+<tr>
+<td><code>0 E 1 - 4 T 6 * 5</code></td>
+<td><code>v$</code></td>
+<td>s7</td>
+</tr>
+<tr>
+<td><code>0 E 1 - 4 T 6 * 5 v 7</code></td>
+<td><code>$</code></td>
+<td>r3</td>
+</tr>
+<tr>
+<td><code>0 E 1 - 4 T 6</code></td>
+<td><code>$</code></td>
+<td>r1</td>
+</tr>
+<tr>
+<td><code>0 E 1</code></td>
+<td><code>$</code></td>
+<td>接受</td>
+</tr>
+</tbody>
+</table></div>
+<p>重点看倒数第三行。规则 3 的右部是 <code>T * v</code>，弹掉三对符号与状态，恢复到状态 4。现在沿 T 查 GOTO(4,T)，得到 6。若从原栈顶 7 查 T，表格是空的。归约替换了路径的最后一段，必须先回到那一段的<strong>起点</strong>，才有资格沿缩成的左部重新走一条边。空产生式恰好弹零对。实际只存状态号也能完成控制，另用平行的值栈保存语义结果。</p>
+<p>同一件事也能沿自动机的路径来读。先用手挡住图中上排路径里状态 4 右边的部分，再从状态 4 沿 T 走一步，核对得到的下排路径。</p>
+<p><button id="fig-18" class="plate" type="button" data-zoom aria-label="放大插图 · 归约前的状态序列为 0、1、4、6、5、7。去掉三对符号和状态，从 4 沿 T 到 6，保留前缀 0、1、4。"><img width="880" height="424" src="assets/images/13-pop.svg" alt="归约前的状态序列为 0、1、4、6、5、7。去掉三对符号和状态，从 4 沿 T 到 6，保留前缀 0、1、4。"><span><b>图 18</b>归约要从旧路径的起点查 GOTO<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div id="demo" class="demo"></div></section>
+<section id="s5" data-label="13.5 SLR 看得太宽时"><h2>13.5 SLR 看得太宽时</h2>
+<p>换成下面的赋值文法，L 表示可作左边的形式，R 表示右侧的值。这里的星号是前缀解引用。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>S' → S
+S  → L = R | R
+L  → * R | id
+R  → L</code></pre></div>
+<p>全局 FOLLOW(L) 因赋值含等号。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>→</mo><mo>∗</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">L\to *R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">∗</span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span> 又使 FOLLOW(R) 继承 FOLLOW(L)，所以 FOLLOW(R) 也含等号。初态经 L 得到两项。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>S → L · = R
+R → L ·</code></pre></div>
+<p>按 SLR，第一项要求在等号上移进，第二项却也要求在等号上归约。仔细追问，第二项是从哪里来的？从开始的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">S\to R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span> 选择来的 R 只能在输入结束时完成。等号在某些 R 后面的确可能出现，例如 <code>*id=id</code> 中内层的 R。可是眼下这个 R 并不处于那一层。</p>
+<p>规范 LR(1) 将允许跟在本次完整右部之后的终结符写进项目，形式为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>A</mi><mo>→</mo><mi>α</mi><mo>⋅</mo><mi>β</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[A\to\alpha\cdot\beta,a]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4445em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mclose">]</span></span></span></span>。这里的 a 要等 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> 全部识别完才起作用，不能把它读成“圆点后立刻要看到的字符”。若已有</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">[</mo><mi>A</mi><mo>→</mo><mi>α</mi><mo>⋅</mo><mi>B</mi><mi>β</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">]</mo><mo separator="true">,</mo></mrow><annotation encoding="application/x-tex">[A\to\alpha\cdot B\beta,a],</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4445em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">Bβ</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mclose">]</span><span class="mpunct">,</span></span></span></span></span></div>
+<p>则对 B 的每一条产生式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>→</mo><mi>γ</mi></mrow><annotation encoding="application/x-tex">B\to\gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05556em;">γ</span></span></span></span>，为每个 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>∈</mo><mi mathvariant="normal">FIRST</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>β</mi><mi>a</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">b\in\operatorname{FIRST}(\beta a)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">FIRST</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mord mathnormal">a</span><span class="mclose">)</span></span></span></span> 加入 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>B</mi><mo>→</mo><mo>⋅</mo><mi>γ</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[B\to\cdot\gamma,b]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">⋅</span><span class="mord mathnormal" style="margin-right:0.05556em;">γ</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">]</span></span></span></span>。因为 B 结束后先轮到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span>，只有它能消失，外层的 a 才能接上。移动圆点保留原有向前看，闭包按上述公式传递新的向前看。</p>
+<p>在初态从 <code>[S' → · S, $]</code> 得到两种 S 选择。由 <code>[S → · L = R, $]</code> 给 L 的起点传等号，由 <code>[S → · R, $]</code> 给 R 的起点传结束标记。后者再给 L 传结束标记。沿 L 前进，得到</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>[S → L · = R, $]
+[R → L ·,     $]</code></pre></div>
+<p>第二项只在结束列归约，冲突解除。再从初态沿星号前进，<code>L → * · R</code> 有等号和结束两种来源，才会给内部 R 传入两种可能。相同文法符号在不同路径上带着不同的允许后继，正是精度提升的来源。</p>
+</section>
+<section id="s6" data-label="13.6 LALR 合并了什么，又可能失去什么"><h2>13.6 LALR 合并了什么，又可能失去什么</h2>
+<p>把 LR(1) 项目中的向前看擦掉，得到对应的 LR(0) 部分。若两个规范状态擦掉向前看后项目集合相同，LALR 可把对应项目合并，向前看取并集，转移指向合并后的状态。教材中也常按相同的核项目来识别这些状态，闭包由核决定。这样常能显著缩小表，代价是忘记某个向前看原先来自哪条路径。</p>
+<p>看一个不能随便合并的文法。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>S → a A d | b A e | a B e | b B d
+A → c
+B → c</code></pre></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>已经识别</th>
+<th>A 完成可用的后继</th>
+<th>B 完成可用的后继</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ac</code></td>
+<td>d</td>
+<td>e</td>
+</tr>
+<tr>
+<td><code>bc</code></td>
+<td>e</td>
+<td>d</td>
+</tr>
+<tr>
+<td>合并以后</td>
+<td>d、e</td>
+<td>d、e</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一行是因为 a 后若选 A，必须再看见 d。若选 B，则必须再看见 e。第二行恰好反过来。两行的无向前看项目都是 <code>A → c ·</code> 与 <code>B → c ·</code>。分别保存时，下一字符唯一确定归约。合并以后，在 d 和 e 上各有两个归约。四个句子 <code>acd</code>、<code>ace</code>、<code>bce</code>、<code>bcd</code> 原本都只有一种选择。冲突来自合并丢掉了“前缀与后继的对应关系”。</p>
+<p>在合并图上，只盯着逗号右边的 d。左上它属于 A，右上它属于 B。汇到下方以后，状态里已经找不到它曾经跟哪个前缀配对的证据。</p>
+<p><button id="fig-19" class="plate" type="button" data-zoom aria-label="放大插图 · 前缀 ac 与 bc 各自只在一条完成项目中带 d，合并后 A 和 B 在 d、e 两列都要求归约。"><img width="880" height="435" src="assets/images/13-merge.svg" alt="前缀 ac 与 bc 各自只在一条完成项目中带 d，合并后 A 和 B 在 d、e 两列都要求归约。"><span><b>图 19</b>相同核心的两个 LR 状态为何不能在此合并<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>若规范 LR(1) 表本来无冲突，这样的同核合并为何不会新造移进／归约冲突？决定能否移进某符号的点后位置在同核状态中相同。合并后若某列同时有移进和归约，提供那个归约的原状态中也早已有同一移进，违背前提。归约／归约就没有这个保证，两项可分别从不同原状态带入同一后继。</p>
+<p>归纳起来，LR(0) 在完成时不分后继，SLR 用非终结符的全局后继，规范 LR(1) 在各项目中保留具体后继，LALR 对相同核心重新合并。遇到冲突，先把格子中的两条要求分别追溯到项目和后继来源，再判断是文法本身、方法的精度，还是有意交给优先级声明的选择。</p>
+</section>
+<section id="s7" data-label="13.7 生成器怎样按优先级裁决一格"><h2>13.7 生成器怎样按优先级裁决一格</h2>
+<p>虎书与龙书还讨论 Yacc 一类分析器生成器。使用它们时，常为书写方便选择短文法 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>→</mo><mi>E</mi><mo>−</mo><mi>E</mi><mo>∣</mo><mi>E</mi><mo>∗</mo><mi>E</mi><mo>∣</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">E\to E-E\mid E*E\mid v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span></span></span></span>，另外声明乘号比减号优先，两者都左结合。上面的手算表仍有用，它告诉我们这些声明实际应当修改哪些格子。把完成项目的规则优先级取为右部最后一个终结符的优先级，再同当前输入比较。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>栈上可归约部分</th>
+<th>向前看</th>
+<th>需比较的优先级</th>
+<th>决定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E - E</code></td>
+<td><code>*</code></td>
+<td>当前输入更高</td>
+<td>移进，先算乘法</td>
+</tr>
+<tr>
+<td><code>E * E</code></td>
+<td><code>-</code></td>
+<td>已完成的规则更高</td>
+<td>归约，先算乘法</td>
+</tr>
+<tr>
+<td><code>E - E</code></td>
+<td><code>-</code></td>
+<td>同级且左结合</td>
+<td>归约，先算左边</td>
+</tr>
+<tr>
+<td><code>E * E</code></td>
+<td><code>*</code></td>
+<td>同级且左结合</td>
+<td>归约，先算左边</td>
+</tr>
+</tbody>
+</table></div>
+<p>若某个同级运算符设为右结合，第三列相等时就应移进。若规定不可连续使用，可把该格设为错误。例如某个教学语言禁止 <code>x &lt; y &lt; z</code>，就可以这样拒绝串联比较。对于一元负号，右部最后的终结符仍是减号，却可能需要比乘法更高的规则优先级，这时应给这条规则单独指定。所有这些决定都只在具体冲突格上生效，并不能代替归约／归约冲突中对两条语义动作的检查。</p>
+</section>
+<section id="s8" data-label="练习"><h2>练习</h2>
+<ol>
+<li><strong>查表。</strong> 用 13.3 的表处理 <code>v*v-v</code>，写出每次归约号，指出乘法何时完成。</li>
+<li><strong>闭包。</strong> 已有 <code>[X → q · B C, d]</code>，且 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>→</mo><mi>c</mi><mo>∣</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">C\to c\mid\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>。给 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>→</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">B\to b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 加入哪些项目？如果去掉 C 的空产生式呢？</li>
+<li><strong>反证。</strong> 同核合并的例子中，若工具固定在冲突时选择 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">A\to c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span>，哪两个合法句子会被拒绝？说明失败时刻。</li>
+</ol>
+<details>
+<summary>展开解答</summary>
+<ol>
+<li>第一个 v 到 3，用 r4 到 2，乘号 s5、第二个 v s7。见减号 r3，弹三对回到 0，沿 T 到 2，此刻乘积完成。再 r2 到 1，减号 s4、第三个 v s3，再 r4 到 6、r1 到 1 并接受。归约次序 4、3、2、4、1。</li>
+<li>FIRST(Cd) 包含 c 和 d，加入 <code>[B → · b, c]</code> 和 <code>[B → · b, d]</code>。去掉空产生式后只留前一个。向前看里不出现空串。</li>
+<li><code>ace</code> 与 <code>bcd</code> 都需要 B。前者在 ac 后错归为 A，栈对应 aA 只准接 d，实际看到 e。后者在 bc 后错归为 A，栈对应 bA 只准接 e，实际看到 d。</li>
+</ol>
+</details>
+<p><strong>来源</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch4.md">龙书第 4 章，4.6–4.8 节</a>比较简单 LR、规范 LR 与状态合并。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC3%E7%AB%A0-%E8%AF%AD%E6%B3%95%E5%88%86%E6%9E%90.md">虎书第 3 章</a>从分析引擎、表构造与冲突诊断解释同一组技术。</p>
+</section></article>
+    <nav class="pager"><a href="12.html"><small>上一章 · 第 12 章</small><strong>自底向上分析与移进、归约</strong></a><a href="14.html"><small>下一章 · 第 14 章</small><strong>语法错误与错误恢复</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">13.1 圆点把一条规则切成已见与待见</a><a href="#s2" class="">13.2 把所有可达状态列全</a><a href="#s3" class="">13.3 SLR 用全局 FOLLOW 过滤</a><a href="#s4" class="">13.4 归约时为什么要弹出状态</a><a href="#demo" class="demo-link">演示 · 跟着 LR 分析栈查表</a><a href="#s5" class="">13.5 SLR 看得太宽时</a><a href="#s6" class="">13.6 LALR 合并了什么，又可能失去什么</a><a href="#s7" class="">13.7 生成器怎样按优先级裁决一格</a><a href="#s8" class="">练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/02-front-end/13.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

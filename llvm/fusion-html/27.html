@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 27 章　到达定值、活跃变量与可用表达式 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+<script defer src="assets/demos/27.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="27">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p5"><i data-i="back" aria-hidden="true"></i>第五篇　编译器如何分析程序</a>
+    <h1><span>第 27 章</span>到达定值、活跃变量与可用表达式</h1>
+    <p>什么时候取并集，什么时候取交集？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">27.1 给定义编号</a><a href="#s2" class="">27.2 从使用反推活跃性</a><a href="#s3" class="">27.3 表达式以前算过，结果还保得住吗</a><a href="#s4" class="">27.4 让一条回边暴露漏算</a><a href="#demo" class="demo-link">演示 · 沿回边追踪活跃变量</a><a href="#s5" class="">27.5 练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>一个基本块内只有 <code>x = x + 1</code>。它给 x 创建了新定义，读取了 x 的旧值，还计算过表达式 x+1。走出这个块，再问能否直接复用刚才的 x+1，答案却是否定的。若开始时 x 是 4，刚算出 5。现在再算一次，结果应为 6。</p>
+<p>这一行同时体现了三种分析的区别。下面把三张表都算一遍。</p>
+</section>
+<section id="s1" data-label="27.1 给定义编号"><h2>27.1 给定义编号</h2>
+<p>采用教学三地址代码，限定 a、b、c 是局部输入，算术无溢出，无别名或额外副作用。设四个块 A、B、C、D 的内容如下，注意大写 C 是块名，小写 c 是条件。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>A: d1  x = a + b
+       if c goto B else C
+B: d2  x = x + 1
+       goto D
+C: d3  y = a + b
+       goto D
+D: d4  z = a + b
+       return x + z</code></pre></div>
+<p>若从某条定义出发，能沿一条路径来到目标点，途中没有另一条对同一变量的定义覆盖它，便称这条定义<strong>到达</strong>该点。只统计标有编号的定义。记 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mi>E</mi><msub><mi>N</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">GEN_B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">GE</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 为在 B 中产生且活到块尾的定义，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mi>I</mi><mi>L</mi><msub><mi>L</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">KILL_B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal">L</span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 为这些变量在别处或块内先前被覆盖的定义。</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><munder><mo>⋃</mo><mrow><mi>P</mi><mo>∈</mo><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></munder><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>P</mi><mo stretchy="false">]</mo><mo separator="true">,</mo><mspace width="2em"/><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><mi>G</mi><mi>E</mi><msub><mi>N</mi><mi>B</mi></msub><mo>∪</mo><mo stretchy="false">(</mo><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>∖</mo><mi>K</mi><mi>I</mi><mi>L</mi><msub><mi>L</mi><mi>B</mi></msub><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">IN[B]=\bigcup_{P\in pred(B)}OUT[P],\qquad
+OUT[B]=GEN_B\cup(IN[B]\setminus KILL_B).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.566em;vertical-align:-1.516em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.809em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight">p</span><span class="mord mathnormal mtight">re</span><span class="mord mathnormal mtight">d</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span><span class="mclose mtight">)</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">⋃</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.516em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mclose">]</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">GE</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∖</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal">L</span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
+<p>表中数字代表定义编号，破折号表示空集。每一行都先汇合再传递。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>块</th>
+<th>GEN</th>
+<th>KILL</th>
+<th>IN</th>
+<th>OUT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>1</td>
+<td>2</td>
+<td>—</td>
+<td>1</td>
+</tr>
+<tr>
+<td>B</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>C</td>
+<td>3</td>
+<td>—</td>
+<td>1</td>
+<td>1,3</td>
+</tr>
+<tr>
+<td>D</td>
+<td>4</td>
+<td>—</td>
+<td>1,2,3</td>
+<td>1,2,3,4</td>
+</tr>
+</tbody>
+</table></div>
+<p>为什么 A 的 KILL 里出现还没执行的 d2？集合描述这个块<strong>能覆盖什么</strong>，与这一轮送进来的输入无关。此处入口为空，减去 d2 没有影响。若把 A 后面再接一次 x 的赋值并归入 A，生成集里只保留最后一次。</p>
+</section>
+<section id="s2" data-label="27.2 从使用反推活跃性"><h2>27.2 从使用反推活跃性</h2>
+<p>如果从某个位置出发，存在一条到达变量读取的路径，且在这次读取之前没有重定义该变量，那么变量的<strong>当前值</strong>在此活跃。向后分析要把问题倒过来问。出口需求来自任一个后继，进入块时需要满足其中未被本块定义接管的部分，还要满足块内在首次定义前发生的读取。</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><munder><mo>⋃</mo><mrow><mi>S</mi><mo>∈</mo><mi>s</mi><mi>u</mi><mi>c</mi><mi>c</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></munder><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>S</mi><mo stretchy="false">]</mo><mo separator="true">,</mo><mspace width="2em"/><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><mi>U</mi><mi>S</mi><msub><mi>E</mi><mi>B</mi></msub><mo>∪</mo><mo stretchy="false">(</mo><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>∖</mo><mi>D</mi><mi>E</mi><msub><mi>F</mi><mi>B</mi></msub><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">OUT[B]=\bigcup_{S\in succ(B)}IN[S],\qquad
+IN[B]=USE_B\cup(OUT[B]\setminus DEF_B).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.566em;vertical-align:-1.516em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.809em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.05764em;">S</span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight">s</span><span class="mord mathnormal mtight">u</span><span class="mord mathnormal mtight">cc</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span><span class="mclose mtight">)</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">⋃</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.516em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mclose">]</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∖</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
+<p>计算 USE 时从块首开始扫。先处理本条右边的读取，再把左边加入 DEF。这样 <code>x=x+1</code> 的 x 同时属于两列。D 内 return 虽读 z，读的是刚产生的值，故 z 不进入 USE。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>块，按计算顺序</th>
+<th>USE</th>
+<th>DEF</th>
+<th>OUT</th>
+<th>IN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D</td>
+<td>a,b,x</td>
+<td>z</td>
+<td>—</td>
+<td>a,b,x</td>
+</tr>
+<tr>
+<td>B</td>
+<td>x</td>
+<td>x</td>
+<td>a,b,x</td>
+<td>a,b,x</td>
+</tr>
+<tr>
+<td>C</td>
+<td>a,b</td>
+<td>y</td>
+<td>a,b,x</td>
+<td>a,b,x</td>
+</tr>
+<tr>
+<td>A</td>
+<td>a,b,c</td>
+<td>x</td>
+<td>a,b,x</td>
+<td>a,b,c</td>
+</tr>
+</tbody>
+</table></div>
+<p>仔细重算 B。先删去出口中的 x，剩 a、b。再加回右边读取的 x。两边写着同一个名字，入口与出口代表不同的值。C 定义的 y 没有后续读取，因此写 y 的计算可作为删除候选。能否真的删除，还要查它有没有其他效果。</p>
+</section>
+<section id="s3" data-label="27.3 表达式以前算过，结果还保得住吗"><h2>27.3 表达式以前算过，结果还保得住吗</h2>
+<p>表达式 e 在某点可用，要求从入口到该点的<strong>每条路径</strong>都计算过 e，并且在该路径最近一次有关计算后，e 的操作数均未改变。限定候选为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">p=a+b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mi>x</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q=x+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>。</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><munder><mo>⋂</mo><mrow><mi>P</mi><mo>∈</mo><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></munder><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>P</mi><mo stretchy="false">]</mo><mo separator="true">,</mo><mspace width="2em"/><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><mi>G</mi><mi>E</mi><msub><mi>N</mi><mi>B</mi></msub><mo>∪</mo><mo stretchy="false">(</mo><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>∖</mo><mi>K</mi><mi>I</mi><mi>L</mi><msub><mi>L</mi><mi>B</mi></msub><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">IN[B]=\bigcap_{P\in pred(B)}OUT[P],\qquad
+OUT[B]=GEN_B\cup(IN[B]\setminus KILL_B).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.566em;vertical-align:-1.516em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.809em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight">p</span><span class="mord mathnormal mtight">re</span><span class="mord mathnormal mtight">d</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span><span class="mclose mtight">)</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">⋂</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.516em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mclose">]</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">GE</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∖</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal">L</span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
+<p>入口固定为空。若有循环，其余块求最大解时先放入所有候选。这里图无环，可按前驱已知的顺序直接算。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>块</th>
+<th>入口</th>
+<th>生成且保留</th>
+<th>被破坏</th>
+<th>出口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>—</td>
+<td>p</td>
+<td>q</td>
+<td>p</td>
+</tr>
+<tr>
+<td>B</td>
+<td>p</td>
+<td>—</td>
+<td>q</td>
+<td>p</td>
+</tr>
+<tr>
+<td>C</td>
+<td>p</td>
+<td>p</td>
+<td>—</td>
+<td>p</td>
+</tr>
+<tr>
+<td>D</td>
+<td>p</td>
+<td>p</td>
+<td>—</td>
+<td>p</td>
+</tr>
+</tbody>
+</table></div>
+<p>B 中先算 q 再改 x，所以不能把 q 加到最终的 GEN 中。若逐条构建块摘要，可以每条先加入刚算的候选，再删去一切依赖本条写入对象的候选。</p>
+<p>现在知道 D 入口处 p 可用。能写 <code>z=x</code> 吗？沿 B 来，x 已比 a+b 多 1。能写 <code>z=y</code> 吗？沿 B 来，y 根本没有赋值。解决办法是在 A 保留临时量 <code>t=a+b</code>，令 <code>x=t</code>，在 D 直接用 t。延长 t 的存活也有代价，第 35 章将比较这种选择。</p>
+<h3>把三种分析连成一次替换</h3>
+<p>虎书还区分了<strong>到达表达式</strong>与<strong>可用表达式</strong>。可用性只回答「每条来路上都算过没有」。实际替换时，还要沿每条来路找到最近一次未失效的计算位置。把表达式的每次计算分别编号，反向搜索，在遇到最近一次同式计算、操作数改写或入口时停下。走到循环时需记录访问过的位置，以免反复绕圈。</p>
+<p>从 D 的入口查 a+b，沿 B 往回，B 更新 x 不影响操作数，继续到 A 的 d1。沿 C 回去则在 d3 停止。d1、d3 都是到达这里的计算位置。现在可以让两处各自先把结果放进一个共同的临时量，再用它给 x 或 y 赋值，最后在 D 复用。若早先定义的 t 从 A 一直保留，就不必真的在 C 再算一次。到达表达式指出能提供结果的地点，到达定值说明这些地点写出的<strong>旧名字</strong>会不会被覆盖，活跃性则帮助估算额外保存 t 的成本。</p>
+<h3>写入内存也会读取名字</h3>
+<p>在三地址语句 <code>M[p]=v</code> 中，M 表示内存，p、v 均为局部标量。若只追踪标量活跃性，必须同时读取地址 p 和待写入的值 v。因此 USE 为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mi>p</mi><mo separator="true">,</mo><mi>v</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{p,v\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">p</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mclose">}</span></span></span></span>，没有新的标量 DEF。若只把 v 当作读取，寄存器分配器可能在存储前就覆盖仍要用来寻址的 p。是否同时破坏某个内存表达式，是第 38 章要解决的另一个问题。</p>
+</section>
+<section id="s4" data-label="27.4 让一条回边暴露漏算"><h2>27.4 让一条回边暴露漏算</h2>
+<p>设 H 读取 i、n，再分流至 L 或 X。L 做 <code>i=i+1</code> 后跳回 H，X 读取 s 并返回。令所有入口初值为空，每轮都从上一轮的入口表推导新的入口。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>H 入口</th>
+<th>L 入口</th>
+<th>X 入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>1</td>
+<td>i,n</td>
+<td>i</td>
+<td>s</td>
+</tr>
+<tr>
+<td>2</td>
+<td>i,n,s</td>
+<td>i,n</td>
+<td>s</td>
+</tr>
+<tr>
+<td>3</td>
+<td>i,n,s</td>
+<td>i,n,s</td>
+<td>s</td>
+</tr>
+<tr>
+<td>4</td>
+<td>i,n,s</td>
+<td>i,n,s</td>
+<td>s</td>
+</tr>
+</tbody>
+</table></div>
+<p>先遮住其他变量，只看 s 这一位。每列代表一轮结束时的答案，逐列从左向右比较。</p>
+<p><button id="fig-38" class="plate" type="button" data-zoom aria-label="放大插图 · 在同步迭代中，返回值 s 的需求先出现在 X，然后传到 H，第三轮抵达 L，第四轮复查没有变化。"><img width="880" height="464" src="assets/images/27-live.svg" alt="在同步迭代中，返回值 s 的需求先出现在 X，然后传到 H，第三轮抵达 L，第四轮复查没有变化。"><span><b>图 38</b>同步更新时，每一轮只能沿边多传一步<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>第 2 轮时 s 已从 X 传到 H，但 L 仍读取 H 的第 1 轮答案。若这时只看 L 中没有用 s 就把它释放，下一次循环退出时会失去返回值。第 4 轮给出了稳定证据。第 28 章解释这个停止条件。</p>
+<div id="demo" class="demo"></div></section>
+<section id="s5" data-label="27.5 练习"><h2>27.5 练习</h2>
+<ol>
+<li><strong>基础</strong>　将 B 改成 <code>x=7</code>，其入口 x 还活跃吗？A 出口 x 呢？</li>
+<li><strong>手算</strong>　在 C 的 d3 后插入 <code>a=0</code>，重新求 D 入口可用表达式。</li>
+<li><strong>迁移</strong>　块中依次为 <code>x=3; y=x; x=y+1;</code>。只考虑 x、y，求 USE、DEF 以及能到达出口的块内定义。</li>
+</ol>
+<details>
+<summary>逐步核对</summary>
+<ol>
+<li>B 覆盖旧 x 前未读取，故入口不活跃。C 到 D 的路径仍需要旧 x，所以 A 出口仍活跃。若误用交集就会漏掉它。</li>
+<li>C 在计算 p 后改写 a，出口不再有 p。B 出口只有 p，交集为空。即使某一次运行 a 恰好为零，这种按名字杀死的分析也不给保证。</li>
+<li>第一次读取 x 前已有定义，第一次读取 y 前也有定义，USE 为空。DEF 是 x、y。给三条语句编号 1、2、3，定义 1 被 3 覆盖，只剩 2、3。</li>
+</ol>
+</details>
+<p><strong>对读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC10%E7%AB%A0-%E6%B4%BB%E8%B7%83%E5%88%86%E6%9E%90.md">虎书第 10 章</a>和<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC17%E7%AB%A0-%E6%95%B0%E6%8D%AE%E6%B5%81%E5%88%86%E6%9E%90.md">第 17 章</a>分开讲活跃性与可用性，这里用同一张图对比。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch9.md">龙书 9.2</a>与 <a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch3.md">CodeGen 3.3</a>可用于复习边界和迭代。</p>
+</section></article>
+    <nav class="pager"><a href="26.html"><small>上一章 · 第 26 章</small><strong>数据流分析的基本思想</strong></a><a href="28.html"><small>下一章 · 第 28 章</small><strong>偏序、格、半格与不动点</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">27.1 给定义编号</a><a href="#s2" class="">27.2 从使用反推活跃性</a><a href="#s3" class="">27.3 表达式以前算过，结果还保得住吗</a><a href="#s4" class="">27.4 让一条回边暴露漏算</a><a href="#demo" class="demo-link">演示 · 沿回边追踪活跃变量</a><a href="#s5" class="">27.5 练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/05-program-analysis/27.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

@@ -1,0 +1,47 @@
+# 杨的编译原理学习指南 · 交互版
+
+把 `llvm/fusion-html/` 整个目录保存在本地，用浏览器打开 [index.html](index.html)。正文、公式、插图、搜索和放映均可离线使用。GitHub 的代码查看页显示 HTML 源文件。原书、校勘依据与外部参考链接需要联网。
+
+- [全书目录](index.html#contents)收录 10 篇 59 章。每一章都有独立页面、当章目录、字号选择、练习解答和逐页放映。首页会在浏览器允许本地存储时记住最近一章。
+- [互动演示](demos.html)提供 17 个演示、60 个案例，共 522 步。[图册](figures.html)收录 87 张可放大的插图。点击图名可回到对应段落。
+- [学习路线](guide.html)、[术语](glossary.html)、[记号](symbols.html)和 [LLVM 实验](lab.html)各有独立页面。按 `/` 搜索章号、术语或正文片段。
+
+## 试一次放映
+
+打开第 7 章的 [NFA 与 DFA](07.html#play)，默认停在读入第一个字符之前。选 `aababb`，想一想第一步会激活哪些状态。点「下一步」，上方 NFA 同时停在 0、1，下方 DFA 进入 B。再换成 `abbb`，看看读到第三个字符时可以接受，为何读完整个串却要拒绝。
+
+| 目的 | 操作 |
+|---|---|
+| 看一章的讲解 | 章首选「逐页放映」。正文、手算、插图和练习分开显示，遇到演示时使用第一个案例 |
+| 比较不同输入 | 在正文点「交互演示」跳到对应段落，点「放映」可放大。选案例时回到第一步 |
+| 前进或回退 | 单击「下一步」「上一步」，或用左右方向键、Page Down、Page Up |
+| 直接定位 | 拖动进度条。焦点在演示区时可按 Home 或 End |
+| 连续播放 | 在演示窗口按空格或点播放。可选半速、正常、双倍速。逐页讲解模式下空格前进一页 |
+| 离开放映 | 点击「退出」或按 Esc。部分浏览器会先退出系统全屏 |
+| 在手机上看细节 | 点「放大推演图」后横向滑动，或横屏阅读 |
+
+## 演示位置
+
+| 章节 | 适合推演的问题 |
+|---|---|
+| [01](01.html#demo) | 只有四个元素，为什么需要做五次边界检查 |
+| [07](07.html#demo)、[08](08.html#demo)、[13](13.html#demo) | 状态集合怎样变化，最长匹配在哪里回退，LR 的表和栈怎样配合 |
+| [17](17.html#demo)、[21](21.html#demo)、[23](23.html#demo) | 同名声明的恢复、短路出口与递归返回 |
+| [27](27.html#demo)、[28](28.html#demo)、[32](32.html#demo)、[36](36.html#demo) | 沿回边传播活跃性，判断迭代终止，给 φ 选值，识别可执行边 |
+| [43](43.html#demo)、[45](45.html#demo)、[49](49.html#demo) | 指令调度、图着色与链接位移 |
+| [51](51.html#demo)、[55](55.html#demo)、[57](57.html#demo) | 复制收集中的共享、缓存替换和更改循环顺序的影响 |
+
+## 从书稿重新生成
+
+[Markdown 书稿](../fusion/README.md)是正文来源。编辑对应的章文件，在 [assets/demos](assets/demos/) 维护案例。新增演示时同步更新 [构建脚本](tools/build.cjs) 里的小节号。构建只写入本目录，生成的页面和搜索索引随仓库保存。第 42 章的依赖图按原来的六条边绘制，构建会检查这些边。
+
+从仓库根目录执行以下命令。直接阅读无需安装 Node.js。重建使用 Node.js 22，测试还需本地 Chrome 或 Chromium。示例使用 macOS 的 Chrome 路径。
+
+```sh
+cd llvm/fusion-html
+npm ci --prefix tools --ignore-scripts
+npm run --prefix tools build
+CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm test --prefix tools
+```
+
+浏览器测试覆盖 66 个页面、链接与锚点、59 章的公式和练习、演示进退及案例切换、搜索、全屏和窄屏布局。HTML 中的 994 段公式覆盖正文、辅助阅读页与实验。Markdown 校验总数还包括校勘文档。排版由 KaTeX 在构建时完成，字体与 [KaTeX 许可](assets/katex/LICENSE.txt) 随页面保存在本地。

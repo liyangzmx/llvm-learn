@@ -1,0 +1,156 @@
+// Exercise the built site directly over file://. No network or server is necessary.
+const assert=require('node:assert/strict'), fs=require('node:fs'),path=require('node:path')
+const {pathToFileURL,fileURLToPath}=require('node:url')
+const root=path.resolve(__dirname,'..')
+const pages=fs.readdirSync(root).filter(f=>f.endsWith('.html')).sort()
+const chapterFiles=pages.filter(f=>/^\d\d\.html$/.test(f))
+const totals={pages:pages.length,chapters:chapterFiles.length,math:0,figures:0,cases:0,steps:0,slides:0,demos:0}
+const failures=[], anchors=new Map(),links=[]
+const pub=file=>pathToFileURL(path.join(root,file)).href
+async function main(){
+  const browser=await require('puppeteer-core').launch({headless:true,executablePath:process.env.CHROME})
+  try{
+    const p=await browser.newPage()
+    p.setDefaultTimeout(5000)
+    await p.setRequestInterception(true)
+    p.on('request',r=>/^(file:|data:|about:)/.test(r.url())?r.continue():r.abort())
+    p.on('requestfailed',r=>failures.push('Resource '+r.url()))
+    p.on('pageerror',e=>failures.push(p.url()+': '+e.message))
+    const open=async file=>p.goto(pub(file))
+    const view=(width,height)=>p.setViewport({width,height})
+    for(const f of pages){
+      await view(1280,810)
+      await open(f)
+      const result=await p.evaluate(async()=>{
+        await document.fonts.ready
+        const all=s=>Array.from(document.querySelectorAll(s))
+        return {
+          ids:all('[id]').map(el=>el.id),links:all('a[href],img[src],link[href],script[src]').map(el=>el.href||el.src),
+          math:all('annotation[encoding="application/x-tex"]').map(el=>el.textContent),
+          raw:document.querySelector('article')?.innerText.includes('$`'),
+          images:all('article .plate img').length,answers:all('article details summary').length,
+          demo:!!document.querySelector('#demo'),errors:all('.katex-error').length,
+          overflow:document.documentElement.scrollWidth-innerWidth
+        }
+      })
+      if(result.overflow>1||result.raw||result.errors)failures.push([f,'desktop',result.overflow,result.raw,result.errors])
+      const ids=new Set(result.ids)
+      if(result.ids.length!==ids.size)failures.push(f+' duplicate id')
+      anchors.set(f,ids);links.push(...result.links)
+      totals.math+=result.math.length;totals.figures+=result.images
+      if(chapterFiles.includes(f)){
+        assert.equal(result.answers,1,f)
+        const dir=fs.readdirSync(path.join(root,'../fusion')).find(x=>/^\d\d-/.test(x)
+          &&fs.existsSync(path.join(root,'../fusion',x,f.replace('.html','.md'))))
+        const raw=fs.readFileSync(path.join(root,'../fusion',dir,f.replace('.html','.md')),'utf8')
+        // Do not match across adjacent code cells containing the parser end marker.
+        const tex=Array.from(raw.matchAll(/\$\x60([^\x60\n|]+)\x60\$|^\x60{3}math\n([\s\S]+?)\n\x60{3}$/gm),
+          m=>(m[1]||m[2]).trimEnd())
+        assert.deepEqual(result.math,tex,f+' TeX')
+        const summary=await p.evaluate(()=>{
+          document.querySelector('[data-deck]').click()
+          const total=+document.querySelector('[data-pick]').max
+          const pages=document.querySelector('[data-page]')
+          const click=k=>document.querySelector('#stage [data-'+k+']').click()
+          const first=pages.textContent
+          click('next')
+          const second=pages.textContent
+          click('prev')
+          const works=first===pages.textContent&&first!==second
+          click('quit')
+          return {total,works}
+        })
+        assert.ok(summary.works&&summary.total>3,f)
+        totals.slides+=summary.total
+        if(result.demo){
+          totals.demos++
+          const {cases,steps,issues}=await p.evaluate(()=>{
+            const host=document.querySelector('#demo')
+            const el=s=>host.querySelector(s)
+            const variants=Array.from(host.querySelectorAll('[data-case]'))
+            let steps=0,issues=[]
+            const label=()=>el('.step-head strong').textContent+el('.step-caption>span').textContent
+            for(const b of variants){
+              b.click()
+              const n=+el('input').max
+              const first=label()
+              if(n<2||!el('[data-prev]').disabled||+el('input').value!==1)issues.push('start '+b.textContent)
+              for(let i=1;i<=n;i++){
+                steps++
+                if(!el('.scene svg')||!label()||/undefined|NaN/.test(el('.scene').textContent+label())||+el('input').value!==i)
+                  issues.push(b.textContent+' step '+i)
+                if(i!==n)el('[data-next]').click()
+              }
+              if(!el('[data-next]').disabled)issues.push('end '+b.textContent)
+              for(let i=1;i<n;i++)el('[data-prev]').click()
+              if(+el('input').value!==1||label()!==first)issues.push('reverse '+b.textContent)
+            }
+            variants[0].click()
+            return {cases:variants.length,steps,issues}
+          })
+          totals.cases+=cases;totals.steps+=steps
+          if(issues.length)failures.push([f,issues])
+          await p.click('.present')
+          await p.keyboard.press('ArrowRight')
+          assert.equal(await p.$eval('#stage .rail input',el=>el.value),'2',f)
+          await p.keyboard.press('ArrowLeft')
+          assert.equal(await p.$eval('#stage .rail input',el=>el.value),'1',f)
+          await p.keyboard.press('Escape')
+          await p.waitForSelector('article #demo')
+        }
+      }
+      await view(375,812)
+      const mobile=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
+      if(mobile>1)failures.push([f,'mobile',mobile])
+      if(result.demo){
+        await p.click('.present')
+        const bad=await p.evaluate(()=>{
+          const out=[]
+          for(const sel of ['#stage','#stage .scene','#stage .demo-ctrl']){
+            const el=document.querySelector(sel)
+            if(el.scrollWidth-el.clientWidth>1)out.push(sel)
+          }
+          return out
+        })
+        if(bad.length)failures.push([f,'mobile demo overflow',bad])
+        await p.keyboard.press('Escape')
+      }
+    }
+    for(const l of new Set(links)){
+      if(!l.startsWith('file:'))continue
+      const u=new URL(l), dest=fileURLToPath(u), file=path.relative(root,dest)
+      if(!fs.existsSync(dest)||file.startsWith('..')) failures.push('broken link '+l)
+      if(u.hash&&!(u.hash==='#play'&&anchors.get(file)?.has('demo'))&&!anchors.get(file)?.has(u.hash.slice(1)))
+        failures.push('missing anchor '+l)
+    }
+    await view(1280,800);await open('index.html')
+    await p.click('[data-cover="1"]');await p.click('[data-cover="1"]')
+    assert.equal(await p.$eval('.root text',e=>e.textContent),'11')
+    await p.keyboard.press('/');await p.type('#search input','第 32 章')
+    assert.ok((await p.$eval('#results a',e=>e.href)).includes('32.html'))
+    await p.keyboard.press('Escape')
+    await p.goto(pub('07.html')+'#play')
+    if(await p.evaluate(()=>document.fullscreenEnabled)){
+      await p.click('#stage [data-full]')
+      await p.waitForFunction(()=>!!document.fullscreenElement)
+      await p.click('#stage [data-full]')
+      await p.waitForFunction(()=>!document.fullscreenElement)
+    }
+    await p.select('#stage select','1400')
+    await p.click('#stage [data-run]')
+    await p.waitForFunction(()=>+document.querySelector('#stage .rail input').value>1)
+    await p.click('#stage [data-run]');await p.keyboard.press('Escape')
+    await p.waitForSelector('article #demo')
+    await open('figures.html')
+    await p.type('.gallery-tools input[type=search]','57')
+    assert.equal((await p.$$('figure:not([hidden])')).length,2)
+    await p.click('figure:not([hidden]) button')
+    assert.ok(await p.$('#zoom[open] img'))
+    console.log(totals)
+    assert.equal(totals.chapters,59);assert.equal(totals.figures,87)
+    assert.equal(totals.demos,17)
+    assert.deepEqual(failures,[])
+    console.log('Offline navigation, decks, replay, search, images, phone layout and all demo steps passed.')
+  }finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})

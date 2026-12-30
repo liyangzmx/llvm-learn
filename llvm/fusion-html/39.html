@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 39 章　过程间分析与函数内联 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="39">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p6"><i data-i="back" aria-hidden="true"></i>第六篇　让程序运行得更快</a>
+    <h1><span>第 39 章</span>过程间分析与函数内联</h1>
+    <p>怎样概括一次调用对其他位置的影响？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">39.1 从控制流图扩展到调用图</a><a href="#s2" class="">39.2 三种保留信息的办法</a><a href="#s3" class="">39.3 进阶　把分析写成关系规则</a><a href="#s4" class="">39.4 进阶　一大张关系表怎样用布尔函数保存</a><a href="#s5" class="">39.5 内联何时更直接</a><a href="#s6" class="">39.6 练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>一个函数只有一句 <code>return p;</code>，两个地方各调用一次。人眼几乎不用想就知道下面两次写互不影响，为什么编译器里可能要花一整套分析才能知道？</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">static</span> <span class="hljs-type">int</span> *<span class="hljs-title function_">identity</span><span class="hljs-params">(<span class="hljs-type">int</span> *p)</span> { <span class="hljs-keyword">return</span> p; }
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">example</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> {
+    <span class="hljs-type">int</span> x = <span class="hljs-number">1</span>, y = <span class="hljs-number">2</span>;
+    <span class="hljs-type">int</span> *a = identity(&amp;x);   <span class="hljs-comment">// 调用点 A</span>
+    <span class="hljs-type">int</span> *b = identity(&amp;y);   <span class="hljs-comment">// 调用点 B</span>
+    *a = <span class="hljs-number">7</span>;
+    *b = <span class="hljs-number">9</span>;
+    <span class="hljs-keyword">return</span> x;
+}</code></pre></div>
+<p>若把两个实参集合统统并入 p，再把 p 的总集合发往每个返回点，a、b 都成了可能指向 X 或 Y 的指针。第 38 章的分析将不得不考虑第二次写覆盖 x 的可能。真实返回值却永远为 7。我们要找回「从哪儿来，就回到哪儿去」这条信息。</p>
+</section>
+<section id="s1" data-label="39.1 从控制流图扩展到调用图"><h2>39.1 从控制流图扩展到调用图</h2>
+<p>控制流图的顶点是块。<strong>调用图</strong>的顶点通常是函数，边表示一个调用点可能进入某个函数。上例两个站点都通向 identity。只保留函数间的一条边可用于回答可达性，但要分析参数和返回，还要记住边来自哪个站点。</p>
+<p>把各函数的 CFG 连起来时，可以让调用点跳到被调函数入口，让被调函数出口通向调用后的继续点。若简单枚举这张大图上的路径，就会多出从 A 进入却直接返回 B 后面的路径。实际返回地址必须与最近一次尚未返回的调用匹配。调用嵌套像括号一样配对，这是过程间分析的一个核心约束。</p>
+<p>间接调用会再带来一层循环。若 <code>fp</code> 可能指向 f 或 g，就要纳入两条候选调用边。新的边带来实参和形参的新约束，而这些约束可能发现更多函数指针目标。可以一起迭代到两边都不再增加。看不到完整定义的外部调用须依接口契约保守处理，不能因调用图暂缺一条边便宣称它无副作用。</p>
+</section>
+<section id="s2" data-label="39.2 三种保留信息的办法"><h2>39.2 三种保留信息的办法</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>identity 的输入</th>
+<th>返回给 A</th>
+<th>返回给 B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>合并所有调用</td>
+<td>X、Y</td>
+<td>X、Y</td>
+<td>X、Y</td>
+</tr>
+<tr>
+<td>区分最近一个调用点</td>
+<td>A 对应 X，B 对应 Y</td>
+<td>X</td>
+<td>Y</td>
+</tr>
+<tr>
+<td>参数化摘要</td>
+<td>未提前合并，保留输入集合 S</td>
+<td>代入 X 得 X</td>
+<td>代入 Y 得 Y</td>
+</tr>
+</tbody>
+</table></div>
+<p>先从图上方的 A、B 出发，把实际对象 X 和 Y 分别送入函数。沿虚线回到调用者后，左图丢掉了哪项对应关系？</p>
+<p><button id="fig-55" class="plate" type="button" data-zoom aria-label="放大插图 · 调用点 A 传入 X，调用点 B 传入 Y。若不分上下文，两次返回均混入 X、Y。为同一函数分别绑定来路后，可保持两个返回值各自的对象。"><img width="880" height="508" src="assets/images/39-context.svg" alt="调用点 A 传入 X，调用点 B 传入 Y。若不分上下文，两次返回均混入 X、Y。为同一函数分别绑定来路后，可保持两个返回值各自的对象。"><span><b>图 55</b>从哪个调用点来，就回到哪个继续点<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><strong>调用串</strong>把最近若干个调用点作为上下文标签。长度取 1 就足以处理此例。若 A 和 B 都先调用同一层 wrapper，再由 wrapper 的站点 W 调用 identity，最近一项都成了 W。长度 2 才能区分 (A,W) 与 (B,W)。标签越长，复制的分析状态越多。递归尤其需要限制长度或合并等价状态。</p>
+<p><strong>函数摘要</strong>保存输入输出间的关系。identity 的摘要是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>e</mi><mi>t</mi><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo>=</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">Ret(S)=S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mord mathnormal">e</span><span class="mord mathnormal">t</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span></span></span></span>，写集合为空。对 <code>void put(int *p){ *p=7; }</code>，摘要至少要记住它可能写入 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Pt(p)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mclose">)</span></span></span></span> 指向的对象。某调用点若有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>X</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">Pt(p)=\{X\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mclose">}</span></span></span></span>，且 X 是唯一位置，就可以专门更新 X。区分「可能读」和「可能写」还允许把只读调用与某些读取一起处理。</p>
+<p>互相递归的函数不能总由叶到根各算一遍。把调用图分成强连通分量，先求被依赖分量的摘要，再在一个递归分量里反复合并新增的可能效果，直至稳定。若分析依赖「一定写入」之类的保证，合并和初始化方向又要重新选择。</p>
+</section>
+<section id="s3" data-label="39.3 进阶　把分析写成关系规则"><h2>39.3 进阶　把分析写成关系规则</h2>
+<p>龙书用 Datalog 表达数据流。先把源程序中直接能读出的事实存进表，称为外延事实。再用规则推出新的表项，称为内涵事实。小写名称表示关系，大写字母表示可以取不同对象的逻辑变量。下面每一行应读作「若右侧各项同时满足，则加入左项」。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>pt(P,O)  &lt;- addr(P,O)
+pt(P,O)  &lt;- copy(P,Q), pt(Q,O)
+mem(O,V) &lt;- store(P,Q), pt(P,O), pt(Q,V)
+pt(R,V)  &lt;- load(R,P), pt(P,O), mem(O,V)</code></pre></div>
+<p>这恰好是第 38 章的四条包含约束。以 <code>addr(pp,slot)</code>、<code>addr(q,x)</code>、<code>store(pp,q)</code>、<code>load(r,pp)</code> 为初始事实。先得 <code>pt(pp,slot)</code> 和 <code>pt(q,x)</code>。第三条把同名变量关联，得到 <code>mem(slot,x)</code>。第四条再把位置 slot 接起来，得到 <code>pt(r,x)</code>。下一轮没有新增项，停止。</p>
+<p>为什么可以只重算新增事实涉及的组合？若某个规则在这一轮首次产生新结果，而它用到的每一项早在上一轮之前就同时存在，则上一轮已能推出同样的结果，矛盾。因此首次产生结果至少需要一个新加入的输入。这是<strong>半朴素求值</strong>的依据。对于多项同时递归的规则，要覆盖每个可能引入新事实的位置并去重。证明依赖有限域、正向添加规则，不应直接推广到带任意递归否定的系统。</p>
+<p>要区分上下文，可以把 <code>pt(P,O)</code> 扩成 <code>pt(C,P,O)</code>，调用时建立调用者标签与被调者标签的对应表。返回时也按同一张表接回去。标签选得太短，仍有错误合并的可能。</p>
+<h3>先用四张小表做一次增量求值</h3>
+<p>把刚才的读写例子列成轮次。所有原始语句事实都已在第 0 轮给定，同一轮刚推出的新事实下一轮才使用。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi></mrow><annotation encoding="application/x-tex">\Delta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Δ</span></span></span></span> 代表本轮新增的行，旧结果仍然保留。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>轮次</th>
+<th><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>p</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">\Delta pt</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">Δ</span><span class="mord mathnormal">pt</span></span></span></span></th>
+<th><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>m</mi><mi>e</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">\Delta mem</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Δ</span><span class="mord mathnormal">m</span><span class="mord mathnormal">e</span><span class="mord mathnormal">m</span></span></span></span></th>
+<th>为什么还需下一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>(pp,slot)、(q,x)</td>
+<td>空</td>
+<td>写入规则同时获得地址和右边的值</td>
+</tr>
+<tr>
+<td>2</td>
+<td>空</td>
+<td>(slot,x)</td>
+<td>读取规则获得槽中的新内容</td>
+</tr>
+<tr>
+<td>3</td>
+<td>(r,x)</td>
+<td>空</td>
+<td>需要确认 r 是否又被别的规则读取</td>
+</tr>
+<tr>
+<td>4</td>
+<td>空</td>
+<td>空</td>
+<td>达到不动点</td>
+</tr>
+</tbody>
+</table></div>
+<p>不能因为第 2 轮没有新的 pt 就停下来，mem 的变化仍能使指针集合增加。再仔细看第 2 轮。两个 pt 条件都是新事实。如果错误地规定「一项必须来自新增表，其余所有项必须来自上一轮之前的旧表」，就会漏掉这组组合。一个严谨做法是按从左到右<strong>第一项新增</strong>的位置划分。设连接涉及两张表 R、S，旧表和增量分别为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mn>0</mn></msub><mo separator="true">,</mo><msub><mi>S</mi><mn>0</mn></msub><mo separator="true">,</mo><mi mathvariant="normal">Δ</mi><mi>R</mi><mo separator="true">,</mo><mi mathvariant="normal">Δ</mi><mi>S</mi></mrow><annotation encoding="application/x-tex">R_0,S_0,\Delta R,\Delta S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span></span></span></span>。新连接的候选是</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><mi mathvariant="normal">Δ</mi><mi>R</mi><mo>⋈</mo><mo stretchy="false">(</mo><msub><mi>S</mi><mn>0</mn></msub><mo>∪</mo><mi mathvariant="normal">Δ</mi><mi>S</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mtext> </mtext><mo>∪</mo><mtext> </mtext><mo stretchy="false">(</mo><msub><mi>R</mi><mn>0</mn></msub><mo>⋈</mo><mi mathvariant="normal">Δ</mi><mi>S</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">(\Delta R\bowtie(S_0\cup\Delta S))\ \cup\ (R_0\bowtie\Delta S).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⋈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mclose">))</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⋈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
+<p>符号 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>⋈</mo></mrow><annotation encoding="application/x-tex">\bowtie</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.51em;vertical-align:-0.005em;"></span><span class="mrel">⋈</span></span></span></span> 表示按同名变量相等匹配两行，再拼出需要的各列。展开后恰有「新旧、新新、旧新」三种情况，不含两项全旧的组合。投影到结果列后还需去重并删去已经知道的行，才是下一轮增量。</p>
+<p>若要加入否定，例如找「可达但没有任何已知写入的块」，不能在写入关系不断增加时就把「还没找到」固化为最终事实。可以让依赖关系按层组织，先求完待否定的低层关系，再在高层使用它。若否定参与同一层的递归，如某事实仅因自己尚不存在而成立，简单的只增不减迭代便不再提供上述语义保证。</p>
+</section>
+<section id="s4" data-label="39.4 进阶　一大张关系表怎样用布尔函数保存"><h2>39.4 进阶　一大张关系表怎样用布尔函数保存</h2>
+<p>设两个变量 a、b 的编号是一位 v，两个对象 X、Y 的编号是一位 o。若只有 (a,X)、(b,Y) 两个事实，按 0、1 顺序编码，关系 R 的特征函数为</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>R</mi><mo stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mi>o</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mi mathvariant="normal">¬</mi><mi>v</mi><mo>∧</mo><mi mathvariant="normal">¬</mi><mi>o</mi><mo stretchy="false">)</mo><mo>∨</mo><mo stretchy="false">(</mo><mi>v</mi><mo>∧</mo><mi>o</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">R(v,o)=(\neg v\land\neg o)\lor(v\land o).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">o</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">¬</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">¬</span><span class="mord mathnormal">o</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">o</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
+<p>二分决策图（BDD）按固定变量次序逐位判定。先问 v，沿 0 走时只需测试 o 是否为 0，沿 1 走时只需测试 o 是否为 1。相同后续判断可以共享，两个分支指向同一结果的节点可以删掉。若四种组合都成立，整张图最终只剩常真。</p>
+<p>合并关系就是对特征函数做或。将两个关系沿共同的对象编号 o 连接，再去掉这个中间编号，可以写为</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">∃</mi><mi>o</mi><mtext> </mtext><mo stretchy="false">[</mo><mi>R</mi><mo stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mi>o</mi><mo stretchy="false">)</mo><mo>∧</mo><mi>S</mi><mo stretchy="false">(</mo><mi>o</mi><mo separator="true">,</mo><mi>w</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">T(v,w)=\exists o\, [R(v,o)\land S(o,w)].</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∃</span><span class="mord mathnormal">o</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">o</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mopen">(</span><span class="mord mathnormal">o</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">)]</span><span class="mord">.</span></span></span></span></span></div>
+<p>对一位 o，存在量词等价于把 o 分别取 0 和 1 的两份结果做或。若 S 把 X、Y 分别连到 1、0，代入可得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mi>T</mi><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">T(0,1)=T(1,0)=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">(</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>，另两项为 0。这给出了关系连接的逐位解释。实际节省程度取决于共享子图的数量和变量排序，不能保证任意关系都能压得很小。</p>
+<h3>逐行构造一张约简决策图</h3>
+<p>仍用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mi>o</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">R(v,o)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">o</span><span class="mclose">)</span></span></span></span> 表示两位相等。把取 0 和取 1 的边分别叫低边和高边，0、1 也是两个终端的编号。按 v 在前、o 在后的顺序，自底向上建立节点表。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>检查的位</th>
+<th>低边</th>
+<th>高边</th>
+<th>所代表的布尔函数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>终端</td>
+<td>—</td>
+<td>—</td>
+<td>假</td>
+</tr>
+<tr>
+<td>1</td>
+<td>终端</td>
+<td>—</td>
+<td>—</td>
+<td>真</td>
+</tr>
+<tr>
+<td>2</td>
+<td>o</td>
+<td>1</td>
+<td>0</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">¬</mi><mi>o</mi></mrow><annotation encoding="application/x-tex">\neg o</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord">¬</span><span class="mord mathnormal">o</span></span></span></span></td>
+</tr>
+<tr>
+<td>3</td>
+<td>o</td>
+<td>0</td>
+<td>1</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>o</mi></mrow><annotation encoding="application/x-tex">o</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">o</span></span></span></span></td>
+</tr>
+<tr>
+<td>4</td>
+<td>v</td>
+<td>2</td>
+<td>3</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>o</mi></mrow><annotation encoding="application/x-tex">v=o</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">o</span></span></span></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>图中每个判断都有两条出边。在相交处不要换线。先盖住右边的提示，沿输入 (1,0) 自己走一遍。</p>
+<p><button id="fig-56" class="plate" type="button" data-zoom aria-label="放大插图 · 根节点先测试 v，选择节点 2 或 3 再测试 o。输入 0、0 和 1、1 到终端 1，另两种到终端 0。"><img width="880" height="558" src="assets/images/39-bdd.svg" alt="根节点先测试 v，选择节点 2 或 3 再测试 o。输入 0、0 和 1、1 到终端 1，另两种到终端 0。"><span><b>图 56</b>读两位就能判断它们是否相等<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>试走输入 (1,0)。在 4 读 v 取高边到 3，在 3 读 o 取低边到 0，表示这对关系不成立。若新增加 (1,0)，节点 3 的两条边现在都到 1，所以新的根可直接把高边连到 1。旧节点若仍被其他关系共享就不能原地改写，它还代表旧函数。实现中常把三元组「变量、低边、高边」作为查重键，只有两条边不同且表中没有同样节点时才真正分配。</p>
+<p>为何这个键足够？对一个固定的变量顺序和同一个布尔函数，当前变量取 0 和 1 所得到的两个限制函数是确定的。对剩余变量数做归纳。没有剩余变量时只有 0、1 两种终端。若两个限制函数分别已有唯一的约简表示，当它们相同时，本层测试无用，直接沿用子图。不同时，当前变量和两个唯一子图决定唯一的三元组。于是同一顺序下，共享同构子图并删除冗余判断后，表示在忽略编号差异的意义下唯一。</p>
+<p>这个证明也提示了排序为什么重要。若要判定两个 k 位编号相等，按相应位交错检查，一对不等便可提前拒绝。若先读完第一个编号再读第二个，读到中间时必须区分 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">2^k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span></span></span></span></span></span></span></span> 个可能的前半串。任取两个不同前半串，用第一个本身作后半串就能让两次判断得到不同结果，因而不能共享这一状态。相同的关系仅仅改变测试顺序，就可能从线性规模变成指数规模。</p>
+</section>
+<section id="s5" data-label="39.5 内联何时更直接"><h2>39.5 内联何时更直接</h2>
+<p>把函数体带到调用点，就能让原来的局部优化看见调用的具体输入。主例内联后，a、b 分别等于 &amp;x、&amp;y，第二次写不会改变 x，两次写均只影响局部对象，最终可化成 <code>return 7;</code>。</p>
+<p>内联要先安排实参求值，再把形参绑定为各自的新名字。设 <code>twice(t)</code> 返回 <code>t+t</code>，调用是 <code>twice(i++)</code>。在不溢出的条件下，先记下旧 i，再自增一次，再把旧值相加。机械替换成 <code>i++ + i++</code> 既多做了副作用，在 C 中还会引入未排序的同一对象修改。多处 return 需要接回调用后的正确继续点，必要时用 φ 合并返回值。被调函数的静态局部对象也不能随代码复制而变成多份独立状态。</p>
+<p>内联能减少调用开销，也可能扩大代码、增加指令缓存压力。若目标只是知道某个调用不改写数组，一份可信的读写摘要就可能足够。若调用处的常量能使大片控制流消失，内联的收益通常更值得评估。</p>
+</section>
+<section id="s6" data-label="39.6 练习"><h2>39.6 练习</h2>
+<ol>
+<li><strong>基础</strong>　若两个站点都传 &amp;x，区分上下文能否证明返回指针不别名？</li>
+<li><strong>手算</strong>　在示例外再加一层共同站点 Z，调用链分别是 A→W→Z 和 B→W→Z。调用串至少需要多长才能在最里层区分两条来路？</li>
+<li><strong>迁移</strong>　若函数 f 只写 X 又调用 g，g 只直接写 Y 又调用 f，忽略其他调用，求两者可能写集合的最小解。</li>
+</ol>
+<details>
+<summary>参考答案</summary>
+<ol>
+<li>不能。此时两次返回确实是同一个位置。更精细的分析只应消除虚假的可能性。</li>
+<li>至少 3。长度 1 只有 Z，长度 2 都是 W、Z。长度 3 才把分叉点保留在标签中。</li>
+<li>记 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mo stretchy="false">{</mo><mi>X</mi><mo stretchy="false">}</mo><mo>∪</mo><mi>G</mi></mrow><annotation encoding="application/x-tex">F=\{X\}\cup G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mclose">}</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span></span></span></span>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mo stretchy="false">{</mo><mi>Y</mi><mo stretchy="false">}</mo><mo>∪</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">G=\{Y\}\cup F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.22222em;">Y</span><span class="mclose">}</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span></span></span></span>。从两个空集同步更新，第一轮分别得 X 和 Y，第二轮都得 X、Y，第三轮不变。这里刻画的是可能发生的写，不能据此证明递归一定返回。</li>
+</ol>
+</details>
+<p><strong>对读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch12.md">龙书第 12 章</a>介绍调用串、关系求解与 BDD，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC15%E7%AB%A0-%E5%87%BD%E6%95%B0%E5%BC%8F%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E8%AF%AD%E8%A8%80.md">虎书 15.4</a>讨论内联，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch9.md">CodeGen 9.7–9.9</a>可用于思考未知调用怎样阻碍过程内移动。至此已有一套判断变换是否合法的方法，下一篇把注意力转向具体机器怎样执行这些运算。</p>
+</section></article>
+    <nav class="pager"><a href="38.html"><small>上一章 · 第 38 章</small><strong>指针、别名分析与内存依赖</strong></a><a href="40.html"><small>下一章 · 第 40 章</small><strong>目标机器、指令集与代码生成</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">39.1 从控制流图扩展到调用图</a><a href="#s2" class="">39.2 三种保留信息的办法</a><a href="#s3" class="">39.3 进阶　把分析写成关系规则</a><a href="#s4" class="">39.4 进阶　一大张关系表怎样用布尔函数保存</a><a href="#s5" class="">39.5 内联何时更直接</a><a href="#s6" class="">39.6 练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/06-optimization/39.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

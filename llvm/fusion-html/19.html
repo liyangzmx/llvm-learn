@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 19 章　为什么需要中间表示 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="19">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p4"><i data-i="back" aria-hidden="true"></i>第四篇　中间表示与运行时环境</a>
+    <h1><span>第 19 章</span>为什么需要中间表示</h1>
+    <p>何时能复用地址，何时能复用读出的值？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">19.1 用三个形状看同一件事</a><a href="#s2" class="">19.2 一条地址指令不读取内存</a><a href="#s3" class="">19.3 IR 的语义约定比拼写更重要</a><a href="#s4" class="">练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>刚刚做完类型检查，你手上有一棵相当丰富的树。读者常会问，既然已经知道每个表达式的类型，为什么不给树上的每一类节点写一个生成汇编的函数，直接结束编译？对一个只编译计算器表达式的小项目，这样完全可行。试着把任务换成下面这句。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">if</span> (i &lt; n &amp;&amp; a[i] &gt; <span class="hljs-number">0</span>)
+    sum += a[i];</code></pre></div>
+<p>假定 i 非负、数组范围合法、a 指向普通内存。语法树保留了两个下标表达式和一个逻辑与。你想弄清两次读数能否合成一次。现在需要回答，第二次读之前一定执行过第一次吗？两次读的地址相同吗？中间有人改过这个位置吗？当 i 等于 n 时，能提前把读数提到条件外吗？</p>
+</section>
+<section id="s1" data-label="19.1 用三个形状看同一件事"><h2>19.1 用三个形状看同一件事</h2>
+<p>树适合表达从属关系。下面的缩进给出大体结构，不把它当作 C 的精确语法树。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>If
+  And
+    Less(i, n)
+    Greater(Index(a, i), 0)
+  AddAssign(sum, Index(a, i))</code></pre></div>
+<p>把“右侧是否执行”变成跳转，写成带名字的基本操作。这里每次读取仍保留，暂不优化。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>     if i &gt;= n goto done
+     p = element_address(a, i)
+     v = load p
+     if v &lt;= 0 goto done
+     q = element_address(a, i)
+     w = load q
+     sum = sum + w
+done:</code></pre></div>
+<p>现在沿所有能到达第二次读取的路线往回看，每一条都经过第一处读取。a 和 i 没有改变，中途没有写或会修改内存的调用。在这些前提下，可以让加法直接使用 v，去掉 q、w 两行。若中间插入 <code>adjust(a)</code>，这份证明会在哪一步断掉？地址可能仍相同，内容却可能改变。</p>
+<p>最后把问题交给一台机器。它可能支持“基址加寄存器乘四”的寻址，也可能只能用基址加短常数。前一种能把地址计算折进取数，后一种可能需要单独移位和加法。这时候精确的操作数宽度、访存约束和目标指令变得重要。</p>
+</section>
+<section id="s2" data-label="19.2 一条地址指令不读取内存"><h2>19.2 一条地址指令不读取内存</h2>
+<p>在 LLVM 18.1.8 的不透明指针写法中，指针值的类型拼作 <code>ptr</code>。下面取自一个手写函数的内部，%a 为指针，%i 为 i32。假定索引非负、地址索引宽度 64 位、元素是四字节且满足四字节对齐。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%idx</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">sext</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%i</span> <span class="hljs-keyword">to</span> <span class="hljs-type">i64</span>
+<span class="hljs-variable">%p</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">getelementptr</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%a</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i64</span> <span class="hljs-variable">%idx</span>
+<span class="hljs-variable">%v</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">load</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%p</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+<span class="hljs-variable">%positive</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">sgt</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%v</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span></code></pre></div>
+<p>把首址写作 4096，i=2。扩展后的数值仍为 2。第二行的 i32 提供步长，得到 4104 所指的位置。第三行才读出对应的 0。最后比较得到假。若把第二行的元素类型改为 i8，地址就变成 4098。后面的四字节读取不能再无条件声称对齐为 4，也不再对应原数组的第三个元素。</p>
+<p><button id="fig-27" class="plate" type="button" data-zoom aria-label="放大插图 · 相同地址先后读到 0 和 7，数组基址和下标完全没有变"><img width="880" height="368" src="assets/images/19-address.svg" alt="相同地址先后读到 0 和 7，数组基址和下标完全没有变"><span><b>图 27</b>地址和一次读取有不同的含义<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>把地址和读取分开，编译器可以复用一个地址，即使它无法证明两个时刻从该地址读到的数相同。把所有信息塞在一个“求下标表达式的值”节点里，做这种区分便需要反复拆开节点。</p>
+</section>
+<section id="s3" data-label="19.3 IR 的语义约定比拼写更重要"><h2>19.3 IR 的语义约定比拼写更重要</h2>
+<p>中间表示（intermediate representation，IR）可以是一组内存对象，也可以有文本或二进制编码。LLVM IR 的文本文件常以 <code>.ll</code> 结尾，位码常以 <code>.bc</code> 结尾。把同一个模块从文本写成位码再读回，并没有因此做一次指令选择。反过来，从通用加法走到具体机器的加法，哪怕两次都打印成文本，约束已经换了。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>表示</th>
+<th>容易直接看见</th>
+<th>仍要补什么信息</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有类型的语法树</td>
+<td>名字、语法构造、诊断位置</td>
+<td>具体路径、表达式间执行次序</td>
+</tr>
+<tr>
+<td>带块和显式分支的 IR</td>
+<td>可能来路、值定义、内存操作</td>
+<td>目标指令、实际寄存器</td>
+</tr>
+<tr>
+<td>机器级表示 MIR</td>
+<td>操作数约束、隐含使用与定义、机器块</td>
+<td>分配前仍可能有虚拟寄存器</td>
+</tr>
+<tr>
+<td>对象字节与重定位项</td>
+<td>编码、符号引用及修正位置</td>
+<td>链接和装载才能确定的地址</td>
+</tr>
+</tbody>
+</table></div>
+<p>LLVM 的 MIR 文本常用于保存或检查一个机器函数所处的状态。看到寄存器名时先问它是虚拟编号、物理寄存器，还是函数的其他属性。第 40 章后再追踪这部分。此刻要记住，一种表示保留什么，会直接改变下一步证明的难度。</p>
+</section>
+<section id="s4" data-label="练习"><h2>练习</h2>
+<ol>
+<li>上面的跳转序列在 i=n 时执行几次 <code>load</code>？若把第一个 <code>load</code> 挪到入口会怎样？</li>
+<li>在第一次读取后执行 <code>a[i] = 9</code>，仍能复用哪个结果？</li>
+<li>一个同学把 <code>getelementptr</code> 解释为“读取数组元素”。请设计一次观察将地址和值区分开。</li>
+</ol>
+<details>
+<summary>参考解答</summary>
+<ol>
+<li>零次。提前读取会尝试解引用越过最后一个元素的位置。原程序在该输入下无需进行这种访问。</li>
+<li>若 a 与 i 都未被改写，仍能复用 p。w 不能一般地用 v 代替。例如 v=3 时第二次读应得 9。若证明写入后没有别的影响，还能改用常量 9。</li>
+<li>固定 i=2，先后把元素改为 0、7。地址计算结果保持 4104 这一示意位置，读取结果改变。单独的地址计算没有返回 0 或 7。</li>
+</ol>
+</details>
+<p><strong>来源</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC7%E7%AB%A0-%E7%BF%BB%E8%AF%91%E6%88%90%E4%B8%AD%E9%97%B4%E4%BB%A3%E7%A0%81.md">虎书 §7.1</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch6.md">龙书 §6.1–6.2</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-appendix-a.md">CodeGen 附录 A</a>。地址语义见 <a href="https://releases.llvm.org/18.1.8/docs/LangRef.html#getelementptr-instruction">LLVM 18.1.8 LangRef</a>。</p>
+</section></article>
+    <nav class="pager"><a href="18.html"><small>上一章 · 第 18 章</small><strong>类型系统与类型检查</strong></a><a href="20.html"><small>下一章 · 第 20 章</small><strong>三地址代码、树与 DAG</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">19.1 用三个形状看同一件事</a><a href="#s2" class="">19.2 一条地址指令不读取内存</a><a href="#s3" class="">19.3 IR 的语义约定比拼写更重要</a><a href="#s4" class="">练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/04-ir-and-runtime/19.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

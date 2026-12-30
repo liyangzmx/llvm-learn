@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中英文术语与易混点 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html" aria-current="page">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="glossary">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html">← 阅读首页</a>
+    <h1>中英文术语与易混点</h1>
+    </div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">读入与理解程序</a><a href="#s2" class="">表示与分析</a><a href="#s3" class="">后端与运行时</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>按第一次需要它的顺序排列。相同的缩写在不同篇中可能有不同对象。</p>
+</section>
+<section id="s1" data-label="读入与理解程序"><h2>读入与理解程序</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>中文</th>
+<th>英文</th>
+<th>怎么认出它</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>翻译单元</td>
+<td>translation unit</td>
+<td><a href="04.html">第 4 章</a>中可分别编译的源码单元，含预处理带来的内容</td>
+</tr>
+<tr>
+<td>词素</td>
+<td>lexeme</td>
+<td>源文件中这一次出现的实际字符，例如 sum</td>
+</tr>
+<tr>
+<td>词法单元</td>
+<td>token</td>
+<td><a href="05.html">第 5 章</a>中交给分析器的类别与属性。虎书也用词法单词</td>
+</tr>
+<tr>
+<td>模式</td>
+<td>pattern</td>
+<td>规定哪一类词素可以被识别的规则</td>
+</tr>
+<tr>
+<td>正则语言</td>
+<td>regular language</td>
+<td><a href="06.html">第 6 章</a>中能用形式正则式描述的串集合</td>
+</tr>
+<tr>
+<td>有限自动机</td>
+<td>finite automaton</td>
+<td>有限个状态与转移。龙书也写有穷自动机</td>
+</tr>
+<tr>
+<td>NFA / DFA</td>
+<td>nondeterministic / deterministic finite automaton</td>
+<td><a href="07.html">第 7 章</a>中，同一输入可能保留多个活跃状态，或在完整转移表中只有唯一后继</td>
+</tr>
+<tr>
+<td>闭包</td>
+<td>closure</td>
+<td><a href="08.html">第 8 章</a>中，从集合出发反复沿规定关系扩展，直到不能再增加</td>
+</tr>
+<tr>
+<td>上下文无关文法</td>
+<td>context-free grammar, CFG</td>
+<td><a href="09.html">第 9 章</a>中产生式左侧是单个非终结符</td>
+</tr>
+<tr>
+<td>二义性</td>
+<td>ambiguity</td>
+<td>同一个句子允许两棵不同的语法分析树</td>
+</tr>
+<tr>
+<td>可空</td>
+<td>nullable</td>
+<td>能用零步或多步推导得到空串</td>
+</tr>
+<tr>
+<td>FIRST / FOLLOW</td>
+<td>first / follow sets</td>
+<td><a href="11.html">第 11 章</a>中分别问可能以什么开头、某个非终结符后面可能跟什么</td>
+</tr>
+<tr>
+<td>句柄</td>
+<td>handle</td>
+<td><a href="12.html">第 12 章</a>中，逆转最右推导时本步应被归约的产生式右部及其位置</td>
+</tr>
+<tr>
+<td>项目</td>
+<td>LR item</td>
+<td><a href="13.html">第 13 章</a>中以圆点表示一条产生式已经识别到哪里</td>
+</tr>
+<tr>
+<td>抽象语法树</td>
+<td>abstract syntax tree, AST</td>
+<td><a href="15.html">第 15 章</a>中突出运算和程序结构，省去部分语法细节</td>
+</tr>
+<tr>
+<td>综合属性 / 继承属性</td>
+<td>synthesized / inherited attribute</td>
+<td><a href="16.html">第 16 章</a>中区分从孩子汇总与从周围上下文传入的信息</td>
+</tr>
+<tr>
+<td>绑定</td>
+<td>binding</td>
+<td><a href="17.html">第 17 章</a>中将使用点与具体声明关联，不只比较名字</td>
+</tr>
+<tr>
+<td>左值</td>
+<td>lvalue</td>
+<td><a href="18.html">第 18 章</a>中涉及对象的表达式。并非所有左值都可修改</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="s2" data-label="表示与分析"><h2>表示与分析</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>中文</th>
+<th>英文</th>
+<th>怎么认出它</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>中间表示</td>
+<td>intermediate representation, IR</td>
+<td><a href="19.html">第 19 章</a>中为后续分析、变换约定的程序表达</td>
+</tr>
+<tr>
+<td>有向无环图</td>
+<td>directed acyclic graph, DAG</td>
+<td><a href="20.html">第 20 章</a>中共享子表达式仍可按依赖先后计算</td>
+</tr>
+<tr>
+<td>回填</td>
+<td>backpatching</td>
+<td><a href="21.html">第 21 章</a>中目标尚未确定时先记下待补跳转</td>
+</tr>
+<tr>
+<td>活动记录</td>
+<td>activation record</td>
+<td><a href="23.html">第 23 章</a>中一次调用所需的状态。栈帧指它在具体栈布局中的承载</td>
+</tr>
+<tr>
+<td>静态链</td>
+<td>static link</td>
+<td><a href="24.html">第 24 章</a>中指向词法父环境，区别于调用者关系</td>
+</tr>
+<tr>
+<td>控制流图</td>
+<td>control-flow graph, CFG</td>
+<td><a href="25.html">第 25 章</a>中节点是基本块，边表示可能的执行转移</td>
+</tr>
+<tr>
+<td>到达定值</td>
+<td>reaching definitions</td>
+<td><a href="27.html">第 27 章</a>中能沿某条路径来到此处且中途未被覆盖的定义</td>
+</tr>
+<tr>
+<td>活跃性</td>
+<td>liveness</td>
+<td>当前值将来可能在被覆盖前读到。虎书也写活跃分析</td>
+</tr>
+<tr>
+<td>可用表达式</td>
+<td>available expression</td>
+<td>每条相关来路都算过，且所需值此后未被破坏</td>
+</tr>
+<tr>
+<td>偏序</td>
+<td>partial order</td>
+<td>允许两个元素不可比较</td>
+</tr>
+<tr>
+<td>半格与格</td>
+<td>semilattice / lattice</td>
+<td><a href="28.html">第 28 章</a>中分别保证一侧、两侧的二元确界存在</td>
+</tr>
+<tr>
+<td>不动点</td>
+<td>fixed point</td>
+<td>代入传递函数后值不变。存在性、唯一性、迭代终止是不同命题</td>
+</tr>
+<tr>
+<td>工作表</td>
+<td>worklist</td>
+<td><a href="29.html">第 29 章</a>中等待重新计算的节点集合或队列</td>
+</tr>
+<tr>
+<td>支配</td>
+<td>dominance</td>
+<td><a href="30.html">第 30 章</a>中，所有从入口到目标的路径都要经过某节点。虎书用必经</td>
+</tr>
+<tr>
+<td>支配边界</td>
+<td>dominance frontier</td>
+<td>支配某个前驱，却不严格支配汇入块的位置</td>
+</tr>
+<tr>
+<td>回边</td>
+<td>back edge</td>
+<td><a href="31.html">第 31 章</a>的自然循环分析中，终点支配起点的边</td>
+</tr>
+<tr>
+<td>静态单赋值形式</td>
+<td>static single assignment, SSA</td>
+<td><a href="32.html">第 32 章</a>中每个值名有唯一静态定义，循环可以反复执行这个定义</td>
+</tr>
+<tr>
+<td>别名</td>
+<td>alias</td>
+<td><a href="38.html">第 38 章</a>中不同访问表达式可能触及同一片存储</td>
+</tr>
+<tr>
+<td>调用图</td>
+<td>call graph</td>
+<td><a href="39.html">第 39 章</a>中边表示可能的函数调用</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="s3" data-label="后端与运行时"><h2>后端与运行时</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>中文</th>
+<th>英文</th>
+<th>怎么认出它</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>指令选择</td>
+<td>instruction selection</td>
+<td><a href="41.html">第 41 章</a>中为通用操作选择可实现的目标模式</td>
+</tr>
+<tr>
+<td>合法化</td>
+<td>legalization</td>
+<td><a href="42.html">第 42 章</a>中把目标不支持的类型或操作改写成支持的组合</td>
+</tr>
+<tr>
+<td>机器级中间表示</td>
+<td>machine IR, MIR</td>
+<td>可以保有虚拟寄存器、机器基本块和目标操作数约束</td>
+</tr>
+<tr>
+<td>延迟 / 吞吐率</td>
+<td>latency / throughput</td>
+<td><a href="43.html">第 43 章</a>中区分等一份结果多久与单位时间完成多少份</td>
+</tr>
+<tr>
+<td>冲突图</td>
+<td>interference graph</td>
+<td><a href="44.html">第 44 章</a>中实边表示两个值不能占同一寄存器</td>
+</tr>
+<tr>
+<td>合并</td>
+<td>coalescing</td>
+<td><a href="45.html">第 45 章</a>中让复制两端使用同一位置，省掉搬运</td>
+</tr>
+<tr>
+<td>溢出与重载入</td>
+<td>spill / reload</td>
+<td>将暂时放不下的值写到栈槽、按需再读。应与整数溢出 overflow 区分</td>
+</tr>
+<tr>
+<td>活跃区间</td>
+<td>live interval</td>
+<td><a href="46.html">第 46 章</a>中按程序位置描述值的存活范围，可含多个片段</td>
+</tr>
+<tr>
+<td>应用二进制接口</td>
+<td>application binary interface, ABI</td>
+<td>调用、布局等二进制边界上各方必须遵守的约定</td>
+</tr>
+<tr>
+<td>重定位</td>
+<td>relocation</td>
+<td><a href="49.html">第 49 章</a>中按符号、位置和附加值修正编码</td>
+</tr>
+<tr>
+<td>装载</td>
+<td>loading</td>
+<td><a href="50.html">第 50 章</a>中为进程建立所需映射，安排启动</td>
+</tr>
+<tr>
+<td>根集合</td>
+<td>root set</td>
+<td><a href="51.html">第 51 章</a>中开始追踪可达对象的直接引用</td>
+</tr>
+<tr>
+<td>动态分派</td>
+<td>dynamic dispatch</td>
+<td><a href="52.html">第 52 章</a>中由接收者决定具体方法</td>
+</tr>
+<tr>
+<td>函数闭包</td>
+<td>closure</td>
+<td><a href="53.html">第 53 章</a>中代码与自由变量环境的组合</td>
+</tr>
+<tr>
+<td>合一</td>
+<td>unification</td>
+<td><a href="54.html">第 54 章</a>中求让一组类型等式成立的替换</td>
+</tr>
+<tr>
+<td>局部性</td>
+<td>locality</td>
+<td><a href="55.html">第 55 章</a>中近期或邻近数据被再次访问的规律</td>
+</tr>
+<tr>
+<td>启动间隔</td>
+<td>initiation interval, II</td>
+<td><a href="56.html">第 56 章</a>中相邻迭代开始的周期间隔</td>
+</tr>
+<tr>
+<td>仿射变换</td>
+<td>affine transformation</td>
+<td><a href="57.html">第 57 章</a>中线性变换加平移，用来描述迭代空间</td>
+</tr>
+<tr>
+<td>向量化</td>
+<td>vectorization</td>
+<td><a href="58.html">第 58 章</a>中一次操作处理多条数据通道</td>
+</tr>
+<tr>
+<td>分析或变换步骤</td>
+<td>pass</td>
+<td><a href="59.html">第 59 章</a>中对某个程序单位开展的工作，可能让既有分析失效</td>
+</tr>
+</tbody>
+</table></div>
+</section></article>
+
+    </div>
+    <aside><b>本页目录</b><nav><a href="#s1" class="">读入与理解程序</a><a href="#s2" class="">表示与分析</a><a href="#s3" class="">后端与运行时</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/GLOSSARY.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

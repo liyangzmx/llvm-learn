@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 348" role="img" aria-labelledby="g43-schedule-title g43-schedule-desc">
+<title id="g43-schedule-title">两种发射顺序的空闲周期</title>
+<desc id="g43-schedule-desc">每周期至多发射一条指令。提早发射第二条加载后，结果在第六周期边界就绪，原先需要九个周期。</desc>
+<defs>
+<marker id="g43-schedule-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="348" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">先发射独立加载，少等三个周期</text>
+<text x="220" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">0</text>
+<rect x="188" y="128" width="64" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="220" y="164" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">A</text>
+<rect x="188" y="208" width="64" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="220" y="244" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">A</text>
+<text x="292" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">1</text>
+<rect x="260" y="128" width="64" height="56" rx="8" fill="#fff" stroke="#bfc0c0" stroke-width="2"/>
+<text x="292" y="164" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">—</text>
+<rect x="260" y="208" width="64" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="292" y="244" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">C</text>
+<text x="364" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">2</text>
+<rect x="332" y="128" width="64" height="56" rx="8" fill="#fff" stroke="#bfc0c0" stroke-width="2"/>
+<text x="364" y="164" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">—</text>
+<rect x="332" y="208" width="64" height="56" rx="8" fill="#fff" stroke="#bfc0c0" stroke-width="2"/>
+<text x="364" y="244" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">—</text>
+<text x="436" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">3</text>
+<rect x="404" y="128" width="64" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="436" y="164" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">B</text>
+<rect x="404" y="208" width="64" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="436" y="244" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">B</text>
+<text x="508" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">4</text>
+<rect x="476" y="128" width="64" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="508" y="164" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">C</text>
+<rect x="476" y="208" width="64" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="508" y="244" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">D</text>
+<text x="580" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">5</text>
+<rect x="548" y="128" width="64" height="56" rx="8" fill="#fff" stroke="#bfc0c0" stroke-width="2"/>
+<text x="580" y="164" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">—</text>
+<rect x="548" y="208" width="64" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="580" y="244" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">E</text>
+<text x="652" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">6</text>
+<rect x="620" y="128" width="64" height="56" rx="8" fill="#fff" stroke="#bfc0c0" stroke-width="2"/>
+<text x="652" y="164" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">—</text>
+<text x="724" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">7</text>
+<rect x="692" y="128" width="64" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="724" y="164" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">D</text>
+<text x="796" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">8</text>
+<rect x="764" y="128" width="64" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="796" y="164" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">E</text>
+<text x="88" y="108" text-anchor="middle" style="fill:#2d3142" class="body" font-size="16" font-weight="400">发射周期</text>
+<text x="88" y="164" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">原顺序</text>
+<text x="88" y="244" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">列表调度</text>
+<path d="M32 288 L848 288" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="324" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">横线表示没有发射。每格记录发射时刻，加载 A、C 的结果要等三个周期才能用。</text>
+</svg>

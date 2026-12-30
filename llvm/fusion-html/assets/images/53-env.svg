@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 380" role="img" aria-labelledby="g53-env-title g53-env-desc">
+<title id="g53-env-title">代码共享与环境分离</title>
+<desc id="g53-env-desc">两个闭包指向同一段乘加代码，各自保存 x 和 k，传入相同的 y 会得到不同结果。</desc>
+<defs>
+<marker id="g53-env-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="380" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">同一份代码能记住两组参数吗？</text>
+<rect x="42" y="100" width="252" height="64" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="168" y="139" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">f    x = 4, k = 3</text>
+<rect x="604" y="100" width="240" height="64" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="724" y="139" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">4 × 5 + 3 = 23</text>
+<rect x="42" y="224" width="252" height="64" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="168" y="263" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">g    x = 7, k = 3</text>
+<rect x="604" y="224" width="240" height="64" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="724" y="263" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">7 × 5 + 3 = 38</text>
+<rect x="360" y="140" width="176" height="112" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="448" y="203" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">x × y + k</text>
+<path d="M294 132 H320 Q328 132 328 140 V164 Q328 172 336 172 H360" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g53-env-arrow)"/>
+<path d="M536 172 H564 Q572 172 572 164 V140 Q572 132 580 132 H604" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g53-env-arrow)"/>
+<path d="M294 256 H320 Q328 256 328 248 V228 Q328 220 336 220 H360" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g53-env-arrow)"/>
+<path d="M536 220 H564 Q572 220 572 228 V248 Q572 256 580 256 H604" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g53-env-arrow)"/>
+<text x="448" y="112" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">共享 body</text>
+<text x="448" y="288" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">实参 y = 5</text>
+<path d="M32 320 L848 320" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="356" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">沿上、下两条路径各调用一次。环境携带自由变量 x、k，调用者单独传入 y。</text>
+</svg>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 488" role="img" aria-labelledby="g12-handle-title g12-handle-desc">
+<title id="g12-handle-title">相同栈顶如何作两种决定</title>
+<desc id="g12-handle-desc">在乘号前，栈中的 E 减 T 不能先归约。等乘法右边归约为 F，先把 T 乘 F 归约为 T，再做减法。</desc>
+<defs>
+<marker id="g12-handle-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="488" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">两次看到 E − T，先问剩下什么输入</text>
+<text x="236" y="93" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">符号栈    右端是栈顶</text>
+<text x="524" y="93" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">剩余输入</text>
+<text x="732" y="93" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">此时的动作</text>
+<path d="M439 109 L439 403" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<rect x="67" y="123" width="58" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="96" y="154" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">E</text>
+<rect x="135" y="123" width="58" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="164" y="154" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">-</text>
+<rect x="203" y="123" width="58" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="232" y="154" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">T</text>
+<rect x="447" y="123" width="50" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="472" y="154" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">*</text>
+<rect x="507" y="123" width="50" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="532" y="154" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">v</text>
+<rect x="567" y="123" width="50" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="592" y="154" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">$</text>
+<text x="732" y="153" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">依次移进 *、v</text>
+<path d="M732 165 L732 199" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g12-handle-arrow)"/>
+<rect x="67" y="201" width="58" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="96" y="232" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">E</text>
+<rect x="135" y="201" width="58" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="164" y="232" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">-</text>
+<rect x="203" y="201" width="58" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="232" y="232" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">T</text>
+<rect x="271" y="201" width="58" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="300" y="232" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">*</text>
+<rect x="339" y="201" width="58" height="48" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="368" y="232" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">v</text>
+<rect x="447" y="201" width="50" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="472" y="232" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">$</text>
+<text x="732" y="231" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">v 归约为 F</text>
+<path d="M732 243 L732 277" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g12-handle-arrow)"/>
+<rect x="67" y="279" width="58" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="96" y="310" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">E</text>
+<rect x="135" y="279" width="58" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="164" y="310" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">-</text>
+<rect x="203" y="279" width="58" height="48" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="232" y="310" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">T</text>
+<rect x="271" y="279" width="58" height="48" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="300" y="310" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">*</text>
+<rect x="339" y="279" width="58" height="48" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="368" y="310" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">F</text>
+<rect x="447" y="279" width="50" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="472" y="310" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">$</text>
+<text x="732" y="309" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">乘法归约为 T</text>
+<path d="M732 321 L732 355" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g12-handle-arrow)"/>
+<rect x="67" y="357" width="58" height="48" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="96" y="388" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">E</text>
+<rect x="135" y="357" width="58" height="48" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="164" y="388" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">-</text>
+<rect x="203" y="357" width="58" height="48" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="232" y="388" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">T</text>
+<rect x="447" y="357" width="50" height="48" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="472" y="388" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">$</text>
+<text x="732" y="387" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">减法归约为 E</text>
+<path d="M32 428 L848 428" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="464" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">带底色的连续几格是句柄。第一次的 T 还要参加乘法，第二次的 T 已包含整个乘积。</text>
+</svg>

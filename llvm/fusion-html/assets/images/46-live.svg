@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 444" role="img" aria-labelledby="g46-live-title g46-live-desc">
+<title id="g46-live-title">两只寄存器与五个活跃区间</title>
+<desc id="g46-live-desc">在位置二有三个值同时需要寄存器。位置四时 b 的区间已结束，d 正好接上。</desc>
+<defs>
+<marker id="g46-live-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="444" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">一条竖线穿过几段，那个位置就需要几个值</text>
+<text x="128" y="96" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">0</text>
+<path d="M128 112 L128 360" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="196" y="96" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">1</text>
+<path d="M196 112 L196 360" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="264" y="96" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">2</text>
+<path d="M264 112 L264 360" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="332" y="96" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">3</text>
+<path d="M332 112 L332 360" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="400" y="96" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">4</text>
+<path d="M400 112 L400 360" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="468" y="96" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">5</text>
+<path d="M468 112 L468 360" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="536" y="96" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">6</text>
+<path d="M536 112 L536 360" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="604" y="96" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">7</text>
+<path d="M604 112 L604 360" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="672" y="96" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">8</text>
+<path d="M672 112 L672 360" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="740" y="96" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">9</text>
+<path d="M740 112 L740 360" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="808" y="96" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">10</text>
+<path d="M808 112 L808 360" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="80" y="144" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">a</text>
+<path d="M128 136 L808 136" fill="none" stroke="#4f5d75" stroke-width="6" stroke-linejoin="round"/>
+<circle cx="128" cy="136" r="7" fill="#2d3142" stroke="#2d3142" stroke-width="2"/>
+<circle cx="808" cy="136" r="7" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/>
+<text x="80" y="192" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">b</text>
+<path d="M196 184 L400 184" fill="none" stroke="#4f5d75" stroke-width="6" stroke-linejoin="round"/>
+<circle cx="196" cy="184" r="7" fill="#2d3142" stroke="#2d3142" stroke-width="2"/>
+<circle cx="400" cy="184" r="7" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/>
+<text x="80" y="240" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">c</text>
+<path d="M264 232 L536 232" fill="none" stroke="#eb6c36" stroke-width="6" stroke-linejoin="round"/>
+<circle cx="264" cy="232" r="7" fill="#2d3142" stroke="#2d3142" stroke-width="2"/>
+<circle cx="536" cy="232" r="7" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/>
+<text x="80" y="288" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">d</text>
+<path d="M400 280 L468 280" fill="none" stroke="#4f5d75" stroke-width="6" stroke-linejoin="round"/>
+<circle cx="400" cy="280" r="7" fill="#2d3142" stroke="#2d3142" stroke-width="2"/>
+<circle cx="468" cy="280" r="7" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/>
+<text x="80" y="336" text-anchor="middle" style="fill:#2d3142" class="code" font-size="24" font-weight="600">e</text>
+<path d="M536 328 L672 328" fill="none" stroke="#4f5d75" stroke-width="6" stroke-linejoin="round"/>
+<circle cx="536" cy="328" r="7" fill="#2d3142" stroke="#2d3142" stroke-width="2"/>
+<circle cx="672" cy="328" r="7" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/>
+<path d="M32 384 L848 384" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="420" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">实心表示含起点，空心表示不含终点。位置 2 同时需要 a、b、c。</text>
+</svg>

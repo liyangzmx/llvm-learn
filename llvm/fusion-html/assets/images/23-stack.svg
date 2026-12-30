@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 428" role="img" aria-labelledby="g23-stack-title g23-stack-desc">
+<title id="g23-stack-title">三角数递归调用中的栈</title>
+<desc id="g23-stack-desc">三层各分配十六字节，最内层的零不再建帧。恢复时依次取回一、二、三。</desc>
+<defs>
+<marker id="g23-stack-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="428" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">三次保存    SP 从 4096 降到 4048</text>
+<text x="334" y="76" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="16" font-weight="600">+8 … +15</text>
+<text x="538" y="76" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="16" font-weight="600">+4 … +7</text>
+<text x="662" y="76" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="16" font-weight="600">+0 … +3</text>
+<text x="124" y="94" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">4096</text>
+<rect x="188" y="88" width="292" height="84" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="334" y="136" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">返回位置</text>
+<rect x="480" y="88" width="116" height="84" rx="0" fill="#ececec" stroke="#2d3142" stroke-width="2"/>
+<text x="538" y="136" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">填充</text>
+<rect x="596" y="88" width="132" height="84" rx="0" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="662" y="136" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">n = 3</text>
+<path d="M152 88 L184 88" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="124" y="178" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">4080</text>
+<rect x="188" y="172" width="292" height="84" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="334" y="220" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">返回位置</text>
+<rect x="480" y="172" width="116" height="84" rx="0" fill="#ececec" stroke="#2d3142" stroke-width="2"/>
+<text x="538" y="220" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">填充</text>
+<rect x="596" y="172" width="132" height="84" rx="0" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="662" y="220" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">n = 2</text>
+<path d="M152 172 L184 172" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="124" y="262" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">4064</text>
+<rect x="188" y="256" width="292" height="84" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="334" y="304" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">返回位置</text>
+<rect x="480" y="256" width="116" height="84" rx="0" fill="#ececec" stroke="#2d3142" stroke-width="2"/>
+<text x="538" y="304" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">填充</text>
+<rect x="596" y="256" width="132" height="84" rx="0" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="662" y="304" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">n = 1</text>
+<path d="M152 256 L184 256" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="124" y="346" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">4048</text>
+<text x="40" y="346" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">SP</text>
+<path d="M152 340 L184 340" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<path d="M776 92 L776 336" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g23-stack-arrow)"/>
+<text x="812" y="224" text-anchor="middle" style="fill:#2d3142" class="body" font-size="16" font-weight="400">入栈</text>
+<path d="M32 368 L848 368" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="404" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">每帧 16 字节，偏移从本帧最低地址算起。n = 0 直接返回，不再建帧。</text>
+</svg>

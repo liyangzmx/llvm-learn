@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 1 章　程序是如何运行起来的 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+<script defer src="assets/demos/01.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="01">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p1"><i data-i="back" aria-hidden="true"></i>第一篇　走进编译器</a>
+    <h1><span>第 1 章</span>程序是如何运行起来的</h1>
+    <p>四次取数为何要检查五次条件？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">1.1 先约定一个可以核对的结果</a><a href="#s2" class="">1.2 让一台纸上计算机来做</a><a href="#demo" class="demo-link">演示 · 纸上机器怎样算出正数之和</a><a href="#s3" class="">1.3 文件什么时候变成正在执行的程序</a><a href="#s4" class="">1.4 哪些变化是允许的</a><a href="#s5" class="">练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>在编辑器里写下 <code>return 8;</code>，和让一台机器真的交出整数 8，中间隔着什么？试一个容易让人犯错的实验。把一段程序编译成目标文件，逐字节找一找，里面未必有名为 <code>sum</code> 的东西，甚至不一定存着数字 8。答案是在运行时算出来的。那台机器究竟保存了什么，能让它每次都算对？</p>
+</section>
+<section id="s1" data-label="1.1 先约定一个可以核对的结果"><h2>1.1 先约定一个可以核对的结果</h2>
+<p>全书会回到同一段 <a href="examples/sum.c">C 程序</a>。现在只要能读懂循环即可。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">sumPositive</span><span class="hljs-params">(<span class="hljs-type">int</span> a[], <span class="hljs-type">int</span> n)</span> {
+    <span class="hljs-type">int</span> sum = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; ++i) {
+        <span class="hljs-keyword">if</span> (a[i] &gt; <span class="hljs-number">0</span>)
+            sum = sum + a[i];
+    }
+    <span class="hljs-keyword">return</span> sum;
+}</code></pre></div>
+<p>设 n 非负，正长度时 a 指向至少 n 个可读的普通整数，读取期间内容稳定，所有正数之和在 <code>int</code> 范围内。这些条件会影响后面哪些优化可做。取输入 <code>{3, -2, 0, 5}</code>，n 为 4。请先遮住最后一列，自己填一遍。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">检查循环条件时的 i</th>
+<th>能否进入循环</th>
+<th style="text-align:right">读到的元素</th>
+<th style="text-align:right">进入时的 sum</th>
+<th style="text-align:right">本轮之后的 sum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td>能</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td>能</td>
+<td style="text-align:right">−2</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>能</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>能</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>不能</td>
+<td style="text-align:right">没有读取</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">直接返回 8</td>
+</tr>
+</tbody>
+</table></div>
+<p><button id="fig-01" class="plate" type="button" data-zoom aria-label="放大插图 · 从左向右读，四轮处理正数的过程在第五次检查时结束"><img width="880" height="388" src="assets/images/01-trace.svg" alt="从左向右读，四轮处理正数的过程在第五次检查时结束"><span><b>图 01</b>四次取数与五次检查<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>最后一行值得特意写出来。条件被检查了五次，数组只有四个元素。若先去读 <code>a[i]</code>，再判断下标，最后一次就可能越界。C 代码只差一个顺序，机器执行的合法性已经变了。</p>
+<p>给第 i 行的入口写一句始终为真的话。此时 sum 恰好是前 i 个元素中正数的和。起初没有处理任何元素，空和为 0。第 i 个元素若为正，就把它加进已有结果，否则保持原值。两种情形都恰好得到前 i+1 个元素的答案。i 每次加一，最终到达 n。这个在每次回到循环头时成立的命题叫<strong>循环不变式</strong>。后面我们将反复用它判断机器程序是否忠实于原意。</p>
+</section>
+<section id="s2" data-label="1.2 让一台纸上计算机来做"><h2>1.2 让一台纸上计算机来做</h2>
+<p>假设内存按字节编号，每个 int 占四字节，数组首地址是 4096。处理器内部有几格读写很快的存储，叫寄存器。用 A、N、I、S 分别暂存首地址、长度、下标和累计值，用 V 暂存一次读数。还有一个程序计数器 PC，记录接下来执行哪条指令。下面是教学机器的约定，标签只给位置取名。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>      I ← 0
+      S ← 0
+test: 若 I &gt;= N，转到 done
+      V ← 读取地址 A + 4 × I 起的有符号四字节整数
+      若 V &lt;= 0，转到 next
+      S ← S + V
+next: I ← I + 1
+      转到 test
+done: 把 S 交还给调用者</code></pre></div>
+<p>第二次到 test 时，I 是 1，S 是 3。先比较 1 和 4，再计算 4096+4=4100。读得 −2，PC 跳到 next，S 没有被写入。假如忘了这次跳转，第二行的结果立刻变成 1。纸上执行能把一个看似笼统的“程序错了”缩小到一条改变 PC 的指令。</p>
+<p>处理器还要把指令编码译成控制信号，真实机器可以同时处理多条指令。此处只观察依照指令语义会得到的状态。到第 43 章再研究多个操作怎样重叠执行。</p>
+<div id="demo" class="demo"></div></section>
+<section id="s3" data-label="1.3 文件什么时候变成正在执行的程序"><h2>1.3 文件什么时候变成正在执行的程序</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>已经有的东西</th>
+<th>尚待决定的事情</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>写完函数</td>
+<td>文本、类型、变量名</td>
+<td>用哪些指令，值放在哪里</td>
+</tr>
+<tr>
+<td>生成可重定位目标文件</td>
+<td>指令字节、节、符号、必要的修正信息</td>
+<td>其他文件里的函数最终在哪里</td>
+</tr>
+<tr>
+<td>链接</td>
+<td>可执行映像、入口信息、可能的动态依赖</td>
+<td>本次运行的映射地址、参数和输入</td>
+</tr>
+<tr>
+<td>装载与启动</td>
+<td>进程地址空间、初始栈、启动代码</td>
+<td>哪次调用会带来哪组数组元素</td>
+</tr>
+</tbody>
+</table></div>
+<p>只有 <code>sumPositive</code> 的文件可以单独编成目标文件。要在普通宿主 C 环境里直接运行一个示例，还要有调用它的程序。用项目中的 <a href="examples/check.c">测试入口</a>，在本书目录执行下列命令。输出位置可换成自己的临时目录。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>work=$(<span class="hljs-built_in">mktemp</span> -d)
+cc -std=c11 -O0 -c examples/sum.c -o <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/sum.o&quot;</span>
+cc -std=c11 examples/check.c <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/sum.o&quot;</span> -o <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/check&quot;</span>
+<span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/check&quot;</span></code></pre></div>
+<p>第一条编译命令可以完全不知道测试数组的内容。第二条把调用者和被调用者接到一起。运行结果中会看到 <code>sum = 8</code>。至于启动代码如何找到 <code>main</code>，留到第 50 章。读者没有编译环境也能通过上表完成这一章。</p>
+</section>
+<section id="s4" data-label="1.4 哪些变化是允许的"><h2>1.4 哪些变化是允许的</h2>
+<p>若把 I 换成每次前进四个字节的指针，纸上机器里便不必每轮乘以 4。能不能这么做？先证明每轮读的位置仍是原来的第 i 个元素，再检查空数组时是否凭空做了无效指针运算，最后看整数运算是否超出规定范围。<strong>编译的难处往往落在“对所有合法输入”这几个字上。</strong> 一次得到 8 只能说明一个用例通过了。</p>
+</section>
+<section id="s5" data-label="练习"><h2>练习</h2>
+<ol>
+<li>基础。调用 <code>sumPositive(NULL, 0)</code> 时，纸上机器读取数组几次？</li>
+<li>手算。改用 <code>{-1,4,3}</code>，列出每次回到 test 时的 I、S。</li>
+<li>迁移。把条件 <code>&gt; 0</code> 改为 <code>&gt;= 0</code>，在本章假设下结果会改变吗？能否据此说两段程序的每条指令都相同？</li>
+</ol>
+<details>
+<summary>核对过程</summary>
+<ol>
+<li>零次。第一次比较就离开循环，返回 0。这里利用了数组形参实际接收指针且函数体没有解引用它。</li>
+<li>依次为 (0,0)、(1,0)、(2,4)、(3,7)。最后一对发生在离开之前。检查条件次数比读取次数多一。</li>
+<li>唯一新执行加法的情况是元素为 0，结果不变。编译器可能保留不同的分支，也可能识别两者等价。若改用有额外可观察访问的对象，就要重新分析读写次数。</li>
+</ol>
+</details>
+<p><strong>阅读线索</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch1.md">龙书 §1.1–1.2</a>讲语言处理器。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC1%E7%AB%A0-%E7%BB%AA%E8%AE%BA.md">虎书第 1 章</a>讲阶段接口。C 抽象机与程序启动见 <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf">C11 委员会草案 N1570 §5.1.2</a>。</p>
+</section></article>
+    <nav class="pager"><a href="index.html#contents">回到全书目录</a><a href="02.html"><small>下一章 · 第 2 章</small><strong>编译器的结构与工作流程</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">1.1 先约定一个可以核对的结果</a><a href="#s2" class="">1.2 让一台纸上计算机来做</a><a href="#demo" class="demo-link">演示 · 纸上机器怎样算出正数之和</a><a href="#s3" class="">1.3 文件什么时候变成正在执行的程序</a><a href="#s4" class="">1.4 哪些变化是允许的</a><a href="#s5" class="">练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/01-introduction/01.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

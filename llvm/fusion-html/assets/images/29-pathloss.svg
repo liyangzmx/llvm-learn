@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 470" role="img" aria-labelledby="g29-pathloss-title g29-pathloss-desc">
+<title id="g29-pathloss-title">提前汇合会丢失 x 和 y 的关联</title>
+<desc id="g29-pathloss-desc">两条路径上的有序对分别是 2、3 和 3、2。先分别求和都能得到 5，先逐变量汇合却会丢失常量和。</desc>
+<defs>
+<marker id="g29-pathloss-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="470" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">提前汇合会丢失 x 和 y 的关联</text>
+<text x="222" y="90" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">先求和，再汇合</text>
+<rect x="56.0" y="120.0" width="148" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="130" y="155.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">(2, 3)</text>
+<rect x="240.0" y="120.0" width="148" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="314" y="155.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">(3, 2)</text>
+<text x="658" y="90" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">先汇合，再求和</text>
+<rect x="492.0" y="120.0" width="148" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="566" y="155.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">(2, 3)</text>
+<rect x="676.0" y="120.0" width="148" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="750" y="155.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">(3, 2)</text>
+<path d="M440 78 L440 390" fill="none" stroke="#bfc0c0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M130 176 L130 216" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-pathloss-arrow)"/>
+<rect x="56.0" y="217.0" width="148" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="130" y="252.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">z = 5</text>
+<path d="M314 176 L314 216" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-pathloss-arrow)"/>
+<rect x="240.0" y="217.0" width="148" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="314" y="252.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">z = 5</text>
+<path d="M130 273 L130 292 Q130 300 138 300 L184 300 Q192 300 192 308 L192 329" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-pathloss-arrow)"/>
+<path d="M314 273 L314 292 Q314 300 306 300 L260 300 Q252 300 252 308 L252 329" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-pathloss-arrow)"/>
+<rect x="128.0" y="330.0" width="188" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="222" y="365.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">z = 5</text>
+<path d="M566 176 L566 188 Q566 196 574 196 L618 196 Q626 196 626 204 L626 216" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-pathloss-arrow)"/>
+<path d="M750 176 L750 188 Q750 196 742 196 L698 196 Q690 196 690 204 L690 216" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-pathloss-arrow)"/>
+<rect x="518.0" y="217.0" width="280" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="658" y="251.8" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">x = ?     y = ?</text>
+<path d="M658 273 L658 329" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g29-pathloss-arrow)"/>
+<rect x="564.0" y="330.0" width="188" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="658" y="365.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">z = ?</text>
+<path d="M32 410 L848 410" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="446" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">问号表示当前常量分析无法确定。若能保留 x + y 的关系，结果仍可精确到 5。</text>
+</svg>

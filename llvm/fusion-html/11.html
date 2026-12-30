@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 11 章　FIRST、FOLLOW 与 LL 分析 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="11">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p2"><i data-i="back" aria-hidden="true"></i>第二篇　从字符到语法结构</a>
+    <h1><span>第 11 章</span>FIRST、FOLLOW 与 LL 分析</h1>
+    <p>只看下一个词能否确定产生式？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">11.1 先压缩问题</a><a href="#s2" class="">11.2 能否为空，最先能看见什么</a><a href="#s3" class="">11.3 最后一列从哪里来</a><a href="#s4" class="">11.4 从集合填表</a><a href="#s5" class="">11.5 不用递归也能运行</a><a href="#s6" class="">11.6 一格有两个规则怎么办</a><a href="#s7" class="">练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>分析 <code>(9-5)*2</code> 时，内层读完 5，看见右括号，应该把控制权交还给谁？假如换成 <code>(9-5 2)</code>，当前位置多了个数字，内层能否也悄悄返回？本章要把“遇到这些符号继续，遇到那些符号返回”的经验判断做成一张可复核的表。</p>
+</section>
+<section id="s1" data-label="11.1 先压缩问题"><h2>11.1 先压缩问题</h2>
+<p>只保留减法、乘法、括号，把名字或数字统称为 v。用 R 表示减法尾部，U 表示乘法尾部。末尾加专用的结束标记 <code>$</code>，它不会出现在用户写的表达式中。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>1  E → T R
+2  R → - T R
+3  R → ε
+4  T → F U
+5  U → * F U
+6  U → ε
+7  F → ( E )
+8  F → v</code></pre></div>
+<p>LL(1) 的两个 L 分别表示从左到右读输入、构造最左推导，括号里的 1 表示决定下一步时只看一个词法单元。问题变成，给定栈顶的非终结符和下一个输入，能否唯一选出所用产生式？普通规则可以看开头，空规则自己没有开头，必须向外层借线索。</p>
+</section>
+<section id="s2" data-label="11.2 能否为空，最先能看见什么"><h2>11.2 能否为空，最先能看见什么</h2>
+<p>若串 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> 能经零步或多步推出空串，就称它可空。先从空产生式开始标记，再反复查看是否有整条右部都可空。这里 R、U 有空规则，F 的两支都以终结符开头，故 F 不可空。T 需要 F，E 需要 T，二者也不可空。</p>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">FIRST</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>α</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{FIRST}(\alpha)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">FIRST</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mclose">)</span></span></span></span> 收集从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> 能推出的串可能出现的第一个终结符，能推空时另放入 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>。计算一串符号的 FIRST 时，从左到右，先拿第一个符号 FIRST 中的非空成员。只有第一个可空，才有机会看第二个。只有一路全可空，整串才加入 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>。</p>
+<p>举个容易漏项的例子。若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><mi>a</mi><mo>∣</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">A\to a\mid\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>→</mo><mi>b</mi><mo>∣</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">B\to b\mid\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>，则 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">FIRST</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>A</mi><mi>B</mi><mi>c</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo separator="true">,</mo><mi>c</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\operatorname{FIRST}(ABc)=\{a,b,c\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">FIRST</span></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mord mathnormal">c</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">c</span><span class="mclose">}</span></span></span></span>。A、B 都可空，只说明 c 能露出来。c 自己不能空，所以结果里没有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>。若换成 AB，才得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo separator="true">,</mo><mi>ϵ</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{a,b,\epsilon\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">ϵ</span><span class="mclose">}</span></span></span></span>。</p>
+<p>在下面每一行里，试着用纸盖住已经消失的位置。第一个露出来的终结符就是这一行对 FIRST 的贡献。</p>
+<p><button id="fig-14" class="plate" type="button" data-zoom aria-label="放大插图 · A 和 B 都可空时，ABc 可以从 a、b 或 c 开始，最后的 c 始终存在。"><img width="880" height="390" src="assets/images/11-first.svg" alt="A 和 B 都可空时，ABc 可以从 a、b 或 c 开始，最后的 c 始终存在。"><span><b>图 14</b>可空的前缀能让哪个终结符露出来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>回到表达式。F 的两支先给出左括号与 v。T 的首符号取决于不可空的 F，E 同理。R、U 各有一个显式运算符和一支空产生式。左两列至此都能填写。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>非终结符</th>
+<th>FIRST</th>
+<th>FOLLOW</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td><code>( v</code></td>
+<td><code>) $</code></td>
+</tr>
+<tr>
+<td>R</td>
+<td><code>- ε</code></td>
+<td><code>) $</code></td>
+</tr>
+<tr>
+<td>T</td>
+<td><code>( v</code></td>
+<td><code>- ) $</code></td>
+</tr>
+<tr>
+<td>U</td>
+<td><code>* ε</code></td>
+<td><code>- ) $</code></td>
+</tr>
+<tr>
+<td>F</td>
+<td><code>( v</code></td>
+<td><code>* - ) $</code></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="s3" data-label="11.3 最后一列从哪里来"><h2>11.3 最后一列从哪里来</h2>
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">FOLLOW</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{FOLLOW}(A)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm" style="margin-right:0.01389em;">FOLLOW</span></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mclose">)</span></span></span></span> 收集从开始符号推出的句型中，紧跟在 A 后面可能出现的终结符。若 A 能处在整个句型末尾，再加入结束标记。它描述外部环境，绝不包含 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>。设有产生式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>→</mo><mi>α</mi><mi>A</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">X\to\alpha A\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mord mathnormal">A</span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span>。接在 A 后面的输入要么从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> 来，要么在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> 消失后从 X 的外层来，于是有两条传播规则。</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">FIRST</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>β</mi><mo stretchy="false">)</mo><mo>∖</mo><mo stretchy="false">{</mo><mi>ϵ</mi><mo stretchy="false">}</mo><mo>⊆</mo><mi mathvariant="normal">FOLLOW</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\operatorname{FIRST}(\beta)\setminus\{\epsilon\}
+\subseteq\operatorname{FOLLOW}(A).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">FIRST</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∖</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">ϵ</span><span class="mclose">}</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊆</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm" style="margin-right:0.01389em;">FOLLOW</span></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
+<p>若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> 可空，还须有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">FOLLOW</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>⊆</mo><mi mathvariant="normal">FOLLOW</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{FOLLOW}(X)\subseteq\operatorname{FOLLOW}(A)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm" style="margin-right:0.01389em;">FOLLOW</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊆</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm" style="margin-right:0.01389em;">FOLLOW</span></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mclose">)</span></span></span></span>。当 A 就在右部末尾时，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> 为空串，第二条自然适用。现在逐一收账。</p>
+<ol>
+<li>E 为开始符号，先加入结束标记。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>→</mo><mo stretchy="false">(</mo><mi>E</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">F\to(E)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mclose">)</span></span></span></span> 再给它右括号。</li>
+<li>从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>→</mo><mi>T</mi><mi>R</mi></mrow><annotation encoding="application/x-tex">E\to TR</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">TR</span></span></span></span> 看，R 在末尾，继承 E 的两个成员。T 后面还有 R，先从 R 得减号。由于 R 可空，T 也继承 E 的两个成员。</li>
+<li>从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>→</mo><mi>F</mi><mi>U</mi></mrow><annotation encoding="application/x-tex">T\to FU</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span></span></span></span> 看，U 继承 T 的三个成员。F 先从 U 得乘号，再因 U 可空而继承 T 的三个成员。</li>
+<li>回看 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>→</mo><mo>−</mo><mi>T</mi><mi>R</mi></mrow><annotation encoding="application/x-tex">R\to -TR</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord mathnormal" style="margin-right:0.00773em;">TR</span></span></span></span>，T 从 R 得减号和 R 的 FOLLOW，均已有。右端 R 从左端 R 继承，也没有新增。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>→</mo><mo>∗</mo><mi>F</mi><mi>U</mi></mrow><annotation encoding="application/x-tex">U\to *FU</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">∗</span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span></span></span></span> 同理。再扫一轮，所有集合都不变。</li>
+</ol>
+<p>要复算 F 的那一行，可沿中间一列从 E 走到 T，再走到 F。每次先抄下沿实线传来的集合，再补左边虚线送来的新成员。</p>
+<p><button id="fig-15" class="plate" type="button" data-zoom aria-label="放大插图 · 结束标记与右括号从 E 传到 T 和 F，T 再接收减号，F 还接收乘号。尾部 R 和 U 分别继承 E 与 T 的后继。"><img width="880" height="496" src="assets/images/11-follow.svg" alt="结束标记与右括号从 E 传到 T 和 F，T 再接收减号，F 还接收乘号。尾部 R 和 U 分别继承 E 与 T 的后继。"><span><b>图 15</b>表达式文法的 FOLLOW 从哪来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>若先扫第 4 条再扫第 1 条，一遍当然算不齐。可靠算法从空集合出发，只加不删，直到整轮无变化。符号与终结符都是有限个，每次真正变化至少填上一格，故必停。每个新成员都来自一个真实的首符号、可空推导或外层传播。反过来，任一真实出现都能沿分析树向上追溯到某个右兄弟的首符号，或走到根遇见结束标记。树有限，重复传播最终会走完这条路径。这说明为什么既不会凭空添加，又不会遗漏。这里考虑从开始符号可达的有效产生式。</p>
+</section>
+<section id="s4" data-label="11.4 从集合填表"><h2>11.4 从集合填表</h2>
+<p>对候选 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">A\to\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span>，把规则号填进 FIRST(<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span>) 除去空串对应的列。若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> 可空，再填入 FOLLOW(A) 对应的列。这些列合起来叫该候选的选择集。表中横线表示出错。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>栈顶</th>
+<th>v</th>
+<th><code>(</code></th>
+<th><code>-</code></th>
+<th><code>*</code></th>
+<th><code>)</code></th>
+<th><code>$</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>1</td>
+<td>1</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>R</td>
+<td>—</td>
+<td>—</td>
+<td>2</td>
+<td>—</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>T</td>
+<td>4</td>
+<td>4</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>U</td>
+<td>—</td>
+<td>—</td>
+<td>6</td>
+<td>5</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>F</td>
+<td>8</td>
+<td>7</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>最值得看的是 U 行的减号列。它填 6，表示本项的乘法链可以结束，减号留给 R 处理。R 行的乘号列却空着，因为一个合法乘号本该在上一层 U 尚未退出时就被拿走。两种空白很不同。编号 6 是有依据的空动作，横线是此处没有合法预测。</p>
+</section>
+<section id="s5" data-label="11.5 不用递归也能运行"><h2>11.5 不用递归也能运行</h2>
+<p>用显式栈保存还没匹配的符号，<strong>栈顶写在左边</strong>。非终结符查表，以右部原顺序替换栈顶。若用逐个压入的栈实现，就要逆序压入。终结符相等时栈与输入同时前进。仅当栈与输入同时到结束标记时接受。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>栈</th>
+<th>输入</th>
+<th>动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E $</code></td>
+<td><code>v-v*v$</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>T R $</code></td>
+<td><code>v-v*v$</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>F U R $</code></td>
+<td><code>v-v*v$</code></td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>v U R $</code></td>
+<td><code>v-v*v$</code></td>
+<td>匹配 v</td>
+</tr>
+<tr>
+<td><code>U R $</code></td>
+<td><code>-v*v$</code></td>
+<td>6，U 消失</td>
+</tr>
+<tr>
+<td><code>R $</code></td>
+<td><code>-v*v$</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>- T R $</code></td>
+<td><code>-v*v$</code></td>
+<td>匹配减号</td>
+</tr>
+<tr>
+<td><code>T R $</code></td>
+<td><code>v*v$</code></td>
+<td>4，再用 8</td>
+</tr>
+<tr>
+<td><code>v U R $</code></td>
+<td><code>v*v$</code></td>
+<td>匹配 v</td>
+</tr>
+<tr>
+<td><code>U R $</code></td>
+<td><code>*v$</code></td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>* F U R $</code></td>
+<td><code>*v$</code></td>
+<td>匹配乘号</td>
+</tr>
+<tr>
+<td><code>F U R $</code></td>
+<td><code>v$</code></td>
+<td>8，再匹配 v</td>
+</tr>
+<tr>
+<td><code>U R $</code></td>
+<td><code>$</code></td>
+<td>6，再用 3</td>
+</tr>
+<tr>
+<td><code>$</code></td>
+<td><code>$</code></td>
+<td>接受</td>
+</tr>
+</tbody>
+</table></div>
+<p>每一行都可以把已经匹配的前缀接上栈中待办的符号，得到某个最左推导的中间句型。匹配终结符只是把分界线向右挪一格，展开非终结符才真正执行一步推导。回到开头，内层在 <code>)</code> 上依次消去 U、R，交给 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>→</mo><mo stretchy="false">(</mo><mi>E</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">F\to(E)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mclose">)</span></span></span></span> 的右括号。若接下来竟是第二个 v，U 行 v 列没有动作，立刻报错。</p>
+</section>
+<section id="s6" data-label="11.6 一格有两个规则怎么办"><h2>11.6 一格有两个规则怎么办</h2>
+<p>取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mi>A</mi><mtext> </mtext><mi>a</mi><mo separator="true">,</mo><mtext> </mtext><mi>A</mi><mo>→</mo><mi>a</mi><mo>∣</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">S\to A\,a,\ A\to a\mid\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>。两支的 FIRST 分别是 a 和空串，看起来不相交，但 A 的 FOLLOW 也有 a，空规则同样必须填到 a 列。串 a 需要 A 取空，串 aa 需要 A 吃掉第一个 a。只看第一个 a 无法决定。两个合法句子各有唯一的分析树，所以表冲突并不能证明文法二义。可以把相同语言写成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mi>a</mi><mi>B</mi><mo separator="true">,</mo><mtext> </mtext><mi>B</mi><mo>→</mo><mi>a</mi><mo>∣</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">S\to aB,\ B\to a\mid\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>，把决定延后到第一个 a 之后。</p>
+</section>
+<section id="s7" data-label="练习"><h2>练习</h2>
+<ol>
+<li><strong>辨认。</strong> 把 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>→</mo><mo stretchy="false">(</mo><mi>E</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">F\to(E)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mclose">)</span></span></span></span> 改成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>→</mo><mo stretchy="false">[</mo><mi>E</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">F\to[E]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mclose">]</span></span></span></span>，其余不动。哪些 FOLLOW 要更新？</li>
+<li><strong>手算。</strong> 对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mi>A</mi><mi>B</mi><mo separator="true">,</mo><mtext> </mtext><mi>A</mi><mo>→</mo><mi>a</mi><mi>A</mi><mo>∣</mo><mi>ϵ</mi><mo separator="true">,</mo><mtext> </mtext><mi>B</mi><mo>→</mo><mi>b</mi><mi>B</mi><mo>∣</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">S\to AB,\ A\to aA\mid\epsilon,\ B\to bB\mid\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">A</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ϵ</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span> 求三个 FIRST 和 FOLLOW，判断能否用 LL(1) 表处理空输入。</li>
+<li><strong>诊断。</strong> 在本章表中追踪 <code>v-*v$</code>。最先失败的是哪一格？为什么不能把空产生式当通用的跳过指令？</li>
+</ol>
+<details>
+<summary>展开解答</summary>
+<ol>
+<li>右括号在 E 的直接来源消失，换成右方括号，随后沿 E 到 R、T 再到 U、F 传播，因此五个 FOLLOW 都要换。FIRST 中 E、T、F 的左括号也换成左方括号。</li>
+<li>A 的 FIRST 为 a 与空串，B 的为 b 与空串，S 的是 a、b、空串。S 与 B 的 FOLLOW 只有结束标记，A 的还有 b。空输入选 S 的唯一规则，A 和 B 在结束列分别取空，再接受。所有格子至多一条规则。</li>
+<li>读过 v 后在减号上 U 取空、R 选 2，消费减号后栈顶为 T，向前看为乘号，T 行乘号列为横线。跳过 T 会让一个没有右操作数的减法通过这一关，破坏推导不变式。</li>
+</ol>
+</details>
+<p><strong>来源</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch4.md">龙书第 4 章，4.4 节</a>给出预测表算法。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC3%E7%AB%A0-%E8%AF%AD%E6%B3%95%E5%88%86%E6%9E%90.md">虎书第 3 章</a>以集合传播组织预测分析。两书中可空性可单独表示，本章将它也写入 FIRST。</p>
+</section></article>
+    <nav class="pager"><a href="10.html"><small>上一章 · 第 10 章</small><strong>自顶向下分析与递归下降</strong></a><a href="12.html"><small>下一章 · 第 12 章</small><strong>自底向上分析与移进、归约</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">11.1 先压缩问题</a><a href="#s2" class="">11.2 能否为空，最先能看见什么</a><a href="#s3" class="">11.3 最后一列从哪里来</a><a href="#s4" class="">11.4 从集合填表</a><a href="#s5" class="">11.5 不用递归也能运行</a><a href="#s6" class="">11.6 一格有两个规则怎么办</a><a href="#s7" class="">练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/02-front-end/11.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

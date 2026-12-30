@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 535" role="img" aria-labelledby="g15-assignment-title g15-assignment-desc">
+<title id="g15-assignment-title">sum 等于 sum 加 a[i] 的抽象语法树</title>
+<desc id="g15-assignment-desc">赋值节点左侧是目标 sum，右侧是一次加法。加法的两个操作数是另一个 sum 使用和带数组名 a、下标 i 的访问。</desc>
+<defs>
+<marker id="g15-assignment-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="535" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">sum = sum + a[i];    各个名字在树中扮演什么角色？</text>
+<rect x="270" y="74" width="164" height="52" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="352" y="107" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">Assign</text>
+<path d="M352 126 V146 H142 V178" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g15-assignment-arrow)"/>
+<circle cx="352" cy="146" r="4" fill="#4f5d75"/>
+<path d="M352 126 V146 H562 V178" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g15-assignment-arrow)"/>
+<circle cx="352" cy="146" r="4" fill="#4f5d75"/>
+<text x="142" y="168" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400"></text>
+<text x="562" y="168" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400"></text>
+<rect x="59" y="179" width="166" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="142" y="212" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">Name(sum)</text>
+<rect x="496" y="179" width="132" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="562" y="212" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">Add</text>
+<path d="M562 231 V251 H408 V283" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g15-assignment-arrow)"/>
+<circle cx="562" cy="251" r="4" fill="#4f5d75"/>
+<path d="M562 231 V251 H716 V283" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g15-assignment-arrow)"/>
+<circle cx="562" cy="251" r="4" fill="#4f5d75"/>
+<text x="408" y="273" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400"></text>
+<text x="716" y="273" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400"></text>
+<rect x="325" y="284" width="166" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="408" y="317" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">Name(sum)</text>
+<rect x="650" y="284" width="132" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="716" y="317" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">Index</text>
+<path d="M716 336 V356 H614 V388" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g15-assignment-arrow)"/>
+<circle cx="716" cy="356" r="4" fill="#4f5d75"/>
+<path d="M716 336 V356 H790 V388" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g15-assignment-arrow)"/>
+<circle cx="716" cy="356" r="4" fill="#4f5d75"/>
+<text x="614" y="378" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400"></text>
+<text x="790" y="378" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="18" font-weight="400"></text>
+<rect x="548" y="389" width="132" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="614" y="422" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">Name(a)</text>
+<rect x="724" y="389" width="132" height="52" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="790" y="422" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">Name(i)</text>
+<text x="84" y="163" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="18" font-weight="600">目标</text>
+<text x="625" y="163" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="18" font-weight="600">右侧</text>
+<text x="348" y="265" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="18" font-weight="600">左输入</text>
+<text x="779" y="265" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="18" font-weight="600">右输入</text>
+<text x="553" y="371" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="18" font-weight="600">基址</text>
+<text x="842" y="371" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="18" font-weight="600">下标</text>
+<rect x="55" y="284" width="194" height="94" rx="8" fill="#fff" stroke="#bfc0c0" stroke-width="2"/>
+<text x="152" y="318" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">同一个声明</text>
+<text x="152" y="350" text-anchor="middle" style="fill:#4f5d75" class="body" font-size="19" font-weight="400">两次不同使用</text>
+<path d="M142 284 L142 233" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g15-assignment-arrow)" stroke-dasharray="8 6"/>
+<path d="M249 310 L323 310" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g15-assignment-arrow)" stroke-dasharray="8 6"/>
+<path d="M32 475 L848 475" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="511" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">实线表示父子结构。赋值左侧指出写到哪里，加法左侧提供旧值。</text>
+</svg>

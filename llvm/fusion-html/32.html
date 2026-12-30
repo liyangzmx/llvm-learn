@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 32 章　静态单赋值形式 SSA · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+<script defer src="assets/demos/32.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="32">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p5"><i data-i="back" aria-hidden="true"></i>第五篇　编译器如何分析程序</a>
+    <h1><span>第 32 章</span>静态单赋值形式 SSA</h1>
+    <p>如何给每个值唯一的定义点？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">32.1 一条直线上，右边先查旧名</a><a href="#s2" class="">32.2 两条来路，没有统一的最后一次赋值</a><a href="#s3" class="">32.3 一段完整的 LLVM IR</a><a href="#s4" class="">32.4 让 φ 跑五次</a><a href="#demo" class="demo-link">演示 · 沿入边选择 φ 的值</a><a href="#s5" class="">32.5 用边理解活跃性</a><a href="#s6" class="">32.6 练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>在调试器里停到 <code>return sum</code>，你会看到一个确定的数字。可编译器只有一张静态控制流图。这个数字可能来自最初的零，也可能来自前面某轮的加法。若每遇到一个使用都要往前沿所有路径查找，优化器会一遍遍做相同的工作。</p>
+<p><strong>静态单赋值形式</strong>（static single assignment，SSA）让每个值名只有一个静态定义点，把路径的选择集中写在汇合处。让我们从一次重命名开始，最后亲手把<a href="examples/sum.c">正数求和</a>改写成完整的 LLVM IR。</p>
+</section>
+<section id="s1" data-label="32.1 一条直线上，右边先查旧名"><h2>32.1 一条直线上，右边先查旧名</h2>
+<p>考虑三地址代码及其改写。表中的下标仅用于教学。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>原指令</th>
+<th>先替换右侧使用</th>
+<th>再登记左侧定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x = a + 1</code></td>
+<td>a</td>
+<td><code>x1 = a + 1</code></td>
+</tr>
+<tr>
+<td><code>y = x + x</code></td>
+<td>x1、x1</td>
+<td><code>y1 = x1 + x1</code></td>
+</tr>
+<tr>
+<td><code>x = x + 2</code></td>
+<td>x1</td>
+<td><code>x2 = x1 + 2</code></td>
+</tr>
+<tr>
+<td><code>return x + y</code></td>
+<td>x2、y1</td>
+<td>无</td>
+</tr>
+</tbody>
+</table></div>
+<p>若第三行先给 x 创建新名，再改右边，就会得到 <code>x2=x2+2</code>。右侧被错误地连到了还没产生的值。SSA 清楚地区分了在同一存储位置先后出现的值，还没有决定这些名字最终要占用几个寄存器。</p>
+</section>
+<section id="s2" data-label="32.2 两条来路，没有统一的最后一次赋值"><h2>32.2 两条来路，没有统一的最后一次赋值</h2>
+<p>设 <code>if (c) x=4; else x=9; return x+1;</code>。给两边分别记名 x1 和 x2。直接用 x2 返回会在真分支读到没有执行过的定义。需要第三个值。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>Yes:   x1 = 4                 No:   x2 = 9
+       goto Join                    goto Join
+
+Join:  x3 = φ([x1, Yes], [x2, No])
+       return x3 + 1</code></pre></div>
+<p>φ 读作 phi。每一对都注明值和刚刚离开的前驱块。沿 Yes→Join 进入时，x3 得 4。沿 No→Join 进入时，x3 得 9。只有实际所走边对应的值才被使用。这里既不重新测试 c，也不用求出两个实参，所以不能把它翻译成一个按值调用的普通 C 函数。</p>
+<p>对普通使用，定义要支配使用点，若在同一块内还须排在使用之前。对 φ 输入，<strong>使用发生在对应的入边上</strong>。因此 Yes 中的定义只需在 Yes→Join 这条边上可用。用「Yes 必须支配 Join」去检查它，会连这个最普通的分支都判错。</p>
+</section>
+<section id="s3" data-label="32.3 一段完整的 LLVM IR"><h2>32.3 一段完整的 LLVM IR</h2>
+<p>对照<a href="assets/images/25-sum.svg">六块图</a>。用 i32 对应 32 位 int，目标采用 64 位地址索引，数组按普通 int 连续存放。约定 n 非负，正长度时 n 个元素均可读，期间内容不变，正数总和不超过有符号 int 上界。以下是按 LLVM 18 IR 写法手工构造的函数，名字特意与 C 版本区分，方便同一程序比较。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">define</span> <span class="hljs-type">i32</span> <span class="hljs-title">@sumPositiveSSA</span>(<span class="hljs-type">ptr</span> <span class="hljs-variable">%a</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%n</span>) {
+E:
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%H</span>
+
+H:
+  <span class="hljs-variable">%i</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%E</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%next</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%L</span> ]
+  <span class="hljs-variable">%s</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%E</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%carry</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%L</span> ]
+  <span class="hljs-variable">%more</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">slt</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%i</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%n</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%more</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%T</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%X</span>
+
+T:
+  <span class="hljs-variable">%k</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">zext</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%i</span> <span class="hljs-keyword">to</span> <span class="hljs-type">i64</span>
+  <span class="hljs-variable">%ptr</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">getelementptr</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%a</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i64</span> <span class="hljs-variable">%k</span>
+  <span class="hljs-variable">%v</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">load</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%ptr</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+  <span class="hljs-variable">%pos</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">sgt</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%v</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%pos</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%P</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%L</span>
+
+P:
+  <span class="hljs-variable">%added</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%s</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%v</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%L</span>
+
+L:
+  <span class="hljs-variable">%carry</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-variable">%s</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%T</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%added</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%P</span> ]
+  <span class="hljs-variable">%next</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%i</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%H</span>
+
+X:
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%s</span>
+}</code></pre></div>
+<p>从 E 来的两个初始零已经写进 H 的 φ 项，因此 E 不需要两条额外的赋值指令。LLVM IR 要求 φ 集中在块首。H 两条 φ 都按同一条来边，同时决定本轮 i 和 s。沿回边进入时使用上一次经过 L 算出的 next 与 carry，虽然在文本里它们写得更靠后，支配检查仍然通过。</p>
+<p>T 中的 <code>zext</code> 把非负下标高位补零，<code>getelementptr</code> 按 i32 的大小换算偏移，只计算地址，下一条 load 才读取。输入指针和下标是 SSA 值，指针所指的内存仍可能在别处被修改。把某个地址起了唯一的名字，不会自动让该地址上的数值不变。</p>
+</section>
+<section id="s4" data-label="32.4 让 φ 跑五次"><h2>32.4 让 φ 跑五次</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>进 H 的边</th>
+<th>i</th>
+<th>s</th>
+<th>T 读到的 v</th>
+<th>进 L 的边</th>
+<th>carry</th>
+<th>next</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E→H</td>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+<td>P→L</td>
+<td>3</td>
+<td>1</td>
+</tr>
+<tr>
+<td>L→H</td>
+<td>1</td>
+<td>3</td>
+<td>−2</td>
+<td>T→L</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td>L→H</td>
+<td>2</td>
+<td>3</td>
+<td>0</td>
+<td>T→L</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>L→H</td>
+<td>3</td>
+<td>3</td>
+<td>5</td>
+<td>P→L</td>
+<td>8</td>
+<td>4</td>
+</tr>
+<tr>
+<td>L→H</td>
+<td>4</td>
+<td>8</td>
+<td>不读</td>
+<td>不到达</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>对照表中的第二轮和第四轮，它们进入 T 时的 s 恰好相同。图中保留未走的虚线，方便比较 φ 收到的输入。</p>
+<p><button id="fig-46" class="plate" type="button" data-zoom aria-label="放大插图 · 令累计值 s 为 3。负数 −2 时直接从 T 进入 L，取 s。正数 5 时从 P 进入 L，取本轮相加后的 8。"><img width="880" height="514" src="assets/images/32-phi.svg" alt="令累计值 s 为 3。负数 −2 时直接从 T 进入 L，取 s。正数 5 时从 P 进入 L，取本轮相加后的 8。"><span><b>图 46</b>沿哪条边进 L，就用哪份输入<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>第一列说明 i 有五次动态取值，但相同的 <code>%i = phi</code> 只占一个静态定义位置，这就是「静态」的含义。第三行没有执行 P。L 走 T 的入边读本轮 s，绝不能取上一次在 P 产生的 added。</p>
+<p>还可以做一次小证明。每次进入 H，设不变式为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>i</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">0\le i\le n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7955em;vertical-align:-0.136em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 且</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>s</mi><mo>=</mo><munder><mo>∑</mo><mrow><mn>0</mn><mo>≤</mo><mi>j</mi><mo>&lt;</mo><mi>i</mi></mrow></munder><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">[</mo><mi>j</mi><mo stretchy="false">]</mo><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">s=\sum_{0\le j\lt i}\max(a[j],0).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4638em;vertical-align:-1.4138em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0</span><span class="mrel mtight">≤</span><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span><span class="mrel mtight">&lt;</span><span class="mord mathnormal mtight">i</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.4138em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mclose">]</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
+<p>E 第一次进入时是空和。若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&lt;</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">i\lt n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6986em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>，两条进入 L 的边使 carry 分别等于 s 或 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>+</mo><mi>a</mi><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">s+a[i]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mopen">[</span><span class="mord mathnormal">i</span><span class="mclose">]</span></span></span></span>，合起来恰好补上第 i 项。next 使下标加一，故回到 H 时不变式继续成立。若测试失败，由上下界得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">i=n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>，X 返回的就是全数组正数和。每次走回边都会使自然数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">n-i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 严格减一，因此在给定条件下循环终止。</p>
+<div id="demo" class="demo"></div></section>
+<section id="s5" data-label="32.5 用边理解活跃性"><h2>32.5 用边理解活跃性</h2>
+<p>L 只有一条 φ，结果是 carry，输入却分属不同的边。若把所有输入都放进 L 的普通 USE 集合，算法会误认为 added 也必须沿 T→L 传来，甚至错误地让它与 s 产生寄存器冲突。</p>
+<p>约定 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">A(L)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">A</span><span class="mopen">(</span><span class="mord mathnormal">L</span><span class="mclose">)</span></span></span></span> 是刚执行完块首整组 φ 后的活跃集合，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>ϕ</mi></msub><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">D_\phi(L)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">ϕ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">L</span><span class="mclose">)</span></span></span></span> 是所有 φ 的结果，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mi>ϕ</mi></msub><mo stretchy="false">(</mo><mi>B</mi><mo separator="true">,</mo><mi>L</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">U_\phi(B,L)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">ϕ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">L</span><span class="mclose">)</span></span></span></span> 是来自 B 的 φ 输入中用到的变量。对本章保留的 φ，边上的活跃需求为</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mi>i</mi><mi>v</mi><mi>e</mi><mo stretchy="false">(</mo><mi>B</mi><mo>→</mo><mi>L</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo><mo>∖</mo><msub><mi>D</mi><mi>ϕ</mi></msub><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>∪</mo><msub><mi>U</mi><mi>ϕ</mi></msub><mo stretchy="false">(</mo><mi>B</mi><mo separator="true">,</mo><mi>L</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">Live(B\to L)=(A(L)\setminus D_\phi(L))\cup U_\phi(B,L).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">L</span><span class="mord mathnormal">i</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mord mathnormal">e</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">L</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mopen">(</span><span class="mord mathnormal">L</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∖</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">ϕ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">L</span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">ϕ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">L</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
+<p>原理是先撤销在 L 刚创建的所有结果，再补上沿本边才读取的输入。本例两条边都需 i、a、n 供后面步进及下一轮使用。T→L 另外需要 s，P→L 另外需要 added。下一章就用这种边上的区别安排机器复制。</p>
+<h3>动手验证　让 LLVM 18.1.8 读同一段文字</h3>
+<p>在仓库根目录执行。默认只用 Python 重算本篇部分表格和反例。若已有 LLVM 18.1.8 的 opt，可单独加 <code>--opt</code>。再加 <code>--clang</code> 时还需要可用的宿主编译和链接环境。脚本直接从本章代码围栏中读取函数，临时文件会在运行结束后清理。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>python3 llvm/fusion/scripts/check_analysis.py
+python3 llvm/fusion/scripts/check_analysis.py --opt opt --clang clang</code></pre></div>
+<p>把上方 IR 保存为 <code>sum.ll</code> 后，也可以先手工进行两次互相独立的检查。下面的命令都以原始版本为输入。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>opt -passes=<span class="hljs-string">&#x27;verify,print&lt;domtree&gt;,print&lt;loops&gt;&#x27;</span> -disable-output sum.ll
+opt -passes=<span class="hljs-string">&#x27;loop-simplify,lcssa,verify&#x27;</span> -S sum.ll -o -</code></pre></div>
+<p>第一条先检查 IR 的结构约束，再打印分析结果。这次在 18.1.8 中看到的支配树是 E 的孩子 H，H 的孩子 T、X，T 的孩子 P、L。循环信息如下。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>Loop at depth 1 containing: %H&lt;header&gt;&lt;exiting&gt;,%T,%P,%L&lt;latch&gt;</code></pre></div>
+<p>可见 H 同时是头和退出源，L 是回跳块，X 不在循环内。第二条让循环结果经过第 31 章提到的 LCSSA 出口。请先试着猜测，i 和 s 都在头块定义，哪一个需要带到外面？实测出口多出一行。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>X:
+  <span class="hljs-variable">%s.lcssa</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-variable">%s</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%H</span> ]
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%s.lcssa</span></code></pre></div>
+<p>只有返回值用到 s，i 在外部没有用户。单来路 φ 在这里有明确的组织用途。后续若再化简它，输出形状就可能不同。</p>
+<p>最后，脚本用 Clang 18.1.8 在 <code>-O0</code>、<code>-O2</code> 下分别链接本章 IR、原 C 函数和独立结果检查。长度从 0 到 6，元素取 −2、−1、0、1、2，共 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>5</mn><mo>+</mo><mo>⋯</mo><mo>+</mo><msup><mn>5</mn><mn>6</mn></msup><mo>=</mo><mn>19531</mn></mrow><annotation encoding="application/x-tex">1+5+\cdots+5^6=19531</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="minner">⋯</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">5</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">19531</span></span></span></span> 个数组，另加空指针配零长度、全书主例和极值混合三例。两种优化级别各自全部通过。有限枚举能发现很多抄写错误，对任意合法输入的理由仍然来自第 32.4 节的归纳证明。</p>
+</section>
+<section id="s6" data-label="32.6 练习"><h2>32.6 练习</h2>
+<ol>
+<li><strong>基础</strong>　n 为 0 时执行几条 φ？有没有计算数组地址？</li>
+<li><strong>演算</strong>　把输入改为 <code>{-4,7,-1}</code>，记录每次进入 H 的 (i,s)。若把 L 的 φ 无条件换为 s 会怎样？</li>
+<li><strong>分析</strong>　能否将 T 的 load 移到 H 的两条 φ 之后、比较之前？用不变式反驳或证明。</li>
+</ol>
+<details>
+<summary>参考答案</summary>
+<ol>
+<li>H 的两条 φ 各执行一次，都取 E 的输入。测试直接转 X，T 中的地址计算和 load 都不执行。</li>
+<li>依次为 (0,0)、(1,0)、(2,7)、(3,7)。若始终选 s，正数路径上的 added 不再流入下轮，因此返回 0。</li>
+<li>H 入口只保证 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">i\le n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7955em;vertical-align:-0.136em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>，在最后一次入口恰好 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">i=n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>。此时不能读取下标 n。即使只考虑 n 为零、指针为空的合法调用，也足以否定这次移动。</li>
+</ol>
+</details>
+<p><strong>对读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC19%E7%AB%A0-%E9%9D%99%E6%80%81%E5%8D%95%E8%B5%8B%E5%80%BC%E5%BD%A2%E5%BC%8F.md">虎书 19.1、19.6</a>讨论定义支配和边上活跃性，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch6.md">龙书 6.2</a>从三地址表示引入 SSA，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch2.md">CodeGen 2.3</a>区分机器表示与 IR。用<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/scripts/check_analysis.py">本篇检查程序</a>可提取上面的函数与 C 版本作输入对照。</p>
+</section></article>
+    <nav class="pager"><a href="31.html"><small>上一章 · 第 31 章</small><strong>回边、自然循环与循环结构</strong></a><a href="33.html"><small>下一章 · 第 33 章</small><strong>SSA 的构造、维护与消除</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">32.1 一条直线上，右边先查旧名</a><a href="#s2" class="">32.2 两条来路，没有统一的最后一次赋值</a><a href="#s3" class="">32.3 一段完整的 LLVM IR</a><a href="#s4" class="">32.4 让 φ 跑五次</a><a href="#demo" class="demo-link">演示 · 沿入边选择 φ 的值</a><a href="#s5" class="">32.5 用边理解活跃性</a><a href="#s6" class="">32.6 练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/05-program-analysis/32.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

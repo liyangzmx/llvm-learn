@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 44 章　寄存器分配与冲突图 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="44">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p7"><i data-i="back" aria-hidden="true"></i>第七篇　从中间表示到机器指令</a>
+    <h1><span>第 44 章</span>寄存器分配与冲突图</h1>
+    <p>两个值什么时候不能放进同一寄存器？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">44.1 从一个变化的数字回到一组名字</a><a href="#s2" class="">44.2 一次逆扫怎样得到一张无向图</a><a href="#s3" class="">44.3 复制是一种特殊的定义</a><a href="#s4" class="">44.4 回到有分支的程序</a><a href="#s5" class="">44.5 图上看不见的机器约束</a><a href="#s6" class="">44.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>程序的某一行写着 <code>s = s + v</code>。左边的新 s 和右边的旧 s 是否必须放在不同的寄存器里？再想想 <code>t = s</code>。两个名字不同，是否就必须给它们分配两个位置？答案都取决于某个时刻还要保住哪些值，以及执行这条指令时机器允许怎样读写。</p>
+</section>
+<section id="s1" data-label="44.1 从一个变化的数字回到一组名字"><h2>44.1 从一个变化的数字回到一组名字</h2>
+<p>只取 <code>sumPositive</code> 中确认 v 为正后的路径。假设剩余计数由另一组专用资源处理。本段起点有三个活跃输入，一个是数组指针 p，一个是部分和 s，还有刚读出的元素 v。我们特意保留一条复制。p 和指针增量用 64 位，s、v 及对应结果用 32 位，本例的通用寄存器兼容两种宽度，写任一宽度都会覆盖先前的值。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>1   u ← s + v
+2   t ← u
+3   q ← p + 4
+4   跳到下一块，沿此边带走 t 和 q</code></pre></div>
+<p>把结尾换成“所有值都用完”会得到错误答案。下一块要用 t 和 q，这便是反向计算的初始条件。这里把第 4 行视为边界说明，实际跳转本身不读额外寄存器。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>逆向经过的指令</th>
+<th>指令后仍需保留</th>
+<th>删去刚产生的定义</th>
+<th>加入本次读取，得到指令前</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>t，q</td>
+<td>t</td>
+<td>t，p</td>
+</tr>
+<tr>
+<td>2</td>
+<td>t，p</td>
+<td>p</td>
+<td>u，p</td>
+</tr>
+<tr>
+<td>1</td>
+<td>u，p</td>
+<td>p</td>
+<td>s，v，p</td>
+</tr>
+</tbody>
+</table></div>
+<p>看第 1 行的前后。u 接替了 s 与 v 原有的工作，p 一直待在旁边。若只有两只寄存器，刚进入本段时就装不下这三个独立值。若可以把 <code>p+4</code> 推迟，进入本段时仍得保留 p，单改一个加法的位置解不了这个困难。</p>
+<p><strong>寄存器分配</strong>决定哪些值在哪段时间驻留寄存器。<strong>指派</strong>进一步回答具体是哪一只。把临时值看作数量暂时不受限制的虚拟寄存器，可以先讨论依赖和操作，再集中处理物理限制。</p>
+</section>
+<section id="s2" data-label="44.2 一次逆扫怎样得到一张无向图"><h2>44.2 一次逆扫怎样得到一张无向图</h2>
+<p>冲突图的每个点代表需要安排位置的值。两点相邻，表示在当前模型下不能全程分给同一只物理寄存器。冲突关系是对称的，所以一条无向边就足够。继续假设指令先读完输入，再写目的。</p>
+<p>从程序末尾出发，维护集合 L，表示当前指令执行后还要保留的值。普通指令定义 d 时，它要写位置，凡是还要跨过这次写入的其他值，都要避开这个位置。于是把 d 同 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>−</mo><mo stretchy="false">{</mo><mi>d</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">L-\{d\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">d</span><span class="mclose">}</span></span></span></span> 中的点连边，再更新</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>←</mo><mi mathvariant="normal">Use</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>I</mi><mo stretchy="false">)</mo><mo>∪</mo><mo stretchy="false">(</mo><mi>L</mi><mo>−</mo><mi mathvariant="normal">Def</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>I</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">L\gets \operatorname{Use}(I)\cup(L-\operatorname{Def}(I)).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">←</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">Use</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm" style="margin-right:0.07778em;">Def</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mclose">))</span><span class="mord">.</span></span></span></span></span></div>
+<p>在本例里，先由 q 连到 t。再由 t 连到 p。然后由 u 连到 p。现在停下来看看，最开始所说的三个输入竟然一个相互冲突的边都没有。这是怎么回事？</p>
+<p>s、v、p 的定义全在本段之前。只扫描这三行，压根没有走到它们的定义。在一个完整函数里，应该追到相应的定义或入口参数。这里把段首三个独立输入当作同时给出的参数，显式补上 s—v、s—p、v—p 三条边。这个小补丁只针对本段边界，不能对任意一组名字无条件补成团，尤其当一些名字已知保存同一值时。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>点</th>
+<th>冲突邻居</th>
+<th>可以优先尝试的安排</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p</td>
+<td>s、v、u、t</td>
+<td>R2</td>
+</tr>
+<tr>
+<td>s</td>
+<td>p、v</td>
+<td>R0</td>
+</tr>
+<tr>
+<td>v</td>
+<td>p、s</td>
+<td>R1</td>
+</tr>
+<tr>
+<td>u</td>
+<td>p</td>
+<td>接替 s 的 R0</td>
+</tr>
+<tr>
+<td>t</td>
+<td>p、q</td>
+<td>留在 R0</td>
+</tr>
+<tr>
+<td>q</td>
+<td>t</td>
+<td>接替 p 的 R2</td>
+</tr>
+</tbody>
+</table></div>
+<p>试着把右图中 p 的每条边指回左边某一行。p 与 t 的冲突出现在复制以后，此时 s 和 v 已经退场。</p>
+<p><button id="fig-62" class="plate" type="button" data-zoom aria-label="放大插图 · 四个程序位置的活跃值和对应的六点冲突图"><img width="880" height="482" src="assets/images/44-interference.svg" alt="四个程序位置的活跃值和对应的六点冲突图"><span><b>图 62</b>逆扫定义得到冲突边<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>从上往下核对实物。R0 加 R1 的结果覆盖 R0。复制两端本来就在 R0，机器可以不动。最后 R2 增加 4，交给下一块的是 R0 与 R2。三只寄存器已经够用。p 有四个邻居不等于 p 在某一瞬间必须同时跟四个别的值共存，因为邻居可能出现在不同时段。</p>
+</section>
+<section id="s3" data-label="44.3 复制是一种特殊的定义"><h2>44.3 复制是一种特殊的定义</h2>
+<p>把片段改成 <code>t ← u</code> 后还要同时计算 <code>z ← t + u</code>。按一般规则，u 在复制后活跃，定义 t 会使 t—u 连边。但这次写入的内容恰好等于 u，本可以把加法做成“同一寄存器读两次”。</p>
+<p>若确知这是相同宽度、位型不变的普通复制，且指令允许同址，建图时可对这条指令从候选邻居中排除源 u，并单独记下“希望 t 和 u 同色”。<strong>只跳过本条指令引起的边。</strong> 假设稍后重新定义 t，而 u 的旧值仍在用，别处建立的真正冲突必须保留。改变位宽、清除高位的写入也不一定能当作复制。</p>
+<p>再从两地址指令看同一个问题。假如机器只支持 <code>ADD dst,src</code>，会把旧 dst 与 src 相加再写回 dst。要实现 <code>u ← s+v</code>，先放一条 <code>u ← s</code>，再 <code>u ← u+v</code>。若 s 此后无用，复制很可能消失。若 s 在后面仍要读取，覆盖 s 就会改变程序。对可交换加法，若 v 正好用完，可以尝试从 v 开始。减法就不能照搬。</p>
+</section>
+<section id="s4" data-label="44.4 回到有分支的程序"><h2>44.4 回到有分支的程序</h2>
+<p>设正数分支计算 <code>u=s+v</code>，另一条路径保留 s，汇合块有 <code>t=φ(正边:u, 其余边:s)</code>，随后使用 t。沿正边回溯，要求 u 活跃。沿另一条边回溯，要求 s 活跃。两条边都不需要同时携带这两个候选。</p>
+<p>把规则写得更严谨一些。若块 B 开头有一组 φ，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>ϕ</mi></msub><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">D_\phi(B)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">ϕ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">)</span></span></span></span> 是其结果名，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mi>ϕ</mi></msub><mo stretchy="false">(</mo><mi>P</mi><mo separator="true">,</mo><mi>B</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">U_\phi(P,B)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">ϕ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">)</span></span></span></span> 是沿 P→B 边需要的输入名。设 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub></mrow><annotation encoding="application/x-tex">L_{\rm after}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">after</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 为整组 φ 执行完之后、普通指令之前的活跃集合。沿边要保留的为</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>L</mi><mrow><mi>P</mi><mo>→</mo><mi>B</mi></mrow></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>L</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>−</mo><msub><mi>D</mi><mi>ϕ</mi></msub><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>∪</mo><msub><mi>U</mi><mi>ϕ</mi></msub><mo stretchy="false">(</mo><mi>P</mi><mo separator="true">,</mo><mi>B</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">L_{P\to B}=(L_{\rm after}-D_\phi(B))\cup U_\phi(P,B).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span><span class="mrel mtight">→</span><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">after</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">ϕ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">ϕ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
+<p>例中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>=</mo><mo stretchy="false">{</mo><mi>t</mi><mo separator="true">,</mo><mi>p</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">L_{\rm after}=\{t,p\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">after</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">t</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mclose">}</span></span></span></span>，正边为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mi>u</mi><mo separator="true">,</mo><mi>p</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{u,p\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">u</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mclose">}</span></span></span></span>，另一条为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mi>s</mi><mo separator="true">,</mo><mi>p</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{s,p\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mclose">}</span></span></span></span>。若把两个 φ 输入都当成 B 内普通读取，就会虚构一次共同需求。退出 SSA 后，实际放在各边的复制还要按并行语义处理，不能让一项覆盖另一项未读的输入。</p>
+</section>
+<section id="s5" data-label="44.5 图上看不见的机器约束"><h2>44.5 图上看不见的机器约束</h2>
+<p>设函数调用会破坏 R0、R1，保留 R2。若 p 活着跨过调用，刚才的方案正合适。若 t 也活着跨过调用，t 不能继续依靠 R0。可以把调用破坏集合建模为占用已固定颜色的物理点，或在分配时检查跨调用区间。还可以只在调用前后保存和恢复 t。</p>
+<p>有些机器允许访问一只宽寄存器的低半部。宽寄存器和它的低半部即使叫不同名字，实际也共享位。另一类指令会在所有输入读完之前就写目的，即早写（early clobber），此时连最后一次使用的输入也未必可以和结果共址。普通图着色模型成立的前提，是这些约束已被处理或在当前例子中不存在。下一章先在普通模型中学会做一次完整分配。</p>
+</section>
+<section id="s6" data-label="44.6 练习"><h2>44.6 练习</h2>
+<ol>
+<li><strong>读图。</strong> 在最初片段里，为什么没有 u—q？哪条边说明 t 和 p 不能同址？</li>
+<li><strong>手算。</strong> 若第 3 行后还要带走旧 p，改变哪些边？能否仍只用三只寄存器？</li>
+<li><strong>迁移。</strong> 设两条 φ 同时执行，第一条为上文的 t，另一条为 <code>r=φ(正边:s, 其余边:u)</code>。假定 s、u 在两条边都有合法定义，汇合后只使用 t、r。此时各边需要什么？</li>
+</ol>
+<details>
+<summary>对照活跃时刻</summary>
+<ol>
+<li>q 出生时 u 的最后一次使用已经结束。第 2 行定义 t 时 p 仍要跨过去，形成 t—p。</li>
+<li>出口集合改为 {t,q,p}，定义 q 增加 q—p。第 3 行前仍是 {t,p}，之前的边不变。将 q 放 R1 即可，v 早已用完。</li>
+<li>每条边都要 {s,u}，因为它们分别交给不同的接收者。两条 φ 各选一个输入，合起来确实需要两个值。若边上要求交换位置，必须保住覆盖前的旧值。</li>
+</ol>
+</details></section>
+<section id="s7" data-label="延伸阅读"><h2>延伸阅读</h2>
+<p><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC10%E7%AB%A0-%E6%B4%BB%E8%B7%83%E5%88%86%E6%9E%90.md">虎书第 10 章</a> 给出活跃性到冲突图的构造，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch8.md">龙书第 8 章</a> 的第 8.8 节讨论寄存器分配与指派。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/origin/inside-llvm-codegen-ch10.md">代码生成第 10 章</a> 的第 10.1–10.2 节和 <a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch10.md">代码生成第 10 章校订稿</a> 展开复制、二地址约束与机器寄存器。</p>
+</section></article>
+    <nav class="pager"><a href="43.html"><small>上一章 · 第 43 章</small><strong>指令流水线、数据依赖与指令调度</strong></a><a href="45.html"><small>下一章 · 第 45 章</small><strong>图着色、合并与溢出</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">44.1 从一个变化的数字回到一组名字</a><a href="#s2" class="">44.2 一次逆扫怎样得到一张无向图</a><a href="#s3" class="">44.3 复制是一种特殊的定义</a><a href="#s4" class="">44.4 回到有分支的程序</a><a href="#s5" class="">44.5 图上看不见的机器约束</a><a href="#s6" class="">44.6 练习</a><a href="#s7" class="">延伸阅读</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/07-code-generation/44.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

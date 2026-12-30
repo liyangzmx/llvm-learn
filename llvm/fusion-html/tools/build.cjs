@@ -1,0 +1,217 @@
+// Build a standalone edition from the reviewed Markdown. Never rewrite the manuscript.
+const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict')
+const md = require('markdown-it')({html:true}), katex = require('katex')
+const hl = require('highlight.js/lib/core')
+for(const name of ['c','llvm','bash','armasm']) hl.registerLanguage(name,require('highlight.js/lib/languages/'+name))
+const out = path.resolve(__dirname,'..'), src = path.resolve(out,'../fusion')
+const read = file=>fs.readFileSync(path.join(src,file),'utf8')
+const write = (file,text)=>fs.writeFileSync(path.join(out,file),text.replace(/^[ \t]+$/gm,'').trimEnd()+'\n')
+const esc = md.utils.escapeHtml
+const github = 'https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/'
+const icon = i=>`<i data-i="${i}" aria-hidden="true"></i>`
+const book = '杨的编译原理学习指南'
+const chapters=[], parts=[], search=[], illustrations=[]
+const specials={'LEARNING-PATH.md':'guide.html','GLOSSARY.md':'glossary.html','NOTATION.md':'symbols.html',
+  'examples/README.md':'lab.html','README.md':'index.html','OUTLINE.md':'index.html#contents',
+  'FIGURE-GUIDE.md':'figures.html','figures.html':'figures.html'}
+const demoSection={1:2,7:3,8:4,13:4,17:3,21:3,23:2,27:4,28:2,32:4,36:3,43:3,45:4,49:2,51:3,55:2,57:3}
+for(const line of read('README.md').split('\n')){
+  const p=line.match(/^### (第.+篇)　(.+)$/)
+  if(p) parts.push({id:parts.length+1,num:p[1],title:p[2],chapters:[]})
+  const c=line.match(/^\| (\d\d) \| \[(.+?)\]\((.+?\.md)\) \| (.+?) \|$/)
+  if(!c)continue
+  const [,id,title,file,q]=c, part=parts.at(-1)
+  const item={id,title,file,q,part,href:id+'.html',demo:demoSection[Number(id)]}
+  chapters.push(item);part.chapters.push(item);specials[file]=item.href
+}
+assert.equal(chapters.length,59)
+assert.equal(parts.length,10)
+const demos=chapters.filter(c=>c.demo)
+for(const c of demos){
+  const f=path.join(out,'assets/demos',c.id+'.js')
+  // The same data supplies the demo gallery and the step player.
+  const fn=require('node:vm').runInNewContext
+  fn(fs.readFileSync(f,'utf8'),{window:{lessonDemo(data){c.demoTitle=data.title;c.cases=data.cases.length}}},{timeout:2500})
+  assert.ok(c.demoTitle,f)
+}
+// All diagrams, examples, and fonts are local. Include the KaTeX license with the web fonts.
+const kdir=path.dirname(require.resolve('katex'))
+const local=path.join(out,'assets/katex')
+fs.mkdirSync(path.join(local,'fonts'),{recursive:true})
+for(const f of fs.readdirSync(path.join(kdir,'fonts')).filter(f=>f.endsWith('.woff2'))){
+  fs.copyFileSync(path.join(kdir,'fonts',f),path.join(local,'fonts',f))
+}
+fs.copyFileSync(path.join(kdir,'../LICENSE'),path.join(local,'LICENSE.txt'))
+write('assets/katex/katex.css',fs.readFileSync(path.join(kdir,'katex.min.css'),'utf8')
+  .replace(/format\("woff2"\),[^}]+/g,'format("woff2")'))
+fs.cpSync(path.join(src,'assets'),path.join(out,'assets/images'),{recursive:true})
+fs.cpSync(path.join(src,'examples'),path.join(out,'examples'),{recursive:true,filter:f=>!f.endsWith('.md')})
+
+function link(file,target){
+  if(/^(https?:|#|mailto:)/i.test(target))return target
+  const [base,hash]=target.split('#')
+  const at=path.posix.normalize(path.posix.join(path.posix.dirname(file),decodeURI(base)))
+  const suffix=hash?'#'+hash:''
+  if(specials[at])return specials[at]+suffix
+  if(at.startsWith('assets/'))return 'assets/images/'+at.slice(7)+suffix
+  if(at.startsWith('examples/'))return at+suffix
+  return new URL(encodeURI(at)+suffix,github).href
+}
+let nMath=0
+function typeset(tex,displayMode){
+  nMath++
+  return katex.renderToString(tex,{displayMode,throwOnError:true,trust:false,strict:'ignore',output:'htmlAndMathml'})
+}
+// Recognise the GitHub inline math delimiters before Markdown can unescape TeX.
+md.inline.ruler.before('backticks','formula',(st,silent)=>{
+  if(!st.src.startsWith('$`',st.pos))return false
+  const end=st.src.indexOf('`$',st.pos+2)
+  if(end<0)return false
+  if(!silent)st.push('formula','math',0).content=st.src.slice(st.pos+2,end)
+  st.pos=end+2
+  return true
+})
+md.renderer.rules.formula=(ts,i)=>typeset(ts[i].content,false)
+md.renderer.rules.fence=(ts,i)=>{
+  const t=ts[i],kind=t.info.trim(),code=t.content.trimEnd()
+  if(kind==='math')return `<div class="equation" tabindex="0">${typeset(code,true)}</div>\n`
+  if(kind==='mermaid'){
+    // Chapter 42. Preserve both dependencies of the select, including its direct load edge.
+    assert.deepEqual([...code.matchAll(/^\s*(\w)(?:\[.*?\])? --> (\w)/gm)].map(m=>m[1]+m[2]),['AL','LC','LM','CM','MS','BS'])
+    return fs.readFileSync(path.join(__dirname,'dag.html'),'utf8')
+  }
+  const lang={sh:'bash',asm:'armasm'}[kind]||kind
+  const body=hl.getLanguage(lang)?hl.highlight(code,{language:lang}).value:esc(code)
+  return `<div class="listing"><div><span>${({llvm:'LLVM IR',c:'C',sh:'Shell',asm:'AArch64',text:'推演'})[kind]||'示例'}</span><button type="button" data-copy>${icon('copy')}复制</button></div><pre tabindex="0"><code>${body}</code></pre></div>\n`
+}
+md.renderer.rules.table_open=()=>'<div class="table-wrap" tabindex="0"><table>\n'
+md.renderer.rules.table_close=()=>'</table></div>\n'
+md.renderer.rules.link_open=(ts,i,opts,env,slf)=>{
+  const t=ts[i]
+  t.attrSet('href',link(env.file,t.attrGet('href')))
+  return slf.renderToken(ts,i,opts)
+}
+md.renderer.rules.image=(ts,i,opts,env)=>{
+  const t=ts[i], url=link(env.file,t.attrGet('src')), name=path.basename(url)
+  const svg=read('assets/'+name)
+  const [w,h]=svg.match(/viewBox="0 0 (\d+) (\d+)"/).slice(1)
+  const title=svg.match(/<title[^>]*>(.*?)<\/title>/s)[1]
+  const no=String(illustrations.length+1).padStart(2,'0')
+  illustrations.push({no,name,url,title,file:env.file,chapter:env.id,alt:t.content})
+  return `<button id="fig-${no}" class="plate" type="button" data-zoom aria-label="放大插图 · ${esc(t.content)}"><img width="${w}" height="${h}" src="${url}" alt="${esc(t.content)}"><span><b>图 ${no}</b>${title}${icon('expand')}</span></button>`
+}
+function frame(title,content,where='',scripts=[]){
+  const nav=(href,name,key)=>`<a href="${href}"${where===key?' aria-current="page"':''}>${name}</a>`
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title===book?book:title+' · '+book)}</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+${['assets/search.js','assets/book.js',...scripts].map(s=>`<script defer src="${s}"></script>`).join('\n')}
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书">${nav('index.html#contents','目录','book')}${nav('demos.html','互动演示','demos')}${nav('figures.html','图册','figures')}${nav('glossary.html','术语','glossary')}${nav('lab.html','LLVM 实验','lab')}</nav>
+  <div class="tools"><button data-search aria-label="搜索全书">${icon('search')}<span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色">${icon('moon')}</button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false">${icon('menu')}</button></div>
+</div><div id="progress"></div></header>
+<main id="main">${content}</main>
+<footer class="wrap"><a href="index.html">${book}</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="${github}review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head">${icon('search')}<input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索">${icon('x')}</button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图">${icon('x')}</button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>`
+}
+const navChapter=(c,d)=>c?`<a href="${c.href}"><small>${d} · 第 ${+c.id} 章</small><strong>${c.title}</strong></a>`:'<a href="index.html#contents">回到全书目录</a>'
+function article(item){
+  const {file,id,part,title,href,demo}=item, chapter=!!part
+  const source=read(file)
+  const content=chapter?source.split('\n').slice(4).join('\n').split(/\n---\s*\n\[/)[0]:source.replace(/^# .+\n+/,'').replace(/^\[.*?\n\n/,'')
+  if(chapter)assert.ok(source.split('\n')[2].includes('[全书目录]') && content && !content.includes('[全书目录]'),file+' navigation')
+  const env={file,id}, meta=[], blocks=content.split(/(?=^## )/m).map((raw,i)=>{
+    const heading=raw.match(/^## (.+)\n/),key='s'+i
+    const label=heading?.[1]||'开篇'
+    if(heading)meta.push([key,label])
+    const text=raw.replace(/^## .+\n/,'').trim()
+    search.push([href+'#'+key,(chapter?id+' · ':'')+title,label,text.replace(/[\n`$#*|]/g,' ').replace(/\]\([^)]+\)/g,']').replace(/\s+/g,' ')])
+    const html=md.render(text,env)
+    let demoBlock=''
+    if(demo && label.startsWith(+id+'.'+demo+' ')){
+      demoBlock='<div id="demo" class="demo"></div>'
+      meta.push(['demo','演示 · '+item.demoTitle])
+    }
+    return `<section id="${key}" data-label="${esc(label)}">${heading?'<h2>'+esc(label)+'</h2>':''}\n${html}${demoBlock}</section>`
+  }).join('\n')
+  if(demo)assert.ok(blocks.includes('id="demo"'),file)
+  const crumb=chapter?`<a href="index.html#p${part.id}">${icon('back')}${part.num}　${part.title}</a>`:'<a href="index.html">← 阅读首页</a>'
+  const controls=chapter?`<div class="actions"><button data-deck>${icon('screen')}逐页放映</button>${demo?`<a href="#demo" class="demo-link">${icon('play')}交互演示</a>`:''}<button data-size aria-label="调节字号">字号 <b>A</b></button></div>`:''
+  const side=meta.map(([key,label])=>`<a href="#${key}" class="${key==='demo'?'demo-link':''}">${esc(label)}</a>`).join('')
+  const body=`<div class="reading wrap" data-id="${id}">
+    <div class="reading-body">
+    <div class="chapter-head">${crumb}
+    <h1>${chapter?`<span>第 ${+id} 章</span>`:''}${esc(title)}</h1>
+    ${chapter?`<p>${item.q}</p>`:''}${controls}</div>
+    <details class="local-mobile"><summary>本页目录</summary>${side}</details>
+    <article>${blocks}</article>
+    ${chapter?`<nav class="pager">${navChapter(chapters[+id-2],'上一章')}${navChapter(chapters[+id],'下一章')}</nav>`:''}
+    </div>
+    <aside><b>${chapter?'本章目录':'本页目录'}</b><nav>${side}</nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="${github+file}">原稿 ↗</a></div></aside>
+    </div>`
+  write(href,frame((chapter?`第 ${+id} 章　`:'')+title,body,chapter?'book':id,demo?['assets/demos/'+id+'.js']:[]))
+}
+for(const item of chapters)article(item)
+for(const f of ['GLOSSARY.md','NOTATION.md','LEARNING-PATH.md','examples/README.md']){
+  article({file:f,id:specials[f].split('.')[0],title:read(f).split('\n')[0].slice(2),href:specials[f]})
+}
+assert.equal(illustrations.length,87)
+write('assets/search.js','window.bookIndex='+JSON.stringify(search)+';')
+
+
+function cover(){
+  const steps=['先看运算顺序','算出乘积','相加得到结果']
+  return `<div class="cover-art">
+  <div class="sketch" aria-label="表达式求值演示，令 s 为 3，x 为 2">
+    <div class="sketch-head"><span>s = 3　 x = 2</span><code>s + 4 * x</code></div>
+    <svg class="tree" viewBox="0 0 480 252" role="img" aria-label="表达式树。先算四乘二得到八，再与三相加得到十一。">
+      <g fill="none" stroke="currentColor" stroke-width="2"><path class="edge top" d="M204 58L104 112M239 58L322 112"/><path class="edge lower" d="M322 138L252 198M357 138L422 198"/></g>
+      <g class="node root"><circle cx="222" cy="47" r="31"/><text x="222" y="49">+</text></g>
+      <g class="node leaf left"><rect x="51" y="95" width="66" height="56" rx="10"/><text x="84" y="125">s</text></g>
+      <g class="node product"><circle cx="339" cy="123" r="30"/><text x="339" y="125">×</text></g>
+      <g class="node leaf operands"><rect x="203" y="183" width="66" height="56" rx="10"/><text x="236" y="213">4</text><rect x="405" y="183" width="66" height="56" rx="10"/><text x="438" y="213">x</text></g>
+      <path class="measure" d="M24 177v40h142"/><text class="figlabel" x="38" y="202">图 01　表达式树</text>
+    </svg>
+    <div class="sketch-ctrl"><button aria-label="上一步" data-cover="-1">${icon('back')}</button><span aria-live="polite"><b>01 / 03</b>　${steps[0]}</span><button aria-label="下一步" data-cover="1">${icon('next')}</button></div>
+  </div></div>`
+}
+const toc=parts.map(p=>`<section id="p${p.id}" class="part"><h3><span>${p.num}</span>${p.title}</h3>${p.chapters.map(c=>`<div class="toc-row"><a href="${c.href}"><b>${c.id}</b><span><strong>${esc(c.title)}</strong><small>${esc(c.q)}</small></span>${icon('next')}</a>${c.demo?`<a class="jump" href="${c.href}#demo" aria-label="演示 · ${c.demoTitle}">${icon('play')}演示</a>`:''}</div>`).join('\n')}</section>`).join('')
+const home=`<div class="cover"><div class="wrap hero">
+  <div class="hero-text">
+  <div class="eyebrow"><span></span> C 语言 · LLVM 18.1.8</div>
+  <h1>杨的编译原理<br><em>学习指南</em></h1>
+  <p>从一段 C 程序出发，沿着语法树、控制流和寄存器，一步步读懂 LLVM 怎样生成机器指令。</p>
+  <div class="entry"><a id="resume" class="primary" href="01.html"><span>开始阅读</span>${icon('next')}</a><a href="demos.html">${icon('play')}互动演示</a></div>
+  </div>${cover()}</div></div>
+  <div class="wrap catalogue" id="contents"><div class="toc-top"><h2>全书目录</h2><span>10 篇　/　59 章　/　${demos.length} 个演示</span><a href="guide.html">按目标选路线 ${icon('next')}</a></div>
+  <div class="toc-view"><nav class="parts" aria-label="分篇目录">${parts.map(p=>`<a href="#p${p.id}"><span>${String(p.id).padStart(2,'0')}</span>${p.title}</a>`).join('')}</nav><div>${toc}</div></div>
+  </div>`
+write('index.html',frame(book,home,'book'))
+const lead=(title,note)=>`<div class="page-title"><h1>${title}</h1><p>${note}</p></div>`
+const demoCards=demos.map(c=>{
+  const pic=illustrations.find(i=>i.chapter===c.id)
+  return `<div class="tile"><a href="${c.href}#play"><div class="tile-pic"><img src="${pic.url}" alt=""><span>${icon('play')}</span></div><div class="tile-copy"><small>第 ${+c.id} 章　·　${c.cases} 个案例</small><h2>${esc(c.demoTitle)}</h2><p>${esc(c.q)}</p></div></a><a class="read-more" href="${c.href}#demo">回到正文 ${icon('next')}</a></div>`
+}).join('\n')
+write('demos.html',frame('互动演示',`<div class="wrap">${lead('互动演示','选一幅图进入放映。用 ← 和 → 逐步推演，空格键控制自动播放，Esc 返回正文。')}<div class="tiles">${demoCards}</div></div>`,'demos'))
+const gallery=illustrations.map(i=>`<figure data-ch="${i.chapter}"><button type="button" data-zoom aria-label="放大 · ${i.title}"><img loading="lazy" src="${i.url}" alt="${esc(i.alt)}"></button><figcaption><a href="${specials[i.file]}#fig-${i.no}">${i.chapter==='lab'?'实验':'第 '+Number(i.chapter)+' 章'}　${i.title} ${icon('next')}</a></figcaption></figure>`).join('\n')
+write('figures.html',frame('插图册',`<div class="wrap">${lead('插图册','点图放大查看，点图名回到对应段落。')}
+<div class="gallery-tools"><input type="search" placeholder="搜索章号或图名" aria-label="搜索章号或图名"><label><input type="checkbox"> 灰度预览</label><output>87 幅</output><button data-print>打印选图</button></div><div class="gallery">${gallery}</div></div>`,'figures'))
+console.log(`${chapters.length} chapters, ${parts.length} parts, ${demos.length} demos, ${nMath} math, ${illustrations.length} figures`)

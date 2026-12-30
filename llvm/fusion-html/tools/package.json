@@ -1,0 +1,11 @@
+{
+  "name": "yang-compiler-guide",
+  "private": true,
+  "scripts": { "build": "node build.cjs", "test": "node test.cjs" },
+  "dependencies": {
+    "highlight.js": "11.11.1",
+    "katex": "0.16.22",
+    "markdown-it": "14.1.0"
+  },
+  "devDependencies": { "puppeteer-core": "24.31.0" }
+}

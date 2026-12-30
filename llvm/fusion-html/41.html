@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 41 章　树模式匹配与指令选择 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="41">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p7"><i data-i="back" aria-hidden="true"></i>第七篇　从中间表示到机器指令</a>
+    <h1><span>第 41 章</span>树模式匹配与指令选择</h1>
+    <p>最先看到的大模式一定最合算吗？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">41.1 一棵树和四种切法</a><a href="#s2" class="">41.2 从树叶往上填一张成本表</a><a href="#s3" class="">41.3 形状相同，指令也可能不可用</a><a href="#s4" class="">41.4 求值顺序也会改变寄存器需求</a><a href="#s5" class="">41.5 练习</a><a href="#s6" class="">延伸阅读</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>把 <code>s + a[i]</code> 翻成机器指令时，可以先求地址、读数再相加，也可以选一条直接从内存取第二个加数的指令。现在给你一册指令手册，每条指令附有代价。拿着最大的一块模式从根往下套，能得到最便宜的代码吗？</p>
+</section>
+<section id="s1" data-label="41.1 一棵树和四种切法"><h2>41.1 一棵树和四种切法</h2>
+<p>设 a 和 i 已在 64 位寄存器里，s 是 32 位寄存器值。i 非负，数组访问合法。先写树，节点上的加法带宽度。<code>load32</code> 的儿子是一棵计算地址的树。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>            add32
+           /     \
+          s     load32
+                   |
+                 add64
+                /     \
+               a      shl64
+                      /   \
+                     i     2</code></pre></div>
+<p>把能由一条指令实现的局部树称为一个<strong>模式</strong>。一个模式在叶端可以留下待计算的小树。例如 <code>load32(add64(A,B))</code> 形状的指令接收两个已就绪的地址宽度输入，无须在寄存器中单独形成地址和。匹配从根判断结构与条件，发射指令时通常要先让所需的儿子就绪。</p>
+<p>在第 40 章机器上增设若干可选指令。以下代价为教学单位，目标是最小化相加后的总数，暂不考虑流水重叠与寄存器短缺。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>规则</th>
+<th>消耗的运算</th>
+<th>留给子树解决的输入</th>
+<th style="text-align:right">本条代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S</td>
+<td>左移 2 位</td>
+<td>i</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>A</td>
+<td>地址加法</td>
+<td>两个地址宽度寄存器</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>L</td>
+<td>普通加载</td>
+<td>地址寄存器</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>I</td>
+<td>带比例索引的加载，包含地址加和左移</td>
+<td>a、i</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>P</td>
+<td>32 位寄存器加法</td>
+<td>两个 32 位寄存器</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>M</td>
+<td>加一个内存操作数，包含加载</td>
+<td>s、已计算的地址</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>X</td>
+<td>加一个带比例索引的内存操作数，包含整棵树</td>
+<td>s、a、i</td>
+<td style="text-align:right">5</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个运算必须被某个模式接管一次。把各方案按真正的执行次序列出来。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>覆盖</th>
+<th>小计</th>
+<th style="text-align:right">总计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S，A，L，P</td>
+<td>1+1+2+1</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td>I，P</td>
+<td>2+1</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>S，A，M</td>
+<td>1+1+2</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>X</td>
+<td>5</td>
+<td style="text-align:right">5</td>
+</tr>
+</tbody>
+</table></div>
+<p>两种覆盖的分界只差一条边。沿图中右侧的加载向下看，规则 I 把整个地址计算一并接走，根部的 P 只需接收结果。</p>
+<p><button id="fig-58" class="plate" type="button" data-zoom aria-label="放大插图 · 规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><img width="880" height="566" src="assets/images/41-cover.svg" alt="规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><span><b>图 58</b>两种树覆盖的代价<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>贪心的最大吞噬法（maximal munch）会选 X。它一下接管四个运算，却比 I 和 P 多花 2 个单位。甚至禁用 X 后，若仍从根尽量多取，M 比 P 多吞一个加载，结果仍要 4。关键差异在于，<strong>M 取走了加载，下一层就失去了用 I 联合处理地址和加载的机会</strong>。</p>
+</section>
+<section id="s2" data-label="41.2 从树叶往上填一张成本表"><h2>41.2 从树叶往上填一张成本表</h2>
+<p>称“把树 v 算成某种可用结果”的目标为 g，例如拿到一个 32 位寄存器值，或拿到一只装有地址的寄存器。用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mi>g</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C(v,g)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="mclose">)</span></span></span></span> 表示达成目标的最小成本。不能得到该形式时记为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi mathvariant="normal">∞</mi></mrow><annotation encoding="application/x-tex">+\infty</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord">+</span><span class="mord">∞</span></span></span></span>。本例的三个寄存器叶子已经就绪，按各自形式计 0。</p>
+<p>给定一个能覆盖根的规则 p，它本身花费 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">w(p)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mclose">)</span></span></span></span>，露出的小树及要求记为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>v</mi><mi>j</mi></msub><mo separator="true">,</mo><msub><mi>g</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(v_j,g_j)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>。于是</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mi>g</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mrow><mi>min</mi><mo>⁡</mo></mrow><mrow><mi>p</mi><mtext> 匹配 </mtext><mo stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mi>g</mi><mo stretchy="false">)</mo></mrow></munder><mrow><mo fence="true">(</mo><mi>w</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mo>+</mo><munder><mo>∑</mo><mi>j</mi></munder><mi>C</mi><mo stretchy="false">(</mo><msub><mi>v</mi><mi>j</mi></msub><mo separator="true">,</mo><msub><mi>g</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo fence="true">)</mo></mrow><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">C(v,g)=\min_{p\ \mathrm{匹配}\ (v,g)}
+\left(w(p)+\sum_j C(v_j,g_j)\right).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.1638em;vertical-align:-1.4138em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-2.309em;margin-left:0em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span><span class="mspace mtight"><span class="mtight"> </span></span><span class="mord mtight"><span class="mord mathrm cjk_fallback mtight">匹配</span></span><span class="mspace mtight"><span class="mtight"> </span></span><span class="mopen mtight">(</span><span class="mord mathnormal mtight" style="margin-right:0.03588em;">v</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight" style="margin-right:0.03588em;">g</span><span class="mclose mtight">)</span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span><span class="mop">min</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.966em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size4">(</span></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.4138em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">g</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size4">)</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">.</span></span></span></span></span></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>当前子树</th>
+<th>所求形式</th>
+<th>候选的计算</th>
+<th>最优记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>i &lt;&lt; 2</code></td>
+<td>64 位寄存器</td>
+<td>S 得 1+0</td>
+<td>1，S</td>
+</tr>
+<tr>
+<td><code>a+(i&lt;&lt;2)</code></td>
+<td>地址寄存器</td>
+<td>A 得 1+0+1</td>
+<td>2，A</td>
+</tr>
+<tr>
+<td><code>load32(...)</code></td>
+<td>32 位寄存器</td>
+<td>L 得 2+2，I 得 2+0+0</td>
+<td>2，I</td>
+</tr>
+<tr>
+<td><code>s+load32(...)</code></td>
+<td>32 位寄存器</td>
+<td>P 得 1+0+2，M 得 2+0+2，X 得 5</td>
+<td>3，P</td>
+</tr>
+</tbody>
+</table></div>
+<p>特别看最后一行 M 的第二个 2。它来自地址行，不能直接取加载行的结果，尽管本例碰巧也是 2。M 已经实现读取，留给儿子的任务只剩生成地址。若硬件规定一种带位移的地址只能作为内存操作数出现，最好把这样的地址形式单独设为目标，不能误作已经装进寄存器的数值。</p>
+<p>再从根倒查最优记录。P 要求右边有一个值，于是选 I。I 只要求 a、i，在树叶就满足了。填表时算过的 S、A 没有被选中，不能在填表时就把它们输出。最终教学汇编只有两条。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>LD32    v,[a+i*4]
+ADD32   out,s,v</code></pre></div>
+<p><strong>为什么最优？</strong> 取一份真正最优的树覆盖，根一定落在某条候选规则里。固定这条规则后，露出的每棵子树互不重叠。若某棵有更便宜的同形式解，把它换进去，根照样能用，总价却更低，产生矛盾。因此最优方案对每个子问题都取了最优解。叶子成立，按树高归纳就得到上式。证明里最容易被忽略的两个词是“同形式”和“互不重叠”。</p>
+</section>
+<section id="s3" data-label="41.3 形状相同，指令也可能不可用"><h2>41.3 形状相同，指令也可能不可用</h2>
+<p>假设还有 <code>[base+disp]</code> 模式，位移占带符号的 8 位，范围是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">-128</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">128</span></span></span></span> 到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>127</mn></mrow><annotation encoding="application/x-tex">127</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">127</span></span></span></span>。<code>a[31]</code> 的位移为 124，可以匹配。<code>a[32]</code> 的位移为 128，形状只差一个常量，编码却会把它理解成 −128。匹配时应把超范围方案的成本设为无穷，保留显式求地址的方案。还有的机器把位移按元素计数，比较之前先换算单位并检查能否整除。</p>
+<p>树文法把寄存器、立即数、可折叠地址等结果形式写成非终结符，把运算符写在规则右端。若有许多模式共用 <code>load32</code> 根，先按根分组，再判断子树和立即数，能省掉许多无用尝试。固定有限规则集和有界深度时，每个节点需要尝试的规则及每次检查范围都有限，自底向上的简单标号可随节点数线性增长。随输入变化的复杂谓词另计。</p>
+</section>
+<section id="s4" data-label="41.4 求值顺序也会改变寄存器需求"><h2>41.4 求值顺序也会改变寄存器需求</h2>
+<p>现在改用一台更朴素的机器。每个叶子需要一只寄存器，二元运算读完后能覆盖任一输入。没有可直接使用的内存操作数，子树无副作用，允许交换<strong>求值次序</strong>。设左右子树各自最少需要 l、r 只寄存器，先算左边，左边完成后还要占一只等右边，所以峰值为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>l</mi><mo separator="true">,</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\max(l,1+r)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.01968em;">l</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mclose">)</span></span></span></span>。先右则为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>r</mi><mo separator="true">,</mo><mn>1</mn><mo>+</mo><mi>l</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\max(r,1+l)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.01968em;">l</span><span class="mclose">)</span></span></span></span>。</p>
+<p>若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>&gt;</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">l\gt r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.01968em;">l</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span>，因二者是整数，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mo>≥</mo><mi>r</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">l\ge r+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.01968em;">l</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>，先左就只需 l 只。若二者相等，两种次序都要多一只。这是 Sethi–Ullman 标号在该模型下的递推。对 <code>a-((b+c)*(d+e))</code>，两个小加法各标 2，乘法标 3，根左 1 右 3。先求右边只要 3 只，先求 a 则要 4 只。最后仍须用 a 减去乘积，不能把减数和被减数交换。</p>
+<p>树覆盖决定取哪些指令，标号帮助确定先算哪部分。当某个中间值同时被两个父节点使用，切下一个子树就可能改变别处的成本，下一章的有向无环图正是为这类情形准备的。</p>
+</section>
+<section id="s5" data-label="41.5 练习"><h2>41.5 练习</h2>
+<ol>
+<li><strong>基础。</strong> 把 X 的成本改成 3，其他不变。根上应记录什么？</li>
+<li><strong>手算。</strong> 禁用 I 与 X 后重填最后两行，再写出最终顺序。</li>
+<li><strong>迁移。</strong> 给 <code>(a+b)-((c+d)+(e+f))</code> 标号。若每个二元操作要求结果寄存器同时不同于两个输入，原递推在哪一步失效？</li>
+</ol>
+<details>
+<summary>查看候选和峰值</summary>
+<ol>
+<li>X 与 P 配 I 都是 3。保留任一都达到原目标。若还关心代码长度，可用长度作为第二排序条件。</li>
+<li>加载只能由 L 完成，成本 4。根 P 要 5，M 只要 4。回溯得 S、A、M。单独的 L 不再出现。</li>
+<li>左 2，右 3，先右峰值 3。若写结果时仍须同时占用两个输入位置，连 <code>a+b</code> 都至少要三只。原推导没有单独计算执行根操作时的三个位置，应在峰值里补这一项。</li>
+</ol>
+</details></section>
+<section id="s6" data-label="延伸阅读"><h2>延伸阅读</h2>
+<p><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC9%E7%AB%A0-%E6%8C%87%E4%BB%A4%E9%80%89%E6%8B%A9.md">虎书第 9 章</a> 第 9.1 节比较最大吞噬、动态规划和树文法。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch8.md">龙书第 8 章</a> 第 8.9–8.11 节把模式与求值顺序连起来。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/origin/inside-llvm-codegen-ch6.md">代码生成第 6 章</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/origin/inside-llvm-codegen-ch7.md">代码生成第 7 章</a> 说明模式如何承载目标约束，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch8.md">代码生成第 8 章校订稿</a> 讨论标号在调度中的用途。</p>
+</section></article>
+    <nav class="pager"><a href="40.html"><small>上一章 · 第 40 章</small><strong>目标机器、指令集与代码生成</strong></a><a href="42.html"><small>下一章 · 第 42 章</small><strong>DAG、合法化与现代指令选择</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">41.1 一棵树和四种切法</a><a href="#s2" class="">41.2 从树叶往上填一张成本表</a><a href="#s3" class="">41.3 形状相同，指令也可能不可用</a><a href="#s4" class="">41.4 求值顺序也会改变寄存器需求</a><a href="#s5" class="">41.5 练习</a><a href="#s6" class="">延伸阅读</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/07-code-generation/41.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

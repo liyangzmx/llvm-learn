@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 480" role="img" aria-labelledby="g31-natural-title g31-natural-desc">
+<title id="g31-natural-title">逆向寻找循环时，不能越过头块</title>
+<desc id="g31-natural-desc">从 L 回溯，把 T 和 P 都纳入集合。预先标记的 H 不会再次压栈，防止错误加入初始化块 E。</desc>
+<defs>
+<marker id="g31-natural-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="480" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">逆向寻找循环时，不能越过头块</text>
+<text x="156" y="92" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">1  先标出回边</text>
+<path d="M156 149 L156 175" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<path d="M133 198 L81 198" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<path d="M156 220 L156 256" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<path d="M156 302 L156 347" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<path d="M178 280 L218 280" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<path d="M240 302 L240 362 Q240 370 232 370 L178 370" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<path d="M240 258 L240 206 Q240 198 232 198 L178 198" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<circle cx="156" cy="127" r="22" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="156" y="135" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">E</text>
+<circle cx="156" cy="198" r="22" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="156" y="206" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">H</text>
+<circle cx="58" cy="198" r="22" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="58" y="206" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">X</text>
+<circle cx="156" cy="280" r="22" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="156" y="288" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">T</text>
+<circle cx="240" cy="280" r="22" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="240" y="288" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">P</text>
+<circle cx="156" cy="370" r="22" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="156" y="378" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">L</text>
+<path d="M298 70 L298 400" fill="none" stroke="#bfc0c0" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="440" y="92" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">2  倒查 L 的前驱</text>
+<path d="M440 149 L440 175" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<path d="M417 198 L365 198" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<path d="M440 256 L440 220" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)" stroke-dasharray="8 6"/>
+<path d="M440 347 L440 302" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<path d="M502 280 L462 280" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<path d="M462 370 L516 370 Q524 370 524 362 L524 302" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<path d="M524 258 L524 206 Q524 198 516 198 L462 198" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)" stroke-dasharray="8 6"/>
+<circle cx="440" cy="127" r="22" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="440" y="135" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">E</text>
+<circle cx="440" cy="198" r="22" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="440" y="206" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">H</text>
+<circle cx="342" cy="198" r="22" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="342" y="206" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">X</text>
+<circle cx="440" cy="280" r="22" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="440" y="288" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">T</text>
+<circle cx="524" cy="280" r="22" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="524" y="288" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">P</text>
+<circle cx="440" cy="370" r="22" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="440" y="378" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">L</text>
+<path d="M582 70 L582 400" fill="none" stroke="#bfc0c0" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="724" y="92" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">3  到 H 停下</text>
+<rect x="664" y="163" width="176" height="240" rx="12" fill="#e8eef8" stroke="#2e5aa8" stroke-width="1.5"/>
+<path d="M724 149 L724 175" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<path d="M701 198 L649 198" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<path d="M724 256 L724 220" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<path d="M724 347 L724 302" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<path d="M786 280 L746 280" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<path d="M746 370 L800 370 Q808 370 808 362 L808 302" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)"/>
+<path d="M808 258 L808 206 Q808 198 800 198 L746 198" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g31-natural-arrow)" stroke-dasharray="8 6"/>
+<circle cx="724" cy="127" r="22" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="724" y="135" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">E</text>
+<circle cx="724" cy="198" r="22" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="724" y="206" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">H</text>
+<circle cx="626" cy="198" r="22" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="626" y="206" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">X</text>
+<circle cx="724" cy="280" r="22" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="724" y="288" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">T</text>
+<circle cx="808" cy="280" r="22" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="808" y="288" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">P</text>
+<circle cx="724" cy="370" r="22" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="724" y="378" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">L</text>
+<path d="M32 420 L848 420" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="456" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">中、右图只追踪回溯方向。E、X 虽与 H 相邻，都不属于这个自然循环。</text>
+</svg>

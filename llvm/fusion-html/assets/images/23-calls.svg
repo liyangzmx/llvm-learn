@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 388" role="img" aria-labelledby="g23-calls-title g23-calls-desc">
+<title id="g23-calls-title">活动树和活动栈记录不同的历史</title>
+<desc id="g23-calls-desc">根启动两个依次执行的调用，较早的子调用返回以后，树仍有它，栈中只剩当前活动和祖先。</desc>
+<defs>
+<marker id="g23-calls-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="388" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">活动树留下历史，栈只保存还没结束的活动</text>
+<text x="244" y="104" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">整次运行的活动树</text>
+<text x="664" y="104" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">执行 visit(2) 时的栈</text>
+<path d="M448 92 L448 300" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<path d="M228 184 V208 H132 V236" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g23-calls-arrow)" stroke-dasharray="8 6"/>
+<path d="M228 184 V208 H336 V236" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g23-calls-arrow)"/>
+<rect x="146" y="128" width="164" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="228" y="163" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">main</text>
+<rect x="54" y="236" width="156" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="132" y="271" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">visit(1)</text>
+<rect x="258" y="236" width="156" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="336" y="271" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">visit(2)</text>
+<rect x="558" y="144" width="212" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="664" y="179" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">visit(2)</text>
+<rect x="558" y="224" width="212" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="664" y="259" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">main</text>
+<text x="808" y="180" text-anchor="middle" style="fill:#2d3142" class="body" font-size="16" font-weight="600">栈顶</text>
+<path d="M32 328 L848 328" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="364" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">虚线表示已返回的第一次调用。visit(1) 与 visit(2) 是兄弟，二者的活动时间没有重叠。</text>
+</svg>

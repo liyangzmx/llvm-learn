@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 15 章　抽象语法树与程序结构 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="15">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p3"><i data-i="back" aria-hidden="true"></i>第三篇　理解程序的含义</a>
+    <h1><span>第 15 章</span>抽象语法树与程序结构</h1>
+    <p>哪些语法信息值得保留到下一步？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">15.1 从分析树中拿掉哪些层</a><a href="#s2" class="">15.2 把主例按整棵树读一遍</a><a href="#s3" class="">15.3 怎样在 C 中保存一个表达式节点</a><a href="#s4" class="">15.4 两个相同的子树能共用吗</a><a href="#s5" class="">15.5 一棵树上既有输出又有计算</a><a href="#s6" class="">练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>请在 <code>sum = sum + a[i];</code> 中找出要被改写的对象和要被读取的对象。第一个 <code>sum</code> 出现在赋值左侧，指出写回哪里。第二个 <code>sum</code> 出现在加号左侧，贡献计算所需的旧值。它们拼写相同，也将指向同一条声明，但这两次出现承担了不同的工作。假如前端只交出一张不带位置关系的名字清单，后面已经无法恢复这种区别。</p>
+</section>
+<section id="s1" data-label="15.1 从分析树中拿掉哪些层"><h2>15.1 从分析树中拿掉哪些层</h2>
+<p>按第 9 章的文法，右边一个孤立的 <code>sum</code> 可以沿 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>→</mo><mi>T</mi><mo>→</mo><mi>F</mi><mo>→</mo><mi>P</mi><mo>→</mo><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi></mrow></mrow><annotation encoding="application/x-tex">E\to T\to F\to P\to\mathrm{id}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathrm">id</span></span></span></span></span> 生成。若采用第 10 章的消左递归形式，又会添上两个表示“这里没有更多运算”的空尾部。这些层次对分析器很重要，但下一阶段更关心加法的两个操作数。把承载程序结构的部分留下，就得到抽象语法树（abstract syntax tree，AST）。</p>
+<p>本章用带参数的节点名表示树。先从最下面几个能认出的结构开始。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>已识别部分</th>
+<th>构造结果</th>
+<th>保留的关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>右侧的 <code>sum</code></td>
+<td><code>Name(&quot;sum&quot;)</code></td>
+<td>一次有位置的使用</td>
+</tr>
+<tr>
+<td><code>a[i]</code></td>
+<td><code>Index(Name(&quot;a&quot;), Name(&quot;i&quot;))</code></td>
+<td>基址和下标的次序</td>
+</tr>
+<tr>
+<td><code>sum + a[i]</code></td>
+<td><code>Add(Name(&quot;sum&quot;), Index(...))</code></td>
+<td>左、右操作数</td>
+</tr>
+<tr>
+<td><code>sum = sum + a[i]</code></td>
+<td><code>Assign(Name(&quot;sum&quot;), Add(...))</code></td>
+<td>目标和右侧</td>
+</tr>
+<tr>
+<td>完整一行</td>
+<td><code>ExprStmt(Assign(...))</code></td>
+<td>表达式作为一条语句出现</td>
+</tr>
+</tbody>
+</table></div>
+<p>两个 <code>Name(&quot;sum&quot;)</code> 有不同的源区间。赋值外层另包 ExprStmt，使 <code>x = y = 1;</code> 可以表示成一条语句，其中嵌了两次赋值。若把所有赋值都建成只能出现在语句列表里的节点，处理嵌套赋值时就会碰壁。</p>
+<p>从 Assign 往下走到两次 sum，左边只需走一条边，右边会先经过 Add。虚线补充的是两处使用与同一声明的关系，不计入树的孩子数。</p>
+<p><button id="fig-21" class="plate" type="button" data-zoom aria-label="放大插图 · 赋值的目标是 sum。右侧是加法，左输入为另一次 sum，右输入为数组 a 与下标 i 构成的 Index。"><img width="880" height="535" src="assets/images/15-assignment.svg" alt="赋值的目标是 sum。右侧是加法，左输入为另一次 sum，右输入为数组 a 与下标 i 构成的 Index。"><span><b>图 21</b>sum 等于 sum 加 a[i] 的抽象语法树<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>括号可以消去到什么程度？<code>(a+b)*c</code> 的树为 <code>Mul(Add(a,b),c)</code>，<code>a+b*c</code> 的树为 <code>Add(a,Mul(b,c))</code>。分组已经保存在边的连接方式上，因而这里可以省去独立的圆括号节点。若目标还包括源码格式化、精确诊断或自动改写，就有理由另存标点范围，甚至保留显式括号节点。抽象程度取决于这棵树还要回答哪些问题。</p>
+</section>
+<section id="s2" data-label="15.2 把主例按整棵树读一遍"><h2>15.2 把主例按整棵树读一遍</h2>
+<p>下面按 <a href="examples/sum.c">sum.c</a> 中的 <code>++i</code> 绘制。尖括号里标明缺省的 else。方括号在形参位置属于声明的写法，在表达式中则构成下标操作。暂时不在名字上写声明编号。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>Function sumPositive -&gt; int
+  Params
+    Param a : int[]
+    Param n : int
+  Block
+    VarDecl sum : int = Int(0)
+    For
+      init   VarDecl i : int = Int(0)
+      test   Less(Name(i), Name(n))
+      step   PreInc(Name(i))
+      body   Block
+               If
+                 test  Greater(Index(Name(a), Name(i)), Int(0))
+                 then  ExprStmt
+                         Assign
+                           target  Name(sum)
+                           value   Add
+                                     Name(sum)
+                                     Index(Name(a), Name(i))
+                 else  &lt;absent&gt;
+    Return Name(sum)</code></pre></div>
+<p>从根向下数，最外层块里有三件事，声明、循环和返回。<code>return sum;</code> 是 For 的兄弟。如果错缩进到循环体内部，主例在第一轮就会返回 3。只读到缩进也不能决定 C 程序的结构，真正分组由大括号和语句文法给出。这棵树用缩进把已经确定的关系展示出来。</p>
+<p>再看 For 的四个孩子。若写一个遍历器，按 init、test、step、body 的存储顺序访问它们各一次，足以列出所有名字。若执行程序也沿同样的顺序走一次，会先把 i 增到 1，跳过 <code>a[0]</code>，还漏掉所有后续迭代。控制含义必须由节点种类解释。对于当前例子，先做一次 init，每轮 test 通过才进入 body，正常结束 body 才做 step 并回到 test。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>进入 test 时 i</th>
+<th>是否进入 body</th>
+<th>读到的数组元素</th>
+<th>完成本轮后 sum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>是</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>1</td>
+<td>是</td>
+<td>−2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>是</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>是</td>
+<td>5</td>
+<td>8</td>
+</tr>
+<tr>
+<td>4</td>
+<td>否</td>
+<td>不读取</td>
+<td>8，随后返回</td>
+</tr>
+</tbody>
+</table></div>
+<p>这次手算特意保留最后一个失败的测试。少了它，很容易在生成跳转时从循环底部直接回到数组读取，进而在 i 为 4 时越界。</p>
+</section>
+<section id="s3" data-label="15.3 怎样在 C 中保存一个表达式节点"><h2>15.3 怎样在 C 中保存一个表达式节点</h2>
+<p>以下是简化的 C 类型声明，只编码整数、名字、加法、下标和赋值。完整实现还需语句、声明、其他运算和分配管理。<code>Span</code> 保存第 5 章的半开区间，名字保留拼写编号。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stddef.h&gt;</span></span>
+<span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span> <span class="hljs-type">size_t</span> begin, end; } Span;
+<span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Expr</span> <span class="hljs-title">Expr</span>;</span>
+
+<span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Expr</span> {</span>
+    <span class="hljs-class"><span class="hljs-keyword">enum</span> {</span> NUM, NAME, ADD, INDEX, ASSIGN } kind;
+    Span range;
+    <span class="hljs-class"><span class="hljs-keyword">union</span> {</span>
+        <span class="hljs-type">int</span> number;
+        <span class="hljs-type">unsigned</span> spelling;
+        <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span> Expr *left, *right; } add;
+        <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span> Expr *base, *subscript; } index;
+        <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span> Expr *target, *value; } assign;
+    } as;
+};</code></pre></div>
+<p><code>kind</code> 是判别标记。访问者先分支，再读对应成员。对 INDEX 写出 <code>base</code> 和 <code>subscript</code> 两个名字，比把二者混在一个无名列表里更容易检查。父节点只存指针，因为一棵树的孩子还能是一棵同类树，若把完整 Expr 直接嵌入自身，大小就无法有限确定。使用指针后又要明确寿命。把孩子指向构造函数里的临时局部对象，函数一返回就失效。一种做法是在同一翻译单元的存储区中分配所有节点，使用完毕统一释放。</p>
+<p>递归下降可以在运算符两侧都得到孩子后直接调用构造器。LR 可以在归约 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>→</mo><msub><mi>E</mi><mn>1</mn></msub><mo>−</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">E\to E_1-T</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span> 时从值栈取出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">E_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>、T 的树，生成减法节点。无论走哪条路线，用 <code>9-5-2</code> 都应得到 <code>Sub(Sub(9,5),2)</code>。比较这个形状比比较两套分析器的内部状态编号有效得多。</p>
+</section>
+<section id="s4" data-label="15.4 两个相同的子树能共用吗"><h2>15.4 两个相同的子树能共用吗</h2>
+<p>树中 <code>a[i]</code> 出现两次。若让两个父节点指向同一个下标节点，结构就变成有向无环图（DAG）。这里要分开三个问题。</p>
+<p>第一，<strong>拼写是否相同</strong>。两处文本确实一样，可以共享拼写表，却要保留两个使用位置。第二，<strong>表示结构是否相同</strong>。检查名字绑定和类型后，可以考虑把不变的结构保存在共同节点，再另存每处来源。第三，<strong>运行时能否只算一次</strong>。这要求证明两次读取针对同一地址，期间没有相关写入，没有必须保留的可观察读取，也没有改变条件执行的行为。</p>
+<p>把语句改成 <code>if (a[i] &gt; 0) { a[i] = 1; sum = sum + a[i]; }</code>。若初值为 3，末次读取应为 1。仅凭树形相同复用第一次读到的 3，结果立刻错误。原程序给定普通数组且内容稳定，后续优化才有机会在同一轮的真分支复用已经读到的值。相邻两轮 i 又不同。第 35、38 章会把这些条件写成关于值和内存的分析。</p>
+</section>
+<section id="s5" data-label="15.5 一棵树上既有输出又有计算"><h2>15.5 一棵树上既有输出又有计算</h2>
+<p>虎书开头的直线程序语言还允许在表达式中先做一件事，再取一个值。这种结构可以用 C 的逗号运算符作类比。假设 x 初值为 3。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> y = (x = x + <span class="hljs-number">1</span>, x * <span class="hljs-number">2</span>);</code></pre></div>
+<p>逗号在这里连接两个表达式，左边完成之后才对右边求值，整个结果取右边。可写成 <code>Seq(Assign(x,Add(x,1)),Mul(x,2))</code>。若把各个名字的值先全部读出再统一计算，就会给 y 赋 6。实际先得到新环境 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">x=4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>，右边从这个环境读取 x，得到 8。这里的次序由逗号运算符保障，不要把函数参数间的分隔逗号一起解释成这种运算符。</p>
+<p>这个例子能帮助检查一份树解释器的接口。若 <code>eval(e,env)</code> 只传回一个整数，把更新后的环境丢掉，第二个孩子就会看到旧值。一个纯函数式写法是令它返回二元组 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><msup><mi>ρ</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(v,\rho&#x27;)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0019em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">ρ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>，其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ρ</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow><annotation encoding="application/x-tex">\rho&#x27;</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9463em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">ρ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span></span> 是动作完成后的环境。对 <code>Seq(e1,e2)</code>，先取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>v</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>ρ</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mi>e</mi><mi>v</mi><mi>a</mi><mi>l</mi><mo stretchy="false">(</mo><msub><mi>e</mi><mn>1</mn></msub><mo separator="true">,</mo><mi>ρ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(v_1,\rho_1)=eval(e_1,\rho)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">ρ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">e</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.01968em;">l</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">ρ</span><span class="mclose">)</span></span></span></span>，再求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mi>v</mi><mi>a</mi><mi>l</mi><mo stretchy="false">(</mo><msub><mi>e</mi><mn>2</mn></msub><mo separator="true">,</mo><msub><mi>ρ</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">eval(e_2,\rho_1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">e</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.01968em;">l</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">ρ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>。第一项的值可弃，状态变化必须传递。若还有输出，可把产生的记录按先后连接。第 20 章把这些顺序要求落实为一串中间操作。</p>
+</section>
+<section id="s6" data-label="练习"><h2>练习</h2>
+<ol>
+<li><strong>画树。</strong> 比较 <code>x = y + z;</code> 与 <code>(x = y) + z;</code> 的根及赋值位置。若 x 初值为 0，y 为 2，z 为 3，执行后 x 分别是多少？</li>
+<li><strong>追踪。</strong> 主例在 <code>n=0</code> 时，树上哪些节点仍会执行？下标会被访问几次？</li>
+<li><strong>迁移。</strong> 若把 <code>for (init; test; step) body</code> 改写成 <code>init; while (test) { body; step; }</code>，在 body 含有针对该循环的 <code>continue</code> 时有何风险？另举一条与名字有关的注意事项。</li>
+</ol>
+<details>
+<summary>展开解答</summary>
+<ol>
+<li>两者外面都是 ExprStmt。其下分别是 <code>Assign(x,Add(y,z))</code> 与 <code>Add(Assign(x,y),z)</code>。第一次向 x 写 5，第二次只写 2，外面的加法结果被弃用。</li>
+<li>仍建立参数环境，执行 sum 的初始化、i 的初始化和一次测试，再执行 return。没有进入循环体，也不执行 step。下标访问零次，返回 0。</li>
+<li>原循环的 continue 会转去 step，再做 test。简单改写后的 continue 会直接跳回 while 测试，可能永远不更新 i。还要在外侧保留合适的块，使 init 中声明的名字在循环之后离开作用域。</li>
+</ol>
+</details>
+<p><strong>来源</strong>　另见<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC1%E7%AB%A0-%E7%BB%AA%E8%AE%BA.md">虎书第 1 章</a>的直线程序与树结构。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC4%E7%AB%A0-%E6%8A%BD%E8%B1%A1%E8%AF%AD%E6%B3%95.md">虎书第 4 章</a>介绍带位置的抽象语法和构造动作。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch5.md">龙书第 5 章</a>讨论建树，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch6.md">第 6 章</a>进入表达式 DAG。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch2.md">LLVM 代码生成第 2 章</a>比较树、线性与图表示。</p>
+</section></article>
+    <nav class="pager"><a href="14.html"><small>上一章 · 第 14 章</small><strong>语法错误与错误恢复</strong></a><a href="16.html"><small>下一章 · 第 16 章</small><strong>语法制导翻译与属性文法</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">15.1 从分析树中拿掉哪些层</a><a href="#s2" class="">15.2 把主例按整棵树读一遍</a><a href="#s3" class="">15.3 怎样在 C 中保存一个表达式节点</a><a href="#s4" class="">15.4 两个相同的子树能共用吗</a><a href="#s5" class="">15.5 一棵树上既有输出又有计算</a><a href="#s6" class="">练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/03-semantics/15.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

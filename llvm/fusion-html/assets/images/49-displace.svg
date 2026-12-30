@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 468" role="img" aria-labelledby="g49-displace-title g49-displace-desc">
+<title id="g49-displace-title">从被填字段和下一指令反算调用位移</title>
+<desc id="g49-displace-desc">P 是地址 0x100c 的四字节位移字段，处理器从 0x1010 加 0x20 到达 0x1030。</desc>
+<defs>
+<marker id="g49-displace-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="468" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">同一个调用，两个不同的计算起点</text>
+<rect x="74" y="130" width="112" height="60" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="130" y="169" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">CALL</text>
+<text x="130" y="108" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="18" font-weight="400">0x100b</text>
+<rect x="186" y="130" width="112" height="60" rx="0" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="242" y="169" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">20</text>
+<text x="242" y="108" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="18" font-weight="400">0x100c</text>
+<rect x="298" y="130" width="112" height="60" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="354" y="169" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">00</text>
+<text x="354" y="108" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="18" font-weight="400">0x100d</text>
+<rect x="410" y="130" width="112" height="60" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="466" y="169" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">00</text>
+<text x="466" y="108" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="18" font-weight="400">0x100e</text>
+<rect x="522" y="130" width="112" height="60" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="578" y="169" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">00</text>
+<text x="578" y="108" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="18" font-weight="400">0x100f</text>
+<path d="M634 160 L732 160" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<rect x="732" y="130" width="106" height="60" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="785" y="167" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">目标</text>
+<text x="783" y="108" text-anchor="middle" style="fill:#2d3142" class="code" font-size="19" font-weight="600">0x1030</text>
+<path d="M186 196 V236 H634 V196" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round"/>
+<text x="410" y="269" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">P 指向四字节字段的开头</text>
+<text x="130" y="234" text-anchor="middle" style="fill:#2e5aa8" class="code" font-size="21" font-weight="600">P</text>
+<path d="M143 225 L183 193" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g49-displace-arrow)"/>
+<path d="M634 248 V304 H785 V195" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g49-displace-arrow)"/>
+<text x="710" y="338" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">+32 字节</text>
+<text x="492" y="308" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">下一条在 0x1010</text>
+<text x="392" y="374" text-anchor="middle" style="fill:#2d3142" class="code" font-size="23" font-weight="600">0x1030 − (0x100c + 4) = 0x20</text>
+<path d="M32 408 L848 408" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="444" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">虚线省略中间的字节。位移按小端存储，机器从整条指令之后开始加。</text>
+</svg>

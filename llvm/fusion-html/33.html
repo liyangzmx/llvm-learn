@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 33 章　SSA 的构造、维护与消除 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="33">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p5"><i data-i="back" aria-hidden="true"></i>第五篇　编译器如何分析程序</a>
+    <h1><span>第 33 章</span>SSA 的构造、维护与消除</h1>
+    <p>在哪里放 φ，退出 SSA 时如何复制？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">33.1 找到支配失效的第一条边</a><a href="#s2" class="">33.2 为什么要迭代边界</a><a href="#s3" class="">33.3 沿支配树改名，沿 CFG 填空</a><a href="#s4" class="">33.4 改图时同步修复值</a><a href="#s5" class="">33.5 机器没有 φ 指令怎么办</a><a href="#s6" class="">33.6 练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>第 32 章直接在 H 放了两个 φ，在 L 放了一个。若给你一张有五百个块的图，怎样找到这些位置？每个汇合块都给每个变量放一个 φ 虽然省脑筋，却会把大量精力花在没有任何读者的定义上。更麻烦的是，删除一条控制边以后，昨天正确的 φ 到今天可能已经无效。</p>
+</section>
+<section id="s1" data-label="33.1 找到支配失效的第一条边"><h2>33.1 找到支配失效的第一条边</h2>
+<p>若定义位于块 d，在 d 支配的区域里，只要没有更新的定义，使用者都能直接找到这个值。走出这片区域时，第一次遇到一个从别处也可能进入的块，就该考虑汇合。这个边界称为<strong>支配边界</strong>（dominance frontier，DF）。</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>D</mi><mi>F</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>y</mi><mo>∣</mo><mi mathvariant="normal">∃</mi><mi>p</mi><mo>∈</mo><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mtext> </mtext><mi>d</mi><mtext> 支配 </mtext><mi>p</mi><mo separator="true">,</mo><mtext> </mtext><mi>d</mi><mtext> 不严格支配 </mtext><mi>y</mi><mo stretchy="false">}</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">DF(d)=\{y\mid \exists p\in pred(y),\ d\text{ 支配 }p,\ d\text{ 不严格支配 }y\}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mopen">(</span><span class="mord mathnormal">d</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">∃</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mord mathnormal">re</span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mord text"><span class="mord"> </span><span class="mord cjk_fallback">支配</span><span class="mord"> </span></span><span class="mord mathnormal">p</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mord text"><span class="mord"> </span><span class="mord cjk_fallback">不严格支配</span><span class="mord"> </span></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose">}</span><span class="mord">.</span></span></span></span></span></div>
+<p>为什么后半句是「不严格支配」？回到循环头 H 时，H 支配回跳块 L，也支配自己，却不严格支配自己。沿 E 和沿 L 带来的值可能不同，所以 H 自己应在它的支配边界里。</p>
+<p>对每个多前驱块 y 可以反过来算。对 y 的每个前驱 p，从 p 沿支配树父指针向上，在到达 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mi>d</mi><mi>o</mi><mi>m</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">idom(y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">i</span><span class="mord mathnormal">d</span><span class="mord mathnormal">o</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose">)</span></span></span></span> 前，把 y 加入沿途各点的边界。这样恰好枚举了支配 p 却不严格支配 y 的点。这里只考虑入口无前驱、全部块可达的图。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>汇合点 y</th>
+<th>直接支配者</th>
+<th>从哪条来路开始</th>
+<th>哪些块的 DF 要加入 y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L</td>
+<td>T</td>
+<td>T</td>
+<td>无，已到 T</td>
+</tr>
+<tr>
+<td>L</td>
+<td>T</td>
+<td>P</td>
+<td>P</td>
+</tr>
+<tr>
+<td>H</td>
+<td>E</td>
+<td>E</td>
+<td>无，已到 E</td>
+</tr>
+<tr>
+<td>H</td>
+<td>E</td>
+<td>L</td>
+<td>L、T、H</td>
+</tr>
+</tbody>
+</table></div>
+<p>可对照<a href="30.html">第 30 章的支配树</a>亲手走一次。特别注意从 L 向上走要经过 T，再经过 H，不能沿 CFG 任选一个前驱。</p>
+</section>
+<section id="s2" data-label="33.2 为什么要迭代边界"><h2>33.2 为什么要迭代边界</h2>
+<p>原程序中的 sum 只在 E、P 赋值。E 支配其余各点，所以边界为空。P 的边界包含 L，先在那里创建 <code>carry=φ(...)</code>。现在 L <strong>也成为一个定义点</strong>，它的边界有 H，故 H 还要创建 <code>s=φ(...)</code>。H 的边界又有 H，已经放过就停。若只处理一次初始定义集合，就会漏掉 H。</p>
+<p>把每次新生成的 φ 重新交给同一套边界规则。图中最后一个虚线请求已经处理过，不必再创建新名字。</p>
+<p><button id="fig-47" class="plate" type="button" data-zoom aria-label="放大插图 · 从 P 的 sum 定义走到边界 L，在这里引入 carry。L 作为新的定义点再引出 H 的 s，H 的边界回到自身，不重复插入。"><img width="880" height="420" src="assets/images/33-frontier.svg" alt="从 P 的 sum 定义走到边界 L，在这里引入 carry。L 作为新的定义点再引出 H 的 s，H 的边界回到自身，不重复插入。"><span><b>图 47</b>新放入的 φ 也是一个定义<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>对 i 的原定义点为 E、L，只需在 H 放一个 φ。对 T 的临时值 v，边界也包含 H，但 H 入口不需要旧 v，下次 T 在读取 v 之前会自己重新定义。若在放置前查询活跃性，就能避免这条无用 φ。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>对变量 x
+    W = 原来定义 x 的块
+    placed = 空集
+    当 W 非空
+        取出 d
+        对每个 y 属于 DF(d)
+            若已经放过，跳过
+            若采用剪枝且 x 在 y 入口不活跃，跳过
+            在 y 块首为 x 新建 φ，记录到 placed
+            若 y 原本不是定义块，把 y 加入 W</code></pre></div>
+<p>按经典迭代边界构造得到的<strong>最小 SSA</strong>仍可能有死 φ。结合入口活跃性叫<strong>剪枝 SSA</strong>。每个使用满足定义支配要求又称<strong>严格 SSA</strong>。这些性质可以同时具备。在 LLVM 的局部栈槽提升场景中，还要先确认槽的使用允许把读写替换成值传递，不能把所有内存都当作普通标量。</p>
+</section>
+<section id="s3" data-label="33.3 沿支配树改名，沿 CFG 填空"><h2>33.3 沿支配树改名，沿 CFG 填空</h2>
+<p>对每个原变量维护一个栈，栈顶就是当前可用版本。按支配树深度优先遍历。</p>
+<ol>
+<li>进入块时先给所有 φ 的结果分配新名并压栈。此时还不读取 φ 的各个输入。</li>
+<li>顺序处理普通语句，先从栈顶改写右侧，再给左侧新名并压栈。</li>
+<li>对当前块的<strong>每条 CFG 出边</strong>，在目标块对应的 φ 输入格中填入此时的栈顶。</li>
+<li>递归访问各个<strong>支配树孩子</strong>。退出时弹出本块压入的名字，恢复进入之前的环境。</li>
+</ol>
+<p>以 sum 为例。E 在 E→H 填零。进入 H 后栈顶为 s。T 将 s 填进 L 的 T 格。若先访问 P，就在 P 产生 added，把它填进 L 的 P 格，随后弹出 added。访问兄弟 L 时，栈顶又是 s，L 再把自己的 φ 结果 carry 压上去，用它填 H 的回边格。若忘记弹出，兄弟子树就能看见不支配自己的定义。</p>
+<p>一个定义即使在遍历时还没填好全部来路，它的名字也已确定。因此循环无需无限展开。若某条来路上根本没有合法初值，还要回到源语言的初始化规则处理，不能用一个随意的常量补空。</p>
+</section>
+<section id="s4" data-label="33.4 改图时同步修复值"><h2>33.4 改图时同步修复值</h2>
+<p>假设已经证明主例的所有输入都严格为正，T 再也不会直接到 L。删掉 T→L 之后，L 的 φ 只剩来自 P 的 added，可以把 carry 的使用全部换成 added。原来 P 不支配 L，现在却支配它，新的定义可用性因此成立。改变控制流时还要检查支配树、循环、活跃性等旧分析有没有失效。</p>
+<p>如果只是把 T→L 拆成 T→Q→L，值本身可以不变，但 L 的来路标签必须从 T 改为 Q。遇到重复边时还要核对前驱边的数量，不能仅比较去重后的块名。</p>
+</section>
+<section id="s5" data-label="33.5 机器没有 φ 指令怎么办"><h2>33.5 机器没有 φ 指令怎么办</h2>
+<p>把 L 的两项解释为两份边上复制。走 T→L 时 <code>carry←s</code>，走 P→L 时 <code>carry←added</code>。若源和目的恰好被分到同一寄存器，复制可以消失。若无法合并，就必须保证写入只在正确的边上发生。</p>
+<p>T 有两个后继，L 有两个前驱，故 T→L 是<strong>临界边</strong>。若把复制放在 T 末尾，去 P 的路径也会执行它，可能覆盖 P 还要用的其他寄存器值。放到 L 开头，又无法区分从 P 还是 T 来。插入一个仅服务此边的 Q，在 Q 内复制，就避开了两个问题。特定情况下若能证明复制无害，也可省去拆边。</p>
+<p>右图只显示与复制有关的动作，P 原有的加法仍在复制之前执行。沿左右两条路各走一遍，每条来路应该只执行一次给 carry 的赋值。</p>
+<p><button id="fig-48" class="plate" type="button" data-zoom aria-label="放大插图 · T 有两个后继，L 有两个前驱。拆开 T 到 L 的临界边，新增 Q，仅在这条边上执行从 s 到 carry 的复制。"><img width="880" height="494" src="assets/images/33-critical.svg" alt="T 有两个后继，L 有两个前驱。拆开 T 到 L 的临界边，新增 Q，仅在这条边上执行从 s 到 carry 的复制。"><span><b>图 48</b>把复制放到它所属的控制边<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>同一条边若有多个 φ，右边要读的都是写入前的旧值。假设两份复制为 <code>r1←r2</code>、<code>r2←r1</code>，初态 (3,8)。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>r1</th>
+<th>r2</th>
+<th>临时量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>保存旧 r1</td>
+<td>3</td>
+<td>8</td>
+<td>3</td>
+</tr>
+<tr>
+<td>r1←r2</td>
+<td>8</td>
+<td>8</td>
+<td>3</td>
+</tr>
+<tr>
+<td>r2←临时量</td>
+<td>8</td>
+<td>3</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<p>一般情况下，先执行目的位置已不再被其他待办复制读取的项。若剩下的项互相等待，就保存一个旧值，用临时量替代对该旧值的读取，打断环。这个过程叫并行复制的顺序化。这里「并行」描述取值语义，不要求硬件同时发射指令。</p>
+<h3>换一个角度看 φ</h3>
+<p>如果把有两条 φ 的 H 想象成一个局部函数 <code>H(i,s)</code>，从 E 进去好比执行 <code>H(0,0)</code>，沿 L 的回边进去好比执行 <code>H(next,carry)</code>。两份参数在跳转前都按旧环境读取，到 H 再一起绑定。用这种方式理解，φ 对应的并行复制就像一次带参数的尾调用。</p>
+<p>再把 P 中的 <code>added=s+v</code> 写成「令 added 绑定到 s+v，接下来进入 <code>L(added)</code>」，则名字只在自己的作用域内可见。共享支配祖先中的值可以由外层词法环境捕获。实现这种函数式表示时需要把作用域安排成正确的嵌套关系，不能把两个分支内部的私有名字直接暴露给对方。这里讲的是一种等价的教学解释，LLVM IR 仍使用块首 φ，实际跳转也不必真的分配调用栈帧。</p>
+</section>
+<section id="s6" data-label="33.6 练习"><h2>33.6 练习</h2>
+<ol>
+<li><strong>基础</strong>　若只在原定义点各取一次 DF，主例中的 sum 会漏放哪个 φ？</li>
+<li><strong>手算</strong>　在边上同时执行 <code>a←b, b←c, c←a, d←a</code>。写出只用一个临时量的顺序，初值为 (1,2,3,4)。</li>
+<li><strong>迁移</strong>　若删除 H→X，能否只更新后继列表而保留所有分析？指出两个受影响的对象。</li>
+</ol>
+<details>
+<summary>参考答案</summary>
+<ol>
+<li>第一轮只发现 L。由 L 新产生的定义才能在第二轮发现 H。</li>
+<li>先做 d←a，因为旧 d 无人读取。再 t←a，a←b，b←c，c←t。终态 (2,3,1,1)。若在 a 被覆盖后才读它，d 或 c 就会出错。</li>
+<li>X 在原图中失去唯一入口，支配分析必须重新界定可达节点。原来存在的终止路径消失，后支配及循环出口信息也改变。更根本的问题是，普通输入下删除该边会改变程序语义，不能只凭图可更新就认定变换合法。</li>
+</ol>
+</details>
+<p><strong>对读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC19%E7%AB%A0-%E9%9D%99%E6%80%81%E5%8D%95%E8%B5%8B%E5%80%BC%E5%BD%A2%E5%BC%8F.md">虎书 19.1、19.6、19.7</a>给出边界、回译和函数式视角，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch6.md">龙书 6.2.4</a>引入命名，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch2.md">CodeGen 2.3</a>展示临界边和并行复制。</p>
+</section></article>
+    <nav class="pager"><a href="32.html"><small>上一章 · 第 32 章</small><strong>静态单赋值形式 SSA</strong></a><a href="34.html"><small>下一章 · 第 34 章</small><strong>编译优化的基本原则与正确性</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">33.1 找到支配失效的第一条边</a><a href="#s2" class="">33.2 为什么要迭代边界</a><a href="#s3" class="">33.3 沿支配树改名，沿 CFG 填空</a><a href="#s4" class="">33.4 改图时同步修复值</a><a href="#s5" class="">33.5 机器没有 φ 指令怎么办</a><a href="#s6" class="">33.6 练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/05-program-analysis/33.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 50 章　装载、动态链接与程序启动 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="50">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p8"><i data-i="back" aria-hidden="true"></i>第八篇　从目标文件到运行中的程序</a>
+    <h1><span>第 50 章</span>装载、动态链接与程序启动</h1>
+    <p>文件里的节怎样成为进程里的映射？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">50.1 两张表服务两种读者</a><a href="#s2" class="">50.2 主程序挪了，哪些数要跟着改</a><a href="#s3" class="">50.3 第一次调用和第二次调用</a><a href="#s4" class="">50.4 谁调用了 main</a><a href="#s5" class="">50.5 练习</a><a href="#s6" class="">延伸阅读</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>把上一章的可执行程序交给操作系统。文件里的 <code>main</code> 只有几条准备参数和调用的指令。谁给它安排第一只栈指针？文件中某个大数组只写了大小，程序读到的零又从哪里来？要回答这些问题，得从链接工具看到的节，转到进程看到的地址空间。</p>
+<p>本章选取遵循 ELF 约定、带动态解释器的常见类 Unix 程序来讨论。具体入口代码、库查找策略和参数寄存器由平台决定。裸机程序与静态链接的程序会省掉或改写其中一些步骤。</p>
+</section>
+<section id="s1" data-label="50.1 两张表服务两种读者"><h2>50.1 两张表服务两种读者</h2>
+<p>链接器要分别处理机器指令、常量、符号名和重定位，因而关注节头表。装载时先要知道的是哪些文件范围应出现在什么虚拟地址，以什么权限访问。程序头表提供这份信息。类型为 <code>PT_LOAD</code> 的条目描述可装载段，一个段可包含多个节。另一些条目用来找到解释器或动态信息。</p>
+<p>设有一个可整体平移的主程序，装载偏移 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo></mrow><annotation encoding="application/x-tex">B=</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span></span></span></span> <code>0x400000</code>，所有数字均为十六进制。为突出计算，只列两项可装载段。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>段</th>
+<th>文件偏移</th>
+<th>链接时虚拟地址</th>
+<th>文件长度</th>
+<th>内存长度</th>
+<th>权限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代码</td>
+<td><code>0x1000</code></td>
+<td><code>0x1000</code></td>
+<td><code>0x650</code></td>
+<td><code>0x650</code></td>
+<td>读、执行</td>
+</tr>
+<tr>
+<td>数据</td>
+<td><code>0x2000</code></td>
+<td><code>0x3000</code></td>
+<td><code>0x180</code></td>
+<td><code>0x300</code></td>
+<td>读、写</td>
+</tr>
+</tbody>
+</table></div>
+<p>数据段从文件位置 <code>0x2000</code> 起，但进入内存后从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>+</mo></mrow><annotation encoding="application/x-tex">B+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mord">+</span></span></span></span> <code>0x3000</code> 开始，即 <code>0x403000</code>。文件位置 <code>0x2050</code> 比段首多 <code>0x50</code>，所以对应虚拟地址 <code>0x403050</code>。直接对文件偏移加 B 会少算一整页。</p>
+<p>现在看数据段的尾巴。前 <code>0x180</code> 字节来自文件，对应区间 <code>[0x403000,0x403180)</code>。整个段延伸到 <code>0x403300</code> 之前，因此 <code>[0x403180,0x403300)</code> 必须初始化为零，总共 <code>0x180</code> 即 384 字节。这样就能为未写明初值的静态数组提供空间。局部自动变量没有因此获得统一的零初值。</p>
+<p>把图中标记的两个窄条对齐来看。相对于各自段首，它们的位置一样。沿内存一行继续向右，超过文件提供的长度以后才进入补零区。</p>
+<p><button id="fig-71" class="plate" type="button" data-zoom aria-label="放大插图 · 文件中的数据段映射到虚拟内存，后半段由装载过程补零"><img width="880" height="442" src="assets/images/50-load.svg" alt="文件中的数据段映射到虚拟内存，后半段由装载过程补零"><span><b>图 71</b>从一个文件段映射到一段更长的内存<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>若页面大小为 <code>0x1000</code>，两个段的虚拟地址与文件偏移在各自页面中的偏移相符。系统通常按页建立映射，实际页内容可以等访问时才进入物理内存。段描述的是程序应看到的内容和权限，不能由表中长度推断启动时已把每个字节读到内存。</p>
+</section>
+<section id="s2" data-label="50.2 主程序挪了，哪些数要跟着改"><h2>50.2 主程序挪了，哪些数要跟着改</h2>
+<p>假设主程序内部有一条 PC 相对引用，目标和字段都跟主程序平移。按上章的记号，</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false">(</mo><mi>S</mi><mo>+</mo><mi>B</mi><mo stretchy="false">)</mo><mo>+</mo><mi>A</mi><mo>−</mo><mo stretchy="false">(</mo><mi>P</mi><mo>+</mo><mi>B</mi><mo stretchy="false">)</mo><mo>=</mo><mi>S</mi><mo>+</mo><mi>A</mi><mo>−</mo><mi>P</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">(S+B)+A-(P+B)=S+A-P.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mord">.</span></span></span></span></span></div>
+<p>相对距离没有改变。这是位置无关代码（PIC）常利用的性质。若数据段里还有一个存放对象绝对地址的指针，目标相对主程序基准偏移 <code>0x3080</code>，运行时却必须写入 <code>0x403080</code>。指针没有减掉另一个同样移动的位置，不能自动抵消 B。</p>
+<p>再设求和函数改放在共享库里。库的装载偏移为 <code>0x700000</code>，定义位于库内虚拟地址 <code>0x1260</code>，最终地址就是 <code>0x701260</code>。主程序与库可以独立移动，两个偏移不一定相等。把这次引用留给运行时确定，比在生成主程序时猜测共享库放在哪里可靠。</p>
+</section>
+<section id="s3" data-label="50.3 第一次调用和第二次调用"><h2>50.3 第一次调用和第二次调用</h2>
+<p>可以把由本模块控制的一张表放在数据区，代码先用相对地址找到它，再取其中的目标地址。常见的全局偏移表（GOT）承担类似角色。许多 ELF 平台还在代码中安排过程链接表（PLT），让外部调用先到本模块的一小段跳转代码。下面用一种允许延迟绑定的简化情形演算。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>调用经过的位置</th>
+<th>求和函数对应表项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初始化以后</td>
+<td>尚未调用</td>
+<td>指向解析路径</td>
+</tr>
+<tr>
+<td>第一次调用</td>
+<td>主程序 → 跳转入口 → 动态链接器</td>
+<td>按符号与查找范围确定定义</td>
+</tr>
+<tr>
+<td>解析完成</td>
+<td>转交真正的求和函数</td>
+<td>已更新为 <code>0x701260</code></td>
+</tr>
+<tr>
+<td>第二次调用</td>
+<td>主程序 → 跳转入口 → 目标</td>
+<td>直接取既有结果</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一次解析期间必须保全原先传给被调用者的参数。对调用者而言，它仍像一次遵循原调用约定的普通函数调用。若在启动阶段就完成绑定，第一次调用也可以直接使用已经填好的地址。并非所有重定位都能等第一次调用才做，初始化期间马上要读取的数据指针尤其不能这样处理。具体平台还可能使用不同的间接调用机制。</p>
+<p>地址表减少了运行时改写共享指令页的需要，同时可能引入额外读取和间接跳转。若链接时已能保证某个目标限于模块内部，链接器又可能把间接引用改成直接相对引用。编译器和链接器能够利用的信息会随阶段增加。</p>
+</section>
+<section id="s4" data-label="50.4 谁调用了 main"><h2>50.4 谁调用了 main</h2>
+<p>把一个典型动态链接的 C 程序按时间顺序展开。</p>
+<ol>
+<li>系统识别可执行文件并安排初始进程状态。参数字符串、环境以及给启动代码的辅助信息按平台约定提供。程序头中的 <code>PT_INTERP</code> 指出所需的程序解释器。</li>
+<li>解释器也就是这里的动态链接器，先获得控制。它根据主程序的动态信息查找所需共享对象，建立必要的映射并完成当前必须完成的重定位。</li>
+<li>动态链接器和运行时按约定完成各自负责的初始化工作。控制到达主程序的入口，常见的入口符号叫 <code>_start</code>。启动代码整理参数和栈，与 C 运行时配合，使程序在合适的环境下调用 <code>main</code>。初始化函数的具体分工依平台而异。</li>
+<li><code>main</code> 构造数组，传地址和长度 4 给求和函数。求和函数返回 8，<code>main</code> 中的比较成立，返回 0。运行时处理正常退出时的清理工作，再将退出状态交给系统。</li>
+</ol>
+<p>这里有三个不同的“返回值”。8 是求和函数给调用者的值。0 是主程序给运行时的成功状态。终端没有显示数字，因为程序从未调用输出函数。很多初学者第一次跑完一个完全正确的程序，却因为屏幕空白而以为调用没发生。</p>
+<p>如果链接时报找不到 <code>sumPositive</code>，先查输入文件、符号绑定与库抽取。若程序能产生却在进 <code>main</code> 前报缺少共享对象，应查依赖名称、运行环境和动态库搜索路径。若能进入函数却拿到错误的 n，则回到调用约定和声明。把问题定位到正确阶段，比盲目调整优化选项有效。</p>
+</section>
+<section id="s5" data-label="50.5 练习"><h2>50.5 练习</h2>
+<ol>
+<li><strong>查表。</strong> 虚拟地址 <code>0x40317f</code> 对应什么文件偏移？<code>0x403180</code> 呢？</li>
+<li><strong>移动。</strong> 若主程序整体提高 <code>0x10000</code>，共享库位置保持，数据区那个内部绝对指针和求和函数表项各变成什么？主程序到自身跳转入口的相对距离呢？</li>
+<li><strong>迁移。</strong> 如果改为普通完全静态链接的程序，是否就可以省去栈、程序入口和 C 运行时初始化？</li>
+</ol>
+<details>
+<summary>从地址区间检查边界</summary>
+<ol>
+<li>第一项相对段首偏移 <code>0x17f</code>，文件偏移 <code>0x217f</code>。第二项恰是零填充区的首地址，在这个段内没有对应的初始化文件字节。</li>
+<li>内部指针变成 <code>0x413080</code>，表项所在的位置会移动，但它保存的目标仍是 <code>0x701260</code>。同模块内的相对距离不变。</li>
+<li>省去的是本例寻找共享对象和动态解析外部调用的路径。建立初始运行环境、把控制交给程序及其正常退出流程仍然需要相应安排。</li>
+</ol>
+</details></section>
+<section id="s6" data-label="延伸阅读"><h2>延伸阅读</h2>
+<p><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch1.md">龙书第 1 章</a> 与 <a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch7.md">龙书第 7 章</a> 提供工具链和运行时背景，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC6%E7%AB%A0-%E6%B4%BB%E5%8A%A8%E8%AE%B0%E5%BD%95.md">虎书第 6 章</a> 说明调用者与被调用者的责任。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/origin/inside-llvm-codegen-ch12.md">代码生成第 12 章</a> 的实验停在目标文件。本文装载部分另据 ELF 通用 ABI 的<a href="https://gabi.xinuos.com/elf/07-pheader.html">程序装载</a>和<a href="https://gabi.xinuos.com/elf/08-dynamic.html">动态链接</a>两章，具体 Linux 查找规则见 <a href="https://man7.org/linux/man-pages/man8/ld.so.8.html">ld.so 手册</a>。</p>
+</section></article>
+    <nav class="pager"><a href="49.html"><small>上一章 · 第 49 章</small><strong>汇编、符号、重定位与链接</strong></a><a href="51.html"><small>下一章 · 第 51 章</small><strong>堆内存管理与垃圾回收</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">50.1 两张表服务两种读者</a><a href="#s2" class="">50.2 主程序挪了，哪些数要跟着改</a><a href="#s3" class="">50.3 第一次调用和第二次调用</a><a href="#s4" class="">50.4 谁调用了 main</a><a href="#s5" class="">50.5 练习</a><a href="#s6" class="">延伸阅读</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/08-linking-and-loading/50.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

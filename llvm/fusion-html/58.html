@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 58 章　向量化与并行化 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="58">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p10"><i data-i="back" aria-hidden="true"></i>第十篇　现代编译器的进阶优化</a>
+    <h1><span>第 58 章</span>向量化与并行化</h1>
+    <p>把多次迭代合在一起，谁来处理余数？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">58.1 将控制选择变成数据选择</a><a href="#s2" class="">58.2 把一条累加链分为四条</a><a href="#s3" class="">58.3 有指针时，怎样知道各轮互不干扰</a><a href="#s4" class="">58.4 从四个通道到四个工作线程</a><a href="#s5" class="">58.5 什么时候值得启动并行工作</a><a href="#s6" class="">58.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>把四个数 3、−2、0、5 一次装进四个槽里，各自与零比较，先得到真、假、假、真。现在有四个条件，原来的 <code>if</code> 只会决定一次跳转，怎样让四个数各做各的选择？更麻烦的是，循环中只有一份 sum，四个位置又该怎样交回一个答案？</p>
+</section>
+<section id="s1" data-label="58.1 将控制选择变成数据选择"><h2>58.1 将控制选择变成数据选择</h2>
+<p>一条单指令多数据（SIMD）操作可以对一组元素执行同类计算，每个元素所在的位置叫通道（lane）。先设有 4 个通道，每个放一个 32 位整数。比较用有符号语义，产生的掩码是逐通道条件。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th style="text-align:right">通道 0</th>
+<th style="text-align:right">通道 1</th>
+<th style="text-align:right">通道 2</th>
+<th style="text-align:right">通道 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入 v</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">−2</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td><code>v &gt; 0</code></td>
+<td style="text-align:right">真</td>
+<td style="text-align:right">假</td>
+<td style="text-align:right">假</td>
+<td style="text-align:right">真</td>
+</tr>
+<tr>
+<td><code>select(mask,v,0)</code></td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td>与初始向量和相加</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">5</td>
+</tr>
+</tbody>
+</table></div>
+<p>把分支改写为选择的过程常称为 if-conversion。本例每个位置本来就要读取，未选中的备选值是常量零，提前准备没有问题。若 C 表达式改为 <code>p ? *p : 0</code>，在 p 为空时先执行加载再丢弃结果，就破坏了原程序的保护条件。逐通道选择只能决定留下哪个数据，不会撤销已经发生的访存。是否能用掩码访问，要看该操作对未启用通道有没有明确的“不访问”保证。</p>
+</section>
+<section id="s2" data-label="58.2 把一条累加链分为四条"><h2>58.2 把一条累加链分为四条</h2>
+<p>用长一点的数组演算两轮，取 <code>{3,-2,0,5, 4,7,-1,6, 2,-9}</code>。向量循环每次处理四项，四条部分和从零开始，分别收集下标模 4 相同的贡献。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>已处理</th>
+<th>取正后的四项</th>
+<th>更新后的四路和</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–3</td>
+<td>(3,0,0,5)</td>
+<td>(3,0,0,5)</td>
+</tr>
+<tr>
+<td>4–7</td>
+<td>(4,7,0,6)</td>
+<td>(7,7,0,11)</td>
+</tr>
+</tbody>
+</table></div>
+<p>四路合为一路称为水平归约。先把相邻两两相加，得 (14,11)，再加得 25。最后的 2 和 −9 用标量处理，最终结果是 27。下列伪代码使用数学整数表示下标，所有加载在范围内。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>i = 0
+acc = (0,0,0,0)
+while n - i &gt;= 4
+    v = load4(a+i)
+    acc = acc + select(v &gt; 0, v, (0,0,0,0))
+    i = i + 4
+s = horizontal_sum(acc)
+while i &lt; n
+    if a[i] &gt; 0
+        s = s + a[i]
+    i = i + 1
+return s</code></pre></div>
+<p>先顺着图中通道 1 往下看。它处理下标 1 和 5，贡献分别为 0 与 7。再沿斜线看这份 7 怎样进入总和。</p>
+<p><button id="fig-84" class="plate" type="button" data-zoom aria-label="放大插图 · 前八个元素分四路归约为 25，再加尾部两项的贡献得到 27"><img width="880" height="526" src="assets/images/58-lanes.svg" alt="前八个元素分四路归约为 25，再加尾部两项的贡献得到 27"><span><b>图 84</b>四路累加再做水平归约<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>为什么能拆？定义 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p_i=\max(a[i],0)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mopen">[</span><span class="mord mathnormal">i</span><span class="mclose">]</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mclose">)</span></span></span></span>。做完 k 组后，通道 r 中保持</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>A</mi><mi>r</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>q</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>p</mi><mrow><mn>4</mn><mi>q</mi><mo>+</mo><mi>r</mi></mrow></msub><mo separator="true">,</mo><mspace width="2em"/><mn>0</mn><mo>≤</mo><mi>r</mi><mo>&lt;</mo><mn>4.</mn></mrow><annotation encoding="application/x-tex">A_r=\sum_{q=0}^{k-1}p_{4q+r},\qquad 0\le r\lt 4.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.02778em;">r</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.2393em;vertical-align:-1.4032em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8361em;"><span style="top:-1.8829em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span><span class="mrel mtight">=</span><span class="mord mtight">0</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.4032em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span><span class="mbin mtight">+</span><span class="mord mathnormal mtight" style="margin-right:0.02778em;">r</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.</span></span></span></span></span></div>
+<p>开始 k 为零，各和为空。下一组恰给第 r 路加上 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mn>4</mn><mi>k</mi><mo>+</mo><mi>r</mi></mrow></msub></mrow><annotation encoding="application/x-tex">p_{4k+r}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span><span class="mbin mtight">+</span><span class="mord mathnormal mtight" style="margin-right:0.02778em;">r</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span>，所以关系继续成立。任一完整组内的下标除以 4 恰有唯一商余数，四路归约无重无漏。所有贡献非负，又已约定正数总和不超过 <code>INT_MAX</code>，因此每个分组和也在范围内。这个条件说明了为何本例的结合与重排合法。</p>
+<p>对普通浮点数，有限精度会改变结论。例如在舍入到最近的常见双精度下，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>20</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mo>−</mo><msup><mn>10</mn><mn>20</mn></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">10^{20}+(-10^{20})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span> 先抵消再加 1，结果是 1。若先算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><msup><mn>10</mn><mn>20</mn></msup><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-10^{20}+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">20</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>，小量在舍入时丢失，两大数再抵消得到 0。要求保持严格求值次序时，不能只拿实数加法的结合律作为依据。</p>
+<h3>余项并非总有四个可读位置</h3>
+<p>长度为 0 到 3 时，首个向量加载一次也不能发生。长度为 10 时，最后一个完整组从 4 开始。若从 8 再做一次普通四元素读，就越过了 9。可以使用上面的标量尾循环，也可以在目标支持时使用只读取有效地址的掩码加载。先做完整加载后再把最后两个通道清零不具有同样保证。</p>
+</section>
+<section id="s3" data-label="58.3 有指针时，怎样知道各轮互不干扰"><h2>58.3 有指针时，怎样知道各轮互不干扰</h2>
+<p>看 <code>for (int i=0; i&lt;n; ++i) y[i]=x[i]+1;</code>，假定加法不溢出。若两个区间不重叠，四个输入可以同时读，算完后再同时写。现在让 x 指向数组首项，y 指向同一数组的第二项，数组起初为 <code>{1,10,20,30,40}</code>，n 取 4。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">i</th>
+<th style="text-align:right">顺序程序本次读到</th>
+<th style="text-align:right">本次写入下一个元素</th>
+<th style="text-align:right">若四项预先读完，准备写入</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">11</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">21</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">31</td>
+</tr>
+</tbody>
+</table></div>
+<p>顺序结果为 <code>{1,2,3,4,5}</code>，成批读取会变成 <code>{1,2,11,21,31}</code>。真依赖距离为 1，恰落在向量组内部。编译器若无法静态排除这种情况，可以保留两套循环。运行时先判断所需访问范围是否肯定互不重叠，证明通过就执行向量版，否则回到原顺序。这叫循环版本化。实际范围检查还要考虑地址计算的表示与边界，不能随意用不相关对象的 C 指针作可移植的大小比较。</p>
+<p>不重叠是一个好用的充分条件。若 x 和 y 完全相同，每轮只读写自己的位置，也能成批进行。过于保守的检查可能放弃一次加速机会，正确性仍得以保留。</p>
+<p>除了把相邻迭代合为一组，还能在同一基本块中找几条独立而相似的标量语句，打包为向量操作。这称为超字级并行（SLP）。两种方法都要计入收集、重排、抽取和尾部处理成本。若四个输入分散在很远的地址，拼成一向量的代价可能已经超过节约的算术指令。</p>
+</section>
+<section id="s4" data-label="58.4 从四个通道到四个工作线程"><h2>58.4 从四个通道到四个工作线程</h2>
+<p>线程各有自己的指令流。给线程 r 分配连续区间</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mo fence="true">[</mo><mrow><mo fence="true">⌊</mo><mfrac><mrow><mi>r</mi><mi>n</mi></mrow><mi>P</mi></mfrac><mo fence="true">⌋</mo></mrow><mo separator="true">,</mo><mrow><mo fence="true">⌊</mo><mfrac><mrow><mo stretchy="false">(</mo><mi>r</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi>n</mi></mrow><mi>P</mi></mfrac><mo fence="true">⌋</mo></mrow><mo fence="true">)</mo></mrow><mo separator="true">,</mo><mspace width="1em"/><mn>0</mn><mo>≤</mo><mi>r</mi><mo>&lt;</mo><mi>P</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\left[\left\lfloor\frac{rn}{P}\right\rfloor,
+\left\lfloor\frac{(r+1)n}{P}\right\rfloor\right),\quad 0\le r\lt P.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">[</span></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size2">⌊</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mord mathnormal">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size2">⌋</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">⌊</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord mathnormal">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">⌋</span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mord">.</span></span></span></span></span></div>
+<p>相邻区间首尾相接，最左为 0，最右为 n。对十项输入和三个线程，区间是 [0,3)、[3,6)、[6,10)，各自的正数和为 3、16、8。等三份都完成，再合成 27。线程内部还可以继续向量化。</p>
+<p>若三个线程直接对同一个普通 C 整数执行 <code>sum += v</code>，两个线程可能都读到旧值 3，分别加 4 和 7，再相互覆盖。更严格地说，没有同步的冲突访问造成数据竞争，C 语义下不能靠列举几种交错来保证结果。用私有部分和，待线程完成后再归约，可以避开每次累加都去争同一位置。若频繁写入的多个私有槽挤在同一缓存行，不同核仍可能反复转移该行的写权限，这叫伪共享。尽量在局部寄存器中累加，最后再写一次，通常比逐项写回更合理。</p>
+<p>若迭代有依赖也不必放弃一切并行。假设网格里的点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>i</mi><mo separator="true">,</mo><mi>j</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(i,j)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">i</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mclose">)</span></span></span></span> 只依赖左邻和上邻，两者的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>+</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i+j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7429em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span></span></span></span> 均少一。按 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>+</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i+j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7429em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span></span></span></span> 从小到大划分波前，波前内部可以并行，相邻波前要确保依赖已完成。若每一条斜线都很短，同步时间可能反而主导总成本。</p>
+<p>把这个网格缩到四行四列，假定边界以外需要的数据已经给定。左图第 3 波有四个点，检查每一条进入双圈的箭头，它们都来自第 2 波。</p>
+<p><button id="fig-85" class="plate" type="button" data-zoom aria-label="放大插图 · 四乘四网格的七个波前和每一波可并行处理的点数"><img width="880" height="516" src="assets/images/58-wave.svg" alt="四乘四网格的七个波前和每一波可并行处理的点数"><span><b>图 85</b>按对角线启动并行波前<i data-i="expand" aria-hidden="true"></i></span></button></p>
+</section>
+<section id="s5" data-label="58.5 什么时候值得启动并行工作"><h2>58.5 什么时候值得启动并行工作</h2>
+<p>假设单线程总时间 100，其中 20 必须串行，余下 80 在四线程上理想平分，最低时间为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>+</mo><mn>80</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">20+80/4=40</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">80/4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">40</span></span></span></span>，加速比 2.5。若建立任务和合并另需 10，实际模型变成 50，只加速两倍。一般地，固定工作量与串行比例 f 下，忽略额外开销的 Amdahl 上界为</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>S</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo>≤</mo><mfrac><mn>1</mn><mrow><mi>f</mi><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>f</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>P</mi></mrow></mfrac><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">S(P)\le\frac{1}{f+(1-f)/P}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.2574em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span></div>
+<p>主例每个输入只作少量计算，很多线程同时读取时还可能先达到内存带宽上限。增加并行度的正确顺序是先证明依赖允许，再估计资源和额外开销，最后比较有代表性输入的实际时间。</p>
+</section>
+<section id="s6" data-label="58.6 练习"><h2>58.6 练习</h2>
+<ol>
+<li><strong>手算。</strong> 宽度为 4，n 分别为 0、3、4、11 时，完整组数与标量剩余项各为多少？</li>
+<li><strong>诊断。</strong> 把原循环换成前缀和，每轮把当前 s 写到 <code>out[i]</code>。能否照抄本章四路归约？</li>
+<li><strong>迁移。</strong> 串行比例 10%，其余部分理想并行。8 个线程的加速上界是多少？无限多线程呢？</li>
+</ol>
+<details>
+<summary>核对边界与运算顺序</summary>
+<ol>
+<li>依次为 (0,0)、(0,3)、(1,0)、(2,3)。首组都不满时不进入向量循环。</li>
+<li>不能。每个输出要包含此前全部通道的贡献，单通道只含同一余数的项。可以另做并行前缀扫描，先求各块内前缀，再求块之前的总量并补入。</li>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><mn>0.1</mn><mo>+</mo><mn>0.9</mn><mi mathvariant="normal">/</mi><mn>8</mn><mo stretchy="false">)</mo><mo>=</mo><mn>80</mn><mi mathvariant="normal">/</mi><mn>17</mn></mrow><annotation encoding="application/x-tex">1/(0.1+0.9/8)=80/17</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mopen">(</span><span class="mord">0.1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.9/8</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">80/17</span></span></span></span>，约 4.71。线程无限增多时理想上界为 10，尚未计入启动、同步和带宽限制。</li>
+</ol>
+</details></section>
+<section id="s7" data-label="延伸阅读"><h2>延伸阅读</h2>
+<p><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch11.md">龙书第 11 章</a> 提供并行性、依赖与同步的分析框架。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC20%E7%AB%A0-%E6%B5%81%E6%B0%B4%E5%92%8C%E8%B0%83%E5%BA%A6.md">虎书第 20 章</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC21%E7%AB%A0-%E5%AD%98%E5%82%A8%E5%B1%82%E6%AC%A1.md">虎书第 21 章</a> 讨论调度和存储限制，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/origin/inside-llvm-codegen-ch9.md">代码生成第 9 章</a> 第 9.6 节讨论控制到数据选择的转换。循环向量化与 SLP、归约和运行时指针检查可对照 <a href="https://releases.llvm.org/18.1.8/docs/Vectorizers.html">LLVM 18.1.8 自动向量化说明</a>。</p>
+</section></article>
+    <nav class="pager"><a href="57.html"><small>上一章 · 第 57 章</small><strong>循环交换、分块与仿射变换</strong></a><a href="59.html"><small>下一章 · 第 59 章</small><strong>现代编译器的架构与演进</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">58.1 将控制选择变成数据选择</a><a href="#s2" class="">58.2 把一条累加链分为四条</a><a href="#s3" class="">58.3 有指针时，怎样知道各轮互不干扰</a><a href="#s4" class="">58.4 从四个通道到四个工作线程</a><a href="#s5" class="">58.5 什么时候值得启动并行工作</a><a href="#s6" class="">58.6 练习</a><a href="#s7" class="">延伸阅读</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/10-advanced-optimization/58.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

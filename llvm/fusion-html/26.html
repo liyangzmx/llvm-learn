@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 26 章　数据流分析的基本思想 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="26">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p5"><i data-i="back" aria-hidden="true"></i>第五篇　编译器如何分析程序</a>
+    <h1><span>第 26 章</span>数据流分析的基本思想</h1>
+    <p>沿边传播的事实从哪来，到哪去？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">26.1 先把问题说成一句能判断真假的话</a><a href="#s2" class="">26.2 在块的两端各放一张纸</a><a href="#s3" class="">26.3 保守会损失什么</a><a href="#s4" class="">26.4 回到循环</a><a href="#s5" class="">26.5 练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>在第 25 章的 T 块末尾，若处理器正缺一个寄存器，能否丢掉 v？沿 T→L 走，答案是能，因为下轮重新读取数组。沿 T→P 走，答案却是不能，累加还要用这次读到的值。在跳转结果揭晓之前，编译器得替两种情况都做好准备。</p>
+<p>这类问题的共同点是，<strong>某个位置的答案取决于其他位置的事实怎样沿控制边传过来</strong>。收集并求解这些关系称为数据流分析（data-flow analysis）。</p>
+</section>
+<section id="s1" data-label="26.1 先把问题说成一句能判断真假的话"><h2>26.1 先把问题说成一句能判断真假的话</h2>
+<p>考虑一段短程序，假设所有参数非负且整数运算不会溢出。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">choose</span><span class="hljs-params">(<span class="hljs-type">int</span> x, <span class="hljs-type">int</span> c)</span> {
+    <span class="hljs-type">int</span> t = x + <span class="hljs-number">1</span>;          <span class="hljs-comment">// d1</span>
+    <span class="hljs-keyword">if</span> (c) t = <span class="hljs-number">7</span>;           <span class="hljs-comment">// d2</span>
+    <span class="hljs-keyword">return</span> t + <span class="hljs-number">1</span>;           <span class="hljs-comment">// U</span>
+}</code></pre></div>
+<p>在 U 前，可以问三个看起来很相近的问题。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>c 为假</th>
+<th>c 为真</th>
+<th>合并时怎样回答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>哪些赋值可能提供 t</td>
+<td>d1</td>
+<td>d2</td>
+<td>两者都可能</td>
+</tr>
+<tr>
+<td>t 是否一定为 7</td>
+<td>未必</td>
+<td>是</td>
+<td>无保证</td>
+</tr>
+<tr>
+<td>进入 U 时 t 的当前值还有用吗</td>
+<td>有</td>
+<td>有</td>
+<td>直接读到 t</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一行跟踪的是<strong>定义的身份</strong>。即使 x 恰为 6，两边算出的数值相同，d1 与 d2 仍是两条定义。第二行跟踪的是<strong>值的性质</strong>，不能仅凭一条路径把 t 替换成 7。第三行看的是下一步读写，根本不必知道 t 从哪里来。</p>
+<p>因此要独立选择两个维度。向前还是向后取决于证据在过去还是未来。取并还是取交取决于找到一条例证就够，还是需要每条路径都满足。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>找一条路径即可（may）</th>
+<th>每条路径都保证（must）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>从过去向未来</td>
+<td>到达定值</td>
+<td>可用表达式</td>
+</tr>
+<tr>
+<td>从未来向过去</td>
+<td>活跃变量</td>
+<td>预期表达式，在每条后续路径上都会先用原操作数求值</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里的方向是在编译时传递信息的方向。程序本身始终按照原来的指令顺序执行。</p>
+</section>
+<section id="s2" data-label="26.2 在块的两端各放一张纸"><h2>26.2 在块的两端各放一张纸</h2>
+<p>写 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">IN[B]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span></span></span></span> 表示刚进入 B 时的事实，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">OUT[B]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span></span></span></span> 表示刚离开时的事实。入口和出口永远按控制流命名。逆向分析只是先知道后者，再求前者。</p>
+<p>把 choose 分成 A（d1 和测试）、B（d2）、U（返回）。有三条边 A→B、A→U、B→U。只询问局部变量 t 的到达定值，函数开头没有 t 的定义。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>块</th>
+<th>入口事实</th>
+<th>块内动作</th>
+<th>出口事实</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">∅</mi></mrow><annotation encoding="application/x-tex">\varnothing</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6633em;vertical-align:-0.0817em;"></span><span class="mord amsrm">∅</span></span></span></span></td>
+<td>新建 d1</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><msub><mi>d</mi><mn>1</mn></msub><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{d_1\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">}</span></span></span></span></td>
+</tr>
+<tr>
+<td>B</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><msub><mi>d</mi><mn>1</mn></msub><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{d_1\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">}</span></span></span></span></td>
+<td>覆盖 d1，生成 d2</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><msub><mi>d</mi><mn>2</mn></msub><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{d_2\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">}</span></span></span></span></td>
+</tr>
+<tr>
+<td>U</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><msub><mi>d</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>d</mi><mn>2</mn></msub><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{d_1,d_2\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">}</span></span></span></span></td>
+<td>读取，无改写</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><msub><mi>d</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>d</mi><mn>2</mn></msub><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{d_1,d_2\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">}</span></span></span></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一行的并集并不声称一次执行中两个赋值都生效。它概括了多次可能执行。在真实输入到来之前，这张表已经能告诉优化器，不能仅看紧靠 U 的那条赋值。</p>
+<p>先用左图跟着 d1 和 d2 前进，再从右图的 U 沿两条路返回。B 要写入常量 7，不需要读旧 t，因此只有绕开 B 的路能把这份需求送回 A。</p>
+<p><button id="fig-37" class="plate" type="button" data-zoom aria-label="放大插图 · 向前从定义追踪到 U，向后从 U 追踪对 t 的需求。经过 B 时旧 t 会被重新赋值截断，A 直达 U 的路径仍保留这份需求。"><img width="880" height="500" src="assets/images/26-direction.svg" alt="向前从定义追踪到 U，向后从 U 追踪对 t 的需求。经过 B 时旧 t 会被重新赋值截断，A 直达 U 的路径仍保留这份需求。"><span><b>图 37</b>同一条边，信息能向两个方向传递<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>把合并称为 merge，把穿过一个块时事实的变化称为传递函数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">f_B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>。在向前问题中先汇合前驱出口，再穿过本块。</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><msub><mrow><mi mathvariant="normal">merge</mi><mo>⁡</mo></mrow><mrow><mi>P</mi><mo>∈</mo><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></msub><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>P</mi><mo stretchy="false">]</mo><mo separator="true">,</mo><mspace width="2em"/><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><msub><mi>f</mi><mi>B</mi></msub><mo stretchy="false">(</mo><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">IN[B]=\operatorname{merge}_{P\in pred(B)}OUT[P],
+\qquad OUT[B]=f_B(IN[B]).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1691em;vertical-align:-0.4191em;"></span><span class="mop"><span class="mop"><span class="mord mathrm">merge</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2809em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight">p</span><span class="mord mathnormal mtight">re</span><span class="mord mathnormal mtight">d</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span><span class="mclose mtight">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4191em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mclose">]</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">])</span><span class="mord">.</span></span></span></span></span></div>
+<p>在向后问题中从所有后继入口汇合，再把本块从后向前走一遍。比如 B 会重写 t，U 需要的新 t 不能因此变成对 B 之前旧 t 的需求。</p>
+</section>
+<section id="s3" data-label="26.3 保守会损失什么"><h2>26.3 保守会损失什么</h2>
+<p>若静态图中有路径，是否总能选到某个输入走通？读下面的 C 片段。假设 c 是不变的局部参数，x、y 已初始化。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">if</span> (c) x = <span class="hljs-number">1</span>;
+<span class="hljs-keyword">if</span> (!c) y = x;</code></pre></div>
+<p>普通 CFG 允许连续走过「写 x」和「读 x」两条真边。但前者要求 c 非零，后者要求 c 为零，任何一次执行都不可能同时满足。只按图合并的到达定值分析可能报告这次写能到达第二次读。</p>
+<p>对于可能性问题，多报会让某些删除机会溜走，漏报则可能删掉有用的值。对于保证性问题，方向相反，缺少证据就得放弃保证。保守性的含义由优化准备如何使用答案决定。</p>
+<p>为什么不为每个路径条件都保留一份独立答案？若有 k 个先后排列的二选一分支，路径组合可以多到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">2^k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span></span></span></span></span></span></span></span>。精确跟踪输入关系有成本。实际分析经常只在关键位置区分路径，其他位置提前合并。第 36 章将用常量条件排除一些边。</p>
+</section>
+<section id="s4" data-label="26.4 回到循环"><h2>26.4 回到循环</h2>
+<p>正数求和中的 H 同时接受 E 和 L 的信息。想先算 H 就得知道 L，想先算 L 又得穿过 H。一条直线的处理顺序不再存在。可以先给未知答案一个起点，再反复沿边更新，直到所有局部关系同时成立。下一章先算具体集合，再讨论为何这样做有效。</p>
+</section>
+<section id="s5" data-label="26.5 练习"><h2>26.5 练习</h2>
+<ol>
+<li><strong>基础</strong>　「此处的指针是否可能指向 a」应当采用哪种量词？「读它一定不会越界」呢？</li>
+<li><strong>演算</strong>　把 choose 的 B 改成 <code>t = t + 2</code>，d2 仍为赋值编号。B 的出口定值与入口活跃性各有什么变化？</li>
+<li><strong>分析</strong>　在两个条件之间插入 <code>c = !c</code>，上节的不可行路径还不可行吗？</li>
+</ol>
+<details>
+<summary>解答与检查思路</summary>
+<ol>
+<li>指向 a 只要一个见证。保证不越界则需所有可能访问都安全，包含不同的对象与偏移。</li>
+<li>B 出口仍只有 d2，旧定义被覆盖。B 在覆盖前先读 t，所以旧 t 在 B 入口变为活跃。一个赋值可以同时影响两种方向的信息。</li>
+<li>若最初 c 非零，第一次赋值执行，翻转后 c 为 0，第二个条件也成立。把两个不同程序点上的 c 无条件看作同一个值，会错误排除可行路径。</li>
+</ol>
+</details>
+<p><strong>对读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC17%E7%AB%A0-%E6%95%B0%E6%8D%AE%E6%B5%81%E5%88%86%E6%9E%90.md">虎书 17.1–17.2</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch9.md">龙书 9.2</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch3.md">CodeGen 3.2</a>分别从四元式、路径和抽象框架引入分析。</p>
+</section></article>
+    <nav class="pager"><a href="25.html"><small>上一章 · 第 25 章</small><strong>基本块与控制流图</strong></a><a href="27.html"><small>下一章 · 第 27 章</small><strong>到达定值、活跃变量与可用表达式</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">26.1 先把问题说成一句能判断真假的话</a><a href="#s2" class="">26.2 在块的两端各放一张纸</a><a href="#s3" class="">26.3 保守会损失什么</a><a href="#s4" class="">26.4 回到循环</a><a href="#s5" class="">26.5 练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/05-program-analysis/26.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

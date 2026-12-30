@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 2 章　编译器的结构与工作流程 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="02">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p1"><i data-i="back" aria-hidden="true"></i>第一篇　走进编译器</a>
+    <h1><span>第 2 章</span>编译器的结构与工作流程</h1>
+    <p>一个名字在不同阶段各代表什么？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">2.1 一行代码穿过哪些接口</a><a href="#s2" class="">2.2 为什么费力造一个中间层</a><a href="#s3" class="">2.3 一次扫描、一趟变换、一个阶段</a><a href="#s4" class="">2.4 弄清报错发生在哪个边界</a><a href="#s5" class="">练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>请看 <code>sum = sum + a[i];</code> 中两次出现的 sum。词法分析器认出它们的拼写相同。语义分析器查明它们指向同一个局部变量。生成代码时，右边要读旧值，左边要接收新值。将来分配寄存器时，旧值和新值可能先后放在同一只寄存器中。四个问题都涉及 sum，回答问题需要的证据却一层层增加。</p>
+</section>
+<section id="s1" data-label="2.1 一行代码穿过哪些接口"><h2>2.1 一行代码穿过哪些接口</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>交给下一步的东西</th>
+<th>用这行代码做观察</th>
+<th>出错时能回答什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>预处理后的记号序列</td>
+<td>展开宏、合并头文件后的语境</td>
+<td>看见的标识符是否已被宏替换</td>
+</tr>
+<tr>
+<td>词法单元流 token</td>
+<td>标识符、等号、标识符、加号、标识符、左右方括号与下标、分号</td>
+<td>字符串有没有结束</td>
+</tr>
+<tr>
+<td>语法结构</td>
+<td>赋值右侧是一棵加法树，右孩子为下标访问</td>
+<td>两个右操作数之间是否少了运算符</td>
+</tr>
+<tr>
+<td>带绑定与类型的树</td>
+<td>a 为指向 int 的指针，i 是整数，左边可以写</td>
+<td>当前作用域里的 a 能否这样取下标</td>
+</tr>
+<tr>
+<td>中间表示 IR</td>
+<td>算地址、读元素、加法、把结果传给后继</td>
+<td>哪次定义提供了这里的值</td>
+</tr>
+<tr>
+<td>机器级表示</td>
+<td>选择可编码的取数与加法，安排临时位置</td>
+<td>这条指令允许哪类寄存器</td>
+</tr>
+<tr>
+<td>目标文件</td>
+<td>机器码与符号等记录</td>
+<td>哪些地址需要链接时确定</td>
+</tr>
+</tbody>
+</table></div>
+<p>C 的预处理本身就要先切分预处理记号，宏展开后再形成供分析使用的词法单元。表内分行便于观察接口。预处理、词法、语法及语义工作通常归在前端。以 IR 为对象的分析和变换构成中端的主要内容。把计算映射到某种机器并发射指令属于后端。链接器还有自己的输入格式和职责。日常用一条 <code>clang</code> 命令就能完成多步，是因为驱动程序替我们组合了工具。</p>
+</section>
+<section id="s2" data-label="2.2 为什么费力造一个中间层"><h2>2.2 为什么费力造一个中间层</h2>
+<p>设两种语言都能写整数加法，目标有三种处理器。若每个组合分别处理整条翻译链，要维护六种组合。若能同意一门公共表示，就有两套生成接口和三套消费接口。推广到 m 种语言和 n 类机器，组合数量从乘积走向和。</p>
+<p><button id="fig-02" class="plate" type="button" data-zoom aria-label="放大插图 · 两个前端产生公共表示，三套后端可以分别读取它"><img width="880" height="384" src="assets/images/02-interfaces.svg" alt="两个前端产生公共表示，三套后端可以分别读取它"><span><b>图 02</b>公共接口怎样减少重复实现<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>这笔账只计算接口，不能拿它估工期。假想语言 A 规定整数溢出时截断，语言 B 规定抛出异常。把二者都无条件翻译成一条只保留低位的加法会丢掉 B 的异常。前端可以给 B 生成“求和并检测溢出，若溢出则转入异常处理”的结构。后端若有现成指令，可以合起来实现。<strong>公共接口的价值在于让后面看不见源语言的阶段仍有足够信息做对事。</strong></p>
+<p>再看反方向。已知整数下标还不足以确定元素地址，目标数据布局决定类型大小和对齐。即使还在中端，也可能要查询目标属性。把三段画成边界，方便分工，但不能推断信息只沿一条直线流动。</p>
+</section>
+<section id="s3" data-label="2.3 一次扫描、一趟变换、一个阶段"><h2>2.3 一次扫描、一趟变换、一个阶段</h2>
+<p>语法分析器每缺一个词就向词法分析器索取，两者交错工作，一次读入文件便可完成两个概念阶段。相反，若先把 <code>x = 2</code> 的值传播到 <code>y = x + 3</code>，才能把加法折叠成 5。折叠后原来保存 2 的语句可能再也没人使用，还要做一次删除。一个优化阶段就有理由包含多趟处理。</p>
+<p>LLVM 常用 Pass 表示作用于模块、函数或循环等单位的工作。有的只计算信息，例如哪些块可以从入口到达。有的会修改程序。考虑这张小表。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>从入口出发的边</th>
+<th>算得可达</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>条件还未知</td>
+<td>E→T、E→F、T→X、F→X</td>
+<td>E、T、F、X</td>
+</tr>
+<tr>
+<td>已知条件为真并删除 E→F</td>
+<td>E→T、T→X、F→X</td>
+<td>E、T、X</td>
+</tr>
+</tbody>
+</table></div>
+<p>若第二趟仍拿第一行的可达集合回答问题，F 便会被错误保留。真实流水线要知道一个变换保留了哪些分析结果，需要更新或丢弃哪些。即使变换本身只有一行，维护这个约定也可能是主要工作量。</p>
+</section>
+<section id="s4" data-label="2.4 弄清报错发生在哪个边界"><h2>2.4 弄清报错发生在哪个边界</h2>
+<p><code>a[i + ]</code> 缺右操作数，语法分析阶段就能指出位置。<code>int a; a[i]</code> 的括号完整，却没有可下标的对象，需要语义信息。若只声明了 <code>int readValue(void);</code> 并正常调用，前端可按声明检查，生成目标文件也可能成功。直到生成可执行文件时，链接器仍找不到实际定义，才会报错。遇到最后一种情形，反复改括号当然毫无帮助。</p>
+<p>读工具输出时，不妨总写下三件事。上一步给了什么保证，这一步新增了什么事实，下一步可以据此做什么。后面的记号会变，这三个问题始终有用。</p>
+</section>
+<section id="s5" data-label="练习"><h2>练习</h2>
+<ol>
+<li>基础。<code>total</code> 与 <code>Total</code> 的区别能在词法层观察吗？确定它们分别绑定谁还需要什么？</li>
+<li>演算。四种源语言、五套目标，各加一种之后，直接组合与公共接口各增加多少？</li>
+<li>迁移。把所有变量逐一改名而不改变任何控制边，能否保留刚才的可达集合？哪些缓存可能失效？</li>
+</ol>
+<details>
+<summary>答案与理由</summary>
+<ol>
+<li>C 区分大小写，拼写不同。绑定还要看每个位置可见的声明、所属名字空间和作用域。</li>
+<li>直接组合从 20 到 30，多 10 个。公共接口从 9 到 11，多 2 个。原有组合仍需做兼容性测试。</li>
+<li>若确实只改显示名并保持块身份和边，路径集合未变，可达性有效。以拼写为键的名字查找、调试信息或打印缓存可能需要更新。若所谓改名引发遮蔽，就已违反前提。</li>
+</ol>
+</details>
+<p><strong>阅读线索</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC1%E7%AB%A0-%E7%BB%AA%E8%AE%BA.md">虎书 §1.1</a>的模块与接口、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch1.md">龙书 §1.2</a>的阶段与趟、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-appendix-c.md">CodeGen 附录 C</a>的 Pass 组织可以连起来读。</p>
+</section></article>
+    <nav class="pager"><a href="01.html"><small>上一章 · 第 1 章</small><strong>程序是如何运行起来的</strong></a><a href="03.html"><small>下一章 · 第 3 章</small><strong>从一段简单程序看完整的编译过程</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">2.1 一行代码穿过哪些接口</a><a href="#s2" class="">2.2 为什么费力造一个中间层</a><a href="#s3" class="">2.3 一次扫描、一趟变换、一个阶段</a><a href="#s4" class="">2.4 弄清报错发生在哪个边界</a><a href="#s5" class="">练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/01-introduction/02.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

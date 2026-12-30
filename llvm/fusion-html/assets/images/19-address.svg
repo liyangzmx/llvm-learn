@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 368" role="img" aria-labelledby="g19-address-title g19-address-desc">
+<title id="g19-address-title">地址和一次读取有不同的含义</title>
+<desc id="g19-address-desc">a 和 i 保持不变时，多次计算同一地址可以得到同一位置。向该处写入新数据之后，两次读取的结果不同。</desc>
+<defs>
+<marker id="g19-address-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="368" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">地址保持不变，内容可以变化</text>
+<text x="200" y="100" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">第一次读取</text>
+<text x="62.0" y="144" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">4096</text>
+<rect x="20.0" y="158" width="84" height="60" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="62.0" y="195" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">3</text>
+<text x="154.0" y="144" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">4100</text>
+<rect x="112.0" y="158" width="84" height="60" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="154.0" y="195" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">−2</text>
+<text x="246.0" y="144" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">4104</text>
+<rect x="204.0" y="158" width="84" height="60" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="246.0" y="195" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">0</text>
+<text x="338.0" y="144" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">4108</text>
+<rect x="296.0" y="158" width="84" height="60" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="338.0" y="195" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">5</text>
+<path d="M246 220 L246 248" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g19-address-arrow)"/>
+<text x="246" y="276" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">读出 0</text>
+<text x="680" y="100" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">写入后再读取</text>
+<text x="542.0" y="144" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">4096</text>
+<rect x="500.0" y="158" width="84" height="60" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="542.0" y="195" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">3</text>
+<text x="634.0" y="144" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">4100</text>
+<rect x="592.0" y="158" width="84" height="60" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="634.0" y="195" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">−2</text>
+<text x="726.0" y="144" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">4104</text>
+<rect x="684.0" y="158" width="84" height="60" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="726.0" y="195" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">7</text>
+<text x="818.0" y="144" text-anchor="middle" style="fill:#2d3142" class="code" font-size="16" font-weight="400">4108</text>
+<rect x="776.0" y="158" width="84" height="60" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="818.0" y="195" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">5</text>
+<path d="M726 220 L726 248" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g19-address-arrow)"/>
+<text x="726" y="276" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">读出 7</text>
+<path d="M392 188 L488 188" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g19-address-arrow)"/>
+<text x="440" y="168" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="18" font-weight="600">写入 7</text>
+<path d="M32 308 L848 308" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="344" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">两边的指针都指向 4104。若能证明中途没有改写，才有机会复用第一次读取的值。</text>
+</svg>

@@ -1,0 +1,357 @@
+(() => {
+'use strict'
+const $=(q,root=document)=>root.querySelector(q), all=(q,root=document)=>Array.from(root.querySelectorAll(q))
+const paths={
+ back:'M20 12H4m7-7-7 7 7 7', next:'M4 12h16m-7-7 7 7-7 7',
+ search:'M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',
+ menu:'M3 6h18M3 12h18M3 18h18', x:'M5 5l14 14M5 19 19 5',
+ expand:'M14 3h7v7m0-7-7 7M10 21H3v-7m0 7 7-7',
+ screen:'M3 4h18v13H3zM12 17v4m-4 0h8M10 8l5 2.5L10 13z',
+ play:'M6 3.5v17L20 12z',pause:'M8 5v14M16 5v14',replay:'M3 3v6h6M3 9a9 9 0 1 1 0 7',
+ copy:'M8 8h12v13H8zM15 5V3H4v13h1', moon:'M20.4 14A9 9 0 0 1 10 3.6 9 9 0 1 0 20.4 14Z',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6M18.4 18.4 20 20M4 20l1.6-1.6M18.4 5.6 20 4'
+}
+const image=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`
+const ic=k=>`<i data-i="${k}" aria-hidden="true">${image(k)}</i>`
+all('[data-i]').forEach(i=>i.innerHTML=image(i.dataset.i))
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function save(k,v){try{localStorage.setItem('yang-'+k,v)}catch{}}
+function load(k){try{return localStorage.getItem('yang-'+k)}catch{return null}}
+const html=document.documentElement, reader=$('.reading'), stage=$('#stage'), search=$('#search')
+function theme(name){
+  html.dataset.theme=name
+  $('#theme').innerHTML=ic(name==='dark'?'sun':'moon')
+}
+theme(html.dataset.theme||'light')
+$('#theme').onclick=()=>{
+  theme(html.dataset.theme==='dark'?'light':'dark');save('theme',html.dataset.theme)
+}
+$('#menu').onclick=e=>e.currentTarget.setAttribute('aria-expanded',$('.mast').classList.toggle('open'))
+$('.mast nav').onclick=()=>{$('.mast').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')}
+const num=reader?.dataset.id
+if(/^\d\d$/.test(num))save('chapter',num)
+const last=load('chapter')
+if($('#resume')&&last&&+last>=1&&+last<=59&&/^\d\d$/.test(last)){
+  $('#resume').href=last+'.html'; $('#resume span').textContent='继续读第 '+Number(last)+' 章'
+}
+const sizes=[16,18,20,22]
+let size=Number(load('size'))||0
+function resize(){
+  if(sizes.includes(size))html.style.setProperty('--font',size+'px')
+  if($('[data-size] b'))$('[data-size] b').textContent=size||'A'
+}
+resize()
+if($('[data-size]'))$('[data-size]').onclick=()=>{
+  size=size?sizes[(sizes.indexOf(size)+1)%sizes.length]:20
+  save('size',size);resize()
+}
+const items=all('.parts a,aside nav a').map(a=>[a,document.getElementById(a.hash.slice(1))])
+function scrollState(){
+  if(stage.open)return
+  const bottom=html.scrollHeight-innerHeight
+  if(reader)$('#progress').style.width=(bottom>0?Math.min(100,scrollY/bottom*100):0)+'%'
+  const current=items.filter(([,s])=>s&&s.getBoundingClientRect().top<130).at(-1)||items[0]
+  for(const [a] of items)a.classList.toggle('active',a===current?.[0])
+}
+window.addEventListener('scroll',scrollState,{passive:true})
+window.addEventListener('load',scrollState)
+scrollState()
+all('.local-mobile a').forEach(a=>a.onclick=()=>a.parentNode.open=false)
+all('[data-copy]').forEach(b=>b.onclick=async()=>{
+  const pre=$('pre',b.closest('.listing'))
+  try{await navigator.clipboard.writeText(pre.textContent); b.textContent='已复制'}
+  catch{
+    const s=getSelection(), r=document.createRange(); r.selectNodeContents(pre);s.removeAllRanges();s.addRange(r)
+    b.textContent='已选中，请复制'
+  }
+  setTimeout(()=>b.innerHTML=ic('copy')+'复制',2000)
+})
+all('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+for(const d of [search,$('#zoom')]) d.addEventListener('click',e=>{
+  const r=d.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()
+})
+all('[data-zoom]').forEach(b=>b.onclick=()=>{
+  const img=$('img',b),d=$('#zoom')
+  $('img',d).src=img.src;$('img',d).alt=img.alt;$('p',d).textContent=img.alt
+  d.classList.toggle('grayscale',!!$('.gallery.grayscale'))
+  d.showModal();d.scrollTo(0,0)
+})
+if($('.gallery')){
+  const g=$('.gallery'),pics=all('figure',g)
+  $('.gallery-tools input[type=search]').oninput=e=>{
+    const term=e.target.value.trim().toLowerCase(),ch=term.match(/^(?:第\s*)?(\d{1,2})\s*章?$/)
+    for(const f of pics)f.hidden=ch?+ch[1]!==+f.dataset.ch:!(f.textContent+$('img',f).alt).toLowerCase().includes(term)
+    const count=pics.filter(f=>!f.hidden).length
+    $('output').textContent=count+' 幅';$('[data-print]').disabled=!count
+  }
+  $('.gallery-tools input[type=checkbox]').onchange=e=>g.classList.toggle('grayscale',e.target.checked)
+  $('[data-print]').onclick=async()=>{
+    await Promise.all(all('figure:not([hidden]) img').map(img=>{img.loading='eager';return img.decode()}));window.print()
+  }
+}
+if($('.sketch')){
+  let step=0
+  const labels=['先看运算顺序','4 × 2 得到 8','3 + 8 得到 11']
+  function paint(){
+    $('.sketch').dataset.step=step
+    $('.sketch-ctrl span').innerHTML='<b>0'+(step+1)+' / 03</b>　'+labels[step]
+    $('.root text').textContent=step===2?'11':'+'
+    $('.left text').textContent=step?'3':'s';$('.product text').textContent=step?'8':'×'
+    $('.operands text:last-child').textContent=step?'2':'x'
+    $('[data-cover="-1"]').disabled=!step
+    const end=$('[data-cover="1"]')
+    end.innerHTML=ic(step===2?'replay':'next')
+    end.setAttribute('aria-label',step===2?'重新开始':'下一步')
+  }
+  all('[data-cover]').forEach(b=>b.onclick=()=>{step=(step+ +b.dataset.cover+3)%3;paint()})
+  paint()
+}
+// Search title, section and body without fetch(), including under file://.
+const input=$('input',search),results=$('#results')
+let selected=0
+function find(){
+  const term=input.value.trim().toLowerCase()
+  const chapter=term.match(/^(?:第\s*)?(\d\d?)\s*章?$/)
+  const match=s=>s.toLowerCase().indexOf(term)
+  const mark=s=>{
+    const i=match(s)
+    if(!term||i<0)return esc(s)
+    return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+term.length))+'</mark>'+esc(s.slice(i+term.length))
+  }
+  const hits=[]
+  for(const [url,name,label,text] of window.bookIndex){
+    const pos=match(text)
+    const score=chapter? (+name.slice(0,2)===+chapter[1]?4:0):
+      (!term?(label==='开篇'&&/^(01|07|13|28|32|45|57) /.test(name)?1:0):
+      match(name)>=0?3:match(label)>=0?2:pos>=0?1:0)
+    if(score)hits.push({score,url,name,label,snippet:text.slice(Math.max(0,pos-14),Math.max(0,pos)+47)})
+  }
+  selected=0
+  results.innerHTML=hits.sort((a,b)=>b.score-a.score).slice(0,45).map((h,i)=>
+    `<a href="${h.url}" class="${i===0?'selected':''}"><strong>${mark(h.name)}</strong>　${mark(h.label)}<small>${mark(h.snippet)}…</small></a>`
+  ).join('')||'<p>没有匹配结果。试试「闭包」「SSA」或章号。</p>'
+  results.scrollTop=0
+}
+results.onclick=e=>{if(e.target.closest('a'))search.close()}
+input.oninput=find
+$('[data-search]').onclick=()=>{search.showModal();input.focus();input.select();find()}
+search.onkeydown=e=>{
+  if(e.isComposing||!['ArrowDown','ArrowUp','Enter'].includes(e.key)||e.target!==input)return
+  const a=all('a',results)
+  if(!a.length)return
+  e.preventDefault()
+  if(e.key==='Enter'){a[selected].click();return}
+  a[selected].classList.remove('selected')
+  selected=(selected+(e.key==='ArrowDown'?1:-1)+a.length)%a.length
+  a[selected].classList.add('selected');a[selected].scrollIntoView({block:'nearest'})
+}
+
+
+// The projector has two tracks: the selected algorithm case or a full chapter.
+let presentation=null,player=null,lesson=null,restore=null,ownsFullscreen=false
+const button=(name,title,glyph,primary=false)=>`<button type="button" data-${name}${primary?' class="primary"':''}>${glyph?ic(glyph):''}${title}</button>`
+function project(title,controller,restoreView){
+  player?.stop()
+  presentation=controller;restore=restoreView
+  stage.innerHTML=`<div class="stage-top"><span>${esc(title)}</span><div class="stage-tools">${button('full','全屏','expand')}${button('quit','退出','x')}</div></div>`
+  const full=$('[data-full]',stage)
+  full.hidden=!document.fullscreenEnabled
+  full.onclick=async()=>{
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen()
+      else {
+        // Dialogs themselves cannot be fullscreen elements. Project the document.
+        await document.documentElement.requestFullscreen()
+        ownsFullscreen=true
+      }
+    }catch{full.hidden=true}
+  }
+  $('[data-quit]',stage).onclick=()=>stage.close()
+}
+document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement)ownsFullscreen=false
+  const b=$('[data-full]',stage)
+  if(b)b.innerHTML=ic('expand')+(document.fullscreenElement?'退出全屏':'全屏')
+})
+stage.addEventListener('close',()=>{
+  if(ownsFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})
+  player?.stop()
+  restore?.();restore=null;presentation=null;stage.replaceChildren()
+  if(location.hash==='#play'){
+    location.replace('#demo')
+    $('#demo')?.scrollIntoView({block:'start'})
+  }
+})
+const clamp=(x,n)=>Math.max(0,Math.min(x,n-1))
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function sceneChange(box,content,animate){
+  // Move a uniquely labelled object from its previous coordinate, never animate duplicated labels.
+  function labels(){
+    const map=new Map()
+    for(const el of all('svg text',box)){
+      const key=el.textContent.trim()
+      map.set(key,map.has(key)?null:el)
+    }
+    return map
+  }
+  const before=labels()
+  box.innerHTML=content
+  if(!animate||reduced.matches)return
+  for(const [key,el] of labels()){
+    const old=before.get(key)
+    if(!old||!el||el.hasAttribute('transform')||old.hasAttribute('transform'))continue
+    const dx=+old.getAttribute('x')-el.getAttribute('x'),dy=+old.getAttribute('y')-el.getAttribute('y')
+    if(Math.hypot(dx,dy)>8&&Math.hypot(dx,dy)<260){
+      el.animate([{transform:`translate(${dx}px,${dy}px)`,opacity:.5},{transform:'none',opacity:1}],{duration:320,easing:'ease-out'})
+    }
+  }
+}
+window.lessonDemo=data=>{
+  lesson=data
+  const host=$('#demo')
+  host.tabIndex=0
+  host.setAttribute('role','region')
+  host.setAttribute('aria-label',data.title+'。左右键逐步演示。')
+  host.innerHTML=`<div class="demo-head"><div><small>互动演示</small><h3>${esc(data.title)}</h3></div>
+    <button type="button" class="present">${ic('screen')}放映</button></div>
+    <div class="demo-intro">${esc(data.intro)}</div>
+    <div class="variants" role="group" aria-label="演示案例">${data.cases.map((c,i)=>`<button type="button" data-case="${i}">${esc(c.label)}</button>`).join('')}</div>
+    <button class="scene-size" aria-pressed="false">放大推演图</button>
+    <div class="scene" tabindex="0" aria-label="推演图"></div>
+    <div class="step-caption" aria-live="polite" aria-atomic="true"><div class="step-head"><strong></strong><b></b></div><span></span></div>
+    <div class="demo-ctrl"><div class="rail"><input type="range" min="1" value="1" aria-label="定位到演示步骤"></div>
+      <div class="buttons">${button('run','播放','play')}<select aria-label="播放速度"><option value="5600">0.5×</option><option value="2800" selected>1×</option><option value="1400">2×</option></select></div>
+      <div class="buttons">${button('prev','上一步','back')}${button('next','下一步','next',true)}</div></div>`
+  let choice=0,index=0,timer=null
+  const magnify=$('.scene-size',host)
+  magnify.onclick=()=>{
+    const zoomed=host.classList.toggle('magnified')
+    magnify.setAttribute('aria-pressed',String(zoomed))
+    magnify.textContent=zoomed?'恢复全图 · 左右滑动查看':'放大推演图'
+    if(!zoomed)$('.scene',host).scrollLeft=0
+  }
+  const run=$('[data-run]',host),speed=$('select',host),prev=$('[data-prev]',host),next=$('[data-next]',host),rail=$('input',host)
+  const steps=()=>data.cases[choice].steps
+  function status(){
+    run.innerHTML=timer?ic('pause')+'暂停':index===steps().length-1?ic('replay')+'重播':ic('play')+'播放'
+  }
+  function stop(){clearInterval(timer);timer=null;status()}
+  function show(n,animate=true){
+    const count=steps().length
+    index=clamp(n,count)
+    const s=steps()[index]
+    for(const b of all('[data-case]',host))b.setAttribute('aria-pressed',String(+b.dataset.case===choice))
+    sceneChange($('.scene',host),s.html,animate)
+    $('.step-head strong',host).textContent=s.title
+    $('.step-head b',host).textContent=(index+1)+' / '+count
+    $('.step-caption>span',host).textContent=s.note
+    rail.max=count;rail.value=index+1
+    prev.disabled=!index;next.disabled=index===count-1
+    if(next.disabled)stop()
+    status()
+  }
+  function move(by){stop();show(index+by)}
+  function play(){
+    if(timer){stop();return}
+    if(index===steps().length-1)show(0,false)
+    timer=setInterval(()=>show(index+1),+speed.value);status()
+  }
+  all('[data-case]',host).forEach(b=>b.onclick=()=>{
+    stop();choice=+b.dataset.case;show(0,false);$('.scene',host).scrollLeft=0
+  })
+  speed.onchange=()=>{if(timer){stop();play()}}
+  prev.onclick=()=>move(-1);next.onclick=()=>move(1);run.onclick=play
+  rail.oninput=()=>{stop();show(+rail.value-1,false)}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+  player={move,stop,play}
+  function launch(){
+    const holder=document.createElement('div')
+    holder.style.height=host.offsetHeight+'px'
+    host.replaceWith(holder)
+    project(data.title,player,()=>{
+      holder.replaceWith(host);$('.present',host).focus({preventScroll:true})
+    })
+    stage.append(host);stage.showModal();host.focus()
+  }
+  $('.present',host).onclick=launch
+  show(0,false)
+  if(location.hash==='#play')launch()
+  window.addEventListener('hashchange',()=>{if(location.hash==='#play'&&!stage.open)launch()})
+}
+function openDeck(){
+  const slides=[], title=$('.chapter-head h1').innerText.replace('\n','　')
+  let section=title,buf=[],length=0
+  function flush(){
+    if(buf.length)slides.push({label:section,html:buf.join('')})
+    buf=[];length=0
+  }
+  function add(el){
+    if(el.matches('h2'))return
+    if(el.id==='demo'){
+      flush()
+      const c=lesson?.cases[0]
+      if(c)for(const [i,s] of c.steps.entries())slides.push({
+        label:lesson.title,scene:s.html,caption:s.note,step:s.title,count:(i+1)+' / '+c.steps.length,example:c.label
+      })
+      return
+    }
+    if(el.matches('details')){
+      flush()
+      const prev=section;section=$('summary',el)?.textContent||'练习解答'
+      all(':scope > :not(summary)',el).forEach(add);flush();section=prev;return
+    }
+    if(!el.textContent.trim()&&!el.querySelector('img,svg'))return
+    const special=el.matches('.listing,.table-wrap,.relation,.equation')||el.querySelector('.plate')
+    const weight=el.textContent.length
+    if(special||length+weight>215||el.matches('h3'))flush()
+    buf.push(el.outerHTML); length+=weight
+    if(special)flush()
+  }
+  for(const block of all('article > section')){
+    section=block.dataset.label==='开篇'?title:block.dataset.label
+    for(const el of block.children)add(el)
+    flush()
+  }
+  let page=0
+  function render(n){
+    page=clamp(n,slides.length)
+    const s=slides[page],area=$('.slide-box')
+    if(s.scene){
+      area.innerHTML=`<div class="demo slide-demo"><div class="variants">${esc(s.label)} · ${esc(s.example)}</div><div class="scene">${s.scene}</div><div class="step-caption"><div class="step-head"><strong>${esc(s.step)}</strong><b>${s.count}</b></div><span>${esc(s.caption)}</span></div></div>`
+    }else{
+      area.innerHTML=`<div class="slide"><h2>${esc(s.label)}</h2>${s.html}</div>`
+      all('[id]',area).forEach(el=>{if(!el.closest('svg'))el.removeAttribute('id')})
+      all('[data-zoom]',area).forEach(b=>{b.disabled=true;b.removeAttribute('aria-label')})
+    }
+    area.scrollTop=0
+    $('[data-page]',stage).textContent=(page+1)+' / '+slides.length
+    $('[data-prev]',stage).disabled=page===0
+    $('[data-next]',stage).disabled=page===slides.length-1
+    $('[data-pick]',stage).value=page+1
+  }
+  const move=by=>render(page+by)
+  project(title,{move})
+  stage.insertAdjacentHTML('beforeend',`<div class="slide-box" tabindex="0" aria-live="polite"></div>
+    <div class="stage-bottom"><span>← → 翻页　·　Esc 退出</span><input aria-label="跳转到页码" data-pick type="range" min="1" max="${slides.length}"><div class="stage-tools">${button('prev','上一页','back')}<b data-page></b>${button('next','下一页','next',true)}</div></div>`)
+  $('[data-prev]',stage).onclick=()=>move(-1)
+  $('[data-next]',stage).onclick=()=>move(1)
+  $('[data-pick]',stage).oninput=e=>render(+e.target.value-1)
+  render(0);stage.showModal();$('.slide-box').focus()
+}
+if($('[data-deck]'))$('[data-deck]').onclick=openDeck
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.defaultPrevented)return
+  if(e.key==='Escape'&&stage.open){e.preventDefault();stage.close();return}
+  if(e.target.matches('input,textarea,select,[contenteditable=true]'))return
+  if(!document.querySelector('dialog[open]')&&e.key==='/'){e.preventDefault();$('[data-search]').click();return}
+  const current=stage.open?presentation:e.target.closest('#demo')?player:null
+  if(!current)return
+  const offset={ArrowLeft:-1,ArrowRight:1,PageUp:-1,PageDown:1,Home:-1e6,End:1e6}[e.key]
+  if(offset){e.preventDefault();current.move(offset)}
+  if(e.key===' '&&(current===player&&stage.open||!e.target.closest('button'))){
+    e.preventDefault()
+    if(current.play)current.play();else current.move(1)
+  }
+})
+})()

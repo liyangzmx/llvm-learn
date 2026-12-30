@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从 C 的一个 if 追到 AArch64 的一条 bic · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html" aria-current="page">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="lab">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html">← 阅读首页</a>
+    <h1>从 C 的一个 if 追到 AArch64 的一条 bic</h1>
+    </div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">1　先固定含义</a><a href="#s2" class="">2　把三个文件并排看</a><a href="#s3" class="">3　手算清位指令</a><a href="#s4" class="">4　复现与核验</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>给 <a href="examples/sum.c">sumPositive</a> 输入 3、−2、0、5。只看 4 次循环，问题就很明确。怎样跳过第二个数？翻开<a href="examples/aarch64/sum.s">实测汇编</a>，循环里只有一次决定是否继续循环的跳转。判断正负的跳转去了哪里？</p>
+</section>
+<section id="s1" data-label="1　先固定含义"><h2>1　先固定含义</h2>
+<p>用 <a href="examples/step.c">step.c</a> 和<a href="examples/step.ll">第 3 章手写 IR</a> 看单步。进入 join 的边决定了返回原 s 还是 s+x。下表中的四步可以一笔接一笔地核对。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">轮次</th>
+<th style="text-align:right">x</th>
+<th style="text-align:right">s 进入</th>
+<th>C 条件</th>
+<th style="text-align:right">s 离开</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+<td>真</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">−2</td>
+<td style="text-align:right">3</td>
+<td>假</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td>假</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">3</td>
+<td>真</td>
+<td style="text-align:right">8</td>
+</tr>
+</tbody>
+</table></div>
+<p>对于普通非易变的数组元素，可以把每轮的增量写成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\max(x,0)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mclose">)</span></span></span></span>。x 为负时加零，非负时加自身。此处假定累计的正数和不溢出。若正分支执行的动作是记录一条日志，就不能照搬这个替换。</p>
+</section>
+<section id="s2" data-label="2　把三个文件并排看"><h2>2　把三个文件并排看</h2>
+<p>先看 <a href="examples/aarch64/sum.ll">LLVM IR</a> 的块 8。<code>%9</code> 是下标，<code>%10</code> 是和。读数交给 <code>%12</code>，紧接着的 <code>llvm.smax.i32</code> 取有符号最大值，<code>%14</code> 更新和。这个内建操作表达的是数学意图，不能据其形状断定运行时一定调用库函数。退出处的 φ 还考虑了 n 不为正的直接返回路径。</p>
+<p>再看<a href="examples/aarch64/sum.mir">选完指令后的 MIR</a> 文件末尾的 <code>bb.3</code>。<code>%17:gpr32</code> 是装入的值，经过 <code>BICWrs</code> 成为 <code>%18</code>，再交给 <code>ADDWrr</code>。编号属于这一份机器函数，不能用数字把 IR 的 <code>%17</code> 和 MIR 的 <code>%17</code> 对上。追踪定义和使用才可靠。这里还有两个改变，一次后索引取数同时产生读数与更新后的地址，退出测试改用倒计数。MIR 中移位类型和数量可合并编码，不要把末尾的 159 当作移动 159 位。</p>
+<p>最后读<a href="examples/aarch64/sum.s">汇编</a>，摘出循环的五条指令。下面保留顺序，略去布局标注。</p>
+<div class="listing"><div><span>AArch64</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-symbol">.LBB0_2:</span>
+    <span class="hljs-keyword">ldr</span>  <span class="hljs-built_in">w10</span>, [<span class="hljs-built_in">x8</span>], <span class="hljs-number">#4</span>
+    <span class="hljs-keyword">subs</span> <span class="hljs-built_in">x9</span>, <span class="hljs-built_in">x9</span>, <span class="hljs-number">#1</span>
+    <span class="hljs-keyword">bic</span>  <span class="hljs-built_in">w10</span>, <span class="hljs-built_in">w10</span>, <span class="hljs-built_in">w10</span>, <span class="hljs-keyword">asr</span> <span class="hljs-number">#31</span>
+    <span class="hljs-keyword">add</span>  <span class="hljs-built_in">w0</span>, <span class="hljs-built_in">w10</span>, <span class="hljs-built_in">w0</span>
+    b.ne .LBB0_2</code></pre></div>
+<p><code>ldr</code> 用旧地址读取 4 字节后让 x8 加 4。<code>subs</code> 减少剩余次数并写条件标志。<code>bic</code> 和这里的 <code>add</code> 都不更新这些标志，所以 <code>b.ne</code> 仍在问剩余次数是否非零。若随意把 <code>add</code> 改成会设置标志的 <code>adds</code>，一个前缀和恰好为零的数组就可能提前退出。</p>
+</section>
+<section id="s3" data-label="3　手算清位指令"><h2>3　手算清位指令</h2>
+<p>将 w10 看作 32 个比特。算术右移 31 位会把最高位复制到每一位。<a href="https://support.arm.com/documentation/100076/0100/A64-Instruction-Set-Reference/A64-General-Instructions/BIC--shifted-register-?lang=en">Arm 的 BIC 语义</a>是源一与移位后源二的按位取反做与。这里两份源都是 x，所以只要验证符号位的两种情况。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">x</th>
+<th>位型</th>
+<th>算术右移后</th>
+<th>取反后</th>
+<th>与原位型相与</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">3</td>
+<td>00000003</td>
+<td>00000000</td>
+<td>ffffffff</td>
+<td>00000003</td>
+</tr>
+<tr>
+<td style="text-align:right">−2</td>
+<td>fffffffe</td>
+<td>ffffffff</td>
+<td>00000000</td>
+<td>00000000</td>
+</tr>
+<tr>
+<td style="text-align:right">0</td>
+<td>00000000</td>
+<td>00000000</td>
+<td>ffffffff</td>
+<td>00000000</td>
+</tr>
+<tr>
+<td style="text-align:right">−2147483648</td>
+<td>80000000</td>
+<td>ffffffff</td>
+<td>00000000</td>
+<td>00000000</td>
+</tr>
+</tbody>
+</table></div>
+<p><button id="fig-87" class="plate" type="button" data-zoom aria-label="放大插图 · 正负两个输入如何经过移位、取反和与运算"><img width="880" height="336" src="assets/images/lab-mask.svg" alt="正负两个输入如何经过移位、取反和与运算"><span><b>图 87</b>用算术右移生成符号掩码<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>位型以十六进制表示。符号位为零，掩码全一，保留 x。符号位为一，掩码全零，清掉 x。两类穷尽全部 32 位取值。这里直接按机器指令解释，不依赖 C 对负数右移的实现选择。<a href="examples/aarch64/sum.dump">目标文件反汇编</a>中，偏移 0x1c 的指令字为 <code>0aaa7d4a</code>。后面的 <code>b.ne</code> 从 0x24 回到 0x14，回退 16 字节，即四个指令间隔。</p>
+</section>
+<section id="s4" data-label="4　复现与核验"><h2>4　复现与核验</h2>
+<p>在本书目录执行。PATH 中需要有带 AArch64 后端的 LLVM 18.1.8 和同版本 Clang，另需宿主 C 编译器 cc。脚本先核对版本，将输出写入新临时目录，不覆盖书中快照。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>bash scripts/llvm-lab.sh
+python3 scripts/check_analysis.py --opt opt --clang clang</code></pre></div>
+<p><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/scripts/llvm-lab.sh">脚本</a>先组装、反汇编并验证第 3 章的 IR，随后在宿主上分别用 <code>-O0</code> 与 <code>-O2</code> 编译。step 的两个输入各遍历 −32 至 32，共 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>65</mn><mn>2</mn></msup><mo>=</mo><mn>4225</mn></mrow><annotation encoding="application/x-tex">65^2=4225</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">6</span><span class="mord"><span class="mord">5</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4225</span></span></span></span> 对。数组用<a href="examples/check.c">测试入口</a>遍历长度 0 至 6、取值 −2 至 2 的所有组合，共 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>5</mn><mo>+</mo><mo>⋯</mo><mo>+</mo><msup><mn>5</mn><mn>6</mn></msup><mo>=</mo><mn>19531</mn></mrow><annotation encoding="application/x-tex">1+5+\dots+5^6=19531</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="minner">⋯</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">5</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">19531</span></span></span></span> 组，再加固定三组。短数组另用绝对值公式求期望，不对 INT_MIN 求绝对值。第二条命令还从第 32 章抽取手写 SSA 做同样规模的交叉检查。</p>
+<p>生成后端材料时，改以 <code>aarch64-unknown-linux-gnu</code> 为目标。编译选 <code>-O1 -fno-vectorize -fno-unroll-loops</code> 以便观察单个元素，llc 用默认优化流水线。该对象只用于反汇编。脚本还会读回书中保存的 IR 和 MIR 做校验，重新汇编随书的 <code>sum.s</code>，逐条对照 <code>sum.dump</code> 的机器码和助记符。<strong>宿主测过的结果与交叉生成的结果分开记载</strong>。具体版本、工具和验证范围见<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/VALIDATION.md">实验记录</a>。</p>
+<p><strong>想一想</strong>　第二轮 x 是 −2，如果换成逻辑右移 31 位，算法还能工作吗？</p>
+<details>
+<summary>用十六进制验算</summary>
+<p>逻辑右移后得到 1，取反为 fffffffe，与原值相与仍为 fffffffe。第二轮会把 3 加成 1。这个反例说明保留符号位恰好是替换成立的关键。</p>
+</details></section></article>
+
+    </div>
+    <aside><b>本页目录</b><nav><a href="#s1" class="">1　先固定含义</a><a href="#s2" class="">2　把三个文件并排看</a><a href="#s3" class="">3　手算清位指令</a><a href="#s4" class="">4　复现与核验</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/examples/README.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

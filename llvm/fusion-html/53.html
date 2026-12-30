@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 53 章　函数式语言的实现 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="53">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p9"><i data-i="back" aria-hidden="true"></i>第九篇　高级语言与运行时系统</a>
+    <h1><span>第 53 章</span>函数式语言的实现</h1>
+    <p>函数如何记住环境，计算何时才发生？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">53.1 把自由变量写成显式参数</a><a href="#s2" class="">53.2 有一种调用不必带回结果再工作</a><a href="#s3" class="">53.3 延迟计算和只算一次是两种选择</a><a href="#s4" class="">练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>第 24 章里，函数能连同它记住的数一起被返回。继续往前走一步。一个函数如果把另一个函数当作参数，后端如何知道要跳到哪里？一个参数若从来没被用到，调用时必须先花时间算它吗？先用一个极小的语言模型把这两件事分开。下文的 let、lambda 与列表是教学语法，落到机器上的表示沿用 C 风格的记录与函数指针。</p>
+</section>
+<section id="s1" data-label="53.1 把自由变量写成显式参数"><h2>53.1 把自由变量写成显式参数</h2>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>let k = 3
+let make = lambda x. (lambda y. x * y + k)
+let f = make(4)
+f(5)</code></pre></div>
+<p>对最内层的函数来说，y 在入口获得，x 和 k 要从外面找，称为自由变量。确定它们有一条机械规则。变量出现一次，先记下它的绑定身份。遇到应用，把函数和实参的自由变量集合取并。离开一层 lambda 时删掉这一层绑定的变量。因此内层自由集合是 {x,k}，再离开 x 的绑定只剩 {k}。若内部还有一个同名 x，必须用第 17 章的绑定身份区分，不能简单地按字符串删除。</p>
+<p>将内层的代码移到顶层，增加一个显式环境参数。每次执行 make，需要构造配套的环境。下面省略内存管理，直接用按值复制的两个整数来保存环境。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span> <span class="hljs-type">int</span> x, k; } Env;
+<span class="hljs-keyword">typedef</span> <span class="hljs-title function_">int</span> <span class="hljs-params">(*Code)</span><span class="hljs-params">(Env, <span class="hljs-type">int</span>)</span>;
+<span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span> Code entry; Env env; } Closure;
+<span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">body</span><span class="hljs-params">(Env e, <span class="hljs-type">int</span> y)</span> { <span class="hljs-keyword">return</span> e.x * y + e.k; }
+<span class="hljs-type">static</span> Closure <span class="hljs-title function_">make</span><span class="hljs-params">(<span class="hljs-type">int</span> k, <span class="hljs-type">int</span> x)</span> {
+    <span class="hljs-keyword">return</span> (Closure){body, {x, k}};
+}
+<span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">apply1</span><span class="hljs-params">(Closure f, <span class="hljs-type">int</span> y)</span> {
+    <span class="hljs-keyword">return</span> f.entry(f.env, y);
+}</code></pre></div>
+<p>让 <code>Closure f = make(3, 4);</code>，调用 <code>apply1(f, 5)</code>。入口读出 e.x=4、e.k=3，计算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>5</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>23</mn></mrow><annotation encoding="application/x-tex">4\times5+3=23</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">23</span></span></span></span>。内层不再依赖某次外层调用尚未返回，这个过程叫闭包变换。若 k 编译时固定为 3，常量传播可以把 3 直接写进代码，环境只剩 x。若 f 的去向也明确，内联可能把环境本身消掉。</p>
+<p><button id="fig-76" class="plate" type="button" data-zoom aria-label="放大插图 · 同一段乘加代码配上两个不同环境，计算出 23 和 38"><img width="880" height="380" src="assets/images/53-env.svg" alt="同一段乘加代码配上两个不同环境，计算出 23 和 38"><span><b>图 76</b>代码共享与环境分离<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>图中的 g 由 make(3,7) 产生。尝试只更换环境，保留同一个入口和实参 5，便能复算出另一个结果 38。</p>
+<p>捕获一个不可变的指针不保证目标对象也不可变。后面的代码仍可能经其他别名改写对象。因此不可变绑定使替换变量更简单，但消除重复读取还需要第 38 章的内存分析。</p>
+</section>
+<section id="s2" data-label="53.2 有一种调用不必带回结果再工作"><h2>53.2 有一种调用不必带回结果再工作</h2>
+<p>把第 23 章的三角数写成下面两种递归，限定 n 非负且所有运算有定义。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>tri(n)      = if n == 0 then 0 else n + tri(n-1)
+loop(n,acc) = if n == 0 then acc else loop(n-1,acc+n)</code></pre></div>
+<p>在第一行里递归返回时还有一次加法等待执行。第二行里加法已经计算，调用者只需把被调用者的结果交回自己的调用者，称为尾调用。逐步跟踪 <code>loop(3,0)</code>。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">入口 n</th>
+<th style="text-align:right">入口 acc</th>
+<th style="text-align:right">若此刻补上剩余和</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0+6</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3+3</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5+1</td>
+</tr>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6+0</td>
+</tr>
+</tbody>
+</table></div>
+<p>每次转移都把 n 从剩余部分挪进累计值。用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">T(n)=n(n+1)/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">n</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/2</span></span></span></span> 表示数学上的三角数，有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>c</mi><mi>c</mi><mo>+</mo><mi>n</mi><mo>+</mo><mi>T</mi><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mi>a</mi><mi>c</mi><mi>c</mi><mo>+</mo><mi>T</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">acc+n+T(n-1)=acc+T(n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal">cc</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal">cc</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span>。因此最后一列不变，n 到零时直接交还 acc。该等式用于证明，别不加检查就把公式翻译成可能在乘法处溢出的 C 程序。</p>
+<p>尾递归可在合适条件下变成原地循环。把两个新参数看成并行赋值。若先执行 <code>n = n - 1</code>，再做 <code>acc += n</code>，每轮都少加 1。可以先算好两个临时量，也可以在此例中先更新 acc。第 33 章的 φ 消除会遇到同样的旧值保护问题。</p>
+<p>互相递归的尾调用还要处理返回位置、参数区、清理责任和 ABI 兼容性。尾位置给出一种机会，不能据此承诺任意 C 编译器对任意目标都生成常量栈空间的代码。</p>
+</section>
+<section id="s3" data-label="53.3 延迟计算和只算一次是两种选择"><h2>53.3 延迟计算和只算一次是两种选择</h2>
+<p>设 <code>twice(x)=x+x</code>，实参是一段求和计算 expensive()，没有副作用且能够结束。按值调用在进入函数前计算一次。按名调用每次用到 x 都重新求实参，可能计算两次。按需调用把延迟计算和结果放在共享单元里，第一次要求结果时才算，之后直接复用。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>共享单元</th>
+<th>发生的动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建</td>
+<td>待计算，保存代码与环境</td>
+<td>尚未求和</td>
+</tr>
+<tr>
+<td>第一次读</td>
+<td>求值中</td>
+<td>进入计算，可检测同一单元递归要求自身</td>
+</tr>
+<tr>
+<td>计算结束</td>
+<td>已求值，例如 8</td>
+<td>用结果替换延迟内容</td>
+</tr>
+<tr>
+<td>第二次读</td>
+<td>已求值 8</td>
+<td>直接返回，最终得到 16</td>
+</tr>
+</tbody>
+</table></div>
+<p><button id="fig-77" class="plate" type="button" data-zoom aria-label="放大插图 · 从第一次访问到第二次复用，只有一次请求进入 expensive"><img width="880" height="416" src="assets/images/53-lazy.svg" alt="从第一次访问到第二次复用，只有一次请求进入 expensive"><span><b>图 77</b>按需计算的求值与复用<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>若换成 <code>first(x)=1</code> 且实参永远不返回，按值会等待，按名和按需能立刻交出 1。因此求值顺序影响程序能否终止。插入可观察副作用时，执行次数也会变。即使没有副作用，延迟单元还可能让庞大的环境一直可达。分析性能时，时间、分配次数和峰值驻留空间都要算。</p>
+</section>
+<section id="s4" data-label="练习"><h2>练习</h2>
+<ol>
+<li><code>lambda a. lambda b. a + b + c</code> 的内层和整体各有哪些自由变量？</li>
+<li>把 <code>loop(3,0)</code> 错写成先减 n 再累加，结果是多少？</li>
+<li>若函数把实参用三次，比较三种求值策略。若一次也不用又如何？</li>
+</ol>
+<details>
+<summary>解答</summary>
+<ol>
+<li>内层删去 b，留下 {a,c}。外层再删去 a，留下 {c}。</li>
+<li>累加 2、1、0，得到 3，正确值为 6。三个步骤各少 1。</li>
+<li>对没有另行优化的纯计算，按值一次，按名三次，按需一次并复用两次。一次也不用时，按值仍算一次，另外两者零次。按需仍可能付出创建单元的成本。</li>
+</ol>
+</details>
+<p><strong>来源</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC15%E7%AB%A0-%E5%87%BD%E6%95%B0%E5%BC%8F%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E8%AF%AD%E8%A8%80.md">虎书第 15 章</a>讨论闭包变换、尾递归、惰性计算。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC19%E7%AB%A0-%E9%9D%99%E6%80%81%E5%8D%95%E8%B5%8B%E5%80%BC%E5%BD%A2%E5%BC%8F.md">虎书第 19 章</a>说明函数式中间形式与控制流之间的联系。</p>
+</section></article>
+    <nav class="pager"><a href="52.html"><small>上一章 · 第 52 章</small><strong>面向对象语言的实现</strong></a><a href="54.html"><small>下一章 · 第 54 章</small><strong>多态类型与类型推导</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">53.1 把自由变量写成显式参数</a><a href="#s2" class="">53.2 有一种调用不必带回结果再工作</a><a href="#s3" class="">53.3 延迟计算和只算一次是两种选择</a><a href="#s4" class="">练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/09-advanced-languages/53.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

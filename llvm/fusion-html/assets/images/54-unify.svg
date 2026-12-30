@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 412" role="img" aria-labelledby="g54-unify-title g54-unify-desc">
+<title id="g54-unify-title">两次应用要求同一个 f 同时满足两个箭头类型</title>
+<desc id="g54-unify-desc">内层函数的输出类型与外层输入相同。由于函数 f 两次使用相同的类型，四个位置最终都取同一类型。</desc>
+<defs>
+<marker id="g54-unify-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="412" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">把 f (f x) 的两个箭头对齐</text>
+<text x="48" y="156" text-anchor="start" style="fill:#2d3142" class="body" font-size="20" font-weight="600">内层 f x</text>
+<rect x="304" y="116" width="136" height="64" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="372" y="155" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">β</text>
+<rect x="608" y="116" width="136" height="64" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="676" y="155" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">γ</text>
+<path d="M440 148 L608 148" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g54-unify-arrow)"/>
+<text x="48" y="284" text-anchor="start" style="fill:#2d3142" class="body" font-size="20" font-weight="600">外层 f (f x)</text>
+<rect x="304" y="244" width="136" height="64" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="372" y="283" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">γ</text>
+<rect x="608" y="244" width="136" height="64" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="676" y="283" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">δ</text>
+<path d="M440 276 L608 276" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g54-unify-arrow)"/>
+<text x="372" y="96" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">参数类型</text>
+<text x="676" y="96" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">结果类型</text>
+<path d="M372 180 L372 244" fill="none" stroke="#eb6c36" stroke-width="4" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="428" y="220" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">β = γ</text>
+<path d="M676 180 L676 244" fill="none" stroke="#eb6c36" stroke-width="4" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<text x="732" y="220" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">γ = δ</text>
+<text x="524" y="220" text-anchor="middle" style="fill:#2d3142" class="body" font-size="16" font-weight="400">同一个 f</text>
+<path d="M32 352 L848 352" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="388" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">横向箭头表示函数类型。纵向虚线连接必须相等的位置，所以 β、γ、δ 都能用一个类型表示。</text>
+</svg>

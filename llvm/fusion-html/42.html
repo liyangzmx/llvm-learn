@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 42 章　DAG、合法化与现代指令选择 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="42">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p7"><i data-i="back" aria-hidden="true"></i>第七篇　从中间表示到机器指令</a>
+    <h1><span>第 42 章</span>DAG、合法化与现代指令选择</h1>
+    <p>多处使用同一结果时如何选择指令？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">42.1 共享后，成本究竟算几次</a><a href="#s2" class="">42.2 没有数值相连，能不能交换</a><a href="#s3" class="">42.3 合法化首先要保住哪几位</a><a href="#s4" class="">42.4 同一个加法如何走过不同选择器</a><a href="#s5" class="">42.5 怎样把手册里的一组指令交给选择器</a><a href="#s6" class="">42.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>上一章把 <code>s + a[i]</code> 单独拿出来，得到两条指令。把它放回 <code>if (a[i] &gt; 0) s += a[i]</code>，情况变了。比较也要读这个数。若给比较和加法各画一棵独立的树，就容易生成两次读。先在草稿上画一个加载节点，让比较和加法都指向同一个结果，便从树走到了有向无环图（DAG）。</p>
+</section>
+<section id="s1" data-label="42.1 共享后，成本究竟算几次"><h2>42.1 共享后，成本究竟算几次</h2>
+<p>为了先避开控制转移，把正数累加写为“读取 v，求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">m=\max(v,0)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mclose">)</span></span></span></span>，再求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mi>s</mi><mo>+</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">s&#x27;=s+m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span>”。在能用比较和条件选择实现 max 的机器上，非正数也执行一次加零。下图箭头从提供值的操作指向使用者。假定进入本轮时已有合法元素，数组为稳定的普通内存，求和不会溢出。</p>
+<div class="relation"><svg viewBox="0 0 720 235" role="img" aria-label="有向无环图。地址产生加载，加载同时供比较和选择使用，比较结果也控制选择。最后与旧值相加。">
+<defs><marker id="arrow-dag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path fill="var(--muted)" d="M0 0 10 5 0 10Z"/></marker></defs>
+<g stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#arrow-dag)">
+<path d="M111 82H152"/><path d="M277 72 Q300 72 324 45"/><path d="M277 92 Q380 142 475 92" stroke="var(--accent)" stroke-width="3"/><path d="M422 45 Q452 45 475 72"/><path d="M574 83L623 124"/><path d="M574 184L623 143"/></g>
+<g fill="var(--panel)" stroke="var(--rule)" stroke-width="1.6">
+<rect x="8" y="59" width="103" height="46" rx="8"/><rect x="152" y="59" width="125" height="46" rx="8" stroke="var(--accent)" fill="var(--tint)"/>
+<rect x="324" y="20" width="98" height="46" rx="8"/><rect x="475" y="59" width="99" height="46" rx="8"/><rect x="475" y="161" width="99" height="46" rx="8"/><rect x="623" y="111" width="88" height="46" rx="8"/>
+</g>
+<g font-size="18" fill="var(--ink)" text-anchor="middle"><text x="59" y="89">a 与 i</text><text x="214" y="89" font-size="16">按比例索引读 v</text><text x="373" y="50">v &gt; 0</text><text x="524" y="89">v 或 0</text><text x="524" y="191">先前的和</text><text x="667" y="141">累加</text><text x="372" y="146" font-size="16" fill="var(--accent)">复用读数</text></g>
+</svg></div>
+<p>沿用前章的加载成本 2，另设比较、选择、加法成本各 1。把 v 的两个用途分别展开，代价 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">2+1+2+1+1=7</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span></span></span></span>。只生成一次加载，代价降为 5。若比较能与读融合成一条成本为 2 的指令，却只留下标志位，选择仍需再读 v，合计 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">2+2+1+1=6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span>。单看比较，融合的 2 优于分开的 3。放到整图又输给了共享。</p>
+<p>为什么不总是共享？从比较到选择之间若隔着许多操作，保留 v 可能迫使另一个值写栈再读回。假如共享多出代价 3，而重做一个纯计算只需 1，结论便会倒过来。重读内存需要更强的前提。若中间有可能写同一地址的调用，就要先证明两个读取仍等价。<code>volatile</code> 访问还有自身的可观察性要求。</p>
+<p>“无环”与循环并不矛盾。局部选择图可以把前一轮的 s 当作输入，把更新后的 s 交给块外。跨迭代依赖留给控制流和循环调度处理。不要把循环回边硬画成同一个局部表达式图中的数据环。</p>
+</section>
+<section id="s2" data-label="42.2 没有数值相连，能不能交换"><h2>42.2 没有数值相连，能不能交换</h2>
+<p>考虑 <code>*p = 7; x = *q;</code>。从整数值看，加载不需要 7 作为参数。若 p 与 q 恰好相等，先读可能得到原值 4，后读却必须得到 7。单用普通数据边会遗漏这项顺序要求。</p>
+<p>SelectionDAG 的一种表示方法是引入链（chain），用来表达有序操作之间必须满足的先后关系。可把一个普通加载想成产生两个结果。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>节点</th>
+<th>数值结果交给谁</th>
+<th>顺序结果交给谁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>store(p,7,入口链)</code></td>
+<td>无</td>
+<td>可能依赖这次写的读取</td>
+</tr>
+<tr>
+<td><code>load(q,写后链)</code></td>
+<td>x，供后续算术使用</td>
+<td>需要排在本次读取之后的操作</td>
+</tr>
+<tr>
+<td><code>add(x,1)</code></td>
+<td>和</td>
+<td>普通纯加法不额外生成内存链</td>
+</tr>
+</tbody>
+</table></div>
+<p>链不占一只整数寄存器。若已知两次加载彼此独立，可以让它们各自依赖同一条入口链，再把顺序结果汇合，后面的写等两次读都完成。把所有访问机械串起来通常保守，却会丢失并行机会。另有更紧的关联用来约束某些目标操作紧接执行，例如需要专门维护的隐式机器状态。它和普通数据依赖不能随意互换。</p>
+</section>
+<section id="s3" data-label="42.3 合法化首先要保住哪几位"><h2>42.3 合法化首先要保住哪几位</h2>
+<p>设一台机器只有 32 位整数加法，却能按字节读写。源语言要求两个 8 位无符号量相加后截为 8 位，接着判断这个<strong>截断后的值</strong>是否小于 10。取 250 和 13。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>位型或十进制结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>按字节读入，零扩展到 32 位</td>
+<td>250、13</td>
+</tr>
+<tr>
+<td>32 位相加</td>
+<td>263，即 <code>0x107</code></td>
+</tr>
+<tr>
+<td>取低 8 位，再零扩展</td>
+<td>7</td>
+</tr>
+<tr>
+<td>与 10 比较</td>
+<td>真</td>
+</tr>
+</tbody>
+</table></div>
+<p>从右起给各位编号，最低位为 0。请在图中找到唯一落在最低字节之外的那个 1，它的权值正好是 256。</p>
+<p><button id="fig-59" class="plate" type="button" data-zoom aria-label="放大插图 · 和为 263 时，截取最低八位得到 7，直接比较则得到相反的判断"><img width="880" height="446" src="assets/images/42-truncate.svg" alt="和为 263 时，截取最低八位得到 7，直接比较则得到相反的判断"><span><b>图 59</b>截断时机改变了比较结果<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>若把截断推迟到比较之后，263 小于 10 为假。为什么加法本身却允许先加宽？写成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mn>256</mn><mi>a</mi></mrow><annotation encoding="application/x-tex">x=x_0+256a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">256</span><span class="mord mathnormal">a</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><msub><mi>y</mi><mn>0</mn></msub><mo>+</mo><mn>256</mn><mi>b</mi></mrow><annotation encoding="application/x-tex">y=y_0+256b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">256</span><span class="mord mathnormal">b</span></span></span></span>，那么 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>y</mi><mo>=</mo><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><msub><mi>y</mi><mn>0</mn></msub><mo>+</mo><mn>256</mn><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">x+y=x_0+y_0+256(a+b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">256</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span>，低八位完全由 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><msub><mi>y</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">x_0+y_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 决定。比较大小没有这种性质。右移、除法、符号比较也要逐项检查高位的意义。</p>
+<p>这个例子还藏着一个 C 的细节。普通 <code>unsigned char</code> 操作数在这里会先提升成 int。要让题意确实成立，可以写 <code>unsigned char z = x + y; return z &lt; 10;</code>，并假定每字节 8 位、int 足够宽。直接写 <code>x + y &lt; 10</code> 测试的是提升后的和。</p>
+<p><strong>类型合法化</strong>让值能装进目标支持的表示中。小整数可提升，大整数可拆分。把两个 64 位无符号整数拆成高低各 32 位，先算低位模 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>32</mn></msup></mrow><annotation encoding="application/x-tex">2^{32}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span></span></span></span></span></span></span></span> 的和 L，若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>&lt;</mo><msub><mi>x</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">w</mi></mrow></msub></mrow><annotation encoding="application/x-tex">L\lt x_{\rm low}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight" style="margin-right:0.01389em;">low</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，则产生进位。高位再加这一位。以 <code>0x00000001ffffffff + 0x0000000000000002</code> 为例，低位得 1 并进一，高位得 2。忘记进位会少 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>32</mn></msup></mrow><annotation encoding="application/x-tex">2^{32}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span></span></span></span></span></span></span></span>。</p>
+<p><strong>操作合法化</strong>处理另一类问题。机器能放下 32 位数，仍可能没有相应的除法指令。可以展开成若干目标支持的操作，或调用辅助函数。反过来，寄存器提升也不意味着能把字节读换成四字节读。若对象只剩最后一个可读字节，扩大访问可能越出边界。</p>
+</section>
+<section id="s4" data-label="42.4 同一个加法如何走过不同选择器"><h2>42.4 同一个加法如何走过不同选择器</h2>
+<p>把 <code>x+y</code> 的两个输入想成从不同位置取得。先问能用多宽的表示，再问哪些硬件单元能处理它，最后才问具体分配哪只寄存器。LLVM 18 的几条路径展示了不同的组织方法。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>路径</th>
+<th>先看什么</th>
+<th>有意保留的区别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SelectionDAG</td>
+<td>构建局部图，合并模式，处理类型与操作合法性，再选目标节点并安排发射</td>
+<td>选择前后都可能继续化简，一个图节点未必对应一条机器指令</td>
+</tr>
+<tr>
+<td>FastISel</td>
+<td>对可直接翻译的常见操作走较短路径</td>
+<td>遇到未覆盖部分可转给其他选择流程，目标支持有差异</td>
+</tr>
+<tr>
+<td>GlobalISel</td>
+<td>以函数范围的通用机器指令表示信息，经合法化、寄存器组选择、目标指令选择</td>
+<td>函数范围可见不保证求全函数最小代价</td>
+</tr>
+</tbody>
+</table></div>
+<p>把寄存器<strong>组</strong>想成能提供某类运算的硬件存储资源。两个输入若在不同组，一条指令可能先要跨组复制。选中具体指令后，还可能规定较小的允许寄存器<strong>类</strong>，例如只能用可编码的低编号寄存器。即使类已经确定，实际编号仍留给分配器。若将三个层次合一，容易低估复制成本或过早锁死选择。</p>
+<p>实际调试时可以沿一个值发问。它在哪里截断？哪一次读取产生它？谁必须在读取之前完成？是哪一种目标指令接过它？答案连起来，才知道一次看似多余的扩展能否删除。</p>
+</section>
+<section id="s5" data-label="42.5 怎样把手册里的一组指令交给选择器"><h2>42.5 怎样把手册里的一组指令交给选择器</h2>
+<p>假设指令手册有 32 位加、64 位加，每种都有“寄存器加寄存器”和“寄存器加立即数”两种形式。若分别抄四次操作数、编码、汇编打印和选择条件，很容易漏改一处。LLVM 用 TableGen 组织带类型的记录，多种生成器再从这些记录提取自己需要的表。先不看任何实现，只用一张手填的记录表模拟展开。</p>
+<p>把共同字段写成一个模板。参数为宽度 W 和第二操作数种类 F。第一输入和输出必须属于 W 位寄存器类。F 若为寄存器，第二输入也属于该类，若为立即数，本例规定只能是带符号 8 位。再用一个成组模板同时生成两种 F，各给一次 W，得到下面四条记录。名称和位域是教学用的。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>记录</th>
+<th>输出</th>
+<th>第一输入</th>
+<th>第二输入</th>
+<th>模式的额外条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ADD32rr</td>
+<td>G32</td>
+<td>G32</td>
+<td>G32</td>
+<td>两个 32 位输入均可放入 G32</td>
+</tr>
+<tr>
+<td>ADD32ri</td>
+<td>G32</td>
+<td>G32</td>
+<td>整数 k</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>128</mn><mo>≤</mo><mi>k</mi><mo>≤</mo><mn>127</mn></mrow><annotation encoding="application/x-tex">-128\le k\le127</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">−</span><span class="mord">128</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">127</span></span></span></span></td>
+</tr>
+<tr>
+<td>ADD64rr</td>
+<td>G64</td>
+<td>G64</td>
+<td>G64</td>
+<td>两个 64 位输入均可放入 G64</td>
+</tr>
+<tr>
+<td>ADD64ri</td>
+<td>G64</td>
+<td>G64</td>
+<td>整数 k</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>128</mn><mo>≤</mo><mi>k</mi><mo>≤</mo><mn>127</mn></mrow><annotation encoding="application/x-tex">-128\le k\le127</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">−</span><span class="mord">128</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">127</span></span></span></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>这里的普通模板对应 <code>class</code>，具体记录对应 <code>def</code>，一组可一起展开的定义对应 <code>multiclass</code>，实例化这组定义用 <code>defm</code>。记录还可包含指令位域、是否读写内存、打印格式和操作数绑定。若目标加法要求目的与第一输入共用寄存器，必须单列这项约束，两个位置都写 G32 并不能表达“同一只”。</p>
+<p>取输入 <code>add32(x,128)</code>，先按根和宽度排除两条 64 位记录。若先尝试立即数形式，看到常量会通过结构检查，接下来范围谓词失败。选择器需要撤销这一候选的暂时绑定，保留原值 128，转试寄存器形式。若本机能用装常量指令把 128 放入 G32，就可以发出装常量再加寄存器两步。把 128 的低八位直接当带符号数会变成 −128，两个结果相差 256。若输入是 <code>add32(x,127)</code>，立即数形式才有可能一步完成。</p>
+<p>从描述到执行有两次性质不同的处理。构建工具时，描述语言先展开记录，生成器据此生成匹配、打印、编码等所需数据。以后编译用户程序时，选择器才拿到特定的加法和常量 128。记录存在不代表某次一定会被选中，还要有合适的匹配入口、合法操作数和目标特性。更复杂的调用约定与特殊寻址仍可能需要专门规则。语法与生成阶段见 <a href="https://releases.llvm.org/18.1.8/docs/TableGen/index.html">TableGen 概览</a>和<a href="https://releases.llvm.org/18.1.8/docs/TableGen/ProgRef.html">记录定义参考</a>。</p>
+</section>
+<section id="s6" data-label="42.6 练习"><h2>42.6 练习</h2>
+<ol>
+<li><strong>基础。</strong> 把 8 位位型 <code>0xfe</code> 分别零扩展、符号扩展到 32 位，再按有符号数比较是否小于 0。</li>
+<li><strong>手算。</strong> 设共享 v 需要额外的代价 h。若三种方案都合法，什么条件下选择共享，什么条件下选择融合比较？</li>
+<li><strong>反例。</strong> 先有 <code>x=*p</code>，然后 <code>*q=9</code>，最后 <code>y=*p</code>。写出一个不能复用 x 的输入，并说明怎样添加必需的依赖。</li>
+</ol>
+<details>
+<summary>逐项检验</summary>
+<ol>
+<li>分别为 <code>0x000000fe</code> 和 <code>0xfffffffe</code>，即 254 与 −2，比较依次为假、真。</li>
+<li>三者为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mi>h</mi><mo separator="true">,</mo><mn>6</mn><mo separator="true">,</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">5+h,6,7</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">h</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">6</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">7</span></span></span></span>。当 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h\lt 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 共享最便宜，等于 1 时并列，大于 1 时融合比较最便宜。若重读不合法，就应先删除两个重复读取的候选。</li>
+<li>令 p、q 指向同一个初值 4 的对象，则 x 为 4，y 为 9。必须保留第一次读在写前、写在第二次读前的顺序。若能证明地址相同，也可以由存储值直接推出 y 为 9，但不能沿用 4。</li>
+</ol>
+</details></section>
+<section id="s7" data-label="延伸阅读"><h2>延伸阅读</h2>
+<p><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC9%E7%AB%A0-%E6%8C%87%E4%BB%A4%E9%80%89%E6%8B%A9.md">虎书第 9 章</a> 和 <a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch8.md">龙书第 8 章</a> 给出树匹配与共享问题的背景。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/origin/inside-llvm-codegen-ch7.md">代码生成第 7 章</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/origin/inside-llvm-codegen-appendix-a.md">代码生成附录 A</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch7.md">代码生成第 7 章校订稿</a> 用具体目标展示加载、提升和选择结果。实现路径的术语可对照 <a href="https://releases.llvm.org/18.1.8/docs/CodeGenerator.html">LLVM 18.1.8 的代码生成说明</a>和 <a href="https://releases.llvm.org/18.1.8/docs/GlobalISel/index.html">GlobalISel 说明</a>。</p>
+</section></article>
+    <nav class="pager"><a href="41.html"><small>上一章 · 第 41 章</small><strong>树模式匹配与指令选择</strong></a><a href="43.html"><small>下一章 · 第 43 章</small><strong>指令流水线、数据依赖与指令调度</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">42.1 共享后，成本究竟算几次</a><a href="#s2" class="">42.2 没有数值相连，能不能交换</a><a href="#s3" class="">42.3 合法化首先要保住哪几位</a><a href="#s4" class="">42.4 同一个加法如何走过不同选择器</a><a href="#s5" class="">42.5 怎样把手册里的一组指令交给选择器</a><a href="#s6" class="">42.6 练习</a><a href="#s7" class="">延伸阅读</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/07-code-generation/42.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 520" role="img" aria-labelledby="g38-bytes-title g38-bytes-desc">
+<title id="g38-bytes-title">两个起点不同，仍可能覆盖同一字节</title>
+<desc id="g38-bytes-desc">一个访问从偏移 0 读四字节，与从偏移 4 开始的四字节访问首尾相接。若后者改从偏移 2 开始，两者重叠字节 2、3。</desc>
+<defs>
+<marker id="g38-bytes-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="520" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">两个起点不同，仍可能覆盖同一字节</text>
+<text x="196" y="114" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">0</text>
+<path d="M196 123 L196 227" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="272" y="114" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">1</text>
+<path d="M272 123 L272 227" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="348" y="114" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">2</text>
+<path d="M348 123 L348 227" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="424" y="114" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">3</text>
+<path d="M424 123 L424 227" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="500" y="114" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">4</text>
+<path d="M500 123 L500 227" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="576" y="114" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">5</text>
+<path d="M576 123 L576 227" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="652" y="114" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">6</text>
+<path d="M652 123 L652 227" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="728" y="114" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">7</text>
+<path d="M728 123 L728 227" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="804" y="114" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">8</text>
+<path d="M804 123 L804 227" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="103" y="156" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">[0, 4)</text>
+<rect x="198" y="128" width="72" height="44" rx="4" fill="#fff" stroke="#2d3142" stroke-width="1.4"/>
+<rect x="274" y="128" width="72" height="44" rx="4" fill="#fff" stroke="#2d3142" stroke-width="1.4"/>
+<rect x="350" y="128" width="72" height="44" rx="4" fill="#fff" stroke="#2d3142" stroke-width="1.4"/>
+<rect x="426" y="128" width="72" height="44" rx="4" fill="#fff" stroke="#2d3142" stroke-width="1.4"/>
+<text x="103" y="208" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">[4, 8)</text>
+<rect x="502" y="180" width="72" height="44" rx="4" fill="#fff" stroke="#2d3142" stroke-width="1.4"/>
+<rect x="578" y="180" width="72" height="44" rx="4" fill="#fff" stroke="#2d3142" stroke-width="1.4"/>
+<rect x="654" y="180" width="72" height="44" rx="4" fill="#fff" stroke="#2d3142" stroke-width="1.4"/>
+<rect x="730" y="180" width="72" height="44" rx="4" fill="#fff" stroke="#2d3142" stroke-width="1.4"/>
+<path d="M500 122 L500 230" fill="none" stroke="#2e5aa8" stroke-width="3" stroke-linejoin="round"/>
+<text x="498" y="252" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="19" font-weight="400">边界 4 两侧互不相交</text>
+<text x="196" y="295" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">0</text>
+<path d="M196 304 L196 408" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="272" y="295" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">1</text>
+<path d="M272 304 L272 408" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="348" y="295" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">2</text>
+<path d="M348 304 L348 408" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="424" y="295" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">3</text>
+<path d="M424 304 L424 408" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="500" y="295" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">4</text>
+<path d="M500 304 L500 408" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="576" y="295" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">5</text>
+<path d="M576 304 L576 408" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="652" y="295" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">6</text>
+<path d="M652 304 L652 408" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="728" y="295" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">7</text>
+<path d="M728 304 L728 408" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="804" y="295" text-anchor="middle" style="fill:#4f5d75" class="code" font-size="19" font-weight="600">8</text>
+<path d="M804 304 L804 408" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="103" y="337" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">[0, 4)</text>
+<rect x="198" y="309" width="72" height="44" rx="4" fill="#fff" stroke="#2d3142" stroke-width="1.4"/>
+<rect x="274" y="309" width="72" height="44" rx="4" fill="#fff" stroke="#2d3142" stroke-width="1.4"/>
+<rect x="350" y="309" width="72" height="44" rx="4" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<path d="M362 341 L374 321" fill="none" stroke="#eb6c36" stroke-width="3" stroke-linejoin="round"/>
+<path d="M380 341 L392 321" fill="none" stroke="#eb6c36" stroke-width="3" stroke-linejoin="round"/>
+<path d="M398 341 L410 321" fill="none" stroke="#eb6c36" stroke-width="3" stroke-linejoin="round"/>
+<rect x="426" y="309" width="72" height="44" rx="4" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<path d="M438 341 L450 321" fill="none" stroke="#eb6c36" stroke-width="3" stroke-linejoin="round"/>
+<path d="M456 341 L468 321" fill="none" stroke="#eb6c36" stroke-width="3" stroke-linejoin="round"/>
+<path d="M474 341 L486 321" fill="none" stroke="#eb6c36" stroke-width="3" stroke-linejoin="round"/>
+<text x="103" y="389" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">[2, 6)</text>
+<rect x="350" y="361" width="72" height="44" rx="4" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<path d="M362 393 L374 373" fill="none" stroke="#eb6c36" stroke-width="3" stroke-linejoin="round"/>
+<path d="M380 393 L392 373" fill="none" stroke="#eb6c36" stroke-width="3" stroke-linejoin="round"/>
+<path d="M398 393 L410 373" fill="none" stroke="#eb6c36" stroke-width="3" stroke-linejoin="round"/>
+<rect x="426" y="361" width="72" height="44" rx="4" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<path d="M438 393 L450 373" fill="none" stroke="#eb6c36" stroke-width="3" stroke-linejoin="round"/>
+<path d="M456 393 L468 373" fill="none" stroke="#eb6c36" stroke-width="3" stroke-linejoin="round"/>
+<path d="M474 393 L486 373" fill="none" stroke="#eb6c36" stroke-width="3" stroke-linejoin="round"/>
+<rect x="502" y="361" width="72" height="44" rx="4" fill="#fff" stroke="#2d3142" stroke-width="1.4"/>
+<rect x="578" y="361" width="72" height="44" rx="4" fill="#fff" stroke="#2d3142" stroke-width="1.4"/>
+<text x="499" y="432" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="19" font-weight="400">斜纹标出重叠区间 [2, 4)。</text>
+<path d="M32 460 L848 460" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="496" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">上方数字标在字节之间的边界。每个方格对应一个字节，右端的数字不计入区间。</text>
+</svg>

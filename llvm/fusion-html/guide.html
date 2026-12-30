@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习路线 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="guide">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html">← 阅读首页</a>
+    <h1>学习路线</h1>
+    </div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">系统学习</a><a href="#s2" class="">带着问题回读</a></details>
+    <article><section id="s0" data-label="第一次来，先做一次不用装工具的实验"><h2>第一次来，先做一次不用装工具的实验</h2>
+<p>打开 <a href="examples/sum.c">C 函数</a>，把 3、−2、0、5 抄在纸上。按 <a href="01.html">第 1 章</a> 记录每次读数组之前的 i 和 sum。再读 <a href="03.html">第 3 章</a>，把 x=−2 这一轮走到返回，指出为什么没有执行加法。最后翻到<a href="lab.html">真实汇编的逐条解释</a>，看负数怎样变成零。</p>
+<p>能分别说清楚“为什么没有越界”“为什么负数没有被加入”“为什么汇编中仍有跳转”，就已经走完了从程序约束到机器表示的一小圈。</p>
+</section>
+<section id="s1" data-label="系统学习"><h2>系统学习</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>建议读法</th>
+<th>合上书以后检验自己</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="01.html">1–4</a></td>
+<td>先读程序和接口，不要求记住 LLVM 指令名</td>
+<td>画出源文件、目标文件、可执行文件的关系</td>
+</tr>
+<tr>
+<td><a href="05.html">5–14</a></td>
+<td>先模拟状态，再构造表。第 13 章可分两次读</td>
+<td>用两个栈分别追踪预测分析和移进归约</td>
+</tr>
+<tr>
+<td><a href="15.html">15–18</a></td>
+<td>沿着同一个节点找声明和类型</td>
+<td>解释离开内层作用域后为何恢复外层 x</td>
+</tr>
+<tr>
+<td><a href="19.html">19–24</a></td>
+<td>每翻译一个条件就用真、假两组输入检查</td>
+<td>不运行程序，算出结构体字段偏移和递归栈峰值</td>
+</tr>
+<tr>
+<td><a href="25.html">25–33</a></td>
+<td>留出一张大纸，始终沿用 E、H、T、P、L、X 六个块</td>
+<td>重画三张图，分别说明可达、支配、值从哪来</td>
+</tr>
+<tr>
+<td><a href="34.html">34–39</a></td>
+<td>每做一项优化，先尝试找错例</td>
+<td>用零次循环和可能别名阻止两次错误移动</td>
+</tr>
+<tr>
+<td><a href="40.html">40–48</a></td>
+<td>固定目标约束，先求一个可行解再比较代价</td>
+<td>算出两只寄存器何时不够，插入必要的存取</td>
+</tr>
+<tr>
+<td><a href="49.html">49–50</a></td>
+<td>用符号和偏移追踪跨文件调用</td>
+<td>区分文件偏移、链接地址、进程映射地址</td>
+</tr>
+<tr>
+<td><a href="51.html">51–54</a></td>
+<td>回看 18、23、24 章，重点看对象和环境的寿命</td>
+<td>解释为什么两个闭包有时要共享同一块存储</td>
+</tr>
+<tr>
+<td><a href="55.html">55–59</a></td>
+<td>先画出依赖，再算局部性和并行收益</td>
+<td>给出一组不能交换的循环，说明是哪次读取先发生了</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="s2" data-label="带着问题回读"><h2>带着问题回读</h2>
+<ul>
+<li><strong>看不懂公式。</strong> 从<a href="symbols.html">记号表</a>选一行，再读<a href="27.html">第 27 章</a>的具体集合。能手算一轮后读<a href="28.html">第 28 章</a>。先把有限集合的结论证明完，再读完备格的扩展证明。</li>
+<li><strong>想读懂 LLVM IR。</strong> 先读<a href="19.html">第 19 章</a>和<a href="22.html">第 22 章</a>，比较地址与值。接着读<a href="25.html">第 25</a>、<a href="30.html">30</a>、<a href="32.html">32</a> 章，最后对同一个函数比较手写 IR 与<a href="examples/aarch64/sum.ll">工具生成的 IR</a>。</li>
+<li><strong>想理解后端。</strong> 从<a href="40.html">第 40 章</a>先认机器模型。读到活跃性可退回<a href="27.html">第 27 章</a>，读到复制与 φ 退回<a href="33.html">第 33 章</a>，读到栈槽退回<a href="23.html">第 23 章</a>。最后对照 <a href="examples/aarch64/sum.mir">MIR</a>、<a href="examples/aarch64/sum.s">汇编</a>和<a href="examples/aarch64/sum.dump">反汇编</a>。</li>
+</ul>
+<p>遇到同一概念的另一种中文译法，可从<a href="glossary.html">术语表</a>查到本书的用词。要追问一幅原图为什么重新画过，可从<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录</a>查到原文和复算依据。</p>
+</section></article>
+
+    </div>
+    <aside><b>本页目录</b><nav><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">系统学习</a><a href="#s2" class="">带着问题回读</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/LEARNING-PATH.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

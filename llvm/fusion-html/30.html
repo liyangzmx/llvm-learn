@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 30 章　支配关系与支配树 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="30">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p5"><i data-i="back" aria-hidden="true"></i>第五篇　编译器如何分析程序</a>
+    <h1><span>第 30 章</span>支配关系与支配树</h1>
+    <p>某块是否每条来路都必经？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">30.1 经过一次就够</a><a href="#s2" class="">30.2 用交集一轮轮排除候选</a><a href="#s3" class="">30.3 把重复的前缀压成一棵树</a><a href="#s4" class="">30.4 进阶　半支配为什么有用</a><a href="#s5" class="">30.5 从出口倒过来读</a><a href="#s6" class="">30.6 练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>在<a href="assets/images/25-sum.svg">正数求和的图</a>中，进入 L 之前一定执行了 P 的加法吗？给出一个反例就能否定它。数组第一个数为负时，路径 E→H→T→L 绕过 P。那能不能绕过 T 呢？L 有来自 P 的另一条边，但进 P 之前也要经过 T。于是 T 可以放心地把读到的值交给 L 使用，P 却不能假定自己更新过 sum。</p>
+<p>这种关于<strong>每一条来路</strong>的事实，将决定哪些定义可以直接使用，哪些汇合点要引入新名字。</p>
+</section>
+<section id="s1" data-label="30.1 经过一次就够"><h2>30.1 经过一次就够</h2>
+<p>只考虑从唯一入口 E 可达的节点。若从 E 到 b 的每一条路径都经过 a，称 a <strong>支配</strong> b（dominate），也叫 a 是 b 的必经节点。路径的首尾都算在内，所以 E 支配所有可达节点，b 支配自己。再要求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo mathvariant="normal">≠</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a\ne b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 时称为严格支配。</p>
+<p>支配不意味着最近一次经过 a 之后一定会到 b。例如 T 支配 P，可负数那一轮经过 T 却不会进入 P。前者是从 P 回顾必经之路，后者问的是从 T 展望哪些事情必然发生。</p>
+<p>记 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">D(b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span> 为 b 的全部支配者。若 b 不是入口，路径最后一步总是从某个前驱 p 跳到 b。除了 b 自身，一个必经点必须对每个这样的 p 都必经。因此</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>D</mi><mo stretchy="false">(</mo><mi>E</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>E</mi><mo stretchy="false">}</mo><mo separator="true">,</mo><mspace width="2em"/><mi>D</mi><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>b</mi><mo stretchy="false">}</mo><mo>∪</mo><munder><mo>⋂</mo><mrow><mi>p</mi><mo>∈</mo><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></munder><mi>D</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">D(E)=\{E\}, \qquad D(b)=\{b\}\cup\bigcap_{p\in pred(b)} D(p).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mclose">}</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">b</span><span class="mclose">}</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.566em;vertical-align:-1.516em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.809em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight">p</span><span class="mord mathnormal mtight">re</span><span class="mord mathnormal mtight">d</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight">b</span><span class="mclose mtight">)</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">⋂</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.516em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
+<p>反向检验这个推导。若 d 在每个前驱的集合里，那么任选一条到 b 的路径，去掉最后一步就到某个 p，前缀必经 d。若 d 不在某个 p 的集合里，就能找到绕开 d 到 p 的路径，再接 p→b。只要 d 不是 b，这条路径足以否定支配关系。</p>
+</section>
+<section id="s2" data-label="30.2 用交集一轮轮排除候选"><h2>30.2 用交集一轮轮排除候选</h2>
+<p>用 EHTPLX 表示六个块的全集 U。入口固定为 E，其余块先取 U。每行同步使用上一行的答案，连续字母代表集合。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>E</th>
+<th>H</th>
+<th>T</th>
+<th>P</th>
+<th>L</th>
+<th>X</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>E</td>
+<td>U</td>
+<td>U</td>
+<td>U</td>
+<td>U</td>
+<td>U</td>
+</tr>
+<tr>
+<td>1</td>
+<td>E</td>
+<td>EH</td>
+<td>U</td>
+<td>U</td>
+<td>U</td>
+<td>U</td>
+</tr>
+<tr>
+<td>2</td>
+<td>E</td>
+<td>EH</td>
+<td>EHT</td>
+<td>U</td>
+<td>U</td>
+<td>EHX</td>
+</tr>
+<tr>
+<td>3</td>
+<td>E</td>
+<td>EH</td>
+<td>EHT</td>
+<td>EHTP</td>
+<td>EHTL</td>
+<td>EHX</td>
+</tr>
+<tr>
+<td>4</td>
+<td>E</td>
+<td>EH</td>
+<td>EHT</td>
+<td>EHTP</td>
+<td>EHTL</td>
+<td>EHX</td>
+</tr>
+</tbody>
+</table></div>
+<p>第 1 轮 H 的两个前驱为 E、L。交集是 E，加入自身得 EH。第 3 轮 L 取 T 的 EHT 和 P 的 U，交完再加 L。第 4 轮 P 已缩成 EHTP，结果仍为 EHTL。这里的 P 具体说明了为什么不能把交集合并误写成并集。</p>
+<p>初值若取空会怎样？以 H 为例，第一轮就因 L 为空而丢掉 E，而后 L 又只能沿 H 的后继得到信息。E 可能始终无法回来。对于含环的图，这类要求每条来路都成立的分析需要从全集向下收缩，才能取到预期的最大解。</p>
+</section>
+<section id="s3" data-label="30.3 把重复的前缀压成一棵树"><h2>30.3 把重复的前缀压成一棵树</h2>
+<p>对每个非入口块 b，找出离它最近的严格支配者，记作 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mi>d</mi><mi>o</mi><mi>m</mi><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">idom(b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">i</span><span class="mord mathnormal">d</span><span class="mord mathnormal">o</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span>。它由所有其他严格支配者支配。这里的「最近」按支配次序定义，不能按图上的最短边数猜。</p>
+<p>为什么只有一个最近者？固定一条从 E 到 b 的<strong>简单路径</strong>，其中所有严格支配者都要出现。若 a 排在 c 前面，却有另一条路能绕过 a 到 c，就把它接到原路径 c 到 b 的后缀上。后缀不会再经过 a，得到一条避开 a 的来路，矛盾。因此 a 必支配 c。严格支配者排成一条链，最后一位就是唯一的直接支配者。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>E
+└── H
+    ├── T
+    │   ├── P
+    │   └── L
+    └── X</code></pre></div>
+<p><button id="fig-43" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个正数求和函数的控制流图与支配树"><img width="880" height="432" src="assets/images/30-dom.svg" alt="同一个正数求和函数的控制流图与支配树"><span><b>图 43</b>执行顺序与支配关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>树中 T 是 L 的父亲。P 虽有边到 L，却是 L 的兄弟。沿父指针向上正好恢复一行支配集合。若需要大量查询，可以对<strong>这棵树</strong>做深度优先遍历，进入和离开各递增一次时钟。a 支配 b 等价于 a 的进入时间不晚于 b 且退出时间不早于 b，因为整棵子树会在退出 a 前遍历完。</p>
+</section>
+<section id="s4" data-label="30.4 进阶　半支配为什么有用"><h2>30.4 进阶　半支配为什么有用</h2>
+<p>逐块保存集合直观，却可能为每个块存一整排位。另一条思路是先固定 CFG 的深度优先搜索（DFS）树，按发现顺序编号。对非根 w，考虑一切从 u 到 w 的非空路径，要求每个<strong>内部节点</strong>的编号都大于 w 的编号。起点编号最小的候选叫半支配者 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>d</mi><mi>o</mi><mi>m</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">sdom(w)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mord mathnormal">d</span><span class="mord mathnormal">o</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">)</span></span></span></span>。一条直接边没有内部节点，当然合格。DFS 父节点因此总是候选。</p>
+<p>用下面的边表，按列出的顺序访问后继。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>节点</th>
+<th>后继</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1、5</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2、4</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>4</td>
+<td>无</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<p>用手遮掉节点 1，先试着走到 4，再检查沿途编号是否符合半支配候选的条件。两次检验要回答的问题不同。</p>
+<p><button id="fig-44" class="plate" type="button" data-zoom aria-label="放大插图 · 半支配定义允许一条从 1 到 4 的直达边。另一条从 0 经 5、3 到 4 的路径绕开 1，因此 4 的直接支配者是 0。"><img width="880" height="580" src="assets/images/30-semi.svg" alt="半支配定义允许一条从 1 到 4 的直达边。另一条从 0 经 5、3 到 4 的路径绕开 1，因此 4 的直接支配者是 0。"><span><b>图 44</b>半支配者可以被绕开<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>DFS 先序恰为 0、1、2、3、4、5。对 4 而言，1→4 合格，从 0 来却绕不开编号小于 4 的内部节点，故半支配者为 1。但 0→5→3→4 绕开了 1，直接支配者是 0。</p>
+<p><strong>为什么能用最近公共祖先恢复答案？</strong> 设 p 是 w 的 DFS 父节点，s 是半支配者。任何严格支配 w 的 d 都是 DFS 树上 w 的祖先，因为 DFS 树路径也是 CFG 路径。它必支配 p，否则加一条 p→w 就能绕过 d。它也支配 s，因为 s 到 w 的合格路径内部编号都比 w 大，不可能补上较早的 d。</p>
+<p>反过来，设 d 同时支配 p 和 s。任取一条到 w 的简单路径，找出 w 前最后一个编号小于 w 的节点 u。它之后的内部节点编号全大于 w，因此 u 是候选，编号不小于 s。另外 u 和 s 都是 w 的 DFS 祖先。原因是发现这样一个较早的候选时，合格路径中剩下的节点还未被发现，DFS 在退出该候选前必能走到 w。于是 u 在树上位于 s 到 p 的链中。若有来路绕过 d 到 u，沿树边从 u 走到 p 也能绕过 d，因为 d 在 s 或更高处。这与 d 支配 p 矛盾。因此 d 支配 w。</p>
+<p>两向合起来，w 的直接支配者正是 s 与 p 在<strong>支配树</strong>里的最近公共祖先。Semi-NCA 利用这点，先逆序计算半支配，再按正序恢复父关系。经典 Lengauer–Tarjan 方法则在逆序中维护路径最小候选，把等待同一半支配者处理的节点分桶，先得临时父节点，再正序修正。两者都不能把 DFS 树直接当作支配树。</p>
+<h3>按两种次序算完同一张表</h3>
+<p>把上例继续做到底。只有 0、1、2、3、4、5 六个节点，完全可以不借助任何专门数据结构，直接按路径定义倒着算。设 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(w)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">)</span></span></span></span> 为半支配者。逆先序处理 w 时，先检查直接前驱。编号较小的前驱本身就能提供候选。若前驱 v 的编号较大，便尝试由 v 沿 DFS 父链上行，对所有编号仍大于 w 的点 u，检查 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(u)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mclose">)</span></span></span></span>。</p>
+<p>为什么后一种候选是合法的？从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(u)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mclose">)</span></span></span></span> 到 u 的路径内部编号都大于 u，因此也大于 w。再接 u 沿树到 v 的路径，以及最后一条 v→w，内部仍全部大于 w。反过来，取一条最优合格路径，若有内部节点，选其中编号最小的 u。它到最后一个内部点 v 的后缀只经过比 u 更晚发现的点，故 u 为 v 的 DFS 祖先或 v 本身。合格路径的前半段以 u 为终点且内部点均晚于 u，因而 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(u)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mclose">)</span></span></span></span> 的编号不会比原起点更大。这就证明了父链搜索没有漏掉更小的候选。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>逆序 w</th>
+<th>前驱</th>
+<th>检查过程</th>
+<th><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(w)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">)</span></span></span></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>0</td>
+<td>直接候选 0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>4</td>
+<td>3、1</td>
+<td>两条直接边，取小</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2、5</td>
+<td>2 直接可取，5 的半支配者为 0，路径 0→5→3 合格</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>直接候选 1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>直接候选 0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>第二趟沿正先序，父节点 p 和 s 都比 w 早，支配树中已有它们的位置。只需沿已建好的父指针求最近公共祖先。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>正序 w</th>
+<th>DFS 父 p</th>
+<th>半支配者 s</th>
+<th>支配树里 p、s 的最近公共祖先</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>4</td>
+<td>3</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>第四行是两棵树区别最大的地方。DFS 树的 3 藏在 1 下方，而支配树里的 3 已经直接挂在 0 下面。用错树会把 1 当作答案。检查方法很简单，删除 1，4 仍能从 0→5→3→4 到达。</p>
+<h3>经典 LT 算法为什么要分桶</h3>
+<p>若每条边都从头扫一遍长父链，重复工作会很多。Lengauer–Tarjan（LT）把已处理的 DFS 子树逐一连接起来。<code>link(p,w)</code> 将 w 挂到父亲 p 下。<code>eval(v)</code> 返回从 v 沿已连接路径向上、<strong>不含当前树根</strong>的候选中半支配编号最小的那个节点。尚未连接的单点直接返回自身。这里返回的是一个节点 u，比较时要取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(u)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mclose">)</span></span></span></span>。可以在压缩所走路径时顺便维护最佳候选，避免丢失被跳过的节点所带来的更优值。</p>
+<p>求得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(w)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">)</span></span></span></span> 后，先把 w 记在以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(w)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">)</span></span></span></span> 为下标的桶里。当逆序处理的子树已经接到这个桶的根，才可对 w 查询从它到该根的路径。设查询得到 u。若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo>=</mo><mi>s</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(u)=s(w)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">)</span></span></span></span>，直接支配者就是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(w)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">)</span></span></span></span>。若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(u)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mclose">)</span></span></span></span> 更早，就先登记「w 的直接支配者与 u 的相同」，等正序时再用已经求出的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mi>d</mi><mi>o</mi><mi>m</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">idom(u)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">i</span><span class="mord mathnormal">d</span><span class="mord mathnormal">o</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mclose">)</span></span></span></span> 修正。</p>
+<p>在表中，4 先被放进桶 1。等 2 接到 1 时，路径 4、3、2 的半支配编号依次为 1、0、1，最优节点为 3。于是先记 4 要借用 3 的答案。正序时 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mi>d</mi><mi>o</mi><mi>m</mi><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">idom(3)=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">i</span><span class="mord mathnormal">d</span><span class="mord mathnormal">o</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord">3</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>，所以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mi>d</mi><mi>o</mi><mi>m</mi><mo stretchy="false">(</mo><mn>4</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">idom(4)=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">i</span><span class="mord mathnormal">d</span><span class="mord mathnormal">o</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord">4</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>。分桶的作用是保证查询时路径上的所需信息已经到齐。这里演示 LT 的两步恢复策略，前面的最近公共祖先证明针对 Semi-NCA，不能拿它代替 LT 路径最小值定理及并查集复杂度的完整证明。</p>
+</section>
+<section id="s5" data-label="30.5 从出口倒过来读"><h2>30.5 从出口倒过来读</h2>
+<p>若从 b 出发到共同出口的每条路径都经过 a，就称 a <strong>后支配</strong> b。单出口且每个块都能到达出口时，可反转图，以原出口为根重做支配分析。多处返回可先连到一个虚拟出口。无法到达出口的无限循环要单独规定，不能把「每条终止路径都经过」推成「运行时必然发生」。</p>
+<h3>反过来找谁控制了加法</h3>
+<p>沿主例的边反向分析，先把 X 当作统一出口。T 的一个后继 P 会执行累加，另一个后继 L 可以直接步进。P 后支配自己，却不后支配 T，因为 T→L→H→X 绕开了它。由此知道，P 是否执行依赖 T 的判断。相反，无论从 T 的哪个后继出发，通向 X 都要经过 L，所以 L 不依赖 T 对正负号的选择。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>分支块</th>
+<th>观察块</th>
+<th>能否找到必经它的后继</th>
+<th>能否从另一路避开</th>
+<th>是否有这一控制依赖</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T</td>
+<td>P</td>
+<td>能，P</td>
+<td>能，L→H→X</td>
+<td>有</td>
+</tr>
+<tr>
+<td>T</td>
+<td>L</td>
+<td>能，P 与 L 都满足</td>
+<td>不能</td>
+<td>无</td>
+</tr>
+<tr>
+<td>H</td>
+<td>T</td>
+<td>能，T</td>
+<td>能，X</td>
+<td>有</td>
+</tr>
+</tbody>
+</table></div>
+<p>一般地，对不同节点 x、y，若 y 后支配 x 的某个后继，却不后支配 x，就能在控制依赖图中加 x→y。这与<a href="33.html">第 33 章</a>介绍的边界计算互为镜像。把 CFG 反向，计算 y 的支配边界，其中的 x 就是要找的分支。第 36 章删除无用计算时还要反查这些分支，防止把有用的动作变成无条件执行。</p>
+</section>
+<section id="s6" data-label="30.6 练习"><h2>30.6 练习</h2>
+<ol>
+<li><strong>基础</strong>　写出 P、X 的直接支配者。H 支配 X 是否说明每次到 H 都会立即到 X？</li>
+<li><strong>手算</strong>　新增一条 H→L 的跳过读取路径。L 的支配集合和父节点如何变化？</li>
+<li><strong>分析</strong>　原图中 L 是否后支配 T？若在 P 加一条提前返回的边至 X 呢？</li>
+</ol>
+<details>
+<summary>按路径复核</summary>
+<ol>
+<li>P 的父亲是 T，X 的父亲是 H。H 也可进入 T，故没有立即到 X 的保证。</li>
+<li>新路径 E→H→L 绕过 T，交集只剩 E、H，补上 L 得 EHL。父节点改成 H。</li>
+<li>原来 T 两个方向 T→L、T→P→L 都汇合到 L。新增 T→P→X 后，可直接到出口而不经过 L，后支配关系失效。</li>
+</ol>
+</details>
+<p><strong>对读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC18%E7%AB%A0-%E5%BE%AA%E7%8E%AF%E4%BC%98%E5%8C%96.md">虎书 18.1</a>与<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC19%E7%AB%A0-%E9%9D%99%E6%80%81%E5%8D%95%E8%B5%8B%E5%80%BC%E5%BD%A2%E5%BC%8F.md">19.2</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch9.md">龙书 9.6</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch4.md">CodeGen 4.2</a>。半支配示例沿用 CodeGen 校订稿的边和 DFS 顺序。</p>
+</section></article>
+    <nav class="pager"><a href="29.html"><small>上一章 · 第 29 章</small><strong>数据流方程的迭代求解</strong></a><a href="31.html"><small>下一章 · 第 31 章</small><strong>回边、自然循环与循环结构</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">30.1 经过一次就够</a><a href="#s2" class="">30.2 用交集一轮轮排除候选</a><a href="#s3" class="">30.3 把重复的前缀压成一棵树</a><a href="#s4" class="">30.4 进阶　半支配为什么有用</a><a href="#s5" class="">30.5 从出口倒过来读</a><a href="#s6" class="">30.6 练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/05-program-analysis/30.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

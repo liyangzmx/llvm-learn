@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 472" role="img" aria-labelledby="g55-sets-title g55-sets-desc">
+<title id="g55-sets-title">缓存的组冲突</title>
+<desc id="g55-sets-desc">块 0、8、16 都映射到第 0 组。读块 16 前块 0 最近被访问，所以块 8 被替换。</desc>
+<defs>
+<marker id="g55-sets-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="472" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">一共有 16 个位置，这三个块却只能争两个</text>
+<text x="126" y="99" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">地址</text>
+<text x="368" y="99" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">块号</text>
+<text x="650" y="99" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">块号除以 8 取余</text>
+<rect x="60" y="124" width="132" height="44" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="126" y="153" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">0</text>
+<rect x="305" y="124" width="126" height="44" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="368" y="153" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">0</text>
+<path d="M192 146 L304 146" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g55-sets-arrow)"/>
+<path d="M431 146 H478 L564 214 H595" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g55-sets-arrow)"/>
+<rect x="60" y="192" width="132" height="44" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="126" y="221" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">128</text>
+<rect x="305" y="192" width="126" height="44" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="368" y="221" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">8</text>
+<path d="M192 214 L304 214" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g55-sets-arrow)"/>
+<path d="M431 214 H478 L564 214 H595" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g55-sets-arrow)"/>
+<rect x="60" y="260" width="132" height="44" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="126" y="289" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">256</text>
+<rect x="305" y="260" width="126" height="44" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="368" y="289" text-anchor="middle" style="fill:#2d3142" class="code" font-size="20" font-weight="600">16</text>
+<path d="M192 282 L304 282" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g55-sets-arrow)"/>
+<path d="M431 282 H478 L564 214 H595" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g55-sets-arrow)"/>
+<rect x="596" y="184" width="136" height="60" rx="8" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="664" y="221" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">第 0 组</text>
+<path d="M32 318 L848 318" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="168" y="352" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">读地址 256 前</text>
+<rect x="58" y="364" width="110" height="36" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="113" y="389" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">块 0</text>
+<rect x="168" y="364" width="110" height="36" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="223" y="389" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">块 8</text>
+<text x="712" y="352" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">读地址 256 后</text>
+<rect x="602" y="364" width="110" height="36" rx="0" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="657" y="389" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">块 16</text>
+<rect x="712" y="364" width="110" height="36" rx="0" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="767" y="389" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">块 0</text>
+<path d="M300 383 L580 383" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g55-sets-arrow)"/>
+<text x="440" y="363" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="600">淘汰最久未用的块 8</text>
+<path d="M32 412 L848 412" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="448" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">组内从左到右按最近使用次序排列。位于其他七组的空位无法替这三个块解围。</text>
+</svg>

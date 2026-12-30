@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 23 章　函数调用、活动记录与调用约定 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+<script defer src="assets/demos/23.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="23">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p4"><i data-i="back" aria-hidden="true"></i>第四篇　中间表示与运行时环境</a>
+    <h1><span>第 23 章</span>函数调用、活动记录与调用约定</h1>
+    <p>递归中四份同名参数存在哪里？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">23.1 每次进入都欠着一次返回</a><a href="#s2" class="">23.2 设计一个能让两份代码互相调用的约定</a><a href="#demo" class="demo-link">演示 · 递归到零，为什么少一个栈帧</a><a href="#s3" class="">23.3 谁应该为跨调用存活的值付费</a><a href="#s4" class="">23.4 从教学机器到具体 ABI</a><a href="#s5" class="">练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>同一个变量 n 能同时有四个值吗？把下面的函数调用一次，暂时不做内联和递归改写。输入范围取 0 到 100，避免有符号溢出。假想执行到最深处，停在第一个 return 上。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">triangular</span><span class="hljs-params">(<span class="hljs-type">int</span> n)</span> {
+    <span class="hljs-keyword">if</span> (n == <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+    <span class="hljs-type">int</span> rest = triangular(n - <span class="hljs-number">1</span>);
+    <span class="hljs-keyword">return</span> n + rest;
+}</code></pre></div>
+<p>从 <code>triangular(3)</code> 走下来，同时存在 n=3、2、1、0 四个参数实例。源码里只有一个声明。若给它分配一块所有调用共用的存储，最深的一层写下 0 后，外面的三次加法便失去了原来的操作数。</p>
+</section>
+<section id="s1" data-label="23.1 每次进入都欠着一次返回"><h2>23.1 每次进入都欠着一次返回</h2>
+<p>一次从进入到离开的执行称为一次活动（activation）。把“等里面那一层完成后还要做什么”写出来，就能看出哪些信息必须跨调用保存。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>仍存活的活动，左早右晚</th>
+<th>调用者待做的事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>调用 3</td>
+<td>3</td>
+<td>加 3</td>
+</tr>
+<tr>
+<td>调用 2</td>
+<td>3，2</td>
+<td>加 3、加 2</td>
+</tr>
+<tr>
+<td>调用 1</td>
+<td>3，2，1</td>
+<td>再加 1</td>
+</tr>
+<tr>
+<td>调用 0</td>
+<td>3，2，1，0</td>
+<td>最内层直接返回 0</td>
+</tr>
+<tr>
+<td>0 离开</td>
+<td>3，2，1</td>
+<td>1 拿到 0，得到 1</td>
+</tr>
+<tr>
+<td>1 离开</td>
+<td>3，2</td>
+<td>2 拿到 1，得到 3</td>
+</tr>
+<tr>
+<td>2 离开</td>
+<td>3</td>
+<td>3 拿到 3，得到 6</td>
+</tr>
+</tbody>
+</table></div>
+<p>正常的同步调用满足后进先出。用一片可伸缩的连续区域存放尚未完成的活动很自然。活动所需的参数、返回位置、临时空间和保存状态的逻辑集合叫活动记录。具体落在栈上的那一部分通常称为栈帧。能放在寄存器里的值、被优化消去的局部变量不一定占有独立的栈槽。</p>
+<h3>活动树为什么比栈多一个节点</h3>
+<p>把递归换成顺序调用。main 先调用 visit(1)，等它返回后再调用 visit(2)。活动树为每一次调用都保留一个节点，边从调用者指向被调用者。观察第二次调用刚开始的时刻，栈中只剩 main 和 visit(2)。之前 visit(1) 的帧即使还有残留字节，也没有合法的存活实例了。</p>
+<p><button id="fig-32" class="plate" type="button" data-zoom aria-label="放大插图 · 两个依次调用的兄弟节点只在活动树中共存"><img width="880" height="388" src="assets/images/23-calls.svg" alt="两个依次调用的兄弟节点只在活动树中共存"><span><b>图 32</b>活动树和活动栈记录不同的历史<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>对普通同步调用，为什么活动栈总是树中一条从根到当前节点的路径？开始时只有根。每次调用添加当前节点的一个孩子，同时把这个孩子压栈。返回时当前孩子出栈，控制回到父节点。这两类操作都维持“栈恰好是当前祖先路径”的关系。这也解释了为什么栈空间按同时活跃的路径估计，不能把整棵树中所有帧的大小加起来。</p>
+</section>
+<section id="s2" data-label="23.2 设计一个能让两份代码互相调用的约定"><h2>23.2 设计一个能让两份代码互相调用的约定</h2>
+<p>假设一台教学机器用 A0 传入第一个参数并送回结果，用 RA 记录返回位置，SP 指向当前使用区间的低地址。执行 call 会覆盖 RA。入口 SP 为 4096，栈向小地址增长，非叶调用每层保留 16 字节。我们让每层在偏移 0 保存旧 n，在偏移 8 保存传入的 RA。n 占 4 字节，返回地址占 8 字节，中间留 4 字节。最内层碰到零时可直接返回，无需再建帧。</p>
+<p><button id="fig-33" class="plate" type="button" data-zoom aria-label="放大插图 · 三层非叶调用的栈帧和不建帧的基例"><img width="880" height="428" src="assets/images/23-stack.svg" alt="三层非叶调用的栈帧和不建帧的基例"><span><b>图 33</b>三角数递归调用中的栈<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>3 这一层把 SP 减到 4080，保存 3 和返回到外部调用者的位置，令 A0=2 再调用。2 这一层的 SP 是 4064，1 这一层是 4048。0 返回时 A0=0。最内侧有帧的那层从 4048 读回 1，从 4056 读回自己的 RA，得到结果 1 后把 SP 恢复到 4064。再做两次就能回到原来的 4096。</p>
+<p>递归调用中的返回地址有时完全相同，因为都要回到同一条 call 的下一条指令。地址相同并不表示活动相同。各自保存的 n 和当前 SP 决定这一次是在替谁继续计算。</p>
+<div id="demo" class="demo"></div></section>
+<section id="s3" data-label="23.3 谁应该为跨调用存活的值付费"><h2>23.3 谁应该为跨调用存活的值付费</h2>
+<p>设调用前 t 仍然有用。若 t 放在调用者保存寄存器中，调用者不能假定调用后还在，必要时自己保存。若放在被调用者保存寄存器中，任何使用该寄存器并破坏旧内容的被调用者，都应在返回前恢复原值。<strong>保存责任说的是跨边界的承诺</strong>。调用者无须为已经死亡的值付费，被调用者也无须保存自己从未改写的寄存器。</p>
+<p>算一笔简化的账。某值跨过循环中的 100 次调用，每次临近调用都要存一次、取一次，会有 200 次访存。若改用当前函数负责恢复的寄存器，并能从头到尾占用它，入口、出口各一次就够了。若这只寄存器原本很抢手，别的值可能因此被挤到栈上。寄存器分配与调用约定的联系就在这里。</p>
+</section>
+<section id="s4" data-label="23.4 从教学机器到具体 ABI"><h2>23.4 从教学机器到具体 ABI</h2>
+<p>以通用的 AArch64 调用约定为例，普通整型参数优先使用 x0 至 x7 的适当宽度，单个 int 结果通常经 w0 返回，x30 常作链接寄存器。寄存器名 w0 表示 x0 的低 32 位。对主例，入口 x0 可携带指针，w1 携带长度，出口 w0 却要放和。看<a href="examples/aarch64/sum.s">实际汇编</a>中为何先把 x0 复制到 x8，再把 w0 清零。若调换顺序，清零写入会破坏尚未备份的地址。</p>
+<p>返回地址、参数传递、栈对齐和寄存器职责都属于二进制接口的一部分。局部变量摆在哪一个偏移通常留给编译器选择。调用者和被调用者只需在共同边界达成一致。第 47 章将从最终栈布局的方向重新解释这个约定。</p>
+</section>
+<section id="s5" data-label="练习"><h2>练习</h2>
+<ol>
+<li><code>triangular(4)</code> 最多有几次活动？按本章的省帧规则消耗多少字节？</li>
+<li>为何不能把 n 一直留在 A0，等递归返回以后直接相加？</li>
+<li>若某寄存器由被调用者保存，函数在慢路径上改写了它，快速路径上直接返回，哪条路必须恢复？</li>
+</ol>
+<details>
+<summary>答案与推理</summary>
+<ol>
+<li>n=4、3、2、1、0 共五次。前四次各用 16 字节，峰值 64 字节，未计外层调用者。</li>
+<li>A0 先被下层参数覆盖，再被下层结果覆盖。最外层拿到的是 6，仍需要原来的 4 才能得到 10。</li>
+<li>每条离开路径都要交还入口值。若只在慢路径首次改写前保存，则只需在经过改写的路径恢复。若快速路径也执行了其他会破坏该值的操作，就不能沿用这个判断。</li>
+</ol>
+</details>
+<p><strong>来源</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC6%E7%AB%A0-%E6%B4%BB%E5%8A%A8%E8%AE%B0%E5%BD%95.md">虎书第 6 章</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch7.md">龙书第 7 章</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch11.md">CodeGen 第 11 章</a>与 <a href="https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst">Arm AAPCS64 的通用寄存器与参数传递规则</a>。</p>
+</section></article>
+    <nav class="pager"><a href="22.html"><small>上一章 · 第 22 章</small><strong>数组、结构体与内存地址计算</strong></a><a href="24.html"><small>下一章 · 第 24 章</small><strong>嵌套函数、静态链与闭包</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">23.1 每次进入都欠着一次返回</a><a href="#s2" class="">23.2 设计一个能让两份代码互相调用的约定</a><a href="#demo" class="demo-link">演示 · 递归到零，为什么少一个栈帧</a><a href="#s3" class="">23.3 谁应该为跨调用存活的值付费</a><a href="#s4" class="">23.4 从教学机器到具体 ABI</a><a href="#s5" class="">练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/04-ir-and-runtime/23.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

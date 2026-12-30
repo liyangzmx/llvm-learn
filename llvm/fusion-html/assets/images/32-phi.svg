@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 514" role="img" aria-labelledby="g32-phi-title g32-phi-desc">
+<title id="g32-phi-title">沿哪条边进 L，就用哪份输入</title>
+<desc id="g32-phi-desc">令累计值 s 为 3。负数 −2 时直接从 T 进入 L，取 s。正数 5 时从 P 进入 L，取本轮相加后的 8。</desc>
+<defs>
+<marker id="g32-phi-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="514" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">沿哪条边进 L，就用哪份输入</text>
+<path d="M440 78 L440 434" fill="none" stroke="#bfc0c0" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="221" y="94" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">非正  ·  T 直接到 L</text>
+<rect x="75.0" y="124.0" width="292" height="54" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="221" y="158.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">T  ·  s = 3,  v = −2</text>
+<path d="M133 178 L133 199 Q133 207 125 207 L117 207 Q109 207 109 215 L109 328" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g32-phi-arrow)"/>
+<path d="M309 178 L309 227" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g32-phi-arrow)" stroke-dasharray="8 6"/>
+<rect x="215.0" y="227.0" width="188" height="56" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="309" y="262.14" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">P    未执行</text>
+<path d="M309 283 L309 327" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g32-phi-arrow)" stroke-dasharray="8 6"/>
+<text x="161" y="247" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">假</text>
+<text x="338" y="210" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">真</text>
+<rect x="41" y="328" width="360" height="100" rx="12" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<rect x="51" y="336" width="165" height="38" rx="6" fill="#fff0e8" stroke="none" stroke-width="2"/>
+<text x="133" y="364" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="600">s 来自 T</text>
+<text x="309" y="364" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="400">added 来自 P</text>
+<text x="221" y="405" text-anchor="middle" style="fill:#2d3142" class="code" font-size="22" font-weight="600">L  ·  carry = 3</text>
+<text x="659" y="94" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">正数  ·  P 完成累加</text>
+<rect x="513.0" y="124.0" width="292" height="54" rx="8" fill="#fff" stroke="#2d3142" stroke-width="1.5"/>
+<text x="659" y="158.14" text-anchor="middle" style="fill:#2d3142" class="code" font-size="21" font-weight="600">T  ·  s = 3,  v = 5</text>
+<path d="M571 178 L571 199 Q571 207 563 207 L555 207 Q547 207 547 215 L547 328" fill="none" stroke="#4f5d75" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#g32-phi-arrow)" stroke-dasharray="8 6"/>
+<path d="M747 178 L747 227" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g32-phi-arrow)"/>
+<rect x="653.0" y="227.0" width="188" height="56" rx="8" fill="#fff0e8" stroke="#2d3142" stroke-width="2.5"/>
+<text x="747" y="262.14" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">P    3 + 5</text>
+<path d="M747 283 L747 327" fill="none" stroke="#eb6c36" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#g32-phi-arrow)"/>
+<text x="599" y="247" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">假</text>
+<text x="776" y="210" text-anchor="middle" style="fill:#2e5aa8" class="body" font-size="20" font-weight="600">真</text>
+<rect x="479" y="328" width="360" height="100" rx="12" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<rect x="664" y="336" width="165" height="38" rx="6" fill="#fff0e8" stroke="none" stroke-width="2"/>
+<text x="571" y="364" text-anchor="middle" style="fill:#2d3142" class="body" font-size="20" font-weight="400">s 来自 T</text>
+<text x="747" y="364" text-anchor="middle" style="fill:#2d3142" class="body" font-size="19" font-weight="600">added 来自 P</text>
+<text x="659" y="405" text-anchor="middle" style="fill:#2d3142" class="code" font-size="22" font-weight="600">L  ·  carry = 8</text>
+<path d="M32 454 L848 454" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="490" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">粗实线是实际走过的路。进入 L 的另一条边没有执行，也无需先准备另一份输入。</text>
+</svg>

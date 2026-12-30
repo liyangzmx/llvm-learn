@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 21 章　表达式、条件与控制语句的翻译 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+<script defer src="assets/demos/21.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="21">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p4"><i data-i="back" aria-hidden="true"></i>第四篇　中间表示与运行时环境</a>
+    <h1><span>第 21 章</span>表达式、条件与控制语句的翻译</h1>
+    <p>短路条件怎样决定某个值根本不该读？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">21.1 同一个条件的三种用途</a><a href="#s2" class="">21.2 先把短路规则写成接口</a><a href="#s3" class="">21.3 没有标签时，先记下缺口</a><a href="#demo" class="demo-link">演示 · 沿真假出口追踪短路求值</a><a href="#s4" class="">21.4 从循环到多路分支</a><a href="#s5" class="">练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>给一段表达式写翻译函数时，最容易选的接口是“给我一棵树，我还你一个临时变量”。现在用它翻译 <code>if (p != NULL &amp;&amp; *p &gt; 0)</code>。若先算出左右两个布尔值再做与，p 为空时右边已经试图解引用空指针。问题出在把表达式当成了必须立刻算出的数。</p>
+</section>
+<section id="s1" data-label="21.1 同一个条件的三种用途"><h2>21.1 同一个条件的三种用途</h2>
+<p>先问调用方需要什么。算术的调用方要一个值，独立语句只需完成动作，条件分支只想知道下一步去哪个标签。虎书用 Ex、Nx、Cx 区分这三种用途。下面把它们当作三种翻译接口。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>要求</th>
+<th>例子</th>
+<th>翻译结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>值</td>
+<td><code>y = x + 1</code> 的右侧</td>
+<td>在临时量中得到相加结果</td>
+</tr>
+<tr>
+<td>动作</td>
+<td><code>i++;</code></td>
+<td>更新 i，允许舍弃表达式的旧值</td>
+</tr>
+<tr>
+<td>去向</td>
+<td><code>if (x)</code> 的条件</td>
+<td>x 非零去 T，否则去 F</td>
+</tr>
+</tbody>
+</table></div>
+<p>在 C 中，若需要把比较结果用作整数，真为 1，假为 0。先让两条路径各写一个临时量，再汇合，就是把“去向”变成“值”。反过来，已经有一个普通整数值的条件，可以生成一次与零的比较。若只需要动作，仍然要执行可观察的调用或写入。</p>
+</section>
+<section id="s2" data-label="21.2 先把短路规则写成接口"><h2>21.2 先把短路规则写成接口</h2>
+<p>记 <code>branch(e,T,F)</code> 为“生成计算 e 所需的代码，最后在真、假时分别去 T、F”。引入一个新标签 M。下面三行描述编译期怎样生成代码，分号表示发射次序。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>branch(A &amp;&amp; B,T,F) = branch(A,M,F) ; M: branch(B,T,F)
+branch(A || B,T,F) = branch(A,T,M) ; M: branch(B,T,F)
+branch(!A,T,F)     = branch(A,F,T)</code></pre></div>
+<p>为什么取反可以一条额外指令也不发？调用方已经给了两扇出口，交换出口就交换了真假含义。再看逻辑或。A 一旦为真就去 T，只有 A 假才可能进入 M，B 里的函数调用也只在这条路径执行。按表达式树的高度归纳，叶子由比较正确分流，三条递归规则都保留了是否求值和最终去向，整棵树也就满足约定。</p>
+</section>
+<section id="s3" data-label="21.3 没有标签时，先记下缺口"><h2>21.3 没有标签时，先记下缺口</h2>
+<p>从左向右产生指令时，写第一条跳转的那一刻可能还不知道目标位置。可以让每个子表达式携带两张表，列出真假出口中尚未填写的<strong>指令编号</strong>。等位置确定后再写目标，称为回填（backpatching）。</p>
+<p>试着翻译 <code>(i&lt;n &amp;&amp; a[i]&gt;0) || force</code>，仍假设 i 非负。每个原子条件先发一条真跳转和一条无条件假跳转。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>0  if i &lt; n goto _
+1  goto _
+2  v = load_element a, i
+3  if v &gt; 0 goto _
+4  goto _
+5  if force != 0 goto _
+6  goto _
+7  执行真分支的动作
+8  真分支之后的继续点</code></pre></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>刚完成的工作</th>
+<th>现在可填的目标</th>
+<th>尚缺的真出口</th>
+<th>尚缺的假出口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>产生第一个比较</td>
+<td>无</td>
+<td>{0}</td>
+<td>{1}</td>
+</tr>
+<tr>
+<td>完成与运算</td>
+<td>0→2</td>
+<td>{3}</td>
+<td>{1,4}</td>
+</tr>
+<tr>
+<td>完成或运算</td>
+<td>1→5，4→5</td>
+<td>{3,5}</td>
+<td>{6}</td>
+</tr>
+<tr>
+<td>获知语句布局</td>
+<td>3→7，5→7，6→8</td>
+<td>空</td>
+<td>空</td>
+</tr>
+</tbody>
+</table></div>
+<p><button id="fig-29" class="plate" type="button" data-zoom aria-label="放大插图 · 越界时先转到 force 判断，取数处只能经下标检查进入"><img width="880" height="496" src="assets/images/21-short.svg" alt="越界时先转到 force 判断，取数处只能经下标检查进入"><span><b>图 29</b>短路逻辑的三道判断<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>取 i=n、force=1，访问的编号为 0、1、5、7、8。没有执行 2。若把 1 填到 8，就把整个左侧为假误当成整个表达式为假，丢掉了一次必要判断。每次合并列表前，先说出“这一批空位究竟在等待哪条路”。</p>
+<div id="demo" class="demo"></div></section>
+<section id="s4" data-label="21.4 从循环到多路分支"><h2>21.4 从循环到多路分支</h2>
+<p>把 <code>for (init; cond; inc) body</code> 拆成初始化、测试、正文、步进、退出五个位置。初始化只执行一次，测试失败就去退出，正文正常结束后走步进，再回测试。特别记住 <code>continue</code> 的目标是步进。若直接跳回测试，一次本该略过的负数就可能一直卡在同一个 i 上。<code>while</code> 的继续位置通常就是测试。嵌套结构可用栈记住最近的可退出构造和最近的循环，二者不一定相同。</p>
+<p><code>switch</code> 要先求一次控制值。若分支是 10、11、12、13，可先检查范围，再用减去 10 后的索引查跳转表。若只有 10 和一百万，按整个区间建表会留下大量空洞，比较树常更合适。选择路径时也要保留 C 的贯穿语义，某个 case 的正文结束后没有 break，可能继续进入下一段。入口的判定和正文之间的边是两件事。</p>
+</section>
+<section id="s5" data-label="练习"><h2>练习</h2>
+<ol>
+<li><code>!p || *p == 0</code> 在 p 为空时会执行哪些判断？</li>
+<li>上述回填实例，取 i=1、n=4、<code>a[1]=-2</code>、force=0，逐条列出路径。</li>
+<li>在 for 的循环体内嵌套 switch，同一分支里单独写 break 或 continue 会去哪里？</li>
+</ol>
+<details>
+<summary>答案与推演</summary>
+<ol>
+<li><code>!p</code> 为真，逻辑或跳到真出口，右侧不读内存。</li>
+<li>0 成立去 2，读得 −2。3 为假执行 4，去 5。force 为零，走 6 到 8。路径为 0、2、3、4、5、6、8。</li>
+<li>break 退出最近的 switch，仍可执行循环体中位于 switch 后的语句。continue 寻找最近的循环，先去 for 的步进部分。</li>
+</ol>
+</details>
+<p><strong>来源</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC7%E7%AB%A0-%E7%BF%BB%E8%AF%91%E6%88%90%E4%B8%AD%E9%97%B4%E4%BB%A3%E7%A0%81.md">虎书 §7.2</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch6.md">龙书 §6.4、§6.6–6.8</a>。C 条件和跳转规则见 <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf">N1570 §6.5.13–14、§6.8</a>。</p>
+</section></article>
+    <nav class="pager"><a href="20.html"><small>上一章 · 第 20 章</small><strong>三地址代码、树与 DAG</strong></a><a href="22.html"><small>下一章 · 第 22 章</small><strong>数组、结构体与内存地址计算</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">21.1 同一个条件的三种用途</a><a href="#s2" class="">21.2 先把短路规则写成接口</a><a href="#s3" class="">21.3 没有标签时，先记下缺口</a><a href="#demo" class="demo-link">演示 · 沿真假出口追踪短路求值</a><a href="#s4" class="">21.4 从循环到多路分支</a><a href="#s5" class="">练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/04-ir-and-runtime/21.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

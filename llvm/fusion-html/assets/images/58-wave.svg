@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 516" role="img" aria-labelledby="g58-wave-title g58-wave-desc">
+<title id="g58-wave-title">按对角线启动并行波前</title>
+<desc id="g58-wave-desc">四乘四网格，每点依赖左邻和上邻。坐标和为三的四个点彼此没有依赖，可在上一波完成之后同时计算。</desc>
+<defs>
+<marker id="g58-wave-arrow" orient="auto" viewBox="0 0 12 12" markerWidth="10" markerHeight="10" refX="10" refY="6" markerUnits="userSpaceOnUse"><path d="M0 0 L12 6 L0 12Z" fill="#4f5d75"/></marker>
+<style>text{font-family:Geist,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#2d3142} .code{font-family:"Geist Mono",Menlo,"DejaVu Sans Mono",monospace}</style></defs>
+<rect width="880" height="516" rx="16" fill="#f5f5f5"/>
+<rect x="32" y="24" width="8" height="24" rx="0" fill="#eb6c36" stroke="none" stroke-width="2"/>
+<text x="56" y="44" text-anchor="start" style="fill:#2d3142" class="body" font-size="24" font-weight="600">同一条斜线上的四个点可以并行</text>
+<path d="M117 118 L152 118" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<path d="M88 147 L88 182" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<circle cx="88" cy="118" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="88" y="126" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">0</text>
+<path d="M211 118 L246 118" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<path d="M182 147 L182 182" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<circle cx="182" cy="118" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="182" y="126" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">1</text>
+<path d="M305 118 L340 118" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<path d="M276 147 L276 182" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<circle cx="276" cy="118" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="276" y="126" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">2</text>
+<path d="M370 147 L370 182" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<circle cx="370" cy="118" r="26" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<circle cx="370" cy="118" r="20" fill="none" stroke="#2d3142" stroke-width="2"/>
+<text x="370" y="126" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">3</text>
+<path d="M117 212 L152 212" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<path d="M88 241 L88 276" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<circle cx="88" cy="212" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="88" y="220" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">1</text>
+<path d="M211 212 L246 212" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<path d="M182 241 L182 276" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<circle cx="182" cy="212" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="182" y="220" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">2</text>
+<path d="M305 212 L340 212" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<path d="M276 241 L276 276" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<circle cx="276" cy="212" r="26" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<circle cx="276" cy="212" r="20" fill="none" stroke="#2d3142" stroke-width="2"/>
+<text x="276" y="220" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">3</text>
+<path d="M370 241 L370 276" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<circle cx="370" cy="212" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="370" y="220" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">4</text>
+<path d="M117 306 L152 306" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<path d="M88 335 L88 370" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<circle cx="88" cy="306" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="88" y="314" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">2</text>
+<path d="M211 306 L246 306" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<path d="M182 335 L182 370" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<circle cx="182" cy="306" r="26" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<circle cx="182" cy="306" r="20" fill="none" stroke="#2d3142" stroke-width="2"/>
+<text x="182" y="314" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">3</text>
+<path d="M305 306 L340 306" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<path d="M276 335 L276 370" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<circle cx="276" cy="306" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="276" y="314" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">4</text>
+<path d="M370 335 L370 370" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<circle cx="370" cy="306" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="370" y="314" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">5</text>
+<path d="M117 400 L152 400" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<circle cx="88" cy="400" r="26" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<circle cx="88" cy="400" r="20" fill="none" stroke="#2d3142" stroke-width="2"/>
+<text x="88" y="408" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">3</text>
+<path d="M211 400 L246 400" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<circle cx="182" cy="400" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="182" y="408" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">4</text>
+<path d="M305 400 L340 400" fill="none" stroke="#4f5d75" stroke-width="2" stroke-linejoin="round" marker-end="url(#g58-wave-arrow)"/>
+<circle cx="276" cy="400" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="276" y="408" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">5</text>
+<circle cx="370" cy="400" r="26" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="370" y="408" text-anchor="middle" style="fill:#2d3142" class="body" font-size="24" font-weight="600">6</text>
+<path d="M445 82 L445 418" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="640" y="112" text-anchor="middle" style="fill:#2d3142" class="body" font-size="21" font-weight="600">每一波可启动多少个点？</text>
+<text x="526" y="166" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">第 0 波</text>
+<rect x="584" y="146" width="38" height="28" rx="4" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="806" y="166" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">1</text>
+<text x="526" y="207" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">第 1 波</text>
+<rect x="584" y="187" width="38" height="28" rx="4" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<rect x="632" y="187" width="38" height="28" rx="4" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="806" y="207" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">2</text>
+<text x="526" y="248" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">第 2 波</text>
+<rect x="584" y="228" width="38" height="28" rx="4" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<rect x="632" y="228" width="38" height="28" rx="4" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<rect x="680" y="228" width="38" height="28" rx="4" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="806" y="248" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">3</text>
+<text x="526" y="289" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">第 3 波</text>
+<rect x="584" y="269" width="38" height="28" rx="4" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<rect x="632" y="269" width="38" height="28" rx="4" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<rect x="680" y="269" width="38" height="28" rx="4" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<rect x="728" y="269" width="38" height="28" rx="4" fill="#fff0e8" stroke="#2d3142" stroke-width="2"/>
+<text x="806" y="289" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">4</text>
+<text x="526" y="330" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">第 4 波</text>
+<rect x="584" y="310" width="38" height="28" rx="4" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<rect x="632" y="310" width="38" height="28" rx="4" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<rect x="680" y="310" width="38" height="28" rx="4" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="806" y="330" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">3</text>
+<text x="526" y="371" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">第 5 波</text>
+<rect x="584" y="351" width="38" height="28" rx="4" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<rect x="632" y="351" width="38" height="28" rx="4" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="806" y="371" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">2</text>
+<text x="526" y="412" text-anchor="middle" style="fill:#2d3142" class="body" font-size="18" font-weight="400">第 6 波</text>
+<rect x="584" y="392" width="38" height="28" rx="4" fill="#fff" stroke="#2d3142" stroke-width="2"/>
+<text x="806" y="412" text-anchor="middle" style="fill:#2d3142" class="code" font-size="18" font-weight="600">1</text>
+<path d="M32 456 L848 456" fill="none" stroke="#bfc0c0" stroke-width="2" stroke-linejoin="round"/>
+<text x="36" y="492" text-anchor="start" style="fill:#4f5d75" class="body" font-size="18" font-weight="400">圆内是 i + j。箭头从提供数据的点指向使用者。双圈标出第 3 波。</text>
+</svg>

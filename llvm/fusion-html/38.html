@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 38 章　指针、别名分析与内存依赖 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="38">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p6"><i data-i="back" aria-hidden="true"></i>第六篇　让程序运行得更快</a>
+    <h1><span>第 38 章</span>指针、别名分析与内存依赖</h1>
+    <p>两次访问会不会碰到同一片字节？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">38.1 先画字节范围</a><a href="#s2" class="">38.2 从赋值推算可能指向哪里</a><a href="#s3" class="">38.3 把指针再往下解一层</a><a href="#s4" class="">38.4 把别名结果变成指令顺序</a><a href="#s5" class="">38.5 练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>把下面的 C 函数放在纸上，先不要运行。假定 p、q 都是有效的普通 int 指针，没有并发修改。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">changed</span><span class="hljs-params">(<span class="hljs-type">int</span> *p, <span class="hljs-type">int</span> *q)</span> {
+    <span class="hljs-type">int</span> first = *p;
+    *q = <span class="hljs-number">9</span>;
+    <span class="hljs-type">int</span> second = *p;
+    <span class="hljs-keyword">return</span> first != second;
+}</code></pre></div>
+<p>两次读取使用完全相同的 <code>p</code>。编译器若只检查标量定义，会发现 p 从未被重新赋值，于是把 second 换成 first，整个函数看起来就该返回 0。用两个调用检查这个推理，每次都重新令 x=3、y=4。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>调用</th>
+<th>first</th>
+<th>写入后的 x、y</th>
+<th>second</th>
+<th>返回</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>changed(&amp;x,&amp;y)</code></td>
+<td>3</td>
+<td>3、9</td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>changed(&amp;x,&amp;x)</code></td>
+<td>3</td>
+<td>9、4</td>
+<td>9</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>图里画的是写入刚刚完成时的状态。现在顺着 p 的箭头再读一次，把结果和写入前的 3 比一比。</p>
+<p><button id="fig-53" class="plate" type="button" data-zoom aria-label="放大插图 · p 和 q 各指一个对象时，写 q 不会改变 p 所读的 3。两者都指向 x 时，第二次读 p 获得 9。"><img width="880" height="484" src="assets/images/38-alias.svg" alt="p 和 q 各指一个对象时，写 q 不会改变 p 所读的 3。两者都指向 x 时，第二次读 p 获得 9。"><span><b>图 53</b>两次读取之间，写入的是哪个对象<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>指针值可以不变，指向位置的<strong>内容版本</strong>却发生变化。若我们不能证明两次访问互不影响，就要让这次写保留在第二次读的依赖关系中。</p>
+</section>
+<section id="s1" data-label="38.1 先画字节范围"><h2>38.1 先画字节范围</h2>
+<p>别名（alias）分析回答不同访问是否可能涉及同一块存储。比较起始地址还不够。例如访问四个字节，从偏移 0 和偏移 2 开始，地址不同但中间有两个字节重叠。以下只是字节区间模型，不借助不对齐的 C 类型转换。</p>
+<p>在同一对象内，用半开区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>p</mi><mo separator="true">,</mo><mi>p</mi><mo>+</mo><mi>m</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[p,p+m)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">p</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">m</span><span class="mclose">)</span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>q</mi><mo separator="true">,</mo><mi>q</mi><mo>+</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[q,q+n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span> 表示两个非空访问，p、q 是字节偏移。它们相交当且仅当</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mi>q</mi><mo>+</mo><mi>n</mi><mspace width="1em"/><mtext>且</mtext><mspace width="1em"/><mi>q</mi><mo>&lt;</mo><mi>p</mi><mo>+</mo><mi>m</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">p\lt q+n\quad\text{且}\quad q\lt p+m.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:1em;"></span><span class="mord text"><span class="mord cjk_fallback">且</span></span><span class="mspace" style="margin-right:1em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mord">.</span></span></span></span></span></div>
+<p>证明可从反面看。没有交叠时，必有第一个区间先结束或第二个先结束，即 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>+</mo><mi>m</mi><mo>≤</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">p+m\le q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span></span></span></span> 或 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>+</mo><mi>n</mi><mo>≤</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">q+n\le p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>。取反，正好得到两条严格不等式。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>第一次</th>
+<th>第二次</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>[0,4)</td>
+<td>[4,8)</td>
+<td>首尾相接，互不重叠</td>
+</tr>
+<tr>
+<td>[0,4)</td>
+<td>[2,6)</td>
+<td>部分重叠，字节 2、3 受影响</td>
+</tr>
+<tr>
+<td>[0,4)</td>
+<td>[0,4)</td>
+<td>同起点，且此处大小也一致</td>
+</tr>
+<tr>
+<td>[0,4)</td>
+<td>[k,k+4)，k 未知</td>
+<td>现有信息不足以排除重叠</td>
+</tr>
+</tbody>
+</table></div>
+<p>把区间的左右端点先落到刻度上，再涂满它们之间的方格。这样能区分接触同一个边界和读写同一个字节。</p>
+<p><button id="fig-54" class="plate" type="button" data-zoom aria-label="放大插图 · 一个访问从偏移 0 读四字节，与从偏移 4 开始的四字节访问首尾相接。若后者改从偏移 2 开始，两者重叠字节 2、3。"><img width="880" height="520" src="assets/images/38-bytes.svg" alt="一个访问从偏移 0 读四字节，与从偏移 4 开始的四字节访问首尾相接。若后者改从偏移 2 开始，两者重叠字节 2、3。"><span><b>图 54</b>两个起点不同，仍可能覆盖同一字节<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>在 LLVM 的别名查询语境里，NoAlias 可用来排除相关重叠，MayAlias 表示尚不能排除，PartialAlias 表明已知重叠但起点不同，MustAlias 表明起址一致。即使是最后一种情况，要直接复用整次加载，仍须核对访问大小、类型解释、对齐及中间效果。</p>
+</section>
+<section id="s2" data-label="38.2 从赋值推算可能指向哪里"><h2>38.2 从赋值推算可能指向哪里</h2>
+<p>用抽象位置 X、Y 分别代表变量 x、y 的存储。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Pt(p)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mclose">)</span></span></span></span> 表示 p 可能指向的抽象位置集合。考虑下面的教学指针语句。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>1  p = &amp;x
+2  q = &amp;y
+3  if c then p = q
+4  r = p
+5  p = &amp;x</code></pre></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>程序位置</th>
+<th>Pt(p)</th>
+<th>Pt(q)</th>
+<th>Pt(r)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 之后</td>
+<td>X</td>
+<td>Y</td>
+<td>尚未赋值</td>
+</tr>
+<tr>
+<td>3 汇合处</td>
+<td>X、Y</td>
+<td>Y</td>
+<td>尚未赋值</td>
+</tr>
+<tr>
+<td>4 之后</td>
+<td>X、Y</td>
+<td>Y</td>
+<td>X、Y</td>
+</tr>
+<tr>
+<td>5 之后</td>
+<td>X</td>
+<td>Y</td>
+<td>X、Y</td>
+</tr>
+</tbody>
+</table></div>
+<p>第 3 行两条路径分别给 X 和 Y，汇合要取并。第 5 行重新赋给 p 一个确定值，不会改变 r 已经拿到的指针。若忽略语句先后顺序，直接把所有赋值作为并集约束，p 从头到尾都会得到 X、Y。这叫流不敏感分析，便宜但在第 5 行后失去区分能力。</p>
+<p>流敏感分析可以按位置替换一个局部标量的旧集合。通过间接写更新抽象内存时困难更大。若 q 可能指向两个指针槽 U 或 V，<code>*q=&amp;x</code> 只会写其中之一。对每个槽都直接清空旧集合会漏掉未被写的情形，通常只能将 X 并入两个槽的旧集合，称为<strong>弱更新</strong>。只有能确定覆盖一个具体的唯一位置时，才可作<strong>强更新</strong>。抽象集合只有一个元素也不一定够，那个元素可能概括了同一分配点产生的许多对象。</p>
+</section>
+<section id="s3" data-label="38.3 把指针再往下解一层"><h2>38.3 把指针再往下解一层</h2>
+<p>分析不必无限展开每个对象的内容。假设位置集合有限，指针变量与指针槽都用节点表示。记 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><mi>o</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M(o)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal">o</span><span class="mclose">)</span></span></span></span> 为位置 o 中存储的指针可能指向的集合。最基本的流不敏感约束如下。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>语句</th>
+<th>必须加入的事实</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p=&amp;x</code></td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∈</mo><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">X\in Pt(p)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mclose">)</span></span></span></span></td>
+</tr>
+<tr>
+<td><code>p=q</code></td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>⊆</mo><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Pt(q)\subseteq Pt(p)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊆</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mclose">)</span></span></span></span></td>
+</tr>
+<tr>
+<td><code>p=*q</code></td>
+<td>对每个 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>o</mi><mo>∈</mo><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">o\in Pt(q)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">o</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mclose">)</span></span></span></span>，加入 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><mi>o</mi><mo stretchy="false">)</mo><mo>⊆</mo><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M(o)\subseteq Pt(p)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal">o</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊆</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mclose">)</span></span></span></span></td>
+</tr>
+<tr>
+<td><code>*p=q</code></td>
+<td>对每个 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>o</mi><mo>∈</mo><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">o\in Pt(p)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">o</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mclose">)</span></span></span></span>，加入 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>⊆</mo><mi>M</mi><mo stretchy="false">(</mo><mi>o</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Pt(q)\subseteq M(o)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊆</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal">o</span><span class="mclose">)</span></span></span></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>例如令 <code>slot</code> 是一个指针变量，<code>pp=&amp;slot</code>，<code>q=&amp;x</code>，<code>*pp=q</code>，最后 <code>r=*pp</code>。先有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>p</mi><mi>p</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>S</mi><mi>l</mi><mi>o</mi><mi>t</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">Pt(pp)=\{Slot\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal">pp</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.01968em;">Sl</span><span class="mord mathnormal">o</span><span class="mord mathnormal">t</span><span class="mclose">}</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>X</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">Pt(q)=\{X\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mclose">}</span></span></span></span>。通过写约束，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><mi>S</mi><mi>l</mi><mi>o</mi><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M(Slot)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.01968em;">Sl</span><span class="mord mathnormal">o</span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span> 加入 X。通过读约束，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Pt(r)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mclose">)</span></span></span></span> 加入 X。如果先处理读取，第一遍什么也得不到，后来槽变化时必须重新唤醒读取规则。这再次用到了第 29 章的工作表。</p>
+<p>每一步只有添加，不会撤回。若共有 n 个节点、m 个位置，最多只能使 nm 个节点位置对从未知变为已知，因而会稳定。稳定保证所有给定约束都满足，不保证抽象已经细到能区分每对指针。未知外部对象或调用还必须有保守模型，不能用空集假装不接触任何位置。</p>
+</section>
+<section id="s4" data-label="38.4 把别名结果变成指令顺序"><h2>38.4 把别名结果变成指令顺序</h2>
+<p>当两次访问可能触及共同字节时，还要看读写方向。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>先后关系</th>
+<th>如果交换，可能有什么后果</th>
+<th>依赖</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>写后读</td>
+<td>读取旧值</td>
+<td>真依赖 RAW</td>
+</tr>
+<tr>
+<td>读后写</td>
+<td>提前读到新值</td>
+<td>反依赖 WAR</td>
+</tr>
+<tr>
+<td>写后写</td>
+<td>最终留下错误的值</td>
+<td>输出依赖 WAW</td>
+</tr>
+<tr>
+<td>读后读</td>
+<td>普通稳定内存下通常可交换</td>
+<td>无普通写冲突</td>
+</tr>
+</tbody>
+</table></div>
+<p>在开头的例子中，第一读和写之间存在可能的 WAR，写和第二读之间存在可能的 RAW。若把入口内存看作版本 M0，写产生 M1，两次读分别依赖 M0、M1。使用内存 SSA 的思路，可将可能写入的操作连成定义链，在控制流汇合处合并内存版本。查询第二读时，若别名证据足以排除对 p 的改写，就可以越过这次写寻找更早的来源。实际运行时不必复制整份内存。</p>
+<p>还有两条常见误解。<code>const int *p</code> 只约束通过这个接口的写入，另一个指针仍可能修改相同对象。C 的 <code>restrict</code> 则是关于一个执行范围内如何访问被修改对象的契约，不能在没有调用方保证时擅自补上。基于类型的判断也要遵守语言的访问规则，字符类型访问对象表示等情形不能漏掉。</p>
+<h3>类型、流和调用上下文各提供一条线索</h3>
+<p>「类型不同所以不会重叠」经常说得太快。假定某种语言让记录类型 A 与 B 的实例永远独立分配，没有重解释、继承或切片视图，类型系统就能直接排除一批不可能的组合。C 中的字符类型可以查看对象表示，结构体本身又与它的字段占据一部分共同存储，不能把这条简单推理平移过来。即使类型相同，也可以由对象来源证明两个独立的局部数组不重叠。</p>
+<p>下面让一个小函数在不同位置被调用，用来区分两个名字都带「敏感」的概念。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">static</span> <span class="hljs-type">int</span> *<span class="hljs-title function_">choose_left</span><span class="hljs-params">(<span class="hljs-type">int</span> *left, <span class="hljs-type">int</span> *right)</span> {
+    (<span class="hljs-type">void</span>)right;
+    <span class="hljs-keyword">return</span> left;
+}
+<span class="hljs-type">int</span> <span class="hljs-title function_">compare</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> {
+    <span class="hljs-type">int</span> x = <span class="hljs-number">0</span>, y = <span class="hljs-number">0</span>;
+    <span class="hljs-type">int</span> *u = choose_left(&amp;x, &amp;y);
+    <span class="hljs-type">int</span> *v = choose_left(&amp;y, &amp;x);
+    u = &amp;x;
+    <span class="hljs-keyword">return</span> u == v;
+}</code></pre></div>
+<p>若把两次调用的形参合并，left 的集合就是 X、Y，所以函数的统一返回集合也是 X、Y。若记住调用点，就能把第一次的 X 和第二次的 Y 分别送回原处。另一个独立问题是，最后一次赋值是否覆盖了先前赋给 u 的信息。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th>返回前 Pt(u)</th>
+<th>返回前 Pt(v)</th>
+<th>能否从集合排除别名</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不分调用点，不分顺序</td>
+<td>X、Y</td>
+<td>X、Y</td>
+<td>不能</td>
+</tr>
+<tr>
+<td>不分调用点，按顺序</td>
+<td>X</td>
+<td>X、Y</td>
+<td>不能</td>
+</tr>
+<tr>
+<td>分调用点，按顺序</td>
+<td>X</td>
+<td>Y</td>
+<td>能</td>
+</tr>
+</tbody>
+</table></div>
+<p>识别最后一次覆盖的收益来自流敏感，区分两次返回的收益来自上下文敏感。两种改进可以分别实施。第 39 章还会给出一种保留输入输出关系的摘要，避免为每个调用点都重新分析函数体。</p>
+</section>
+<section id="s5" data-label="38.5 练习"><h2>38.5 练习</h2>
+<ol>
+<li><strong>基础</strong>　[8,16) 与 [15,19) 交了几个字节？若改为 [16,20) 呢？</li>
+<li><strong>手算</strong>　第 38.2 节末尾追加 <code>*r=11</code>，之后读 <code>*q</code>。能否排除这次写的影响？改成 <code>*p=11</code> 呢？</li>
+<li><strong>推理</strong>　若只有 <code>p=&amp;x; q=&amp;y</code> 或 <code>p=&amp;y; q=&amp;x</code> 两种分支结果，单独保存两份指向集合有什么精度损失？</li>
+</ol>
+<details>
+<summary>参考答案</summary>
+<ol>
+<li>第一种只交字节 15，第二种接界而不相交。</li>
+<li>r 可能指向 Y，与 q 相同，因此不能排除。第 5 行已使 p 确定指向 X。假设 x、y 是两个独立且存活的普通 int 对象，写 X 就不影响 Y。</li>
+<li>两个集合都为 X、Y，看起来可能重叠。实际成对组合只有 (X,Y) 和 (Y,X)，从没有相同对象。分别取并丢掉了相关性，可以按路径或关系保存组合来改善，代价是状态更多。</li>
+</ol>
+</details>
+<p><strong>对读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC17%E7%AB%A0-%E6%95%B0%E6%8D%AE%E6%B5%81%E5%88%86%E6%9E%90.md">虎书 17.5</a>与<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC19%E7%AB%A0-%E9%9D%99%E6%80%81%E5%8D%95%E8%B5%8B%E5%80%BC%E5%BD%A2%E5%BC%8F.md">19.4</a>从存储相关性出发，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch12.md">龙书 12.4</a>给出指向关系，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch9.md">CodeGen 9.7–9.9</a>讨论加载复用和移动的限制。</p>
+</section></article>
+    <nav class="pager"><a href="37.html"><small>上一章 · 第 37 章</small><strong>循环不变量外提、归纳变量与强度削弱</strong></a><a href="39.html"><small>下一章 · 第 39 章</small><strong>过程间分析与函数内联</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">38.1 先画字节范围</a><a href="#s2" class="">38.2 从赋值推算可能指向哪里</a><a href="#s3" class="">38.3 把指针再往下解一层</a><a href="#s4" class="">38.4 把别名结果变成指令顺序</a><a href="#s5" class="">38.5 练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/06-optimization/38.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>

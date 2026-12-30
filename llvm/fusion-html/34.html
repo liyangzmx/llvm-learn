@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 34 章　编译优化的基本原则与正确性 · 杨的编译原理学习指南</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('yang-theme')||'light'}catch{}</script>
+<link rel="stylesheet" href="assets/katex/katex.css">
+<link rel="stylesheet" href="assets/book.css">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<script defer src="assets/search.js"></script>
+<script defer src="assets/book.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="index.html"><img src="assets/mark.svg" width="34" height="34" alt="">杨的编译原理<span>学习指南</span></a>
+  <nav aria-label="全书"><a href="index.html#contents" aria-current="page">目录</a><a href="demos.html">互动演示</a><a href="figures.html">图册</a><a href="glossary.html">术语</a><a href="lab.html">LLVM 实验</a></nav>
+  <div class="tools"><button data-search aria-label="搜索全书"><i data-i="search" aria-hidden="true"></i><span>搜索全书</span><kbd>/</kbd></button>
+  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon" aria-hidden="true"></i></button>
+  <button id="menu" aria-label="展开导航" aria-expanded="false"><i data-i="menu" aria-hidden="true"></i></button></div>
+</div><div id="progress"></div></header>
+<main id="main"><div class="reading wrap" data-id="34">
+    <div class="reading-body">
+    <div class="chapter-head"><a href="index.html#p6"><i data-i="back" aria-hidden="true"></i>第六篇　让程序运行得更快</a>
+    <h1><span>第 34 章</span>编译优化的基本原则与正确性</h1>
+    <p>一个反例能否否定看似等价的改写？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">34.1 先写下这次变换要保持什么</a><a href="#s2" class="">34.2 选择结果不等于允许提前计算</a><a href="#s3" class="">34.3 机器数值还有哪些陷阱</a><a href="#s4" class="">34.4 合法之后才谈成本</a><a href="#s5" class="">34.5 练习</a></details>
+    <article><section id="s0" data-label="开篇">
+<p>一位同学把<a href="examples/sum.c">正数求和</a>里的条件分支改成两行。他希望每一轮都做同样的工作，避免机器猜错下一步。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> v = a[i];
+sum += v &gt; <span class="hljs-number">0</span> ? v : <span class="hljs-number">0</span>;</code></pre></div>
+<p>另一位同学想出了一个纯算术写法，觉得可以再省一次比较。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>sum += (v + <span class="hljs-built_in">abs</span>(v)) / <span class="hljs-number">2</span>;  <span class="hljs-comment">// 待审查的候选式</span></code></pre></div>
+<p>先给两种写法都输入 −2、0、3，答案似乎很好。只要再试着思考两个极端值，第二个方案就站不住脚了。若 32 位 int 的 v 是 −2147483648，它的绝对值无法用 int 表示。若 v 是 2147483647，绝对值本身没问题，两个 v 相加却会发生有符号溢出。原函数在初始 sum 为 0 时完全可以接收这两个单元素数组。拿数学整数验证成立的恒等式，放到 C 里还要重新检查中间结果。</p>
+</section>
+<section id="s1" data-label="34.1 先写下这次变换要保持什么"><h2>34.1 先写下这次变换要保持什么</h2>
+<p>先讨论确定性的单线程程序，限定在原程序行为有定义的输入上。调用者能区分结果的方式包括返回值、对外部可见内存的修改、文件和设备交互、必须执行的易变访问以及是否正常完成。仅仅使最终某个局部变量相同，无法保证这些观察一致。若语言允许多种行为，则变换还要遵守该语言允许的结果范围和顺序约束。</p>
+<p>主例的数组在整个调用期间稳定，每个下标可读，普通读取没有额外效果。第一次变换的证明可以分为三步。</p>
+<ol>
+<li>对单轮，设入口累积值为 s。v 为正时两边都加 v，否则一边不写，一边计算 s+0。sum 是未被外部观察的普通局部变量，两种情况的出口值相同。</li>
+<li>两边读取的地址都在原有下标内。原来正数路径第二次读取的值与第一次相同。非负前缀和不超过最终正数和，按约定不会有符号溢出。</li>
+<li>初始下标和累积值相同。若本轮入口相同，按前两步，本轮出口及下一下标相同。因此由归纳法，两边同时结束，返回值相同。</li>
+</ol>
+<p>把数组改成通过 <code>volatile int *</code> 读取后，正数路径的第二次读取本身就需要保留。设备甚至可能在两次读取之间给出不同的数值。这是撤销一个条件足以推翻整段证明的例子。</p>
+</section>
+<section id="s2" data-label="34.2 选择结果不等于允许提前计算"><h2>34.2 选择结果不等于允许提前计算</h2>
+<p>再看一段独立的 C 代码，假设 d 是任意 int。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">safe</span><span class="hljs-params">(<span class="hljs-type">int</span> d)</span> {
+    <span class="hljs-keyword">return</span> d == <span class="hljs-number">0</span> ? <span class="hljs-number">0</span> : <span class="hljs-number">100</span> / d;
+}</code></pre></div>
+<p>原程序在 d 为零时只计算 0。若在 C 中先写 <code>int t = 100 / d;</code> 再按条件返回 t 或 0，新的除零发生在原来根本不执行的路径上。优化器把分支改为条件选择时，要么证明候选计算可安全提前，要么使用真正能抑制相应操作的机制。</p>
+<p>下面是手写 LLVM IR 片段，两个备选值一个来自已有定义，另一个是常量，不会提前做危险运算。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%positive</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">sgt</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%v</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span>
+<span class="hljs-variable">%term</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">select</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%positive</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%v</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> <span class="hljs-number">0</span>
+<span class="hljs-variable">%new</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%s</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%term</span></code></pre></div>
+<p>第 32 章的 φ 从到达的<strong>控制边</strong>选值。select 在当前块依靠<strong>布尔值</strong>作选择，输入值的定义必须能到达这个位置。即使 IR 采用 select，后端仍可依目标机器把它实现成分支。由文本形状推断实际性能并不可靠。</p>
+<h3>看一眼编译器选择的等价形式</h3>
+<p>单独对<a href="32.html">第 32 章</a>的手写函数运行 <code>opt -passes='simplifycfg,instcombine,verify' -S sum.ll -o -</code>，或者在该章检查程序中加 <code>--opt opt</code>。本次 LLVM 18.1.8 的输出只剩 E、H、T、X 四个块。T 读出 v 之后的几行如下。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>  <span class="hljs-variable">%added</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">call</span> <span class="hljs-type">i32</span> <span class="hljs-title">@llvm.smax.i32</span>(<span class="hljs-type">i32</span> <span class="hljs-variable">%v</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> <span class="hljs-number">0</span>)
+  <span class="hljs-variable">%spec.select</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%s</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%added</span>
+  <span class="hljs-variable">%next</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%i</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%H</span></code></pre></div>
+<p><code>llvm.smax.i32</code> 是 LLVM 的内建运算，表示按有符号数取较大者。它返回 v 与零中的较大值，所以与条件表达式描述的增量一致。这里的 call 不能据字面断定一定生成一次真实函数调用。原先 P 在正数时累加，L 再用 φ 选择累积值。现在 T 对每个有效下标都直接算出一个新累积值，自己跳回 H。H 的 φ 也要把原来来自 L 的来路换成 T。不要把这次指定优化序列的结果当成所有目标都固定采用的形式。</p>
+</section>
+<section id="s3" data-label="34.3 机器数值还有哪些陷阱"><h2>34.3 机器数值还有哪些陷阱</h2>
+<ul>
+<li>无符号整数在对应位宽上按模运算。32 位无符号的最大值加一成为 0，所以 <code>x+1&gt;x</code> 并非恒真。若运算前有小整数提升，还要先确定真正运算的类型。</li>
+<li>LLVM IR 的普通 i32 加法保留低 32 位。添加 <code>nsw</code> 表明有符号越界时产生 poison，这个特殊值可能沿后续运算传播。不能仅因硬件加法会回绕，就随意增添这一约束。</li>
+<li>浮点数逐次舍入。按 IEEE 二进制双精度、就近舍入且每步都舍入，取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><msup><mn>2</mn><mn>54</mn></msup></mrow><annotation encoding="application/x-tex">a=2^{54}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">54</span></span></span></span></span></span></span></span></span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mo>−</mo><msup><mn>2</mn><mn>54</mn></msup></mrow><annotation encoding="application/x-tex">b=-2^{54}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">54</span></span></span></span></span></span></span></span></span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">c=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>。先算 a+b 得 0，再加 c 得 1。先算 b+c 在相邻可表示值中恰逢中点，按偶数规则舍入回 b，再加 a 得 0。若没有容许重排的前提，结合律在这里失效。</li>
+</ul>
+</section>
+<section id="s4" data-label="34.4 合法之后才谈成本"><h2>34.4 合法之后才谈成本</h2>
+<p>假设一个教学机器上，公共工作成本为 4 周期，保留分支另需 1 周期，预测失误额外损失 10 周期，失误率为 p。改为无分支形式另需 3 周期。忽略指令重叠，有</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>C</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><mo>=</mo><mn>5</mn><mo>+</mo><mn>10</mn><mi>p</mi><mo separator="true">,</mo><mspace width="2em"/><msub><mi>C</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>7.</mn></mrow><annotation encoding="application/x-tex">C_{\mathrm{branch}}=5+10p,\qquad C_{\mathrm{select}}=7.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">branch</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">10</span><span class="mord mathnormal">p</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">select</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7.</span></span></span></span></span></div>
+<p>横轴每向右走一格，预测失误率提高 20 个百分点。先在图上读出两条线的交点，再用代数验算。</p>
+<p><button id="fig-49" class="plate" type="button" data-zoom aria-label="放大插图 · 按教学成本，保留分支的期望成本从 5 线性升至 15 周期，条件选择固定为 7 周期，两者在失误率 20% 时相遇。"><img width="880" height="504" src="assets/images/34-cost.svg" alt="按教学成本，保留分支的期望成本从 5 线性升至 15 周期，条件选择固定为 7 周期，两者在失误率 20% 时相遇。"><span><b>图 49</b>何时值得用更多算术换掉分支<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>失误率超过 20% 时第二种方案在这个模型里胜出。若数组几乎全为正，失误率可能很低。若无分支版本延长值的寿命并迫使寄存器溢出，7 也不再成立。这些数字是教学假设，真实判断应固定输入分布、目标、优化参数，比较输出并重复测量。</p>
+<p>另一个常见选择是<strong>尾代码重复</strong>。若两个前驱都跳到同一小尾块，把尾块复制到前驱，可能省去跳转并暴露常量。但代码体积增加，且新的定义需要在后续汇合处修复 SSA。反方向的尾合并节省空间，又可能增加跳转。做哪一种取决于当前目标是时间、体积，还是某段热点的时延。</p>
+</section>
+<section id="s5" data-label="34.5 练习"><h2>34.5 练习</h2>
+<ol>
+<li><strong>基础</strong>　给出一种不触及最小负数也能使第二个候选式失败的输入。</li>
+<li><strong>演算</strong>　若预测失误损失降到 5 周期，其他条件不变，新的分界是多少？</li>
+<li><strong>审查</strong>　为避免循环分支，有人把 <code>a[i]</code> 的读取提到第 32 章 H 的测试前，再用 select 丢掉多余值。为何仍然失败？</li>
+</ol>
+<details>
+<summary>参考解答</summary>
+<ol>
+<li>取 n=1，元素为 INT_MAX。返回它本身没有问题，先算 INT_MAX 加自身却越界。</li>
+<li>解 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>5</mn><mi>p</mi><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">5+5p=7</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">5</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span></span></span></span> 得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">p=0.4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.4</span></span></span></span>。失误率大于 40% 才有模型收益。相等时还需比较体积等因素。</li>
+<li>退出时下标正好为 n。先读再丢弃无法让一次越界读取变合法。n 为 0 且指针为空的输入尤其能看出差异。</li>
+</ol>
+</details>
+<p><strong>对读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch9.md">龙书 9.1</a>讨论保持语义，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC17%E7%AB%A0-%E6%95%B0%E6%8D%AE%E6%B5%81%E5%88%86%E6%9E%90.md">虎书 17.3</a>给出以分析结果为前提的转换，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch9.md">CodeGen 9.1、9.6、9.9</a>补充机器层约束。</p>
+</section></article>
+    <nav class="pager"><a href="33.html"><small>上一章 · 第 33 章</small><strong>SSA 的构造、维护与消除</strong></a><a href="35.html"><small>下一章 · 第 35 章</small><strong>局部优化、值编号与公共子表达式消除</strong></a></nav>
+    </div>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">34.1 先写下这次变换要保持什么</a><a href="#s2" class="">34.2 选择结果不等于允许提前计算</a><a href="#s3" class="">34.3 机器数值还有哪些陷阱</a><a href="#s4" class="">34.4 合法之后才谈成本</a><a href="#s5" class="">34.5 练习</a></nav>
+    <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/06-optimization/34.md">原稿 ↗</a></div></aside>
+    </div></main>
+<footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
+<dialog id="search" aria-label="全文搜索"><div class="search-head"><i data-i="search" aria-hidden="true"></i><input type="search" aria-label="搜索" placeholder="输入章号、术语或正文片段" autocomplete="off"><button data-close aria-label="关闭搜索"><i data-i="x" aria-hidden="true"></i></button></div><div id="results"></div></dialog>
+<dialog id="zoom" aria-label="查看插图"><button data-close aria-label="关闭插图"><i data-i="x" aria-hidden="true"></i></button><img alt=""><p></p></dialog>
+<dialog id="stage" aria-label="放映"></dialog>
+</body>
+</html>
