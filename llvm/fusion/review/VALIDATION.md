@@ -86,3 +86,18 @@ node scripts/source_mermaid.cjs
 python3 scripts/catalog.py
 node scripts/check_figures.cjs "$work/sourcefigs.json"
 ```
+
+## 五、GitHub 上的公式回归检查
+
+原稿使用普通美元符分隔公式。第 8 章有两处结束标记的反斜杠在 Markdown 解析中丢失，导致 MathJax 把井号读成宏参数。另有集合失去花括号、矩阵失去换行等不一定报错的问题。原始 TeX 能通过排版检查，不能排除前一步的改写。
+
+依照 [GitHub 数学表达式说明](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions)，行内公式用美元符包住反引号，独立公式用 math 代码围栏。对 57 个含公式的文件，逐一比较 GitHub 输出的 math-renderer 元素与本地提取的公式内容、顺序和类型，1,058 处一致。KaTeX 0.16.22 与 MathJax 3.2.2 分别排版通过。这项检查无法保证每种浏览器、字号和屏幕宽度下的视觉效果。
+
+沿用前面的临时依赖目录。复查已推送的同一提交时，最后一条命令通过 GitHub CLI 读取远端已发布文件的 HTML。
+
+```sh
+npm install --prefix "$work" --no-audit --no-fund mathjax@3.2.2
+python3 scripts/check_book.py "$work/book.json"
+node scripts/render_math.cjs "$work/book.json" --mathjax
+python3 scripts/check_github_math.py "$work/book.json" --ref "$(git rev-parse HEAD)"
+```

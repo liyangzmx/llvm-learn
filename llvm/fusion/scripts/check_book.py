@@ -35,6 +35,7 @@ for f in mds:
         if fence:
             if line.strip().startswith(fence):
                 if kind=='mermaid':graphs.append((rel,start,'\n'.join(block)))
+                if kind=='math':math.append((rel,start,'\n'.join(block),True))
                 fence=None
             else:block.append(line)
             continue
@@ -50,7 +51,9 @@ for f in mds:
             if not width:width=size;tables+=1
             if size!=width:issue(n,f'table {size} vs {width}')
         else:width=0
-        plain=re.sub(r'\x60[^\x60]*\x60','',line)
+        # GitHub protects TeX punctuation with $`...`$. Match before stripping code.
+        plain=re.sub(r'\$\x60([^\x60]+)\x60\$|\x60[^\x60]*\x60',
+                     lambda m:'$'+m[1]+'$' if m[1] else '',line)
         if '\x60' in plain: issue(n,'inline code')
         for link in re.finditer(r'\]\(([^)\s]+)\)',plain):
             url=link.group(1)

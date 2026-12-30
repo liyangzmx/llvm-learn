@@ -26,3 +26,18 @@ if(process.env.CHROME && graphs.length) {
     } finally {await browser.close()}
   })().catch(e=>{console.error(e);process.exitCode=1})
 }
+
+// Check the same TeX with the engine used by GitHub, after verifying the Markdown layer.
+if(process.argv.includes('--mathjax')){
+  require('mathjax').init({loader:{load:['input/tex','output/svg']}}).then(mj=>{
+    let errors=0
+    for (const [file,line,expr,display] of math) {
+      const result=mj.tex2mml(expr,{display})
+      if(/<merror\b|data-mjx-error=|mathcolor="red"/.test(result)){
+        console.error(file,line,expr,result.slice(0,200)); errors++
+      }
+    }
+    console.log('MathJax '+mj.version+': '+(math.length-errors)+'/'+math.length)
+    if(errors)process.exitCode=1
+  }).catch(e=>{console.error(e);process.exitCode=1})
+}
