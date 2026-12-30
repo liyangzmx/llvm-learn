@@ -32,6 +32,7 @@
 <p>用空格分，会把 <code>(a[i]</code> 当成一个词。按字符分，<code>if</code> 拆成两个字母，<code>sum</code> 拆成三个字母。人读程序时自动做了第三种划分，认出一个关键字、几个名字、一些成对或独立的标点，以及一个数。把这种判断变成能重复执行的过程，就是词法分析（lexical analysis）。</p>
 </section>
 <section id="s1" data-label="5.1 到底交出什么"><h2>5.1 到底交出什么</h2>
+<p>先在纸上原样抄出 <code>if (a[i]</code>，连同那个空格一共八个字符。把笔尖放在第一个字符之前，写下 0。每越过一个字符就在缝里写下一个数，走过最后的方括号时写下 8。这样一来，取出一段文字只需说清笔尖从哪条缝走到了哪条缝。空格可以不交给语法分析器，走过它的那一步却得记在位置里。</p>
 <p>从 0 开始给这行的字符编号，先把输入限定为 ASCII。区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>b</mi><mo separator="true">,</mo><mi>e</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[b,e)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">e</span><span class="mclose">)</span></span></span></span> 表示从 b 开始，到 e 之前结束，所以长度是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>−</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">e-b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span>，两个相邻区间可以共用一个端点。扫描器可能交出下表的前 10 项。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -116,6 +117,7 @@
 </tr>
 </tbody>
 </table></div>
+<p>读第 3 行时，会同时碰到三个数。3 是这次交出的第几项，4 是这段文字开始的偏移，1 是给拼写 a 的编号。现在在开头插入两个空格，假定仍然按首次出现的次序给名字编号。重新扫描，a 仍是第 3 项，拼写编号仍为 1，只有源区间变成了 <code>[6,7)</code>。如果诊断工具把第几项当成字符位置，稍微改一下缩进，错误标记就会指偏。</p>
 <p>这里有三个层次。<code>sum</code> 是文件中实际出现的<strong>词素</strong>（lexeme）。标识符应当怎样开头、后面可以跟什么，是一条<strong>模式</strong>（pattern）。这一次识别成功交给下一阶段的记录是<strong>词法单元</strong>（token），包括种类以及位置、属性等信息。有些书把种类也简称为 token。看到 <code>ID + ID</code> 时要问，作者在列语法能看到的种类，还是两次使用确实来自同一个名字？</p>
 <p>继续读可以得到 <code>ASSIGN ID PLUS ID LBRACKET ID RBRACKET SEMI</code>。整行共 18 项，第二次 <code>sum</code> 用同一拼写编号，区间却是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>20</mn><mo separator="true">,</mo><mn>23</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[20,23)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">20</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">23</span><span class="mclose">)</span></span></span></span>。假如后面某一处用错了变量，诊断要指向那一次使用。再假如另一个块声明了同名局部变量，共用拼写仍然安全，把两次声明合成一个对象就出错了。第 17 章才确定各处使用的绑定。</p>
 <p>把这行从偏移 14 到偏移 22 的九个字节单独抽出来。图中的刻度落在两格之间，因此从 14 走到 17 只跨三格。把两次使用的箭头都追到末端，就知道哪些信息可以共用。</p>
@@ -140,6 +142,44 @@ report_unexpected_character(p)
 take()
 return BAD([b,p))</code></pre></div>
 <p>在 <code>&gt; 0</code> 上，第一次消费后 p 指向空格。看一眼空格就知道 <code>&gt;</code> 已经结束。若把“看一眼”写成又消费一次，换成 <code>&gt;0</code> 就会悄悄吃掉数字。用 <code>&gt;=0</code> 再试，第二个字符恰好属于运算符，返回 GE，下一次从 0 开始。</p>
+<p>在纸上把 <code>&gt;=0</code> 这三个字符单独编号，从偏移 0 重新开始。这里暂时只考察返回第一个词的过程，数字留给另一个分支。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>刚完成的动作</th>
+<th style="text-align:right">p</th>
+<th>已经取走的字符</th>
+<th>下一次能看到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>记录起点</td>
+<td style="text-align:right">0</td>
+<td>无</td>
+<td><code>&gt;</code></td>
+</tr>
+<tr>
+<td>取走大于号</td>
+<td style="text-align:right">1</td>
+<td><code>&gt;</code></td>
+<td><code>=</code></td>
+</tr>
+<tr>
+<td>看了一眼等号</td>
+<td style="text-align:right">1</td>
+<td><code>&gt;</code></td>
+<td><code>=</code></td>
+</tr>
+<tr>
+<td>取走等号</td>
+<td style="text-align:right">2</td>
+<td><code>&gt;=</code></td>
+<td><code>0</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>中间两行恰好相同，说明观察和取走可以分开。返回时 b 保留着 0，p 走到 2，通过这两个数就能重新取出词素。到<a href="08.html">第 8 章处理较长的试探</a>时，甚至会多看好几个字符再决定从哪里截断。</p>
 <p>这个过程有一条容易检查的不变式。返回普通项或错误项时，游标已越过本次认领的区间，区间以后的字符仍可供下次调用读取。除了报告输入结束，每次调用都须有进展。若意外字符只报错而留在原地，上层循环会永远收到同一条诊断。遇到空白或注释也要切实移动游标，并更新行列位置。</p>
 </section>
 <section id="s3" data-label="5.3 两条规则都适用时"><h2>5.3 两条规则都适用时</h2>
@@ -187,6 +227,7 @@ return BAD([b,p))</code></pre></div>
 </tbody>
 </table></div>
 <p>由此 <code>i+++j</code> 被划为 <code>i ++ + j</code>。如果本想写 <code>i + ++j</code>，必须把第一个加号隔开。扫描器不会为了让后面的类型检查成功而回头改分词。相反，<code>-2</code> 在这里分成减号和整数，<code>a-2</code> 中的减法与 <code>return -2</code> 中的取负由语法上下文分辨。这也让有无空格不至于改变负号的归属。</p>
+<p>回头看<a href="03.html">第 3 章的条件语句</a>。假如把 <code>x &gt; 0</code> 改写成 <code>x &gt;= 0</code>，词的总数仍为三个，差别只在中间一项的种类。再把 <code>x &gt; 0</code> 改成 <code>y &gt; 0</code>，三项的种类却完全相同。要发现 y 在这个函数里可能没有声明，<a href="17.html">第 17 章查符号表</a>时还得取出第一项的拼写，带着它去找声明。词法记录保留属性的理由就在这里。</p>
 </section>
 <section id="s4" data-label="5.4 空白与输入缓冲区的两个边界"><h2>5.4 空白与输入缓冲区的两个边界</h2>
 <p>既然语法通常不需要空白，能否先删除所有空白和注释再扫描？试试 <code>int/**/sum</code>。若直接拼接会得到名字 <code>intsum</code>。在 C 的预处理过程中，注释起分隔作用。引号内部的 <code>&quot;/*&quot;</code> 又只是字符串的一部分。要不要跳过某个字符，取决于扫描器当时在普通文本、注释还是字符串中。遇到字符串里的反斜线还可能要把紧跟的引号按转义处理。</p>

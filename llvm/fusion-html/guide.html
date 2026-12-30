@@ -25,12 +25,59 @@
     <div class="chapter-head"><a href="index.html">← 阅读首页</a>
     <h1>学习路线</h1>
     </div>
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">系统学习</a><a href="#s2" class="">带着问题回读</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s3" class="">系统学习</a><a href="#s4" class="">带着问题回读</a></details>
     <article><section id="s0" data-label="第一次来，先做一次不用装工具的实验"><h2>第一次来，先做一次不用装工具的实验</h2>
 <p>打开 <a href="examples/sum.c">C 函数</a>，把 3、−2、0、5 抄在纸上。按 <a href="01.html">第 1 章</a> 记录每次读数组之前的 i 和 sum。再读 <a href="03.html">第 3 章</a>，把 x=−2 这一轮走到返回，指出为什么没有执行加法。最后翻到<a href="lab.html">真实汇编的逐条解释</a>，看负数怎样变成零。</p>
 <p>能分别说清楚“为什么没有越界”“为什么负数没有被加入”“为什么汇编中仍有跳转”，就已经走完了从程序约束到机器表示的一小圈。</p>
 </section>
-<section id="s1" data-label="系统学习"><h2>系统学习</h2>
+<section id="s1" data-label="隔了很久再学，从一行加法接回来"><h2>隔了很久再学，从一行加法接回来</h2>
+<p>只看 <code>sum = sum + a[i]</code>。把两处 sum 分别念成“待写回的位置”和“手里已有的和”。若还记得这句的意思，就能开始。哪一步想不起来，就从下表那一行补起。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>卡住的地方</th>
+<th>先在纸上做一件事</th>
+<th>读完再试</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>循环条件和数组下标</td>
+<td>在 <a href="01.html">第 1 章</a>给 i 和 sum 各留一栏，多写最后一次检查</td>
+<td>为什么 i 能到 4，读取却只到下标 3</td>
+</tr>
+<tr>
+<td>树、栈和递归</td>
+<td>在 <a href="09.html">第 9 章</a>给乘法加括号，到 <a href="12.html">第 12 章</a>用纸条替换已经算完的一段</td>
+<td>先归约哪一段会改变答案</td>
+</tr>
+<tr>
+<td>指针和内存</td>
+<td>在 <a href="22.html">第 22 章</a>算出第二个数的地址，去 <a href="40.html">第 40 章</a>找这个地址和它指向的数</td>
+<td>指针前移后，刚取出的 −2 还在哪里</td>
+</tr>
+<tr>
+<td>集合和图</td>
+<td>在 <a href="25.html">第 25 章</a>沿两条路径走一遍，再读 <a href="27.html">第 27 章</a>的活跃性</td>
+<td>若只有一条路还要读旧值，能提前覆盖吗</td>
+</tr>
+<tr>
+<td>数学符号</td>
+<td>按<a href="symbols.html">记号表</a>认出并、交、差，跟着 <a href="28.html">第 28 章</a>在两栏打勾</td>
+<td>哪一轮第一次不再多出新勾</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="s2" data-label="只追一个问题，寄存器究竟怎么分"><h2>只追一个问题，寄存器究竟怎么分</h2>
+<ol>
+<li><a href="40.html">第 40 章</a>先算数组第二轮。读数后 <code>w10</code> 里是 −2，过滤后是 0。只改一只寄存器就完成了这两步。</li>
+<li><a href="44.html">第 44 章</a>查明 <code>%17</code> 最后一次出现在哪一行。把实际分配和<a href="lab.html">随书实验</a>的两份 MIR 对照，再用三只纸上的寄存器算最后一轮。</li>
+<li><a href="45.html">第 45 章</a>拿掉一只寄存器，试着给三个相互冲突的值找位置。记下多出的一次写和一次读。</li>
+<li><a href="46.html">第 46 章</a>换成按时间分配，先看到 46.2。把 c 的终点从 6 移到 12，自己判断该把谁放进栈。到<a href="47.html">第 47 章</a>再看这个位置如何换算成地址。</li>
+</ol>
+</section>
+<section id="s3" data-label="系统学习"><h2>系统学习</h2>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
@@ -93,7 +140,7 @@
 </tbody>
 </table></div>
 </section>
-<section id="s2" data-label="带着问题回读"><h2>带着问题回读</h2>
+<section id="s4" data-label="带着问题回读"><h2>带着问题回读</h2>
 <ul>
 <li><strong>看不懂公式。</strong> 从<a href="symbols.html">记号表</a>选一行，再读<a href="27.html">第 27 章</a>的具体集合。能手算一轮后读<a href="28.html">第 28 章</a>。先把有限集合的结论证明完，再读完备格的扩展证明。</li>
 <li><strong>想读懂 LLVM IR。</strong> 先读<a href="19.html">第 19 章</a>和<a href="22.html">第 22 章</a>，比较地址与值。接着读<a href="25.html">第 25</a>、<a href="30.html">30</a>、<a href="32.html">32</a> 章，最后对同一个函数比较手写 IR 与<a href="examples/aarch64/sum.ll">工具生成的 IR</a>。</li>
@@ -103,7 +150,7 @@
 </section></article>
 
     </div>
-    <aside><b>本页目录</b><nav><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">系统学习</a><a href="#s2" class="">带着问题回读</a></nav>
+    <aside><b>本页目录</b><nav><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s3" class="">系统学习</a><a href="#s4" class="">带着问题回读</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/LEARNING-PATH.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>

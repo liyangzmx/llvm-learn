@@ -9,7 +9,7 @@
 | 检查 | 观察结果 | 覆盖范围 |
 |---|---|---|
 | 章节与导航 | 10 篇共 59 章，每章一份 Markdown、一组折叠解答，有目录和前后章入口 | [结构脚本](../scripts/check_book.py)检查编号、相对路径、表格列数、代码围栏、公式分隔和 46 份来源指纹 |
-| 解析章节 | Markdown-it 14.1.0 识别 59 个章标题、59 组解答、141 张表和 86 处 SVG 插图 | [独立解析脚本](../scripts/check_markdown.cjs)不模拟特定阅读器的所有扩展 |
+| 解析章节 | Markdown-it 14.1.0 识别 59 个章标题、59 组解答、170 张表和 86 处 SVG 插图 | [独立解析脚本](../scripts/check_markdown.cjs)不模拟特定阅读器的所有扩展 |
 | 数学与流程图 | 教材、术语与校勘文档中的 1,058 段公式通过 KaTeX 0.16.22 排版检查。第 42 章 Mermaid 采用 11.12.0 在无头浏览器中实际渲染 | [数学与流程图检查](../scripts/render_math.cjs)，跳过代码围栏的字面记号。可排版不能证明公式正确 |
 | 插图 | 86 幅正文 SVG 加 1 幅实验 SVG。全部可渲染，带标题和描述。浏览器在本机字体下检查 1,863 个文字节点，未报告相撞或越出图框 | [图形检查](../scripts/check_figures.cjs)与 librsvg 2.62.0 的窄幅渲染。另对图文含义和箭头做了视觉复查。未逐页模拟 Obsidian、GitHub 或纸质打印 |
 | [离线图册](../figures.html) | 375 和 1,200 像素宽度下页面未出现横向滚动。检查所有图片和相对链接，测试按篇、按章筛选与灰度开关。Chrome 生成 A4 横向打印预览，全册 87 页，逐页提取图号与顺序相符。灰度筛选第 57 章为 2 页 | 图册和正文共用 SVG。检查的是屏幕和印前输出，尚未在实体打印机上打样 |
@@ -38,6 +38,7 @@
 - 使用 `aarch64-unknown-linux-gnu` 生成[IR](../examples/aarch64/sum.ll)、[选指后的 MIR](../examples/aarch64/sum.mir)、[汇编](../examples/aarch64/sum.s)和[反汇编](../examples/aarch64/sum.dump)。去掉行尾空白、临时目录名，保留指令和编号。实测对象为 ELF64，偏移 0x1c 是 bic，0x24 的 b.ne 跳回 0x14。仅编译和反汇编该交叉目标，数值运行在宿主完成。
 - 交付前逐行比较四份快照与工具输出，发现汇编在清理行尾空白时误删了 `.text` 和两处 `ret` 的最后一个字母。已直接保存 llc 原始汇编。脚本会验证随书的 IR、MIR，用 Clang 重汇编该文件再与反汇编清单对照，修订后通过。
 - [原书的既有实验](../../inside-llvm-codegen/review/experiments-summary.json)与这里的版本号相同，构建、目标与时间另计。第 46 章历史分配器对比数据未用本次工具重跑。
+- 另从随书 `sum.ll` 生成 [virtregrewriter 前](../examples/aarch64/sum.before-ra-rewrite.mir)与[完成改写后](../examples/aarch64/sum.after-ra-rewrite.mir)两份 MIR。脚本用 LLVM 18.1.8 回读并验证文件，再将两份机器函数正文与重新生成的结果逐行比较。第 44 章据此对照 bb.4 的操作数。演示中的地址 4096 和寄存器数值按给定输入手算。
 
 ## 四、复跑方法
 

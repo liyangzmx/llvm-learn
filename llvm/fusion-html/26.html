@@ -37,6 +37,8 @@
     <span class="hljs-keyword">if</span> (c) t = <span class="hljs-number">7</span>;           <span class="hljs-comment">// d2</span>
     <span class="hljs-keyword">return</span> t + <span class="hljs-number">1</span>;           <span class="hljs-comment">// U</span>
 }</code></pre></div>
+<p>先按普通 C 代码执行，设 x=3。d1 先把 4 放进 t。若 c=0，绕过 d2，U 读到 4，返回 5。再从头运行一次，仍令 x=3，只把 c 改成 1。d1 照样写下 4，紧接着 d2 写了 7，U 便读到 7，返回 8。第二次运行中 d1 确实执行过。可是把那次写下的 4 改为别的数，只要 d2 还会照样把 7 写进去，U 就看不出差别。</p>
+<p>把两次运行分开记，写成「这次返回之前，最后一次给 t 写值的是谁」。第一次在纸上圈 d1，第二次圈 d2。若现在只拿到这份函数，调用者还没选定 c，就不能随意擦掉任何一个圈。分析器保留多个候选，程序跑起来以后，每次读到的仍是一个具体的整数。</p>
 <p>在 U 前，可以问三个看起来很相近的问题。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -69,6 +71,45 @@
 </tbody>
 </table></div>
 <p>第一行跟踪的是<strong>定义的身份</strong>。即使 x 恰为 6，两边算出的数值相同，d1 与 d2 仍是两条定义。第二行跟踪的是<strong>值的性质</strong>，不能仅凭一条路径把 t 替换成 7。第三行看的是下一步读写，根本不必知道 t 从哪里来。</p>
+<h3>怎样把两张记录合成一张</h3>
+<p>用大括号收集事实，就得到一个集合。同一事实列两次和列一次含义相同，列举顺序也无关紧要。下面另拿两个已经检查过的条件「下标非负」「下标小于长度」，分别简称甲、乙。左路只检查过甲且通过，右路两项都已通过。假定从检查处到汇合处下标和长度都没有改变。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>要保留的事实</th>
+<th>甲</th>
+<th>乙</th>
+<th>得到的集合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>左路已经保证</td>
+<td>有</td>
+<td>无</td>
+<td>{甲}</td>
+</tr>
+<tr>
+<td>右路已经保证</td>
+<td>有</td>
+<td>有</td>
+<td>{甲，乙}</td>
+</tr>
+<tr>
+<td>至少有一路保证</td>
+<td>有</td>
+<td>有</td>
+<td>{甲，乙}</td>
+</tr>
+<tr>
+<td>两条来路都保证</td>
+<td>有</td>
+<td>无</td>
+<td>{甲}</td>
+</tr>
+</tbody>
+</table></div>
+<p>第三行叫并集，只要上面有一格写了「有」就保留。第四行叫交集，要在同一列找齐两个「有」。若汇合后马上读取数组，凭第三行就删去上界检查会怎样？让长度为 4、下标恰好也是 4，从左路过来。甲为真，乙为假，读取会越界。要在此处免掉检查，必须拿第四行的保证。回想<a href="21.html">第 21 章生成的短路跳转</a>，哪条路绕过了哪次检查，正是那些控制边记录下来的信息。</p>
 <p>因此要独立选择两个维度。向前还是向后取决于证据在过去还是未来。取并还是取交取决于找到一条例证就够，还是需要每条路径都满足。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -132,7 +173,9 @@
 <p>把合并称为 merge，把穿过一个块时事实的变化称为传递函数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">f_B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>。在向前问题中先汇合前驱出口，再穿过本块。</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><msub><mrow><mi mathvariant="normal">merge</mi><mo>⁡</mo></mrow><mrow><mi>P</mi><mo>∈</mo><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></msub><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>P</mi><mo stretchy="false">]</mo><mo separator="true">,</mo><mspace width="2em"/><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><msub><mi>f</mi><mi>B</mi></msub><mo stretchy="false">(</mo><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">IN[B]=\operatorname{merge}_{P\in pred(B)}OUT[P],
 \qquad OUT[B]=f_B(IN[B]).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1691em;vertical-align:-0.4191em;"></span><span class="mop"><span class="mop"><span class="mord mathrm">merge</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2809em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight">p</span><span class="mord mathnormal mtight">re</span><span class="mord mathnormal mtight">d</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span><span class="mclose mtight">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4191em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mclose">]</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">])</span><span class="mord">.</span></span></span></span></span></div>
+<p>把第一条公式念给自己听。先选定一个块 B，<code>pred(B)</code> 是所有能一步走到它的块。下标 P 每次取其中一个块名，从表中找出那一行的 OUT。把找出的各行按题意合起来，放到 B 的 IN。第二条公式再把这份入口记录交给 B 自己处理。例如选择 U，要取的是 A 的出口和 B 的出口，不能拿 A 的入口来代替。若误用了 A 的入口，就会丢掉恰好在 A 中生成的 d1。</p>
 <p>在向后问题中从所有后继入口汇合，再把本块从后向前走一遍。比如 B 会重写 t，U 需要的新 t 不能因此变成对 B 之前旧 t 的需求。</p>
+<p>现在只追问 t 在 A 结尾还要不要保存。把 U 换成一句话「请把 t 给我」。沿 A→U 直接走，这个要求原样交到 A 手里。沿 A→B→U 走，B 自己就能给出 7，传到 A 的要求为空。两条路合并时，用并集保住第一路的要求。<a href="44.html">第 44 章给变量分配寄存器</a>时，这意味着在 A 的分支尚未选定前，不能无条件把装着 t 的寄存器改作他用，除非还有办法从别处找回原值。</p>
 </section>
 <section id="s3" data-label="26.3 保守会损失什么"><h2>26.3 保守会损失什么</h2>
 <p>若静态图中有路径，是否总能选到某个输入走通？读下面的 C 片段。假设 c 是不变的局部参数，x、y 已初始化。</p>

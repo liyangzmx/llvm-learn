@@ -36,6 +36,32 @@
 
 `ldr` 用旧地址读取 4 字节后让 x8 加 4。`subs` 减少剩余次数并写条件标志。`bic` 和这里的 `add` 都不更新这些标志，所以 `b.ne` 仍在问剩余次数是否非零。若随意把 `add` 改成会设置标志的 `adds`，一个前缀和恰好为零的数组就可能提前退出。
 
+### 寄存器的名字在哪一步变了
+
+想查 %17 到底去了哪里，可以在上面两份输出之间再停两次。从书目录运行以下命令，临时目录中会各留一份完整的机器函数。未装工具时直接打开下面两份随书快照即可。
+
+```sh
+work=$(mktemp -d)
+llc -verify-machineinstrs -stop-before=virtregrewriter examples/aarch64/sum.ll -o "$work/before.mir"
+llc -verify-machineinstrs -stop-after=virtregrewriter examples/aarch64/sum.ll -o "$work/after.mir"
+```
+
+两次都找到最后一个 `bb.4`。从 `LDRWpost` 看起，接着读 `BICWrs`、`SUBSXri` 和 `ADDWrr`。下面是原文件中清位指令的整行内容。等号左边写明结果去处，右边两个寄存器操作数都取旧值。
+
+[改写前](aarch64/sum.before-ra-rewrite.mir)能看到两个虚拟名。
+
+```text
+%18:gpr32 = BICWrs %17, %17, 159
+```
+
+[改写后](aarch64/sum.after-ra-rewrite.mir)三处都是 `w10`。
+
+```text
+renamable $w10 = BICWrs killed renamable $w10, renamable $w10, 159
+```
+
+`killed` 说明这份输入值在本指令用完，两个源操作数都仍要读取。若把它理解成“读完第一个操作数就把寄存器清零”，第二次读就错了。看[第 44 章的读写对照](../07-code-generation/44.md)能把另外三只寄存器也找出来。特别留意这里的减计数还排在清位之后。最终汇编的顺序、跳转方向以及块号都可能在后续变化。
+
 ## 3　手算清位指令
 
 将 w10 看作 32 个比特。算术右移 31 位会把最高位复制到每一位。[Arm 的 BIC 语义](https://support.arm.com/documentation/100076/0100/A64-Instruction-Set-Reference/A64-General-Instructions/BIC--shifted-register-?lang=en)是源一与移位后源二的按位取反做与。这里两份源都是 x，所以只要验证符号位的两种情况。

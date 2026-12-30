@@ -85,6 +85,17 @@
     <span class="hljs-keyword">add</span>  <span class="hljs-built_in">w0</span>, <span class="hljs-built_in">w10</span>, <span class="hljs-built_in">w0</span>
     b.ne .LBB0_2</code></pre></div>
 <p><code>ldr</code> 用旧地址读取 4 字节后让 x8 加 4。<code>subs</code> 减少剩余次数并写条件标志。<code>bic</code> 和这里的 <code>add</code> 都不更新这些标志，所以 <code>b.ne</code> 仍在问剩余次数是否非零。若随意把 <code>add</code> 改成会设置标志的 <code>adds</code>，一个前缀和恰好为零的数组就可能提前退出。</p>
+<h3>寄存器的名字在哪一步变了</h3>
+<p>想查 %17 到底去了哪里，可以在上面两份输出之间再停两次。从书目录运行以下命令，临时目录中会各留一份完整的机器函数。未装工具时直接打开下面两份随书快照即可。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>work=$(<span class="hljs-built_in">mktemp</span> -d)
+llc -verify-machineinstrs -stop-before=virtregrewriter examples/aarch64/sum.ll -o <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/before.mir&quot;</span>
+llc -verify-machineinstrs -stop-after=virtregrewriter examples/aarch64/sum.ll -o <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/after.mir&quot;</span></code></pre></div>
+<p>两次都找到最后一个 <code>bb.4</code>。从 <code>LDRWpost</code> 看起，接着读 <code>BICWrs</code>、<code>SUBSXri</code> 和 <code>ADDWrr</code>。下面是原文件中清位指令的整行内容。等号左边写明结果去处，右边两个寄存器操作数都取旧值。</p>
+<p><a href="examples/aarch64/sum.before-ra-rewrite.mir">改写前</a>能看到两个虚拟名。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>%18:gpr32 = BICWrs %17, %17, 159</code></pre></div>
+<p><a href="examples/aarch64/sum.after-ra-rewrite.mir">改写后</a>三处都是 <code>w10</code>。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>renamable $w10 = BICWrs killed renamable $w10, renamable $w10, 159</code></pre></div>
+<p><code>killed</code> 说明这份输入值在本指令用完，两个源操作数都仍要读取。若把它理解成“读完第一个操作数就把寄存器清零”，第二次读就错了。看<a href="44.html">第 44 章的读写对照</a>能把另外三只寄存器也找出来。特别留意这里的减计数还排在清位之后。最终汇编的顺序、跳转方向以及块号都可能在后续变化。</p>
 </section>
 <section id="s3" data-label="3　手算清位指令"><h2>3　手算清位指令</h2>
 <p>将 w10 看作 32 个比特。算术右移 31 位会把最高位复制到每一位。<a href="https://support.arm.com/documentation/100076/0100/A64-Instruction-Set-Reference/A64-General-Instructions/BIC--shifted-register-?lang=en">Arm 的 BIC 语义</a>是源一与移位后源二的按位取反做与。这里两份源都是 x，所以只要验证符号位的两种情况。</p>

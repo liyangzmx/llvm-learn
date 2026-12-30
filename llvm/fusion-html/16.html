@@ -30,6 +30,44 @@
 <p>给出同一句 <code>9 - 5 - 2</code>，我们已经有三件事想做。第一件是算得 2，第二件是打印后缀式 <code>9 5 - 2 -</code>，第三件是保存 <code>Sub(Sub(9,5),2)</code> 这棵树。三次工作都要记住第一项，都要等下一个操作数准备好，也都必须保证左结合。有没有办法只讲一次结构，再分别说明每一步应当传递什么？</p>
 </section>
 <section id="s1" data-label="16.1 一条产生式可以承担几种计算"><h2>16.1 一条产生式可以承担几种计算</h2>
+<p>如果后缀写法已经有些陌生，先用<a href="12.html">第 12 章的栈</a>算一遍。此处栈里只放数，最右边为栈顶。读到数字就压进去。读到减号就取出两个数，先取出的放在减号右边，后取出的放在左边，算完再压回一个数。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>读到</th>
+<th>动作</th>
+<th>完成后的栈</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>9</td>
+<td>压入 9</td>
+<td><code>9</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>压入 5</td>
+<td><code>9 5</code></td>
+</tr>
+<tr>
+<td>第一个减号</td>
+<td>先取 5，再取 9，计算 9 减 5</td>
+<td><code>4</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>压入 2</td>
+<td><code>4 2</code></td>
+</tr>
+<tr>
+<td>第二个减号</td>
+<td>先取 2，再取 4，计算 4 减 2</td>
+<td><code>2</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>把运算符写在两个操作数后面，读到运算符时需要的两个结果就都备齐了。若把第一次弹出的 5 当成左操作数，第一步就会得到负数。用减法来检验顺序很方便，换成加法，这个错误很可能被掩盖。</p>
 <p>把写在某个语法节点上的信息叫<strong>属性</strong>（attribute）。某个数字词法单元可以有扫描器提供的 <code>value</code> 和 <code>span</code>，表达式可以有 <code>val</code>、<code>post</code>、<code>tree</code>。同一条规则在树上用两次，就产生两套独立的属性实例。下面用下标 0 指父节点，下标 1 指右部同名的孩子。下标只为区别出现位置。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -63,12 +101,14 @@
 </table></div>
 <p>这里 <code>++</code> 是序列连接。规则只定义各个量的关系，没有承诺后缀串非得通过反复复制来实现。把文法和这种语义规则放在一起就得到语法制导定义（syntax-directed definition，SDD）。当规则以属性之间的依赖来描述计算且没有随意的外部副作用时，就能用属性文法的方法研究求值顺序。</p>
 <p>现在从最内层算起。令第一层 E 表示 9，第二层表示 <code>9-5</code>，最外层表示全部。第二层得到 4、<code>9 5 -</code>、<code>Sub(9,5)</code>。最外层再拿 4 减 2，连接后缀序列，建树时也把前一层整棵接到左边。三种计算共享结构，却各自消费不同的属性。若数字是变量，把它当编译期已知整数就没有根据了。建树或生成代码仍能照做。</p>
+<p>用手指点着第一行的两个 E，再点一次<a href="15.html">第 15 章的减法树</a>。第一次用这行规则时，父节点表示 <code>9-5</code>，它的左孩子表示 9。第二次用时，父节点表示整个式子，先前的父节点恰好换到了左孩子的位置。所以同一份 4，刚算出来时写在父节点的 val 栏，下一次计算又被当成左孩子的 val 读取。下标给的是本次使用规则时的相对位置，不能拿它当整棵树上永远不变的节点编号。</p>
 </section>
 <section id="s2" data-label="16.2 读一张依赖图"><h2>16.2 读一张依赖图</h2>
 <p>若计算属性 y 必须先有 x，就画边 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>→</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x\to y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span>。对数值计算，暂将每个 T 的取值当成已经由词法单元复制过来的叶子。</p>
 <p>用 E95 表示处理完 9 和 5 的那一层，用 E952 表示最外层。每个框上行是属性名，下行是它最终得到的值。请先遮住最右边的数，沿两条入边去找它的来处。</p>
 <p><button id="fig-22" class="plate" type="button" data-zoom aria-label="放大插图 · T9 先把 9 交给 E9，E9 和 T5 一起算出 E95 的 4，再与 T2 一起得到 E952 的 2。"><img width="880" height="370" src="assets/images/16-dependency.svg" alt="T9 先把 9 交给 E9，E9 和 T5 一起算出 E95 的 4，再与 T2 一起得到 E952 的 2。"><span><b>图 22</b>综合属性的计算依赖<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>入度就是尚须等待的直接依赖数。先取入度为零的量，算好后去掉从它发出的边。若最先算 T2，也只能让最后那次减法少等一个量，不能立刻得到结果。可以有多种合法顺序，例如先取三个 T，也可以边读边完成左侧。只要每条边的起点都先于终点，纯计算就得到相同结果。这叫拓扑次序。</p>
+<p>试着故意选一个不太顺手的顺序。先得到 T2 和 T5。E952 还缺 E95，E95 还缺 E9，两个减法都不能动。接着得到 T9，把 9 传给 E9。此时 E95 等的两个量都齐了，才可以算出 4，继而让 E952 得到 2。<a href="43.html">第 43 章调度机器指令</a>也会先列出哪些操作的输入已经就绪，才考虑在它们中间挑哪一个先执行。</p>
 <p>如果某一时刻还有节点却找不到入度为零的节点，从任意剩余节点沿未满足的前驱不断走，有限图里必然重复访问某个节点，因此存在环。设 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi mathvariant="normal">.</mi><mi>x</mi><mo>=</mo><mi>B</mi><mi mathvariant="normal">.</mi><mi>y</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">A.x=B.y+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mord">.</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mord">.</span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi mathvariant="normal">.</mi><mi>y</mi><mo>=</mo><mi>A</mi><mi mathvariant="normal">.</mi><mi>x</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">B.y=A.x+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mord">.</span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">A</span><span class="mord">.</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>，两边互等对方，代入更得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi mathvariant="normal">.</mi><mi>x</mi><mo>=</mo><mi>A</mi><mi mathvariant="normal">.</mi><mi>x</mi><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">A.x=A.x+2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mord">.</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">A</span><span class="mord">.</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>。单次求值根本不可行。另一些循环方程可能有数学解，也仍需另外给出定义域与求解方式，不能指望普通树遍历自行消环。第 28–29 章研究有明确条件的不动点迭代。</p>
 </section>
 <section id="s3" data-label="16.3 为什么还需要从外向内传值"><h2>16.3 为什么还需要从外向内传值</h2>
@@ -152,6 +192,7 @@
 <p>顺着下图走一圈。左列不断缩短的是尚未处理的输入，中列传递已算出的部分，右列只接力传回最终值。</p>
 <p><button id="fig-23" class="plate" type="button" data-zoom aria-label="放大插图 · 逐层进入时，in 从 9 变成 4 再变成 2，返回时每层的 out 都是 2。"><img width="880" height="472" src="assets/images/16-inherited.svg" alt="逐层进入时，in 从 9 变成 4 再变成 2，返回时每层的 out 都是 2。"><span><b>图 23</b>继承值向内传，综合值向外返回<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>可以把 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi mathvariant="normal">.</mi><mi>i</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">R.in</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mord">.</span><span class="mord mathnormal">in</span></span></span></span> 直接写成函数参数，把 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi mathvariant="normal">.</mi><mi>o</mi><mi>u</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">R.out</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mord">.</span><span class="mord mathnormal">o</span><span class="mord mathnormal">u</span><span class="mord mathnormal">t</span></span></span></span> 写成返回值。递归每深入一层，先完成一次旧累计值减去新 T 的更新。回程没有新算术，只是传结果。第 10 章的循环正好可以去掉这段尾递归。把减法改成构造 Sub，仍是同一个传值过程。</p>
+<p>反查回程时，最容易多做一次减法。进入最深层时带来的 2 已经扣过 5 和 2，空规则只须原样交还。上一层拿到 2 时，自己负责的那次减法在进入子调用之前也已完成。若想不清哪次做过，可以在每个减号下画一个小格，实际做减法时划掉一个格。进入空规则时两个格都已划掉，回程就不该再有新的减法。</p>
 <p>若产生式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><msub><mi>X</mi><mn>1</mn></msub><mo>⋯</mo><msub><mi>X</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">A\to X_1\cdots X_n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">⋯</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 中每个孩子 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">X_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 的继承属性只需父亲的继承信息和左边兄弟已知的属性，就能从左到右深度优先访问，进入孩子前传参，离开孩子后取回结果。这是本书使用的 L 属性定义的常用形式。更一般的定义允许对该孩子自身不会引入依赖环的属性作受约束的引用。若必须等右兄弟返回才知道左兄弟的环境，一趟这样的访问就可能不够。</p>
 </section>
 <section id="s4" data-label="16.4 声明与宽度上的第二次手算"><h2>16.4 声明与宽度上的第二次手算</h2>

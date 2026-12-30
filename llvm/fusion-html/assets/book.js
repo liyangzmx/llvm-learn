@@ -432,7 +432,9 @@ function openDeck(){
     if(!el.textContent.trim()&&!el.querySelector('img,svg'))return
     const special=el.matches('.listing,.table-wrap,.relation,.equation')||el.querySelector('.plate')
     const weight=el.textContent.length
-    if(special||length+weight>215||el.matches('h3'))flush()
+    // A short subheading belongs with its first paragraph, table or diagram.
+    const headingOnly=buf.length===1&&buf[0].startsWith('<h3')
+    if(el.matches('h3')||!headingOnly&&(special||length+weight>215))flush()
     buf.push(el.outerHTML); length+=weight
     if(special)flush()
   }

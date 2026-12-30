@@ -33,6 +33,36 @@
 <section id="s1" data-label="30.1 经过一次就够"><h2>30.1 经过一次就够</h2>
 <p>只考虑从唯一入口 E 可达的节点。若从 E 到 b 的每一条路径都经过 a，称 a <strong>支配</strong> b（dominate），也叫 a 是 b 的必经节点。路径的首尾都算在内，所以 E 支配所有可达节点，b 支配自己。再要求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo mathvariant="normal">≠</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a\ne b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 时称为严格支配。</p>
 <p>支配不意味着最近一次经过 a 之后一定会到 b。例如 T 支配 P，可负数那一轮经过 T 却不会进入 P。前者是从 P 回顾必经之路，后者问的是从 T 展望哪些事情必然发生。</p>
+<h3>暂时划掉一个块</h3>
+<p>把<a href="25.html">第 25 章的六块图</a>抄在纸上，先做一次不需要公式的检验。要问 T 是否支配 L，就用手盖住 T 和与它相连的边。从 E 出发，只给确实能一步一步走到的块打勾。第一步能到 H，从 H 现在只能到 X，X 没有后继。L 没有勾，说明任何一条能到 L 的原路径都得经过刚才遮住的 T。</p>
+<p>换成遮住 P，先前的 E、H、X 仍然能到达，从 H 又能到 T，从 T 还能直达 L。继续沿 L→H 会回到已经打勾的地方，不必重复检查 H 的后继。只要发现一条绕路，问题就答完了。表里每一行都从完整的原图重新开始。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>遮住</th>
+<th>从 E 还走得到的块</th>
+<th>L 的情况</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T</td>
+<td>E、H、X</td>
+<td>到不了</td>
+</tr>
+<tr>
+<td>P</td>
+<td>E、H、T、L、X</td>
+<td>仍能到达</td>
+</tr>
+<tr>
+<td>X</td>
+<td>E、H、T、P、L</td>
+<td>仍能到达</td>
+</tr>
+</tbody>
+</table></div>
+<p>这种做法适合检查一个猜测。若要对所有块问同样的问题，逐个遮住再重走要重复不少工作。下一步改成给每个块列一张必经点清单。</p>
 <p>记 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">D(b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span> 为 b 的全部支配者。若 b 不是入口，路径最后一步总是从某个前驱 p 跳到 b。除了 b 自身，一个必经点必须对每个这样的 p 都必经。因此</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>D</mi><mo stretchy="false">(</mo><mi>E</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>E</mi><mo stretchy="false">}</mo><mo separator="true">,</mo><mspace width="2em"/><mi>D</mi><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>b</mi><mo stretchy="false">}</mo><mo>∪</mo><munder><mo>⋂</mo><mrow><mi>p</mi><mo>∈</mo><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></munder><mi>D</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">D(E)=\{E\}, \qquad D(b)=\{b\}\cup\bigcap_{p\in pred(b)} D(p).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mclose">}</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">b</span><span class="mclose">}</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.566em;vertical-align:-1.516em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.809em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight">p</span><span class="mord mathnormal mtight">re</span><span class="mord mathnormal mtight">d</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight">b</span><span class="mclose mtight">)</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">⋂</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.516em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
 <p>反向检验这个推导。若 d 在每个前驱的集合里，那么任选一条到 b 的路径，去掉最后一步就到某个 p，前缀必经 d。若 d 不在某个 p 的集合里，就能找到绕开 d 到 p 的路径，再接 p→b。只要 d 不是 b，这条路径足以否定支配关系。</p>
@@ -113,6 +143,42 @@
     └── X</code></pre></div>
 <p><button id="fig-43" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个正数求和函数的控制流图与支配树"><img width="880" height="432" src="assets/images/30-dom.svg" alt="同一个正数求和函数的控制流图与支配树"><span><b>图 43</b>执行顺序与支配关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>树中 T 是 L 的父亲。P 虽有边到 L，却是 L 的兄弟。沿父指针向上正好恢复一行支配集合。若需要大量查询，可以对<strong>这棵树</strong>做深度优先遍历，进入和离开各递增一次时钟。a 支配 b 等价于 a 的进入时间不晚于 b 且退出时间不早于 b，因为整棵子树会在退出 a 前遍历完。</p>
+<h3>在支配树上实际记一次时钟</h3>
+<p>先把时钟拨到 0。走进 E 时把时钟加一，记下 1。进入 H、T、P 时依次记下 2、3、4。P 没有孩子，退出时再加一，记下 5。回到 T 并不算重新进入 T。沿着下一个孩子去 L，进、出各记一次，得到 6 和 7。现在 T 的孩子才全部处理完，退出 T 时记 8。最后访问 X，再退出 H 和 E。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>块</th>
+<th>E</th>
+<th>H</th>
+<th>T</th>
+<th>P</th>
+<th>L</th>
+<th>X</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>进入时钟</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>6</td>
+<td>9</td>
+</tr>
+<tr>
+<td>退出时钟</td>
+<td>12</td>
+<td>11</td>
+<td>8</td>
+<td>5</td>
+<td>7</td>
+<td>10</td>
+</tr>
+</tbody>
+</table></div>
+<p>查 T 与 L，只要看 3 至 8 能否包住 6 至 7，答案是能。查 P 与 L，P 在 5 就已经退出。即使控制流允许 P 直接跳到 L，树上也不能从 P 向下走到 L。<a href="33.html">第 33 章沿树重命名</a>时，从 P 返回就要撤销 P 独有的名字，不能让兄弟 L 接着用。</p>
 </section>
 <section id="s4" data-label="30.4 进阶　半支配为什么有用"><h2>30.4 进阶　半支配为什么有用</h2>
 <p>逐块保存集合直观，却可能为每个块存一整排位。另一条思路是先固定 CFG 的深度优先搜索（DFS）树，按发现顺序编号。对非根 w，考虑一切从 u 到 w 的非空路径，要求每个<strong>内部节点</strong>的编号都大于 w 的编号。起点编号最小的候选叫半支配者 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>d</mi><mi>o</mi><mi>m</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">sdom(w)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mord mathnormal">d</span><span class="mord mathnormal">o</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">)</span></span></span></span>。一条直接边没有内部节点，当然合格。DFS 父节点因此总是候选。</p>
@@ -153,6 +219,7 @@
 </table></div>
 <p>用手遮掉节点 1，先试着走到 4，再检查沿途编号是否符合半支配候选的条件。两次检验要回答的问题不同。</p>
 <p><button id="fig-44" class="plate" type="button" data-zoom aria-label="放大插图 · 半支配定义允许一条从 1 到 4 的直达边。另一条从 0 经 5、3 到 4 的路径绕开 1，因此 4 的直接支配者是 0。"><img width="880" height="580" src="assets/images/30-semi.svg" alt="半支配定义允许一条从 1 到 4 的直达边。另一条从 0 经 5、3 到 4 的路径绕开 1，因此 4 的直接支配者是 0。"><span><b>图 44</b>半支配者可以被绕开<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p>这次重新把时钟放下，只按<strong>第一次发现</strong>的次序记号。从 0 先找第一个后继 1，再依次深入 2、3、4。走到 4 才开始往回退。退到 1 时还有一条边去 4，可 4 已经发现过，不重新编号。退到 0，才轮到另一个后继 5。5 也有边去 3，但 3 早就找到了。因此搜索树会保留 0→5，却不会把 5→3 当作通向新节点的树边。后面判断能不能绕路时，还要把这条原图中的边算进去。</p>
 <p>DFS 先序恰为 0、1、2、3、4、5。对 4 而言，1→4 合格，从 0 来却绕不开编号小于 4 的内部节点，故半支配者为 1。但 0→5→3→4 绕开了 1，直接支配者是 0。</p>
 <p><strong>为什么能用最近公共祖先恢复答案？</strong> 设 p 是 w 的 DFS 父节点，s 是半支配者。任何严格支配 w 的 d 都是 DFS 树上 w 的祖先，因为 DFS 树路径也是 CFG 路径。它必支配 p，否则加一条 p→w 就能绕过 d。它也支配 s，因为 s 到 w 的合格路径内部编号都比 w 大，不可能补上较早的 d。</p>
 <p>反过来，设 d 同时支配 p 和 s。任取一条到 w 的简单路径，找出 w 前最后一个编号小于 w 的节点 u。它之后的内部节点编号全大于 w，因此 u 是候选，编号不小于 s。另外 u 和 s 都是 w 的 DFS 祖先。原因是发现这样一个较早的候选时，合格路径中剩下的节点还未被发现，DFS 在退出该候选前必能走到 w。于是 u 在树上位于 s 到 p 的链中。若有来路绕过 d 到 u，沿树边从 u 走到 p 也能绕过 d，因为 d 在 s 或更高处。这与 d 支配 p 矛盾。因此 d 支配 w。</p>
@@ -253,6 +320,7 @@
 </section>
 <section id="s5" data-label="30.5 从出口倒过来读"><h2>30.5 从出口倒过来读</h2>
 <p>若从 b 出发到共同出口的每条路径都经过 a，就称 a <strong>后支配</strong> b。单出口且每个块都能到达出口时，可反转图，以原出口为根重做支配分析。多处返回可先连到一个虚拟出口。无法到达出口的无限循环要单独规定，不能把「每条终止路径都经过」推成「运行时必然发生」。</p>
+<p>也可以用遮盖法检查后支配。先把纸上的箭头全部反过来，从 X 出发。遮住 L 后，反向从 X 能到 H、E，却去不了 T，说明原图里从 T 正常走到 X 必经 L。我们把出发点换成了出口，所问的问题也从「以前走过哪里」变成「此后要经哪里才能正常结束」。</p>
 <h3>反过来找谁控制了加法</h3>
 <p>沿主例的边反向分析，先把 X 当作统一出口。T 的一个后继 P 会执行累加，另一个后继 L 可以直接步进。P 后支配自己，却不后支配 T，因为 T→L→H→X 绕开了它。由此知道，P 是否执行依赖 T 的判断。相反，无论从 T 的哪个后继出发，通向 X 都要经过 L，所以 L 不依赖 T 对正负号的选择。</p>
 <div class="table-wrap" tabindex="0"><table>

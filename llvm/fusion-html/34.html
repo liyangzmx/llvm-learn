@@ -42,6 +42,45 @@ sum += v &gt; <span class="hljs-number">0</span> ? v : <span class="hljs-number"
 <li>两边读取的地址都在原有下标内。原来正数路径第二次读取的值与第一次相同。非负前缀和不超过最终正数和，按约定不会有符号溢出。</li>
 <li>初始下标和累积值相同。若本轮入口相同，按前两步，本轮出口及下一下标相同。因此由归纳法，两边同时结束，返回值相同。</li>
 </ol>
+<h3>只算一轮，怎样保证整段循环</h3>
+<p>先在纸上并排写两份 sum。让它们都从 0 开始，用<a href="01.html">第 1 章的四个数组元素</a>，每轮结束后暂停一次。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>读到的数</th>
+<th>原程序的动作</th>
+<th>条件表达式的增量</th>
+<th>两边下一轮看到的和</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>加 3</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>−2</td>
+<td>保留</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>0</td>
+<td>保留</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>加 5</td>
+<td>5</td>
+<td>8</td>
+</tr>
+</tbody>
+</table></div>
+<p>表里最有用的是中间两行。原程序没有做加法，改写后执行了加零，同一个旧和却传给了下一轮。现在把第三行前面的 3 擦掉，改写成任意一个合法的旧和。保留原值与加零依然给出同样的结果。正数那两行也能这样检查，只需保证加法在范围内。于是只要两份程序从同一状态开始，走完一步就又具备下一步所需的共同起点。这就是上面归纳法的用处。空输入只需检查初始状态和退出条件。</p>
 <p>把数组改成通过 <code>volatile int *</code> 读取后，正数路径的第二次读取本身就需要保留。设备甚至可能在两次读取之间给出不同的数值。这是撤销一个条件足以推翻整段证明的例子。</p>
 </section>
 <section id="s2" data-label="34.2 选择结果不等于允许提前计算"><h2>34.2 选择结果不等于允许提前计算</h2>
@@ -50,6 +89,7 @@ sum += v &gt; <span class="hljs-number">0</span> ? v : <span class="hljs-number"
     <span class="hljs-keyword">return</span> d == <span class="hljs-number">0</span> ? <span class="hljs-number">0</span> : <span class="hljs-number">100</span> / d;
 }</code></pre></div>
 <p>原程序在 d 为零时只计算 0。若在 C 中先写 <code>int t = 100 / d;</code> 再按条件返回 t 或 0，新的除零发生在原来根本不执行的路径上。优化器把分支改为条件选择时，要么证明候选计算可安全提前，要么使用真正能抑制相应操作的机制。</p>
+<p>照<a href="21.html">第 21 章把条件翻译成去向</a>的办法，给 safe 中的判断画两条出边。d 为零时直接返回 0，另一条路先做除法。现在遮住通向除法的边，令 d=0。沿剩下的边仍能从入口走到返回 0，说明除法可以一次也不做。若把这条除法提到分叉之前，每一条路都得经过它。比较两张图时，不妨专门列出「原来做零次，后来做一次」的操作。它们即使算出的结果无人采用，也要检查执行本身是否安全。</p>
 <p>下面是手写 LLVM IR 片段，两个备选值一个来自已有定义，另一个是常量，不会提前做危险运算。</p>
 <div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%positive</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">sgt</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%v</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span>
 <span class="hljs-variable">%term</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">select</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%positive</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%v</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> <span class="hljs-number">0</span>
@@ -73,6 +113,8 @@ sum += v &gt; <span class="hljs-number">0</span> ? v : <span class="hljs-number"
 <section id="s4" data-label="34.4 合法之后才谈成本"><h2>34.4 合法之后才谈成本</h2>
 <p>假设一个教学机器上，公共工作成本为 4 周期，保留分支另需 1 周期，预测失误额外损失 10 周期，失误率为 p。改为无分支形式另需 3 周期。忽略指令重叠，有</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>C</mi><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><mo>=</mo><mn>5</mn><mo>+</mo><mn>10</mn><mi>p</mi><mo separator="true">,</mo><mspace width="2em"/><msub><mi>C</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>7.</mn></mrow><annotation encoding="application/x-tex">C_{\mathrm{branch}}=5+10p,\qquad C_{\mathrm{select}}=7.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">branch</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">10</span><span class="mord mathnormal">p</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">select</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7.</span></span></span></span></span></div>
+<p>暂时不用概率公式，拿恰好 100 次执行计账。保留分支时，每次都先付 5 个周期，合计 500。若有 12 次预测错误，再付 120，合计 620，平均每次 6.2。无分支一边总共付 700。若错误次数变为 25，第一笔仍是 500，第二笔变成 250，总成本就超过了 700。分界恰在两者相差的 200 个周期被用完时，每错一次多付 10，允许错 20 次。</p>
+<p>这里数的是猜错的次数。即便恰好有一半元素为正，也还不知道猜错多少次。若同号元素成段出现，和正负交替出现时，判断历史就不同。<a href="43.html">第 43 章讨论控制转移的代价</a>时，会看到指令重叠执行怎样改变这份账。</p>
 <p>横轴每向右走一格，预测失误率提高 20 个百分点。先在图上读出两条线的交点，再用代数验算。</p>
 <p><button id="fig-49" class="plate" type="button" data-zoom aria-label="放大插图 · 按教学成本，保留分支的期望成本从 5 线性升至 15 周期，条件选择固定为 7 周期，两者在失误率 20% 时相遇。"><img width="880" height="504" src="assets/images/34-cost.svg" alt="按教学成本，保留分支的期望成本从 5 线性升至 15 周期，条件选择固定为 7 周期，两者在失误率 20% 时相遇。"><span><b>图 49</b>何时值得用更多算术换掉分支<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>失误率超过 20% 时第二种方案在这个模型里胜出。若数组几乎全为正，失误率可能很低。若无分支版本延长值的寿命并迫使寄存器溢出，7 也不再成立。这些数字是教学假设，真实判断应固定输入分布、目标、优化参数，比较输出并重复测量。</p>

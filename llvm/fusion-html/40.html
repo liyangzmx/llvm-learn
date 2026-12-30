@@ -10,6 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
+<script defer src="assets/demos/40.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -24,10 +25,14 @@
     <div class="reading-body">
     <div class="chapter-head"><a href="index.html#p7"><i data-i="back" aria-hidden="true"></i>第七篇　从中间表示到机器指令</a>
     <h1><span>第 40 章</span>目标机器、指令集与代码生成</h1>
-    <p>位宽与寻址约束怎样影响机器指令？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">40.1 先约定一台能手工执行的机器</a><a href="#s2" class="">40.2 把一个循环翻译到底</a><a href="#s3" class="">40.3 代码生成器如何知道哪里有最新值</a><a href="#s4" class="">40.4 一条复杂指令值多少钱</a><a href="#s5" class="">40.5 练习</a><a href="#s6" class="">延伸阅读</a></details>
+    <p>位宽与寻址约束怎样影响机器指令？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">40.1 先约定一台能手工执行的机器</a><a href="#s2" class="">40.2 把一个循环翻译到底</a><a href="#demo" class="demo-link">演示 · 跟着五条汇编看寄存器</a><a href="#s3" class="">40.3 代码生成器如何知道哪里有最新值</a><a href="#s4" class="">40.4 一条复杂指令值多少钱</a><a href="#s5" class="">40.5 练习</a><a href="#s6" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p><code>sumPositive</code> 读到第三个元素时，i 等于 2。假定数组起点在地址 4096，<code>int</code> 占 4 字节，这个元素的读取地址是多少？答案是 4104。请再问一步，机器怎样得到 4104？数组起点可能在一只寄存器中，i 在另一只寄存器中。两数相加只得到 4098。光是实现一对方括号，就要弄清机器如何编号字节、如何解释寄存器、有哪些寻址方式。</p>
+<h3>先把等号两边分开看</h3>
+<p>只在草稿上写三行。第一行写 <code>p = 4100</code>，第二行写 <code>内存[4100..4103] 里存着 −2</code>，第三行先留白。现在执行 <code>v = *p</code>。手指先停在第一行，读出 4100，再用这个数找到第二行，最后在第三行写 <code>v = −2</code>。手指走了两步，机器也要分清<strong>用什么地址去找</strong>和<strong>找到了什么数据</strong>。<a href="22.html">第 22 章的下标换算</a>算到了第一行就可以停，这里要真的读出第二行。</p>
+<p>寄存器是处理器里可以被指令直接点名的小块存储。为了读这三行，可以拿 R0 装 4100，R1 装读出的 −2。随后给 R0 加 4，R0 变为 4104。先别急着把 R1 擦掉。移动地址不会自动执行另一次读取，R1 里仍是上一次读出的那些位。也可以反过来把 R1 改成零，数组里的 −2 依然在原处。要让内存跟着变，还得执行一次写内存的指令。</p>
+<p>有了这个区别，遇见陌生的汇编就可以先圈出方括号，再把读和写各画一条箭头。比如 <code>LD32 R1,[R0]</code> 的数据从内存流到 R1。把动作换成 <code>ST32 [R0],R1</code>，数据就沿相反方向走。</p>
 </section>
 <section id="s1" data-label="40.1 先约定一台能手工执行的机器"><h2>40.1 先约定一台能手工执行的机器</h2>
 <p>我们在纸上用一台按字节编址的小机器。地址和通用寄存器宽 64 位，整数运算可指定 32 位。普通内存访问自然对齐。设字节序为小端，即数值的低字节放在低地址。指令用目的操作数在前的写法，方括号表示访问内存。R0 等名字指实际寄存器，还没分配位置的临时值用字母命名。</p>
@@ -140,7 +145,59 @@ done:   MOV    R0,s
 </tbody>
 </table></div>
 <p>怎样确认它对别的数组也对？在 <code>test</code> 标签写一条断言。已有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>i</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">0\le i\le n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7955em;vertical-align:-0.136em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>，s 恰为前 i 项中正数的和。初值满足。若尚有元素，地址 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mn>4</mn><mi>i</mi></mrow><annotation encoding="application/x-tex">a+4i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord">4</span><span class="mord mathnormal">i</span></span></span></span> 在范围内，分支只把正数加入，再使 i 增加一，断言继续成立。退出时 i 等于 n。这里用到全书约定的正数累加不溢出，也用到数组内容稳定，故比较与累加可以共享一次读数。</p>
-</section>
+<h3>用第二轮认出真实机器上的四个位置</h3>
+<p>打开<a href="examples/aarch64/sum.s">随书汇编</a>，从 <code>.LBB0_2</code> 开始。只看这个循环。<code>x</code> 开头的名字表示 64 位寄存器，<code>w</code> 开头的名字指同号寄存器的低 32 位。下表把地址假定为从 4096 开始，按指令语义手算，省去循环外的准备工作。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>第二轮刚做完的事</th>
+<th style="text-align:right">x8 地址</th>
+<th style="text-align:right">x9 剩余次数</th>
+<th style="text-align:right">w10 本轮数据</th>
+<th style="text-align:right">w0 部分和</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>尚未取数</td>
+<td style="text-align:right">4100</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">上轮的 3</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td><code>ldr w10, [x8], #4</code></td>
+<td style="text-align:right">4104</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">−2</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td><code>subs x9, x9, #1</code></td>
+<td style="text-align:right">4104</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">−2</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td><code>bic w10, w10, w10, asr #31</code></td>
+<td style="text-align:right">4104</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td><code>add w0, w10, w0</code></td>
+<td style="text-align:right">4104</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一条指令容易读反。<code>#4</code> 写在方括号外，本次先用 4100 取数，才把 4104 留给下次。第三条的三个 <code>w10</code> 也容易看花眼。先按旧值 −2 算出掩码，再把过滤后的 0 写回同一个地方。想逐位核对，可以看<a href="lab.html">实验的清位表</a>。</p>
+<p>还差一条 <code>b.ne</code>。它检查 <code>subs</code> 留下的标志，剩余次数为 2，继续。若误以为分支检查最近一次得到的和，拿只含 −2 和 5 的数组试试。第一轮部分和为零，却还欠第二轮的 5。等到<a href="44.html">第 44 章</a>，我们会追到这些名字是怎样分配出来的。</p>
+<div id="demo" class="demo"></div></section>
 <section id="s3" data-label="40.3 代码生成器如何知道哪里有最新值"><h2>40.3 代码生成器如何知道哪里有最新值</h2>
 <p>暂时只看直线段 <code>u=x+y; z=u+y;</code>。假定 x、y 起初只在内存，u 是不再使用的临时值，z 必须在出口写回。分配器可用 R0、R1。生成第一条加法前先加载 x 和 y。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -206,7 +263,7 @@ done:   MOV    R0,s
 </section></article>
     <nav class="pager"><a href="39.html"><small>上一章 · 第 39 章</small><strong>过程间分析与函数内联</strong></a><a href="41.html"><small>下一章 · 第 41 章</small><strong>树模式匹配与指令选择</strong></a></nav>
     </div>
-    <aside><b>本章目录</b><nav><a href="#s1" class="">40.1 先约定一台能手工执行的机器</a><a href="#s2" class="">40.2 把一个循环翻译到底</a><a href="#s3" class="">40.3 代码生成器如何知道哪里有最新值</a><a href="#s4" class="">40.4 一条复杂指令值多少钱</a><a href="#s5" class="">40.5 练习</a><a href="#s6" class="">延伸阅读</a></nav>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">40.1 先约定一台能手工执行的机器</a><a href="#s2" class="">40.2 把一个循环翻译到底</a><a href="#demo" class="demo-link">演示 · 跟着五条汇编看寄存器</a><a href="#s3" class="">40.3 代码生成器如何知道哪里有最新值</a><a href="#s4" class="">40.4 一条复杂指令值多少钱</a><a href="#s5" class="">40.5 练习</a><a href="#s6" class="">延伸阅读</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/07-code-generation/40.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>

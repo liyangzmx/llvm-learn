@@ -31,6 +31,8 @@
 </section>
 <section id="s1" data-label="29.1 找到真正依赖旧答案的人"><h2>29.1 找到真正依赖旧答案的人</h2>
 <p>逆向分析中，块 B 的入口只依赖 B 自身的 USE、DEF 以及它的后继入口。假设指令和图都固定。若 H 入口变了，所有需要读取 H 入口的方程，都属于 H 的前驱。把这些待处理块收集起来，就得到<strong>工作表</strong>（worklist）。</p>
+<p>用两列纸条来想这件事。第一列放已经算出的答案，第二列只写还要检查的块名。把 H 放进第二列，仅表示轮到 H 时必须再算一次。等真正轮到它，才去第一列查它所有后继当时最新的答案。若等待期间 L、X 都更新过，H 只排一次队就够了。</p>
+<p>所谓队列，就是新纸条放在末尾，每次从最前面取一张。它和<a href="23.html">第 23 章的调用栈</a>正好可以做一次比较。先放 H 再放 L，排队时先取 H，压栈时先取 L。两种容器都能用来保存待办项，但下面逐行手算时采用排队，只有约定同一种取法，才能核对每一步处理的块名。</p>
 <p>下面只保存入口数组，出口是本轮的临时量。假定函数返回值已体现在返回语句的读取中，函数外无额外活跃需求。</p>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>所有 IN 初始化为空集
 把每个块放入队列 Q，同时标记为在队
@@ -96,6 +98,43 @@
 </table></div>
 <p>用手指盖住右半边，试着补出出队后的队列。左端带底色的方格是本次处理的块。</p>
 <p><button id="fig-41" class="plate" type="button" data-zoom aria-label="放大插图 · H、L、X 首次依次出队。L 把 H 重新排队，X 发现 H 已在队内。H、L、H 再出队一次便求得稳定解。"><img width="880" height="528" src="assets/images/29-queue.svg" alt="H、L、X 首次依次出队。L 把 H 重新排队，X 发现 H 已在队内。H、L、H 再出队一次便求得稳定解。"><span><b>图 41</b>工作表如何避免重复排队<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<h3>H 没收到第二张纸条，会不会漏掉 s</h3>
+<p>单看第三次出队前后的变化。此时 H 已经排在 X 后面。H 上一次求值时，出口还没收到来自任何后继的需求，自己只报告了 i、n。现在把已知入口表抄一遍。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>H 的入口</th>
+<th>L 的入口</th>
+<th>X 的入口</th>
+<th>队首在左</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>处理 X 之前</td>
+<td>i、n</td>
+<td>i、n</td>
+<td>空</td>
+<td>X H</td>
+</tr>
+<tr>
+<td>刚处理完 X</td>
+<td>i、n</td>
+<td>i、n</td>
+<td>s</td>
+<td>H</td>
+</tr>
+<tr>
+<td>又处理完 H</td>
+<td>i、n、s</td>
+<td>i、n</td>
+<td>s</td>
+<td>L</td>
+</tr>
+</tbody>
+</table></div>
+<p>从第二行到第三行，H 要沿图上的出边查询后继入口。它的后继是 L、X，这两格合起来已经有 i、n、s。H 自己也读 i、n，不覆盖任何值，所以入口收齐三项。若在 H 排队时就封存一份后继的旧答案，后来又因为 H 已在队而拒收新消息，就真会漏掉 s。只排块名、取出后再查表，两个动作要配合使用。</p>
 <p>第二次出队就能看到 n，因为 H 的新答案已经写回。若先处理 X，再 H、L，H 可以更早取得 s。一般向前问题倾向按深度优先搜索的逆后序处理，向后问题可在反向图做类似安排。无环图按依赖的拓扑次序只需计算一遍。循环内再好的排序也不能总免去重算。</p>
 </section>
 <section id="s3" data-label="29.3 队列空了为何能放心"><h2>29.3 队列空了为何能放心</h2>
@@ -103,13 +142,17 @@
 <p><strong>确实能停。</strong> 从空集开始，每次重算时，后继的各项都不小于上次读取的值。由传递单调性，结果也不会减少。b 个块各有 m 个变量位，变化总次数不超过 bm。每次变化最多通知自身入度个前驱，若图有 e 条边，通知总数最多 em，外加初始的 b 项。这个上界统计的是通知次数，不能当作总机器指令数，因为一次出队还需合并许多后继和位向量。</p>
 <p><strong>没有跳过最小解。</strong> 任取一个满足全部方程的向量 P。空向量逐项不大于 P。只更新一个分量时，单调性保证新分量依然不超过 P 的对应分量。归纳下去，结束时的解不超过任何解。</p>
 <p>若程序本身被改写，上述证明需要重新检查。比如删去唯一使用 s 的返回语句，却从旧表开始算，环中的 s 可能由彼此循环作证而留在旧解中。增量更新要撤销失效事实，或让受影响区域从底重算。</p>
+<p>试着制造一份已经过期却还能通过局部核对的表。把 X 改成返回常数 0，保留改写前 H 和 L 入口的 s。先重算 X，s 消失。再看 H，虽然 X 已无需求，L 仍然报来一个 s，取并后 H 就留下了它。再算 L，它又从 H 拿回 s。多扫描十遍也不能替你找出谁最初要求这个值。</p>
+<p>若把三格的 s 都清空再算，X 不会重新产生它，H 和 L 也没有依据要求它。前后两份表都能让方程成立，只有后一份拥有从实际读取逆推的解释。<a href="28.html">第 28 章从底开始求最小解</a>的条件，在修改程序后仍要检查。<a href="36.html">第 36 章删除死代码</a>时，只有消去这类循环相互引用造成的假需求，才能继续删掉无人使用的计算。</p>
 </section>
 <section id="s4" data-label="29.4 位向量与稀疏依赖"><h2>29.4 位向量与稀疏依赖</h2>
 <p>约定从左到右三位依次表示 i、n、s。L 的 USE、DEF 都是 <code>100</code>，若出口是 <code>111</code>，则去掉 DEF 得 <code>011</code>，并入 USE 恢复 <code>111</code>。对于 m 个变量，每个机器字可容纳 w 位，一次整集合运算需要约 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⌈</mo><mi>m</mi><mi mathvariant="normal">/</mi><mi>w</mi><mo stretchy="false">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil m/w\rceil</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌈</span><span class="mord mathnormal">m</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">⌉</span></span></span></span> 个字操作。</p>
+<p>对位向量里的每一位，合并时只要有一个 1 就写 1。删去 DEF 时，只把 DEF 那一列为 1 的位置清零。比如 100 表示只有 i，010 表示只有 n，合在一起写 110。这里不做十进制加法，也不向相邻的位进位。即使左右两边都是 100，合并后仍只有 i。</p>
 <p>另一种提速办法是只记录相关关系。对每个使用，列出能到达它的定义，得到使用到定义链（UD）。反转每对关系就得到定义到使用链（DU）。一个常量定义发生改变时，可以直接找到要重算的用户。第 32 章的 SSA 会让普通使用只需找到一个定义。</p>
 </section>
 <section id="s5" data-label="29.5 进阶　算到稳定是否就和逐路径分析一样"><h2>29.5 进阶　算到稳定是否就和逐路径分析一样</h2>
 <p>两条路分别赋 <code>(x,y)=(2,3)</code> 和 <code>(3,2)</code>，汇合之后计算 <code>z=x+y</code>。若分别计算再合并，z 总为 5。若先对 x、y 各自做常量合并，二者均已无法保证是某个确定常量，再做加法也得不到 5。</p>
+<p>把两份配对写在两张纸上，一张写 2、3，另一张写 3、2。沿中线剪开，左半张收成一叠，右半张收成另一叠。从两叠里各抽一张，居然可以拼出 2、2，或是 3、3。前者加起来是 4，后者是 6，原程序都做不到。即使把每个变量的两个可能值记得分毫不差，只要不记录来自哪一对，便无法排除这些额外组合。</p>
 <p>两边的输入完全相同。试着在右图的中间一行恢复两条路径的配对，看看是哪一步让这件事变得不可能。</p>
 <p><button id="fig-42" class="plate" type="button" data-zoom aria-label="放大插图 · 两条路径上的有序对分别是 2、3 和 3、2。先分别求和都能得到 5，先逐变量汇合却会丢失常量和。"><img width="880" height="470" src="assets/images/29-pathloss.svg" alt="两条路径上的有序对分别是 2、3 和 3、2。先分别求和都能得到 5，先逐变量汇合却会丢失常量和。"><span><b>图 42</b>提前汇合会丢失 x 和 y 的关联<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>记汇合为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>⊔</mo></mrow><annotation encoding="application/x-tex">\sqcup</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5556em;"></span><span class="mord">⊔</span></span></span></span>，传递为 f。逐路径传播后汇合称为 MOP。先在节点汇合再迭代到指定极值解称为 MFP。单调性只允许我们推得</p>

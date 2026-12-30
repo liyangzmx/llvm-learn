@@ -31,6 +31,8 @@
 <p>把 <code>sumPositive</code> 的输入从 4 项改成 1024 项。每个 <code>int</code> 占 4 字节，数组恰好有 4096 字节。循环发出 1024 次标量读，处理器是否也要向下一层存储请求 1024 次数据？若你能算清第一批十六项，就能看懂编译器为什么愿意花工夫调整循环次序。</p>
 </section>
 <section id="s1" data-label="55.1 第一次读取付了谁的账"><h2>55.1 第一次读取付了谁的账</h2>
+<p>先分清两件会被叫作“读”的事。沿着<a href="40.html">第 40 章的教学机器</a>执行一条加载指令，程序要求处理器把一个整数放进寄存器。处理器为了交出这个整数，先在靠近执行部件的一小块存储里找一份可用副本，这里把它叫一级数据缓存。已经有了，叫命中。没找到，叫缺失，要再向下一层请求。下一级还可能是一层更大的缓存，不能把每次一级缺失都直接算成一次访问主存。</p>
+<p>为什么只要一个整数，却要讨论一整行？假设数组从十进制地址 4096 开始，它正好是 64 的倍数。按<a href="22.html">第 22 章的下标计算</a>，第一个整数占地址 4096 到 4099，下一项从 4100 开始。若第一次缺失时一次取回 4096 到 4159 的全部字节，第二个整数就已经在里面。下标 15 对应 4156 到 4159，恰好用尽这一行。下标 16 才首次需要地址 4160。</p>
 <p>设一级数据缓存开始为空，按 64 字节的缓存行传输，数组起点对齐到 64 字节，连续读取期间没有其他访问挤走当前行，先忽略预取。读取 <code>a[0]</code> 时，包含它的整行进入缓存，覆盖下标 0 到 15。接下来 15 次都命中。到 <code>a[16]</code> 才换行。于是总共有 64 次缺失、960 次命中，缺失率 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>64</mn><mi mathvariant="normal">/</mi><mn>1024</mn><mo>=</mo><mn>6.25</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">64/1024=6.25\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">64/1024</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">6.25%</span></span></span></span>。</p>
 <p>这叫<strong>空间局部性</strong>，刚访问某处，紧邻地址也很快有用。若另一轮扫描在这些行被替换之前重访它们，利用的是<strong>时间局部性</strong>。循环里的部分和若已在寄存器里，它的反复使用甚至没有产生这些数据缓存请求。讨论命中率之前先说清统计的是哪一层，分母是访问数还是源语句数。</p>
 <p>假如首元素在行内偏移 4 的位置，第一行只有 15 项有效，中间有 63 个完整行，最后一个元素独占第 65 行。一般地，行内起始偏移为 r，连续访问正长度 N 字节，涉及</p>
@@ -39,6 +41,8 @@
 </section>
 <section id="s2" data-label="55.2 容量明明够，为什么还是放不下"><h2>55.2 容量明明够，为什么还是放不下</h2>
 <p>缓存查找不能每次都遍历全部位置。假设容量 256 字节，行长 16 字节，每组 2 路。共有 16 行，分成 8 组，每个内存块只能放进指定组的两个位置之一。对按字节编号的地址 A，本例采用</p>
+<p>这里换了机器参数，行长也从 64 改成了 16。先规定相邻的 16 个字节组成一个块，第 0 块是地址 0 至 15，第 1 块是 16 至 31。内存里的块很多，缓存里只能放其中十六块的副本。把缓存中的十六个位置分成八组，每组里的两个位置就叫两路。同一个块可以选本组任何一路，不能借用邻组的空位。</p>
+<p>下面的取整符号读作“向下取整”。对非负地址，它给出整数除法的商。mod 给出余数。算 148 除以 16，商 9 余 4，说明跳过九个整块以后还要往前走四字节。再拿块号 9 除以组数 8，商 1 余 1。两项恰巧相同，可以改用地址 276 自检。它是块 17，组号仍为 1，标记变成 2。查找时先选第 1 组，再看两个位置中有没有有效且标记为 2 的那一行。</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>b</mi><mo>=</mo><mo stretchy="false">⌊</mo><mi>A</mi><mi mathvariant="normal">/</mi><mn>16</mn><mo stretchy="false">⌋</mo><mo separator="true">,</mo><mspace width="1em"/><mi>o</mi><mo>=</mo><mi>A</mi><mtext> </mtext><mo lspace="0.22em" rspace="0.22em"><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow></mo><mtext> </mtext><mn>16</mn><mo separator="true">,</mo><mspace width="1em"/><mi>s</mi><mo>=</mo><mi>b</mi><mtext> </mtext><mo lspace="0.22em" rspace="0.22em"><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow></mo><mtext> </mtext><mn>8</mn><mo separator="true">,</mo><mspace width="1em"/><mi>t</mi><mo>=</mo><mo stretchy="false">⌊</mo><mi>b</mi><mi mathvariant="normal">/</mi><mn>8</mn><mo stretchy="false">⌋</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">b=\lfloor A/16\rfloor,\quad
 o=A\bmod16,\quad
 s=b\bmod8,\quad
@@ -103,6 +107,7 @@ t=\lfloor b/8\rfloor.</annotation></semantics></math></span><span class="katex-h
 <p>回到第四次访问。读 256 以前，刚刚再次访问过地址 0。图中被换出去的块因此是 8，尽管它比块 0 更晚第一次进入缓存。</p>
 <p><button id="fig-79" class="plate" type="button" data-zoom aria-label="放大插图 · 第零组的两路缓存如何替换块 8"><img width="880" height="472" src="assets/images/55-sets.svg" alt="第零组的两路缓存如何替换块 8"><span><b>图 79</b>缓存的组冲突<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>总计 5 次缺失。三个不同块首次访问的三次属于冷缺失，也叫强制缺失。若让同样容量的 16 行完全自由放置，三个块都留得住，后两次便可避免，称为冲突缺失。若工作集合超过总容量，即使完全相联也会有容量缺失。作这种分类时必须保持比较用的容量与替换模型一致。</p>
+<p>试着从表的第三行删掉那次对 0 的访问。此时先后访问的只剩 0 和 128，较久没用的是块 0。接着访问 256，便会把块 0 逐出。可见一次命中虽然不用再搬一行数据，仍会改变下次替换的结果。</p>
 <div id="demo" class="demo"></div></section>
 <section id="s3" data-label="55.3 逐行与逐列究竟相差多少"><h2>55.3 逐行与逐列究竟相差多少</h2>
 <p>现在研究按行连续存放的 <code>int a[8][8]</code>。为了在纸上算出确切数字，换成只有 4 行、每行 16 字节、完全相联、LRU 的小缓存，数组按行长对齐。从空缓存出发各扫描一次，忽略其他访问，并假定求和不会溢出。</p>
@@ -145,6 +150,7 @@ t=\lfloor b/8\rfloor.</annotation></semantics></math></span><span class="katex-h
 <p>第二，选择数据布局。若 <code>struct Point { int x, y, z, w; };</code> 每个对象占 16 字节，算法只看 x，则一个 64 字节行通常仅带来四个有用的 x。若把所有 x 连续放进单独数组，同样一行能得到十六个。若每次都要同时读取四个坐标，分成四路访问又未必值得。对象布局若对外部接口可见，编译器不得随意改变它。</p>
 <p>第三，提前请求将来需要的行。若一次缺失需等待 40 周期，每次迭代独立工作约 5 周期，粗估要提前 8 次迭代。第 8 项也许与当前项还在同一行，便不该每一项都发重复请求。预取过早会挤走眼前数据，过晚又来不及。还须区分具有特定语义的预取提示和普通读取，不能通过越界解引用来模拟提示。</p>
 <p>代码本身也占缓存。把热点基本块靠近、把冷路径移到较远位置，理由与连续读取数组相通。循环展开虽然减少分支，也会扩大指令占用。访存、并行性和代码大小常常要一起考量。</p>
+<p>读到<a href="57.html">第 57 章的矩阵分块</a>时，可以把“这一块能否放下”拆成两个检查。先算几个矩阵块一共占多少字节，再抽出其中一列，按真实的行跨度逐个算组号。总大小通过第一关，仍可能像本章的三个地址一样，都在争同一组的两个位置。</p>
 </section>
 <section id="s6" data-label="55.6 练习"><h2>55.6 练习</h2>
 <ol>

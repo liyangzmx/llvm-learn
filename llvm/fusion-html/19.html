@@ -39,6 +39,43 @@
     Less(i, n)
     Greater(Index(a, i), 0)
   AddAssign(sum, Index(a, i))</code></pre></div>
+<p><a href="15.html">第 15 章拆赋值树</a>时，我们把下标看成一个有两个孩子的节点。这里的两个 Index 也都能找到数组 a 和下标 i。现在把手指放在树根，模拟一次求值。遇到 And，先走左子树。只有走完左边且答案为真，手指才会移到右子树。即使右子树也给出了完整的类型和操作数，这一次运行仍可能根本用不到它。</p>
+<p>先用纸笔把两种操作分开。在纸的左半边写下一步去哪儿，右半边只记已经算出的数。假设 n 为 4，数组依次存着 3、−2、0、5，进入这条语句时 sum 为 3。下面每一行都是从同一个初始和开始的独立试验。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>i</th>
+<th>哪一次判断让执行停下来</th>
+<th>为判断读取</th>
+<th>为累加再读</th>
+<th>离开时的 sum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>下标不小于 n</td>
+<td>无</td>
+<td>无</td>
+<td>3</td>
+</tr>
+<tr>
+<td>1</td>
+<td>读数不大于零</td>
+<td>−2</td>
+<td>无</td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>两次判断都通过</td>
+<td>5</td>
+<td>5</td>
+<td>8</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一行的两个「无」不能换成 0。填 0 意味着已经从某个位置读到了零，而此时根本没有可读的第 5 项。第二行和第一行的和相同，执行过的读取却不同。只检查最终的加法，很容易漏掉这个区别。</p>
 <p>把“右侧是否执行”变成跳转，写成带名字的基本操作。这里每次读取仍保留，暂不优化。</p>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>     if i &gt;= n goto done
      p = element_address(a, i)
@@ -57,9 +94,12 @@ done:</code></pre></div>
 <span class="hljs-variable">%p</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">getelementptr</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%a</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i64</span> <span class="hljs-variable">%idx</span>
 <span class="hljs-variable">%v</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">load</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%p</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
 <span class="hljs-variable">%positive</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">sgt</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%v</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span></code></pre></div>
+<p>读这四行时，可以先把每行等号左边圈起来。带百分号的名字记录这一步得到的结果。下一行右边再次出现同名，就沿着名字回到它的来源。比如最后一行的 <code>%v</code> 来自第三行，第三行需要第二行的 <code>%p</code>。这样倒着读一遍，就知道若要判断正负，先得完成哪些工作。</p>
+<p>再看等号右边。<code>i32</code> 表示 32 位整数类型，<code>sext</code> 保留有符号数的含义，把它扩成 64 位。<code>sgt</code> 里的 s 要求把参与比较的位按有符号数解释。若读得 −2，比较结果是假。若把同一组位当作无符号数，它代表很大的正数，分支就会选错。<a href="18.html">第 18 章的类型检查</a>在这里决定了应当生成哪一种比较。</p>
 <p>把首址写作 4096，i=2。扩展后的数值仍为 2。第二行的 i32 提供步长，得到 4104 所指的位置。第三行才读出对应的 0。最后比较得到假。若把第二行的元素类型改为 i8，地址就变成 4098。后面的四字节读取不能再无条件声称对齐为 4，也不再对应原数组的第三个元素。</p>
 <p><button id="fig-27" class="plate" type="button" data-zoom aria-label="放大插图 · 相同地址先后读到 0 和 7，数组基址和下标完全没有变"><img width="880" height="368" src="assets/images/19-address.svg" alt="相同地址先后读到 0 和 7，数组基址和下标完全没有变"><span><b>图 27</b>地址和一次读取有不同的含义<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>把地址和读取分开，编译器可以复用一个地址，即使它无法证明两个时刻从该地址读到的数相同。把所有信息塞在一个“求下标表达式的值”节点里，做这种区分便需要反复拆开节点。</p>
+<p>以后可以分两次检查一项优化。先照<a href="25.html">第 25 章的控制流图</a>找一条能跳过首次读取却用到第二个结果的路。找不到这样的路，再照<a href="38.html">第 38 章的别名分析</a>检查两次读取之间的每一次写。即使写入用的是另一个名字，也可能落在刚才的 4104。</p>
 </section>
 <section id="s3" data-label="19.3 IR 的语义约定比拼写更重要"><h2>19.3 IR 的语义约定比拼写更重要</h2>
 <p>中间表示（intermediate representation，IR）可以是一组内存对象，也可以有文本或二进制编码。LLVM IR 的文本文件常以 <code>.ll</code> 结尾，位码常以 <code>.bc</code> 结尾。把同一个模块从文本写成位码再读回，并没有因此做一次指令选择。反过来，从通用加法走到具体机器的加法，哪怕两次都打印成文本，约束已经换了。</p>

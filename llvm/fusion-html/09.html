@@ -33,6 +33,44 @@
 <p>先单看 <code>( ( ) ) ( )</code>。把一段合法括号串记作 S。它可以为空。若非空，第一项一定是左括号，找到与它配对的右括号，中间是一段合法串，右边还可以有另一段。写成产生式就是</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>S</mi><mo>→</mo><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mi>S</mi><mo>∣</mo><mi>ϵ</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">S\to (S)S\mid\epsilon.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mclose">)</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span><span class="mord">.</span></span></span></span></span></div>
 <p>式中出现两次 S，每次展开都能独立选择。试着只展开最左边尚未确定的 S。</p>
+<p>先给两个 S 各分配一段要负责的文字。去掉排版用的空格，给 <code>(())()</code> 中的字符从 1 编到 6。第一个左括号和第几个字符配对？用一个数记下“已经打开、尚未关上的括号有几对”。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>刚读到的位置</th>
+<th>开始</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>字符</td>
+<td>无</td>
+<td><code>(</code></td>
+<td><code>(</code></td>
+<td><code>)</code></td>
+<td><code>)</code></td>
+<td><code>(</code></td>
+<td><code>)</code></td>
+</tr>
+<tr>
+<td>尚未关闭</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>第 3 个字符关掉了内层，计数还剩 1。第 4 个字符才关掉最先读到的那一层。于是第一对括号内部的 S 负责第 2、3 个字符，括号后面的 S 负责第 5、6 个字符。这一次它们碰巧都生成 <code>()</code>。若只保留前四个字符，内部照旧，后面的 S 就要生成空串。把下面推导里的每个 S 看成一个等待完成的局部任务。</p>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>S
 ⇒ (S)S
 ⇒ ((S)S)S
@@ -43,6 +81,7 @@
 ⇒ (())()</code></pre></div>
 <p>第三步只消去了内层左括号后的 S。空产生式不增加输入字符，右括号随之露出来。这个过程叫<strong>推导</strong>。要证明这套规则刻画了全部且仅有合法括号串，还要走两个方向。</p>
 <p>从规则往外看，空串平衡。若 u、v 各自平衡，<code>(</code> 加 u 再加 <code>)</code> 把 u 包一层，再接 v 仍平衡。沿构造归纳，每个生成的串都合法。从合法串往回看，给左括号记 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">+</span><span class="mord">1</span></span></span></span>，右括号记 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span>，合法串的前缀和从不小于零，最终回到零。非空时第一次回到零的位置恰给出最外面第一对括号的右端。中间和后段都比原串短，且各自平衡，按长度归纳都能由 S 推出。用一次 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">S\to(S)S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mclose">)</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span></span></span></span> 拼回即可。这一步同时说明为什么只写 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo>∣</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">S\to(S)\mid\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span> 会漏掉 <code>()()</code>。</p>
+<p>别漏了“前缀和从不小于零”这半句。<code>)(</code> 最后也会回到零，读第一个字符时却连一个能关上的括号都没有。还有个容易混淆的问题。<a href="06.html">第 6 章的有限状态机器</a>做不到任意深度配对，这里怎么只用一个数就行了？如果没有嵌套上限，这个数也没有固定上限。能区分任意大的计数，所需的记忆已经超出了固定的几个状态。</p>
 </section>
 <section id="s2" data-label="9.2 给每种符号一个位置"><h2>9.2 给每种符号一个位置</h2>
 <p>上下文无关文法（context-free grammar，CFG）由终结符集合、非终结符集合、产生式集合和开始符号组成。终结符可以是具体标点，也可以是表示一类词法单元的 <code>id</code>、<code>num</code>。非终结符代表还可继续展开的结构。每条产生式左边只有一个非终结符 A，右边是零个或多个文法符号。无论 A 此刻左右挨着什么，都允许把它换成该规则右部，这就是“上下文无关”的含义。后面几篇还会用 CFG 指控制流图，需从讨论的是产生式还是基本块来辨别。</p>
@@ -54,10 +93,12 @@
 S ⇒ AB ⇒ Ab ⇒ ab</code></pre></div>
 <p>一条每步展开最左边的非终结符，另一条每步展开最右边的非终结符。两棵树完全相同，S 的孩子都是 A、B，下面分别是 a、b。换了给两根枝条添叶子的次序，结构并没有变。固定一棵树，若要求每步都展开最左边，展开位置唯一，要用的规则由孩子决定，所以最左推导也唯一。反过来依次把所用规则画上去，就能由最左推导重建树。最右推导同理。</p>
 <p>一个文法有二义性，是指至少有一个句子有两棵不同的分析树。等价地，可以找两条不同的最左推导。下面用手算数值暴露结构差别。</p>
+<p>动笔时可以先写下树的根和第一层孩子，暂不理会哪片叶子先展开。若两幅图的孩子列表在这一层就不同，再怎么调换展开次序也不会变成同一棵树。若第一层完全相同，还要逐个检查它们下面的枝条，不能就此宣布只有一种结构。</p>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>E → E - E | E * E | ( E ) | num</code></pre></div>
 <p>把 <code>9 - 5 * 2</code> 里的每个数字都看作 num，暂时把原值写在叶子上。两棵树省去 num 到值的连接，形状如下。</p>
 <p><button id="fig-12" class="plate" type="button" data-zoom aria-label="放大插图 · 两个语法树中叶子次序相同，根部的运算不同"><img width="880" height="420" src="assets/images/09-parse.svg" alt="两个语法树中叶子次序相同，根部的运算不同"><span><b>图 12</b>同一串词，两棵语法树<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>左树给出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>−</mo><mo stretchy="false">(</mo><mn>5</mn><mo>⋅</mo><mn>2</mn><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">9-(5\cdot2)=-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span>，右树给出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>9</mn><mo>−</mo><mn>5</mn><mo stretchy="false">)</mo><mo>⋅</mo><mn>2</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">(9-5)\cdot2=8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span>。相同的叶序列不能决定哪个结果对。换成 <code>9 - 5 - 2</code>，即便没有乘法，仍能算出 2 或 6。前一个问题要求定义优先级，后一个要求定义结合方向。</p>
+<p>反过来，用两个例子算出相同结果，能证明它们的树一样吗？把 2 换成 1，先做乘法得到 9 减 5，先做减法得到 4 乘 1，两次结果都是 4。再看根，前者最后做减法，后者最后做乘法，结构差别仍在。<a href="15.html">第 15 章构造抽象语法树</a>时会略去不少中间层，却要保留究竟是哪一次运算把两部分接到一起。</p>
 </section>
 <section id="s4" data-label="9.4 让优先级长在树上"><h2>9.4 让优先级长在树上</h2>
 <p>让 E 表示可以做加减的表达式，T 表示因子相乘组成的项，F 表示单个因子。用 P 表示允许接下标的后缀表达式。这里给出一个 C 片段的教学文法，忽略类型限制。</p>
@@ -74,6 +115,7 @@ P → P [ E ] | ( E ) | id | num</code></pre></div>
 M → simple | if ( E ) M else M
 U → if ( E ) S | if ( E ) M else U</code></pre></div>
 <p>关键在于 else 前的子语句必须是 M。想把上例的 else 给外层，就必须把 <code>if (q) f();</code> 归为 M，可它明明缺了 else，只能归为 U。于是外层取 U 的第一支，里面取 M 的条件语句。这类改写改变允许的树，同时保留所需的句子。下一章还会遇到另一类改写，动机是让分析器在有限向前看下能选择规则。</p>
+<p>让 p 为假，q 随便取一个值。按照最近配对的规则，内层的整条条件语句都被跳过，两个函数都不调用。如果把 else 错给外层，同样的 p 就会让程序调用 g。下一步画出<a href="21.html">第 21 章的真假出口</a>时，两种画法中 p 的假出口指向不同的位置。这也是写 C 时即使可以省略花括号，仍常愿意把分组明写出来的原因。</p>
 </section>
 <section id="s6" data-label="练习"><h2>练习</h2>
 <ol>

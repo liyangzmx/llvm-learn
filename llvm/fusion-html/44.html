@@ -10,6 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
+<script defer src="assets/demos/44.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -24,12 +25,36 @@
     <div class="reading-body">
     <div class="chapter-head"><a href="index.html#p7"><i data-i="back" aria-hidden="true"></i>第七篇　从中间表示到机器指令</a>
     <h1><span>第 44 章</span>寄存器分配与冲突图</h1>
-    <p>两个值什么时候不能放进同一寄存器？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">44.1 从一个变化的数字回到一组名字</a><a href="#s2" class="">44.2 一次逆扫怎样得到一张无向图</a><a href="#s3" class="">44.3 复制是一种特殊的定义</a><a href="#s4" class="">44.4 回到有分支的程序</a><a href="#s5" class="">44.5 图上看不见的机器约束</a><a href="#s6" class="">44.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
+    <p>两个值什么时候不能放进同一寄存器？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#assign" class="">试一试 · 自己分配寄存器</a><a href="#s1" class="">44.1 从一个变化的数字回到一组名字</a><a href="#s2" class="">44.2 一次逆扫怎样得到一张无向图</a><a href="#demo" class="demo-link">演示 · 一个值到底放在哪只寄存器</a><a href="#s3" class="">44.3 复制是一种特殊的定义</a><a href="#s4" class="">44.4 回到有分支的程序</a><a href="#s5" class="">44.5 图上看不见的机器约束</a><a href="#s6" class="">44.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p>程序的某一行写着 <code>s = s + v</code>。左边的新 s 和右边的旧 s 是否必须放在不同的寄存器里？再想想 <code>t = s</code>。两个名字不同，是否就必须给它们分配两个位置？答案都取决于某个时刻还要保住哪些值，以及执行这条指令时机器允许怎样读写。</p>
-</section>
+<h3>先当一次分配器</h3>
+<p>拿一张纸画三个方框，标上 R0、R1、R2。沿用<a href="40.html">第 40 章的数组</a>，停在最后一轮加法前。R0 写 <code>s=3</code>，R1 写 <code>v=5</code>，R2 写 <code>p=4108</code>。为了分开讨论，这次先用普通加载，地址还没前移。机器规定加法先读两只来源寄存器，再把结果写到一只目的寄存器，允许其中一只来源兼任目的。</p>
+<p>先不看下面的解法。假设只发出一条加法，不另存副本。加完后还要用 p 算下一个地址。若还要求保留旧 s，哪只寄存器能写入 8？若连 v 也得留下呢？</p>
+</section><div class="trial" id="assign" role="group" aria-labelledby="assign-title" hidden>
+  <h3 id="assign-title">把 8 写进哪只寄存器？</h3>
+  <div class="trial-options">
+    <span>加完仍需 p，还要保留什么？</span>
+    <label><input type="checkbox" checked>旧 s</label>
+    <label><input type="checkbox">旧 v</label>
+  </div>
+  <div class="slots">
+    <button type="button" aria-pressed="false">R0 <b>s = 3</b></button>
+    <button type="button" aria-pressed="false">R1 <b>v = 5</b></button>
+    <button type="button" aria-pressed="false">R2 <b>p = 4108</b></button>
+    <button type="button" aria-pressed="false">都不能覆盖</button>
+  </div>
+  <div class="trial-result" role="status" aria-atomic="true">
+    <code>ADD32 ?, R0, R1</code>
+    <span>选一个写入位置。每次都从 3、5、4108 重新试算。</span>
+  </div>
+</div>
+
 <section id="s1" data-label="44.1 从一个变化的数字回到一组名字"><h2>44.1 从一个变化的数字回到一组名字</h2>
+<p>现在算出了 8，必须擦掉一个框里的东西。擦 R2 行吗？后面的地址计算还要它，擦掉就找不到 4108 了。擦 R0 呢？如果此后只关心更新后的和，就可以。于是写出 <code>ADD32 R0,R0,R1</code>。从右边两个位置读到 3 和 5，再在左边指定的位置写 8。机器从头到尾只用了两只寄存器做这次加法，三处操作数里有两处指向同一个框。</p>
+<p>现在改一个要求，下一步还要用旧的 s 算增量。刚才的方案立刻失效。若 v 此后用完，改写成 <code>ADD32 R1,R0,R1</code> 就行。两段代码在加法结束时都算出了 8，第二段还留住了 3。<strong>能擦掉什么，取决于后面还要读什么。</strong> 这就是<a href="27.html">第 27 章的活跃性</a>在一条指令上的用处。</p>
+<p>若 s、v、p 三个旧值都必须原样留在寄存器里，三只位置已经全满。要再留住一个独立的和，便得增加位置或改变方案。比如提前把某个值存进内存，等需要时再读回来。</p>
 <p>只取 <code>sumPositive</code> 中确认 v 为正后的路径。假设剩余计数由另一组专用资源处理。本段起点有三个活跃输入，一个是数组指针 p，一个是部分和 s，还有刚读出的元素 v。我们特意保留一条复制。p 和指针增量用 64 位，s、v 及对应结果用 32 位，本例的通用寄存器兼容两种宽度，写任一宽度都会覆盖先前的值。</p>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>1   u ← s + v
 2   t ← u
@@ -66,6 +91,9 @@
 </tr>
 </tbody>
 </table></div>
+<h3>为什么查表要从下面往上读程序</h3>
+<p>用手遮住表，先在纸的右边写 <code>t q</code>，那是出口托付给这一段的要求。向左退过第三条时，q 还没有算出来，提前保管 q 没有意义。谁能造出它？p。于是划掉 q，补上 p。t 既没在这里出生，也没在这里用完，原样抄过去。刚得到的 <code>t p</code> 就是表格第二行的起点。照这个办法再退两次，直到看见纸上同时出现 s、v、p。</p>
+<p>表中还有一处值得留神。指令 2 后面的 t 和前面的 u 代表同一份和。若纸上的 R0 已装着 8，从 <code>u</code> 改口叫 <code>t</code> 时，只需换掉纸上的字母。至于芯片，连一条复制都不用执行。</p>
 <p>看第 1 行的前后。u 接替了 s 与 v 原有的工作，p 一直待在旁边。若只有两只寄存器，刚进入本段时就装不下这三个独立值。若可以把 <code>p+4</code> 推迟，进入本段时仍得保留 p，单改一个加法的位置解不了这个困难。</p>
 <p><strong>寄存器分配</strong>决定哪些值在哪段时间驻留寄存器。<strong>指派</strong>进一步回答具体是哪一只。把临时值看作数量暂时不受限制的虚拟寄存器，可以先讨论依赖和操作，再集中处理物理限制。</p>
 </section>
@@ -119,7 +147,42 @@
 <p>试着把右图中 p 的每条边指回左边某一行。p 与 t 的冲突出现在复制以后，此时 s 和 v 已经退场。</p>
 <p><button id="fig-62" class="plate" type="button" data-zoom aria-label="放大插图 · 四个程序位置的活跃值和对应的六点冲突图"><img width="880" height="482" src="assets/images/44-interference.svg" alt="四个程序位置的活跃值和对应的六点冲突图"><span><b>图 62</b>逆扫定义得到冲突边<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>从上往下核对实物。R0 加 R1 的结果覆盖 R0。复制两端本来就在 R0，机器可以不动。最后 R2 增加 4，交给下一块的是 R0 与 R2。三只寄存器已经够用。p 有四个邻居不等于 p 在某一瞬间必须同时跟四个别的值共存，因为邻居可能出现在不同时段。</p>
-</section>
+<h3>对着 LLVM 的两份输出找寄存器</h3>
+<p>刚才的 R0、R1、R2 是我们自己选的。真正的编译器给同一个 C 循环选了什么？翻到 LLVM 18.1.8 输出的<a href="examples/aarch64/sum.before-ra-rewrite.mir">改写前</a>和<a href="examples/aarch64/sum.after-ra-rewrite.mir">改写后</a>两份机器中间表示（MIR）。在文件末尾找 <code>bb.4</code>。这些机器指令中，百分号紧接数字表示虚拟寄存器，美元符号开头的是目标寄存器。下面逐行对照，省略类型和指令标记，只列本次要追踪的操作数。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>改写前读 → 写</th>
+<th>改写后读 → 写</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LDRWpost</code> 读数并前移地址</td>
+<td><code>%22 → %22, %17</code></td>
+<td><code>$x8 → $x8, $w10</code></td>
+</tr>
+<tr>
+<td><code>BICWrs</code> 将负数清零</td>
+<td><code>%17, %17 → %18</code></td>
+<td><code>$w10, $w10 → $w10</code></td>
+</tr>
+<tr>
+<td><code>SUBSXri</code> 计数减一</td>
+<td><code>%23 → %23</code></td>
+<td><code>$x9 → $x9</code>，另写条件标志</td>
+</tr>
+<tr>
+<td><code>ADDWrr</code> 累加</td>
+<td><code>%18, %24 → %24</code></td>
+<td><code>$w10, $w0 → $w0</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>先把手指放在第一行右边的 <code>$w10</code>，顺着第二行读。旧内容在这一行的两处输入都读完后就没有后续用途，结果正好写回同一处。若读出的是 −2，<code>w10</code> 便从 −2 变成 0。最后一行加的是 0。此时 <code>w0</code> 还要带着原来的部分和等到加法，不能让 <code>w10</code> 提前覆盖它。</p>
+<p>请留意两种观察的边界。这对文件截在 <code>virtregrewriter</code> 前后。前一份仍写虚拟名，分配决策可能已经作出。比较文件能读出这一次的实际指派，无法倒推出尝试过的全部候选。最后的<a href="examples/aarch64/sum.s">汇编</a>又把减计数排到了清位之前。用<a href="43.html">第 43 章</a>的办法查读写关系，便能说明两条指令为何能换序。</p>
+<div id="demo" class="demo"></div></section>
 <section id="s3" data-label="44.3 复制是一种特殊的定义"><h2>44.3 复制是一种特殊的定义</h2>
 <p>把片段改成 <code>t ← u</code> 后还要同时计算 <code>z ← t + u</code>。按一般规则，u 在复制后活跃，定义 t 会使 t—u 连边。但这次写入的内容恰好等于 u，本可以把加法做成“同一寄存器读两次”。</p>
 <p>若确知这是相同宽度、位型不变的普通复制，且指令允许同址，建图时可对这条指令从候选邻居中排除源 u，并单独记下“希望 t 和 u 同色”。<strong>只跳过本条指令引起的边。</strong> 假设稍后重新定义 t，而 u 的旧值仍在用，别处建立的真正冲突必须保留。改变位宽、清除高位的写入也不一定能当作复制。</p>
@@ -154,7 +217,7 @@
 </section></article>
     <nav class="pager"><a href="43.html"><small>上一章 · 第 43 章</small><strong>指令流水线、数据依赖与指令调度</strong></a><a href="45.html"><small>下一章 · 第 45 章</small><strong>图着色、合并与溢出</strong></a></nav>
     </div>
-    <aside><b>本章目录</b><nav><a href="#s1" class="">44.1 从一个变化的数字回到一组名字</a><a href="#s2" class="">44.2 一次逆扫怎样得到一张无向图</a><a href="#s3" class="">44.3 复制是一种特殊的定义</a><a href="#s4" class="">44.4 回到有分支的程序</a><a href="#s5" class="">44.5 图上看不见的机器约束</a><a href="#s6" class="">44.6 练习</a><a href="#s7" class="">延伸阅读</a></nav>
+    <aside><b>本章目录</b><nav><a href="#assign" class="">试一试 · 自己分配寄存器</a><a href="#s1" class="">44.1 从一个变化的数字回到一组名字</a><a href="#s2" class="">44.2 一次逆扫怎样得到一张无向图</a><a href="#demo" class="demo-link">演示 · 一个值到底放在哪只寄存器</a><a href="#s3" class="">44.3 复制是一种特殊的定义</a><a href="#s4" class="">44.4 回到有分支的程序</a><a href="#s5" class="">44.5 图上看不见的机器约束</a><a href="#s6" class="">44.6 练习</a><a href="#s7" class="">延伸阅读</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/07-code-generation/44.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>

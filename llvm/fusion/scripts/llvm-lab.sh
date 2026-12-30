@@ -50,6 +50,18 @@ cat "$out/sum.dump"
 # Also check the actual files that the reader sees, even on other hosts.
 opt -passes=verify -disable-output examples/aarch64/sum.ll
 llc -verify-machineinstrs -run-pass=none examples/aarch64/sum.mir -o /dev/null
+# Compare the same loop on either side of the virtual-register rewrite, before
+# later scheduling and branch layout. Keep machine code, ignore YAML metadata.
+for side in before after; do
+  sample="examples/aarch64/sum.$side-ra-rewrite.mir"
+  llc -verify-machineinstrs -run-pass=none "$sample" -o /dev/null
+  llc -verify-machineinstrs "-stop-$side=virtregrewriter" examples/aarch64/sum.ll -o "$out/$side.mir"
+  sed -n '/^body:/,$p' "$sample" > "$out/expected-$side.txt"
+  sed -n '/^body:/,$p' "$out/$side.mir" > "$out/actual-$side.txt"
+  test -s "$out/expected-$side.txt"
+  diff -b -u "$out/expected-$side.txt" "$out/actual-$side.txt"
+done
+echo "Saved MIR before and after virtregrewriter matches llc"
 clang -target aarch64-unknown-linux-gnu -c examples/aarch64/sum.s -o "$out/book.o"
 llvm-objdump -d "$out/book.o" > "$out/book.dump"
 # Ignore the object pathname and tab spacing in the printed instruction columns.

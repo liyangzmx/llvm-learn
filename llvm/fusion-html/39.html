@@ -43,6 +43,9 @@
 <section id="s1" data-label="39.1 从控制流图扩展到调用图"><h2>39.1 从控制流图扩展到调用图</h2>
 <p>控制流图的顶点是块。<strong>调用图</strong>的顶点通常是函数，边表示一个调用点可能进入某个函数。上例两个站点都通向 identity。只保留函数间的一条边可用于回答可达性，但要分析参数和返回，还要记住边来自哪个站点。</p>
 <p>把各函数的 CFG 连起来时，可以让调用点跳到被调函数入口，让被调函数出口通向调用后的继续点。若简单枚举这张大图上的路径，就会多出从 A 进入却直接返回 B 后面的路径。实际返回地址必须与最近一次尚未返回的调用匹配。调用嵌套像括号一样配对，这是过程间分析的一个核心约束。</p>
+<h3>拿返回地址检查一条看似通畅的路</h3>
+<p>把 A 后面接收结果的位置记为 retA，把 B 后面接收结果的位置记为 retB。照<a href="23.html">第 23 章的调用约定</a>，真正执行 A 时先记下 retA。identity 把收到的指针交回，沿 retA 回来，a 才拿到 x 的地址。随后执行 B，这次保存的是 retB，返回结果交给 b。即使函数体的指令一个字也没变，第二次调用仍要重新设置返回位置。</p>
+<p>现在故意拼一条错误路径。先从 A 进入，收到 x 的地址，离开时却连到 retB。如此一来，本该接收第二次返回值的 b 就可能拿到 x 的地址。对着两端各看一次，A 确实调用 identity，identity 也确实能返回 retB。把它们接在一起却说不通，因为这次进入时保存的是 retA。分析器只记录「有这样一条边」而没有保留调用与返回的配对时，就可能多报这种来路。</p>
 <p>间接调用会再带来一层循环。若 <code>fp</code> 可能指向 f 或 g，就要纳入两条候选调用边。新的边带来实参和形参的新约束，而这些约束可能发现更多函数指针目标。可以一起迭代到两边都不再增加。看不到完整定义的外部调用须依接口契约保守处理，不能因调用图暂缺一条边便宣称它无副作用。</p>
 </section>
 <section id="s2" data-label="39.2 三种保留信息的办法"><h2>39.2 三种保留信息的办法</h2>
@@ -88,6 +91,8 @@
 pt(P,O)  &lt;- copy(P,Q), pt(Q,O)
 mem(O,V) &lt;- store(P,Q), pt(P,O), pt(Q,V)
 pt(R,V)  &lt;- load(R,P), pt(P,O), mem(O,V)</code></pre></div>
+<p>先只读第三条。把 <code>store(pp,q)</code> 抄在纸上，就等于已经给 P 填了 pp，给 Q 填了 q。接下来找一行以 pp 开头的 pt，从它的第二列拿到 O。再找一行以 q 开头的 pt，从第二列拿到 V。两行都找到，才能把 O、V 抄到 mem 表里。若有 <code>pt(pp,slot)</code>，却只找到 <code>pt(r,x)</code>，不能因为它的第二列碰巧是想要的 x 就把它拿来用。Q 前面已经填了 q，r 不符合条件。</p>
+<p>把这次查表译回<a href="38.html">第 38 章的指针槽读写</a>，前一次查找解决「写到哪儿」，后一次查找解决「写进去的指针指向谁」。两者共同决定执行 <code>*pp=q</code> 后，哪个槽可能装着指向哪个对象的指针。</p>
 <p>这恰好是第 38 章的四条包含约束。以 <code>addr(pp,slot)</code>、<code>addr(q,x)</code>、<code>store(pp,q)</code>、<code>load(r,pp)</code> 为初始事实。先得 <code>pt(pp,slot)</code> 和 <code>pt(q,x)</code>。第三条把同名变量关联，得到 <code>mem(slot,x)</code>。第四条再把位置 slot 接起来，得到 <code>pt(r,x)</code>。下一轮没有新增项，停止。</p>
 <p>为什么可以只重算新增事实涉及的组合？若某个规则在这一轮首次产生新结果，而它用到的每一项早在上一轮之前就同时存在，则上一轮已能推出同样的结果，矛盾。因此首次产生结果至少需要一个新加入的输入。这是<strong>半朴素求值</strong>的依据。对于多项同时递归的规则，要覆盖每个可能引入新事实的位置并去重。证明依赖有限域、正向添加规则，不应直接推广到带任意递归否定的系统。</p>
 <p>要区分上下文，可以把 <code>pt(P,O)</code> 扩成 <code>pt(C,P,O)</code>，调用时建立调用者标签与被调者标签的对应表。返回时也按同一张表接回去。标签选得太短，仍有错误合并的可能。</p>
@@ -137,6 +142,39 @@ pt(R,V)  &lt;- load(R,P), pt(P,O), mem(O,V)</code></pre></div>
 <section id="s4" data-label="39.4 进阶　一大张关系表怎样用布尔函数保存"><h2>39.4 进阶　一大张关系表怎样用布尔函数保存</h2>
 <p>设两个变量 a、b 的编号是一位 v，两个对象 X、Y 的编号是一位 o。若只有 (a,X)、(b,Y) 两个事实，按 0、1 顺序编码，关系 R 的特征函数为</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>R</mi><mo stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mi>o</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mi mathvariant="normal">¬</mi><mi>v</mi><mo>∧</mo><mi mathvariant="normal">¬</mi><mi>o</mi><mo stretchy="false">)</mo><mo>∨</mo><mo stretchy="false">(</mo><mi>v</mi><mo>∧</mo><mi>o</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">R(v,o)=(\neg v\land\neg o)\lor(v\land o).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">o</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">¬</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">¬</span><span class="mord mathnormal">o</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">o</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
+<p>先把四种输入都列出来。第一位选变量，第二位选对象。把 a 和 X 各编为 0，b 和 Y 各编为 1。一个组合在原关系表里有记录，结果就填 1，没有就填 0。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入两位</th>
+<th>对应的询问</th>
+<th>表中有这一行吗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00</td>
+<td>a 能指向 X 吗</td>
+<td>1</td>
+</tr>
+<tr>
+<td>01</td>
+<td>a 能指向 Y 吗</td>
+<td>0</td>
+</tr>
+<tr>
+<td>10</td>
+<td>b 能指向 X 吗</td>
+<td>0</td>
+</tr>
+<tr>
+<td>11</td>
+<td>b 能指向 Y 吗</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>上式中的 <code>¬</code> 表示取反，0 变 1，1 变 0。每个括号里的 <code>∧</code> 要求两项同时为真，括号之间的 <code>∨</code> 则只需有一边为真。左括号专门挑出 00，右括号专门挑出 11。图中只需要保留足够的判断，使得拿到任意一对输入都能找到表的最后一列。</p>
 <p>二分决策图（BDD）按固定变量次序逐位判定。先问 v，沿 0 走时只需测试 o 是否为 0，沿 1 走时只需测试 o 是否为 1。相同后续判断可以共享，两个分支指向同一结果的节点可以删掉。若四种组合都成立，整张图最终只剩常真。</p>
 <p>合并关系就是对特征函数做或。将两个关系沿共同的对象编号 o 连接，再去掉这个中间编号，可以写为</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">∃</mi><mi>o</mi><mtext> </mtext><mo stretchy="false">[</mo><mi>R</mi><mo stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mi>o</mi><mo stretchy="false">)</mo><mo>∧</mo><mi>S</mi><mo stretchy="false">(</mo><mi>o</mi><mo separator="true">,</mo><mi>w</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">T(v,w)=\exists o\, [R(v,o)\land S(o,w)].</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∃</span><span class="mord mathnormal">o</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">o</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mopen">(</span><span class="mord mathnormal">o</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">)]</span><span class="mord">.</span></span></span></span></span></div>
@@ -200,6 +238,7 @@ pt(R,V)  &lt;- load(R,P), pt(P,O), mem(O,V)</code></pre></div>
 <section id="s5" data-label="39.5 内联何时更直接"><h2>39.5 内联何时更直接</h2>
 <p>把函数体带到调用点，就能让原来的局部优化看见调用的具体输入。主例内联后，a、b 分别等于 &amp;x、&amp;y，第二次写不会改变 x，两次写均只影响局部对象，最终可化成 <code>return 7;</code>。</p>
 <p>内联要先安排实参求值，再把形参绑定为各自的新名字。设 <code>twice(t)</code> 返回 <code>t+t</code>，调用是 <code>twice(i++)</code>。在不溢出的条件下，先记下旧 i，再自增一次，再把旧值相加。机械替换成 <code>i++ + i++</code> 既多做了副作用，在 C 中还会引入未排序的同一对象修改。多处 return 需要接回调用后的正确继续点，必要时用 φ 合并返回值。被调函数的静态局部对象也不能随代码复制而变成多份独立状态。</p>
+<p>回到<a href="35.html">第 35 章能否复用一次计算</a>的问题。只知道两个调用的函数名都叫 identity，不足以把第二个结果换成第一个。内联后，一处拿的是 x 的地址，另一处拿的是 y 的地址，区别一眼可见。若摘要已经能把每次的返回值和本次实参精确对应，不复制函数体同样可以得到这份证据。</p>
 <p>内联能减少调用开销，也可能扩大代码、增加指令缓存压力。若目标只是知道某个调用不改写数组，一份可信的读写摘要就可能足够。若调用处的常量能使大片控制流消失，内联的收益通常更值得评估。</p>
 </section>
 <section id="s6" data-label="39.6 练习"><h2>39.6 练习</h2>

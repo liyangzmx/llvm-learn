@@ -30,6 +30,7 @@ async function main(){
           raw:document.querySelector('article')?.innerText.includes('$`'),
           images:all('article .plate img').length,answers:all('article details summary').length,
           demo:!!document.querySelector('#demo'),errors:all('.katex-error').length,
+          related:all('article a[href]').filter(e=>/^\d\d\.html/.test(e.getAttribute('href'))).length,
           overflow:document.documentElement.scrollWidth-innerWidth
         }
       })
@@ -40,6 +41,7 @@ async function main(){
       totals.math+=result.math.length;totals.figures+=result.images
       if(chapterFiles.includes(f)){
         assert.equal(result.answers,1,f)
+        assert.ok(result.related>=2,f+' cross-chapter links')
         const dir=fs.readdirSync(path.join(root,'../fusion')).find(x=>/^\d\d-/.test(x)
           &&fs.existsSync(path.join(root,'../fusion',x,f.replace('.html','.md'))))
         const raw=fs.readFileSync(path.join(root,'../fusion',dir,f.replace('.html','.md')),'utf8')
@@ -123,6 +125,26 @@ async function main(){
       if(u.hash&&!(u.hash==='#play'&&anchors.get(file)?.has('demo'))&&!anchors.get(file)?.has(u.hash.slice(1)))
         failures.push('missing anchor '+l)
     }
+    await view(390,844);await open('44.html')
+    const outcomes=await p.evaluate(()=>{
+      const task=document.querySelector('#assign')
+      const [s,v]=task.querySelectorAll('input')
+      const buttons=Array.from(task.querySelectorAll('button'))
+      const rows=[]
+      for(const keepS of [false,true])for(const keepV of [false,true]){
+        if(s.checked!==keepS)s.click()
+        if(v.checked!==keepV)v.click()
+        rows.push(buttons.map(b=>{
+          b.click()
+          return task.querySelector('[role=status]').dataset.state==='ok'
+        }))
+      }
+      return rows
+    })
+    assert.deepEqual(outcomes,[
+      [true,true,false,false],[true,false,false,false],
+      [false,true,false,false],[false,false,false,true]
+    ])
     await view(1280,800);await open('index.html')
     await p.click('[data-cover="1"]');await p.click('[data-cover="1"]')
     assert.equal(await p.$eval('.root text',e=>e.textContent),'11')
@@ -148,7 +170,7 @@ async function main(){
     assert.ok(await p.$('#zoom[open] img'))
     console.log(totals)
     assert.equal(totals.chapters,59);assert.equal(totals.figures,87)
-    assert.equal(totals.demos,17)
+    assert.equal(totals.demos,20)
     assert.deepEqual(failures,[])
     console.log('Offline navigation, decks, replay, search, images, phone layout and all demo steps passed.')
   }finally{await browser.close()}

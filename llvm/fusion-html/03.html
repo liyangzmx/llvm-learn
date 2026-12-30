@@ -34,6 +34,8 @@
     <span class="hljs-keyword">return</span> s;
 }</code></pre></div>
 <p>先选两个能把分支区分开的输入。<code>step(3, 5)</code> 应得 8，<code>step(3, -2)</code> 应得 3。假定本来要执行的加法在有符号 int 的范围内。这两行观察记录就是我们跟随各阶段的尺子。</p>
+<p>把<a href="01.html">第 1 章的循环</a>停在即将处理最后一个元素的地方。前三个元素已经处理过，累计值是 3，下一个元素是 5。把这两个数按位置送给函数，就得到第一个调用。函数里没有 i，也不知道 5 在数组里的位置。它要完成的工作恰好只依赖传进来的两个数。</p>
+<p>有个小细节会影响把函数放回去的写法。在 C 中，这两个整数形参取得的是实参的值。假定调用者的变量 total 原来为 3，单独执行 <code>step(total, 5);</code>，返回的 8 就被舍弃了，total 仍为 3。要把结果留给下一轮，可以写 <code>total = step(total, 5);</code>。返回一个数和改写调用者的变量是两件事。</p>
 </section>
 <section id="s1" data-label="3.1 从字符切出词，再给词安排父子关系"><h2>3.1 从字符切出词，再给词安排父子关系</h2>
 <p>在 <code>x &gt; 0</code> 中，x 属于标识符，<code>&gt;</code> 是运算符，0 是整数常量。去掉两处空格，这里仍能切成相同的三个词。如果把 <code>int step</code> 连成 <code>intstep</code>，词法分析却会得到一个标识符。空格什么时候重要，由词的形成规则决定。</p>
@@ -53,6 +55,9 @@ add:   s ← s + x
 join:  返回 s</code></pre></div>
 <p>当 x=5 时，路径是 entry、add、join，进入 join 时 s 为 8。当 x=−2 时，路径是 entry、join，s 仍为 3。可见，在 join 上仅写一个 s，隐藏了这个值从何而来的问题。</p>
 <p>给形参保留原名，把新算出的和记为 y。现在一条特殊指令 φ 可以规定经过哪条边时选哪个值。先看下面完整的手写 <a href="examples/step.ll">step.ll</a>，以后再学怎样自动产生它。此处约定 int 为 32 位。</p>
+<h3>读第一段 LLVM 指令时先找换行处</h3>
+<p>先只找三个以冒号收尾的名字。entry、add、join 各标出一小段指令的开头。读到 <code>br</code>，就按它给出的去向找下一段。上面那段教学写法在条件不成立时可以顺着纸面落到 add，下面的 LLVM 写法把两个去向都列了出来。所以先核对条件成立时去哪儿，再看两段文字的比较符号是否相同。</p>
+<p>接着认名字。<code>@step</code> 给整个函数命名，<code>%s</code> 和 <code>%x</code> 是在这个函数里用的两个输入。<code>i32</code> 说明一份整数值占 32 位，<code>i1</code> 只用一位就能区分两种结果。<code>label %add</code> 中的 add 指向一段代码，<code>%y = add</code> 中的 add 要求做加法。一个词出现在不同位置，承担的工作也会不同。</p>
 <div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">define</span> <span class="hljs-type">i32</span> <span class="hljs-title">@step</span>(<span class="hljs-type">i32</span> <span class="hljs-variable">%s</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%x</span>) {
 <span class="hljs-symbol">entry:</span>
   <span class="hljs-variable">%pos</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">sgt</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%x</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span>
@@ -94,6 +99,7 @@ join:  返回 s</code></pre></div>
 </table></div>
 <p><button id="fig-03" class="plate" type="button" data-zoom aria-label="放大插图 · 沿 entry 或 add 两条来路进入 join，取 s 或 y"><img width="880" height="432" src="assets/images/03-phi.svg" alt="沿 entry 或 add 两条来路进入 join，取 s 或 y"><span><b>图 03</b>同一个汇合块如何选择值<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>负数这一行里，%y 从来没有产生过，照样能返回。在第 32 章理解 SSA 时请回到这里，用手指按住进入 join 的那条边，再去读 φ。</p>
+<p>再把正数这一行倒着读一次。返回指令要取 <code>%r</code>。要知道它的值，先问刚才从哪儿来。前一段是 add，于是找到带 <code>%add</code> 的那一对，取 <code>%y</code>。沿着 <code>%y</code> 找回定义，才看见实际做的加法。这个倒查过程中没有问“两个候选里哪个数大”。<a href="32.html">第 32 章的 SSA</a>会把这种沿定义追溯的办法用到更多分支上。</p>
 </section>
 <section id="s3" data-label="3.3 为什么在机器指令里可能找不到 φ"><h2>3.3 为什么在机器指令里可能找不到 φ</h2>
 <p>设一台机器约定用 R0、R1 传递 s、x，也用 R0 返回 int。比较不会破坏 R0。可以这样安排。</p>
@@ -103,6 +109,7 @@ join:  返回 s</code></pre></div>
 done:
     return R0</code></pre></div>
 <p>第一条路写过 R0，第二条路保持 R0。两条路在返回时都能直接读同一位置。φ 描述的选择已经由控制路径与存储位置共同实现。若加法只能把结果写进 R2，就要在相应路径上增加一次复制，不能把复制无条件搬到 done。</p>
+<p>为什么能让新旧两个 s 共用 R0？在加法执行前，R0 里的 3 必须还在。指令取得两个输入，算出 8，才把 8 写回 R0。沿这条路往后读，返回需要的是 8，原来的 3 已经用完。若后来还要把旧值单独交给另一个函数，就少了一份必须保留的数。<a href="27.html">第 27 章的活跃变量</a>专门判断某个位置之后还有没有这种用途。</p>
 <p>真实处理器也可能用条件选择或等价序列取代分支。比较工具结果时先找返回值和决定它的条件，别把某条特定助记符当作唯一正确答案。</p>
 </section>
 <section id="s4" data-label="3.4 把单步嵌回循环"><h2>3.4 把单步嵌回循环</h2>

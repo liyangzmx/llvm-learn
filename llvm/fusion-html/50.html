@@ -32,6 +32,8 @@
 </section>
 <section id="s1" data-label="50.1 两张表服务两种读者"><h2>50.1 两张表服务两种读者</h2>
 <p>链接器要分别处理机器指令、常量、符号名和重定位，因而关注节头表。装载时先要知道的是哪些文件范围应出现在什么虚拟地址，以什么权限访问。程序头表提供这份信息。类型为 <code>PT_LOAD</code> 的条目描述可装载段，一个段可包含多个节。另一些条目用来找到解释器或动态信息。</p>
+<p>先把“地址”分到两张纸上。第一张按文件从头到尾编号。文件偏移 0 指文件里的第一个字节，用文件查看器就能找到它。第二张画一个正在运行的程序可以访问的空间。处理器执行普通用户程序的读写指令时，给出的地址落在这张纸上，叫虚拟地址。系统还会安排它怎样对应到物理内存。单看一条加载指令里的地址，既不能得知数据在磁盘上的位置，也不能断定它此刻占着哪块物理内存。</p>
+<p>举个容易误判的情况。两个独立进程都打印出某个全局变量的地址是 <code>0x403050</code>。若它们各自拥有私有的数据副本，一个进程把变量改成 7，另一个进程不必看到 7。每个进程各查自己的那张地址图。接下来只研究其中一个进程。</p>
 <p>设有一个可整体平移的主程序，装载偏移 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo></mrow><annotation encoding="application/x-tex">B=</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span></span></span></span> <code>0x400000</code>，所有数字均为十六进制。为突出计算，只列两项可装载段。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -64,6 +66,9 @@
 </tbody>
 </table></div>
 <p>数据段从文件位置 <code>0x2000</code> 起，但进入内存后从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>+</mo></mrow><annotation encoding="application/x-tex">B+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mord">+</span></span></span></span> <code>0x3000</code> 开始，即 <code>0x403000</code>。文件位置 <code>0x2050</code> 比段首多 <code>0x50</code>，所以对应虚拟地址 <code>0x403050</code>。直接对文件偏移加 B 会少算一整页。</p>
+<h3>从内存往回查一次</h3>
+<p>假定调试器停在对 <code>0x403120</code> 这个字节的读取上。先找段。它比数据段开头多 <code>0x120</code>，没有超过段界。再问这个段在文件中实际给了多长的内容。偏移 <code>0x120</code> 小于 <code>0x180</code>，所以到文件里的 <code>0x2000</code> 往后数 <code>0x120</code> 字节，可在 <code>0x2120</code> 查到初始内容。若程序此前已经写过这个地址，现在读到的内容当然可以与文件不同。</p>
+<p>这里沿用了<a href="22.html">第 22 章从基址加偏移找元素</a>的方法，只是换了两次基址。即使是同一个字节，也要先减去所在段的内存起点，得到段内偏移，再加上这个段的文件起点。要是只拿代码段练习，两列碰巧相同，很容易把这一步省错。</p>
 <p>现在看数据段的尾巴。前 <code>0x180</code> 字节来自文件，对应区间 <code>[0x403000,0x403180)</code>。整个段延伸到 <code>0x403300</code> 之前，因此 <code>[0x403180,0x403300)</code> 必须初始化为零，总共 <code>0x180</code> 即 384 字节。这样就能为未写明初值的静态数组提供空间。局部自动变量没有因此获得统一的零初值。</p>
 <p>把图中标记的两个窄条对齐来看。相对于各自段首，它们的位置一样。沿内存一行继续向右，超过文件提供的长度以后才进入补零区。</p>
 <p><button id="fig-71" class="plate" type="button" data-zoom aria-label="放大插图 · 文件中的数据段映射到虚拟内存，后半段由装载过程补零"><img width="880" height="442" src="assets/images/50-load.svg" alt="文件中的数据段映射到虚拟内存，后半段由装载过程补零"><span><b>图 71</b>从一个文件段映射到一段更长的内存<i data-i="expand" aria-hidden="true"></i></span></button></p>
@@ -109,6 +114,8 @@
 </tbody>
 </table></div>
 <p>第一次解析期间必须保全原先传给被调用者的参数。对调用者而言，它仍像一次遵循原调用约定的普通函数调用。若在启动阶段就完成绑定，第一次调用也可以直接使用已经填好的地址。并非所有重定位都能等第一次调用才做，初始化期间马上要读取的数据指针尤其不能这样处理。具体平台还可能使用不同的间接调用机制。</p>
+<p>想象在跳转入口前暂停程序。<a href="23.html">第 23 章</a>让调用者把数组首地址和 4 放到约定的位置。假如解析代码借用存放 4 的寄存器查表，最后只恢复了数组地址，那么即使跳到 <code>0x701260</code>，求和函数也未必读到正确的长度。分清要保全的两组数据，可以解释为什么只查到了地址还不够。动态链接器负责找入口，实际调用还得完整地把本次实参送过去。</p>
+<p><a href="52.html">第 52 章</a>也会看到从表里取入口再调用的代码。这里用同一条调用引用反复查已经绑定的目标，那里的表跟着对象走，换一个对象就可能取到另一个实现。</p>
 <p>地址表减少了运行时改写共享指令页的需要，同时可能引入额外读取和间接跳转。若链接时已能保证某个目标限于模块内部，链接器又可能把间接引用改成直接相对引用。编译器和链接器能够利用的信息会随阶段增加。</p>
 </section>
 <section id="s4" data-label="50.4 谁调用了 main"><h2>50.4 谁调用了 main</h2>
@@ -119,7 +126,7 @@
 <li>动态链接器和运行时按约定完成各自负责的初始化工作。控制到达主程序的入口，常见的入口符号叫 <code>_start</code>。启动代码整理参数和栈，与 C 运行时配合，使程序在合适的环境下调用 <code>main</code>。初始化函数的具体分工依平台而异。</li>
 <li><code>main</code> 构造数组，传地址和长度 4 给求和函数。求和函数返回 8，<code>main</code> 中的比较成立，返回 0。运行时处理正常退出时的清理工作，再将退出状态交给系统。</li>
 </ol>
-<p>这里有三个不同的“返回值”。8 是求和函数给调用者的值。0 是主程序给运行时的成功状态。终端没有显示数字，因为程序从未调用输出函数。很多初学者第一次跑完一个完全正确的程序，却因为屏幕空白而以为调用没发生。</p>
+<p>把两次返回和屏幕输出分开看。8 是求和函数给调用者的值。0 是主程序给运行时的成功状态。终端没有显示数字，因为程序从未调用输出函数。很多初学者第一次跑完一个完全正确的程序，却因为屏幕空白而以为调用没发生。</p>
 <p>如果链接时报找不到 <code>sumPositive</code>，先查输入文件、符号绑定与库抽取。若程序能产生却在进 <code>main</code> 前报缺少共享对象，应查依赖名称、运行环境和动态库搜索路径。若能进入函数却拿到错误的 n，则回到调用约定和声明。把问题定位到正确阶段，比盲目调整优化选项有效。</p>
 </section>
 <section id="s5" data-label="50.5 练习"><h2>50.5 练习</h2>

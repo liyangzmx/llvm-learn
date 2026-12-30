@@ -1,0 +1,146 @@
+--- |
+  ; ModuleID = 'examples/aarch64/sum.ll'
+  source_filename = "examples/sum.c"
+  target datalayout = "e-m:e-i8:8:32-i16:16:32-i64:64-i128:128-n32:64-S128"
+  target triple = "aarch64-unknown-linux-gnu"
+
+  ; Function Attrs: nofree norecurse nosync nounwind memory(argmem: read)
+  define dso_local i32 @sumPositive(ptr nocapture noundef readonly %0, i32 noundef %1) local_unnamed_addr #0 {
+    %3 = icmp sgt i32 %1, 0
+    br i1 %3, label %4, label %6
+
+  4:                                                ; preds = %2
+    %5 = zext nneg i32 %1 to i64
+    br label %8
+
+  6:                                                ; preds = %8, %2
+    %7 = phi i32 [ 0, %2 ], [ %12, %8 ]
+    ret i32 %7
+
+  8:                                                ; preds = %8, %4
+    %lsr.iv1 = phi ptr [ %scevgep, %8 ], [ %0, %4 ]
+    %lsr.iv = phi i64 [ %lsr.iv.next, %8 ], [ %5, %4 ]
+    %9 = phi i32 [ 0, %4 ], [ %12, %8 ]
+    %10 = load i32, ptr %lsr.iv1, align 4, !tbaa !5
+    %11 = tail call i32 @llvm.smax.i32(i32 %10, i32 0)
+    %12 = add nuw nsw i32 %11, %9
+    %lsr.iv.next = add nsw i64 %lsr.iv, -1
+    %scevgep = getelementptr i8, ptr %lsr.iv1, i64 4
+    %13 = icmp eq i64 %lsr.iv.next, 0
+    br i1 %13, label %6, label %8, !llvm.loop !9
+  }
+
+  ; Function Attrs: nocallback nofree nosync nounwind speculatable willreturn memory(none)
+  declare i32 @llvm.smax.i32(i32, i32) #1
+
+  attributes #0 = { nofree norecurse nosync nounwind memory(argmem: read) "frame-pointer"="non-leaf" "no-builtins" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="generic" "target-features"="+fp-armv8,+neon,+v8a,-fmv" }
+  attributes #1 = { nocallback nofree nosync nounwind speculatable willreturn memory(none) }
+
+  !llvm.module.flags = !{!0, !1, !2, !3}
+  !llvm.ident = !{!4}
+
+  !0 = !{i32 1, !"wchar_size", i32 4}
+  !1 = !{i32 8, !"PIC Level", i32 2}
+  !2 = !{i32 7, !"PIE Level", i32 2}
+  !3 = !{i32 7, !"frame-pointer", i32 1}
+  !4 = !{!"clang version 18.1.8"}
+  !5 = !{!6, !6, i64 0}
+  !6 = !{!"int", !7, i64 0}
+  !7 = !{!"omnipotent char", !8, i64 0}
+  !8 = !{!"Simple C/C++ TBAA"}
+  !9 = distinct !{!9, !10, !11}
+  !10 = !{!"llvm.loop.mustprogress"}
+  !11 = !{!"llvm.loop.unroll.disable"}
+
+...
+---
+name:            sumPositive
+alignment:       4
+exposesReturnsTwice: false
+legalized:       false
+regBankSelected: false
+selected:        false
+failedISel:      false
+tracksRegLiveness: true
+hasWinCFI:       false
+callsEHReturn:   false
+callsUnwindInit: false
+hasEHCatchret:   false
+hasEHScopes:     false
+hasEHFunclets:   false
+isOutlined:      false
+debugInstrRef:   false
+failsVerification: false
+tracksDebugUserValues: true
+registers:       []
+liveins:
+  - { reg: '$x0', virtual-reg: '' }
+  - { reg: '$w1', virtual-reg: '' }
+frameInfo:
+  isFrameAddressTaken: false
+  isReturnAddressTaken: false
+  hasStackMap:     false
+  hasPatchPoint:   false
+  stackSize:       0
+  offsetAdjustment: 0
+  maxAlignment:    1
+  adjustsStack:    false
+  hasCalls:        false
+  stackProtector:  ''
+  functionContext: ''
+  maxCallFrameSize: 0
+  cvBytesOfCalleeSavedRegisters: 0
+  hasOpaqueSPAdjustment: false
+  hasVAStart:      false
+  hasMustTailInVarArgFunc: false
+  hasTailCall:     false
+  localFrameSize:  0
+  savePoint:       ''
+  restorePoint:    ''
+fixedStack:      []
+stack:           []
+entry_values:    []
+callSites:       []
+debugValueSubstitutions: []
+constants:       []
+machineFunctionInfo: {}
+body:             |
+  bb.0 (%ir-block.2):
+    successors: %bb.2(0x50000000), %bb.1(0x30000000)
+    liveins: $w1, $x0
+
+    dead $wzr = SUBSWri renamable $w1, 1, 0, implicit-def $nzcv
+    renamable $x8 = COPY $x0
+    Bcc 10, %bb.2, implicit killed $nzcv
+
+  bb.1:
+    successors: %bb.3(0x80000000)
+
+    renamable $w0 = COPY $wzr
+    B %bb.3
+
+  bb.2 (%ir-block.4):
+    successors: %bb.4(0x80000000)
+    liveins: $w1, $x8
+
+    renamable $w0 = COPY $wzr
+    renamable $w9 = ORRWrs $wzr, killed renamable $w1, 0, implicit-def $x9
+    B %bb.4
+
+  bb.3 (%ir-block.6):
+    liveins: $w0
+
+    RET_ReallyLR implicit $w0
+
+  bb.4 (%ir-block.8):
+    successors: %bb.3(0x04000000), %bb.4(0x7c000000)
+    liveins: $w0, $x8, $x9
+
+    early-clobber renamable $x8, renamable $w10 = LDRWpost killed renamable $x8, 4 :: (load (s32) from %ir.lsr.iv1, !tbaa !5)
+    renamable $w10 = BICWrs killed renamable $w10, renamable $w10, 159
+    renamable $x9 = nsw SUBSXri killed renamable $x9, 1, 0, implicit-def $nzcv
+    renamable $w0 = nuw nsw ADDWrr killed renamable $w10, killed renamable $w0
+    Bcc 0, %bb.3, implicit killed $nzcv
+    B %bb.4
+
+...

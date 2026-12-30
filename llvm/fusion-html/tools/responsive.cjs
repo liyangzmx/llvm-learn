@@ -27,7 +27,7 @@ async function main(){
     for(const [w,h] of sizes){
       await view(w,h,w<1400)
       const tag=w+'x'+h
-      for(const name of ['index','13','35','glossary','figures','demos']){
+      for(const name of ['index','13','35','44','glossary','figures','demos']){
         await open(name);await settle()
         await within('.mast .wrap,.mast .tools,.mast nav',tag+' '+name)
         assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),tag+' '+name)

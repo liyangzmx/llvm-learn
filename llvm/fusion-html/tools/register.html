@@ -1,0 +1,18 @@
+<div class="trial" id="assign" role="group" aria-labelledby="assign-title" hidden>
+  <h3 id="assign-title">把 8 写进哪只寄存器？</h3>
+  <div class="trial-options">
+    <span>加完仍需 p，还要保留什么？</span>
+    <label><input type="checkbox" checked>旧 s</label>
+    <label><input type="checkbox">旧 v</label>
+  </div>
+  <div class="slots">
+    <button type="button" aria-pressed="false">R0 <b>s = 3</b></button>
+    <button type="button" aria-pressed="false">R1 <b>v = 5</b></button>
+    <button type="button" aria-pressed="false">R2 <b>p = 4108</b></button>
+    <button type="button" aria-pressed="false">都不能覆盖</button>
+  </div>
+  <div class="trial-result" role="status" aria-atomic="true">
+    <code>ADD32 ?, R0, R1</code>
+    <span>选一个写入位置。每次都从 3、5、4108 重新试算。</span>
+  </div>
+</div>

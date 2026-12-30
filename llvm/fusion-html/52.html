@@ -30,6 +30,7 @@
 <p>假设绘图库只认识“形状”，要把数组里的每个对象都画出来。圆和矩形使用不同的绘制方法。若每增加一种形状就修改一次循环里的判断，调用者必须知道所有具体类型。能不能让调用者只知道一条约定，真正的函数由对象自己提供？</p>
 </section>
 <section id="s1" data-label="52.1 先用 C 建一张只有一格的表"><h2>52.1 先用 C 建一张只有一格的表</h2>
+<p>先把这段例子里需要的三样东西分开。一份对象记录保存这一次画的形状有多重、半径多大。完成计算的那段代码可以让许多对象共用。还要有办法从眼前这个对象找到适用的代码。下面让一张表负责最后一件事。把操作放进表里，就可以让同一段调用者代码处理多种对象。</p>
 <p>用一个只返回整数的 score 代替绘图，方便手算。这里展示一种单继承布局思路，具体语言的 ABI 可能不同。</p>
 <div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Shape</span> <span class="hljs-title">Shape</span>;</span>
 <span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span> <span class="hljs-type">int</span> (*score)(<span class="hljs-type">const</span> Shape *); } Ops;
@@ -45,9 +46,51 @@
 <span class="hljs-type">static</span> <span class="hljs-type">const</span> Ops round_ops = { disk_score };
 
 <span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">call_score</span><span class="hljs-params">(<span class="hljs-type">const</span> Shape *p)</span> { <span class="hljs-keyword">return</span> p-&gt;ops-&gt;score(p); }</code></pre></div>
+<h3>函数指针的括号怎样读</h3>
+<p>在 <code>int (*score)(const Shape *)</code> 中，先找到名字 score。括号内的星号说明这个字段里放的是指针。再看右边的参数列表，指针指向的函数接收一个指向 Shape 的指针，函数通过该形参只读对象。最后回到最左侧的 int，知道函数返回一个整数。若把这一行拿到结构体外单独声明，去掉围住星号和名字的括号，就成了一个返回指针的函数声明。这是<a href="18.html">第 18 章调用检查</a>需要分清的两种类型。</p>
+<p>再拆 <code>p-&gt;ops-&gt;score(p)</code>，暂时盖住最右侧的 <code>(p)</code>。第一步沿 p 找到对象，读取它的 ops。第二步沿 ops 找到表，读出 score 槽的函数指针。到这一步尚未计算分数。最后才补上 <code>(p)</code>，带着最初那个对象的地址调用刚才找到的函数。按<a href="23.html">第 23 章的约定</a>，这个地址仍是一项需要交给被调用者的实参。</p>
 <p>构造 <code>Shape a = { &amp;normal, 3 };</code> 和 <code>Disk b = { { &amp;round_ops, 3 }, 5 };</code>。第一次调用 <code>call_score(&amp;a)</code>，从 a 的首字段取到 normal，从表的第 0 槽取到 base_score，传回原来的接收者指针，返回 3。第二次调用 <code>call_score(&amp;b.base)</code>，入口形参类型相同，表却是 round_ops，所以执行 disk_score，得到 15。</p>
 <p><button id="fig-75" class="plate" type="button" data-zoom aria-label="放大插图 · 调用点相同，沿各自的 ops 第零槽选择入口，再传入对应对象"><img width="880" height="436" src="assets/images/52-dispatch.svg" alt="调用点相同，沿各自的 ops 第零槽选择入口，再传入对应对象"><span><b>图 75</b>一处动态调用，两个方法实现<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>这里有两个容易混淆的地址。表中保存共享的方法入口。接收者指针指明这一次操作哪个具体对象。两个半径不同的 Disk 可共享同一张表，结果仍会不同。将 Shape 指针转回 Disk 的依据是它确实指向一个 Disk 的首成员。若把独立的 Shape 错配到 round_ops，函数指针类型虽然能对上，读取半径仍然没有合法依据。</p>
+<h3>从一份对象里定位半径</h3>
+<p>借用<a href="22.html">第 22 章的布局算法</a>。设数据指针占 8 字节，按 8 字节对齐，int 占 4 字节，按 4 字节对齐，结构体只加满足对齐所需的填充。假定 b 从十进制地址 1000 开始，先不查表，只在纸上安放它的各部分。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>地址范围，含两端</th>
+<th>所属部分</th>
+<th>这次保存的内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1000 到 1007</td>
+<td>base.ops</td>
+<td>round_ops 的地址</td>
+</tr>
+<tr>
+<td>1008 到 1011</td>
+<td>base.weight</td>
+<td>3</td>
+</tr>
+<tr>
+<td>1012 到 1015</td>
+<td>base 的尾部填充</td>
+<td>不作为字段读取</td>
+</tr>
+<tr>
+<td>1016 到 1019</td>
+<td>radius</td>
+<td>5</td>
+</tr>
+<tr>
+<td>1020 到 1023</td>
+<td>Disk 的尾部填充</td>
+<td>不作为字段读取</td>
+</tr>
+</tbody>
+</table></div>
+<p>为何不在 1012 取半径？单独的 Shape 为满足连续排成数组的要求，在这台机器上占满 16 字节。Disk 嵌入的是这个完整成员，半径排在它之后。调用者看到的是从 1000 开始的一份 Shape，只有知道这块 Shape 嵌在 Disk 里的实现，才有理由继续去读 1016 的值。换一套布局规则，表里的具体地址也要重算。</p>
 </section>
 <section id="s2" data-label="52.2 加一个方法，为什么旧槽位要保留"><h2>52.2 加一个方法，为什么旧槽位要保留</h2>
 <p>设父类的方法表约定第 0 槽为 score，第 1 槽为 draw。子类重写 score，继承 draw，另增 scale。一种直接的排列如下。</p>
@@ -87,6 +130,7 @@
 <section id="s4" data-label="52.4 判断类型与消除间接调用"><h2>52.4 判断类型与消除间接调用</h2>
 <p>对一棵固定的单继承树做深度优先编号。若 Shape、Disk、Ring、Box 按顺序编号 0、1、2、3，其中 Ring 继承 Disk，Box 直接继承 Shape，Disk 的子树占区间 [1,2]。判定某个对象是否属于 Disk 家族只需判断编号是否在区间中。原因是递归遍历一个节点的所有孩子后才离开它的子树。多继承形成的 DAG 或运行中才允许添加的新类可能打破这个区间假设。</p>
 <p>编译器若能证明某一调用点只能落到一个实现，就可以直接调用，进一步内联。即使训练显示 99% 都是 Disk，也只能据此优先安排对常见表的检查，保留另一条通用间接调用路径。对可动态添加字段的无类对象，可让拥有相同属性布局的对象共享一个形状标识，用“形状仍相同”保护缓存的字段偏移。对象一旦改变形状，旧偏移就不能裸用。</p>
+<p>把这次判断接到<a href="39.html">第 39 章的调用图</a>上。只看 call_score 的函数体，必须给两种可能入口都留位置。若某个调用点上能追溯到 b 的构造，并确认 ops 未被改写，就能把这一处的候选缩成 disk_score。别处对 call_score 的调用仍可能走到 base_score。</p>
 </section>
 <section id="s5" data-label="练习"><h2>练习</h2>
 <ol>

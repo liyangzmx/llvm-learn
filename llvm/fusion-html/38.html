@@ -34,6 +34,9 @@
     <span class="hljs-type">int</span> second = *p;
     <span class="hljs-keyword">return</span> first != second;
 }</code></pre></div>
+<h3>一次赋值改的是哪个格子</h3>
+<p>在纸上画四格，上面两格写 p、q，下面两格写 x、y。先写 x=3、y=4。C 里的 <code>&amp;x</code> 是取得 x 所在位置，传给函数后，p 格子里保存的是能找到 x 的地址。为了少写长数字，直接从 p 画一支箭头指向 x。读 <code>*p</code> 时，沿箭头找到格子，抄出里面的 3。<a href="22.html">第 22 章区分指针槽与元素位置</a>时做过同样的两步。</p>
+<p>把 q 的箭头也指向 x。先在能同时看到这四个名字的地方，分别试做 <code>q = &amp;y</code> 和 <code>*q = 9</code>，每次都从这张图重新开始。前一句擦掉 q 原有的箭头，换成指向 y 的箭头，两个整数还都是原值。后一句沿 q 的旧箭头找到 x，把 x 格里的 3 擦掉并写上 9，两支箭头都不用改动。原函数执行的是后一句。first 已经把旧数抄了出来，后来改动 x，first 仍为 3。</p>
 <p>两次读取使用完全相同的 <code>p</code>。编译器若只检查标量定义，会发现 p 从未被重新赋值，于是把 second 换成 first，整个函数看起来就该返回 0。用两个调用检查这个推理，每次都重新令 x=3、y=4。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -151,6 +154,35 @@
 </table></div>
 <p>第 3 行两条路径分别给 X 和 Y，汇合要取并。第 5 行重新赋给 p 一个确定值，不会改变 r 已经拿到的指针。若忽略语句先后顺序，直接把所有赋值作为并集约束，p 从头到尾都会得到 X、Y。这叫流不敏感分析，便宜但在第 5 行后失去区分能力。</p>
 <p>流敏感分析可以按位置替换一个局部标量的旧集合。通过间接写更新抽象内存时困难更大。若 q 可能指向两个指针槽 U 或 V，<code>*q=&amp;x</code> 只会写其中之一。对每个槽都直接清空旧集合会漏掉未被写的情形，通常只能将 X 并入两个槽的旧集合，称为<strong>弱更新</strong>。只有能确定覆盖一个具体的唯一位置时，才可作<strong>强更新</strong>。抽象集合只有一个元素也不一定够，那个元素可能概括了同一分配点产生的许多对象。</p>
+<h3>为何不能同时擦掉两个槽的旧内容</h3>
+<p>把 U、V 落实成两个存放指针的变量 u、v，一开始 u 指向 y，v 指向 z。x、y、z 各是一个独立的普通 int。令 q 可能得到 <code>&amp;u</code> 或 <code>&amp;v</code>，这一次 q 指向的是一个存放指针的位置。执行 <code>*q = &amp;x</code>，列出两种结果。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>这次 q 指向</th>
+<th>写入后 u 指向</th>
+<th>写入后 v 指向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>u</td>
+<td>x</td>
+<td>z</td>
+</tr>
+<tr>
+<td>v</td>
+<td>y</td>
+<td>x</td>
+</tr>
+<tr>
+<td>按列合并</td>
+<td>x 或 y</td>
+<td>z 或 x</td>
+</tr>
+</tbody>
+</table></div>
+<p>若合并后只给 u、v 都留下 x，第一行的 z 和第二行的 y 就一同丢了。若给两列都留下各自的可能值，下一步又可能误以为 u、v 能同时指向 x。回想<a href="29.html">第 29 章合并两对数值</a>，这里同样丢掉了原来的配对关系。对每个槽单独求集合能省空间，代价就在这里。</p>
 </section>
 <section id="s3" data-label="38.3 把指针再往下解一层"><h2>38.3 把指针再往下解一层</h2>
 <p>分析不必无限展开每个对象的内容。假设位置集合有限，指针变量与指针槽都用节点表示。记 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><mi>o</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M(o)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal">o</span><span class="mclose">)</span></span></span></span> 为位置 o 中存储的指针可能指向的集合。最基本的流不敏感约束如下。</p>
@@ -217,6 +249,7 @@
 </tbody>
 </table></div>
 <p>在开头的例子中，第一读和写之间存在可能的 WAR，写和第二读之间存在可能的 RAW。若把入口内存看作版本 M0，写产生 M1，两次读分别依赖 M0、M1。使用内存 SSA 的思路，可将可能写入的操作连成定义链，在控制流汇合处合并内存版本。查询第二读时，若别名证据足以排除对 p 的改写，就可以越过这次写寻找更早的来源。实际运行时不必复制整份内存。</p>
+<p>把例子里的 q 确定为与 p 同指向 x，令 x 初值为 3。若让第二次读抢到写之前，它也会拿到 3。若让第一次读拖到写之后，两次读又都会拿到 9。两种情况下比较得到的都是相同的读数，函数会把应当返回的 1 错写成 0。两种错误排列最后都能让 x 变成 9，单查最后的内存内容发现不了错误。<a href="43.html">第 43 章给指令重新排次序</a>时，必须同时保护第一次读取旧值和第二次读取新值这两种要求。</p>
 <p>还有两条常见误解。<code>const int *p</code> 只约束通过这个接口的写入，另一个指针仍可能修改相同对象。C 的 <code>restrict</code> 则是关于一个执行范围内如何访问被修改对象的契约，不能在没有调用方保证时擅自补上。基于类型的判断也要遵守语言的访问规则，字符类型访问对象表示等情形不能漏掉。</p>
 <h3>类型、流和调用上下文各提供一条线索</h3>
 <p>「类型不同所以不会重叠」经常说得太快。假定某种语言让记录类型 A 与 B 的实例永远独立分配，没有重解释、继承或切片视图，类型系统就能直接排除一批不可能的组合。C 中的字符类型可以查看对象表示，结构体本身又与它的字段占据一部分共同存储，不能把这条简单推理平移过来。即使类型相同，也可以由对象来源证明两个独立的局部数组不重叠。</p>

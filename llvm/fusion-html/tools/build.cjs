@@ -14,7 +14,7 @@ const chapters=[], parts=[], search=[], illustrations=[]
 const specials={'LEARNING-PATH.md':'guide.html','GLOSSARY.md':'glossary.html','NOTATION.md':'symbols.html',
   'examples/README.md':'lab.html','README.md':'index.html','OUTLINE.md':'index.html#contents',
   'FIGURE-GUIDE.md':'figures.html','figures.html':'figures.html'}
-const demoSection={1:2,7:3,8:4,13:4,17:3,21:3,23:2,27:4,28:2,32:4,36:3,43:3,45:4,49:2,51:3,55:2,57:3}
+const demoSection={1:2,7:3,8:4,13:4,17:3,21:3,23:2,27:4,28:2,32:4,36:3,40:2,43:3,44:2,45:4,46:2,49:2,51:3,55:2,57:3}
 for(const line of read('README.md').split('\n')){
   const p=line.match(/^### (第.+篇)　(.+)$/)
   if(p) parts.push({id:parts.length+1,num:p[1],title:p[2],chapters:[]})
@@ -148,12 +148,17 @@ function article(item){
     const text=raw.replace(/^## .+\n/,'').trim()
     search.push([href+'#'+key,(chapter?id+' · ':'')+title,label,text.replace(/[\n`$#*|]/g,' ').replace(/\]\([^)]+\)/g,']').replace(/\s+/g,' ')])
     const html=md.render(text,env)
+    let trial=''
+    if(id==='44'&&key==='s0'){
+      trial=fs.readFileSync(path.join(__dirname,'register.html'),'utf8')
+      meta.push(['assign','试一试 · 自己分配寄存器'])
+    }
     let demoBlock=''
     if(demo && label.startsWith(+id+'.'+demo+' ')){
       demoBlock='<div id="demo" class="demo"></div>'
       meta.push(['demo','演示 · '+item.demoTitle])
     }
-    return `<section id="${key}" data-label="${esc(label)}">${heading?'<h2>'+esc(label)+'</h2>':''}\n${html}${demoBlock}</section>`
+    return `<section id="${key}" data-label="${esc(label)}">${heading?'<h2>'+esc(label)+'</h2>':''}\n${html}${demoBlock}</section>${trial}`
   }).join('\n')
   if(demo)assert.ok(blocks.includes('id="demo"'),file)
   const crumb=chapter?`<a href="index.html#p${part.id}">${icon('back')}${part.num}　${part.title}</a>`:'<a href="index.html">← 阅读首页</a>'
@@ -214,7 +219,7 @@ const demoCards=demos.map(c=>{
   const pic=illustrations.find(i=>i.chapter===c.id)
   return `<div class="tile"><a href="${c.href}#play"><div class="tile-pic"><img src="${pic.url}" alt=""><span>${icon('play')}</span></div><div class="tile-copy"><small>第 ${+c.id} 章　·　${c.cases} 个案例</small><h2>${esc(c.demoTitle)}</h2><p>${esc(c.q)}</p></div></a><a class="read-more" href="${c.href}#demo">回到正文 ${icon('next')}</a></div>`
 }).join('\n')
-write('demos.html',frame('互动演示',`<div class="wrap">${lead('互动演示','选一幅图进入放映。用 ← 和 → 逐步推演，空格键控制自动播放，Esc 返回正文。')}<div class="tiles">${demoCards}</div></div>`,'demos'))
+write('demos.html',frame('互动演示',`<div class="wrap">${lead('互动演示','选一幅图进入放映。左右滑动或按方向键逐步推演，空格键控制播放，Esc 返回正文。也可以<a href="44.html#assign">亲手给加法选一只寄存器</a>。')}<div class="tiles">${demoCards}</div></div>`,'demos'))
 const gallery=illustrations.map(i=>`<figure data-ch="${i.chapter}"><button type="button" data-zoom aria-label="放大 · ${i.title}"><img loading="lazy" src="${i.url}" alt="${esc(i.alt)}"></button><figcaption><a href="${specials[i.file]}#fig-${i.no}">${i.chapter==='lab'?'实验':'第 '+Number(i.chapter)+' 章'}　${i.title} ${icon('next')}</a></figcaption></figure>`).join('\n')
 write('figures.html',frame('插图册',`<div class="wrap">${lead('插图册','点图放大查看，点图名回到对应段落。')}
 <div class="gallery-tools"><input type="search" placeholder="搜索章号或图名" aria-label="搜索章号或图名"><label><input type="checkbox"> 灰度预览</label><output>87 幅</output><button data-print>打印选图</button></div><div class="gallery">${gallery}</div></div>`,'figures'))
