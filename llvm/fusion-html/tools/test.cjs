@@ -193,6 +193,56 @@ async function main(){
       return out
     })
     assert.deepEqual(numbers,Array.from({length:20},(_,i)=>i%10+1))
+    for(const width of [320,390,744,834,1194,1440]){
+      await view(width,844);await open('07.html')
+      await p.evaluate(()=>{
+        const root=document.querySelector('#subsets')
+        const get=s=>root.querySelector(s)
+        const click=s=>get(s).click()
+        const action=a=>click('[data-step='+a+']')
+        const choose=s=>click('[data-pick-node="'+s+'"]')
+        const rows=()=>Array.from(root.querySelectorAll('tbody tr'),r=>r.textContent).join(' ')
+        const check=(ok,label)=>{if(!ok)throw Error('DFA '+label+' '+rows())}
+        check(!root.hidden,'missing widget')
+        action('next')
+        check(get('.subset-note').textContent.includes('明确'),'empty answer')
+        choose('u');action('next')
+        check(get('.subset-note').textContent.includes('漏'),'missed epsilon')
+        choose('w');action('next')
+        check(get('.subset-note').textContent.includes('多选'),'extra node')
+        action('help')
+        check(root.querySelectorAll('path.mark').length===2,'epsilon edges')
+        for(const [back,stay,answers,expected] of [
+          [false,false,['','','',''],'R{w,z}X是 X∅X否'],
+          [true,false,['u','uv'],'R{w,z}P是'],
+          [false,true,['w','wz'],'R{w,z}R是'],
+          [true,true,['uw','uvwz','uw','uvwz'],'R{w,z}T是 T{u,v,w,z}T是']
+        ]){
+          action('reset')
+          for(const [name,flag] of [['back',back],['stay',stay]]){
+            const option=get('[name='+name+']')
+            if(option.checked!==flag)option.click()
+          }
+          for(const answer of ['uv','w','wz',...answers]){
+            if(!answer)choose('')
+            for(const c of answer)choose(c)
+            action('next')
+            check(root.scrollWidth<=root.clientWidth+1,'overflow '+innerWidth)
+          }
+          check(rows()==='P{u,v}R否 '+expected,'result')
+          for(let i=0;i<8;i++){
+            const accepted=stay?i>0:back?i%2===1:i===1
+            check(get('.subset-task').textContent.includes(i+' 个 a')&&
+              get('.subset-task').textContent.includes(accepted?'接受':'拒绝'),'run '+i)
+            action('next')
+          }
+          action('prev')
+          check(get('.subset-task').textContent.includes('7 个 a'),'step back')
+          action('help');action('prev')
+          check(!get('.subset-choices').hidden&&rows().includes('？'),'resume construction')
+        }
+      })
+    }
     await view(390,844);await open('44.html')
     const outcomes=await p.evaluate(()=>{
       const task=document.querySelector('#assign')

@@ -1,0 +1,56 @@
+<div class="trial" id="subsets" role="group" aria-labelledby="subset-title" hidden>
+  <h3 id="subset-title">亲手把 NFA 填成一张 DFA 表</h3>
+  <div class="trial-options">
+    <span>改边会重新开始</span>
+    <label><input type="checkbox" name="back">加 z → u 的 a 边</label>
+    <label><input type="checkbox" name="stay">加 w 的 a 自环</label>
+  </div>
+  <div class="subset-work">
+    <div>
+      <svg viewBox="0 0 336 154" role="img" aria-label="u 与 v 由双向空边相连，v 读 a 到 w，w 沿空边到接受态 z。可勾选增加实线边。">
+        <defs>
+          <marker id="nfa-tip" viewBox="0 0 10 10" refX="9" refY="5" orient="auto" markerWidth="5" markerHeight="5">
+            <path d="M0 0L10 5L0 10Z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#nfa-tip)">
+          <path d="M3 70H23"/>
+          <path data-edge="uv" d="M57 53Q85 27 112 53" stroke-dasharray="5 3"/>
+          <path data-edge="vu" d="M112 87Q85 113 57 87" stroke-dasharray="5 3"/>
+          <path data-edge="vw" d="M146 70H192"/>
+          <path data-edge="wz" d="M234 70H281" stroke-dasharray="5 3"/>
+          <path data-edge="zu" d="M301 91C300 152 45 152 44 91"/>
+          <path data-edge="ww" d="M202 52C175 0 251 0 224 52"/>
+        </g>
+        <g text-anchor="middle" fill="currentColor" font-size="18">
+          <text x="85" y="32">ε</text><text x="85" y="118">ε</text>
+          <text x="169" y="59">a</text><text x="257" y="59">ε</text>
+          <text data-edge="zu" x="172" y="129">a</text>
+          <text data-edge="ww" x="246" y="27">a</text>
+          <g data-node="u"><circle cx="44" cy="70" r="20"/><text x="44" y="76">u</text></g>
+          <g data-node="v"><circle cx="125" cy="70" r="20"/><text x="125" y="76">v</text></g>
+          <g data-node="w"><circle cx="213" cy="70" r="20"/><text x="213" y="76">w</text></g>
+          <g data-node="z"><circle cx="302" cy="70" r="20"/><circle cx="302" cy="70" r="16"/><text x="302" y="76">z</text></g>
+        </g>
+      </svg>
+      <div class="subset-key">粗圈为出发点，虚线不消耗字符</div>
+    </div>
+    <table aria-label="我已构造的 DFA">
+      <thead><tr><th>行</th><th>集合</th><th>读 a</th><th>接受</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="subset-task" aria-live="polite"></div>
+  <div class="subset-choices" role="group" aria-label="选出全部可达状态，可以多选">
+    <button type="button" data-pick-node="u">u</button><button type="button" data-pick-node="v">v</button>
+    <button type="button" data-pick-node="w">w</button><button type="button" data-pick-node="z">z</button>
+    <button type="button" data-pick-node="" aria-label="空集">∅</button>
+  </div>
+  <div class="subset-note" role="status" aria-atomic="true"></div>
+  <div class="order-actions">
+    <button type="button" data-step="reset">重来</button>
+    <button type="button" data-step="prev">上一步</button>
+    <button type="button" data-step="help">提示</button>
+    <button type="button" data-step="next">检查</button>
+  </div>
+</div>

@@ -272,6 +272,26 @@ mark{background:var(--tint);color:var(--accent)}
  .order-traces div{padding:7px}
  #read-order [role=status]{min-height:4.95em}
 }
+#subsets{margin:2em 0}
+.subset-work{display:grid;align-items:center;grid-template-columns:1.14fr 1fr;gap:12px;margin:6px 0 16px}
+.subset-work svg{display:block;width:100%;max-width:340px;margin:auto}
+.subset-work circle{fill:var(--paper);stroke:currentColor;stroke-width:2px}
+.subset-work .mark circle:first-child{stroke-width:4px;fill:var(--tint);stroke:var(--accent)}
+.subset-work path.mark{stroke-width:3px;stroke:var(--accent)}
+.subset-work .active td{background:var(--tint);color:var(--accent);font-weight:660}
+.subset-work th,.subset-work td{text-align:center;padding:5px 1px;white-space:nowrap}
+.subset-key{color:var(--muted);font-size:13px;text-align:center}
+.subset-task{font-weight:660}
+.subset-choices{display:flex;gap:6px;margin:8px 0}
+.subset-choices button{font:18px var(--mono);background:var(--panel);border:2px solid var(--rule);border-radius:6px;flex:1;min-height:44px}
+.subset-choices [aria-pressed=true]{background:var(--tint);color:var(--accent);border-color:currentColor}
+.subset-choices [aria-pressed=true]::before{content:"✓";font-size:13px}
+.subset-note{min-height:3.3em;margin:8px 0}
+@media(max-width:700px){
+ .subset-work{grid-template-columns:1fr}
+ .subset-work svg{max-width:278px}
+ #subsets .order-actions button{font-size:15px;padding:0 7px}
+}
 .trial-options,.trial-options label{display:flex;align-items:center;flex-wrap:wrap}
 .trial-options{gap:0 14px;color:var(--muted)}
 .trial-options label{min-height:44px;gap:6px;color:var(--ink);cursor:pointer}

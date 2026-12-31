@@ -170,6 +170,10 @@ function article(item){
       trial=fs.readFileSync(path.join(__dirname,'read-order.html'),'utf8')
       meta.push(['read-order','试一试 · 先查还是先读'])
     }
+    if(id==='07'&&key==='s5'){
+      trial=fs.readFileSync(path.join(__dirname,'subsets.html'),'utf8')
+      meta.push(['subsets','试一试 · 亲手填 DFA 表'])
+    }
     if(id==='44'&&key==='s0'){
       trial=fs.readFileSync(path.join(__dirname,'register.html'),'utf8')
       meta.push(['assign','试一试 · 自己分配寄存器'])
@@ -202,6 +206,7 @@ function article(item){
     </div>`
   const scripts=local.length?['assets/draw.js']:[]
   if(id==='01')scripts.push('assets/read-order.js')
+  if(id==='07')scripts.push('assets/subsets.js')
   if(demo)scripts.push('assets/demos/'+id+'.js')
   write(href,frame((chapter?`第 ${+id} 章　`:'')+title,body,chapter?'book':id,scripts))
 }
@@ -255,7 +260,7 @@ const directory=parts.map(p=>{
   ).join('')}</details>`
 }).join('')
 const library=`<section class="walk-list" id="walks"><h2>逐步图解</h2><p>点图名回到正文，点步数开始放映。共 ${walks.size} 幅。</p>${directory}</section>`
-write('demos.html',frame('互动演示',`<div class="wrap">${lead('互动演示','选一幅图进入放映。左右滑动或按方向键逐步推演，空格键控制播放，Esc 返回正文。也可以<a href="#walks">按篇找逐步图解</a>，或<a href="44.html#assign">亲手给加法选一只寄存器</a>。')}<div class="tiles">${demoCards}</div>${library}</div>`,'demos'))
+write('demos.html',frame('互动演示',`<div class="wrap">${lead('互动演示','选一幅图进入放映。左右滑动或按方向键逐步推演，空格键控制播放，Esc 返回正文。还可以<a href="#walks">按篇找逐步图解</a>。想自己动手，试试<a href="01.html#read-order">比较两种读取次序</a>、<a href="07.html#subsets">从 NFA 填出 DFA 表</a>或<a href="44.html#assign">给加法选一只寄存器</a>。')}<div class="tiles">${demoCards}</div>${library}</div>`,'demos'))
 const gallery=illustrations.map(i=>`<figure data-ch="${i.chapter}"><button type="button" data-zoom aria-label="放大 · ${i.title}"><img loading="lazy" src="${i.url}" alt="${esc(i.alt)}"></button><figcaption><a href="${specials[i.file]}#${i.anchor}">${i.chapter==='lab'?'实验':'第 '+Number(i.chapter)+' 章'}　${i.title} ${icon('next')}</a></figcaption></figure>`).join('\n')
 write('figures.html',frame('插图册',`<div class="wrap">${lead('插图册','点图放大查看，点图名回到对应段落。')}
 <div class="gallery-tools"><input type="search" placeholder="搜索章号或图名" aria-label="搜索章号或图名"><label><input type="checkbox"> 灰度预览</label><output>${illustrations.length} 幅</output><button data-print>打印选图</button></div><div class="gallery">${gallery}</div></div>`,'figures'))
