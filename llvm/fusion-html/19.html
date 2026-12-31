@@ -550,6 +550,7 @@ opt -passes=verify -disable-output bad-test.ll</code></pre></div>
 </ol>
 </div></section>
 <section id="s4" data-label="练习"><h2>练习</h2>
+<p>第 1 题先沿用本章开头恰有四项的数组，取 n 为 4。再想想若调用者给的空间更大，我们能对所有满足 take 约定的调用做出什么保证。</p>
 <ol>
 <li>上面的跳转序列在 i=n 时执行几次 <code>load</code>？若把第一个 <code>load</code> 挪到入口会怎样？</li>
 <li>在第一次读取后执行 <code>a[i] = 9</code>，仍能复用哪个结果？</li>
@@ -565,7 +566,8 @@ opt -passes=verify -disable-output bad-test.ll</code></pre></div>
 <details>
 <summary>参考解答</summary>
 <ol>
-<li>零次。提前读取会尝试解引用越过最后一个元素的位置。原程序在该输入下无需进行这种访问。</li>
+<li>零次。提前读取会尝试解引用越过最后一个元素的位置。原程序在该输入下无需进行这种访问。
+若实际给了五项且第五项也能读，i 等于 4 时读它可能合法。但函数只要求至少有 n 项可读，不能假定下标 n 也能读。n 等于 0 时甚至可以传入空指针。要把读取挪到入口，就得对每一种允许的输入都说得通。</li>
 <li>若 a 与 i 都未被改写，仍能复用 p。w 不能一般地用 v 代替。例如 v=3 时第二次读应得 9。若证明写入后没有别的影响，还能改用常量 9。</li>
 <li>固定 i=2，先后把元素改为 0、7。地址计算结果保持 4104 这一示意位置，读取结果改变。单独的地址计算没有返回 0 或 7。</li>
 <li>i 为 0 时，走 entry → read → plus → done，读到 3 两次。新和为 3 + 3 = 6，按 plus 选 <code>%t</code>，返回 6。i 为 2 时，走 entry → read → done，只读一次，读到了 0，按 read 选 <code>%s</code>，返回 3。后一条路上没有执行 plus 中的地址计算。</li>

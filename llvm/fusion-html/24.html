@@ -28,7 +28,7 @@
     <div class="chapter-head"><a href="index.html#p4"><i data-i="back" aria-hidden="true"></i>第四篇　中间表示与运行时环境</a>
     <h1><span>第 24 章</span>嵌套函数、静态链与闭包</h1>
     <p>去谁的环境寻找自由变量？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"24-2","title":"递归两层，父环境地址传几次","steps":[["把 x 放进外层","800 + 8 = 808","外层环境从 800 开始，x 占用偏移八处的位置。这次外层实参是七，最终应该到地址 808 读出七。"],["进入 caller","760 处存 800","caller 的词法父层就是 outer。把外层环境的起点写进链接槽，不能把 x 的值七直接当成父环境地址。"],["调用 read","720 处也存 800","两个函数在源码里同属一层。沿 caller 的链接拿到八百，把这个数交给 read，不能传自己的起点。"],["递归调用自己","再传 800","这次沿地址 720 的链接读出八百。递归增加了一层调用，源码里的父层仍然是同一份 outer 环境。"],["内层读 x","到 808 读得 7","从最内层的链接直接回到八百，再加字段偏移八。最内层只沿一次静态链，便找到了外层声明的值。"]],"frames":[[["box",122,42,202,60,"outer  起点 800\n808 处 x = 7",true]],[["box",122,42,202,60,"outer  起点 800\n808 处 x = 7",false],["box",122,117,202,54,"caller  在 760\n父层地址 800",true],["path","M224 117 H254 V60 H224",true]],[["box",122,42,202,60,"outer  起点 800\n808 处 x = 7",false],["box",122,117,202,54,"caller  在 760\n父层地址 800",false],["path","M224 117 H254 V60 H224",false],["box",122,192,202,54,"read(1) 在 720\n父层地址 800",true],["path","M224 192 H305 V42 H224",true]],[["box",122,42,202,60,"outer  起点 800\n808 处 x = 7",false],["box",122,117,202,54,"caller  在 760\n父层地址 800",false],["path","M224 117 H254 V60 H224",false],["box",122,192,202,54,"read(1) 在 720\n父层地址 800",false],["path","M224 192 H305 V42 H224",false],["box",122,267,202,54,"read(0)\n父层地址 800",true],["path","M224 267 H356 V24 H224",true]],[["box",122,42,202,60,"outer  起点 800\n808 处 x = 7",true],["box",122,117,202,54,"caller  在 760\n父层地址 800",false],["path","M224 117 H254 V60 H224",false],["box",122,192,202,54,"read(1) 在 720\n父层地址 800",false],["path","M224 192 H305 V42 H224",false],["box",122,267,202,54,"read(0)\n父层地址 800",false],["path","M224 267 H356 V24 H224",true],["text",200,319,"跟随一次链接，再加 8 字节",16,"teal"]]]},{"id":"24-3","title":"同一段加法代码，为什么得到两个和","steps":[["创建第一份","a 捕获 7","第一份结构体保存 add_env 的函数地址，也把整数七复制了进去。创建函数离开后，这份整数依然可用。"],["创建第二份","b 捕获 99","另一次调用复制九十九，代码字段却仍然指向 add_env。两份结构体可以分别带着不同的第一个参数。"],["调用第一份","apply(a,2) 得 9","先读 a 的环境字段，把七当作第一个参数，再把调用给出的二作为第二个参数，送进加法函数。"],["再调用第二份","apply(b,2) 得 101","函数使用的指令相同，调用给的二也相同。换成 b 以后第一个参数变成九十九，返回值便是一百零一。"]],"frames":[[["box",104,49,174,72,"a   add_env\n捕获 7",true],["box",200,182,250,58,"同一个 add_env\n把两个整数相加",false]],[["box",104,49,174,72,"a   add_env\n捕获 7",false],["box",296,49,174,72,"b   add_env\n捕获 99",true],["box",200,182,250,58,"同一个 add_env\n把两个整数相加",false]],[["box",104,49,174,72,"a   add_env\n捕获 7",false],["path","M104 86 V123 H142 V151",true],["text",63,105,"7 和 2",16,"teal"],["path","M142 212 V242 H104 V266",true],["box",104,292,168,50,"7 + 2 = 9",true],["box",296,49,174,72,"b   add_env\n捕获 99",false],["box",200,182,250,58,"同一个 add_env\n把两个整数相加",true]],[["box",104,49,174,72,"a   add_env\n捕获 7",false],["path","M104 86 V123 H142 V151",false],["text",63,105,"7 和 2",16,"teal"],["path","M142 212 V242 H104 V266",false],["box",104,292,168,50,"7 + 2 = 9",false],["box",296,49,174,72,"b   add_env\n捕获 99",false],["path","M296 86 V123 H258 V151",true],["text",337,105,"99 和 2",16,"teal"],["path","M258 212 V242 H296 V266",true],["box",296,292,168,50,"99 + 2 = 101",true],["box",200,182,250,58,"同一个 add_env\n把两个整数相加",true]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-24-2"><i data-i="list" aria-hidden="true"></i>递归两层，父环境地址传几次</a><a href="#walk-24-3"><i data-i="list" aria-hidden="true"></i>同一段加法代码，为什么得到两个和</a></details>
+    <script id="walk-data" type="application/json">[{"id":"24-deep-parent","title":"从 leaf 出发，在哪一层停下来","steps":[["从最内层起步","leaf 在 680","先圈定手头的环境。它处在深度三，自己既没有 y 也没有 z，两个任务前面几步可以走同一条路。"],["走到深度二","从 680 取出 720","到达 inside，若要读 t 就在这里停下。要读的 y 还隔着一层，别把这里的实参 5 当成 y。"],["先停一次","从 768 读到 8","第二条链接把我们带到 middle。加八后就取得 y。这里的八字节偏移和得到的整数八只是碰巧相同。"],["为 show 再走一层","从 760 取出 800","show 定义在 top 中，不能把刚才找到的 middle 直接交出去。继续走到最外层，准备传送环境地址。"],["把父地址交出去","show 收到 800","沿虚线给新的 show 活动填写父链接。调用者是 leaf，准备父链接时用到的却是 top 的起点。"],["让 show 自己读 z","从 808 读 7，合计 15","show 沿自己的父链接找到 800，再加八读取 z。先前 y 的读数与这次的读数相加，得到 15。"]],"frames":[[["text",24,298,3,16,"muted"],["box",116,298,142,43,"leaf   680",true,17]],[["text",24,298,3,16,"muted"],["box",116,298,142,43,"leaf   680",false,17],["arrow",116,274,116,238,true],["text",24,214,2,16,"muted"],["box",116,214,142,43,"inside   720",true,17]],[["text",24,298,3,16,"muted"],["box",116,298,142,43,"leaf   680",false,17],["arrow",116,274,116,238,false],["text",24,214,2,16,"muted"],["box",116,214,142,43,"inside   720",false,17],["arrow",116,190,116,154,true],["text",24,130,1,16,"muted"],["box",116,130,142,43,"middle   760",true,17],["arrow",189,130,239,130,true],["text",213,113,"+8",15,"teal"],["box",313,130,144,43,"768 读 y = 8",true]],[["text",24,298,3,16,"muted"],["box",116,298,142,43,"leaf   680",false,17],["arrow",116,274,116,238,false],["text",24,214,2,16,"muted"],["box",116,214,142,43,"inside   720",false,17],["arrow",116,190,116,154,false],["text",24,130,1,16,"muted"],["box",116,130,142,43,"middle   760",false,17],["arrow",116,106,116,70,true],["text",24,46,0,16,"muted"],["box",116,46,142,43,"top   800",true,17],["arrow",189,130,239,130,false],["text",213,113,"+8",15,"teal"],["box",313,130,144,43,"768 读 y = 8",false]],[["text",24,298,3,16,"muted"],["box",116,298,142,43,"leaf   680",false,17],["arrow",116,274,116,238,false],["text",24,214,2,16,"muted"],["box",116,214,142,43,"inside   720",false,17],["arrow",116,190,116,154,false],["text",24,130,1,16,"muted"],["box",116,130,142,43,"middle   760",false,17],["arrow",116,106,116,70,false],["text",24,46,0,16,"muted"],["box",116,46,142,43,"top   800",false,17],["arrow",189,130,239,130,false],["text",213,113,"+8",15,"teal"],["box",313,130,144,43,"768 读 y = 8",false],["arrow",189,46,239,46,true,true],["box",313,46,144,43,"show 收 800",true]],[["text",24,298,3,16,"muted"],["box",116,298,142,43,"leaf   680",false,17],["arrow",116,274,116,238,false],["text",24,214,2,16,"muted"],["box",116,214,142,43,"inside   720",false,17],["arrow",116,190,116,154,false],["text",24,130,1,16,"muted"],["box",116,130,142,43,"middle   760",false,17],["arrow",116,106,116,70,false],["text",24,46,0,16,"muted"],["box",116,46,142,43,"top   800",false,17],["arrow",189,130,239,130,false],["text",213,113,"+8",15,"teal"],["box",313,130,144,43,"768 读 y = 8",false],["arrow",189,46,239,46,false,true],["box",313,46,144,43,"show 收 800",false],["path","M313 69V79H393V175H313V190",true],["box",313,214,144,43,"808 读 z = 7",true],["arrow",313,238,313,274,true],["box",313,298,144,43,"8 + 7 = 15",true,18]]]},{"id":"24-2","title":"递归两层，父环境地址传几次","steps":[["把 x 放进外层","800 + 8 = 808","外层环境从 800 开始，x 占用偏移八处的位置。这次外层实参是七，最终应该到地址 808 读出七。"],["进入 caller","760 处存 800","caller 的词法父层就是 outer。把外层环境的起点写进链接槽，不能把 x 的值七直接当成父环境地址。"],["调用 read","720 处也存 800","两个函数在源码里同属一层。沿 caller 的链接拿到八百，把这个数交给 read，不能传自己的起点。"],["递归调用自己","再传 800","这次沿地址 720 的链接读出八百。递归增加了一层调用，源码里的父层仍然是同一份 outer 环境。"],["内层读 x","到 808 读得 7","从最内层的链接直接回到八百，再加字段偏移八。最内层只沿一次静态链，便找到了外层声明的值。"]],"frames":[[["box",122,42,202,60,"outer  起点 800\n808 处 x = 7",true]],[["box",122,42,202,60,"outer  起点 800\n808 处 x = 7",false],["box",122,117,202,54,"caller  在 760\n父层地址 800",true],["path","M224 117 H254 V60 H224",true]],[["box",122,42,202,60,"outer  起点 800\n808 处 x = 7",false],["box",122,117,202,54,"caller  在 760\n父层地址 800",false],["path","M224 117 H254 V60 H224",false],["box",122,192,202,54,"read(1) 在 720\n父层地址 800",true],["path","M224 192 H305 V42 H224",true]],[["box",122,42,202,60,"outer  起点 800\n808 处 x = 7",false],["box",122,117,202,54,"caller  在 760\n父层地址 800",false],["path","M224 117 H254 V60 H224",false],["box",122,192,202,54,"read(1) 在 720\n父层地址 800",false],["path","M224 192 H305 V42 H224",false],["box",122,267,202,54,"read(0)\n父层地址 800",true],["path","M224 267 H356 V24 H224",true]],[["box",122,42,202,60,"outer  起点 800\n808 处 x = 7",true],["box",122,117,202,54,"caller  在 760\n父层地址 800",false],["path","M224 117 H254 V60 H224",false],["box",122,192,202,54,"read(1) 在 720\n父层地址 800",false],["path","M224 192 H305 V42 H224",false],["box",122,267,202,54,"read(0)\n父层地址 800",false],["path","M224 267 H356 V24 H224",true],["text",200,319,"跟随一次链接，再加 8 字节",16,"teal"]]]},{"id":"24-deep-display","title":"同一个表项，先后交给两份 outer","steps":[["甲进入","第零项从空变成甲","甲把空标记留在自己的活动中，再让展示表第零项指向自己。此时通过表项能找到 7。"],["乙递归进入","先留甲，再改成乙","乙还没有接管第零项时，先抄出甲的地址。这个备份属于乙，甲的备份仍然是空标记。"],["乙调内层读者","第一次取到 12","进入内层读者时改变的是第一项。第零项仍然指向乙，所以读到的是这次递归调用的实参。"],["乙退出","旧项恢复为甲","内层读者已经返回。乙在结束自己之前，把先前存下来的甲写回第零项，交还 12。"],["甲调自己的读者","第二次取到 7","沿刚刚恢复的第零项访问甲，找到 7。若漏掉上一步，此刻就会用到已退出的乙。"],["甲退出","第零项为空，结果 19","甲找回进入时保存的空标记。第零项恢复起初的状态，外部拿到十二和七的和。"]],"frames":[[["text",76,20,"刚完成",16],["text",197,20,"D[0]",17],["text",316,20,"本步记录",16],["line",137,8,137,327,false,true],["text",73,58,"进入甲",16,"accent"],["box",197,58,83,35,"甲",true,18],["text",328,58,"甲存 ∅",16,"accent"]],[["text",76,20,"刚完成",16],["text",197,20,"D[0]",17],["text",316,20,"本步记录",16],["line",137,8,137,327,false,true],["text",73,58,"进入甲",16,"ink"],["box",197,58,83,35,"甲",false,18],["text",328,58,"甲存 ∅",16,"ink"],["text",73,108,"进入乙",16,"accent"],["box",197,108,83,35,"乙",true,18],["text",328,108,"乙存甲",16,"accent"]],[["text",76,20,"刚完成",16],["text",197,20,"D[0]",17],["text",316,20,"本步记录",16],["line",137,8,137,327,false,true],["text",73,58,"进入甲",16,"ink"],["box",197,58,83,35,"甲",false,18],["text",328,58,"甲存 ∅",16,"ink"],["text",73,108,"进入乙",16,"ink"],["box",197,108,83,35,"乙",false,18],["text",328,108,"乙存甲",16,"ink"],["text",73,158,"内乙读取",16,"accent"],["box",197,158,83,35,"乙",true,18],["arrow",242,158,270,158,true,false],["text",328,158,"读 12",16,"accent"]],[["text",76,20,"刚完成",16],["text",197,20,"D[0]",17],["text",316,20,"本步记录",16],["line",137,8,137,327,false,true],["text",73,58,"进入甲",16,"ink"],["box",197,58,83,35,"甲",false,18],["text",328,58,"甲存 ∅",16,"ink"],["text",73,108,"进入乙",16,"ink"],["box",197,108,83,35,"乙",false,18],["text",328,108,"乙存甲",16,"ink"],["text",73,158,"内乙读取",16,"ink"],["box",197,158,83,35,"乙",false,18],["arrow",242,158,270,158,false,false],["text",328,158,"读 12",16,"ink"],["text",73,208,"退出乙",16,"accent"],["box",197,208,83,35,"甲",true,18],["arrow",270,208,242,208,true,true],["text",328,208,"写回甲",16,"accent"]],[["text",76,20,"刚完成",16],["text",197,20,"D[0]",17],["text",316,20,"本步记录",16],["line",137,8,137,327,false,true],["text",73,58,"进入甲",16,"ink"],["box",197,58,83,35,"甲",false,18],["text",328,58,"甲存 ∅",16,"ink"],["text",73,108,"进入乙",16,"ink"],["box",197,108,83,35,"乙",false,18],["text",328,108,"乙存甲",16,"ink"],["text",73,158,"内乙读取",16,"ink"],["box",197,158,83,35,"乙",false,18],["arrow",242,158,270,158,false,false],["text",328,158,"读 12",16,"ink"],["text",73,208,"退出乙",16,"ink"],["box",197,208,83,35,"甲",false,18],["arrow",270,208,242,208,false,true],["text",328,208,"写回甲",16,"ink"],["text",73,258,"内甲读取",16,"accent"],["box",197,258,83,35,"甲",true,18],["arrow",242,258,270,258,true,false],["text",328,258,"读 7",16,"accent"]],[["text",76,20,"刚完成",16],["text",197,20,"D[0]",17],["text",316,20,"本步记录",16],["line",137,8,137,327,false,true],["text",73,58,"进入甲",16,"ink"],["box",197,58,83,35,"甲",false,18],["text",328,58,"甲存 ∅",16,"ink"],["text",73,108,"进入乙",16,"ink"],["box",197,108,83,35,"乙",false,18],["text",328,108,"乙存甲",16,"ink"],["text",73,158,"内乙读取",16,"ink"],["box",197,158,83,35,"乙",false,18],["arrow",242,158,270,158,false,false],["text",328,158,"读 12",16,"ink"],["text",73,208,"退出乙",16,"ink"],["box",197,208,83,35,"甲",false,18],["arrow",270,208,242,208,false,true],["text",328,208,"写回甲",16,"ink"],["text",73,258,"内甲读取",16,"ink"],["box",197,258,83,35,"甲",false,18],["arrow",242,258,270,258,false,false],["text",328,258,"读 7",16,"ink"],["text",73,308,"退出甲",16,"accent"],["box",197,308,83,35,"∅",true,18],["arrow",270,308,242,308,true,true],["text",328,308,"写回 ∅",16,"accent"]]]},{"id":"24-3","title":"同一段加法代码，为什么得到两个和","steps":[["创建第一份","a 捕获 7","第一份结构体保存 add_env 的函数地址，也把整数七复制了进去。创建函数离开后，这份整数依然可用。"],["创建第二份","b 捕获 99","另一次调用复制九十九，代码字段却仍然指向 add_env。两份结构体可以分别带着不同的第一个参数。"],["调用第一份","apply(a,2) 得 9","先读 a 的环境字段，把七当作第一个参数，再把调用给出的二作为第二个参数，送进加法函数。"],["再调用第二份","apply(b,2) 得 101","函数使用的指令相同，调用给的二也相同。换成 b 以后第一个参数变成九十九，返回值便是一百零一。"]],"frames":[[["box",104,49,174,72,"a   add_env\n捕获 7",true],["box",200,182,250,58,"同一个 add_env\n把两个整数相加",false]],[["box",104,49,174,72,"a   add_env\n捕获 7",false],["box",296,49,174,72,"b   add_env\n捕获 99",true],["box",200,182,250,58,"同一个 add_env\n把两个整数相加",false]],[["box",104,49,174,72,"a   add_env\n捕获 7",false],["path","M104 86 V123 H142 V151",true],["text",63,105,"7 和 2",16,"teal"],["path","M142 212 V242 H104 V266",true],["box",104,292,168,50,"7 + 2 = 9",true],["box",296,49,174,72,"b   add_env\n捕获 99",false],["box",200,182,250,58,"同一个 add_env\n把两个整数相加",true]],[["box",104,49,174,72,"a   add_env\n捕获 7",false],["path","M104 86 V123 H142 V151",false],["text",63,105,"7 和 2",16,"teal"],["path","M142 212 V242 H104 V266",false],["box",104,292,168,50,"7 + 2 = 9",false],["box",296,49,174,72,"b   add_env\n捕获 99",false],["path","M296 86 V123 H258 V151",true],["text",337,105,"99 和 2",16,"teal"],["path","M258 212 V242 H296 V266",true],["box",296,292,168,50,"99 + 2 = 101",true],["box",200,182,250,58,"同一个 add_env\n把两个整数相加",true]]]},{"id":"24-deep-cells","title":"把四个操作接到两格计数上","steps":[["接好两组指针","A 用 x，B 用 y","四根箭头只有两个终点。先核对同组的递增与读取指向同一格，再看两组的目标彼此分开。"],["第一次 A.inc","x 从 0 变成 1","沿实线去 x，读取原来的零，加一后写回这一格。第一个输出位置记下新值 1。"],["第二次 A.inc","x 从 1 变成 2","上次调用已经返回，x 留在 sample 中。再沿同一根箭头，读到的起点是 1，这次交回 2。"],["现在 A.get","从 x 读到 2","换用只读取数值的代码。它持有的环境指针仍通向 x，因而读到两次递增以后的整数。"],["最后 B.get","从 y 读到 10","沿另一条虚线去 y。两个 get 执行同一段代码，结果却由各自的环境决定。把四个输出连起来复查。"]],"frames":[[["box",58,64,95,45,"A.inc",false,17],["box",342,64,95,45,"A.get",false,17],["box",200,64,113,61,"x = 0",false,20],["arrow",108,64,141,64,false],["arrow",292,64,259,64,false,true],["text",58,20,"先改再读",15,"muted"],["text",342,20,"只读",15,"muted"],["box",58,169,95,45,"B.inc",false,17],["box",342,169,95,45,"B.get",false,17],["box",200,169,113,61,"y = 10",false,20],["arrow",108,169,141,169,false],["arrow",292,169,259,169,false,true],["line",13,224,387,224,false,true],["text",200,249,"四次调用依次交回",16],["box",65,298,67,44,"？",false,19],["box",155,298,67,44,"？",false,19],["box",245,298,67,44,"？",false,19],["box",335,298,67,44,"？",false,19]],[["box",58,64,95,45,"A.inc",true,17],["box",342,64,95,45,"A.get",false,17],["box",200,64,113,61,"x = 1",true,20],["arrow",108,64,141,64,true],["arrow",292,64,259,64,false,true],["text",58,20,"先改再读",15,"muted"],["text",342,20,"只读",15,"muted"],["box",58,169,95,45,"B.inc",false,17],["box",342,169,95,45,"B.get",false,17],["box",200,169,113,61,"y = 10",false,20],["arrow",108,169,141,169,false],["arrow",292,169,259,169,false,true],["line",13,224,387,224,false,true],["text",200,249,"四次调用依次交回",16],["box",65,298,67,44,1,true,19],["box",155,298,67,44,"？",false,19],["box",245,298,67,44,"？",false,19],["box",335,298,67,44,"？",false,19]],[["box",58,64,95,45,"A.inc",true,17],["box",342,64,95,45,"A.get",false,17],["box",200,64,113,61,"x = 2",true,20],["arrow",108,64,141,64,true],["arrow",292,64,259,64,false,true],["text",58,20,"先改再读",15,"muted"],["text",342,20,"只读",15,"muted"],["box",58,169,95,45,"B.inc",false,17],["box",342,169,95,45,"B.get",false,17],["box",200,169,113,61,"y = 10",false,20],["arrow",108,169,141,169,false],["arrow",292,169,259,169,false,true],["line",13,224,387,224,false,true],["text",200,249,"四次调用依次交回",16],["box",65,298,67,44,1,false,19],["box",155,298,67,44,2,true,19],["box",245,298,67,44,"？",false,19],["box",335,298,67,44,"？",false,19]],[["box",58,64,95,45,"A.inc",false,17],["box",342,64,95,45,"A.get",true,17],["box",200,64,113,61,"x = 2",true,20],["arrow",108,64,141,64,false],["arrow",292,64,259,64,true,true],["text",58,20,"先改再读",15,"muted"],["text",342,20,"只读",15,"muted"],["box",58,169,95,45,"B.inc",false,17],["box",342,169,95,45,"B.get",false,17],["box",200,169,113,61,"y = 10",false,20],["arrow",108,169,141,169,false],["arrow",292,169,259,169,false,true],["line",13,224,387,224,false,true],["text",200,249,"四次调用依次交回",16],["box",65,298,67,44,1,false,19],["box",155,298,67,44,2,false,19],["box",245,298,67,44,2,true,19],["box",335,298,67,44,"？",false,19]],[["box",58,64,95,45,"A.inc",false,17],["box",342,64,95,45,"A.get",false,17],["box",200,64,113,61,"x = 2",false,20],["arrow",108,64,141,64,false],["arrow",292,64,259,64,false,true],["text",58,20,"先改再读",15,"muted"],["text",342,20,"只读",15,"muted"],["box",58,169,95,45,"B.inc",false,17],["box",342,169,95,45,"B.get",true,17],["box",200,169,113,61,"y = 10",true,20],["arrow",108,169,141,169,false],["arrow",292,169,259,169,true,true],["line",13,224,387,224,false,true],["text",200,249,"四次调用依次交回",16],["box",65,298,67,44,1,false,19],["box",155,298,67,44,2,false,19],["box",245,298,67,44,2,false,19],["box",335,298,67,44,10,true,19]]]},{"id":"24-deep-life","title":"跨过一次返回，还能访问哪一格","steps":[["main 准备输出区","out 的四格先存在","调用 sample 时，外面的数组 out 已经有了存放位置。此刻还没有四个算好的答案。"],["sample 创建计数","x 保存 0","第一组计数的格子属于 sample。这条线在 main 之内开始，和 out 不是同一个对象。"],["给 A 创建闭包","形参 p 得到 x 的地址","这里只画第一次 bind_pair。它的形参 p 也有一段生存期。返回时把这根指针的内容复制给两个操作。"],["配对函数已经返回","p 结束，x 仍在","到第一条虚线，p 那条短线已经停止。A 的操作虽然仍用着 x 的地址，却无须读已结束的 p。"],["sample 交回结果","x 结束，out 仍在","到第二条虚线，main 可以比较保存在 out 中的四个整数。不能再要求从 x 的地址读取原来的计数。"]],"frames":[[["arrow",84,28,384,28,false],["text",46,28,"先后",15,"muted"],["text",42,77,"out",18],["line",88,77,107,77,true],["line",88,67,88,87,true],["box",200,304,342,44,"先给结果找存放处",true,17]],[["arrow",84,28,384,28,false],["text",46,28,"先后",15,"muted"],["text",42,77,"out",18],["line",88,77,144,77,false],["line",88,67,88,87,false],["text",42,139,"x",18],["line",124,139,144,139,true],["line",124,129,124,149,true],["box",200,304,342,44,"计数属于 sample",true,17]],[["arrow",84,28,384,28,false],["text",46,28,"先后",15,"muted"],["text",42,77,"out",18],["line",88,77,191,77,false],["line",88,67,88,87,false],["text",42,139,"x",18],["line",124,139,191,139,false],["line",124,129,124,149,false],["text",42,201,"p",18],["line",162,201,191,201,true],["line",162,191,162,211,true],["box",200,304,342,44,"p 仅是指针参数",true,17]],[["arrow",84,28,384,28,false],["text",46,28,"先后",15,"muted"],["text",42,77,"out",18],["line",88,77,266,77,false],["line",88,67,88,87,false],["text",42,139,"x",18],["line",124,139,266,139,false],["line",124,129,124,149,false],["text",42,201,"p",18],["line",162,201,209,201,false],["line",162,191,162,211,false],["line",209,191,209,211,true],["line",245,44,245,227,true,true],["text",245,249,"调 A",15,"accent"],["dot",245,139,9,"",true],["box",200,304,342,44,"用 x 时已不需要 p",true,17]],[["arrow",84,28,384,28,false],["text",46,28,"先后",15,"muted"],["text",42,77,"out",18],["line",88,77,370,77,false],["line",88,67,88,87,false],["line",370,67,370,87,false],["text",42,139,"x",18],["line",124,139,292,139,false],["line",124,129,124,149,false],["line",292,129,292,149,true],["text",42,201,"p",18],["line",162,201,209,201,false],["line",162,191,162,211,false],["line",209,191,209,211,false],["line",245,44,245,227,false,true],["text",245,249,"调 A",15,"ink"],["dot",245,139,9,"",false],["line",333,44,333,227,true,true],["text",333,249,"比较",15,"accent"],["dot",333,77,9,"",true],["box",200,304,342,44,"比较 out 时已不需要 x",true,17]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-24-deep-parent"><i data-i="list" aria-hidden="true"></i>从 leaf 出发，在哪一层停下来</a><a href="#walk-24-2"><i data-i="list" aria-hidden="true"></i>递归两层，父环境地址传几次</a><a href="#walk-24-deep-display"><i data-i="list" aria-hidden="true"></i>同一个表项，先后交给两份 outer</a><a href="#walk-24-3"><i data-i="list" aria-hidden="true"></i>同一段加法代码，为什么得到两个和</a><a href="#walk-24-deep-cells"><i data-i="list" aria-hidden="true"></i>把四个操作接到两格计数上</a><a href="#walk-24-deep-life"><i data-i="list" aria-hidden="true"></i>跨过一次返回，还能访问哪一格</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">24.1 画两棵树就能分清的事</a><a href="#s2" class="">24.2 编译时知道走几步，运行时才知道走到哪里</a><a href="#s3" class="">24.3 outer 已经返回怎么办</a><a href="#closures" class="">试一试 · 谁在使用同一份计数器？</a><a href="#s4" class="">24.4 逃逸意味着存放位置要再考虑一次</a><a href="#s5" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>“回到谁那里继续执行”和“去谁那里找外层变量”听起来都像是在找上一级。只要安排一次兄弟函数间的调用，就能让两个答案不同。标准 C 不允许在函数体内定义另一个普通函数。下面先用允许嵌套定义、按词法作用域绑定的伪语言制造这个问题，再用标准 C 表达解决方案。</p>
@@ -74,21 +74,148 @@
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-34" class="plate" type="button" data-zoom aria-label="放大插图 · 左边按调用关系逐层退回，右边按词法父层直接回到 outer"><img width="880" height="500" src="assets/images/24-links.svg" alt="左边按调用关系逐层退回，右边按词法父层直接回到 outer"><span><b>图 164</b>一次调用有两种父关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-34" class="plate" type="button" data-zoom aria-label="放大插图 · 左边按调用关系逐层退回，右边按词法父层直接回到 outer"><img width="880" height="500" src="assets/images/24-links.svg" alt="左边按调用关系逐层退回，右边按词法父层直接回到 outer"><span><b>图 172</b>一次调用有两种父关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>动态链是描述调用者关系的一种模型，实现不一定显式保存整条链。静态链（static link）是一种访问非局部变量的方案。它负责找到正确的外层活动。同一段 outer 若递归或多次调用，光有函数的代码地址仍不能区分它的各份 x。</p>
 <h3>编译器能否把 x 直接换成 7</h3>
+<p>这一节先选一种实现，让 read 拿着一个地址去找外层变量。若这个 x 始终不变，语言也不要求观察它的地址，编译器还可以把本次调用的 x 直接作为额外参数传入。两种方法都要答对同一道题。</p>
 <p>暂时遮住实参，只在外层 x 的声明旁写一个编号 ①，在 caller 的 x 旁写 ②。沿源码缩进查找，把 read 里那次读取标为 ①。<a href="17.html">第 17 章名字绑定</a>所做的决定到这里已经结束。把 caller 中的 99 改成 9，也不会改变读取处的编号。</p>
 <p>现在分别调用 <code>outer(7)</code> 和 <code>outer(12)</code>。第二次调用中，读取处仍然标着 ①，得到的数却要从 7 变成 12。把 ① 理解为「这一份 outer 环境里的 x」，就能同时解释为什么编译时能选好字段，以及为什么执行时还得交给 read 一个指向环境的地址。给两次调用共用一个写死的数字，只能碰巧答对其中一次。</p>
+<h3>把 7 和 99 分别接到哪一个名字上</h3>
+<p>请再画两次这段程序。第一张只照源码画，暂时不要给 outer 传值。在 outer 的框里写 ①x，下方并排画 read 和 caller 两个小框。read 框中写形参 k，caller 框中写 ②x。图上竖着往外走一步，意思是“包住这一段定义的函数是谁”。所以两条线的终点相同。把 read 调自己的那一行也圈起来。你没有在 read 里面再定义一个 read，第一张图上不用加框。</p>
+<p>第二张才按执行先后画。给每次进入起个临时编号，甲是 outer(7)，乙是 caller，丙是 read(1)，丁是 read(0)。从丁开始，想把返回的结果逐层交出去，就按丁到丙、丙到乙、乙到甲的顺序。若问丁在哪儿取得要交出去的数，就先回第一张图，读出 x 属于 outer，随后要在第二张图里找到这次调用对应的那份 outer。眼前只有甲这一份，里面是 7。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>这一次的答案</th>
+<th>下一次执行时会不会变</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>read 里使用的 x 属于哪处声明</td>
+<td>①</td>
+<td>源码和绑定规则不变时固定</td>
+</tr>
+<tr>
+<td>这次从哪一个活动取 ①</td>
+<td>甲</td>
+<td>可以换成另一份 outer 活动</td>
+</tr>
+<tr>
+<td>这次取回什么数</td>
+<td>7</td>
+<td>实参变化或有人给对象赋值时可以改变</td>
+</tr>
+<tr>
+<td>谁正等丁交回这个数</td>
+<td>丙</td>
+<td>改变调用路径就可能改变</td>
+</tr>
+</tbody>
+</table></div>
+<p>试两次小修改，一次只改一处。若让 caller 直接调用 read(0)，丙从活动记录中消失了，丁仍应读到 7。若改为把 read 的整段定义搬进 caller，放在 <code>let x = 99</code> 后面，再由 caller 调用它，虽然运行时仍按甲、乙、丙、丁进入，绑定却变成了 ②，答案改为 99。前一次改动改变了执行路径，后一次改变了包含关系。</p>
+<h3>从一个读操作推出环境里至少要有什么</h3>
+<p>把最内层的 <code>return x</code> 拿出来，假装要分别编译这三个函数。编译 read 时，入口形参 k 能决定还要不要递归，单靠 k 却算不出 x。把 read 的形参和局部声明在纸上逐一划去，余下还要靠外层提供的变量称为自由变量。只看要取值的数据，read 需要外层的 x。对 read 自身的递归引用在本例中可直接确定代码入口。若语言允许把这个函数名重新绑定，得另作分析。</p>
+<p>于是给 read 偷偷添一个参数 p，表示本次需要的 outer 环境。把 <code>return x</code> 换成 <code>return p-&gt;x</code>，把递归调用换成 <code>read(p, k-1)</code>。对新调用来说 k 会变，p 却沿用原值。再去看 caller。它没有一条表达式直接读 ①x，却得接到这份 p，才能把它交给 read。<strong>一段代码自己不读某个外层变量，也可能需要把通往它的地址送给下一段代码。</strong> 只按每个函数体里直接出现的变量名决定删掉哪些链接，很容易删掉这一条。</p>
+<p>下面写成一份完整的标准 C 对照。为了让调用时传递的整数看得清，给 caller 里的 99 留一个明示的声明。<code>(void)x</code> 仅表示本例不拿这个局部量参与计算。read 的名字改成 inner_read，避开其他库中可能出现的同名接口。假定 k 为 0 或 1。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span> <span class="hljs-type">int</span> x; } Outer;
+
+<span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">inner_read</span><span class="hljs-params">(<span class="hljs-type">const</span> Outer *p, <span class="hljs-type">int</span> k)</span> {
+    <span class="hljs-keyword">if</span> (k == <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> p-&gt;x;
+    <span class="hljs-keyword">return</span> inner_read(p, k - <span class="hljs-number">1</span>);
+}
+
+<span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">caller</span><span class="hljs-params">(<span class="hljs-type">const</span> Outer *p)</span> {
+    <span class="hljs-type">int</span> x = <span class="hljs-number">99</span>;
+    (<span class="hljs-type">void</span>)x;
+    <span class="hljs-keyword">return</span> inner_read(p, <span class="hljs-number">1</span>);
+}
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">outer</span><span class="hljs-params">(<span class="hljs-type">int</span> x)</span> {
+    Outer here = {x};
+    <span class="hljs-keyword">return</span> caller(&amp;here);
+}</code></pre></div>
+<p>这里把不再改变的实参值抄到 here 的字段里。图上有三次传递，outer 把 <code>&amp;here</code> 交给 caller，caller 把 p 交给第一次 inner_read，第一次再交给第二次。它们持有的是三份指针值，指向同一个存放整数的字段。直到最外层的 return 所需的结果算出，here 仍存活。若把同一份指针保存在别处，等 outer 返回后才读取，刚才这条理由就不够用了。</p>
+<p>这个 C 版本只为需要传递的数据定义了一个字段。下一节使用更规整的教学布局，让每层都能找到紧邻的父层。两种布局的偏移会不同。不能拿下面的“加八”去访问这个只有一个字段的结构体。</p>
 </section>
 <section id="s2" data-label="24.2 编译时知道走几步，运行时才知道走到哪里"><h2>24.2 编译时知道走几步，运行时才知道走到哪里</h2>
 <p>把 outer 的深度记为 0，两个内层函数为 1。使用处深度为 d，声明深度为 b。若每个词法父层都保留一条链接，跟随 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>−</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">d-b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 次就到达声明环境，再用编译时确定的偏移取值。对 read(0) 里的 x，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>0</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1-0=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>。递归深了十层也只需一次。</p>
 <p>调用一个深度为 h 的嵌套函数，需要把深度 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 的那份父环境传入。若调用者深度为 d，且该父环境在当前静态链上，便走 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>−</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d-h+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 步。outer 调 caller 走零步，直接传当前环境。caller 调 read 走一步。read 递归调自己同样走一步。若把当前 read 的帧直接传给下一层，下一层按 outer 的布局读数，连字段位置都可能对不上。</p>
 <p>可以用一次具体的地址传递检查这个减法。假设 outer 的环境起点是 800，caller 的是 760，第一次 read 的是 720。约定每个环境开头有一格能存父环境地址，outer 中的 x 在起点之后 8 字节。caller 开头存的是 800。它调用 read 时先从 760 取出 800，填进 720 开头的那一格。read 再次调用自己时，也从 720 取出 800 交给下一层。最内层读 x，最终访问的是 808。这里的地址只用来标明引用关系，换一组互不重叠的存储位置，传递规则不变。</p>
+<h3>两个减法公式为什么相差一</h3>
+<p>假定每层都保留父链接，并且不压缩中间层。把当前环境记作 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">E_d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，下标 d 是源码中函数的嵌套深度，最外层函数算 0。第 17 章里每进一个语句块都可能开启一个作用域，这里的深度只在进入下一层<strong>函数定义</strong>时增加。一个普通花括号里又定义了一个同名的局部量，可能使字段选择改变，不一定多出一条跨函数的链接。</p>
+<p>令 P 表示“取出环境里的父链接”。执行一次，深度从 d 减到 d−1。执行两次，先取出父亲，再从刚找到的那份环境里取它的父亲，深度降到 d−2。用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mi>j</mi></msup></mrow><annotation encoding="application/x-tex">P^j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8247em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8247em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span></span></span></span></span></span></span></span> 表示把同一个动作连续做 j 次，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>P</mi><mn>0</mn></msup></mrow><annotation encoding="application/x-tex">P^0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span></span></span></span></span></span></span></span> 表示保留手上的地址。若 j 次后到了 d−j，再走一步就到 d−j−1，故从 0 开始数，这个说法对每个能走到的深度都成立。这里的上标记重复次数，和地址相乘无关。</p>
+<p>要访问深度 b 上的一个变量，目标就是它那一层。设需要走 j 次，便有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>−</mo><mi>j</mi><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">d-j=b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span>。换个次序，得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mi>d</mi><mo>−</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">j=d-b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span>。取到那一份环境后另加字段偏移，再读取数值。若变量就在自己的环境中，j 为零，最后一次字段读取仍要做。</p>
+<p>要开始一次深度 h 的函数调用，新的活动还没有建立。此刻要给它准备的是上一层，即深度 h−1 的父环境。于是要解的是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>−</mo><mi>j</mi><mo>=</mo><mi>h</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d-j=h-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>。移项得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mi>d</mi><mo>−</mo><mo stretchy="false">(</mo><mi>h</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mi>d</mi><mo>−</mo><mi>h</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">j=d-(h-1)=d-h+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>。括号不能丢。取到地址后把它交给新函数，别顺手把那个环境的第一个整数读出来。下面用同一份程序核对两种计算，留心走到目标层以后还要做什么。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>top(z):                         深度 0
+    show(): return z             深度 1
+    middle(y):                   深度 1
+        inside(t):               深度 2
+            leaf():              深度 3
+                return y + show()
+            return leaf()
+        return inside(5)
+    return middle(8)</code></pre></div>
+<p>传入 <code>top(7)</code>。在 leaf 处，沿链接依次是 inside、middle、top。约定起点从 leaf 往外依次为 680、720、760、800，每份开头八字节是链接槽，参数在偏移 8。为了专注传递路线，假定各次调用都保留完整的环境，所有地址仅为纸上标记。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>任务</th>
+<th>第一次</th>
+<th>第二次</th>
+<th>第三次</th>
+<th>到达之后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>leaf 读 y</td>
+<td>从 680 取 720</td>
+<td>从 720 取 760</td>
+<td>不需要</td>
+<td>从 768 读 8</td>
+</tr>
+<tr>
+<td>leaf 调 show</td>
+<td>从 680 取 720</td>
+<td>从 720 取 760</td>
+<td>从 760 取 800</td>
+<td>把 800 交给 show</td>
+</tr>
+<tr>
+<td>show 读 z</td>
+<td>从自己的链接取 800</td>
+<td>不需要</td>
+<td>不需要</td>
+<td>从 808 读 7</td>
+</tr>
+</tbody>
+</table></div>
+<p>第二行最容易在 760 停下。show 和 middle 都是深度 1，可 show 并没有定义在 middle 里。若把 760 当作 show 的父环境传入，它再加 8 得到 y 的地址，碰巧那一格也是 int，程序可能平静地给出 8+8=16。正确结果为 8+7=15。把两个实参都改成 8 会把错误藏起来。</p>
+<p>做这道题要先判断公式能否使用。向直接嵌在自己里面的孩子传环境，h=d+1，走零步。调用递归的自己或可见的同层兄弟，在 h=d 且 h 大于 0 时走一步。调用最外层函数时 h=0，本例根本不需要传一个深度为 −1 的父环境。若拿到的函数来自别人传入的参数，它需要的那份环境也可能不在当前静态链上，知道深度仍不够。</p>
+<div class="walk" id="walk-24-deep-parent">
+<h3>从 leaf 出发，在哪一层停下来</h3>
+<p>沿左侧实线从下往上取父链接。右边画出取得 y 的路线，以及让 show 看见 z 的路线。虚线表示把地址送给新的活动。</p>
+<p><button id="map-24-deep-parent" class="plate" type="button" data-zoom aria-label="放大插图 · 从 leaf 出发，在哪一层停下来"><img width="760" height="404" src="assets/images/24-walk-deep-parent.svg" alt="从 leaf 出发，在哪一层停下来"><span><b>图 173</b>从 leaf 出发，在哪一层停下来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="24-deep-parent"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-24-deep-parent">收起讲解</button></div><ol id="notes-24-deep-parent">
+<li><strong>从最内层起步</strong>　先圈定手头的环境。它处在深度三，自己既没有 y 也没有 z，两个任务前面几步可以走同一条路。</li>
+<li><strong>走到深度二</strong>　到达 inside，若要读 t 就在这里停下。要读的 y 还隔着一层，别把这里的实参 5 当成 y。</li>
+<li><strong>先停一次</strong>　第二条链接把我们带到 middle。加八后就取得 y。这里的八字节偏移和得到的整数八只是碰巧相同。</li>
+<li><strong>为 show 再走一层</strong>　show 定义在 top 中，不能把刚才找到的 middle 直接交出去。继续走到最外层，准备传送环境地址。</li>
+<li><strong>把父地址交出去</strong>　沿虚线给新的 show 活动填写父链接。调用者是 leaf，准备父链接时用到的却是 top 的起点。</li>
+<li><strong>让 show 自己读 z</strong>　show 沿自己的父链接找到 800，再加八读取 z。先前 y 的读数与这次的读数相加，得到 15。</li>
+</ol>
+</div>
+<h3>把函数当作参数交给别人</h3>
+<p>回到 top 的例子。在 show 旁边再定义 <code>run(f): return f()</code>，深度也是 1。把 inside 中最后一行改为 <code>return run(leaf)</code>。此时 inside 需要一次准备两个环境。沿自己到 middle、再到 top 的链接，找到 800，作为 run 的父环境。又因为 leaf 直接写在 inside 里面，给 leaf 传的父环境应当是 inside 自己，即 720。把 leaf 的代码入口和 720 一起交给 run，run 便能在它自己的运行环境里准确发起这次间接调用。</p>
+<p>如果 run 只拿到了 leaf 的代码地址，它手头的静态链只有自己和 top。无论往上走多少步，都碰不到 720。硬套 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo>=</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1-3+1=-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span> 会得到负数，恰好提示“目标父层在我的深度之下”，沿父链接没有这条路。即使算得非负数，也要先检查对应的那一份环境在不在链上。多个同深度的活动同时存在时，深度只标出了类别，没指定是哪一次。</p>
+<p>注意，run 用完 f 才能把结果交回 inside，因此这次 inside 的活动尚未离开。仅仅把函数当作参数传递，还没迫使我们把所有数据搬到更长寿的存储里。到了 24.3，把函数作为结果交出，再在创建者离开后调用，才会把这个问题摆在眼前。</p>
 <p>另一种办法给每个词法层保留一个指向当前活动的表项，称为展示表（display）。访问外层变量只需按层读表，进入递归时要保存被覆盖的旧表项，退出时恢复。它把一部分开销从每次访问移到进入与离开，不能解决环境已经销毁的问题。</p>
 <div class="walk" id="walk-24-2">
 <h3>递归两层，父环境地址传几次</h3>
 <p>给三份环境的开头分别标上 800、760 和 720。从 caller 开始追踪它交给 read 的地址。每次交接都要分清当前环境放在哪里，以及开头那格存着谁的地址。</p>
-<p><button id="map-24-2" class="plate" type="button" data-zoom aria-label="放大插图 · 递归两层，父环境地址传几次"><img width="760" height="404" src="assets/images/24-walk-2.svg" alt="递归两层，父环境地址传几次"><span><b>图 165</b>递归两层，父环境地址传几次<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-24-2" class="plate" type="button" data-zoom aria-label="放大插图 · 递归两层，父环境地址传几次"><img width="760" height="404" src="assets/images/24-walk-2.svg" alt="递归两层，父环境地址传几次"><span><b>图 174</b>递归两层，父环境地址传几次<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="24-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-24-2">收起讲解</button></div><ol id="notes-24-2">
 <li><strong>把 x 放进外层</strong>　外层环境从 800 开始，x 占用偏移八处的位置。这次外层实参是七，最终应该到地址 808 读出七。</li>
 <li><strong>进入 caller</strong>　caller 的词法父层就是 outer。把外层环境的起点写进链接槽，不能把 x 的值七直接当成父环境地址。</li>
@@ -96,7 +223,107 @@
 <li><strong>递归调用自己</strong>　这次沿地址 720 的链接读出八百。递归增加了一层调用，源码里的父层仍然是同一份 outer 环境。</li>
 <li><strong>内层读 x</strong>　从最内层的链接直接回到八百，再加字段偏移八。最内层只沿一次静态链，便找到了外层声明的值。</li>
 </ol>
-</div></section>
+</div>
+<h3>把展示表改掉以后，谁负责改回来</h3>
+<p>另开一张纸，只研究直接调用、没有把函数作为参数传递的情形。把展示表记作 D，<code>D[0]</code> 是当前可见的最外层函数环境，<code>D[1]</code> 是当前可见的深度 1 环境。它们都保存环境地址。表项不会跟着函数返回自动变回旧值。为观察同一深度的覆盖，换成下面这段伪代码，inner 每次只读一遍 x。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>outer(x):
+    inner(): return x
+    if x == 7:
+        a = outer(12)
+        b = inner()
+        return a + b
+    return inner()</code></pre></div>
+<p>预期结果在画表之前就能得出。outer(7) 发起的递归调用只会走最后一行，里面的 inner 取到 12，交给外层的 a。接下来外层自己再调用 inner，应该读到自己的 x，即 7，交给 b。两者相加为 19。别把上面递归那一行误读为给自己的 x 赋值。沿用第 23 章的按值传参，外层的 7 一直在。</p>
+<p>把 outer(7) 的环境标成甲，outer(12) 的环境标成乙。每次进入深度 h 的活动，都先把 D[h] 的原值放进本次活动自己的 saved 槽，再把 D[h] 设为本次环境地址。离开该活动时，用它自己的 saved 恢复 D[h]。初始用 ∅ 表示相应深度还没有可用的环境。表中“内乙”和“内甲”分别表示乙与甲调用的 inner 活动。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>事件完成后</th>
+<th>D[0]</th>
+<th>D[1]</th>
+<th>本次备份或恢复了什么</th>
+<th>已经得到的值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>进入甲</td>
+<td>甲</td>
+<td>∅</td>
+<td>甲保存 ∅</td>
+<td>甲.x 为 7</td>
+</tr>
+<tr>
+<td>进入乙</td>
+<td>乙</td>
+<td>∅</td>
+<td>乙保存甲</td>
+<td>乙.x 为 12</td>
+</tr>
+<tr>
+<td>进入内乙</td>
+<td>乙</td>
+<td>内乙</td>
+<td>内乙保存 ∅</td>
+<td>读 D[0] 指向的 12</td>
+</tr>
+<tr>
+<td>内乙返回</td>
+<td>乙</td>
+<td>∅</td>
+<td>恢复 D[1]</td>
+<td>乙准备交回 12</td>
+</tr>
+<tr>
+<td>乙返回</td>
+<td>甲</td>
+<td>∅</td>
+<td>从乙的 saved 取甲恢复 D[0]</td>
+<td>甲.a 为 12</td>
+</tr>
+<tr>
+<td>进入内甲</td>
+<td>甲</td>
+<td>内甲</td>
+<td>内甲保存 ∅</td>
+<td>读 D[0] 指向的 7</td>
+</tr>
+<tr>
+<td>内甲返回</td>
+<td>甲</td>
+<td>∅</td>
+<td>恢复 D[1]</td>
+<td>甲.b 为 7</td>
+</tr>
+<tr>
+<td>甲返回</td>
+<td>∅</td>
+<td>∅</td>
+<td>恢复 D[0]</td>
+<td>返回 19</td>
+</tr>
+</tbody>
+</table></div>
+<p>故意漏掉第五行的恢复，只做纸面推演。第六行 D[0] 仍指向乙，可乙已经返回，读者拿到的是一条悬空的引用。若那里的旧字节碰巧保持 12，就容易误以为程序必定给出 24。事实上，这份存储可能已经被复用，不能给这种读操作规定一个可靠数值。要找错，看到乙退出时 D[0] 还没恢复就该停了，无须等最后一次加法。</p>
+<p>再试把 saved 放在一只全局格子里。甲进入保存 ∅，乙进入把它改成甲。若内乙再覆盖这只格子，乙还没回来，甲的地址已经丢失。即使按深度各用一只固定备份格，也可能连续三次进入同一深度，中间一次的备份照样会被覆盖。把备份留在各自的活动里，正好借助上一章已经证明的后进先出次序，每次退出都能取到自己当时覆盖的那一项。</p>
+<div class="walk" id="walk-24-deep-display">
+<h3>同一个表项，先后交给两份 outer</h3>
+<p>把第零项的内容与各自的备份并排写在纸上。每行完成一件事。甲与乙都是深度零，内层读者查同一个表项，却应看到两个不同的数。</p>
+<p><button id="map-24-deep-display" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个表项，先后交给两份 outer"><img width="760" height="404" src="assets/images/24-walk-deep-display.svg" alt="同一个表项，先后交给两份 outer"><span><b>图 175</b>同一个表项，先后交给两份 outer<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="24-deep-display"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-24-deep-display">收起讲解</button></div><ol id="notes-24-deep-display">
+<li><strong>甲进入</strong>　甲把空标记留在自己的活动中，再让展示表第零项指向自己。此时通过表项能找到 7。</li>
+<li><strong>乙递归进入</strong>　乙还没有接管第零项时，先抄出甲的地址。这个备份属于乙，甲的备份仍然是空标记。</li>
+<li><strong>乙调内层读者</strong>　进入内层读者时改变的是第一项。第零项仍然指向乙，所以读到的是这次递归调用的实参。</li>
+<li><strong>乙退出</strong>　内层读者已经返回。乙在结束自己之前，把先前存下来的甲写回第零项，交还 12。</li>
+<li><strong>甲调自己的读者</strong>　沿刚刚恢复的第零项访问甲，找到 7。若漏掉上一步，此刻就会用到已退出的乙。</li>
+<li><strong>甲退出</strong>　甲找回进入时保存的空标记。第零项恢复起初的状态，外部拿到十二和七的和。</li>
+</ol>
+</div>
+<h3>哪些时候查表省下的工作值得做</h3>
+<p>先把代价拆开。模型里每次取父链接计一次读，每次读展示表项也计一次读。最后读变量本身两种办法都要做，暂时不计。设同一活动内重复读取位于三层以外的变量 20 次，朴素静态链每次都从当前环境开始，要读 60 次链接。展示表每次查一次，便是 20 次。但维护时每个新活动要读旧表项、写备份槽、写新表项，退出再读备份、写回旧表项。若这段执行进入四个活动，单这部分就是 4×5=20 次读写。比较完整程序时，也要给静态链加上构造、传递和保存链接的代价。</p>
+<p>更要紧的是，第一次沿链找到外层之后，如果中间没有改变所依赖的链接，可以在寄存器里留住那个环境地址，后面十九次就不用再沿链。只需先读三次链接，仍然可以每次从变量本身取最新的内容。若在两次读取之间调用了一个可能改 x 的函数，能重复用地址，能否重复用原先读出的 x 就得另查。这正是<a href="guide.html">第三篇综合实验</a>里那两次 load 提醒过我们的区别。</p>
+<p>若把最大嵌套深度记作 m，展示表本体有 m+1 项，每个活跃调用还要记住自己覆盖的旧值。静态链每个环境保留一条父链接，访问距离为 j 的变量就走 j 步。若 m 随输入模型增大，前者每次查表仍是常数次操作，后者最坏要走 m 步。固定一份程序后，词法深度往往很小，是否值得改成查表取决于访问次数、能否保留公共地址和调用频率。用展示表访问被当作值传递的函数，还要保证表里对应的是它创建时的词法环境，不能只用调用现场留下的表项。</p>
+</section>
 <section id="s3" data-label="24.3 outer 已经返回怎么办"><h2>24.3 outer 已经返回怎么办</h2>
 <p>把例子改成“创建一个加法器，把它交出去，稍后再调用”。只保存代码地址时，两个加法器使用相同指令，无法分别记住 7 和 99。只保存 outer 栈帧的地址时，返回后那片空间又可能被复用。闭包（closure）把代码和其自由变量所需的环境放在一起。若只捕获一个创建后不变的整数，最简单的办法是按值携带。</p>
 <div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span>
@@ -113,14 +340,205 @@
 <div class="walk" id="walk-24-3">
 <h3>同一段加法代码，为什么得到两个和</h3>
 <p>让两个加法器都接收整数 2。先把每份结构体里留下的整数找出来，再看它和调用时给的 2 怎样进入同一段代码。创建加法器的函数此时已经返回。</p>
-<p><button id="map-24-3" class="plate" type="button" data-zoom aria-label="放大插图 · 同一段加法代码，为什么得到两个和"><img width="760" height="404" src="assets/images/24-walk-3.svg" alt="同一段加法代码，为什么得到两个和"><span><b>图 166</b>同一段加法代码，为什么得到两个和<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-24-3" class="plate" type="button" data-zoom aria-label="放大插图 · 同一段加法代码，为什么得到两个和"><img width="760" height="404" src="assets/images/24-walk-3.svg" alt="同一段加法代码，为什么得到两个和"><span><b>图 176</b>同一段加法代码，为什么得到两个和<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="24-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-24-3">收起讲解</button></div><ol id="notes-24-3">
 <li><strong>创建第一份</strong>　第一份结构体保存 add_env 的函数地址，也把整数七复制了进去。创建函数离开后，这份整数依然可用。</li>
 <li><strong>创建第二份</strong>　另一次调用复制九十九，代码字段却仍然指向 add_env。两份结构体可以分别带着不同的第一个参数。</li>
 <li><strong>调用第一份</strong>　先读 a 的环境字段，把七当作第一个参数，再把调用给出的二作为第二个参数，送进加法函数。</li>
 <li><strong>再调用第二份</strong>　函数使用的指令相同，调用给的二也相同。换成 b 以后第一个参数变成九十九，返回值便是一百零一。</li>
 </ol>
-</div></section><div class="trial practice workbench" id="closures" role="group" aria-labelledby="closures-heading" hidden>
+</div>
+<h3>闭包里只放一个数，够不够</h3>
+<p>现在把“给任意数加 7”改成“每调一次就加 1，并且能随时查看已经加到几”。给读者两个操作，inc 先递增再交回新值，get 只读取当前值。拿两套这样的操作，第一套叫 A，从 0 起步，第二套叫 B，从 10 起步。要求 A 的两个操作始终看见同一个整数，B 也一样，而 A 与 B 互不影响。先动手填下面这张纸，第四行先别急着写。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>做哪件事</th>
+<th style="text-align:right">A 中的整数</th>
+<th style="text-align:right">B 中的整数</th>
+<th style="text-align:right">这次交回</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>刚创建</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">暂无</td>
+</tr>
+<tr>
+<td>A.inc</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>A.inc</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>A.get</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>B.get</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">10</td>
+</tr>
+</tbody>
+</table></div>
+<p>若沿用 Adder 的做法，各给 A.inc 和 A.get 复制一份 0，就有两个不同的整数。即使让 A.inc 每次都能改到它自己的那一份，A.get 也只会看到 0。若更进一步，把整个计数器结构作为参数按值传进去，inc 只改形参中的数，连下一次 inc 都可能又从 0 开始。希望多次调用能通过同一个位置互相传递变化，就要明确这个位置归谁所有，谁能指到它。</p>
+<p>画法很简单。在纸中央写两只格 x 和 y，里面填 0 和 10。左面写 A.inc、A.get，两根箭头都画到 x。右面写 B.inc、B.get，两根箭头都画到 y。现在遮住格子里的数字，比较两次不同的共享。A.inc 与 B.inc 用同一个操作，所以可以指向同一段代码，但它们改的是不同的格。A.inc 和 A.get 执行不同的代码，却要指向同一格。代码是否相同，不能帮我们决定两份数据该不该共享。</p>
+<h3>用标准 C 做出两组计数操作</h3>
+<p>下面三个代码块依次拼在一起，保存为 <code>counter.c</code>。第一个代码块描述接口和具体动作。Cell 是可以被读写的一格。Closure 的 code 字段是函数指针，调用它时传入指向 Cell 的指针，接回一个 int。若不习惯这种声明，从 code 向外读，先看紧贴它的 <code>*</code>，再看右边圆括号里的参数类型，最后看最左边的结果类型。env 保存要交给这段代码的对象地址。Pair 把一个递增操作和一个读操作捆在一起，便于调用者一次取得两者。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span> <span class="hljs-type">int</span> value; } Cell;
+<span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span>
+    <span class="hljs-type">int</span> (*code)(Cell *);
+    Cell *env;
+} Closure;
+<span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span> Closure inc, get; } Pair;
+
+<span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">inc</span><span class="hljs-params">(Cell *p)</span> { <span class="hljs-keyword">return</span> ++p-&gt;value; }
+<span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">get</span><span class="hljs-params">(Cell *p)</span> { <span class="hljs-keyword">return</span> p-&gt;value; }
+
+Pair <span class="hljs-title function_">bind_pair</span><span class="hljs-params">(Cell *p)</span> {
+    <span class="hljs-keyword">return</span> (Pair){ {inc, p}, {get, p} };
+}
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">invoke</span><span class="hljs-params">(Closure f)</span> {
+    <span class="hljs-keyword">return</span> f.code(f.env);
+}</code></pre></div>
+<p>先跟踪 <code>bind_pair(&amp;x)</code>。形参 p 接到 x 的地址，第一对花括号内部把 inc 的地址和 p 放进第一个 Closure，第二对把 get 的地址和同一个 p 放进第二个 Closure。这里将函数名用作初始化表达式，会得到相应的函数指针。bind_pair 返回后形参 p 自己就结束了。两个 env 字段里抄的是 p 保存的内容，即 x 的地址。它们都没有拿走形参 p 自己的地址。只要 x 仍存活，沿这两个字段都能找到它。</p>
+<p>再看 invoke。它收到一个按值复制来的 Closure，复制了一个函数指针和一个对象指针。对 <code>invoke(a.inc)</code>，把这两处一项一项代进去，得到 <code>inc(&amp;x)</code>。函数体内 <code>p-&gt;value</code> 与 <code>(*p).value</code> 指向同一字段。前缀的自增先把旧整数加一，写回，再交出新整数。复制给 invoke 的临时 Closure 消失以后，改动仍留在调用者的 x 中。这里所有递增都假定 int 可以容纳结果。</p>
+<p>第二个代码块是这次实验的实际使用者。约定 out 指向四个可写的 int。每一行做一次调用，按次序写下答案。若把几个调用塞进一次打印函数的实参列表，实参的求值次序未必是你希望观察的那一个。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">void</span> <span class="hljs-title function_">sample</span><span class="hljs-params">(<span class="hljs-type">int</span> out[<span class="hljs-number">4</span>])</span> {
+    Cell x = {<span class="hljs-number">0</span>}, y = {<span class="hljs-number">10</span>};
+    Pair a = bind_pair(&amp;x);
+    Pair b = bind_pair(&amp;y);
+    out[<span class="hljs-number">0</span>] = invoke(a.inc);
+    out[<span class="hljs-number">1</span>] = invoke(a.inc);
+    out[<span class="hljs-number">2</span>] = invoke(a.get);
+    out[<span class="hljs-number">3</span>] = invoke(b.get);
+}</code></pre></div>
+<p>最后让程序自己查答案。C 的 <code>&amp;&amp;</code> 要求四项都相符才得到真，前面的 <code>!</code> 把真变成 0，作为这里表示成功的退出状态。若一项不符，程序就返回 1。到 main 开始比较时，sample 中的 x、y 已结束，out 保存的四个整数仍属于 main。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> {
+    <span class="hljs-type">int</span> out[<span class="hljs-number">4</span>];
+    sample(out);
+    <span class="hljs-keyword">return</span> !(out[<span class="hljs-number">0</span>] == <span class="hljs-number">1</span> &amp;&amp; out[<span class="hljs-number">1</span>] == <span class="hljs-number">2</span> &amp;&amp;
+             out[<span class="hljs-number">2</span>] == <span class="hljs-number">2</span> &amp;&amp; out[<span class="hljs-number">3</span>] == <span class="hljs-number">10</span>);
+}</code></pre></div>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>cc -std=c11 -O0 counter.c -o counter
+./counter
+<span class="hljs-built_in">echo</span> $?</code></pre></div>
+<p>先核对结果 0。然后从原程序出发，一次只在 <code>Pair b = bind_pair(&amp;y);</code> 之后插入下表中的一行。先按纸上的箭头算新结果，再重编译运行。两次修改都只是让读操作换个方向，四次调用的代码入口没变。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>插入的一行</th>
+<th>out 里的四个整数</th>
+<th>第一次不同在何处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不插入</td>
+<td>1，2，2，10</td>
+<td>都相同</td>
+</tr>
+<tr>
+<td><code>Cell z = {0}; a.get.env = &amp;z;</code></td>
+<td>1，2，0，10</td>
+<td>A 的写者修改了 x，读者却在看 z</td>
+</tr>
+<tr>
+<td><code>a.get.env = &amp;y;</code></td>
+<td>1，2，10，10</td>
+<td>A 的读者跑到了 B 的位置</td>
+</tr>
+</tbody>
+</table></div>
+<p>后两种都能通过 C 的类型检查。两种改法里的 env 各自指向一个仍然存活的 Cell，读取有定义，但读到的是另一个对象。若把两组初值都设为 0，又在任何递增之前只各读一次，就会得到一组区分能力很弱的测试。先改其中一个对象，再分别读两边，才能有把握看清线路。想把两个失败分开，还要比较第三项究竟是 0 还是 10，单看退出状态只有一个 1。</p>
+<div class="walk" id="walk-24-deep-cells">
+<h3>把四个操作接到两格计数上</h3>
+<p>让每个操作旁边都保留一根指向环境的箭头。实线表示会改值，虚线只读。沿本步的粗箭头操作，下面按发生次序抄下每次的返回值。</p>
+<p><button id="map-24-deep-cells" class="plate" type="button" data-zoom aria-label="放大插图 · 把四个操作接到两格计数上"><img width="760" height="404" src="assets/images/24-walk-deep-cells.svg" alt="把四个操作接到两格计数上"><span><b>图 177</b>把四个操作接到两格计数上<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="24-deep-cells"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-24-deep-cells">收起讲解</button></div><ol id="notes-24-deep-cells">
+<li><strong>接好两组指针</strong>　四根箭头只有两个终点。先核对同组的递增与读取指向同一格，再看两组的目标彼此分开。</li>
+<li><strong>第一次 A.inc</strong>　沿实线去 x，读取原来的零，加一后写回这一格。第一个输出位置记下新值 1。</li>
+<li><strong>第二次 A.inc</strong>　上次调用已经返回，x 留在 sample 中。再沿同一根箭头，读到的起点是 1，这次交回 2。</li>
+<li><strong>现在 A.get</strong>　换用只读取数值的代码。它持有的环境指针仍通向 x，因而读到两次递增以后的整数。</li>
+<li><strong>最后 B.get</strong>　沿另一条虚线去 y。两个 get 执行同一段代码，结果却由各自的环境决定。把四个输出连起来复查。</li>
+</ol>
+</div>
+<h3>看 LLVM 怎样把两根指针送到同一次调用</h3>
+<p>把 counter.c 恢复到最初的版本。下面是 Clang 18.1.8 在和第 23 章相同的小端 AArch64 目标上的观察。先看汇编输出，再沿 IR 回到 C 的两个字段。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang -target aarch64-unknown-linux-gnu -ffreestanding -std=c11 -O1 -S counter.c -o -
+clang -target aarch64-unknown-linux-gnu -ffreestanding -std=c11 -O1 -S -emit-llvm counter.c -o -</code></pre></div>
+<p>先搜 <code>invoke:</code>。本次得到的函数体只有三条指令。</p>
+<div class="listing"><div><span>AArch64</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">mov</span> <span class="hljs-built_in">x2</span>, <span class="hljs-built_in">x0</span>
+<span class="hljs-keyword">mov</span> <span class="hljs-built_in">x0</span>, <span class="hljs-built_in">x1</span>
+<span class="hljs-keyword">br</span>  <span class="hljs-built_in">x2</span></code></pre></div>
+<p>对 <code>invoke(a.inc)</code>，把调用边界上 x0 里的函数地址写成 C，把 x1 里的格子地址写成 X。这里 C 和 X 只是用来区分地址的记号，C 不代表某个固定的数。要直接进入 inc，按它自己的调用约定，唯一的参数 <code>Cell *p</code> 应当出现在 x0。当前 x0 却还装着下一步要去的地方。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>x0</th>
+<th>x1</th>
+<th>x2</th>
+<th>尚未解决的事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>刚进入</td>
+<td>C</td>
+<td>X</td>
+<td>不依赖</td>
+<td>把 X 送进 x0，又别丢掉 C</td>
+</tr>
+<tr>
+<td>第一句后</td>
+<td>C</td>
+<td>X</td>
+<td>C</td>
+<td>C 已有备份</td>
+</tr>
+<tr>
+<td>第二句后</td>
+<td>X</td>
+<td>X</td>
+<td>C</td>
+<td>inc 的参数已就位</td>
+</tr>
+<tr>
+<td>第三句</td>
+<td>X</td>
+<td>X</td>
+<td>C</td>
+<td>转到 C 对应的代码入口</td>
+</tr>
+</tbody>
+</table></div>
+<p>第 23 章参数轮换里的临时寄存器又出现了。若调换前两句，x2 得到的是 X，连目标函数是谁都无法从原来的位置恢复。这里用 br 按寄存器里的地址跳转，不为自己再写一份返回地址。invoke 在被选中的函数返回之后没有其他计算，还能沿用进入 invoke 时收到的返回去处。被选中的函数最后把结果放进 w0，直接交给 invoke 的调用者。若把最后一行 C 改成 <code>return f.code(f.env) + 1;</code>，这条三指令路径就遗漏了还要做的加法。</p>
+<p>再看 IR。先找类型 <code>%struct.Closure = type { ptr, ptr }</code> 和 bind_pair 中的几条 store。第一处保存 <code>@inc</code>，跟着保存参数带来的指针。到第二个 Closure 又保存 <code>@get</code> 和<strong>同一个</strong>参数指针。在这个目标上每个指针占八字节，Pair 的四个字段从偏移 0、8、16、24 开始。第一和第三处不同，第二和第四处相同。bind_pair 在 IR 里返回 void 也不用惊讶。注意带 <code>sret(%struct.Pair)</code> 的形参，它指向调用者提供的结果存放处。C 里的返回值由函数填入这里。不能因为结果类型写 void 就断言两个操作都没交出去。</p>
+<p>接着找 <code>@invoke</code> 的定义。省略函数属性和调用点的属性组编号，关键指令如下。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">define</span> <span class="hljs-type">i32</span> <span class="hljs-title">@invoke</span>([<span class="hljs-number">2</span> <span class="hljs-keyword">x</span> <span class="hljs-type">i64</span>] <span class="hljs-variable">%0</span>) {
+  <span class="hljs-variable">%2</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">extractvalue</span> [<span class="hljs-number">2</span> <span class="hljs-keyword">x</span> <span class="hljs-type">i64</span>] <span class="hljs-variable">%0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span>
+  <span class="hljs-variable">%3</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">inttoptr</span> <span class="hljs-type">i64</span> <span class="hljs-variable">%2</span> <span class="hljs-keyword">to</span> <span class="hljs-type">ptr</span>
+  <span class="hljs-variable">%4</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">extractvalue</span> [<span class="hljs-number">2</span> <span class="hljs-keyword">x</span> <span class="hljs-type">i64</span>] <span class="hljs-variable">%0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span>
+  <span class="hljs-variable">%5</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">inttoptr</span> <span class="hljs-type">i64</span> <span class="hljs-variable">%4</span> <span class="hljs-keyword">to</span> <span class="hljs-type">ptr</span>
+  <span class="hljs-variable">%6</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">tail</span> <span class="hljs-keyword">call</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%3</span>(<span class="hljs-type">ptr</span> noundef <span class="hljs-variable">%5</span>)
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%6</span>
+}</code></pre></div>
+<p><a href="https://releases.llvm.org/18.1.8/docs/LangRef.html#extractvalue-instruction">extractvalue</a> 是从已经有的聚合值里选出一项。这里 <code>[2 x i64]</code> 表示作为形参传进来的两个 64 位分量。逐项取出，再用 inttoptr 转回指针，得到指向代码的 <code>%3</code> 和指向环境的 <code>%5</code>。这是本次目标的传参形式，C 代码没有要求程序员把函数指针和对象指针都改成整数。两个结果都写作 ptr，仍得看使用位置。<code>%3</code> 在调用的参数括号前，给出跳转目标，<code>%5</code> 在括号里，给出交过去的参数。</p>
+<p>对照 <a href="https://releases.llvm.org/18.1.8/docs/LangRef.html#call-instruction">call 指令的说明</a>，这里的 tail 标记允许工具利用尾调用机会。要确认机器上到底生成了什么，仍得回到刚才的 br。最后搜 <code>@sample</code>，在这一份优化结果中连这几次间接调用都看不到，只剩四个输出位置分别写入 1、2、2、10。调用目标和两份环境在 sample 内足够明确，编译器已能算出结果。单独编译的 invoke 还要接受别处传来的闭包，不能只凭 sample 中的四次使用就固定它的入口地址。</p>
+</section><div class="trial practice workbench" id="closures" role="group" aria-labelledby="closures-heading" hidden>
   <h3 id="closures-heading">谁在使用同一份计数器？</h3>
   <div class="bench-setup"></div>
   <div class="bench-picture"></div>
@@ -138,12 +556,43 @@
 
 <section id="s4" data-label="24.4 逃逸意味着存放位置要再考虑一次"><h2>24.4 逃逸意味着存放位置要再考虑一次</h2>
 <p>如果一个局部量只供当前函数使用，它可能完全留在寄存器里。被内层引用时，一种保守实现会把它放进可通过静态链寻址的帧。若保存该引用的函数值还能在外层返回后被调用，就要让需要的那部分数据存活得更久。可复制不可变值，也可提升共享环境的寿命。判断“能否超出当前活动使用”与“选用哪种存储方式”应分开，看到取地址就一律堆分配常常过于保守。</p>
+<h3>把同一根箭头向外多带一层</h3>
+<p>回到 sample，先画三条按时间延伸的线。最上面是 main 的 out，中间是 sample 的 x，最下面是 bind_pair 的 p。因为多次调用 bind_pair 的活动各自独立，图上只考察为 A 配对的那一次。p 那一段最短。它结束后，sample 还要用 x 做四次操作中的前三次。x 那一段结束时，main 的 out 仍要供比较。判断一个指针能否在某时使用，请拿使用时刻去对照它<strong>指向的对象</strong>的那条线。</p>
+<p>做一次看似方便的改写。让一个函数在自己内部定义 <code>Cell x = {0};</code>，最后执行 <code>return bind_pair(&amp;x);</code>。调用者倒是得到了一份 Pair，两份 Closure 的 env 字段却依赖那格已经结束的 x。按值返回 Pair 只能复制它自己的字段，不能自动把字段所指向的整个对象也挪出去。这里停在检查生命周期这一步，不要去运行一个读写失效对象的版本，再拿偶然结果证明做法正确。</p>
+<p>同样是从一个函数返回 Pair，bind_pair 为何能用？画一条竖线标出 bind_pair 返回的时刻，向上看 x 是否还在。原来的 x 由 sample 提供，越过这条线之后仍然存活。若还需要让 Pair 离开 sample，可以把格子再移到更外层，由 main 准备，再把地址传进来。这种方案适合调用者知道要留几组、各组要用多久的情形。它已经解决了跨一次甚至多次返回的问题，完全可以不申请堆内存。</p>
+<div class="walk" id="walk-24-deep-life">
+<h3>跨过一次返回，还能访问哪一格</h3>
+<p>把活动按进入、离开的先后画成横线，横向只表示事件次序。线的两个端点是创建和结束。检查某个时刻能不能读，先看那个对象的线是否还在。</p>
+<p><button id="map-24-deep-life" class="plate" type="button" data-zoom aria-label="放大插图 · 跨过一次返回，还能访问哪一格"><img width="760" height="404" src="assets/images/24-walk-deep-life.svg" alt="跨过一次返回，还能访问哪一格"><span><b>图 178</b>跨过一次返回，还能访问哪一格<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="24-deep-life"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-24-deep-life">收起讲解</button></div><ol id="notes-24-deep-life">
+<li><strong>main 准备输出区</strong>　调用 sample 时，外面的数组 out 已经有了存放位置。此刻还没有四个算好的答案。</li>
+<li><strong>sample 创建计数</strong>　第一组计数的格子属于 sample。这条线在 main 之内开始，和 out 不是同一个对象。</li>
+<li><strong>给 A 创建闭包</strong>　这里只画第一次 bind_pair。它的形参 p 也有一段生存期。返回时把这根指针的内容复制给两个操作。</li>
+<li><strong>配对函数已经返回</strong>　到第一条虚线，p 那条短线已经停止。A 的操作虽然仍用着 x 的地址，却无须读已结束的 p。</li>
+<li><strong>sample 交回结果</strong>　到第二条虚线，main 可以比较保存在 out 中的四个整数。不能再要求从 x 的地址读取原来的计数。</li>
+</ol>
+</div>
+<h3>给一份共享单元安排最后一次使用</h3>
+<p>假定调用者事先不知道会保留多少个计数器。另一种 C 设计是在创建时为每组从堆上申请一只 Cell，成功后初始化，再交给 bind_pair。失败时要先报告失败，不能把空指针交给后面的 inc。接着约定一位管理者保管申请到的原始指针，其余 Closure 只借用。管理者要等所有可能访问它的使用者都结束，才释放一次。试着在 A 的第一次递增和第二次递增之间释放，后面的递增和读取都会失效。若 A.inc 和 A.get 各自在用完时释放自己手里的指针，同一次申请又会被释放两次。</p>
+<p>画图时可以只给所有者的箭头加一颗星，普通箭头只表示能访问。<strong>能找到某一格和负责释放这一格是两个问题。</strong> 若所有权很难人工约定，还可以把共享关系交给<a href="51.html">第 51 章</a>的管理办法处理。引用计数需要把哪些引用算在内、环怎样处理，都有额外条件。也可以从仍能使用的根出发找可达对象。两种都不能让已经失效的局部地址重新变得有效。</p>
+<p>同一段数据“逃逸”到了哪里，需要指明相对于哪个边界。环境指针跟着返回结果从 bind_pair 交给 sample，确实跨出了 bind_pair。x 本身属于 sample，原程序没有把指向 x 的指针交到 sample 的调用者手上。最终越过那层边界的是四个已经算出来的整数。说“看到一次返回就要把局部量全放进堆里”会漏掉这层区别。</p>
+<h3>链接一整层，还是只带需要的格子</h3>
+<p>最后比较两种实现。假想一个外层活动里既有计数，也有只在创建时用的很大一张临时表。把闭包直接连到装着两者的环境，创建时只要填一根指针，若整个环境必须保留，那张表也可能跟着活很久。另一种做法是只把计数放进一只独立的共享单元，让两个闭包直接指向它，临时表用完即可离开。若定义要求共享更新，就不能为了缩小环境，给两个闭包各抄一个独立整数。</p>
+<p>按一个简化模型算账。若需要保留 k 个不可变的固定宽度整数，把它们直接写进一个新环境要写 k 个字段，以后按固定偏移就可访问。若只放一根指向既有环境的指针，填入这根指针只需一次写，访问时却可能要先沿几级父链接，还得安排既有环境活到最后一次使用。前者是否真的要复制，后者能否把共同的寻址提出来，都得根据使用现场判断。读<a href="53.html">第 53 章</a>时可把问题接下去，先列出真正需要的自由变量，再为每个字段决定留数值还是留共享位置。</p>
+<p>下一章要把一段函数切成<a href="25.html">基本块</a>。请带着 invoke 的三条实测指令过去。顺着 mov 走到 br，当前函数内已经没有下一条必然执行的指令。代码究竟转到 inc 还是 get，要看进来时提供的那个值。把执行会去哪里和访问会到达哪块数据分开，正是画对那张图的第一步。</p>
 </section>
 <section id="s5" data-label="练习"><h2>练习</h2>
 <ol>
 <li>read(0) 的动态调用者是谁？找到 x 要沿几次静态链？</li>
 <li>深度 3 的函数访问深度 1 的变量，再调用其可见的深度 2 函数，分别要走几步？</li>
 <li>两个闭包各复制初值 0，其中一个执行两次递增。另一个将读出多少？怎样满足共享语义？</li>
+<li><strong>区分两种改动。</strong> 沿用章首伪代码，先把 caller 中的局部 x 改成 11。再单独试一次，把 read 的定义挪进 caller，放在它声明 x 之后，局部值仍用 99。两次都让 outer 收到 7。各自给出 read(0) 中 x 的绑定、静态链步数和读数。</li>
+<li><strong>从地址回推。</strong> 沿用 top 的四层布局，leaf 要直接读 z 和 t，再递归调用自己一次。分别写出从 680 开始要查的各个链接槽和访问变量的最终地址。递归的新调用应收到哪个环境地址？假定已另设终止条件。</li>
+<li><strong>传递过程参数。</strong> 在 <code>run(leaf)</code> 的例子中，若 run 也有一个值为 30 的局部 y，leaf 的 <code>y + show()</code> 结果会改变吗？若只给 run 传 800 作为两个函数共用的父环境，哪一次沿链会先出错？</li>
+<li><strong>查找少保存的一项。</strong> 只有一张展示表，深度 0 的甲、乙、丙依次递归进入，x 依次为 7、12、20。丙返回后乙读一次 x，乙返回后甲再读一次。若错误地给深度 0 只配一只公共备份槽，在表项更新、恢复的哪一步第一次丢失仍然需要的地址？写出正确的表项序列。</li>
+<li><strong>换一条箭头。</strong> sample 里先后做 <code>invoke(a.inc)</code>、<code>invoke(b.inc)</code>、<code>invoke(a.get)</code>、<code>invoke(b.get)</code>。先沿原来的四根箭头求结果，再只令 <code>b.inc.env = &amp;x;</code>，从原初值重新开始。哪一步能最早查出这次接错？</li>
+<li><strong>沿寄存器复核。</strong> 把 <code>invoke(a.inc)</code> 换成 <code>invoke(b.inc)</code>，再单独换成 <code>invoke(a.get)</code>。每次都从同一初态出发。逐项说明刚进入 invoke 时 x0、x1 各是什么，执行 br 前 x2、x0 又各是什么。三次中哪些共享代码，哪些共享环境？</li>
+<li><strong>检查生存期。</strong> 某函数收下指向调用者一格计数的 p，得到 <code>Pair a = bind_pair(p);</code>，又执行 <code>Pair b = a;</code>，返回 b。调用者还在原作用域里，能否通过 b 递增原来的数？若把参数改为一份按值传来的 Cell v，再把调用改成 <code>bind_pair(&amp;v)</code>，按值复制 b 两次能否挽救？给出一种无须在堆上分配的修正。</li>
 </ol>
 <details>
 <summary>解答</summary>
@@ -151,6 +600,13 @@
 <li>动态调用者是 read(1)。查 x 只走一次到 outer(7)。</li>
 <li>查变量走 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">3-1=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> 步。调用时要传深度 1 的父环境，也是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>−</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">3-2+1=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> 步。前者随后读取变量，后者仅传递环境引用。</li>
 <li>复制时另一份仍为 0，共享语义要求 2。让两个环境字段都保存对同一单元的引用，并让该单元活到最后一次可能使用之后。</li>
+<li>第一次只改了 ② 的值，read 仍直接写在 outer 中，读的是 ①。从 read 的深度 1 到 outer 的深度 0 走一步，得到 7。第二次从 read 的深度 2 到 caller 的深度 1 也是一步，链接目标却换成 caller 的这次活动，读取 ② 得到 99。只写“都走一步”并没有指出两根链接分别通向谁。</li>
+<li>读 z 依次查 680、720、760 开头的槽，分别取到 720、760、800，在 808 读 7。读 t 只查 680 就取到 720，在 728 读 5。leaf 递归时，新活动与原活动在源码中处于同一深度 3，父环境仍是深度 2 的 inside。因此只查 680，交给下一层 720，不传 t 的地址 728，也不传本层 680。</li>
+<li>run 不是 leaf 的词法祖先。leaf 的 y 仍是 middle 中的 8，show 得 7，合计 15。传给 run 自己的 800 是对的。若把给 leaf 的配套地址也设成 800，leaf 创建时父链接就装错了，读 y 的第一步会取到 top 而非 inside。不能再沿这个错地址继续推出一个可靠读数。</li>
+<li>正确做法下 D[0] 经过 ∅、甲、乙、丙、乙、甲、∅，两次读到 12、7。公共备份在进入甲、乙时先后写入 ∅ 和甲。进入丙时把甲改写成乙，就丢失了乙将来要恢复的甲。丙退出时还能恢复乙，因而第一次读取会通过。乙退出时该恢复甲，却只能再次取到乙，指向即将结束的活动。</li>
+<li>原来两格各加一次，交回 1、11、1、11。改后第一次给 x 加一，第二次虽然从 B 取代码，也给 x 再加一次，y 仍为 10。两次读取依次取到 2、10，所以序列是 1、2、2、10。第二次返回时就有 11 与 2 的差异，无须等读操作。</li>
+<li>对 A.inc，入口 (x0,x1) 为 (inc 的代码地址，x 的地址)，跳转前 (x2,x0) 仍按这个次序保存两者。B.inc 把第二项换成 y 的地址，第一项相同。A.get 把第一项换成 get 的代码地址，第二项仍是 x 的地址。中转的两条 mov 不改变地址本身。前两次共享代码，第一次和第三次共享环境。</li>
+<li>原来可以。返回 b 时局部的 a、b 和参数 p 都结束了，调用者拿到的结果仍保存着指向自己那格计数的地址，调用时它还有效。改为按值传 v 后，指针指向的是被调用者的那份参数对象，它在函数返回时已经结束。再复制几次地址也不延长目标对象的寿命。可以仍由调用者留一格，传其地址，由创建函数只填写代码和环境字段。另一种选择是把所有操作都挪回 v 的生存期内完成，只把算出的整数交回。</li>
 </ol>
 </details>
 <p><strong>来源</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch7.md">龙书 §7.3</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC6%E7%AB%A0-%E6%B4%BB%E5%8A%A8%E8%AE%B0%E5%BD%95.md">虎书第 6 章</a>和<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC15%E7%AB%A0-%E5%87%BD%E6%95%B0%E5%BC%8F%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E8%AF%AD%E8%A8%80.md">第 15 章</a>。</p>

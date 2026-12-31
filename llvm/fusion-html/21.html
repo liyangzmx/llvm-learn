@@ -107,7 +107,7 @@ Join   继续使用 ok</code></pre></div>
 <div class="walk" id="walk-21-1">
 <h3>真假两条路怎样交回一个整数</h3>
 <p>让指针 p 分别为空、指向负二和指向八。每次只沿一条路走。遇到写入 ok 的方框先记下结果，再看能否不经过另一处写入就抵达汇合点。</p>
-<p><button id="map-21-1" class="plate" type="button" data-zoom aria-label="放大插图 · 真假两条路怎样交回一个整数"><img width="760" height="404" src="assets/images/21-walk-1.svg" alt="真假两条路怎样交回一个整数"><span><b>图 145</b>真假两条路怎样交回一个整数<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-21-1" class="plate" type="button" data-zoom aria-label="放大插图 · 真假两条路怎样交回一个整数"><img width="760" height="404" src="assets/images/21-walk-1.svg" alt="真假两条路怎样交回一个整数"><span><b>图 149</b>真假两条路怎样交回一个整数<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="21-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-21-1">收起讲解</button></div><ol id="notes-21-1">
 <li><strong>先判空</strong>　空指针不允许拿来读整数。第一道判断失败就能确定整个条件为假，直接跳到写零的地方。</li>
 <li><strong>再试一个负数</strong>　指针有效才进入第二次判断。读到负二，仍然要写零。与上次抵达同一个位置，这次却真的读了内存。</li>
@@ -181,7 +181,7 @@ land.<span class="hljs-keyword">end</span>:
 <div class="walk" id="walk-21-deep-phi">
 <h3>到同一处汇合，先看刚从哪里来</h3>
 <p>让 p 先为空，再让它指向整数 8。每次只跟一条路径，到汇合处把另一边的纸条盖住。图里虚线跳过了中间的读取。</p>
-<p><button id="map-21-deep-phi" class="plate" type="button" data-zoom aria-label="放大插图 · 到同一处汇合，先看刚从哪里来"><img width="760" height="404" src="assets/images/21-walk-deep-phi.svg" alt="到同一处汇合，先看刚从哪里来"><span><b>图 146</b>到同一处汇合，先看刚从哪里来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-21-deep-phi" class="plate" type="button" data-zoom aria-label="放大插图 · 到同一处汇合，先看刚从哪里来"><img width="760" height="404" src="assets/images/21-walk-deep-phi.svg" alt="到同一处汇合，先看刚从哪里来"><span><b>图 150</b>到同一处汇合，先看刚从哪里来<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="21-deep-phi"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-21-deep-phi">收起讲解</button></div><ol id="notes-21-deep-phi">
 <li><strong>读入口判断</strong>　先看指针本身。入口不需要知道整数是什么。非空才有资格进入右边的读取，这里仍假定非空指针有效。</li>
 <li><strong>从入口直达</strong>　如果 p 为空，沿虚线直达。把刚才的块名 entry 写在手边。此时既没有读出整数，也还没有执行大于零的比较。</li>
@@ -357,7 +357,7 @@ Lc  c = 调用 C
 </table></div>
 <p>先只盯表里的一对大括号。第二行的 {1,4} 表示第 1 号和第 4 号指令上各有一个空格，两个空格都在等「左边整个与运算失败后去哪儿」。读到逻辑或，才知道失败时应当接着问 force。检查 force 的第一条恰在位置 5，于是把数字 5 分别写进这两个空格。填完后，正在等待最终假出口的就只剩第 6 号了。</p>
 <p><a href="16.html">第 16 章的综合属性</a>可以用来保存这些编号。左子树交出两张表，父节点填掉一部分缺口，再把其余编号往上交一层。每填一处就从待办表划掉相应编号，可以防止同一个空格被重复填写。</p>
-<p><button id="fig-29" class="plate" type="button" data-zoom aria-label="放大插图 · 越界时先转到 force 判断，取数处只能经下标检查进入"><img width="880" height="496" src="assets/images/21-short.svg" alt="越界时先转到 force 判断，取数处只能经下标检查进入"><span><b>图 147</b>短路逻辑的三道判断<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-29" class="plate" type="button" data-zoom aria-label="放大插图 · 越界时先转到 force 判断，取数处只能经下标检查进入"><img width="880" height="496" src="assets/images/21-short.svg" alt="越界时先转到 force 判断，取数处只能经下标检查进入"><span><b>图 151</b>短路逻辑的三道判断<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>取 i=n、force=1，访问的编号为 0、1、5、7、8。没有执行 2。若把 1 填到 8，就把整个左侧为假误当成整个表达式为假，丢掉了一次必要判断。每次合并列表前，先说出“这一批空位究竟在等待哪条路”。</p>
 <h3>亲手给跳转的空格编号</h3>
 <p>把上面九行伪代码抄在纸上。左边的行号别擦掉，下划线才是待写的内容。我们要填六个空，为什么没有 2 号？那条指令只负责读取，执行完就去下一行。0、3、5 号上的空格只承担条件为真时的跳转，条件失败就依次走进 1、4、6 号上的无条件跳转。这样每个待补的目标都能靠一个指令编号指明。若将来一条指令有两个空格，登记时就得把真假槽位也写上。</p>
@@ -377,7 +377,7 @@ Lc  c = 调用 C
 <div class="walk" id="walk-21-deep-patch">
 <h3>六处空格分别等谁给出目标</h3>
 <p>先只抄左列的指令编号。每次将一个入口的位置告诉还在等它的跳转。按右边目标分组复查，指向同一目标的两个空格未必挨在一起。</p>
-<p><button id="map-21-deep-patch" class="plate" type="button" data-zoom aria-label="放大插图 · 六处空格分别等谁给出目标"><img width="760" height="404" src="assets/images/21-walk-deep-patch.svg" alt="六处空格分别等谁给出目标"><span><b>图 148</b>六处空格分别等谁给出目标<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-21-deep-patch" class="plate" type="button" data-zoom aria-label="放大插图 · 六处空格分别等谁给出目标"><img width="760" height="404" src="assets/images/21-walk-deep-patch.svg" alt="六处空格分别等谁给出目标"><span><b>图 152</b>六处空格分别等谁给出目标<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="21-deep-patch"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-21-deep-patch">收起讲解</button></div><ol id="notes-21-deep-patch">
 <li><strong>发射下标判断</strong>　每条跳转只留一个空。左边是含有空格的指令号，右边将填入目的地。下标比较失败会顺序进入 1 号。</li>
 <li><strong>记录读数入口</strong>　2 号是读取，正是与的左边为真时要去的位置。读完又发射两次跳转，增加 3、4 两个空格。1 号仍在等。</li>
@@ -448,7 +448,7 @@ goto F</code></pre></div>
 <div class="walk" id="walk-21-deep-fall">
 <h3>真出口排在下一行，跳转应当去哪里</h3>
 <p>把两个出口在纸上的位置对换一下，输入仍取 2 和 3。实线箭头表示条件成立时跳走，虚线表示条件不成立时继续向下。</p>
-<p><button id="map-21-deep-fall" class="plate" type="button" data-zoom aria-label="放大插图 · 真出口排在下一行，跳转应当去哪里"><img width="760" height="404" src="assets/images/21-walk-deep-fall.svg" alt="真出口排在下一行，跳转应当去哪里"><span><b>图 149</b>真出口排在下一行，跳转应当去哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-21-deep-fall" class="plate" type="button" data-zoom aria-label="放大插图 · 真出口排在下一行，跳转应当去哪里"><img width="760" height="404" src="assets/images/21-walk-deep-fall.svg" alt="真出口排在下一行，跳转应当去哪里"><span><b>图 153</b>真出口排在下一行，跳转应当去哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="21-deep-fall"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-21-deep-fall">收起讲解</button></div><ol id="notes-21-deep-fall">
 <li><strong>先固定含义</strong>　目标是小于三时去 T，其他整数去 F。先写出两个测试值的答案，之后每种排法都必须与它们相符。</li>
 <li><strong>让 F 紧跟</strong>　左边把 F 紧挨着测试放下。输入 2 时跳过 F 去 T，3 不跳，直接进入 F。这里的 F 自己会结束。</li>
@@ -489,7 +489,7 @@ Done     继续</code></pre></div>
 <div class="walk" id="walk-21-4">
 <h3>continue 之后先到哪里</h3>
 <p>在四项数组的第二项停住。假设把非正数的分支写成 continue，试着沿 for 的循环边走一次。留意回到测试之前，下标有没有机会改变。</p>
-<p><button id="map-21-4" class="plate" type="button" data-zoom aria-label="放大插图 · continue 之后先到哪里"><img width="760" height="404" src="assets/images/21-walk-4.svg" alt="continue 之后先到哪里"><span><b>图 150</b>continue 之后先到哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-21-4" class="plate" type="button" data-zoom aria-label="放大插图 · continue 之后先到哪里"><img width="760" height="404" src="assets/images/21-walk-4.svg" alt="continue 之后先到哪里"><span><b>图 154</b>continue 之后先到哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="21-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-21-4">收起讲解</button></div><ol id="notes-21-4">
 <li><strong>来到第二项</strong>　第一项的 3 已经加进 sum。现在下标为 1，长度检查通过，可以安全地去读第二个元素。</li>
 <li><strong>这次跳过加法</strong>　负数不需要累加，执行 continue。它只跳过本轮余下的循环体，仍然要完成这次循环的步进。</li>
@@ -601,7 +601,7 @@ Done     继续</code></pre></div>
 <div class="walk" id="walk-21-deep-switch">
 <h3>进入同一个 switch，离开时有几条路</h3>
 <p>把 0、1、2、9 分别当作读到的整数。沿着上方的入口找出本轮会经过的每一次加法，最终所有路径都应到达步进。</p>
-<p><button id="map-21-deep-switch" class="plate" type="button" data-zoom aria-label="放大插图 · 进入同一个 switch，离开时有几条路"><img width="760" height="404" src="assets/images/21-walk-deep-switch.svg" alt="进入同一个 switch，离开时有几条路"><span><b>图 151</b>进入同一个 switch，离开时有几条路<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-21-deep-switch" class="plate" type="button" data-zoom aria-label="放大插图 · 进入同一个 switch，离开时有几条路"><img width="760" height="404" src="assets/images/21-walk-deep-switch.svg" alt="进入同一个 switch，离开时有几条路"><span><b>图 155</b>进入同一个 switch，离开时有几条路<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="21-deep-switch"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-21-deep-switch">收起讲解</button></div><ol id="notes-21-deep-switch">
 <li><strong>先备好出口</strong>　步进在循环体之外，还有一个加一百的动作在 switch 之后、步进之前。先把两者在纸上分开。</li>
 <li><strong>读到 0</strong>　沿着左边虚线随 continue 直接到步进。它没有执行加一百，下标仍然会更新。</li>
