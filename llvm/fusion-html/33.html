@@ -79,7 +79,7 @@
 <section id="s2" data-label="33.2 为什么要迭代边界"><h2>33.2 为什么要迭代边界</h2>
 <p>原程序中的 sum 只在 E、P 赋值。E 支配其余各点，所以边界为空。P 的边界包含 L，先在那里创建 <code>carry=φ(...)</code>。现在 L <strong>也成为一个定义点</strong>，它的边界有 H，故 H 还要创建 <code>s=φ(...)</code>。H 的边界又有 H，已经放过就停。若只处理一次初始定义集合，就会漏掉 H。</p>
 <p>把每次新生成的 φ 重新交给同一套边界规则。图中最后一个虚线请求已经处理过，不必再创建新名字。</p>
-<p><button id="fig-47" class="plate" type="button" data-zoom aria-label="放大插图 · 从 P 的 sum 定义走到边界 L，在这里引入 carry。L 作为新的定义点再引出 H 的 s，H 的边界回到自身，不重复插入。"><img width="880" height="420" src="assets/images/33-frontier.svg" alt="从 P 的 sum 定义走到边界 L，在这里引入 carry。L 作为新的定义点再引出 H 的 s，H 的边界回到自身，不重复插入。"><span><b>图 149</b>新放入的 φ 也是一个定义<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-47" class="plate" type="button" data-zoom aria-label="放大插图 · 从 P 的 sum 定义走到边界 L，在这里引入 carry。L 作为新的定义点再引出 H 的 s，H 的边界回到自身，不重复插入。"><img width="880" height="420" src="assets/images/33-frontier.svg" alt="从 P 的 sum 定义走到边界 L，在这里引入 carry。L 作为新的定义点再引出 H 的 s，H 的边界回到自身，不重复插入。"><span><b>图 158</b>新放入的 φ 也是一个定义<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>对 i 的原定义点为 E、L，只需在 H 放一个 φ。对 T 的临时值 v，边界也包含 H，但 H 入口不需要旧 v，下次 T 在读取 v 之前会自己重新定义。若在放置前查询活跃性，就能避免这条无用 φ。</p>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>对变量 x
     W = 原来定义 x 的块
@@ -155,7 +155,7 @@
 <div class="walk" id="walk-33-3">
 <h3>一边改名，一边填四个空格</h3>
 <p>只看 sum 这一份值。左边按支配树的访问顺序维护改名栈，右边给 H 和 L 的两条 φ 各留两格。每经过一条控制边，就把当时的栈顶抄进这条边对应的空格。</p>
-<p><button id="map-33-3" class="plate" type="button" data-zoom aria-label="放大插图 · 一边改名，一边填四个空格"><img width="760" height="404" src="assets/images/33-walk-3.svg" alt="一边改名，一边填四个空格"><span><b>图 150</b>一边改名，一边填四个空格<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-33-3" class="plate" type="button" data-zoom aria-label="放大插图 · 一边改名，一边填四个空格"><img width="760" height="404" src="assets/images/33-walk-3.svg" alt="一边改名，一边填四个空格"><span><b>图 159</b>一边改名，一边填四个空格<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="33-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-33-3">收起讲解</button></div><ol id="notes-33-3">
 <li><strong>离开 E</strong>　初值已经确定为零。沿 E 的控制边把零写在 H 的第一格，另一条来路还没处理，先让它空着。</li>
 <li><strong>经过 H 和 T</strong>　进入 H，把它的 φ 结果 s 压栈。T 没有重新给和赋值，所以从 T 直达 L 的那一格先填 s。</li>
@@ -175,7 +175,7 @@
 <p>假设一个初步方案让 R0 保存 s，R1 保存 v，分支读完 v 后仍把它留在 R1。进 P 时加法可以把结果写回 R1，进 L 时则希望 R1 装着 carry。取 s=3、v=5。若在 T 离开前就无条件做 <code>R1 ← R0</code>，本来该进 P 加 5，现在只剩两个 3 可加，得到 6。即使假定跳转方向已另行保存，结果仍然错了。</p>
 <p>拆边后，正数路径去 P，R1 得到 8，可以直接带进 L。若换成 v=−2，走新增的 Q，把 R0 中的 3 复制到 R1，再去 L。两条路径到达 L 时终于遵守同一个位置约定。<a href="45.html">第 45 章的复制合并</a>会进一步追问，哪些值从一开始就能放在同一只寄存器里，连这次搬运也省掉。</p>
 <p>右图只显示与复制有关的动作，P 原有的加法仍在复制之前执行。沿左右两条路各走一遍，每条来路应该只执行一次给 carry 的赋值。</p>
-<p><button id="fig-48" class="plate" type="button" data-zoom aria-label="放大插图 · T 有两个后继，L 有两个前驱。拆开 T 到 L 的临界边，新增 Q，仅在这条边上执行从 s 到 carry 的复制。"><img width="880" height="494" src="assets/images/33-critical.svg" alt="T 有两个后继，L 有两个前驱。拆开 T 到 L 的临界边，新增 Q，仅在这条边上执行从 s 到 carry 的复制。"><span><b>图 151</b>把复制放到它所属的控制边<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-48" class="plate" type="button" data-zoom aria-label="放大插图 · T 有两个后继，L 有两个前驱。拆开 T 到 L 的临界边，新增 Q，仅在这条边上执行从 s 到 carry 的复制。"><img width="880" height="494" src="assets/images/33-critical.svg" alt="T 有两个后继，L 有两个前驱。拆开 T 到 L 的临界边，新增 Q，仅在这条边上执行从 s 到 carry 的复制。"><span><b>图 160</b>把复制放到它所属的控制边<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>同一条边若有多个 φ，右边要读的都是写入前的旧值。假设两份复制为 <code>r1←r2</code>、<code>r2←r1</code>，初态 (3,8)。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -214,7 +214,7 @@
 <div class="walk" id="walk-33-5">
 <h3>把寄存器里的 3 和 8 对调</h3>
 <p>同一条边上有两份复制，两个来源都指向写入前的值。先试着按书写顺序做一遍，观察哪个数字消失了。再从同一初态重做，拿一个临时位置保住它。</p>
-<p><button id="map-33-5" class="plate" type="button" data-zoom aria-label="放大插图 · 把寄存器里的 3 和 8 对调"><img width="760" height="404" src="assets/images/33-walk-5.svg" alt="把寄存器里的 3 和 8 对调"><span><b>图 152</b>把寄存器里的 3 和 8 对调<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-33-5" class="plate" type="button" data-zoom aria-label="放大插图 · 把寄存器里的 3 和 8 对调"><img width="760" height="404" src="assets/images/33-walk-5.svg" alt="把寄存器里的 3 和 8 对调"><span><b>图 161</b>把寄存器里的 3 和 8 对调<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="33-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-33-5">收起讲解</button></div><ol id="notes-33-5">
 <li><strong>摆好两个旧值</strong>　目标是让 r1 收到旧的八，让 r2 收到旧的三。先给两个数各找一次目的地，暂时不要动它们。</li>
 <li><strong>直接覆盖会怎样</strong>　若把 r2 写进 r1，唯一的三立刻消失。接着再从 r1 读数就只能拿到八，两条复制无法完成交换。</li>

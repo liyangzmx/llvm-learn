@@ -26,7 +26,7 @@
     <div class="chapter-head"><a href="index.html#p2"><i data-i="back" aria-hidden="true"></i>第二篇　从字符到语法结构</a>
     <h1><span>第 11 章</span>FIRST、FOLLOW 与 LL 分析</h1>
     <p>只看下一个词能否确定产生式？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"11-4","title":"亲手填好预测表的 U 行","steps":[["摆好六个列名","U 有两种选择","先把六种可能的向前看排好。表里的数字将表示选用的规则号，在没查清以前先给每一格留个问号。"],["给乘号填规则五","U → * F U","若还要继续读一个因子，规则五必须从乘号开始。因此先只填乘号列，其他列暂时都不动。"],["寻找结束的条件","FOLLOW(U) = {−, ), $}","U 在项 T 的末尾。减号可以开始下一段减法，右括号和结束标记也能跟在项后面，所以三者都允许乘法链停下。"],["把空规则填进去","U → ε 用规则 6","对这三列选择空规则。这样做会移去待办的 U，却不会取走当前的减号、右括号或结束标记。"],["核对余下两格","v 和 ( 都报错","眼前若又是一个操作数或左括号，既没有乘号引出新因子，也没有合法的外层后继。横线表示出错。"]],"frames":[[["text",200,21,"乘法尾部 U",18],["box",200,67,300,40,"规则 5    U → * F U",false],["box",200,123,300,40,"规则 6    U → ε",false],["box",79.5,221,51,38,"v",false,18],["box",134.5,221,51,38,"(",false,18],["box",189.5,221,51,38,"−",false,18],["box",244.5,221,51,38,"*",false,18],["box",299.5,221,51,38,")",false,18],["box",354.5,221,51,38,"$",false,18],["text",32,273,"U",19],["box",79.5,273,51,41,"?",false,19],["box",134.5,273,51,41,"?",false,19],["box",189.5,273,51,41,"?",false,19],["box",244.5,273,51,41,"?",false,19],["box",299.5,273,51,41,"?",false,19],["box",354.5,273,51,41,"?",false,19]],[["text",200,21,"乘法尾部 U",18],["box",200,67,300,40,"规则 5    U → * F U",true],["box",200,123,300,40,"规则 6    U → ε",false],["box",79.5,221,51,38,"v",false,18],["box",134.5,221,51,38,"(",false,18],["box",189.5,221,51,38,"−",false,18],["box",244.5,221,51,38,"*",true,18],["box",299.5,221,51,38,")",false,18],["box",354.5,221,51,38,"$",false,18],["text",32,273,"U",19],["box",79.5,273,51,41,"?",false,19],["box",134.5,273,51,41,"?",false,19],["box",189.5,273,51,41,"?",false,19],["box",244.5,273,51,41,"5",true,19],["box",299.5,273,51,41,"?",false,19],["box",354.5,273,51,41,"?",false,19]],[["text",200,21,"乘法尾部 U",18],["box",200,67,300,40,"规则 5    U → * F U",false],["box",200,123,300,40,"规则 6    U → ε",false],["text",200,171,"外层可接   −   )   $",17,"teal"],["box",79.5,221,51,38,"v",false,18],["box",134.5,221,51,38,"(",false,18],["box",189.5,221,51,38,"−",true,18],["box",244.5,221,51,38,"*",false,18],["box",299.5,221,51,38,")",true,18],["box",354.5,221,51,38,"$",true,18],["text",32,273,"U",19],["box",79.5,273,51,41,"?",false,19],["box",134.5,273,51,41,"?",false,19],["box",189.5,273,51,41,"?",false,19],["box",244.5,273,51,41,"5",false,19],["box",299.5,273,51,41,"?",false,19],["box",354.5,273,51,41,"?",false,19]],[["text",200,21,"乘法尾部 U",18],["box",200,67,300,40,"规则 5    U → * F U",false],["box",200,123,300,40,"规则 6    U → ε",true],["text",200,171,"外层可接   −   )   $",17,"teal"],["box",79.5,221,51,38,"v",false,18],["box",134.5,221,51,38,"(",false,18],["box",189.5,221,51,38,"−",true,18],["box",244.5,221,51,38,"*",false,18],["box",299.5,221,51,38,")",true,18],["box",354.5,221,51,38,"$",true,18],["text",32,273,"U",19],["box",79.5,273,51,41,"?",false,19],["box",134.5,273,51,41,"?",false,19],["box",189.5,273,51,41,"6",true,19],["box",244.5,273,51,41,"5",false,19],["box",299.5,273,51,41,"6",true,19],["box",354.5,273,51,41,"6",true,19]],[["text",200,21,"乘法尾部 U",18],["box",200,67,300,40,"规则 5    U → * F U",false],["box",200,123,300,40,"规则 6    U → ε",false],["text",200,171,"外层可接   −   )   $",17,"teal"],["box",79.5,221,51,38,"v",true,18],["box",134.5,221,51,38,"(",true,18],["box",189.5,221,51,38,"−",false,18],["box",244.5,221,51,38,"*",false,18],["box",299.5,221,51,38,")",false,18],["box",354.5,221,51,38,"$",false,18],["text",32,273,"U",19],["box",79.5,273,51,41,"—",true,19],["box",134.5,273,51,41,"—",true,19],["box",189.5,273,51,41,"6",false,19],["box",244.5,273,51,41,"5",false,19],["box",299.5,273,51,41,"6",false,19],["box",354.5,273,51,41,"6",false,19],["text",200,320,"6 可以返回，横线没有合法动作",16,"muted"]]]},{"id":"11-5","title":"读完五个词，栈里还剩什么","steps":[["从起始符号出发","E 等待展开","栈里先放一个 E 和结束标记。输入还没动，接下来按 E、T、F 的顺序展开，才会在栈顶看到第一个 v。"],["匹配第一个 v","栈顶变成 U","按规则一、四、八展开，再匹配 v。接下来先问乘法尾部 U，能不能接下一个输入里的减号。"],["把减号留给 R","先用 6，再用 2","U 按规则六消失。R 接过同一个减号，按规则二展开。现在栈顶也是减号了，匹配后剩下一项 T 和尾部 R。"],["匹配第二个 v","U 这次看到乘号","再次从 T 展开到 F 并匹配第二个操作数。栈看起来和第一次读完 v 时一样，输入开头却换成了乘号。"],["完成乘法","匹配 * 和最后的 v","U 选规则五，先匹配乘号，再由 F 取到最后一个 v。余下的 U 仍要判断还有没有下一次乘法。"],["核对两个结束标记","规则 6、3，接受","输入已经结束，U 和 R 各自选空。栈和输入同时只剩结束标记，五个词都已匹配，可以接受。"]],"frames":[[["text",93,23,"栈顶在左",17],["text",296,23,"余下输入",17],["box",93,62,155,36,"E $",true,18],["box",296,62,155,36,"v−v*v$",true,18],["text",194,62,"1",15,"muted"]],[["text",93,23,"栈顶在左",17],["text",296,23,"余下输入",17],["box",93,62,155,36,"E $",false,18],["box",296,62,155,36,"v−v*v$",false,18],["text",194,62,"1",15,"muted"],["box",93,112,155,36,"U R $",true,18],["box",296,112,155,36,"−v*v$",true,18],["text",194,112,"2",15,"muted"],["line",194,78,194,97,true]],[["text",93,23,"栈顶在左",17],["text",296,23,"余下输入",17],["box",93,62,155,36,"E $",false,18],["box",296,62,155,36,"v−v*v$",false,18],["text",194,62,"1",15,"muted"],["box",93,112,155,36,"U R $",false,18],["box",296,112,155,36,"−v*v$",false,18],["text",194,112,"2",15,"muted"],["line",194,78,194,97,false],["box",93,162,155,36,"T R $",true,18],["box",296,162,155,36,"v*v$",true,18],["text",194,162,"3",15,"muted"],["line",194,128,194,147,true]],[["text",93,23,"栈顶在左",17],["text",296,23,"余下输入",17],["box",93,62,155,36,"E $",false,18],["box",296,62,155,36,"v−v*v$",false,18],["text",194,62,"1",15,"muted"],["box",93,112,155,36,"U R $",false,18],["box",296,112,155,36,"−v*v$",false,18],["text",194,112,"2",15,"muted"],["line",194,78,194,97,false],["box",93,162,155,36,"T R $",false,18],["box",296,162,155,36,"v*v$",false,18],["text",194,162,"3",15,"muted"],["line",194,128,194,147,false],["box",93,212,155,36,"U R $",true,18],["box",296,212,155,36,"*v$",true,18],["text",194,212,"4",15,"muted"],["line",194,178,194,197,true]],[["text",93,23,"栈顶在左",17],["text",296,23,"余下输入",17],["box",93,62,155,36,"E $",false,18],["box",296,62,155,36,"v−v*v$",false,18],["text",194,62,"1",15,"muted"],["box",93,112,155,36,"U R $",false,18],["box",296,112,155,36,"−v*v$",false,18],["text",194,112,"2",15,"muted"],["line",194,78,194,97,false],["box",93,162,155,36,"T R $",false,18],["box",296,162,155,36,"v*v$",false,18],["text",194,162,"3",15,"muted"],["line",194,128,194,147,false],["box",93,212,155,36,"U R $",false,18],["box",296,212,155,36,"*v$",false,18],["text",194,212,"4",15,"muted"],["line",194,178,194,197,false],["box",93,262,155,36,"U R $",true,18],["box",296,262,155,36,"$",true,18],["text",194,262,"5",15,"muted"],["line",194,228,194,247,true]],[["text",93,23,"栈顶在左",17],["text",296,23,"余下输入",17],["box",93,62,155,36,"E $",false,18],["box",296,62,155,36,"v−v*v$",false,18],["text",194,62,"1",15,"muted"],["box",93,112,155,36,"U R $",false,18],["box",296,112,155,36,"−v*v$",false,18],["text",194,112,"2",15,"muted"],["line",194,78,194,97,false],["box",93,162,155,36,"T R $",false,18],["box",296,162,155,36,"v*v$",false,18],["text",194,162,"3",15,"muted"],["line",194,128,194,147,false],["box",93,212,155,36,"U R $",false,18],["box",296,212,155,36,"*v$",false,18],["text",194,212,"4",15,"muted"],["line",194,178,194,197,false],["box",93,262,155,36,"U R $",false,18],["box",296,262,155,36,"$",false,18],["text",194,262,"5",15,"muted"],["line",194,228,194,247,false],["box",93,312,155,36,"$",true,18],["box",296,312,155,36,"$",true,18],["text",194,312,"6",15,"muted"],["line",194,278,194,297,true]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-11-4"><i data-i="list" aria-hidden="true"></i>亲手填好预测表的 U 行</a><a href="#walk-11-5"><i data-i="list" aria-hidden="true"></i>读完五个词，栈里还剩什么</a></details>
+    <script id="walk-data" type="application/json">[{"id":"11-deep-cycle","title":"同一条规则，首符号和后继往哪边送","steps":[["只放开始标记","S 的后继先有 $","这里 A 和 B 都不能省去，首符号与后继可以分开算。空集只表示目前还没找到证据。"],["第一轮看终结符","B 开头 b，A 后跟 t","B 有直接读 b 的一支。S 展开为 A t，所以不必等其他消息，A 的后面就可以记下 t。"],["第二轮互相传递","A 开头 b，B 后跟 t","A 展开为 B。问开头，就把 B 的 b 送给 A。问读完以后，就把 A 外面的 t 送给 B。"],["第三轮继续传","S 开头 b，后继不变","A 不可空，它的 b 现在送到 S。B 展开成 A 的那条规则也传回旧消息，没有新成员可添。"],["第四轮核对","本轮两张表都不变","所有传递线都已核对。即便 A 与 B 相互依赖，反复送来的 b 和 t 也只需要每处各存一份。"]],"frames":[[["text",200,23,"FIRST   能够开头的词",17,"muted"],["dot",54,72,21,"S",false,false,17],["box",54,123,67,34,"∅",false,18],["dot",199,72,21,"A",false,false,17],["box",199,123,67,34,"∅",false,18],["dot",344,72,21,"B",false,false,17],["box",344,123,67,34,"∅",false,18],["text",200,177,"FOLLOW   紧跟在外面的词",17,"muted"],["dot",54,226,21,"S",true,false,17],["box",54,277,67,34,"$",true,18],["dot",199,226,21,"A",false,false,17],["box",199,277,67,34,"∅",false,18],["dot",344,226,21,"B",false,false,17],["box",344,277,67,34,"∅",false,18],["line",12,154,388,154],["text",200,316,"S → A t     /     A → B     /     B → A 或 b",16]],[["text",200,23,"FIRST   能够开头的词",17,"muted"],["dot",54,72,21,"S",false,false,17],["box",54,123,67,34,"∅",false,18],["dot",199,72,21,"A",false,false,17],["box",199,123,67,34,"∅",false,18],["dot",344,72,21,"B",true,false,17],["box",344,123,67,34,"b",true,18],["text",200,177,"FOLLOW   紧跟在外面的词",17,"muted"],["dot",54,226,21,"S",false,false,17],["box",54,277,67,34,"$",false,18],["dot",199,226,21,"A",true,false,17],["box",199,277,67,34,"t",true,18],["dot",344,226,21,"B",false,false,17],["box",344,277,67,34,"∅",false,18],["line",12,154,388,154],["text",200,316,"S → A t     /     A → B     /     B → A 或 b",16]],[["text",200,23,"FIRST   能够开头的词",17,"muted"],["dot",54,72,21,"S",false,false,17],["box",54,123,67,34,"∅",false,18],["dot",199,72,21,"A",true,false,17],["box",199,123,67,34,"b",true,18],["dot",344,72,21,"B",false,false,17],["box",344,123,67,34,"b",false,18],["arrow",321,66,222,66,true],["text",271,53,"b",16,"teal"],["text",200,177,"FOLLOW   紧跟在外面的词",17,"muted"],["dot",54,226,21,"S",false,false,17],["box",54,277,67,34,"$",false,18],["dot",199,226,21,"A",false,false,17],["box",199,277,67,34,"t",false,18],["dot",344,226,21,"B",true,false,17],["box",344,277,67,34,"t",true,18],["arrow",222,220,321,220,true],["text",271,207,"t",16,"teal"],["line",12,154,388,154],["text",200,316,"S → A t     /     A → B     /     B → A 或 b",16]],[["text",200,23,"FIRST   能够开头的词",17,"muted"],["dot",54,72,21,"S",true,false,17],["box",54,123,67,34,"b",true,18],["dot",199,72,21,"A",false,false,17],["box",199,123,67,34,"b",false,18],["dot",344,72,21,"B",false,false,17],["box",344,123,67,34,"b",false,18],["arrow",321,66,222,66,false],["text",271,53,"b",16,"teal"],["arrow",222,79,321,79,false,true],["text",271,96,"已有",15,"muted"],["arrow",176,72,77,72,true],["text",126,57,"b",16,"teal"],["text",200,177,"FOLLOW   紧跟在外面的词",17,"muted"],["dot",54,226,21,"S",false,false,17],["box",54,277,67,34,"$",false,18],["dot",199,226,21,"A",false,false,17],["box",199,277,67,34,"t",false,18],["dot",344,226,21,"B",false,false,17],["box",344,277,67,34,"t",false,18],["arrow",222,220,321,220,false],["text",271,207,"t",16,"teal"],["arrow",321,233,222,233,false,true],["text",271,250,"已有",15,"muted"],["path","M80 226H170",false,true,false],["line",120,217,136,235,true],["line",120,235,136,217,true],["text",126,252,"t 挡住 $",15,"muted"],["line",12,154,388,154],["text",200,316,"S → A t     /     A → B     /     B → A 或 b",16]],[["text",200,23,"FIRST   能够开头的词",17,"muted"],["dot",54,72,21,"S",false,false,17],["box",54,123,67,34,"b",false,18],["dot",199,72,21,"A",false,false,17],["box",199,123,67,34,"b",false,18],["dot",344,72,21,"B",false,false,17],["box",344,123,67,34,"b",false,18],["arrow",321,66,222,66,false],["text",271,53,"b",16,"teal"],["arrow",222,79,321,79,false,true],["text",271,96,"已有",15,"muted"],["arrow",176,72,77,72,false],["text",126,57,"b",16,"teal"],["text",200,177,"FOLLOW   紧跟在外面的词",17,"muted"],["dot",54,226,21,"S",false,false,17],["box",54,277,67,34,"$",false,18],["dot",199,226,21,"A",false,false,17],["box",199,277,67,34,"t",false,18],["dot",344,226,21,"B",false,false,17],["box",344,277,67,34,"t",false,18],["arrow",222,220,321,220,false],["text",271,207,"t",16,"teal"],["arrow",321,233,222,233,false,true],["text",271,250,"已有",15,"muted"],["path","M80 226H170",false,true,false],["line",120,217,136,235,true],["line",120,235,136,217,true],["text",126,252,"t 挡住 $",15,"muted"],["line",12,154,388,154],["text",200,316,"S → A t     /     A → B     /     B → A 或 b",16]]]},{"id":"11-4","title":"亲手填好预测表的 U 行","steps":[["摆好六个列名","U 有两种选择","先把六种可能的向前看排好。表里的数字将表示选用的规则号，在没查清以前先给每一格留个问号。"],["给乘号填规则五","U → * F U","若还要继续读一个因子，规则五必须从乘号开始。因此先只填乘号列，其他列暂时都不动。"],["寻找结束的条件","FOLLOW(U) = {−, ), $}","U 在项 T 的末尾。减号可以开始下一段减法，右括号和结束标记也能跟在项后面，所以三者都允许乘法链停下。"],["把空规则填进去","U → ε 用规则 6","对这三列选择空规则。这样做会移去待办的 U，却不会取走当前的减号、右括号或结束标记。"],["核对余下两格","v 和 ( 都报错","眼前若又是一个操作数或左括号，既没有乘号引出新因子，也没有合法的外层后继。横线表示出错。"]],"frames":[[["text",200,21,"乘法尾部 U",18],["box",200,67,300,40,"规则 5    U → * F U",false],["box",200,123,300,40,"规则 6    U → ε",false],["box",79.5,221,51,38,"v",false,18],["box",134.5,221,51,38,"(",false,18],["box",189.5,221,51,38,"−",false,18],["box",244.5,221,51,38,"*",false,18],["box",299.5,221,51,38,")",false,18],["box",354.5,221,51,38,"$",false,18],["text",32,273,"U",19],["box",79.5,273,51,41,"?",false,19],["box",134.5,273,51,41,"?",false,19],["box",189.5,273,51,41,"?",false,19],["box",244.5,273,51,41,"?",false,19],["box",299.5,273,51,41,"?",false,19],["box",354.5,273,51,41,"?",false,19]],[["text",200,21,"乘法尾部 U",18],["box",200,67,300,40,"规则 5    U → * F U",true],["box",200,123,300,40,"规则 6    U → ε",false],["box",79.5,221,51,38,"v",false,18],["box",134.5,221,51,38,"(",false,18],["box",189.5,221,51,38,"−",false,18],["box",244.5,221,51,38,"*",true,18],["box",299.5,221,51,38,")",false,18],["box",354.5,221,51,38,"$",false,18],["text",32,273,"U",19],["box",79.5,273,51,41,"?",false,19],["box",134.5,273,51,41,"?",false,19],["box",189.5,273,51,41,"?",false,19],["box",244.5,273,51,41,"5",true,19],["box",299.5,273,51,41,"?",false,19],["box",354.5,273,51,41,"?",false,19]],[["text",200,21,"乘法尾部 U",18],["box",200,67,300,40,"规则 5    U → * F U",false],["box",200,123,300,40,"规则 6    U → ε",false],["text",200,171,"外层可接   −   )   $",17,"teal"],["box",79.5,221,51,38,"v",false,18],["box",134.5,221,51,38,"(",false,18],["box",189.5,221,51,38,"−",true,18],["box",244.5,221,51,38,"*",false,18],["box",299.5,221,51,38,")",true,18],["box",354.5,221,51,38,"$",true,18],["text",32,273,"U",19],["box",79.5,273,51,41,"?",false,19],["box",134.5,273,51,41,"?",false,19],["box",189.5,273,51,41,"?",false,19],["box",244.5,273,51,41,"5",false,19],["box",299.5,273,51,41,"?",false,19],["box",354.5,273,51,41,"?",false,19]],[["text",200,21,"乘法尾部 U",18],["box",200,67,300,40,"规则 5    U → * F U",false],["box",200,123,300,40,"规则 6    U → ε",true],["text",200,171,"外层可接   −   )   $",17,"teal"],["box",79.5,221,51,38,"v",false,18],["box",134.5,221,51,38,"(",false,18],["box",189.5,221,51,38,"−",true,18],["box",244.5,221,51,38,"*",false,18],["box",299.5,221,51,38,")",true,18],["box",354.5,221,51,38,"$",true,18],["text",32,273,"U",19],["box",79.5,273,51,41,"?",false,19],["box",134.5,273,51,41,"?",false,19],["box",189.5,273,51,41,"6",true,19],["box",244.5,273,51,41,"5",false,19],["box",299.5,273,51,41,"6",true,19],["box",354.5,273,51,41,"6",true,19]],[["text",200,21,"乘法尾部 U",18],["box",200,67,300,40,"规则 5    U → * F U",false],["box",200,123,300,40,"规则 6    U → ε",false],["text",200,171,"外层可接   −   )   $",17,"teal"],["box",79.5,221,51,38,"v",true,18],["box",134.5,221,51,38,"(",true,18],["box",189.5,221,51,38,"−",false,18],["box",244.5,221,51,38,"*",false,18],["box",299.5,221,51,38,")",false,18],["box",354.5,221,51,38,"$",false,18],["text",32,273,"U",19],["box",79.5,273,51,41,"—",true,19],["box",134.5,273,51,41,"—",true,19],["box",189.5,273,51,41,"6",false,19],["box",244.5,273,51,41,"5",false,19],["box",299.5,273,51,41,"6",false,19],["box",354.5,273,51,41,"6",false,19],["text",200,320,"6 可以返回，横线没有合法动作",16,"muted"]]]},{"id":"11-5","title":"读完五个词，栈里还剩什么","steps":[["从起始符号出发","E 等待展开","栈里先放一个 E 和结束标记。输入还没动，接下来按 E、T、F 的顺序展开，才会在栈顶看到第一个 v。"],["匹配第一个 v","栈顶变成 U","按规则一、四、八展开，再匹配 v。接下来先问乘法尾部 U，能不能接下一个输入里的减号。"],["把减号留给 R","先用 6，再用 2","U 按规则六消失。R 接过同一个减号，按规则二展开。现在栈顶也是减号了，匹配后剩下一项 T 和尾部 R。"],["匹配第二个 v","U 这次看到乘号","再次从 T 展开到 F 并匹配第二个操作数。栈看起来和第一次读完 v 时一样，输入开头却换成了乘号。"],["完成乘法","匹配 * 和最后的 v","U 选规则五，先匹配乘号，再由 F 取到最后一个 v。余下的 U 仍要判断还有没有下一次乘法。"],["核对两个结束标记","规则 6、3，接受","输入已经结束，U 和 R 各自选空。栈和输入同时只剩结束标记，五个词都已匹配，可以接受。"]],"frames":[[["text",93,23,"栈顶在左",17],["text",296,23,"余下输入",17],["box",93,62,155,36,"E $",true,18],["box",296,62,155,36,"v−v*v$",true,18],["text",194,62,"1",15,"muted"]],[["text",93,23,"栈顶在左",17],["text",296,23,"余下输入",17],["box",93,62,155,36,"E $",false,18],["box",296,62,155,36,"v−v*v$",false,18],["text",194,62,"1",15,"muted"],["box",93,112,155,36,"U R $",true,18],["box",296,112,155,36,"−v*v$",true,18],["text",194,112,"2",15,"muted"],["line",194,78,194,97,true]],[["text",93,23,"栈顶在左",17],["text",296,23,"余下输入",17],["box",93,62,155,36,"E $",false,18],["box",296,62,155,36,"v−v*v$",false,18],["text",194,62,"1",15,"muted"],["box",93,112,155,36,"U R $",false,18],["box",296,112,155,36,"−v*v$",false,18],["text",194,112,"2",15,"muted"],["line",194,78,194,97,false],["box",93,162,155,36,"T R $",true,18],["box",296,162,155,36,"v*v$",true,18],["text",194,162,"3",15,"muted"],["line",194,128,194,147,true]],[["text",93,23,"栈顶在左",17],["text",296,23,"余下输入",17],["box",93,62,155,36,"E $",false,18],["box",296,62,155,36,"v−v*v$",false,18],["text",194,62,"1",15,"muted"],["box",93,112,155,36,"U R $",false,18],["box",296,112,155,36,"−v*v$",false,18],["text",194,112,"2",15,"muted"],["line",194,78,194,97,false],["box",93,162,155,36,"T R $",false,18],["box",296,162,155,36,"v*v$",false,18],["text",194,162,"3",15,"muted"],["line",194,128,194,147,false],["box",93,212,155,36,"U R $",true,18],["box",296,212,155,36,"*v$",true,18],["text",194,212,"4",15,"muted"],["line",194,178,194,197,true]],[["text",93,23,"栈顶在左",17],["text",296,23,"余下输入",17],["box",93,62,155,36,"E $",false,18],["box",296,62,155,36,"v−v*v$",false,18],["text",194,62,"1",15,"muted"],["box",93,112,155,36,"U R $",false,18],["box",296,112,155,36,"−v*v$",false,18],["text",194,112,"2",15,"muted"],["line",194,78,194,97,false],["box",93,162,155,36,"T R $",false,18],["box",296,162,155,36,"v*v$",false,18],["text",194,162,"3",15,"muted"],["line",194,128,194,147,false],["box",93,212,155,36,"U R $",false,18],["box",296,212,155,36,"*v$",false,18],["text",194,212,"4",15,"muted"],["line",194,178,194,197,false],["box",93,262,155,36,"U R $",true,18],["box",296,262,155,36,"$",true,18],["text",194,262,"5",15,"muted"],["line",194,228,194,247,true]],[["text",93,23,"栈顶在左",17],["text",296,23,"余下输入",17],["box",93,62,155,36,"E $",false,18],["box",296,62,155,36,"v−v*v$",false,18],["text",194,62,"1",15,"muted"],["box",93,112,155,36,"U R $",false,18],["box",296,112,155,36,"−v*v$",false,18],["text",194,112,"2",15,"muted"],["line",194,78,194,97,false],["box",93,162,155,36,"T R $",false,18],["box",296,162,155,36,"v*v$",false,18],["text",194,162,"3",15,"muted"],["line",194,128,194,147,false],["box",93,212,155,36,"U R $",false,18],["box",296,212,155,36,"*v$",false,18],["text",194,212,"4",15,"muted"],["line",194,178,194,197,false],["box",93,262,155,36,"U R $",false,18],["box",296,262,155,36,"$",false,18],["text",194,262,"5",15,"muted"],["line",194,228,194,247,false],["box",93,312,155,36,"$",true,18],["box",296,312,155,36,"$",true,18],["text",194,312,"6",15,"muted"],["line",194,278,194,297,true]]]},{"id":"11-deep-nesting","title":"谁取走右括号，谁还得等着","steps":[["内层和外层都在","栈顶 U₁，看见 )","五已经读完，下一格是右括号。虽然两张 U 卡都在栈上，这次只能先查最左边那张。"],["内层 U 选空","规则 6，栈顶变成 R₁","右括号可以紧跟一个完整的项。只移走最左边的 U，余下各张卡和输入都还在原来的位置。"],["内层 R 也选空","规则 3，栈顶变成 )","减法尾部同样可以在这里结束。两次展开只拿走两张非终结符卡，输入上的右括号仍在。"],["匹配右括号","栈顶 U₀，看见 *","栈里由外层规则预留的右括号终于露出来。两边的右括号一起划去，输入才第一次前进。"],["外层 U 展开","规则 5，换成 * F₀ U₀","刚才内层 U 可以结束，外层 U 现在却看到了乘号。先把乘号和后面的任务放好，输入等在原处。"],["匹配乘号","轮到 F₀ 读 2","栈顶和输入同时移去乘号，余下的二可以由外层的因子来读。若一开始擦掉两层尾部，就会漏掉这次乘法。"]],"frames":[[["text",18,21,"栈顶在左",16,"muted","start"],["arrow",44,37,44,59,true],["box",44,84,55,43,"U₁",true,18],["box",106,84,55,43,"R₁",false,18],["box",168,84,55,43,")",false,18],["box",230,84,55,43,"U₀",false,18],["box",292,84,55,43,"R₀",false,18],["box",354,84,55,43,"$",false,18],["text",200,135,"内层还欠 U 和 R",17,"teal"],["line",13,158,387,158],["text",19,190,"读到这里",16,"muted","start"],["text",77,240,"(9-5",18],["arrow",170,185,170,214,true],["box",170,240,55,43,")",true,18],["box",232,240,55,43,"*",false,18],["box",294,240,55,43,"2",false,18],["box",356,240,55,43,"$",false,18],["text",200,301,"下一词是右括号",17,"muted"]],[["text",18,21,"栈顶在左",16,"muted","start"],["arrow",106,37,106,59,true],["box",106,84,55,43,"R₁",true,18],["box",168,84,55,43,")",false,18],["box",230,84,55,43,"U₀",false,18],["box",292,84,55,43,"R₀",false,18],["box",354,84,55,43,"$",false,18],["text",200,135,"内层只欠 R",17,"teal"],["line",13,158,387,158],["text",19,190,"读到这里",16,"muted","start"],["text",77,240,"(9-5",18],["arrow",170,185,170,214,true],["box",170,240,55,43,")",true,18],["box",232,240,55,43,"*",false,18],["box",294,240,55,43,"2",false,18],["box",356,240,55,43,"$",false,18],["text",200,301,"还看着右括号",17,"muted"]],[["text",18,21,"栈顶在左",16,"muted","start"],["arrow",168,37,168,59,true],["box",168,84,55,43,")",true,18],["box",230,84,55,43,"U₀",false,18],["box",292,84,55,43,"R₀",false,18],["box",354,84,55,43,"$",false,18],["text",200,135,"内层工作结束",17,"teal"],["line",13,158,387,158],["text",19,190,"读到这里",16,"muted","start"],["text",77,240,"(9-5",18],["arrow",170,185,170,214,true],["box",170,240,55,43,")",true,18],["box",232,240,55,43,"*",false,18],["box",294,240,55,43,"2",false,18],["box",356,240,55,43,"$",false,18],["text",200,301,"还看着右括号",17,"muted"]],[["text",18,21,"栈顶在左",16,"muted","start"],["arrow",230,37,230,59,true],["box",230,84,55,43,"U₀",true,18],["box",292,84,55,43,"R₀",false,18],["box",354,84,55,43,"$",false,18],["text",200,135,"回到外层",17,"teal"],["line",13,158,387,158],["text",19,190,"读到这里",16,"muted","start"],["text",77,240,"(9-5)",18],["arrow",232,185,232,214,true],["path","M155 240h30",false,true,false],["box",232,240,55,43,"*",true,18],["box",294,240,55,43,"2",false,18],["box",356,240,55,43,"$",false,18],["text",200,301,"下一词是乘号",17,"muted"]],[["text",18,21,"栈顶在左",16,"muted","start"],["arrow",106,37,106,59,true],["box",106,84,55,43,"*",true,18],["box",168,84,55,43,"F₀",false,18],["box",230,84,55,43,"U₀",false,18],["box",292,84,55,43,"R₀",false,18],["box",354,84,55,43,"$",false,18],["text",200,135,"先展开，输入不动",17,"teal"],["line",13,158,387,158],["text",19,190,"读到这里",16,"muted","start"],["text",77,240,"(9-5)",18],["arrow",232,185,232,214,true],["path","M155 240h30",false,true,false],["box",232,240,55,43,"*",true,18],["box",294,240,55,43,"2",false,18],["box",356,240,55,43,"$",false,18],["text",200,301,"还看着乘号",17,"muted"]],[["text",18,21,"栈顶在左",16,"muted","start"],["arrow",168,37,168,59,true],["box",168,84,55,43,"F₀",true,18],["box",230,84,55,43,"U₀",false,18],["box",292,84,55,43,"R₀",false,18],["box",354,84,55,43,"$",false,18],["text",200,135,"外层等着一个因子",17,"teal"],["line",13,158,387,158],["text",19,190,"读到这里",16,"muted","start"],["text",77,240,"(9-5)*",18],["arrow",294,185,294,214,true],["path","M155 240h30",false,true,false],["path","M217 240h30",false,true,false],["box",294,240,55,43,"2",true,18],["box",356,240,55,43,"$",false,18],["text",200,301,"下一词是数字 2",17,"muted"]]]},{"id":"11-deep-comma","title":"逗号前的难题，留到逗号后再问","steps":[["把三条输入对齐","共同前缀 (v,","每一份都已经读完左括号和第一个元素，栈顶轮到 R。只望向眼前这枚逗号，三份输入没有区别。"],["先做相同的事","R → 逗号 K","把共同的逗号写在 K 之前。栈顶和输入里的逗号一起拿掉，眼前的下一个词才会露出来。"],["先试下一词为 v","K → v R","第一条露出一个新元素。让 K 负责这个元素，接下来仍由 R 检查有没有更多逗号。"],["再试下一词为 )","K → ε","第二条露出右括号，表明上一枚逗号在末尾。K 可以空着，把右括号留给最外面的 P。"],["最后试另一枚逗号","K 行逗号列出错","第三条又露出一枚逗号。它既不能开始新元素，也不在 K 的后继中。这份规格只允许一枚尾逗号。"]],"frames":[[["text",88,22,"已读部分",16,"muted"],["text",205,22,"眼前",16,"muted"],["text",320,22,"栈顶的决定",16,"muted"],["line",15,43,385,43],["text",85,70,"(v,v)",15,"muted"],["box",85,103,126,38,"(v",true,18],["arrow",153,103,176,103,false],["box",205,103,48,38,",",false,20],["arrow",232,103,255,103,false],["box",321,103,123,38,"轮到 R",false,17],["text",85,155,"(v,)",15,"muted"],["box",85,188,126,38,"(v",true,18],["arrow",153,188,176,188,false],["box",205,188,48,38,",",false,20],["arrow",232,188,255,188,false],["box",321,188,123,38,"轮到 R",false,17],["text",85,240,"(v,,v)",15,"muted"],["box",85,273,126,38,"(v",true,18],["arrow",153,273,176,273,false],["box",205,273,48,38,",",false,20],["arrow",232,273,255,273,false],["box",321,273,123,38,"轮到 R",false,17],["text",200,319,"三次都先看见逗号",16,"teal"]],[["text",88,22,"已读部分",16,"muted"],["text",205,22,"眼前",16,"muted"],["text",320,22,"栈顶的决定",16,"muted"],["line",15,43,385,43],["text",85,70,"(v,v)",15,"muted"],["box",85,103,126,38,"(v,",false,18],["arrow",153,103,176,103,false],["box",205,103,48,38,"v",false,20],["arrow",232,103,255,103,false],["box",321,103,123,38,"轮到 K",false,17],["text",85,155,"(v,)",15,"muted"],["box",85,188,126,38,"(v,",false,18],["arrow",153,188,176,188,false],["box",205,188,48,38,")",false,20],["arrow",232,188,255,188,false],["box",321,188,123,38,"轮到 K",false,17],["text",85,240,"(v,,v)",15,"muted"],["box",85,273,126,38,"(v,",false,18],["arrow",153,273,176,273,false],["box",205,273,48,38,",",false,20],["arrow",232,273,255,273,false],["box",321,273,123,38,"轮到 K",false,17],["text",200,319,"看清逗号之后的一个词",16,"teal"]],[["text",88,22,"已读部分",16,"muted"],["text",205,22,"眼前",16,"muted"],["text",320,22,"栈顶的决定",16,"muted"],["line",15,43,385,43],["text",85,70,"(v,v)",15,"muted"],["box",85,103,126,38,"(v,",false,18],["arrow",153,103,176,103,true],["box",205,103,48,38,"v",true,20],["arrow",232,103,255,103,true],["box",321,103,123,38,"K → v R",true,17],["text",85,155,"(v,)",15,"muted"],["box",85,188,126,38,"(v,",false,18],["arrow",153,188,176,188,false],["box",205,188,48,38,")",false,20],["arrow",232,188,255,188,false],["box",321,188,123,38,"轮到 K",false,17],["text",85,240,"(v,,v)",15,"muted"],["box",85,273,126,38,"(v,",false,18],["arrow",153,273,176,273,false],["box",205,273,48,38,",",false,20],["arrow",232,273,255,273,false],["box",321,273,123,38,"轮到 K",false,17],["text",200,319,"看清逗号之后的一个词",16,"teal"]],[["text",88,22,"已读部分",16,"muted"],["text",205,22,"眼前",16,"muted"],["text",320,22,"栈顶的决定",16,"muted"],["line",15,43,385,43],["text",85,70,"(v,v)",15,"muted"],["box",85,103,126,38,"(v,",false,18],["arrow",153,103,176,103,false],["box",205,103,48,38,"v",false,20],["arrow",232,103,255,103,false],["box",321,103,123,38,"K → v R",false,17],["text",85,155,"(v,)",15,"muted"],["box",85,188,126,38,"(v,",false,18],["arrow",153,188,176,188,true],["box",205,188,48,38,")",true,20],["arrow",232,188,255,188,true],["box",321,188,123,38,"K → ε",true,17],["text",85,240,"(v,,v)",15,"muted"],["box",85,273,126,38,"(v,",false,18],["arrow",153,273,176,273,false],["box",205,273,48,38,",",false,20],["arrow",232,273,255,273,false],["box",321,273,123,38,"轮到 K",false,17],["text",200,319,"看清逗号之后的一个词",16,"teal"]],[["text",88,22,"已读部分",16,"muted"],["text",205,22,"眼前",16,"muted"],["text",320,22,"栈顶的决定",16,"muted"],["line",15,43,385,43],["text",85,70,"(v,v)",15,"muted"],["box",85,103,126,38,"(v,",false,18],["arrow",153,103,176,103,false],["box",205,103,48,38,"v",false,20],["arrow",232,103,255,103,false],["box",321,103,123,38,"K → v R",false,17],["text",85,155,"(v,)",15,"muted"],["box",85,188,126,38,"(v,",false,18],["arrow",153,188,176,188,false],["box",205,188,48,38,")",false,20],["arrow",232,188,255,188,false],["box",321,188,123,38,"K → ε",false,17],["text",85,240,"(v,,v)",15,"muted"],["box",85,273,126,38,"(v,",false,18],["arrow",153,273,176,273,true],["box",205,273,48,38,",",true,20],["arrow",232,273,255,273,true],["box",321,273,123,38,"出错",true,17],["text",200,319,"看清逗号之后的一个词",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 5 幅</summary><a href="#walk-11-deep-cycle"><i data-i="list" aria-hidden="true"></i>同一条规则，首符号和后继往哪边送</a><a href="#walk-11-4"><i data-i="list" aria-hidden="true"></i>亲手填好预测表的 U 行</a><a href="#walk-11-5"><i data-i="list" aria-hidden="true"></i>读完五个词，栈里还剩什么</a><a href="#walk-11-deep-nesting"><i data-i="list" aria-hidden="true"></i>谁取走右括号，谁还得等着</a><a href="#walk-11-deep-comma"><i data-i="list" aria-hidden="true"></i>逗号前的难题，留到逗号后再问</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">11.1 先压缩问题</a><a href="#s2" class="">11.2 能否为空，最先能看见什么</a><a href="#s3" class="">11.3 最后一列从哪里来</a><a href="#s4" class="">11.4 从集合填表</a><a href="#s5" class="">11.5 不用递归也能运行</a><a href="#s6" class="">11.6 一格有两个规则怎么办</a><a href="#s7" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>分析 <code>(9-5)*2</code> 时，内层读完 5，看见右括号，应该把控制权交还给谁？假如换成 <code>(9-5 2)</code>，当前位置多了个数字，内层能否也悄悄返回？本章要把“遇到这些符号继续，遇到那些符号返回”的经验判断做成一张可复核的表。</p>
@@ -44,6 +44,42 @@
 7  F → ( E )
 8  F → v</code></pre></div>
 <p>LL(1) 的两个 L 分别表示从左到右读输入、构造最左推导，括号里的 1 表示决定下一步时只看一个词法单元。问题变成，给定栈顶的非终结符和下一个输入，能否唯一选出所用产生式？普通规则可以看开头，空规则自己没有开头，必须向外层借线索。</p>
+<h3>先拿一张索引卡当作分析器</h3>
+<p>把八条规则抄到纸上。另剪几张小卡片，写上 <code>E</code>、<code>T</code>、<code>R</code>、<code>F</code>、<code>U</code>。这五个大写字母都代表还有待完成的结构，叫非终结符。另备一套写着 <code>v</code>、<code>-</code>、<code>*</code> 和左右括号的卡片，它们可以和输入里的真实项目核对，叫终结符。输入上的数字 9 没有权利去和一张 E 卡直接对消。要先把 E 换成更具体的要求，一直换到露出 v 才行。</p>
+<p>把 E 放在桌面最左边，暂时遮住第一个词以后的全部输入。只看见 9。E 只有规则 1，可以换成 T、R 两张。先做左边的 T，右边的 R 等一等。T 按规则 4 换成 F、U，桌面依次摆着 <code>F U R</code>。现在才有两条规则可选。规则 7 要先读左括号，规则 8 只要一个 v。眼前的 9 足以选中 8，换完以后是 <code>v U R</code>。把 v 连同输入里的 9 一起拿走。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>这时从遮板下露出的词</th>
+<th>要留给谁</th>
+<th>刚才那张 U 卡怎么办</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*</code></td>
+<td>正在做的这一项</td>
+<td>揭出 <code>* F U</code>，当前乘法后还可能再乘</td>
+</tr>
+<tr>
+<td><code>-</code></td>
+<td>正等待接手的 R</td>
+<td>收走 U，保留减号</td>
+</tr>
+<tr>
+<td>文件尾</td>
+<td>可能整个表达式都完了</td>
+<td>收走 U，还要问 R</td>
+</tr>
+<tr>
+<td>又一个 v</td>
+<td>没人允许两个操作数直接挨着写</td>
+<td>在这里停下报错</td>
+</tr>
+</tbody>
+</table></div>
+<p>上面前三次展开，输入只前进过几个词？一次也没有。真正拿走 v 卡时才前进一步。于是“能看一个词”的限制有了确切含义。做决定时可以多次问同一个词是什么，也允许连换好几张卡。若为了眼前的决定还要掀起遮板看第二个词，就超出了这里给的条件。</p>
+<p>另一个容易混淆的“左”是结合方向。先展开桌上最左边的非终结符，描述的是造语法树的次序。至于 <code>9-5-2</code> 先算哪次减法，还要看怎样把 R 展开的尾部接回已有的值。<a href="10.html">第 10 章</a>把每次减法的结果当成下一次的左操作数，稍后再用 Clang 核对这件事。</p>
 </section>
 <section id="s2" data-label="11.2 能否为空，最先能看见什么"><h2>11.2 能否为空，最先能看见什么</h2>
 <p>若串 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> 能经零步或多步推出空串，就称它可空。先从空产生式开始标记，再反复查看是否有整条右部都可空。这里 R、U 有空规则，F 的两支都以终结符开头，故 F 不可空。T 需要 F，E 需要 T，二者也不可空。</p>
@@ -51,7 +87,7 @@
 <p>举个容易漏项的例子。若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><mi>a</mi><mo>∣</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">A\to a\mid\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>→</mo><mi>b</mi><mo>∣</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">B\to b\mid\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>，则 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">FIRST</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>A</mi><mi>B</mi><mi>c</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo separator="true">,</mo><mi>c</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\operatorname{FIRST}(ABc)=\{a,b,c\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">FIRST</span></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mord mathnormal">c</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">c</span><span class="mclose">}</span></span></span></span>。A、B 都可空，只说明 c 能露出来。c 自己不能空，所以结果里没有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>。若换成 AB，才得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo separator="true">,</mo><mi>ϵ</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{a,b,\epsilon\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">ϵ</span><span class="mclose">}</span></span></span></span>。</p>
 <p>把“能推出”当成“至少有一种选法能办到”。比如让 A 展开成 a，已经足够证明 a 可以在开头出现，并不要求每一次都先读到 a。让 A 消失、B 展开成 b，又得到一个开头。这两个答案可以同时留在一个集合里。真正分析某一份输入时，眼前的字符会帮我们作出一次具体选择。</p>
 <p>在下面每一行里，试着用纸盖住已经消失的位置。第一个露出来的终结符就是这一行对 FIRST 的贡献。</p>
-<p><button id="fig-14" class="plate" type="button" data-zoom aria-label="放大插图 · A 和 B 都可空时，ABc 可以从 a、b 或 c 开始，最后的 c 始终存在。"><img width="880" height="390" src="assets/images/11-first.svg" alt="A 和 B 都可空时，ABc 可以从 a、b 或 c 开始，最后的 c 始终存在。"><span><b>图 72</b>可空的前缀能让哪个终结符露出来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-14" class="plate" type="button" data-zoom aria-label="放大插图 · A 和 B 都可空时，ABc 可以从 a、b 或 c 开始，最后的 c 始终存在。"><img width="880" height="390" src="assets/images/11-first.svg" alt="A 和 B 都可空时，ABc 可以从 a、b 或 c 开始，最后的 c 始终存在。"><span><b>图 78</b>可空的前缀能让哪个终结符露出来<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>回到表达式。F 的两支先给出左括号与 v。T 的首符号取决于不可空的 F，E 同理。R、U 各有一个显式运算符和一支空产生式。左两列至此都能填写。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -89,6 +125,67 @@
 </tr>
 </tbody>
 </table></div>
+<h3>A 向 B 要答案，B 却回头来问 A</h3>
+<p>从 F 到 T 再到 E，很容易找到顺手的填写顺序。要是翻了半天也找不到先算哪一个呢？另起一份很小的文法。S 是开始符号，小写的 b 和 t 是两种输入词，下面的 t 与前例代表一项的大写 T 无关。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>①  S → A t
+②  A → B
+③  B → A
+④  B → b</code></pre></div>
+<p>先试着写出一个句子。按 ①②④，得到 <code>S ⇒ A t ⇒ B t ⇒ b t</code>。再试 ①②③②④，得到 <code>S ⇒ A t ⇒ B t ⇒ A t ⇒ B t ⇒ b t</code>。两次都用到了 b。能不能选择根本不写 b 的路？只要 ④ 还没用，A 和 B 就只会彼此替换，始终还剩一张没做完的卡。走了无数次也不能作为一次完成的推导交卷。因而 A、B 都不可空，S 更不可能为空。</p>
+<p>若照着定义写一个函数，求 A 的开头就调用求 B 的函数，求 B 又先调用求 A，④ 可能永远轮不上。换成三只空碗。只要找到一条有根据的新线索，就往相应的碗里放一枚写着词类的纸片。同种纸片放一枚就够。每一轮先照抄原有的纸片，再依据<strong>上轮结束时</strong>的内容补新片，等所有碗检查完才把新结果亮出来。这种同时换新表的算法称作同步迭代。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>FIRST(S)</th>
+<th>FIRST(A)</th>
+<th>FIRST(B)</th>
+<th>本轮第一份新增证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>空集</td>
+<td>空集</td>
+<td>空集</td>
+<td>未开始</td>
+</tr>
+<tr>
+<td>1</td>
+<td>空集</td>
+<td>空集</td>
+<td>b</td>
+<td>④ 有看得见的终结符</td>
+</tr>
+<tr>
+<td>2</td>
+<td>空集</td>
+<td>b</td>
+<td>b</td>
+<td>② 从上一轮的 B 拿到 b</td>
+</tr>
+<tr>
+<td>3</td>
+<td>b</td>
+<td>b</td>
+<td>b</td>
+<td>① 从 A 拿到 b</td>
+</tr>
+<tr>
+<td>4</td>
+<td>b</td>
+<td>b</td>
+<td>b</td>
+<td>三个集合整轮未变</td>
+</tr>
+</tbody>
+</table></div>
+<p>表里的“空集”表示<strong>尚未找到</strong>任何能打头的词。可空则表示<strong>已经找到</strong>一种办法，不读任何词就能完成。若把第一轮 A 的空集误当成可空，下一轮 S 就会越过它捡到 t，以后只加不删，这个假消息还会一直留下去。拿单独一个 t 试推就能揭穿它。</p>
+<p>还有一种过早停止的错误。只盯着 S，比较第零轮和第一轮，它毫无变化。A 也一样。若据此宣布稳定，会把合法的 <code>b t</code> 拒之门外。停下的条件要求所有相关格子在同一整轮都未改变。第三轮时 A 送给 B 的 b 已经有了，不用再放第二枚。沿环兜回来的旧消息没有制造新的工作。</p>
+<h3>换一种记号还能不能看懂同一张表</h3>
+<p><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC3%E7%AB%A0-%E8%AF%AD%E6%B3%95%E5%88%86%E6%9E%90.md">虎书第 3 章</a>把可空性放在另一个布尔量 <code>nullable</code> 里。一个布尔量只答“是”或“否”。要换成本章写法，照抄它的所有开头终结符，若该量为真，再把空串记号并入。例如表达式文法中 R 的开头有减号，可空量为真，合起来就是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mo>−</mo><mo separator="true">,</mo><mi>ϵ</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{-,\epsilon\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">−</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">ϵ</span><span class="mclose">}</span></span></span></span>。两张表里能在输入中看见的都只有减号，没有哪台扫描器应该送来一个叫空串的词。</p>
+<p>给这份小文法额外添一条 <code>B → ε</code> 会怎样？B 先被标为可空，A 接着也可空。原先 <code>S → A t</code> 的右部只露 A 的开头，现在 t 有机会露出来。S 的 FIRST 变成 b 和 t，两者都可由实际句子验证。S 仍不可空，因为那张 t 卡必须和输入核对。下一节先撤回这条新规则，仍只用上面的四条。</p>
 </section>
 <section id="s3" data-label="11.3 最后一列从哪里来"><h2>11.3 最后一列从哪里来</h2>
 <p>先从完整表达式里找几个能亲眼看见的后继。把一个数字圈起来，当成一个 F。沿着圈的右边界往后读，紧挨着它的是哪个词？若已经没有下一个词，就记下结束标记。遇到括号包住的整个表达式，也可以把这一整段圈成一个 F。</p>
@@ -138,8 +235,111 @@
 <p>假装先把表中所有右括号擦掉。规则 7 的右部明确把一个右括号排在 E 后面，于是先给 E 添回来。规则 1 把 E 分成 T 和 R。若 R 选择空，刚才那个右括号就会直接跟在 T 后面，所以 T 也要添。再把 T 拆成 F 和 U，U 也能选择空，同一个右括号就能跟在 F 后面。</p>
 <p>沿路有两个“若”。读到 <code>(9*5)</code> 里的 9 时，眼前的 U 要接乘号，右括号还没有机会紧跟这个 9。FOLLOW 记录在某处能够出现的后继，具体到一次调用，仍然要看眼前的输入。反过来，乘号能跟在 F 后面，却不能据此给 E 也添上乘号。规则 7 中套着 E 的那对括号还没去掉，<code>(9)*5</code> 里的乘号紧跟的是整个 F。</p>
 <p>要复算 F 的那一行，可沿中间一列从 E 走到 T，再走到 F。每次先抄下沿实线传来的集合，再补左边虚线送来的新成员。</p>
-<p><button id="fig-15" class="plate" type="button" data-zoom aria-label="放大插图 · 结束标记与右括号从 E 传到 T 和 F，T 再接收减号，F 还接收乘号。尾部 R 和 U 分别继承 E 与 T 的后继。"><img width="880" height="496" src="assets/images/11-follow.svg" alt="结束标记与右括号从 E 传到 T 和 F，T 再接收减号，F 还接收乘号。尾部 R 和 U 分别继承 E 与 T 的后继。"><span><b>图 73</b>表达式文法的 FOLLOW 从哪来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-15" class="plate" type="button" data-zoom aria-label="放大插图 · 结束标记与右括号从 E 传到 T 和 F，T 再接收减号，F 还接收乘号。尾部 R 和 U 分别继承 E 与 T 的后继。"><img width="880" height="496" src="assets/images/11-follow.svg" alt="结束标记与右括号从 E 传到 T 和 F，T 再接收减号，F 还接收乘号。尾部 R 和 U 分别继承 E 与 T 的后继。"><span><b>图 79</b>表达式文法的 FOLLOW 从哪来<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若先扫第 4 条再扫第 1 条，一遍当然算不齐。可靠算法从空集合出发，只加不删，直到整轮无变化。符号与终结符都是有限个，每次真正变化至少填上一格，故必停。每个新成员都来自一个真实的首符号、可空推导或外层传播。反过来，任一真实出现都能沿分析树向上追溯到某个右兄弟的首符号，或走到根遇见结束标记。树有限，重复传播最终会走完这条路径。这说明为什么既不会凭空添加，又不会遗漏。这里考虑从开始符号可达的有效产生式。</p>
+<h3>把传递方向从产生式上读出来</h3>
+<p>先读一遍上面的公式。希腊字母 α 指这一处 A 左边已经排好的部分，β 指它右边尚待完成的部分。符号 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∖</mo></mrow><annotation encoding="application/x-tex">\setminus</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∖</span></span></span></span> 表示从左边的集合去掉右边列出的成员。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>⊆</mo></mrow><annotation encoding="application/x-tex">\subseteq</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mrel">⊆</span></span></span></span> 读作“都在右边”，允许两边完全相同。写成包含关系，是因为 A 可能在好几条规则里出现，这一处只贡献部分答案。</p>
+<p>例如本章的 T 在 <code>E → T R</code> 和 <code>R → - T R</code> 中各出现一次。现在如果把 R 暂时换成两个相连的结构 Y Z，问在 T 后头能看见什么，不能只查 Y。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>T 右边还排着 Y Z</th>
+<th>能够传给 FOLLOW(T) 的信息</th>
+<th>需要谁可以消失</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Y 自己就开口</td>
+<td>Y 的非空首符号</td>
+<td>无</td>
+</tr>
+<tr>
+<td>先让 Z 开口</td>
+<td>Z 的非空首符号</td>
+<td>Y</td>
+</tr>
+<tr>
+<td>一直问到这条规则的左部</td>
+<td>左部的 FOLLOW</td>
+<td>Y 和 Z 都可空</td>
+</tr>
+</tbody>
+</table></div>
+<p>取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>→</mo><mi>y</mi><mo>∣</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">Y\to y\mid\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.22222em;">Y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>→</mo><mi>z</mi></mrow><annotation encoding="application/x-tex">Z\to z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span></span></span></span>。不管 Y 怎么选，Z 都还在。若这条规则的左部可以跟一个右括号，光凭这一处使用就能把右括号送给 T 吗？不能。T 后面最早看到 y，最晚也会看见 z。若只检查紧挨着 T 的那个 Y 是否可空，便会把一个根本到不了 T 身边的右括号写进表里。</p>
+<p>回到 <code>S → A t</code> 那四条规则。请把 FIRST 的纸先翻面，重画三只空碗。先在 S 碗里放进结束标记。现在找的是紧跟在一个结构<strong>外面</strong>的词。A 在 ① 里直接接着 t，所以它自己能拿到 t。② 的右部只有 B，B 做完，整段 A 也就做完，因此跟在 A 后面的词也能跟在 B 后面。给纸上添一条从 A 指向 B 的线。③ 又给出一条从 B 指向 A 的线。④ 右边只有终结符，没有别的碗等着接纸片。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>FOLLOW(S)</th>
+<th>FOLLOW(A)</th>
+<th>FOLLOW(B)</th>
+<th>哪个格子改变了</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>$</code></td>
+<td>空集</td>
+<td>空集</td>
+<td>只放开始符号的标记</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>$</code></td>
+<td>t</td>
+<td>空集</td>
+<td>① 直接给 A 添 t</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>$</code></td>
+<td>t</td>
+<td>t</td>
+<td>② 让 B 继承 A</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>$</code></td>
+<td>t</td>
+<td>t</td>
+<td>③ 传回已有的 t，没有新增</td>
+</tr>
+</tbody>
+</table></div>
+<p>把两次计算并排。② 写的是 <code>A → B</code>。问一段 A <strong>以什么开头</strong>，要把 B 的开头送给 A。问 B <strong>做完以后怎么办</strong>，要把 A 外面的后继送给 B。于是同一条文法规则画出了方向相反的两条传递线。方向由所问的问题决定，不能看见产生式箭头就照着抄。</p>
+<p>还有个检查点。结束标记从未离开 S 的碗。虽然 A 写在 S 的右部，后面明明还站着一个 t。若把这个 t 擦掉，变成 <code>S → A</code>，答案就会完全翻过来。A、B 都能直接跟文件末尾，原先 t 的唯一来源却没有了。</p>
+<div class="walk" id="walk-11-deep-cycle">
+<h3>同一条规则，首符号和后继往哪边送</h3>
+<p>先分开计算开头和后继，再把两张纸的轮次排在一起看。每一轮只能用上一轮的已知结果。圆里写行名，方框里写该行已经收集到的东西。</p>
+<p><button id="map-11-deep-cycle" class="plate" type="button" data-zoom aria-label="放大插图 · 同一条规则，首符号和后继往哪边送"><img width="760" height="404" src="assets/images/11-walk-deep-cycle.svg" alt="同一条规则，首符号和后继往哪边送"><span><b>图 80</b>同一条规则，首符号和后继往哪边送<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="11-deep-cycle"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-11-deep-cycle">收起讲解</button></div><ol id="notes-11-deep-cycle">
+<li><strong>只放开始标记</strong>　这里 A 和 B 都不能省去，首符号与后继可以分开算。空集只表示目前还没找到证据。</li>
+<li><strong>第一轮看终结符</strong>　B 有直接读 b 的一支。S 展开为 A t，所以不必等其他消息，A 的后面就可以记下 t。</li>
+<li><strong>第二轮互相传递</strong>　A 展开为 B。问开头，就把 B 的 b 送给 A。问读完以后，就把 A 外面的 t 送给 B。</li>
+<li><strong>第三轮继续传</strong>　A 不可空，它的 b 现在送到 S。B 展开成 A 的那条规则也传回旧消息，没有新成员可添。</li>
+<li><strong>第四轮核对</strong>　所有传递线都已核对。即便 A 与 B 相互依赖，反复送来的 b 和 t 也只需要每处各存一份。</li>
+</ol>
+</div>
+<h3>环里有很多种稳定的填法，为什么选这一种</h3>
+<p>假如一开始就偷偷给 A 和 B 各放一张结束标记。A 送给 B，B 又送还 A，谁也不会要求把它删掉。最后两个集合都含 t 与结束标记，整轮也能不变。可你找不到一个从 S 出发的句型，能让 A 或 B 越过末尾那个 t。这份结果虽稳定，却夹带了没有来历的纸片。</p>
+<p>所以计算一开始只放定义要求的成员，以后每多放一枚都写出它的来历。沿记录往回找，一定能追到某个真实的首符号或开始符号的结束标记。还可以反过来想。若别人交来一份满足所有包含关系、也放好了必需标记的答案，第一轮我们填进去的东西他一定也有。假定第 k 轮我们的每个成员他都有，那么第 k 加一轮按照包含关系补的，他也缺不了。这样一轮一轮推下去，自己得到的结果逐格包含在任意一份合规答案里。称它为<strong>最小不动点</strong>。这里“最小”按集合包含来比较，“不动”指再完整更新也不会改变。</p>
+<h3>用一叠待办纸条代替反复翻整本规则</h3>
+<p>大文法里，多数格子已经稳定时，整张重算有些浪费。等可空性和 FIRST 都算好，就能预先圈出每条右部里可以继承左部 FOLLOW 的地方。画出传递线，把可以直接添入的词和开始标记都放进相应的集合。每次真的新增一个词，才把“哪一行新得了哪个词”写到待办纸条上。这里要先查重，连第一次放纸条也一样。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>offer(X, a):
+    if a 尚未记在 FOLLOW(X):
+        给 FOLLOW(X) 加入 a
+        把 (X, a) 放入队尾
+
+对开始标记和每份直接贡献分别调用 offer
+当队列非空:
+    取出队首的 (X, a)
+    对每条从 X 到 Y 的继承线:
+        offer(Y, a)</code></pre></div>
+<p>在上例中可先放 <code>(S,$)</code> 和 <code>(A,t)</code>。S 没有可以传的线，取走第一张就结束这一小步。第二张给 B 送去 t，队尾多了 <code>(B,t)</code>。取出它时 A 已经有 t，队列清空。若只准每个非终结符终身入队一次，以后它新得到另一个词就无人转告了。<a href="08.html">第 8 章去掉空环</a>时要问“这个点在这次闭包里查过没有”，这里要问“这一行的<strong>这个词</strong>转告过没有”。</p>
+<p>给出一个便于估算的上界。设有 m 个非终结符，连结束标记在内有 k 种可传的词，共画了 d 条继承线。用 m 行 k 列的真假表记录是否已得，一格至多由假变真一次，故入队至多 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">mk</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">mk</span></span></span></span> 次。固定任意一条线，每个词沿它至多被尝试转交一次，总共至多 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">dk</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span> 次。若各行都有自己的出线清单，访问一格和队列进出都按常数代价算，那么在建好清单、放好直接贡献之后，传播工作量至多与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>m</mi><mo>+</mo><mi>d</mi><mo stretchy="false">)</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">(m+d)k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span> 成正比。这个数没有把前面计算 FIRST、检查所有右部和准备清单的工作藏进去。到<a href="29.html">第 29 章</a>，换成程序中的块和数据流信息，仍要决定更新了谁、哪些邻居值得重新检查。</p>
 </section>
 <section id="s4" data-label="11.4 从集合填表"><h2>11.4 从集合填表</h2>
 <p>对候选 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">A\to\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span>，把规则号填进 FIRST(<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span>) 除去空串对应的列。若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> 可空，再填入 FOLLOW(A) 对应的列。这些列合起来叫该候选的选择集。表中横线表示出错。</p>
@@ -210,7 +410,7 @@
 <div class="walk" id="walk-11-4">
 <h3>亲手填好预测表的 U 行</h3>
 <p>U 负责剩下的乘法。要继续做乘法，看哪一项能开头。要停下来，把哪些词留给外层？把这两个问题各自的答案放进同一行，再检查空格。</p>
-<p><button id="map-11-4" class="plate" type="button" data-zoom aria-label="放大插图 · 亲手填好预测表的 U 行"><img width="760" height="404" src="assets/images/11-walk-4.svg" alt="亲手填好预测表的 U 行"><span><b>图 74</b>亲手填好预测表的 U 行<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-11-4" class="plate" type="button" data-zoom aria-label="放大插图 · 亲手填好预测表的 U 行"><img width="760" height="404" src="assets/images/11-walk-4.svg" alt="亲手填好预测表的 U 行"><span><b>图 81</b>亲手填好预测表的 U 行<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="11-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-11-4">收起讲解</button></div><ol id="notes-11-4">
 <li><strong>摆好六个列名</strong>　先把六种可能的向前看排好。表里的数字将表示选用的规则号，在没查清以前先给每一格留个问号。</li>
 <li><strong>给乘号填规则五</strong>　若还要继续读一个因子，规则五必须从乘号开始。因此先只填乘号列，其他列暂时都不动。</li>
@@ -218,7 +418,46 @@
 <li><strong>把空规则填进去</strong>　对这三列选择空规则。这样做会移去待办的 U，却不会取走当前的减号、右括号或结束标记。</li>
 <li><strong>核对余下两格</strong>　眼前若又是一个操作数或左括号，既没有乘号引出新因子，也没有合法的外层后继。横线表示出错。</li>
 </ol>
-</div></section>
+</div>
+<h3>求完集合，仍然可能没有办法选</h3>
+<p>现在终于能给 <code>S → A t</code> 的小文法做预测表。先把一条规则的选择集写在它自己旁边，免得误拿整个左部的 FIRST 给每一条候选都填满。这里没有任何可空右部，刚才费力算出的 FOLLOW 这一次恰好没有用来加列。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>规则</th>
+<th>右部可以怎样开头</th>
+<th>该写到哪一格</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① <code>S → A t</code></td>
+<td>A 不能省略，只能以 b 开头</td>
+<td>S 行 b 列</td>
+</tr>
+<tr>
+<td>② <code>A → B</code></td>
+<td>B 以 b 开头</td>
+<td>A 行 b 列</td>
+</tr>
+<tr>
+<td>③ <code>B → A</code></td>
+<td>A 以 b 开头</td>
+<td>B 行 b 列</td>
+</tr>
+<tr>
+<td>④ <code>B → b</code></td>
+<td>直接就是 b</td>
+<td>B 行 b 列</td>
+</tr>
+</tbody>
+</table></div>
+<p>拿输入 <code>b t</code> 放在面前。先用 ①②，桌上剩 <code>B t</code>。眼前是 b，该用 ③ 还是 ④？两条都写进了同一格。若程序把新来的规则号盖在旧号上，最后碰巧留下 ④，确实能读完。把文件里两条规则的书写次序调换，按这种存法就只剩 ③。先换出 A，接着 ② 又换出 B。只要没人叫停，桌上的卡片便会一直交替，输入一步也没动。</p>
+<p>这件事要分成三问。集合算法能不能算停？能，纸片种类有限。算得对不对？能从 A 或 B 推出的终结符串都只有 <code>b</code>，开头的确相同，外面也确实跟一个 t。分析器能不能据这张表唯一决定下一步？不能，恰好是正确的表暴露出两条路都可行。这个例子连看清整张输入纸条也区分不了两次推导。在只关心认出哪些串时，可以把它改写成一条 <code>S → b t</code>。若每条旧产生式还带有动作，要另行核对删掉循环会丢掉什么。</p>
+<h3>空规则也要先找外层的证据</h3>
+<p>有人看到 R 只在减号列继续，便想把 R 的其余五列全写成空规则。拿 <code>v v</code> 在纸上试，可先把 U 也按同样主张改成“不见乘号就结束”。这样一来，第二个 v 接连穿过 U 和 R，到最外层才发现还有输入。这个坏串最终仍会被拒绝，可第一处有用的信息已丢了。原表在 U 就能指出这里不能连写两个操作数，外层只知道表达式已经结束却多了东西。</p>
+<p>反过来，规则的右部不直接写 ε，也可能需要用 FOLLOW。设 <code>P → ( L )</code>，<code>L → X</code>，<code>X → v</code> 或 <code>X → ε</code>。先由括号把 <code>)</code> 送进 FOLLOW(L)，再沿 <code>L → X</code> 送给 X。现在给 L 的唯一规则填表。v 列来自 X 的开头，右括号列来自 L 外面，因为整段 X 可以省去。输入 <code>()</code> 先展开 L，再让 X 取空，保留右括号交给 P。只要填表程序写成“右部长度等于零才查 FOLLOW”，就在这个短例子上漏了一格。</p>
+</section>
 <section id="s5" data-label="11.5 不用递归也能运行"><h2>11.5 不用递归也能运行</h2>
 <p>用显式栈保存还没匹配的符号，<strong>栈顶写在左边</strong>。非终结符查表，以右部原顺序替换栈顶。若用逐个压入的栈实现，就要逆序压入。终结符相等时栈与输入同时前进。仅当栈与输入同时到结束标记时接受。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -307,7 +546,7 @@
 <div class="walk" id="walk-11-5">
 <h3>读完五个词，栈里还剩什么</h3>
 <p>栈顶在左端。读完一个操作数就暂停一次，留意两个相同的 U 在面对减号和乘号时做出的不同选择。每一行保留查表之后尚未匹配的内容。</p>
-<p><button id="map-11-5" class="plate" type="button" data-zoom aria-label="放大插图 · 读完五个词，栈里还剩什么"><img width="760" height="404" src="assets/images/11-walk-5.svg" alt="读完五个词，栈里还剩什么"><span><b>图 75</b>读完五个词，栈里还剩什么<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-11-5" class="plate" type="button" data-zoom aria-label="放大插图 · 读完五个词，栈里还剩什么"><img width="760" height="404" src="assets/images/11-walk-5.svg" alt="读完五个词，栈里还剩什么"><span><b>图 82</b>读完五个词，栈里还剩什么<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="11-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-11-5">收起讲解</button></div><ol id="notes-11-5">
 <li><strong>从起始符号出发</strong>　栈里先放一个 E 和结束标记。输入还没动，接下来按 E、T、F 的顺序展开，才会在栈顶看到第一个 v。</li>
 <li><strong>匹配第一个 v</strong>　按规则一、四、八展开，再匹配 v。接下来先问乘法尾部 U，能不能接下一个输入里的减号。</li>
@@ -316,15 +555,204 @@
 <li><strong>完成乘法</strong>　U 选规则五，先匹配乘号，再由 F 取到最后一个 v。余下的 U 仍要判断还有没有下一次乘法。</li>
 <li><strong>核对两个结束标记</strong>　输入已经结束，U 和 R 各自选空。栈和输入同时只剩结束标记，五个词都已匹配，可以接受。</li>
 </ol>
-</div></section>
+</div>
+<h3>两个 U 同时在桌上，右括号该留给哪一层</h3>
+<p>把开头的 <code>(9-5)*2</code> 走完整。为看清嵌套关系，在纸上给内层符号标 1，外层标 0。下标只表示属于哪一层，查表仍然查同一行。比如 U₁ 和 U₀ 都查 U 行。用 <code>v</code> 匹配任意一个具体数字，输入栏保留原值，免得丢失方位。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>已经拿走</th>
+<th>栈顶在左，先看哪张卡</th>
+<th>还要读</th>
+<th>接下来做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>空</td>
+<td><code>E₀ $</code></td>
+<td><code>(9-5)*2$</code></td>
+<td>1、4、7，匹配左括号</td>
+</tr>
+<tr>
+<td><code>(</code></td>
+<td><code>E₁ ) U₀ R₀ $</code></td>
+<td><code>9-5)*2$</code></td>
+<td>1、4、8，匹配 9</td>
+</tr>
+<tr>
+<td><code>(9</code></td>
+<td><code>U₁ R₁ ) U₀ R₀ $</code></td>
+<td><code>-5)*2$</code></td>
+<td>6 去掉 U₁，2 展开 R₁，匹配减号</td>
+</tr>
+<tr>
+<td><code>(9-</code></td>
+<td><code>T₁ R₁ ) U₀ R₀ $</code></td>
+<td><code>5)*2$</code></td>
+<td>4、8，匹配 5</td>
+</tr>
+<tr>
+<td><code>(9-5</code></td>
+<td><code>U₁ R₁ ) U₀ R₀ $</code></td>
+<td><code>)*2$</code></td>
+<td>6 去掉 U₁，3 去掉 R₁</td>
+</tr>
+<tr>
+<td><code>(9-5</code></td>
+<td><code>) U₀ R₀ $</code></td>
+<td><code>)*2$</code></td>
+<td>栈顶和输入都是右括号，匹配</td>
+</tr>
+<tr>
+<td><code>(9-5)</code></td>
+<td><code>U₀ R₀ $</code></td>
+<td><code>*2$</code></td>
+<td>5 展开 U₀，匹配乘号</td>
+</tr>
+<tr>
+<td><code>(9-5)*</code></td>
+<td><code>F₀ U₀ R₀ $</code></td>
+<td><code>2$</code></td>
+<td>8，匹配 2</td>
+</tr>
+<tr>
+<td><code>(9-5)*2</code></td>
+<td><code>U₀ R₀ $</code></td>
+<td><code>$</code></td>
+<td>6、3，再核对两个结束标记</td>
+</tr>
+</tbody>
+</table></div>
+<p>最容易写错的是第五行。假如读到右括号就把栈上的 U 和 R 一概擦掉，会一并丢掉外面的乘法。事实上规则 7 在打开左括号的那一刻已经把“待会儿还要读一次右括号”排在 E₁ 后面。内层消失到这张卡就得停。真正划掉右括号，才会露出 U₀。换成 <code>(9-5 2)</code>，前四行的选择没有变化，第五行看到的却是 2。它要查 U 行 v 列，找不到规则，连内层都尚未退出。</p>
+<div class="walk" id="walk-11-deep-nesting">
+<h3>谁取走右括号，谁还得等着</h3>
+<p>从刚读完 (9-5 的地方接着走。卡片下标一属于括号里面，下标零属于外面。栈顶在左，先看两次查表以后输入有没有向右挪。</p>
+<p><button id="map-11-deep-nesting" class="plate" type="button" data-zoom aria-label="放大插图 · 谁取走右括号，谁还得等着"><img width="760" height="404" src="assets/images/11-walk-deep-nesting.svg" alt="谁取走右括号，谁还得等着"><span><b>图 83</b>谁取走右括号，谁还得等着<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="11-deep-nesting"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-11-deep-nesting">收起讲解</button></div><ol id="notes-11-deep-nesting">
+<li><strong>内层和外层都在</strong>　五已经读完，下一格是右括号。虽然两张 U 卡都在栈上，这次只能先查最左边那张。</li>
+<li><strong>内层 U 选空</strong>　右括号可以紧跟一个完整的项。只移走最左边的 U，余下各张卡和输入都还在原来的位置。</li>
+<li><strong>内层 R 也选空</strong>　减法尾部同样可以在这里结束。两次展开只拿走两张非终结符卡，输入上的右括号仍在。</li>
+<li><strong>匹配右括号</strong>　栈里由外层规则预留的右括号终于露出来。两边的右括号一起划去，输入才第一次前进。</li>
+<li><strong>外层 U 展开</strong>　刚才内层 U 可以结束，外层 U 现在却看到了乘号。先把乘号和后面的任务放好，输入等在原处。</li>
+<li><strong>匹配乘号</strong>　栈顶和输入同时移去乘号，余下的二可以由外层的因子来读。若一开始擦掉两层尾部，就会漏掉这次乘法。</li>
+</ol>
+</div>
+<h3>一次成功为什么能证明整串合法</h3>
+<p>在任意时刻，拿已经划掉的输入前缀写在一条竖线左边，把栈里从顶到底的符号写在右边，拿掉栈底专用记号。先忽略手加的层号。第五行给出 <code>(v-v</code> 和 <code>U R ) U R</code>。去掉分界，得到 <code>(v-v U R ) U R</code>。它是从 E 一次次把最左边尚未完成的结构展开所得的句型。可从头复演，也可以只看相邻两行为什么总能维持这个性质。</p>
+<p>开始时左边空着，右边就是 E，零步推导即可。若栈顶是个非终结符，分界线左边已经全是终结符，对它应用一条规则恰好又做了一次最左推导，取空也算一次。若两边拿走的是同一终结符，只是把分界从它左边移到右边，两边拼起来的串根本没变。最后两个结束标记相遇，说明右边空了，左边又恰好是全部输入。因此被接受的每一个串，都有一份完整的推导作证。</p>
+<p>反方向也要说。先假设手里确实有一棵合法的分析树，沿它的最左推导走。轮到一个非终结符时，树指定的那条规则若在这里产出了非空的一段，眼前输入必在右部的 FIRST 里。若这一次什么也没有产出，眼前的词或结束标记必在左部的 FOLLOW 里。两种情况填表时都保留了这条规则。只要格子没有冲突，分析器便只能选树指定的这条。逐步跟下去，它一定能把这份合法输入读完。两面合在一起，才既排除了误收，也排除了漏收。</p>
+<h3>算清一次运行需要查几次表</h3>
+<p>给这七个输入词做一次核算。非终结符每展开一次算一次查表，匹配终结符另计，末尾再核对一次。先数 E，整句一个，括号里还有一个，共两次。每个 E 都要求第一个 T，此外每个减号再要求一个 T，共三次。每个 T 都先要一个 F，每个乘号再要一个 F，共四次。现在数两种尾部。每个 E 先交出一个 R，每个减号继续交出一个 R，合计三次。每个 T 先交出一个 U，每个乘号继续交出一个 U，合计四次。回到表格逐行数规则号，能数出同样的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">2+3+4+3+4=16</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">16</span></span></span></span> 次。另有七次匹配和一次结束检查，合计二十四步。</p>
+<p>若合法输入有 n 个词，左括号、减号、乘号的个数分别为 p、d、m，就可照上面算出 E、T、F 的次数分别是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">1+p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>p</mi><mo>+</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">1+p+d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>p</mi><mo>+</mo><mi>d</mi><mo>+</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">1+p+d+m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span>，R 与 T 等次，U 与 F 等次。三种符号的总数不超过 n，每类展开至多 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">1+n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 次。文法固定、查表和压入短右部都按常数时间算，整个分析随输入长度线性增长。这个界说的是这八条规则运行一次，未把求集合和制表混在里面。</p>
+<p>栈多高还和写法有关。长串 <code>v-v-v-v</code> 每读到下一个减号，前一个 U 已经交卷，R 展开后也只留一个新的 R。把同一个 v 一层层包进括号则不同。每读一个左括号，除了新一层 E，下面还要多压着 <code>) U R</code> 三张待办卡。连续读入 p 个左括号后，栈中是一个 E、p 组三张卡和一个结束标记，共 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>p</mi><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">3p+2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">3</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> 张。线性时间与线性深度可以同时出现。</p>
+</section>
 <section id="s6" data-label="11.6 一格有两个规则怎么办"><h2>11.6 一格有两个规则怎么办</h2>
 <p>取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mi>A</mi><mtext> </mtext><mi>a</mi><mo separator="true">,</mo><mtext> </mtext><mi>A</mi><mo>→</mo><mi>a</mi><mo>∣</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">S\to A\,a,\ A\to a\mid\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>。两支的 FIRST 分别是 a 和空串，看起来不相交，但 A 的 FOLLOW 也有 a，空规则同样必须填到 a 列。串 a 需要 A 取空，串 aa 需要 A 吃掉第一个 a。只看第一个 a 无法决定。两个合法句子各有唯一的分析树，所以表冲突并不能证明文法二义。可以把相同语言写成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mi>a</mi><mi>B</mi><mo separator="true">,</mo><mtext> </mtext><mi>B</mi><mo>→</mo><mi>a</mi><mo>∣</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">S\to aB,\ B\to a\mid\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>，把决定延后到第一个 a 之后。</p>
+<h3>允许最后多一个逗号，要把决定推迟到哪里</h3>
+<p>试给一门小语言设计清单。允许 <code>()</code>、<code>(v)</code>、<code>(v,v)</code>，还想允许 <code>(v,)</code>、<code>(v,v,)</code>，却不准 <code>(,)</code> 和 <code>(v,,v)</code>。这是一份自拟规格，不能据此判断 C 函数实参表是否合法。在 11.4 的括号例子上重新定义清单 L 和尾部 R。为了让一眼可见的逗号有自己的位置，把它写成带引号的终结符。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>P → ( L )
+L → v R | ε
+R → &quot;,&quot; v R | &quot;,&quot; | ε</code></pre></div>
+<p>给出 <code>(v,</code> 之后先把纸折起来。接下来的 v 能证明这是两个元素之间的分隔符，接下来的右括号则能证明这是最后多写的一个逗号。R 必须先决定用哪条规则才能吃掉这个逗号，可两个非空候选的首符号偏偏都是它。与 11.4 的互相递归不同，这一次只要等到逗号之后，新的证据马上就会出现。</p>
+<p>用<a href="10.html">第 10 章提取左公因子</a>的做法，先同意消耗一个逗号，把尚未决定的部分另取名 K。把原来 R 的三支换成以下两行。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>R → &quot;,&quot; K | ε
+K → v R | ε</code></pre></div>
+<p>现在从 P 送出右括号给 L，L 送给 R，R 又送给 K，K 的第一支再送回 R。直到不再有新成员，三行的 FOLLOW 都只有右括号。集合里又有一个环，预测表却完全可以使用。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>栈顶</th>
+<th>看到 v</th>
+<th>看到逗号</th>
+<th>看到右括号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L</td>
+<td><code>v R</code></td>
+<td>出错</td>
+<td>取空</td>
+</tr>
+<tr>
+<td>R</td>
+<td>出错</td>
+<td><code>&quot;,&quot; K</code></td>
+<td>取空</td>
+</tr>
+<tr>
+<td>K</td>
+<td><code>v R</code></td>
+<td>出错</td>
+<td>取空</td>
+</tr>
+</tbody>
+</table></div>
+<p>用 <code>(v,)</code> 校验。第一个 v 交出后栈顶为 R，看到逗号展开成逗号和 K，匹配掉逗号，K 见右括号取空，外层 P 留下的右括号顺利配对。换成 <code>(v,,v)</code>，走到同一处，K 面前仍是一个逗号，表里是出错。把 K 可空误解成“碰到不喜欢的东西都可以返回”，就会把这处清晰的错误推给外层。</p>
+<div class="walk" id="walk-11-deep-comma">
+<h3>逗号前的难题，留到逗号后再问</h3>
+<p>三张纸条都从左括号、一个元素和一枚逗号开始。把它们对齐，在逗号之前问一次，又在逗号之后问一次，看哪一次能判断接下来该走哪条路。</p>
+<p><button id="map-11-deep-comma" class="plate" type="button" data-zoom aria-label="放大插图 · 逗号前的难题，留到逗号后再问"><img width="760" height="404" src="assets/images/11-walk-deep-comma.svg" alt="逗号前的难题，留到逗号后再问"><span><b>图 84</b>逗号前的难题，留到逗号后再问<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="11-deep-comma"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-11-deep-comma">收起讲解</button></div><ol id="notes-11-deep-comma">
+<li><strong>把三条输入对齐</strong>　每一份都已经读完左括号和第一个元素，栈顶轮到 R。只望向眼前这枚逗号，三份输入没有区别。</li>
+<li><strong>先做相同的事</strong>　把共同的逗号写在 K 之前。栈顶和输入里的逗号一起拿掉，眼前的下一个词才会露出来。</li>
+<li><strong>先试下一词为 v</strong>　第一条露出一个新元素。让 K 负责这个元素，接下来仍由 R 检查有没有更多逗号。</li>
+<li><strong>再试下一词为 )</strong>　第二条露出右括号，表明上一枚逗号在末尾。K 可以空着，把右括号留给最外面的 P。</li>
+<li><strong>最后试另一枚逗号</strong>　第三条又露出一枚逗号。它既不能开始新元素，也不在 K 的后继中。这份规格只允许一枚尾逗号。</li>
+</ol>
+</div>
+<p>新旧规则认出的清单为什么一样？每次旧 R 取空，新 R 也可取空。旧 R 只读逗号，新 R 先读逗号再令 K 取空。旧 R 读逗号后还接元素，新 K 就选 <code>v R</code>。反向看，新 K 也只有这两种可能，分别拼回旧 R 的两条非空规则。每次对应都保持已经读掉的字符相同，也留下相同的尾部任务。因此任意有限长度的清单都能逐段互换两种推导。</p>
+<h3>用 Clang 观察最终保留下来的树</h3>
+<p>把下面一行 C 输入交给 LLVM 项目的 Clang 前端。选项 <code>-x c</code> 指明语言，末尾的短横线让工具从标准输入拿这段代码。沿输出的缩进找 <code>ReturnStmt</code> 下面的 <code>BinaryOperator</code>，每找到一次就记下它做什么运算。下面命令可以在常见的类 Unix 终端运行。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;%s\n&#x27;</span> <span class="hljs-string">&#x27;int probe(void) { return (9-5)*2; }&#x27;</span> |
+  clang -std=c11 -x c -fsyntax-only -Xclang -ast-dump -</code></pre></div>
+<p>以下三行是把返回表达式逐个替换后，在本地 Apple Clang 17.0.0 的输出里核对的结构。表格省去地址、源码位置和整数类型，算术结果是按照树手算的。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>原表达式</th>
+<th>最外层运算</th>
+<th>下一层的关键结构</th>
+<th>手算</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(9-5)*2</code></td>
+<td>乘</td>
+<td>左侧 <code>ParenExpr</code> 里做减法</td>
+<td>4 乘 2，得 8</td>
+</tr>
+<tr>
+<td><code>9-5*2</code></td>
+<td>减</td>
+<td>右侧先做乘法</td>
+<td>9 减 10，得 −1</td>
+</tr>
+<tr>
+<td><code>9-5-2</code></td>
+<td>减</td>
+<td>左侧先做减法</td>
+<td>4 减 2，得 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>这时可以回答 11.1 的另一个问题。尾部规则 <code>R → - T R</code> 把“还要读什么”写在右边，但第三个例子要把已经算好的左半边放在下一次减法左边。若照着 R 的外形直接把后两项绑成一组，会算成 <code>9-(5-2)</code>，错误地得到 6。用<a href="15.html">第 15 章的抽象语法树</a>表示最终运算，便能把这种差别留下来。观察树能验证分组，不足以断言 Clang 内部也按本章八条规则查了一张预测表。</p>
+<p>最后把输入换成 <code>(9-5 2)</code>。这次 Clang 在第 1 行第 31 列，也就是第二个数字 2 的位置提示期待右括号，又在第 26 列指出与它对应的左括号。我们的 U 行 v 列也在同一词前停下，却并不能由这一格断定唯一缺少右括号。若本意是相乘，在 5 和 2 之间补一个乘号也能得到合法的表达式。到<a href="14.html">第 14 章</a>要把“哪里无法继续”和“可能怎样改”分开说。</p>
 </section>
 <section id="s7" data-label="练习"><h2>练习</h2>
 <ol>
 <li><strong>辨认。</strong> 把 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>→</mo><mo stretchy="false">(</mo><mi>E</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">F\to(E)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mclose">)</span></span></span></span> 改成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>→</mo><mo stretchy="false">[</mo><mi>E</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">F\to[E]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mclose">]</span></span></span></span>，其余不动。哪些 FOLLOW 要更新？</li>
 <li><strong>手算。</strong> 对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mi>A</mi><mi>B</mi><mo separator="true">,</mo><mtext> </mtext><mi>A</mi><mo>→</mo><mi>a</mi><mi>A</mi><mo>∣</mo><mi>ϵ</mi><mo separator="true">,</mo><mtext> </mtext><mi>B</mi><mo>→</mo><mi>b</mi><mi>B</mi><mo>∣</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">S\to AB,\ A\to aA\mid\epsilon,\ B\to bB\mid\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">A</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ϵ</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span> 求三个 FIRST 和 FOLLOW，判断能否用 LL(1) 表处理空输入。</li>
 <li><strong>诊断。</strong> 在本章表中追踪 <code>v-*v$</code>。最先失败的是哪一格？为什么不能把空产生式当通用的跳过指令？</li>
+<li><strong>再等一轮。</strong> 在 11.2 的四条小规则中，把 <code>B → b</code> 换成 <code>B → C</code> 和 <code>C → b</code>。仍从空表做同步迭代。b 分别在第几轮进入四个 FIRST？还要做到第几轮才能按整轮无变化的条件停下？</li>
+<li><strong>逐处收集。</strong> 设 <code>S → A B A t</code>，A 可取 a 或空，B 可取 b 或空。求 FIRST(S)、FOLLOW(A)、FOLLOW(B)。右部两个 A 对结果的贡献是否相同？A 行有没有冲突？</li>
+<li><strong>看见外面的词。</strong> 设 <code>P → L x</code>，<code>L → M</code>，M 可取 x 或空。逐一写出 L、M 的选择集和表格冲突的位置。用 <code>x</code> 与 <code>xx</code> 展示两次选择，再改写成一眼可判的规则。</li>
+<li><strong>数卡片。</strong> 依本章八条表达式规则，分析 <code>((v))</code>。刚匹配完第二个左括号时栈里有哪些符号？刚匹配完 v 时又有什么？数出五类非终结符各展开几次，核对总步数。</li>
+<li><strong>找第一次出错。</strong> 对 11.6 改写后的清单，比较 <code>(v,v,)</code>、<code>(v v)</code>、<code>(,v)</code>、<code>(v,,)</code>。接受时指出最后一个逗号留给谁处理。拒绝时给出最先空缺的表格。</li>
+<li><strong>把迟来的消息传完。</strong> 规则为 <code>S → A x</code> 或 <code>S → C y</code>，<code>C → A</code>，<code>A → B</code>，<code>B → b</code>。先将直接得到的 <code>(A,x)</code>、<code>(C,y)</code> 按此顺序排队，省略不再向其他行传递的开始标记。若某行一旦出过队，就永远不许它再入队，哪个词会漏在哪一行？给一个能证实它该出现的句型。</li>
+<li><strong>从冲突回到文法。</strong> 给 11.6 的清单添加要求，非空清单可以在末尾恰好多写两个逗号，仍允许原来的一枚和零枚。中间两个元素之间必须恰好一枚逗号。只改变 K 的规则能否办到？画出新 K 行，并解释 <code>(v,,)</code> 能通过而 <code>(v,,v)</code> 不能的原因。</li>
 </ol>
 <details>
 <summary>展开解答</summary>
@@ -332,6 +760,13 @@
 <li>右括号在 E 的直接来源消失，换成右方括号，随后沿 E 到 R、T 再到 U、F 传播，因此五个 FOLLOW 都要换。FIRST 中 E、T、F 的左括号也换成左方括号。</li>
 <li>A 的 FIRST 为 a 与空串，B 的为 b 与空串，S 的是 a、b、空串。S 与 B 的 FOLLOW 只有结束标记，A 的还有 b。空输入选 S 的唯一规则，A 和 B 在结束列分别取空，再接受。所有格子至多一条规则。</li>
 <li>读过 v 后在减号上 U 取空、R 选 2，消费减号后栈顶为 T，向前看为乘号，T 行乘号列为横线。跳过 T 会让一个没有右操作数的减法通过这一关，破坏推导不变式。</li>
+<li>第 1 轮 C 直接有 b。第 2 轮 B 由 C 得 b，第 3 轮 A 由 B 得 b，第 4 轮 S 才能拿到 b。B 从 A 也能拿到同一个 b，但集合里已有。第 5 轮才能看见全表不变。若刚填完 C 就立刻让 B 使用新结果，可能更早停。那是另一种更新次序，不能据此指责上表少算一条边。</li>
+<li>第一个 A、B、第二个 A 都可空，开头能依次露出 a、b、a、t，去重得 a、b、t。t 必须读，不能把空串添进去。第一个 A 后的 <code>B A t</code> 能从 b、a 或 t 开始，第二个 A 后只有 t。把两处合起来，FOLLOW(A) 为 a、b、t。B 后是 <code>A t</code>，故 FOLLOW(B) 为 a、t。A 行 a 列有冲突，既能自己读 a，也能让后面的 A 来读。串 <code>a t</code> 就能分别由前一个和后一个 A 提供 a。</li>
+<li>L 的唯一规则右部 M 能以 x 开始，又能消失。FOLLOW(L) 也只有 x，两条理由给<strong>同一条规则</strong>送来 x，L 行无冲突。M 的两支不同，读 x 的一支选 x，取空的一支从 FOLLOW(M) 借到 x，冲突出现在 M 行 x 列。单独一个 x 要把它留给 P，两个 x 要让 M 先拿一个。可改为 <code>P → x Z</code>，Z 可取 x 或空。Z 在 x 列选 x，在结束列取空。</li>
+<li>两个左括号读完时是 <code>E ) U R ) U R $</code>，共八张。E 展开成 T R，T 展开成 F U，F 变成 v，匹配后剩 <code>U R ) U R ) U R $</code>，共九张。这里没有减号和乘号，三个 E 各要求一套 T、F、R、U。因此五种符号各展开三次，一共十五次查表，加上五个词和一次结束核对，共二十一步。不能用刚读完左括号时的高度代替全程最大高度。</li>
+<li>第一串里，L 先读一个 v，R 取走逗号，K 选择 <code>v R</code>。第二个 R 再取走最后的逗号，K 在右括号前取空，故可接受。第二串读第一个 v 后缺分隔，R 行 v 列为空。第三串尚无首个元素，L 行逗号列为空。第四串 R 已经取走第一个逗号，第二个逗号来时轮到 K，K 行逗号列为空。最后两串都卡在逗号上，栈顶任务不同。</li>
+<li>先处理 <code>(A,x)</code>，向队尾添 <code>(B,x)</code>。再处理 <code>(C,y)</code>，A 此时第一次得到 y，正确做法是把 <code>(A,y)</code> 排在 B 那张纸后面。B 没有传递线。轮到新增的 <code>(A,y)</code>，它把 y 交给 B，最后处理 <code>(B,y)</code> 后停。若 A 只准出队一次，B 就漏 y。推导 <code>S ⇒ C y ⇒ A y ⇒ B y</code> 已经亲眼给出了 B 后接 y 的位置。S 的两个候选都能以 b 开头，这个预测冲突不影响求后继。</li>
+<li>可以。K 保留 <code>v R</code> 和空两支，另加一支只读一枚逗号后便结束。此时 K 行 v 列选 <code>v R</code>，逗号列选单个逗号，右括号列取空。K 出现在 R 的末尾，外面仍然只可能是右括号。第一枚逗号由 R 取走，第二枚由 K 取走。选完新增一支，栈顶已经是 P 留下的右括号。因此 <code>(v,,)</code> 可以配对，<code>(v,,v)</code> 的第二个 v 却无法匹配。若把新支写成逗号再接 K，就又允许后面继续接元素或第三枚逗号了。</li>
 </ol>
 </details>
 <p><strong>来源</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch4.md">龙书第 4 章，4.4 节</a>给出预测表算法。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC3%E7%AB%A0-%E8%AF%AD%E6%B3%95%E5%88%86%E6%9E%90.md">虎书第 3 章</a>以集合传播组织预测分析。两书中可空性可单独表示，本章将它也写入 FIRST。</p>

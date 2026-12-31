@@ -88,7 +88,7 @@
 </tbody>
 </table></div>
 <p>下面三幅小图取自上表的三个时刻。比较前后两幅，x 又指回了原先的声明。再追踪 y，它始终指向同一条声明，保存的数却已改变。</p>
-<p><button id="fig-24" class="plate" type="button" data-zoom aria-label="放大插图 · 内层 x 遮住外层 d1，用 d3 保存 4。赋给 y 的 6 留在 d2 中，离开内层后返回 3 加 6。"><img width="880" height="490" src="assets/images/17-shadow.svg" alt="内层 x 遮住外层 d1，用 d3 保存 4。赋给 y 的 6 留在 d2 中，离开内层后返回 3 加 6。"><span><b>图 94</b>进入与离开嵌套块时的名字绑定<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-24" class="plate" type="button" data-zoom aria-label="放大插图 · 内层 x 遮住外层 d1，用 d3 保存 4。赋给 y 的 6 留在 d2 中，离开内层后返回 3 加 6。"><img width="880" height="490" src="assets/images/17-shadow.svg" alt="内层 x 遮住外层 d1，用 d3 保存 4。赋给 y 的 6 留在 d2 中，离开内层后返回 3 加 6。"><span><b>图 103</b>进入与离开嵌套块时的名字绑定<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>中间一列可以由编译器走一遍树得到，右边一列是我们为了验证这段程序而模拟的一次执行。若把第一个 3 换成运行时的函数参数，右边的具体数值要等调用才知道，绑定仍然可以事先决定。</p>
 <p>把本例所有引用都改成编号后，内层 x 改名为一个从未用过的局部名，只要所有指向 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">d_3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 的使用也一起改，绑定关系就不变。若直接全文件替换每个 <code>x</code>，或者改成已经可见的 <code>y</code>，就可能让某次使用被另一条声明捕获。可靠的重命名需要在改名后重新检验每个受影响位置的查找结果。</p>
 </section>
@@ -181,7 +181,7 @@ lookup(name):
 <div class="walk" id="walk-17-4">
 <h3>初始化式里的 x 指向谁</h3>
 <p>外层的 x 已经保存 7，内层又写了 int x = x。把第二个声明从中间拆开，逐格看看声明在哪一刻生效，右边的 x 开始查找时能看到哪一个对象。</p>
-<p><button id="map-17-4" class="plate" type="button" data-zoom aria-label="放大插图 · 初始化式里的 x 指向谁"><img width="760" height="404" src="assets/images/17-walk-4.svg" alt="初始化式里的 x 指向谁"><span><b>图 95</b>初始化式里的 x 指向谁<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-17-4" class="plate" type="button" data-zoom aria-label="放大插图 · 初始化式里的 x 指向谁"><img width="760" height="404" src="assets/images/17-walk-4.svg" alt="初始化式里的 x 指向谁"><span><b>图 104</b>初始化式里的 x 指向谁<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="17-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-17-4">收起讲解</button></div><ol id="notes-17-4">
 <li><strong>外层已有 x</strong>　在进入新的花括号之前，使用 x 可以找到外层声明。这里给外层取一个固定编号，方便追踪。</li>
 <li><strong>刚进入内层</strong>　内层的声明还没有出现。若此处先写一条读取 x 的语句，查找会继续向外，到达保存 7 的那个对象。</li>
@@ -207,7 +207,7 @@ lookup(name):
 <div class="walk" id="walk-17-6">
 <h3>调用来自哪里，名字又去哪里找</h3>
 <p>先看两个函数各自写在什么位置，再沿虚线走一次函数调用。调用者确实有一个活着的 k，为什么 read_k 里的 k 仍然绑定到文件作用域的声明？</p>
-<p><button id="map-17-6" class="plate" type="button" data-zoom aria-label="放大插图 · 调用来自哪里，名字又去哪里找"><img width="760" height="404" src="assets/images/17-walk-6.svg" alt="调用来自哪里，名字又去哪里找"><span><b>图 96</b>调用来自哪里，名字又去哪里找<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-17-6" class="plate" type="button" data-zoom aria-label="放大插图 · 调用来自哪里，名字又去哪里找"><img width="760" height="404" src="assets/images/17-walk-6.svg" alt="调用来自哪里，名字又去哪里找"><span><b>图 105</b>调用来自哪里，名字又去哪里找<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="17-6"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-17-6">收起讲解</button></div><ol id="notes-17-6">
 <li><strong>文件里声明 k</strong>　把这条声明写在两个函数外面。它在两个函数的定义之前已经出现，可以供函数体里的名字查找。</li>
 <li><strong>先读 read_k</strong>　读到 read_k 的函数体时，里面没有新的 k。沿着代码的嵌套关系向外走，就找到文件里的声明。</li>
