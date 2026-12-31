@@ -1,37 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v02-3p-title v02-3p-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v02-3p-title v02-3p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
 <title id="v02-3p-title">删一条边以后，哪些块还能到达</title>
 <desc id="v02-3p-desc">标记入口，已到达 E。检查两个分支，E → T 或 E → F。两条路都到 X，可达 E、T、F、X。已知条件为真，去掉 E → F。沿剩下的路重走，可达 E、T、X。</desc>
 <defs><marker id="v02-3p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v02-3p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
 <rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
 <rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
-<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="720">删一条边以后，哪些块还能到达</text>
-<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="640">读图顺序 ↓</text>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="600">删一条边以后，哪些块还能到达</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
 <path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><path d="M178.63066965651245 62.60489022338308L112.36933034348756 123.39510977661692" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v02-3p-1)"/>
 <path d="M112.66390113747127 162.2788844984836L178.33609886252873 220.7211155015164" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v02-3p-1)"/>
 <path d="M287.33609886252873 162.2788844984836L221.66390113747127 220.7211155015164" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v02-3p-0)"/>
-<circle cx="200" cy="43" r="27" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><text x="200" y="43" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="700">E</text>
-<circle cx="91" cy="143" r="27" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><text x="91" y="143" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="700">T</text>
-<circle cx="309" cy="143" r="27" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="309" y="143" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">F</text>
-<circle cx="200" cy="240" r="27" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><text x="200" y="240" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="700">X</text>
-<text x="115" y="69" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="middle" font-weight="540">真</text>
-<text x="286" y="69" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">假边已删</text>
+<circle cx="200" cy="43" r="27" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><text x="200" y="43" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">E</text>
+<circle cx="91" cy="143" r="27" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><text x="91" y="143" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">T</text>
+<circle cx="309" cy="143" r="27" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="309" y="143" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">F</text>
+<circle cx="200" cy="240" r="27" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><text x="200" y="240" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">X</text>
+<text x="115" y="69" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="middle" font-weight="400">真</text>
+<text x="286" y="69" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">假边已删</text>
 <rect x="49" y="286.5" width="302" height="41" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="200" y="307" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">从 E 可达   E  T  X</text>
+<text x="200" y="307" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">从 E 可达   E  T  X</text>
 </g>
-<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">1</text>
-<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">标记入口</text>
-<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">已到达 E</text>
-<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">2</text>
-<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">检查两个分支</text>
-<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">E → T 或 E → F</text>
-<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">3</text>
-<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">两条路都到 X</text>
-<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">可达 E、T、F、X</text>
-<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">4</text>
-<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">已知条件为真</text>
-<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">去掉 E → F</text>
+<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">标记入口</text>
+<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">已到达 E</text>
+<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">检查两个分支</text>
+<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">E → T 或 E → F</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">两条路都到 X</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">可达 E、T、F、X</text>
+<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">已知条件为真</text>
+<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">去掉 E → F</text>
 <rect x="443" y="325.6" width="303" height="62.400000000000006" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
-<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="700">5</text>
-<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="600">沿剩下的路重走</text>
-<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="710">可达 E、T、X</text>
+<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">5</text>
+<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">沿剩下的路重走</text>
+<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">可达 E、T、X</text>
 </svg>

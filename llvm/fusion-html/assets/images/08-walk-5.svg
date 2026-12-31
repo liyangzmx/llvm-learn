@@ -1,52 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v08-5p-title v08-5p-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v08-5p-title v08-5p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
 <title id="v08-5p-title">第二个引号为什么没让字符串结束</title>
 <desc id="v08-5p-desc">开引号，进入字符串模式。普通字母，收下 a。读到反斜杠，等待转义的下一格。读到第二个引号，内容多出一个引号。追加 b 再遇引号，六格拼写，三个内容字符。</desc>
 <defs><marker id="v08-5p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v08-5p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
 <rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
 <rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
-<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="720">第二个引号为什么没让字符串结束</text>
-<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="640">读图顺序 ↓</text>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="600">第二个引号为什么没让字符串结束</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
 <path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><rect x="20.000000000000004" y="21" width="55.833333333333336" height="52" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="47.91666666666667" y="47" dy=".34em" style="fill:#213748" font-size="24" text-anchor="middle" font-weight="570">&quot;</text>
+<text x="47.91666666666667" y="47" dy=".34em" style="fill:#213748" font-size="24" text-anchor="middle" font-weight="400">&quot;</text>
 <rect x="80.83333333333333" y="21" width="55.833333333333336" height="52" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="108.75" y="47" dy=".34em" style="fill:#213748" font-size="24" text-anchor="middle" font-weight="570">a</text>
+<text x="108.75" y="47" dy=".34em" style="fill:#213748" font-size="24" text-anchor="middle" font-weight="400">a</text>
 <rect x="141.66666666666669" y="21" width="55.833333333333336" height="52" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="169.58333333333334" y="47" dy=".34em" style="fill:#213748" font-size="24" text-anchor="middle" font-weight="570">\</text>
+<text x="169.58333333333334" y="47" dy=".34em" style="fill:#213748" font-size="24" text-anchor="middle" font-weight="400">\</text>
 <rect x="202.50000000000003" y="21" width="55.833333333333336" height="52" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="230.41666666666669" y="47" dy=".34em" style="fill:#213748" font-size="24" text-anchor="middle" font-weight="570">&quot;</text>
+<text x="230.41666666666669" y="47" dy=".34em" style="fill:#213748" font-size="24" text-anchor="middle" font-weight="400">&quot;</text>
 <rect x="263.3333333333333" y="21" width="55.833333333333336" height="52" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="291.25" y="47" dy=".34em" style="fill:#b84314" font-size="24" text-anchor="middle" font-weight="720">b</text>
+<text x="291.25" y="47" dy=".34em" style="fill:#b84314" font-size="24" text-anchor="middle" font-weight="400">b</text>
 <rect x="324.1666666666667" y="21" width="55.833333333333336" height="52" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="352.08333333333337" y="47" dy=".34em" style="fill:#b84314" font-size="24" text-anchor="middle" font-weight="720">&quot;</text>
-<text x="200" y="110" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">读完高亮格后的模式</text>
+<text x="352.08333333333337" y="47" dy=".34em" style="fill:#b84314" font-size="24" text-anchor="middle" font-weight="400">&quot;</text>
+<text x="200" y="110" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">读完高亮格后的模式</text>
 <rect x="22.5" y="132" width="115" height="46" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="80" y="155" dy=".34em" style="fill:#b84314" font-size="17" text-anchor="middle" font-weight="720">普通</text>
+<text x="80" y="155" dy=".34em" style="fill:#b84314" font-size="17" text-anchor="middle" font-weight="400">普通</text>
 <rect x="142.5" y="132" width="115" height="46" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="200" y="155" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="570">字符串</text>
+<text x="200" y="155" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">字符串</text>
 <rect x="262.5" y="132" width="115" height="46" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="320" y="155" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="570">等待转义</text>
-<text x="200" y="220" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">已经收下的内容</text>
+<text x="320" y="155" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">等待转义</text>
+<text x="200" y="220" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">已经收下的内容</text>
 <rect x="94" y="251.5" width="64" height="49" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="126" y="276" dy=".34em" style="fill:#213748" font-size="22" text-anchor="middle" font-weight="570">a</text>
+<text x="126" y="276" dy=".34em" style="fill:#213748" font-size="22" text-anchor="middle" font-weight="400">a</text>
 <rect x="168" y="251.5" width="64" height="49" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="200" y="276" dy=".34em" style="fill:#213748" font-size="22" text-anchor="middle" font-weight="570">&quot;</text>
+<text x="200" y="276" dy=".34em" style="fill:#213748" font-size="22" text-anchor="middle" font-weight="400">&quot;</text>
 <rect x="242" y="251.5" width="64" height="49" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="274" y="276" dy=".34em" style="fill:#b84314" font-size="22" text-anchor="middle" font-weight="720">b</text>
+<text x="274" y="276" dy=".34em" style="fill:#b84314" font-size="22" text-anchor="middle" font-weight="400">b</text>
 </g>
-<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">1</text>
-<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">开引号</text>
-<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">进入字符串模式</text>
-<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">2</text>
-<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">普通字母</text>
-<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">收下 a</text>
-<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">3</text>
-<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">读到反斜杠</text>
-<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">等待转义的下一格</text>
-<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">4</text>
-<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">读到第二个引号</text>
-<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">内容多出一个引号</text>
+<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">开引号</text>
+<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">进入字符串模式</text>
+<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">普通字母</text>
+<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">收下 a</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">读到反斜杠</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">等待转义的下一格</text>
+<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">读到第二个引号</text>
+<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">内容多出一个引号</text>
 <rect x="443" y="325.6" width="303" height="62.400000000000006" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
-<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="700">5</text>
-<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="600">追加 b 再遇引号</text>
-<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="710">六格拼写，三个内容字符</text>
+<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">5</text>
+<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">追加 b 再遇引号</text>
+<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">六格拼写，三个内容字符</text>
 </svg>

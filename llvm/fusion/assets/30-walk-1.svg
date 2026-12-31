@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v30-1p-title v30-1p-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v30-1p-title v30-1p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
 <title id="v30-1p-title">遮住一个块，L 还走得到吗</title>
 <desc id="v30-1p-desc">认清两条来路，L 的前驱是 T 和 P。遮住 T，只剩 E、H、X 可达。恢复 T，遮住 P，E → H → T → L。换成遮住 X，仍然能到 L。把图恢复完整，T 支配 L，P 不支配 L。</desc>
 <defs><marker id="v30-1p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v30-1p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
 <rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
 <rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
-<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="720">遮住一个块，L 还走得到吗</text>
-<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="640">读图顺序 ↓</text>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="600">遮住一个块，L 还走得到吗</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
 <path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><path d="M64 46L128 46" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v30-1p-1)"/>
 <path d="M151 69L151 128" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v30-1p-1)"/>
 <path d="M174 46L294 46" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v30-1p-0)"/>
@@ -13,28 +13,28 @@
 <path d="M166.9886387119953 167.53370594081332L223.0113612880047 225.46629405918668" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v30-1p-1)"/>
 <path d="M85 242L216 242" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v30-1p-1)"/>
 <path d="M262 242 H356 V104 H212 L170 62" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v30-1p-0)"/>
-<circle cx="41" cy="46" r="22" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><circle cx="41" cy="46" r="18" fill="none" stroke="#213748" stroke-width="1.4"/><text x="41" y="46" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="700">E</text>
-<circle cx="151" cy="46" r="22" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><circle cx="151" cy="46" r="18" fill="none" stroke="#213748" stroke-width="1.4"/><text x="151" y="46" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="700">H</text>
-<circle cx="151" cy="151" r="22" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><circle cx="151" cy="151" r="18" fill="none" stroke="#b84314" stroke-width="1.4"/><text x="151" y="151" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="middle" font-weight="700">T</text>
-<circle cx="62" cy="242" r="22" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><circle cx="62" cy="242" r="18" fill="none" stroke="#213748" stroke-width="1.4"/><text x="62" y="242" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="700">P</text>
-<circle cx="239" cy="242" r="22" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><circle cx="239" cy="242" r="18" fill="none" stroke="#b84314" stroke-width="1.4"/><text x="239" y="242" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="middle" font-weight="700">L</text>
-<circle cx="317" cy="46" r="22" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><circle cx="317" cy="46" r="18" fill="none" stroke="#213748" stroke-width="1.4"/><text x="317" y="46" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="700">X</text>
-<text x="200" y="305" dy=".34em" style="fill:#146d66" font-size="17" text-anchor="middle" font-weight="540">从 E 去 L 必经 T，可以绕开 P</text>
+<circle cx="41" cy="46" r="22" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><circle cx="41" cy="46" r="18" fill="none" stroke="#213748" stroke-width="1.4"/><text x="41" y="46" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">E</text>
+<circle cx="151" cy="46" r="22" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><circle cx="151" cy="46" r="18" fill="none" stroke="#213748" stroke-width="1.4"/><text x="151" y="46" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">H</text>
+<circle cx="151" cy="151" r="22" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><circle cx="151" cy="151" r="18" fill="none" stroke="#b84314" stroke-width="1.4"/><text x="151" y="151" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="middle" font-weight="400">T</text>
+<circle cx="62" cy="242" r="22" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><circle cx="62" cy="242" r="18" fill="none" stroke="#213748" stroke-width="1.4"/><text x="62" y="242" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">P</text>
+<circle cx="239" cy="242" r="22" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><circle cx="239" cy="242" r="18" fill="none" stroke="#b84314" stroke-width="1.4"/><text x="239" y="242" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="middle" font-weight="400">L</text>
+<circle cx="317" cy="46" r="22" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><circle cx="317" cy="46" r="18" fill="none" stroke="#213748" stroke-width="1.4"/><text x="317" y="46" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">X</text>
+<text x="200" y="305" dy=".34em" style="fill:#146d66" font-size="17" text-anchor="middle" font-weight="400">从 E 去 L 必经 T，可以绕开 P</text>
 </g>
-<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">1</text>
-<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">认清两条来路</text>
-<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">L 的前驱是 T 和 P</text>
-<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">2</text>
-<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">遮住 T</text>
-<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">只剩 E、H、X 可达</text>
-<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">3</text>
-<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">恢复 T，遮住 P</text>
-<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">E → H → T → L</text>
-<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">4</text>
-<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">换成遮住 X</text>
-<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">仍然能到 L</text>
+<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">认清两条来路</text>
+<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">L 的前驱是 T 和 P</text>
+<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">遮住 T</text>
+<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">只剩 E、H、X 可达</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">恢复 T，遮住 P</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">E → H → T → L</text>
+<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">换成遮住 X</text>
+<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">仍然能到 L</text>
 <rect x="443" y="325.6" width="303" height="62.400000000000006" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
-<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="700">5</text>
-<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="600">把图恢复完整</text>
-<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="710">T 支配 L，P 不支配 L</text>
+<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">5</text>
+<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">把图恢复完整</text>
+<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">T 支配 L，P 不支配 L</text>
 </svg>

@@ -1,55 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v07-5p-title v07-5p-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v07-5p-title v07-5p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
 <title id="v07-5p-title">从一行空表长出四个状态</title>
 <desc id="v07-5p-desc">起点命名为 A，A = {0}。从 A 找到 B，A 行填 B、A。从 B 找到 C，B 行填 B、C。从 C 找到 D，C 行填 B、D。给 D 补上两条边，D 行填 B、A。</desc>
 <defs><marker id="v07-5p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v07-5p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
 <rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
 <rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
-<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="720">从一行空表长出四个状态</text>
-<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="640">读图顺序 ↓</text>
-<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="65" y="30" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">状态</text>
-<text x="156" y="30" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">成员</text>
-<text x="247" y="30" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">读 a</text>
-<text x="338" y="30" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">读 b</text>
-<circle cx="65" cy="79" r="22" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="65" y="79" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">A</text>
-<text x="156" y="79" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">{0}</text>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="600">从一行空表长出四个状态</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="65" y="30" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">状态</text>
+<text x="156" y="30" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">成员</text>
+<text x="247" y="30" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">读 a</text>
+<text x="338" y="30" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">读 b</text>
+<circle cx="65" cy="79" r="22" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="65" y="79" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">A</text>
+<text x="156" y="79" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">{0}</text>
 <rect x="214.5" y="59" width="65" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="247" y="79" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">B</text>
+<text x="247" y="79" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">B</text>
 <rect x="305.5" y="59" width="65" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="338" y="79" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">A</text>
-<circle cx="65" cy="138" r="22" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="65" y="138" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">B</text>
-<text x="156" y="138" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">{0,1}</text>
+<text x="338" y="79" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">A</text>
+<circle cx="65" cy="138" r="22" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="65" y="138" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">B</text>
+<text x="156" y="138" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">{0,1}</text>
 <rect x="214.5" y="118" width="65" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="247" y="138" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">B</text>
+<text x="247" y="138" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">B</text>
 <rect x="305.5" y="118" width="65" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="338" y="138" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">C</text>
-<circle cx="65" cy="197" r="22" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="65" y="197" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">C</text>
-<text x="156" y="197" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">{0,2}</text>
+<text x="338" y="138" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">C</text>
+<circle cx="65" cy="197" r="22" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="65" y="197" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">C</text>
+<text x="156" y="197" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">{0,2}</text>
 <rect x="214.5" y="177" width="65" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="247" y="197" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">B</text>
+<text x="247" y="197" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">B</text>
 <rect x="305.5" y="177" width="65" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="338" y="197" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">D</text>
-<circle cx="65" cy="256" r="22" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><circle cx="65" cy="256" r="18" fill="none" stroke="#b84314" stroke-width="1.4"/><text x="65" y="256" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="700">D</text>
-<text x="156" y="256" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">{0,3}</text>
+<text x="338" y="197" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">D</text>
+<circle cx="65" cy="256" r="22" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><circle cx="65" cy="256" r="18" fill="none" stroke="#b84314" stroke-width="1.4"/><text x="65" y="256" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">D</text>
+<text x="156" y="256" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">{0,3}</text>
 <rect x="214.5" y="236" width="65" height="40" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="247" y="256" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">B</text>
+<text x="247" y="256" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">B</text>
 <rect x="305.5" y="236" width="65" height="40" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="338" y="256" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">A</text>
-<text x="200" y="310" dy=".34em" style="fill:#146d66" font-size="18" text-anchor="middle" font-weight="540">待填的行　无</text>
+<text x="338" y="256" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">A</text>
+<text x="200" y="310" dy=".34em" style="fill:#146d66" font-size="18" text-anchor="middle" font-weight="400">待填的行　无</text>
 </g>
-<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">1</text>
-<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">起点命名为 A</text>
-<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">A = {0}</text>
-<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">2</text>
-<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">从 A 找到 B</text>
-<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">A 行填 B、A</text>
-<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">3</text>
-<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">从 B 找到 C</text>
-<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">B 行填 B、C</text>
-<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">4</text>
-<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">从 C 找到 D</text>
-<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">C 行填 B、D</text>
+<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">起点命名为 A</text>
+<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">A = {0}</text>
+<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">从 A 找到 B</text>
+<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">A 行填 B、A</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">从 B 找到 C</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">B 行填 B、C</text>
+<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">从 C 找到 D</text>
+<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">C 行填 B、D</text>
 <rect x="443" y="325.6" width="303" height="62.400000000000006" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
-<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="700">5</text>
-<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="600">给 D 补上两条边</text>
-<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="710">D 行填 B、A</text>
+<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">5</text>
+<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">给 D 补上两条边</text>
+<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">D 行填 B、A</text>
 </svg>

@@ -12,7 +12,7 @@
     const c=k=>print?colors[k]:'var(--'+k+')'
     const ink=on=>c(on?'accent':'ink')
     const desc=print?steps.map(([t,v])=>t+'，'+v).join('。')+'。':step.join('。')
-    let out=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="${name}-title ${name}-desc" font-family="${font}">
+    let out=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="${name}-title ${name}-desc" font-family="${print?font.replace('system-ui','Arial'):font}">
 <title id="${name}-title">${escape(title)}</title>
 <desc id="${name}-desc">${escape(desc)}</desc>
 <defs>`
@@ -21,7 +21,10 @@
     const frame=(x,y,w,h,r,bg,border='rule',stroke=1.4)=>{
       out+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c(bg)}" stroke="${c(border)}" stroke-width="${stroke}"/>\n`
     }
+    // Keep the static atlas to two font weights. Numerous embedded variable
+    // font instances can make Chromium fail to print the full collection.
     function text(x,y,value,size=16,color='ink',anchor='middle',weight=540,limit=0){
+      if(print)weight=value===title?600:400
       const lines=String(value).split('\n')
       for(const [j,s] of lines.entries()){
         if(!s)continue

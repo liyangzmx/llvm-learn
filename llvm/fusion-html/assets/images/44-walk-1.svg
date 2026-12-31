@@ -1,45 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v44-1p-title v44-1p-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v44-1p-title v44-1p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
 <title id="v44-1p-title">倒着读三条指令，找出入口要带的值</title>
 <desc id="v44-1p-desc">先看后面的要求，出口需要 t 和 q。退过地址更新，去掉 q，加回 p。退过复制，去掉 t，加回 u。退过加法，入口需要 s、v、p。</desc>
 <defs><marker id="v44-1p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v44-1p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
 <rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
 <rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
-<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="720">倒着读三条指令，找出入口要带的值</text>
-<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="640">读图顺序 ↓</text>
-<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="101" y="23" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">按正序执行</text>
-<text x="282" y="23" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">逆推活跃集合</text>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="600">倒着读三条指令，找出入口要带的值</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="101" y="23" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">按正序执行</text>
+<text x="282" y="23" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">逆推活跃集合</text>
 <rect x="200" y="40.5" width="164" height="39" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="282" y="60" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="middle" font-weight="720">s，v，p</text>
+<text x="282" y="60" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="middle" font-weight="400">s，v，p</text>
 <rect x="27.5" y="73.5" width="147" height="43" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="101" y="95" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">u ← s + v</text>
+<text x="101" y="95" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">u ← s + v</text>
 <path d="M101 118L101 141" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v44-1p-0)"/>
 <path d="M282 109L282 81" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v44-1p-1)"/>
 <rect x="200" y="111.5" width="164" height="39" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="282" y="131" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">u，p</text>
+<text x="282" y="131" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">u，p</text>
 <rect x="27.5" y="144.5" width="147" height="43" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="101" y="166" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">t ← u</text>
+<text x="101" y="166" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">t ← u</text>
 <path d="M101 189L101 212" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v44-1p-0)"/>
 <path d="M282 180L282 152" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v44-1p-0)"/>
 <rect x="200" y="182.5" width="164" height="39" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="282" y="202" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">t，p</text>
+<text x="282" y="202" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">t，p</text>
 <rect x="27.5" y="215.5" width="147" height="43" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="101" y="237" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">q ← p + 4</text>
+<text x="101" y="237" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">q ← p + 4</text>
 <path d="M282 251L282 223" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v44-1p-0)"/>
 <rect x="200" y="253.5" width="164" height="39" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="282" y="273" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">t，q</text>
-<text x="200" y="313" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="middle" font-weight="540">三个旧值都要从入口带来</text>
+<text x="282" y="273" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">t，q</text>
+<text x="200" y="313" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="middle" font-weight="400">三个旧值都要从入口带来</text>
 </g>
-<path d="M466 107v234" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="107" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="107" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">1</text>
-<text x="495" y="96" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">先看后面的要求</text>
-<text x="495" y="118" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">出口需要 t 和 q</text>
-<circle cx="466" cy="185" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="185" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">2</text>
-<text x="495" y="174" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">退过地址更新</text>
-<text x="495" y="196" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">去掉 q，加回 p</text>
-<circle cx="466" cy="263" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="263" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">3</text>
-<text x="495" y="252" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">退过复制</text>
-<text x="495" y="274" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">去掉 t，加回 u</text>
+<path d="M466 107v234" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="107" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="107" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="96" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">先看后面的要求</text>
+<text x="495" y="118" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">出口需要 t 和 q</text>
+<circle cx="466" cy="185" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="185" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="174" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">退过地址更新</text>
+<text x="495" y="196" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">去掉 q，加回 p</text>
+<circle cx="466" cy="263" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="263" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="252" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">退过复制</text>
+<text x="495" y="274" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">去掉 t，加回 u</text>
 <rect x="443" y="304" width="303" height="74" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
-<circle cx="466" cy="341" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="341" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="700">4</text>
-<text x="495" y="330" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="600">退过加法</text>
-<text x="495" y="352" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="710">入口需要 s、v、p</text>
+<circle cx="466" cy="341" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="341" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="330" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">退过加法</text>
+<text x="495" y="352" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">入口需要 s、v、p</text>
 </svg>

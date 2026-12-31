@@ -1,54 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v53-2p-title v53-2p-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v53-2p-title v53-2p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
 <title id="v53-2p-title">三次待办加法能否提前做完</title>
 <desc id="v53-2p-desc">输入相同，n = 3，acc = 0。拿走第一个 3，n = 2，acc = 3。再拿走 2，n = 1，acc = 5。到达最小问题，n = 0，acc = 6。沿返回方向核对，两边都返回 6。</desc>
 <defs><marker id="v53-2p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v53-2p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
 <rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
 <rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
-<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="720">三次待办加法能否提前做完</text>
-<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="640">读图顺序 ↓</text>
-<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="112" y="24" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">tri 等返回再加</text>
-<text x="303" y="24" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">loop 先累加</text>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="600">三次待办加法能否提前做完</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="112" y="24" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">tri 等返回再加</text>
+<text x="303" y="24" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">loop 先累加</text>
 <rect x="20" y="47.5" width="176" height="37" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="108" y="66" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">3 + 3 = 6</text>
+<text x="108" y="66" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">3 + 3 = 6</text>
 <rect x="222" y="47.5" width="162" height="37" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="303" y="66" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">n = 3   acc = 0</text>
+<text x="303" y="66" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">n = 3   acc = 0</text>
 <path d="M85 87L85 107" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v53-2p-0)"/>
 <path d="M303 87L303 107" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v53-2p-0)"/>
 <path d="M162 107L162 87" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v53-2p-1)"/>
 <rect x="20" y="109.5" width="176" height="37" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="108" y="128" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">2 + 1 = 3</text>
+<text x="108" y="128" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">2 + 1 = 3</text>
 <rect x="222" y="109.5" width="162" height="37" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="303" y="128" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">n = 2   acc = 3</text>
+<text x="303" y="128" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">n = 2   acc = 3</text>
 <path d="M85 149L85 169" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v53-2p-0)"/>
 <path d="M303 149L303 169" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v53-2p-0)"/>
 <path d="M162 169L162 149" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v53-2p-1)"/>
 <rect x="20" y="171.5" width="176" height="37" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="108" y="190" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">1 + 0 = 1</text>
+<text x="108" y="190" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">1 + 0 = 1</text>
 <rect x="222" y="171.5" width="162" height="37" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="303" y="190" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">n = 1   acc = 5</text>
+<text x="303" y="190" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">n = 1   acc = 5</text>
 <path d="M85 211L85 231" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v53-2p-0)"/>
 <path d="M303 211L303 231" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v53-2p-0)"/>
 <path d="M162 231L162 211" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v53-2p-1)"/>
 <rect x="20" y="233.5" width="176" height="37" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="108" y="252" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">返回 0</text>
+<text x="108" y="252" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">返回 0</text>
 <rect x="222" y="233.5" width="162" height="37" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="303" y="252" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">n = 0   acc = 6</text>
-<text x="200" y="313" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="middle" font-weight="540">左边向上回算，右边直接交回</text>
+<text x="303" y="252" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">n = 0   acc = 6</text>
+<text x="200" y="313" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="middle" font-weight="400">左边向上回算，右边直接交回</text>
 </g>
-<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">1</text>
-<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">输入相同</text>
-<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">n = 3，acc = 0</text>
-<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">2</text>
-<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">拿走第一个 3</text>
-<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">n = 2，acc = 3</text>
-<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">3</text>
-<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">再拿走 2</text>
-<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">n = 1，acc = 5</text>
-<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">4</text>
-<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">到达最小问题</text>
-<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">n = 0，acc = 6</text>
+<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">输入相同</text>
+<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">n = 3，acc = 0</text>
+<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">拿走第一个 3</text>
+<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">n = 2，acc = 3</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">再拿走 2</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">n = 1，acc = 5</text>
+<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">到达最小问题</text>
+<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">n = 0，acc = 6</text>
 <rect x="443" y="325.6" width="303" height="62.400000000000006" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
-<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="700">5</text>
-<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="600">沿返回方向核对</text>
-<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="710">两边都返回 6</text>
+<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">5</text>
+<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">沿返回方向核对</text>
+<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">两边都返回 6</text>
 </svg>

@@ -1,56 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v07-7p-title v07-7p-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v07-7p-title v07-7p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
 <title id="v07-7p-title">四个 NFA 状态，为什么 DFA 需要八个</title>
 <desc id="v07-7p-desc">随时试一次，0 保持自环。遇到 a 可以分支，0 读 a 还可到 1。再读两个字符，1 → 2 → 3。每一位都要记，三位各有两种可能。不同的记忆不能合并，2 × 2 × 2 = 8。</desc>
 <defs><marker id="v07-7p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v07-7p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
 <rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
 <rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
-<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="720">四个 NFA 状态，为什么 DFA 需要八个</text>
-<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="640">读图顺序 ↓</text>
-<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><circle cx="48" cy="96" r="21" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="48" y="96" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">0</text>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="600">四个 NFA 状态，为什么 DFA 需要八个</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><circle cx="48" cy="96" r="21" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="48" y="96" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">0</text>
 <path d="M32 82C8 18 88 18 64 82" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v07-7p-0)"/>
-<text x="103" y="44" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">a,b</text>
+<text x="103" y="44" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">a,b</text>
 <path d="M70 96L127 96" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v07-7p-0)"/>
-<text x="99" y="71" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">a</text>
-<circle cx="149" cy="96" r="21" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="149" y="96" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">1</text>
+<text x="99" y="71" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">a</text>
+<circle cx="149" cy="96" r="21" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="149" y="96" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">1</text>
 <path d="M171 96L228 96" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v07-7p-0)"/>
-<text x="200" y="71" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">a,b</text>
-<circle cx="250" cy="96" r="21" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="250" y="96" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">2</text>
+<text x="200" y="71" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">a,b</text>
+<circle cx="250" cy="96" r="21" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="250" y="96" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">2</text>
 <path d="M272 96L329 96" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v07-7p-0)"/>
-<text x="301" y="71" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">a,b</text>
-<circle cx="351" cy="96" r="21" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><circle cx="351" cy="96" r="17" fill="none" stroke="#213748" stroke-width="1.4"/><text x="351" y="96" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">3</text>
-<text x="200" y="155" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">按从左到右三位列出全部可能</text>
+<text x="301" y="71" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">a,b</text>
+<circle cx="351" cy="96" r="21" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><circle cx="351" cy="96" r="17" fill="none" stroke="#213748" stroke-width="1.4"/><text x="351" y="96" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">3</text>
+<text x="200" y="155" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">按从左到右三位列出全部可能</text>
 <rect x="22.5" y="182" width="85" height="38" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="65" y="201" dy=".34em" style="fill:#b84314" font-size="17" text-anchor="middle" font-weight="720">aaa</text>
+<text x="65" y="201" dy=".34em" style="fill:#b84314" font-size="17" text-anchor="middle" font-weight="400">aaa</text>
 <rect x="112.5" y="182" width="85" height="38" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="155" y="201" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="570">aab</text>
+<text x="155" y="201" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">aab</text>
 <rect x="202.5" y="182" width="85" height="38" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="245" y="201" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="570">aba</text>
+<text x="245" y="201" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">aba</text>
 <rect x="292.5" y="182" width="85" height="38" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="335" y="201" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="570">abb</text>
+<text x="335" y="201" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">abb</text>
 <rect x="22.5" y="232" width="85" height="38" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="65" y="251" dy=".34em" style="fill:#b84314" font-size="17" text-anchor="middle" font-weight="720">baa</text>
+<text x="65" y="251" dy=".34em" style="fill:#b84314" font-size="17" text-anchor="middle" font-weight="400">baa</text>
 <rect x="112.5" y="232" width="85" height="38" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="155" y="251" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="570">bab</text>
+<text x="155" y="251" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">bab</text>
 <rect x="202.5" y="232" width="85" height="38" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="245" y="251" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="570">bba</text>
+<text x="245" y="251" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">bba</text>
 <rect x="292.5" y="232" width="85" height="38" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="335" y="251" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="570">bbb</text>
-<text x="200" y="308" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="middle" font-weight="540">aaa 接受，baa 拒绝</text>
+<text x="335" y="251" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">bbb</text>
+<text x="200" y="308" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="middle" font-weight="400">aaa 接受，baa 拒绝</text>
 </g>
-<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">1</text>
-<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">随时试一次</text>
-<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">0 保持自环</text>
-<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">2</text>
-<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">遇到 a 可以分支</text>
-<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">0 读 a 还可到 1</text>
-<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">3</text>
-<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">再读两个字符</text>
-<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">1 → 2 → 3</text>
-<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">4</text>
-<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">每一位都要记</text>
-<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">三位各有两种可能</text>
+<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">随时试一次</text>
+<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">0 保持自环</text>
+<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">遇到 a 可以分支</text>
+<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">0 读 a 还可到 1</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">再读两个字符</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">1 → 2 → 3</text>
+<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">每一位都要记</text>
+<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">三位各有两种可能</text>
 <rect x="443" y="325.6" width="303" height="62.400000000000006" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
-<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="700">5</text>
-<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="600">不同的记忆不能合并</text>
-<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="710">2 × 2 × 2 = 8</text>
+<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">5</text>
+<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">不同的记忆不能合并</text>
+<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">2 × 2 × 2 = 8</text>
 </svg>

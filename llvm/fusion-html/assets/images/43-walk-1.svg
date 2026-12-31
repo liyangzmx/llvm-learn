@@ -1,62 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v43-1p-title v43-1p-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v43-1p-title v43-1p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
 <title id="v43-1p-title">同一条流水线，三次请求怎样交错</title>
 <desc id="v43-1p-desc">发出 x，周期 0 开始。空下的位置接收 y，周期 1 开始。三段都在忙，周期 2 开始。先交出 x，刻度 3 可用 x。排空后数结果，在 3、4、5 依次交付。</desc>
 <defs><marker id="v43-1p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v43-1p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
 <rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
 <rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
-<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="720">同一条流水线，三次请求怎样交错</text>
-<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="640">读图顺序 ↓</text>
-<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="39" y="22" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="540">周期</text>
-<text x="114" y="22" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="540">地址</text>
-<text x="190" y="22" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="540">访问</text>
-<text x="264" y="22" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="540">返回</text>
-<text x="349" y="22" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="540">刚可用</text>
-<text x="39" y="59" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">0</text>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="600">同一条流水线，三次请求怎样交错</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="39" y="22" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="400">周期</text>
+<text x="114" y="22" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="400">地址</text>
+<text x="190" y="22" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="400">访问</text>
+<text x="264" y="22" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="400">返回</text>
+<text x="349" y="22" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="400">刚可用</text>
+<text x="39" y="59" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">0</text>
 <rect x="84.5" y="42.5" width="59" height="33" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="114" y="59" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">x</text>
-<text x="39" y="102" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">1</text>
+<text x="114" y="59" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">x</text>
+<text x="39" y="102" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">1</text>
 <rect x="84.5" y="85.5" width="59" height="33" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="114" y="102" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">y</text>
+<text x="114" y="102" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">y</text>
 <rect x="160.5" y="85.5" width="59" height="33" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="190" y="102" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">x</text>
-<text x="39" y="145" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">2</text>
+<text x="190" y="102" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">x</text>
+<text x="39" y="145" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">2</text>
 <rect x="84.5" y="128.5" width="59" height="33" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="114" y="145" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">z</text>
+<text x="114" y="145" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">z</text>
 <rect x="160.5" y="128.5" width="59" height="33" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="190" y="145" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">y</text>
+<text x="190" y="145" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">y</text>
 <rect x="234.5" y="128.5" width="59" height="33" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="264" y="145" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">x</text>
-<text x="39" y="188" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">3</text>
+<text x="264" y="145" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">x</text>
+<text x="39" y="188" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">3</text>
 <rect x="160.5" y="171.5" width="59" height="33" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="190" y="188" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">z</text>
+<text x="190" y="188" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">z</text>
 <rect x="234.5" y="171.5" width="59" height="33" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="264" y="188" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">y</text>
+<text x="264" y="188" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">y</text>
 <rect x="319.5" y="171.5" width="59" height="33" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="349" y="188" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="middle" font-weight="720">x</text>
-<text x="39" y="231" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">4</text>
+<text x="349" y="188" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="middle" font-weight="400">x</text>
+<text x="39" y="231" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">4</text>
 <rect x="234.5" y="214.5" width="59" height="33" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="264" y="231" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">z</text>
+<text x="264" y="231" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">z</text>
 <rect x="319.5" y="214.5" width="59" height="33" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="349" y="231" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="middle" font-weight="720">y</text>
-<text x="39" y="274" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">5</text>
+<text x="349" y="231" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="middle" font-weight="400">y</text>
+<text x="39" y="274" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">5</text>
 <rect x="319.5" y="257.5" width="59" height="33" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="349" y="274" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="middle" font-weight="720">z</text>
-<text x="200" y="313" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="middle" font-weight="540">每项等三周期，交付相隔一周期</text>
+<text x="349" y="274" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="middle" font-weight="400">z</text>
+<text x="200" y="313" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="middle" font-weight="400">每项等三周期，交付相隔一周期</text>
 </g>
-<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">1</text>
-<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">发出 x</text>
-<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">周期 0 开始</text>
-<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">2</text>
-<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">空下的位置接收 y</text>
-<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">周期 1 开始</text>
-<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">3</text>
-<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">三段都在忙</text>
-<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">周期 2 开始</text>
-<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">4</text>
-<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">先交出 x</text>
-<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">刻度 3 可用 x</text>
+<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">发出 x</text>
+<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">周期 0 开始</text>
+<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">空下的位置接收 y</text>
+<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">周期 1 开始</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">三段都在忙</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">周期 2 开始</text>
+<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">先交出 x</text>
+<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">刻度 3 可用 x</text>
 <rect x="443" y="325.6" width="303" height="62.400000000000006" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
-<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="700">5</text>
-<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="600">排空后数结果</text>
-<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="710">在 3、4、5 依次交付</text>
+<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">5</text>
+<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">排空后数结果</text>
+<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">在 3、4、5 依次交付</text>
 </svg>

@@ -1,46 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v53-1p-title v53-1p-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v53-1p-title v53-1p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
 <title id="v53-1p-title">函数体搬出去，哪些名字要一起带走</title>
 <desc id="v53-1p-desc">圈出所有用到的名字，x、y、k。越过内层参数 y，内层自由变量是 x、k。再越过外层参数 x，外层还需要 k。按来源给数值归位，4 × 5 + 3 = 23。</desc>
 <defs><marker id="v53-1p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v53-1p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
 <rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
 <rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
-<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="720">函数体搬出去，哪些名字要一起带走</text>
-<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="640">读图顺序 ↓</text>
-<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="200" y="23" dy=".34em" style="fill:#146d66" font-size="18" text-anchor="middle" font-weight="540">内层函数体   x × y + k</text>
-<circle cx="76" cy="70" r="23" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="76" y="70" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">x</text>
-<circle cx="200" cy="70" r="23" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="200" y="70" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">y</text>
-<circle cx="324" cy="70" r="23" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="324" y="70" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">k</text>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="600">函数体搬出去，哪些名字要一起带走</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="200" y="23" dy=".34em" style="fill:#146d66" font-size="18" text-anchor="middle" font-weight="400">内层函数体   x × y + k</text>
+<circle cx="76" cy="70" r="23" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="76" y="70" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">x</text>
+<circle cx="200" cy="70" r="23" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="200" y="70" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">y</text>
+<circle cx="324" cy="70" r="23" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="324" y="70" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">k</text>
 <path d="M76 96L76 122" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v53-1p-0)"/>
 <path d="M200 96L200 122" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v53-1p-0)"/>
 <path d="M324 96L324 122" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v53-1p-0)"/>
 <rect x="20.5" y="125" width="111" height="46" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="76" y="148" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">环境 x</text>
+<text x="76" y="148" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">环境 x</text>
 <rect x="144.5" y="125" width="111" height="46" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="200" y="148" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">参数 y</text>
+<text x="200" y="148" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">参数 y</text>
 <rect x="268.5" y="125" width="111" height="46" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="324" y="148" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">环境 k</text>
-<text x="76" y="206" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="540">make 的参数</text>
-<text x="200" y="206" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="540">调用时传入</text>
-<text x="324" y="206" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="540">外层绑定</text>
+<text x="324" y="148" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">环境 k</text>
+<text x="76" y="206" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="400">make 的参数</text>
+<text x="200" y="206" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="400">调用时传入</text>
+<text x="324" y="206" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="400">外层绑定</text>
 <rect x="16" y="232.5" width="120" height="41" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="76" y="253" dy=".34em" style="fill:#b84314" font-size="17" text-anchor="middle" font-weight="720">x = 4</text>
+<text x="76" y="253" dy=".34em" style="fill:#b84314" font-size="17" text-anchor="middle" font-weight="400">x = 4</text>
 <rect x="140" y="232.5" width="120" height="41" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="200" y="253" dy=".34em" style="fill:#b84314" font-size="17" text-anchor="middle" font-weight="720">y = 5</text>
+<text x="200" y="253" dy=".34em" style="fill:#b84314" font-size="17" text-anchor="middle" font-weight="400">y = 5</text>
 <rect x="264" y="232.5" width="120" height="41" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="324" y="253" dy=".34em" style="fill:#b84314" font-size="17" text-anchor="middle" font-weight="720">k = 3</text>
-<text x="200" y="313" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="middle" font-weight="540">按用途取值，结果为 23</text>
+<text x="324" y="253" dy=".34em" style="fill:#b84314" font-size="17" text-anchor="middle" font-weight="400">k = 3</text>
+<text x="200" y="313" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="middle" font-weight="400">按用途取值，结果为 23</text>
 </g>
-<path d="M466 107v234" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="107" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="107" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">1</text>
-<text x="495" y="96" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">圈出所有用到的名字</text>
-<text x="495" y="118" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">x、y、k</text>
-<circle cx="466" cy="185" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="185" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">2</text>
-<text x="495" y="174" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">越过内层参数 y</text>
-<text x="495" y="196" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">内层自由变量是 x、k</text>
-<circle cx="466" cy="263" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="263" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">3</text>
-<text x="495" y="252" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">再越过外层参数 x</text>
-<text x="495" y="274" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">外层还需要 k</text>
+<path d="M466 107v234" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="107" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="107" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="96" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">圈出所有用到的名字</text>
+<text x="495" y="118" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">x、y、k</text>
+<circle cx="466" cy="185" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="185" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="174" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">越过内层参数 y</text>
+<text x="495" y="196" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">内层自由变量是 x、k</text>
+<circle cx="466" cy="263" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="263" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="252" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">再越过外层参数 x</text>
+<text x="495" y="274" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">外层还需要 k</text>
 <rect x="443" y="304" width="303" height="74" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
-<circle cx="466" cy="341" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="341" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="700">4</text>
-<text x="495" y="330" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="600">按来源给数值归位</text>
-<text x="495" y="352" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="710">4 × 5 + 3 = 23</text>
+<circle cx="466" cy="341" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="341" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="330" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">按来源给数值归位</text>
+<text x="495" y="352" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">4 × 5 + 3 = 23</text>
 </svg>

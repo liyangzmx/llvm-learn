@@ -1,40 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v41-2p-title v41-2p-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v41-2p-title v41-2p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
 <title id="v41-2p-title">从树叶算到根，别重复计算加载</title>
 <desc id="v41-2p-desc">先得到地址，S + A = 1 + 1 = 2。比较两种读取，普通 4，索引 2。加上部分和，P 路线 3，M 路线 4。只改 I 的价格，P 路线 5，M 路线 4。</desc>
 <defs><marker id="v41-2p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v41-2p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
 <rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
 <rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
-<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="720">从树叶算到根，别重复计算加载</text>
-<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="640">读图顺序 ↓</text>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="600">从树叶算到根，别重复计算加载</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
 <path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><rect x="19" y="9" width="194" height="44" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="116" y="31" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">地址   S + A = 2</text>
+<text x="116" y="31" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">地址   S + A = 2</text>
 <path d="M116 55L116 89" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v41-2p-0)"/>
 <rect x="12.5" y="92" width="207" height="44" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="116" y="114" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">加载 L   2 + 2 = 4</text>
+<text x="116" y="114" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">加载 L   2 + 2 = 4</text>
 <rect x="239.5" y="92" width="123" height="44" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="301" y="114" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">索引 I = 4</text>
+<text x="301" y="114" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">索引 I = 4</text>
 <path d="M213 31 H389 V194 H368" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v41-2p-1)"/>
 <path d="M116 138L105 170" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v41-2p-0)"/>
 <path d="M260 138L168 170" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v41-2p-0)"/>
 <rect x="13" y="172" width="184" height="46" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="105" y="195" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">P   4 + 1 = 5</text>
+<text x="105" y="195" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">P   4 + 1 = 5</text>
 <rect x="218.5" y="172" width="147" height="46" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="292" y="195" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">M   2 + 2 = 4</text>
-<text x="200" y="253" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">另一条路   X 直接覆盖，代价 5</text>
+<text x="292" y="195" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">M   2 + 2 = 4</text>
+<text x="200" y="253" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">另一条路   X 直接覆盖，代价 5</text>
 <path d="M12 279L388 279" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
-<text x="200" y="313" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="middle" font-weight="540">最低代价 4，选 S、A、M</text>
+<text x="200" y="313" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="middle" font-weight="400">最低代价 4，选 S、A、M</text>
 </g>
-<path d="M466 107v234" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="107" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="107" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">1</text>
-<text x="495" y="96" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">先得到地址</text>
-<text x="495" y="118" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">S + A = 1 + 1 = 2</text>
-<circle cx="466" cy="185" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="185" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">2</text>
-<text x="495" y="174" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">比较两种读取</text>
-<text x="495" y="196" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">普通 4，索引 2</text>
-<circle cx="466" cy="263" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="263" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">3</text>
-<text x="495" y="252" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">加上部分和</text>
-<text x="495" y="274" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">P 路线 3，M 路线 4</text>
+<path d="M466 107v234" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="107" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="107" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="96" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">先得到地址</text>
+<text x="495" y="118" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">S + A = 1 + 1 = 2</text>
+<circle cx="466" cy="185" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="185" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="174" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">比较两种读取</text>
+<text x="495" y="196" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">普通 4，索引 2</text>
+<circle cx="466" cy="263" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="263" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="252" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">加上部分和</text>
+<text x="495" y="274" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">P 路线 3，M 路线 4</text>
 <rect x="443" y="304" width="303" height="74" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
-<circle cx="466" cy="341" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="341" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="700">4</text>
-<text x="495" y="330" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="600">只改 I 的价格</text>
-<text x="495" y="352" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="710">P 路线 5，M 路线 4</text>
+<circle cx="466" cy="341" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="341" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="330" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">只改 I 的价格</text>
+<text x="495" y="352" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">P 路线 5，M 路线 4</text>
 </svg>

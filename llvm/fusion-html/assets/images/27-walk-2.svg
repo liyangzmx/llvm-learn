@@ -1,76 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v27-2p-title v27-2p-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v27-2p-title v27-2p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
 <title id="v27-2p-title">两个寄存器怎样保住三份值</title>
 <desc id="v27-2p-desc">查看入口，R0 是 6，R1 是 2。备份 x，栈槽 ← R0。腾出位置给 b，R0 ← 3。计算 z，R1 ← 2 + 3 = 5。读回 x，R0 ← 栈槽中的 6。求返回值，R0 ← 6 + 5 = 11。</desc>
 <defs><marker id="v27-2p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v27-2p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
 <rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
 <rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
-<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="720">两个寄存器怎样保住三份值</text>
-<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="640">读图顺序 ↓</text>
-<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="130" y="21" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="540">R0</text>
-<text x="230" y="21" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="540">R1</text>
-<text x="330" y="21" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="540">栈槽</text>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="600">两个寄存器怎样保住三份值</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="130" y="21" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">R0</text>
+<text x="230" y="21" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">R1</text>
+<text x="330" y="21" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">栈槽</text>
 <path d="M276 8L276 328" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
-<text x="50" y="57" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">进入 D</text>
+<text x="50" y="57" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">进入 D</text>
 <rect x="95" y="41" width="70" height="32" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="130" y="57" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">6</text>
+<text x="130" y="57" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">6</text>
 <rect x="195" y="41" width="70" height="32" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="230" y="57" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">2</text>
+<text x="230" y="57" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">2</text>
 <rect x="295" y="41" width="70" height="32" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="330" y="57" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">—</text>
-<text x="50" y="106" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">存 x</text>
+<text x="330" y="57" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">—</text>
+<text x="50" y="106" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">存 x</text>
 <rect x="95" y="90" width="70" height="32" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="130" y="106" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">6</text>
+<text x="130" y="106" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">6</text>
 <rect x="195" y="90" width="70" height="32" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="230" y="106" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">2</text>
+<text x="230" y="106" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">2</text>
 <rect x="295" y="90" width="70" height="32" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="330" y="106" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">6</text>
-<text x="50" y="155" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">取 b</text>
+<text x="330" y="106" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">6</text>
+<text x="50" y="155" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">取 b</text>
 <rect x="95" y="139" width="70" height="32" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="130" y="155" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">3</text>
+<text x="130" y="155" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">3</text>
 <rect x="195" y="139" width="70" height="32" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="230" y="155" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">2</text>
+<text x="230" y="155" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">2</text>
 <rect x="295" y="139" width="70" height="32" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="330" y="155" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">6</text>
-<text x="50" y="204" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">算 z</text>
+<text x="330" y="155" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">6</text>
+<text x="50" y="204" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">算 z</text>
 <rect x="95" y="188" width="70" height="32" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="130" y="204" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">3</text>
+<text x="130" y="204" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">3</text>
 <rect x="195" y="188" width="70" height="32" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="230" y="204" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">5</text>
+<text x="230" y="204" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">5</text>
 <rect x="295" y="188" width="70" height="32" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="330" y="204" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">6</text>
-<text x="50" y="253" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">取回 x</text>
+<text x="330" y="204" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">6</text>
+<text x="50" y="253" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">取回 x</text>
 <rect x="95" y="237" width="70" height="32" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="130" y="253" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">6</text>
+<text x="130" y="253" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">6</text>
 <rect x="195" y="237" width="70" height="32" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="230" y="253" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">5</text>
+<text x="230" y="253" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">5</text>
 <rect x="295" y="237" width="70" height="32" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="330" y="253" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">6</text>
-<text x="50" y="302" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="540">返回</text>
+<text x="330" y="253" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">6</text>
+<text x="50" y="302" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">返回</text>
 <rect x="95" y="286" width="70" height="32" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
-<text x="130" y="302" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="middle" font-weight="720">11</text>
+<text x="130" y="302" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="middle" font-weight="400">11</text>
 <rect x="195" y="286" width="70" height="32" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="230" y="302" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">5</text>
+<text x="230" y="302" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">5</text>
 <rect x="295" y="286" width="70" height="32" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
-<text x="330" y="302" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="570">6</text>
+<text x="330" y="302" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="400">6</text>
 <path d="M230 270L130 285" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v27-2p-1)"/>
 </g>
-<path d="M466 85.66666666666666v276.6666666666667" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="85.66666666666666" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="85.66666666666666" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">1</text>
-<text x="495" y="74.66666666666666" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">查看入口</text>
-<text x="495" y="96.66666666666666" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">R0 是 6，R1 是 2</text>
-<circle cx="466" cy="141" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="141" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">2</text>
-<text x="495" y="130" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">备份 x</text>
-<text x="495" y="152" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">栈槽 ← R0</text>
-<circle cx="466" cy="196.33333333333331" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="196.33333333333331" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">3</text>
-<text x="495" y="185.33333333333331" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">腾出位置给 b</text>
-<text x="495" y="207.33333333333331" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">R0 ← 3</text>
-<circle cx="466" cy="251.66666666666666" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="251.66666666666666" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">4</text>
-<text x="495" y="240.66666666666666" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">计算 z</text>
-<text x="495" y="262.66666666666663" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">R1 ← 2 + 3 = 5</text>
-<circle cx="466" cy="307" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="307" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">5</text>
-<text x="495" y="296" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">读回 x</text>
-<text x="495" y="318" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">R0 ← 栈槽中的 6</text>
+<path d="M466 85.66666666666666v276.6666666666667" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="85.66666666666666" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="85.66666666666666" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="74.66666666666666" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">查看入口</text>
+<text x="495" y="96.66666666666666" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">R0 是 6，R1 是 2</text>
+<circle cx="466" cy="141" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="141" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="130" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">备份 x</text>
+<text x="495" y="152" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">栈槽 ← R0</text>
+<circle cx="466" cy="196.33333333333331" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="196.33333333333331" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="185.33333333333331" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">腾出位置给 b</text>
+<text x="495" y="207.33333333333331" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">R0 ← 3</text>
+<circle cx="466" cy="251.66666666666666" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="251.66666666666666" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="240.66666666666666" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">计算 z</text>
+<text x="495" y="262.66666666666663" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">R1 ← 2 + 3 = 5</text>
+<circle cx="466" cy="307" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="307" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">5</text>
+<text x="495" y="296" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">读回 x</text>
+<text x="495" y="318" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">R0 ← 栈槽中的 6</text>
 <rect x="443" y="336.6666666666667" width="303" height="51.333333333333336" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
-<circle cx="466" cy="362.33333333333337" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="362.33333333333337" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="700">6</text>
-<text x="495" y="351.33333333333337" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="600">求返回值</text>
-<text x="495" y="373.33333333333337" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="710">R0 ← 6 + 5 = 11</text>
+<circle cx="466" cy="362.33333333333337" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="362.33333333333337" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">6</text>
+<text x="495" y="351.33333333333337" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">求返回值</text>
+<text x="495" y="373.33333333333337" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">R0 ← 6 + 5 = 11</text>
 </svg>

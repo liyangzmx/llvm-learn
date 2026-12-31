@@ -10,6 +10,10 @@ async function checkGallery(page,files){
     return imgs.map(img=>img.src.split('/').pop())
   })
   assert.deepEqual(images.sort(),[...files].sort())
+  // Individual SVGs may render correctly even if embedding the whole set fails.
+  const pdf=await page.pdf({preferCSSPageSize:true,printBackground:true,timeout:90000})
+  assert.equal(Buffer.from(pdf.subarray(0,5)).toString(),'%PDF-')
+  console.log('Printed '+files.length+' figures together in Chrome')
   for(const url of await page.$$eval('a',links=>links.map(a=>a.href))){
     assert.ok(fs.existsSync(fileURLToPath(url)),url)
   }
