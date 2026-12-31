@@ -26,6 +26,7 @@
     <div class="chapter-head"><a href="index.html#p5"><i data-i="back" aria-hidden="true"></i>第五篇　编译器如何分析程序</a>
     <h1><span>第 27 章</span>到达定值、活跃变量与可用表达式</h1>
     <p>什么时候取并集，什么时候取交集？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">27.1 给定义编号</a><a href="#s2" class="">27.2 从使用反推活跃性</a><a href="#s3" class="">27.3 表达式以前算过，结果还保得住吗</a><a href="#s4" class="">27.4 让一条回边暴露漏算</a><a href="#demo" class="demo-link">演示 · 沿回边追踪活跃变量</a><a href="#s5" class="">27.5 练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>一个基本块内只有 <code>x = x + 1</code>。它给 x 创建了新定义，读取了 x 的旧值，还计算过表达式 x+1。走出这个块，再问能否直接复用刚才的 x+1，答案却是否定的。若开始时 x 是 4，刚算出 5。现在再算一次，结果应为 6。</p>
@@ -286,7 +287,7 @@ OUT[B]=GEN_B\cup(IN[B]\setminus KILL_B).</annotation></semantics></math></span><
 </table></div>
 <p>先按行读上表。第 1 轮所有后继的旧入口都是空，三个块各自报出本地需求。第 2 轮求 H，左手拿 L 的旧入口 {i}，右手拿 X 的旧入口 {s}，加上 H 自己读取的 i、n，得到 {i,n,s}。同一轮求 L 时，盖住刚得到的答案，仍从上一行拿 H 的 {i,n}。这种每一轮都先读旧表再整批换新的办法，叫同步更新。</p>
 <p>先遮住其他变量，只看 s 这一位。每列代表一轮结束时的答案，逐列从左向右比较。</p>
-<p><button id="fig-38" class="plate" type="button" data-zoom aria-label="放大插图 · 在同步迭代中，返回值 s 的需求先出现在 X，然后传到 H，第三轮抵达 L，第四轮复查没有变化。"><img width="880" height="464" src="assets/images/27-live.svg" alt="在同步迭代中，返回值 s 的需求先出现在 X，然后传到 H，第三轮抵达 L，第四轮复查没有变化。"><span><b>图 38</b>同步更新时，每一轮只能沿边多传一步<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-38" class="plate" type="button" data-zoom aria-label="放大插图 · 在同步迭代中，返回值 s 的需求先出现在 X，然后传到 H，第三轮抵达 L，第四轮复查没有变化。"><img width="880" height="464" src="assets/images/27-live.svg" alt="在同步迭代中，返回值 s 的需求先出现在 X，然后传到 H，第三轮抵达 L，第四轮复查没有变化。"><span><b>图 42</b>同步更新时，每一轮只能沿边多传一步<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>第 2 轮时 s 已从 X 传到 H，但 L 仍读取 H 的第 1 轮答案。若这时只看 L 中没有用 s 就把它释放，下一次循环退出时会失去返回值。第 4 轮给出了稳定证据。第 28 章解释这个停止条件。</p>
 <div id="demo" class="demo"></div></section>
 <section id="s5" data-label="27.5 练习"><h2>27.5 练习</h2>

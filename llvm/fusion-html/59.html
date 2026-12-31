@@ -25,6 +25,7 @@
     <div class="chapter-head"><a href="index.html#p10"><i data-i="back" aria-hidden="true"></i>第十篇　现代编译器的进阶优化</a>
     <h1><span>第 59 章</span>现代编译器的架构与演进</h1>
     <p>在整条流水线上如何选择分析和变换时机？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">59.1 表示一变，容易回答的问题就变了</a><a href="#s2" class="">59.2 把“做一次优化”拆成几份职责</a><a href="#s3" class="">59.3 同一项优化为什么隔一会儿还要再做</a><a href="#s4" class="">59.4 编译工作可以推迟到何时</a><a href="#s5" class="">59.5 如果现在要支持一台新机器</a><a href="#s6" class="">59.6 一次贯穿全书的自测</a><a href="#s7" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p>请最后一次看这段<a href="examples/sum.c">求和程序</a>。把它交给编译器，某次输出保留条件分支，另一次输出用向量选择，还有一次在调用它的地方只剩一个常数。它们可以都正确。整本书要带走的能力，就是能指出这三种结果各自依赖哪些信息，又要拿什么证据确认它们。</p>
@@ -114,7 +115,7 @@
 </tbody>
 </table></div>
 <p>比较两张图时，先在左图找一条绕开 A 到达 J 的路，再试着在右图重复一次。消失的这条路正是旧分析结果失效的原因。</p>
-<p><button id="fig-86" class="plate" type="button" data-zoom aria-label="放大插图 · 删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><img width="880" height="460" src="assets/images/59-invalidate.svg" alt="删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><span><b>图 86</b>删除一条分支后刷新支配信息<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-86" class="plate" type="button" data-zoom aria-label="放大插图 · 删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><img width="880" height="460" src="assets/images/59-invalidate.svg" alt="删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><span><b>图 90</b>删除一条分支后刷新支配信息<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>“这个分析必须有”“已有就用”“本次修改以后它仍有效”是三个声明。第一个要求没有时先计算，第二个允许缺席，第三个承诺结果没有过期。若凭空作出第三项承诺，旧事实可能让下一遍错误地移动代码。反之每做一件小事就把所有分析丢弃，虽较保守，编译开销也可能很大。</p>
 <p>把这件事缩成一次具体的安全检查。优化器想在 J 中直接使用 A 刚定义的值。沿旧图从 E 走 B 也能到 J，根本没经过 A，所以不能这样改。删掉 B 以后，再沿新图试走一次，所有到 J 的路径都必须经过 A。若仍查旧支配树，这次会错失机会。反过来，若已经按新图记下 A 支配 J，后来又增加一条绕开 A 的路，继续沿用那条结论就可能读到没有定义的值。回看<a href="30.html">第 30 章的支配定义</a>，关键的“每条路径”始终指眼下这份程序。</p>
 <p>作用范围同样重要。循环遍处理单个循环，函数遍能看见整个函数，模块遍能看见一组定义。涉及相互递归函数时，可以按调用图强连通分量一起处理。适配器负责从较大范围遍历到较小范围。先对函数 F 做完甲、乙两遍再处理 G，与先对所有函数做甲再做乙，可能有不同的缓存局部性，若甲乙依赖跨函数信息，还要重新核实顺序。</p>

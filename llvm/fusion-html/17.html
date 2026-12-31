@@ -26,6 +26,7 @@
     <div class="chapter-head"><a href="index.html#p3"><i data-i="back" aria-hidden="true"></i>第三篇　理解程序的含义</a>
     <h1><span>第 17 章</span>符号表、作用域与名字绑定</h1>
     <p>离开内层后如何找回原先的声明？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">17.1 先把声明编号，再讨论值</a><a href="#s2" class="">17.2 如何记录当前可见的声明</a><a href="#s3" class="">17.3 把多层查找换成按名维护的栈</a><a href="#demo" class="demo-link">演示 · 离开内层以后，哪个值会留下？</a><a href="#s4" class="">17.4 声明究竟从哪一刻生效</a><a href="#s5" class="">17.5 名字还分哪几类</a><a href="#s6" class="">17.6 调用者的名字会遮蔽被调用者看到的名字吗</a><a href="#s7" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>先猜这个 C 函数返回什么。没有宏，没有同名全局变量，输入只是几次看得见的赋值。</p>
@@ -86,7 +87,7 @@
 </tbody>
 </table></div>
 <p>下面三幅小图取自上表的三个时刻。比较前后两幅，x 又指回了原先的声明。再追踪 y，它始终指向同一条声明，保存的数却已改变。</p>
-<p><button id="fig-24" class="plate" type="button" data-zoom aria-label="放大插图 · 内层 x 遮住外层 d1，用 d3 保存 4。赋给 y 的 6 留在 d2 中，离开内层后返回 3 加 6。"><img width="880" height="490" src="assets/images/17-shadow.svg" alt="内层 x 遮住外层 d1，用 d3 保存 4。赋给 y 的 6 留在 d2 中，离开内层后返回 3 加 6。"><span><b>图 24</b>进入与离开嵌套块时的名字绑定<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-24" class="plate" type="button" data-zoom aria-label="放大插图 · 内层 x 遮住外层 d1，用 d3 保存 4。赋给 y 的 6 留在 d2 中，离开内层后返回 3 加 6。"><img width="880" height="490" src="assets/images/17-shadow.svg" alt="内层 x 遮住外层 d1，用 d3 保存 4。赋给 y 的 6 留在 d2 中，离开内层后返回 3 加 6。"><span><b>图 28</b>进入与离开嵌套块时的名字绑定<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>中间一列可以由编译器走一遍树得到，右边一列是我们为了验证这段程序而模拟的一次执行。若把第一个 3 换成运行时的函数参数，右边的具体数值要等调用才知道，绑定仍然可以事先决定。</p>
 <p>把本例所有引用都改成编号后，内层 x 改名为一个从未用过的局部名，只要所有指向 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">d_3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 的使用也一起改，绑定关系就不变。若直接全文件替换每个 <code>x</code>，或者改成已经可见的 <code>y</code>，就可能让某次使用被另一条声明捕获。可靠的重命名需要在改名后重新检验每个受影响位置的查找结果。</p>
 </section>

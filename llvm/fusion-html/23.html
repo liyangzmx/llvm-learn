@@ -26,6 +26,7 @@
     <div class="chapter-head"><a href="index.html#p4"><i data-i="back" aria-hidden="true"></i>第四篇　中间表示与运行时环境</a>
     <h1><span>第 23 章</span>函数调用、活动记录与调用约定</h1>
     <p>递归中四份同名参数存在哪里？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">23.1 每次进入都欠着一次返回</a><a href="#s2" class="">23.2 设计一个能让两份代码互相调用的约定</a><a href="#demo" class="demo-link">演示 · 递归到零，为什么少一个栈帧</a><a href="#s3" class="">23.3 谁应该为跨调用存活的值付费</a><a href="#s4" class="">23.4 从教学机器到具体 ABI</a><a href="#s5" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>同一个变量 n 能同时有四个值吗？把下面的函数调用一次，暂时不做内联和递归改写。输入范围取 0 到 100，避免有符号溢出。假想执行到最深处，停在第一个 return 上。</p>
@@ -91,12 +92,12 @@
 <p>正常的同步调用满足后进先出。用一片可伸缩的连续区域存放尚未完成的活动很自然。活动所需的参数、返回位置、临时空间和保存状态的逻辑集合叫活动记录。具体落在栈上的那一部分通常称为栈帧。能放在寄存器里的值、被优化消去的局部变量不一定占有独立的栈槽。</p>
 <h3>活动树为什么比栈多一个节点</h3>
 <p>把递归换成顺序调用。main 先调用 visit(1)，等它返回后再调用 visit(2)。活动树为每一次调用都保留一个节点，边从调用者指向被调用者。观察第二次调用刚开始的时刻，栈中只剩 main 和 visit(2)。之前 visit(1) 的帧即使还有残留字节，也没有合法的存活实例了。</p>
-<p><button id="fig-32" class="plate" type="button" data-zoom aria-label="放大插图 · 两个依次调用的兄弟节点只在活动树中共存"><img width="880" height="388" src="assets/images/23-calls.svg" alt="两个依次调用的兄弟节点只在活动树中共存"><span><b>图 32</b>活动树和活动栈记录不同的历史<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-32" class="plate" type="button" data-zoom aria-label="放大插图 · 两个依次调用的兄弟节点只在活动树中共存"><img width="880" height="388" src="assets/images/23-calls.svg" alt="两个依次调用的兄弟节点只在活动树中共存"><span><b>图 36</b>活动树和活动栈记录不同的历史<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>对普通同步调用，为什么活动栈总是树中一条从根到当前节点的路径？开始时只有根。每次调用添加当前节点的一个孩子，同时把这个孩子压栈。返回时当前孩子出栈，控制回到父节点。这两类操作都维持“栈恰好是当前祖先路径”的关系。这也解释了为什么栈空间按同时活跃的路径估计，不能把整棵树中所有帧的大小加起来。</p>
 </section>
 <section id="s2" data-label="23.2 设计一个能让两份代码互相调用的约定"><h2>23.2 设计一个能让两份代码互相调用的约定</h2>
 <p>假设一台教学机器用 A0 传入第一个参数并送回结果，用 RA 记录返回位置，SP 指向当前使用区间的低地址。执行 call 会覆盖 RA。入口 SP 为 4096，栈向小地址增长，非叶调用每层保留 16 字节。我们让每层在偏移 0 保存旧 n，在偏移 8 保存传入的 RA。n 占 4 字节，返回地址占 8 字节，中间留 4 字节。最内层碰到零时可直接返回，无需再建帧。</p>
-<p><button id="fig-33" class="plate" type="button" data-zoom aria-label="放大插图 · 三层非叶调用的栈帧和不建帧的基例"><img width="880" height="428" src="assets/images/23-stack.svg" alt="三层非叶调用的栈帧和不建帧的基例"><span><b>图 33</b>三角数递归调用中的栈<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-33" class="plate" type="button" data-zoom aria-label="放大插图 · 三层非叶调用的栈帧和不建帧的基例"><img width="880" height="428" src="assets/images/23-stack.svg" alt="三层非叶调用的栈帧和不建帧的基例"><span><b>图 37</b>三角数递归调用中的栈<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>3 这一层把 SP 减到 4080，保存 3 和返回到外部调用者的位置，令 A0=2 再调用。2 这一层的 SP 是 4064，1 这一层是 4048。0 返回时 A0=0。最内侧有帧的那层从 4048 读回 1，从 4056 读回自己的 RA，得到结果 1 后把 SP 恢复到 4064。再做两次就能回到原来的 4096。</p>
 <p>递归调用中的返回地址有时完全相同，因为都要回到同一条 call 的下一条指令。地址相同并不表示活动相同。各自保存的 n 和当前 SP 决定这一次是在替谁继续计算。</p>
 <div id="demo" class="demo"></div></section>

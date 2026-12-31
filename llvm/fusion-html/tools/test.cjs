@@ -4,7 +4,7 @@ const {pathToFileURL,fileURLToPath}=require('node:url')
 const root=path.resolve(__dirname,'..')
 const pages=fs.readdirSync(root).filter(f=>f.endsWith('.html')).sort()
 const chapterFiles=pages.filter(f=>/^\d\d\.html$/.test(f))
-const totals={pages:pages.length,chapters:chapterFiles.length,math:0,figures:0,cases:0,steps:0,slides:0,demos:0}
+const totals={pages:pages.length,chapters:chapterFiles.length,math:0,figures:0,cases:0,steps:0,slides:0,demos:0,walks:0,frames:0}
 const failures=[], anchors=new Map(),links=[]
 const pub=file=>pathToFileURL(path.join(root,file)).href
 async function main(){
@@ -30,6 +30,7 @@ async function main(){
           raw:document.querySelector('article')?.innerText.includes('$`'),
           images:all('article .plate img').length,answers:all('article details summary').length,
           demo:!!document.querySelector('#demo'),errors:all('.katex-error').length,
+          walks:all('[data-watch]').length,
           related:all('article a[href]').filter(e=>/^\d\d\.html/.test(e.getAttribute('href'))).length,
           overflow:document.documentElement.scrollWidth-innerWidth
         }
@@ -64,6 +65,32 @@ async function main(){
         })
         assert.ok(summary.works&&summary.total>3,f)
         totals.slides+=summary.total
+        totals.walks+=result.walks
+        if(result.walks){
+          for(let i=0;i<result.walks;i++){
+            const n=await p.evaluate(i=>{
+              const walk=document.querySelectorAll('article .walk')[i]
+              const toggle=walk.querySelector('[data-notes]'),notes=walk.querySelector('ol')
+              toggle.click()
+              if(!notes.offsetHeight)throw Error('Missing explanation')
+              toggle.click()
+              walk.querySelector('[data-watch]').click()
+              const root=document.querySelector('#stage .walk-player')
+              const count=+root.querySelector('input').max
+              if(count!==notes.children.length)throw Error('Printed step count')
+              for(let j=1;j<=count;j++){
+                if(!root.querySelector('svg [data-plot]')||+root.querySelector('input').value!==j)throw Error('Diagram step '+j)
+                if(j<count)root.querySelector('[data-next]').click()
+              }
+              root.querySelector('[data-prev]').click()
+              if(+root.querySelector('input').value!==count-1)throw Error('Diagram reverse')
+              document.querySelector('#stage [data-quit]').click()
+              return count
+            },i)
+            totals.frames+=n
+            await p.waitForFunction(()=>!document.querySelector('#stage .walk-player'))
+          }
+        }
         if(result.demo){
           totals.demos++
           const {cases,steps,issues}=await p.evaluate(()=>{
@@ -122,6 +149,7 @@ async function main(){
       if(!l.startsWith('file:'))continue
       const u=new URL(l), dest=fileURLToPath(u), file=path.relative(root,dest)
       if(!fs.existsSync(dest)||file.startsWith('..')) failures.push('broken link '+l)
+      if(u.hash.startsWith('#play-')&&anchors.get(file)?.has('walk-'+u.hash.slice(6)))continue
       if(u.hash&&!(u.hash==='#play'&&anchors.get(file)?.has('demo'))&&!anchors.get(file)?.has(u.hash.slice(1)))
         failures.push('missing anchor '+l)
     }
@@ -165,11 +193,11 @@ async function main(){
     await p.waitForSelector('article #demo')
     await open('figures.html')
     await p.type('.gallery-tools input[type=search]','57')
-    assert.equal((await p.$$('figure:not([hidden])')).length,2)
+    assert.equal((await p.$$('figure:not([hidden])')).length,(await p.$$('figure[data-ch="57"]')).length)
     await p.click('figure:not([hidden]) button')
     assert.ok(await p.$('#zoom[open] img'))
     console.log(totals)
-    assert.equal(totals.chapters,59);assert.equal(totals.figures,87)
+    assert.equal(totals.chapters,59);assert.equal(totals.figures,87+totals.walks)
     assert.equal(totals.demos,20)
     assert.deepEqual(failures,[])
     console.log('Offline navigation, decks, replay, search, images, phone layout and all demo steps passed.')

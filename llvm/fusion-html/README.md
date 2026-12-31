@@ -3,7 +3,8 @@
 把 `llvm/fusion-html/` 整个目录保存在本地，用浏览器打开 [index.html](index.html)。正文、公式、插图、搜索和放映均可离线使用。GitHub 的代码查看页显示 HTML 源文件。原书、校勘依据与外部参考链接需要联网。
 
 - [全书目录](index.html#contents)收录 10 篇 59 章。每一章都有独立页面、当章目录、字号选择、练习解答和逐页放映。首页会在浏览器允许本地存储时记住最近一章。
-- [互动演示](demos.html)提供 20 个演示、70 个案例，共 621 步。[图册](figures.html)收录 87 张可放大的插图。点击图名可回到对应段落。
+- [互动演示](demos.html)提供 20 个演示、70 个案例，共 621 步。[图册](figures.html)收录全书可放大的插图。点击图名可回到对应段落。
+- [逐步图解](demos.html#walks)按篇列出新增的建图与推演过程。点每张新图下方的「一步步看」逐步放映，或选「展开讲解」对照完整过程。章首的「逐页放映」也会带你走完这些步骤。
 - [学习路线](guide.html)、[术语](glossary.html)、[记号](symbols.html)和 [LLVM 实验](lab.html)各有独立页面。按 `/` 搜索章号、术语或正文片段。
 
 ## 先试一次寄存器分配
@@ -48,6 +49,8 @@
 ## 从书稿重新生成
 
 [Markdown 书稿](../fusion/README.md)是正文来源。编辑对应的章文件，在 [assets/demos](assets/demos/) 维护案例。新增演示时同步更新 [构建脚本](tools/build.cjs) 里的小节号。构建只写入本目录，生成的页面和搜索索引随仓库保存。第 42 章的依赖图按原来的六条边绘制，构建会检查这些边。
+
+逐步图解的绘图指令和讲解保存在 [scripts/visuals](../fusion/scripts/visuals/)。更新时先在 `llvm/fusion` 中执行 `node scripts/visuals/generate.cjs` 和 `python3 scripts/catalog.py`。生成器只替换章内成对的 walk 注释之间的内容，并更新对应 SVG。用相同的指令生成纸面末帧、横屏推演和竖屏推演。
 
 从仓库根目录执行以下命令。直接阅读无需安装 Node.js。重建使用 Node.js 22，测试还需本地 Chrome 或 Chromium。示例使用 macOS 的 Chrome 路径。
 

@@ -26,6 +26,7 @@
     <div class="chapter-head"><a href="index.html#p1"><i data-i="back" aria-hidden="true"></i>第一篇　走进编译器</a>
     <h1><span>第 1 章</span>程序是如何运行起来的</h1>
     <p>四次取数为何要检查五次条件？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">1.1 先约定一个可以核对的结果</a><a href="#s2" class="">1.2 让一台纸上计算机来做</a><a href="#demo" class="demo-link">演示 · 纸上机器怎样算出正数之和</a><a href="#s3" class="">1.3 文件什么时候变成正在执行的程序</a><a href="#s4" class="">1.4 哪些变化是允许的</a><a href="#s5" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>在编辑器里写下 <code>return 8;</code>，和让一台机器真的交出整数 8，中间隔着什么？试一个容易让人犯错的实验。把一段程序编译成目标文件，逐字节找一找，里面未必有名为 <code>sum</code> 的东西，甚至不一定存着数字 8。答案是在运行时算出来的。那台机器究竟保存了什么，能让它每次都算对？</p>

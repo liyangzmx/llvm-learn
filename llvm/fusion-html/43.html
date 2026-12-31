@@ -26,6 +26,7 @@
     <div class="chapter-head"><a href="index.html#p7"><i data-i="back" aria-hidden="true"></i>第七篇　从中间表示到机器指令</a>
     <h1><span>第 43 章</span>指令流水线、数据依赖与指令调度</h1>
     <p>五条指令为何至少要等六个周期？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">43.1 延迟和吞吐量是两个刻度</a><a href="#s2" class="">43.2 先排除绝对不能交换的次序</a><a href="#s3" class="">43.3 用一张就绪表排出最短的六周期</a><a href="#demo" class="demo-link">演示 · 把五条指令排进发射槽</a><a href="#s4" class="">43.4 一次改进怎样在下一阶段被抵消</a><a href="#s5" class="">43.5 为什么可以倒着调度</a><a href="#s6" class="">43.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p>一条加载在第 0 周期发射，到第 3 周期才交出数据。接着就要用这个数相加。第 1、2 周期只能空等吗？若程序中还有别的计算，可以试着挪到这两个空位。然而能挪、值得挪、挪过去机器准许发射，分别要回答三个问题。</p>
@@ -147,7 +148,7 @@ D   MOV    R1,7</code></pre></div>
 </tbody>
 </table></div>
 <p>沿上、下两条路分别读到 E。图中没有 A 到 C 的箭头，所以数据依赖允许两次加载换序。它们能否同周期发射，还要看机器。</p>
-<p><button id="fig-60" class="plate" type="button" data-zoom aria-label="放大插图 · 五条指令的两条独立依赖链在最终加法处汇合"><img width="880" height="390" src="assets/images/43-dependence.svg" alt="五条指令的两条独立依赖链在最终加法处汇合"><span><b>图 60</b>五个调度节点与两条关键路径<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-60" class="plate" type="button" data-zoom aria-label="放大插图 · 五条指令的两条独立依赖链在最终加法处汇合"><img width="880" height="390" src="assets/images/43-dependence.svg" alt="五条指令的两条独立依赖链在最终加法处汇合"><span><b>图 64</b>五个调度节点与两条关键路径<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若严格按 A、B、C、D、E 发射，开始周期分别为 0、3、4、7、8，z 到第 9 周期才就绪。把 A、C 两条加载靠近一点呢？</p>
 <p>在动用公式之前，可以先算一条无论怎样排都绕不过去的下界。<a href="42.html">第 42 章</a>里每条数据边都要求先有输入，再算结果。这里 A 和 C 都能在开头发射，可机器每次只收一条。较晚的那次加载最早在刻度 1 开始，到 4 交货。它后面的加法从 4 做到 5，最后两路求和从 5 做到 6。若有人给出一份五周期的排法，可以先检查他是否让两次加载同发，或者让加法提前读到了尚未返回的值。</p>
 <p>从最后一个节点往回算高度。令 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h(v)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mclose">)</span></span></span></span> 表示从 v 开始，沿最长依赖路径到完成所需要的时间。末节点高度就是它的延迟，其他节点满足</p>
@@ -208,7 +209,7 @@ D   MOV    R1,7</code></pre></div>
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-61" class="plate" type="button" data-zoom aria-label="放大插图 · 原顺序与列表调度的发射周期比较"><img width="880" height="348" src="assets/images/43-schedule.svg" alt="原顺序与列表调度的发射周期比较"><span><b>图 61</b>两种发射顺序的空闲周期<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-61" class="plate" type="button" data-zoom aria-label="放大插图 · 原顺序与列表调度的发射周期比较"><img width="880" height="348" src="assets/images/43-schedule.svg" alt="原顺序与列表调度的发射周期比较"><span><b>图 65</b>两种发射顺序的空闲周期<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>第 2 周期的空位不能靠改换优先级消掉。只有两条加载能先发，第二条最早在第 1 周期开始。它的结果最早第 4 周期可用，接着本支加法和最终加法至少各需一周期。故任何合法安排都至少到 6，表中方案达到这个下界。只取最长路径 5 和五条指令所需的 5 的最大值，会低估一次两条长链争抢首发位置的代价。</p>
 <div id="demo" class="demo"></div></section>
 <section id="s4" data-label="43.4 一次改进怎样在下一阶段被抵消"><h2>43.4 一次改进怎样在下一阶段被抵消</h2>

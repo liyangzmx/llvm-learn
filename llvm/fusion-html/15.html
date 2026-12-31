@@ -25,6 +25,7 @@
     <div class="chapter-head"><a href="index.html#p3"><i data-i="back" aria-hidden="true"></i>第三篇　理解程序的含义</a>
     <h1><span>第 15 章</span>抽象语法树与程序结构</h1>
     <p>哪些语法信息值得保留到下一步？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">15.1 从分析树中拿掉哪些层</a><a href="#s2" class="">15.2 把主例按整棵树读一遍</a><a href="#s3" class="">15.3 怎样在 C 中保存一个表达式节点</a><a href="#s4" class="">15.4 两个相同的子树能共用吗</a><a href="#s5" class="">15.5 一棵树上既有输出又有计算</a><a href="#s6" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>请在 <code>sum = sum + a[i];</code> 中找出要被改写的对象和要被读取的对象。第一个 <code>sum</code> 出现在赋值左侧，指出写回哪里。第二个 <code>sum</code> 出现在加号左侧，贡献计算所需的旧值。它们拼写相同，也将指向同一条声明，但这两次出现承担了不同的工作。假如前端只交出一张不带位置关系的名字清单，后面已经无法恢复这种区别。</p>
@@ -72,7 +73,7 @@
 <p>两个 <code>Name(&quot;sum&quot;)</code> 有不同的源区间。赋值外层另包 ExprStmt，使 <code>x = y = 1;</code> 可以表示成一条语句，其中嵌了两次赋值。若把所有赋值都建成只能出现在语句列表里的节点，处理嵌套赋值时就会碰壁。</p>
 <p>把<a href="05.html">第 5 章记录的两个区间</a>写回这棵树。左边那个 sum 占 <code>[14,17)</code>，加法里的占 <code>[20,23)</code>。现在假设编辑器在第二次使用上请求“跳转到声明”。它可以先按区间选中这一个 Name，再沿<a href="17.html">第 17 章的绑定关系</a>找到声明。若编辑器只想给赋值目标加下划线，则要从 Assign 走向它的目标孩子。一个问题沿名字指向声明的关系走，另一个沿父子关系走，两条路的终点不同。</p>
 <p>从 Assign 往下走到两次 sum，左边只需走一条边，右边会先经过 Add。虚线补充的是两处使用与同一声明的关系，不计入树的孩子数。</p>
-<p><button id="fig-21" class="plate" type="button" data-zoom aria-label="放大插图 · 赋值的目标是 sum。右侧是加法，左输入为另一次 sum，右输入为数组 a 与下标 i 构成的 Index。"><img width="880" height="535" src="assets/images/15-assignment.svg" alt="赋值的目标是 sum。右侧是加法，左输入为另一次 sum，右输入为数组 a 与下标 i 构成的 Index。"><span><b>图 21</b>sum 等于 sum 加 a[i] 的抽象语法树<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-21" class="plate" type="button" data-zoom aria-label="放大插图 · 赋值的目标是 sum。右侧是加法，左输入为另一次 sum，右输入为数组 a 与下标 i 构成的 Index。"><img width="880" height="535" src="assets/images/15-assignment.svg" alt="赋值的目标是 sum。右侧是加法，左输入为另一次 sum，右输入为数组 a 与下标 i 构成的 Index。"><span><b>图 25</b>sum 等于 sum 加 a[i] 的抽象语法树<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>括号可以消去到什么程度？<code>(a+b)*c</code> 的树为 <code>Mul(Add(a,b),c)</code>，<code>a+b*c</code> 的树为 <code>Add(a,Mul(b,c))</code>。分组已经保存在边的连接方式上，因而这里可以省去独立的圆括号节点。若目标还包括源码格式化、精确诊断或自动改写，就有理由另存标点范围，甚至保留显式括号节点。抽象程度取决于这棵树还要回答哪些问题。</p>
 </section>
 <section id="s2" data-label="15.2 把主例按整棵树读一遍"><h2>15.2 把主例按整棵树读一遍</h2>

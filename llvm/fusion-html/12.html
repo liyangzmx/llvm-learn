@@ -25,6 +25,7 @@
     <div class="chapter-head"><a href="index.html#p2"><i data-i="back" aria-hidden="true"></i>第二篇　从字符到语法结构</a>
     <h1><span>第 12 章</span>自底向上分析与移进、归约</h1>
     <p>栈顶的一段符号何时才是句柄？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">12.1 反向读一条推导</a><a href="#s2" class="">12.2 为什么“看起来像右部”还不够</a><a href="#s3" class="">12.3 句柄为什么能在栈顶找到</a><a href="#s4" class="">12.4 两种冲突出在哪里</a><a href="#s5" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>给你 <code>v-v*v</code> 和一支笔。先把每个 v 圈成因子，再把两个因子的乘积圈成项，最后把减法圈成整个表达式。这是从叶子往根长树的想法。若同时限制只能从左到右看输入，就会遇到一个微妙的时刻。刚读过第二个 v，纸上已经有一个看似完整的减法，下一项恰是乘号。此时能圈掉减法吗？</p>
@@ -190,7 +191,7 @@
 <p><code>E - v │ * v</code> 与第 5 行相同。把第二个 v 归约为 F，得到 <code>E - F │ * v</code>，正好退回第 4 行。再把 F 归约成 T，退回第 3 行。现在要回到第 2 行，得把最右边的 v 变回 F。可它还在竖线右边，栈顶碰不到它。于是先移进乘号，再移进最后的 v，变成 <code>E - T * v │</code>。这两步都停留在第 3 行的句型，接着一次归约才退回第 2 行。</p>
 <p>实际分析器预先拿不到一张写好的推导表。这里把答案摆在旁边，是为了看清它究竟要作出什么判断。<a href="13.html">第 13 章构造的状态表</a>会让程序自己找到此时该移进的依据。</p>
 <p>把长表中最容易误判的部分单独拿出来。图中第一、末行的栈形相同，请先只看剩余输入，决定哪一行允许把整段归约为 E。</p>
-<p><button id="fig-16" class="plate" type="button" data-zoom aria-label="放大插图 · 乘号前先移进乘号和 v，接着把 v 归约成 F，把乘法归约成 T，最后才归约减法。"><img width="880" height="488" src="assets/images/12-handle.svg" alt="乘号前先移进乘号和 v，接着把 v 归约成 F，把乘法归约成 T，最后才归约减法。"><span><b>图 16</b>相同栈顶如何作两种决定<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-16" class="plate" type="button" data-zoom aria-label="放大插图 · 乘号前先移进乘号和 v，接着把 v 归约成 F，把乘法归约成 T，最后才归约减法。"><img width="880" height="488" src="assets/images/12-handle.svg" alt="乘号前先移进乘号和 v，接着把 v 归约成 F，把乘法归约成 T，最后才归约减法。"><span><b>图 20</b>相同栈顶如何作两种决定<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>两次出现 <code>E - T</code> 的栈，一次移进、一次归约。差别来自栈外仍有的输入。若 v 的值依次是 9、5、2，归约 3 时才把 5 与 2 组合成 10，归约 1 时拿到 9 与 10，最后得到 −1。无须先建立一棵完整的推导树才能算这个例子。</p>
 <p>数字被替换为 F 和 T 后，还能找回它原来的值吗？可以在符号旁边另写一列。把 v 换成 F 时抄下 5，再换成 T 时也保留 5。到乘法归约时，右边的 F 已经带着 2，于是新 T 旁边填 10。若只希望检查语法，这一列可以省掉。<a href="16.html">第 16 章的综合属性</a>会说明怎样把这些随归约传上去的信息换成类型或树节点。</p>
 </section>

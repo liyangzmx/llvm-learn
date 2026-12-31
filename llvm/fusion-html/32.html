@@ -26,6 +26,7 @@
     <div class="chapter-head"><a href="index.html#p5"><i data-i="back" aria-hidden="true"></i>第五篇　编译器如何分析程序</a>
     <h1><span>第 32 章</span>静态单赋值形式 SSA</h1>
     <p>如何给每个值唯一的定义点？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">32.1 一条直线上，右边先查旧名</a><a href="#s2" class="">32.2 两条来路，没有统一的最后一次赋值</a><a href="#s3" class="">32.3 一段完整的 LLVM IR</a><a href="#s4" class="">32.4 让 φ 跑五次</a><a href="#demo" class="demo-link">演示 · 沿入边选择 φ 的值</a><a href="#s5" class="">32.5 用边理解活跃性</a><a href="#s6" class="">32.6 练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>在调试器里停到 <code>return sum</code>，你会看到一个确定的数字。可编译器只有一张静态控制流图。这个数字可能来自最初的零，也可能来自前面某轮的加法。若每遇到一个使用都要往前沿所有路径查找，优化器会一遍遍做相同的工作。</p>
@@ -178,7 +179,7 @@ X:
 </tbody>
 </table></div>
 <p>对照表中的第二轮和第四轮，它们进入 T 时的 s 恰好相同。图中保留未走的虚线，方便比较 φ 收到的输入。</p>
-<p><button id="fig-46" class="plate" type="button" data-zoom aria-label="放大插图 · 令累计值 s 为 3。负数 −2 时直接从 T 进入 L，取 s。正数 5 时从 P 进入 L，取本轮相加后的 8。"><img width="880" height="514" src="assets/images/32-phi.svg" alt="令累计值 s 为 3。负数 −2 时直接从 T 进入 L，取 s。正数 5 时从 P 进入 L，取本轮相加后的 8。"><span><b>图 46</b>沿哪条边进 L，就用哪份输入<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-46" class="plate" type="button" data-zoom aria-label="放大插图 · 令累计值 s 为 3。负数 −2 时直接从 T 进入 L，取 s。正数 5 时从 P 进入 L，取本轮相加后的 8。"><img width="880" height="514" src="assets/images/32-phi.svg" alt="令累计值 s 为 3。负数 −2 时直接从 T 进入 L，取 s。正数 5 时从 P 进入 L，取本轮相加后的 8。"><span><b>图 50</b>沿哪条边进 L，就用哪份输入<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>第一列说明 i 有五次动态取值，但相同的 <code>%i = phi</code> 只占一个静态定义位置，这就是「静态」的含义。第三行没有执行 P。L 走 T 的入边读本轮 s，绝不能取上一次在 P 产生的 added。</p>
 <p>这个错误在上表里很隐蔽。第三行的 s 等于 3，第一行留下的 added 恰好也等于 3，只检查和就发现不了。把数组改成只有 −2 的一项。第一次进入 L 时仍要给出 carry，可这次根本没有执行过 P，哪里去找上一次的 added？照边上的标签读 s，就能直接从 H 取到初值 0。</p>
 <p>还可以做一次小证明。每次进入 H，设不变式为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>i</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">0\le i\le n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7955em;vertical-align:-0.136em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 且</p>

@@ -25,6 +25,7 @@
     <div class="chapter-head"><a href="index.html#p9"><i data-i="back" aria-hidden="true"></i>第九篇　高级语言与运行时系统</a>
     <h1><span>第 54 章</span>多态类型与类型推导</h1>
     <p>同一个函数为何能用于不同的类型？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">54.1 一条箭头里藏着怎样的承诺</a><a href="#s2" class="">54.2 先列约束，再统一</a><a href="#s3" class="">54.3 合一为什么不会随意排除解</a><a href="#s4" class="">54.4 let 为什么不能把所有变量都泛化</a><a href="#s5" class="">54.5 同一个源函数到了目标机上要几份代码</a><a href="#s6" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>写一个“把收到的东西原样送回”的函数，必须先决定它处理整数还是布尔值吗？机器最终要知道怎么传参，类型检查器却可以先证明一个更一般的结论。下面用含变量、函数、应用和 let 的纯表达式语言推导这个结论。它没有隐式数值转换、子类型或可变引用，C 仅用来解释最后的表示选择。</p>
@@ -78,7 +79,7 @@
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-78" class="plate" type="button" data-zoom aria-label="放大插图 · 并排写出两次应用的约束，按位置合一"><img width="880" height="412" src="assets/images/54-unify.svg" alt="并排写出两次应用的约束，按位置合一"><span><b>图 78</b>两次应用要求同一个 f 同时满足两个箭头类型<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-78" class="plate" type="button" data-zoom aria-label="放大插图 · 并排写出两次应用的约束，按位置合一"><img width="880" height="412" src="assets/images/54-unify.svg" alt="并排写出两次应用的约束，按位置合一"><span><b>图 82</b>两次应用要求同一个 f 同时满足两个箭头类型<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>令 f 为整数加一，x 为 3，实际计算得到 5。令 f 为“判断整数是否大于 0”，内层得到 Bool，外层却期待 Int，违反了刚刚推导的等式。无须运行程序，矛盾已经暴露。</p>
 </section>
 <section id="s3" data-label="54.3 合一为什么不会随意排除解"><h2>54.3 合一为什么不会随意排除解</h2>

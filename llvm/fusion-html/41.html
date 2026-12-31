@@ -25,6 +25,7 @@
     <div class="chapter-head"><a href="index.html#p7"><i data-i="back" aria-hidden="true"></i>第七篇　从中间表示到机器指令</a>
     <h1><span>第 41 章</span>树模式匹配与指令选择</h1>
     <p>最先看到的大模式一定最合算吗？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">41.1 一棵树和四种切法</a><a href="#s2" class="">41.2 从树叶往上填一张成本表</a><a href="#s3" class="">41.3 形状相同，指令也可能不可用</a><a href="#s4" class="">41.4 求值顺序也会改变寄存器需求</a><a href="#s5" class="">41.5 练习</a><a href="#s6" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p>把 <code>s + a[i]</code> 翻成机器指令时，可以先求地址、读数再相加，也可以选一条直接从内存取第二个加数的指令。现在给你一册指令手册，每条指令附有代价。拿着最大的一块模式从根往下套，能得到最便宜的代码吗？</p>
@@ -133,7 +134,7 @@
 </tbody>
 </table></div>
 <p>两种覆盖的分界只差一条边。沿图中右侧的加载向下看，规则 I 把整个地址计算一并接走，根部的 P 只需接收结果。</p>
-<p><button id="fig-58" class="plate" type="button" data-zoom aria-label="放大插图 · 规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><img width="880" height="566" src="assets/images/41-cover.svg" alt="规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><span><b>图 58</b>两种树覆盖的代价<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-58" class="plate" type="button" data-zoom aria-label="放大插图 · 规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><img width="880" height="566" src="assets/images/41-cover.svg" alt="规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><span><b>图 62</b>两种树覆盖的代价<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>贪心的最大吞噬法（maximal munch）会选 X。它一下接管四个运算，却比 I 和 P 多花 2 个单位。甚至禁用 X 后，若仍从根尽量多取，M 比 P 多吞一个加载，结果仍要 4。关键差异在于，<strong>M 取走了加载，下一层就失去了用 I 联合处理地址和加载的机会</strong>。</p>
 </section>
 <section id="s2" data-label="41.2 从树叶往上填一张成本表"><h2>41.2 从树叶往上填一张成本表</h2>

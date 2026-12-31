@@ -95,6 +95,7 @@ footer a:first-child{font-weight:650;margin-right:auto}
 .toc-top{padding-block:44px 20px;gap:24px;border-bottom:2px solid var(--ink)}
 .toc-top h2,.page-title h1{font:800 34px/1.45 var(--serif)}
 .toc-top span{color:var(--muted);font-size:14px}
+.toc-top span a{display:inline}
 .toc-top a{margin-left:auto;color:var(--teal);gap:6px;font-weight:600;font-size:15px}
 .toc-view{margin-top:22px}
 .parts,aside{position:sticky;top:calc(var(--bar) + 22px);align-self:start;max-height:calc(100vh - var(--bar) - 42px);overflow:auto;scrollbar-width:thin}
@@ -568,7 +569,30 @@ mark{background:var(--tint);color:var(--accent)}
  .gallery-tools input[type=search]{font-size:16px}
 }
 
+/* A complete plate remains useful on paper. Its controls reveal the construction. */
+.walk-index{font-size:15px;margin:0 0 24px}
+.walk-index a,.walk-list a,.walk-bar,.walk-bar button{display:flex;align-items:center;gap:9px;min-height:44px}
+.walk-index a{border-top:1px solid var(--rule)}
+.walk{margin:1.8em 0;padding-top:1.2em;border-top:1px solid var(--rule);scroll-margin-top:10px}
+.walk h3{margin:0 0 .65em}
+.walk .plate{margin:.85em 0}
+.walk-bar{justify-content:space-between;gap:6px;font-size:15px}
+.walk-bar [data-watch]{background:var(--ink);color:var(--paper);padding:5px 14px;border-radius:8px;font-weight:600}
+.walk-bar [data-watch]:hover{background:var(--teal);color:var(--paper)}
+.walk-bar button span{border-left:1px solid currentColor;padding-left:10px;font-size:14px}
+.walk-bar [data-notes]{padding:0 8px;color:var(--teal);font-weight:600}
+.walk ol{padding-top:12px}
+.walk-list{border-top:1px solid var(--rule);margin-top:3em;padding-top:2em}
+.walk-list p{margin:10px 0 20px;color:var(--muted)}
+.walk-list details>div{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--rule);gap:12px;padding-block:4px}
+.walk-list a:last-child{white-space:nowrap;flex:none;color:var(--teal);font-weight:650}
+.walk-list b{font:14px var(--mono);color:var(--muted)}
+#stage .walk-player .variants,#stage .walk-player .case-picker{display:none}
+#stage .walk-player .demo-config{justify-content:flex-end;padding-block:1px}
+#stage .walk-player .demo-config:before{content:'逐步图解';margin-right:auto;color:var(--teal);font-size:14px;font-weight:660}
 @media print{
+ .walk-bar,.walk-index{display:none}
+ .walk ol[hidden]{display:block!important}
  .trial{display:none}
  :root,:root[data-theme=dark]{--paper:white;--ink:black;--panel:#f7f7f7;--muted:#333;--rule:#ccc;--accent:#444;--teal:#222;--font:11pt}
  .mast,footer,aside,.actions,.local-mobile,.demo,.pager,.gallery-tools,.listing button,.plate i,.parts,.entry,.sketch-ctrl,.pan-hint{display:none!important}

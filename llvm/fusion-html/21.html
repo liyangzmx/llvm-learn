@@ -26,6 +26,7 @@
     <div class="chapter-head"><a href="index.html#p4"><i data-i="back" aria-hidden="true"></i>第四篇　中间表示与运行时环境</a>
     <h1><span>第 21 章</span>表达式、条件与控制语句的翻译</h1>
     <p>短路条件怎样决定某个值根本不该读？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">21.1 同一个条件的三种用途</a><a href="#s2" class="">21.2 先把短路规则写成接口</a><a href="#s3" class="">21.3 没有标签时，先记下缺口</a><a href="#demo" class="demo-link">演示 · 沿真假出口追踪短路求值</a><a href="#s4" class="">21.4 从循环到多路分支</a><a href="#s5" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>给一段表达式写翻译函数时，最容易选的接口是“给我一棵树，我还你一个临时变量”。现在用它翻译 <code>if (p != NULL &amp;&amp; *p &gt; 0)</code>。若先算出左右两个布尔值再做与，p 为空时右边已经试图解引用空指针。问题出在把表达式当成了必须立刻算出的数。</p>
@@ -159,7 +160,7 @@ branch(!A,T,F)     = branch(A,F,T)</code></pre></div>
 </table></div>
 <p>先只盯表里的一对大括号。第二行的 {1,4} 表示第 1 号和第 4 号指令上各有一个空格，两个空格都在等「左边整个与运算失败后去哪儿」。读到逻辑或，才知道失败时应当接着问 force。检查 force 的第一条恰在位置 5，于是把数字 5 分别写进这两个空格。填完后，正在等待最终假出口的就只剩第 6 号了。</p>
 <p><a href="16.html">第 16 章的综合属性</a>可以用来保存这些编号。左子树交出两张表，父节点填掉一部分缺口，再把其余编号往上交一层。每填一处就从待办表划掉相应编号，可以防止同一个空格被重复填写。</p>
-<p><button id="fig-29" class="plate" type="button" data-zoom aria-label="放大插图 · 越界时先转到 force 判断，取数处只能经下标检查进入"><img width="880" height="496" src="assets/images/21-short.svg" alt="越界时先转到 force 判断，取数处只能经下标检查进入"><span><b>图 29</b>短路逻辑的三道判断<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-29" class="plate" type="button" data-zoom aria-label="放大插图 · 越界时先转到 force 判断，取数处只能经下标检查进入"><img width="880" height="496" src="assets/images/21-short.svg" alt="越界时先转到 force 判断，取数处只能经下标检查进入"><span><b>图 33</b>短路逻辑的三道判断<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>取 i=n、force=1，访问的编号为 0、1、5、7、8。没有执行 2。若把 1 填到 8，就把整个左侧为假误当成整个表达式为假，丢掉了一次必要判断。每次合并列表前，先说出“这一批空位究竟在等待哪条路”。</p>
 <div id="demo" class="demo"></div></section>
 <section id="s4" data-label="21.4 从循环到多路分支"><h2>21.4 从循环到多路分支</h2>

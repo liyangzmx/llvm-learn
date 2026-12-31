@@ -25,6 +25,7 @@
     <div class="chapter-head"><a href="index.html#p1"><i data-i="back" aria-hidden="true"></i>第一篇　走进编译器</a>
     <h1><span>第 2 章</span>编译器的结构与工作流程</h1>
     <p>一个名字在不同阶段各代表什么？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">2.1 一行代码穿过哪些接口</a><a href="#s2" class="">2.2 为什么费力造一个中间层</a><a href="#s3" class="">2.3 一次扫描、一趟变换、一个阶段</a><a href="#s4" class="">2.4 弄清报错发生在哪个边界</a><a href="#s5" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>请看 <code>sum = sum + a[i];</code> 中两次出现的 sum。词法分析器认出它们的拼写相同。语义分析器查明它们指向同一个局部变量。生成代码时，右边要读旧值，左边要接收新值。将来分配寄存器时，旧值和新值可能先后放在同一只寄存器中。四个问题都涉及 sum，回答问题需要的证据却一层层增加。</p>

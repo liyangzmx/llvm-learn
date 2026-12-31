@@ -273,6 +273,7 @@ const clamp=(x,n)=>Math.max(0,Math.min(x,n-1))
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const portrait=matchMedia('(max-width:600px) and (orientation:portrait)')
 function drawing(step){
+  if(step.walk)return [window.drawSequence(step.walk,step.index,portrait.matches),step.note]
   return portrait.matches&&step.portrait
     ? [step.portrait,step.portraitNote||step.note] : [step.html,step.note]
 }
@@ -322,8 +323,15 @@ function sceneChange(box,content,animate){
     return map
   }
   const before=labels()
+  const paths=new Set(all('[data-plot] path',box).map(el=>el.getAttribute('d')))
   box.innerHTML=content
   if(!animate||reduced.matches)return
+  for(const el of all('[data-plot] path',box)){
+    if(paths.has(el.getAttribute('d'))||el.hasAttribute('stroke-dasharray'))continue
+    const length=el.getTotalLength()
+    el.animate([{strokeDasharray:length+'px',strokeDashoffset:length+'px'},
+      {strokeDasharray:length+'px',strokeDashoffset:'0px'}],{duration:380,easing:'ease-out'})
+  }
   for(const [key,el] of labels()){
     const old=before.get(key)
     if(!old||!el||el.hasAttribute('transform')||old.hasAttribute('transform'))continue
@@ -333,9 +341,9 @@ function sceneChange(box,content,animate){
     }
   }
 }
-window.lessonDemo=data=>{
-  lesson=data
-  const host=$('#demo')
+window.lessonDemo=data=>mount(data,$('#demo'))
+function mount(data,host,opener){
+  if(!opener)lesson=data
   host.tabIndex=0
   host.setAttribute('role','region')
   host.setAttribute('aria-label',data.title+'。左右键逐步演示。')
@@ -391,9 +399,20 @@ window.lessonDemo=data=>{
   speed.onchange=()=>{if(timer){stop();play()}}
   prev.onclick=()=>move(-1);next.onclick=()=>move(1);run.onclick=play
   rail.oninput=()=>{stop();show(+rail.value-1,false)}
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
-  player={move,stop,play,redraw(){sizeControl(host,false);show(index,false)}}
+  const controls={move,stop,play,redraw(){sizeControl(host,false);show(index,false)}}
   function launch(){
+    if(opener){
+      project(data.title,controls,()=>{
+        controls.stop()
+        opener.focus({preventScroll:true})
+        if(location.hash==='#play-'+opener.dataset.watch){
+          location.replace('#walk-'+opener.dataset.watch)
+          opener.closest('.walk').scrollIntoView({block:'start'})
+        }
+      })
+      stage.append(host);stage.showModal();host.focus()
+      return
+    }
     const holder=document.createElement('div')
     holder.style.height=host.offsetHeight+'px'
     host.replaceWith(holder)
@@ -404,8 +423,42 @@ window.lessonDemo=data=>{
   }
   $('.present',host).onclick=launch
   show(0,false)
+  if(opener){launch();return}
+  player=controls
   if(location.hash==='#play')launch()
   window.addEventListener('hashchange',()=>{if(location.hash==='#play'&&!stage.open)launch()})
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){player?.stop();presentation?.stop?.()}
+})
+// The original multi-case demos stay independent of these per-figure walkthroughs.
+const sequences=new Map()
+if($('#walk-data')){
+  for(const w of JSON.parse($('#walk-data').textContent)){
+    const wrap=$('#walk-'+w.id),start=$('[data-watch]',wrap),toggle=$('[data-notes]',wrap)
+    const steps=w.steps.map(([title,value,note],index)=>({title,note,index,walk:w}))
+    sequences.set(w.id,{w,steps})
+    const notes=$('ol',wrap)
+    const expand=yes=>{
+      notes.hidden=!yes
+      toggle.textContent=yes?'收起讲解':'展开讲解'
+      toggle.setAttribute('aria-expanded',String(yes))
+    }
+    expand(false)
+    toggle.onclick=()=>expand(notes.hidden)
+    start.onclick=()=>{
+      if(stage.open)return
+      const host=document.createElement('div')
+      host.className='demo walk-player'
+      mount({title:w.title,intro:'',cases:[{label:'逐步图解',steps}]},host,start)
+    }
+  }
+  function openSequence(){
+    const id=location.hash.slice(6)
+    if(location.hash.startsWith('#play-')&&sequences.has(id))$('#walk-'+id+' [data-watch]').click()
+  }
+  window.addEventListener('hashchange',openSequence)
+  window.addEventListener('DOMContentLoaded',openSequence)
 }
 function openDeck(){
   const slides=[], title=$('.chapter-head h1').innerText.replace('\n','　')
@@ -416,6 +469,13 @@ function openDeck(){
   }
   function add(el){
     if(el.matches('h2,.pan-hint'))return
+    if(el.matches('.walk')){
+      flush()
+      const {w,steps}=sequences.get(el.id.slice(5))
+      slides.push({label:w.title,html:$('p',el).outerHTML})
+      steps.forEach((scene,i)=>slides.push({label:w.title,scene,example:'逐步图解',count:(i+1)+' / '+steps.length}))
+      return
+    }
     if(el.id==='demo'){
       flush()
       const c=lesson?.cases[0]
@@ -450,7 +510,10 @@ function openDeck(){
     const s=slides[page],area=$('.slide-box')
     if(s.scene){
       const [content,note]=drawing(s.scene)
-      area.innerHTML=`<div class="demo slide-demo"><div class="demo-config"><b>${esc(s.label)} · ${esc(s.example)}</b>${zoomControl}</div><div class="scene" tabindex="0">${content}</div><div class="step-caption"><div class="step-head"><strong>${esc(s.scene.title)}</strong><b>${s.count}</b></div><span>${esc(note)}</span></div></div>`
+      const previous=$('.scene',area)
+      area.innerHTML=`<div class="demo slide-demo"><div class="demo-config"><b>${esc(s.label)} · ${esc(s.example)}</b>${zoomControl}</div><div class="scene" tabindex="0"></div><div class="step-caption"><div class="step-head"><strong>${esc(s.scene.title)}</strong><b>${s.count}</b></div><span>${esc(note)}</span></div></div>`
+      if(previous) $('.scene',area).replaceWith(previous)
+      sceneChange($('.scene',area),content,!!s.scene.walk)
       if(zoomed)sizeControl($('.demo',area),true)
     }else{
       area.innerHTML=`<div class="slide"><h2>${esc(s.label)}</h2>${s.html}</div>`
@@ -482,7 +545,7 @@ document.addEventListener('keydown',e=>{
   if(!current)return
   const offset={ArrowLeft:-1,ArrowRight:1,PageUp:-1,PageDown:1,Home:-1e6,End:1e6}[e.key]
   if(offset){e.preventDefault();current.move(offset)}
-  if(e.key===' '&&(current===player&&stage.open||!e.target.closest('button'))){
+  if(e.key===' '&&(current.play&&stage.open||!e.target.closest('button'))){
     e.preventDefault()
     if(current.play)current.play();else current.move(1)
   }

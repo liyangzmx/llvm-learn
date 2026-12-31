@@ -25,6 +25,7 @@
     <div class="chapter-head"><a href="index.html#p6"><i data-i="back" aria-hidden="true"></i>第六篇　让程序运行得更快</a>
     <h1><span>第 37 章</span>循环不变量外提、归纳变量与强度削弱</h1>
     <p>循环一次都不执行时还能提前算吗？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">37.1 先找不变，再找安全位置</a><a href="#s2" class="">37.2 从反复变化中找到规律</a><a href="#s3" class="">37.3 进阶　从符号摘要推到边界条件</a><a href="#s4" class="">37.4 展开两次，收益来自哪里</a><a href="#s5" class="">37.5 练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>给<a href="examples/sum.c">正数求和</a>增加一个过滤条件。只累加大于阈值的正数。阈值由参数计算，两个参数都是普通 int 值。约定 n 非负，数组有效，正数和不会溢出。</p>
@@ -123,7 +124,7 @@
 </tbody>
 </table></div>
 <p>先假定循环条件是 i 小于 12。图中每一列是一轮测试，最右边专门留给不执行循环体的那一次。读完一行，再从上到下抽查一列。</p>
-<p><button id="fig-52" class="plate" type="button" data-zoom aria-label="放大插图 · 下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><img width="880" height="480" src="assets/images/37-stride.svg" alt="下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><span><b>图 52</b>循环每走一步，两条数列如何同时前进<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-52" class="plate" type="button" data-zoom aria-label="放大插图 · 下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><img width="880" height="480" src="assets/images/37-stride.svg" alt="下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><span><b>图 56</b>循环每走一步，两条数列如何同时前进<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>证明转换正确还要核对更新发生在读取之前还是之后。若第一轮先加 12 再使用，就会漏掉偏移 16。若存在 continue，所有回到循环头的路径都要恰好更新一次。</p>
 </section>
 <section id="s3" data-label="37.3 进阶　从符号摘要推到边界条件"><h2>37.3 进阶　从符号摘要推到边界条件</h2>

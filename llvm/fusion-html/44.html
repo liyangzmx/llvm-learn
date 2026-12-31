@@ -26,6 +26,7 @@
     <div class="chapter-head"><a href="index.html#p7"><i data-i="back" aria-hidden="true"></i>第七篇　从中间表示到机器指令</a>
     <h1><span>第 44 章</span>寄存器分配与冲突图</h1>
     <p>两个值什么时候不能放进同一寄存器？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+
     <details class="local-mobile"><summary>本页目录</summary><a href="#assign" class="">试一试 · 自己分配寄存器</a><a href="#s1" class="">44.1 从一个变化的数字回到一组名字</a><a href="#s2" class="">44.2 一次逆扫怎样得到一张无向图</a><a href="#demo" class="demo-link">演示 · 一个值到底放在哪只寄存器</a><a href="#s3" class="">44.3 复制是一种特殊的定义</a><a href="#s4" class="">44.4 回到有分支的程序</a><a href="#s5" class="">44.5 图上看不见的机器约束</a><a href="#s6" class="">44.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p>程序的某一行写着 <code>s = s + v</code>。左边的新 s 和右边的旧 s 是否必须放在不同的寄存器里？再想想 <code>t = s</code>。两个名字不同，是否就必须给它们分配两个位置？答案都取决于某个时刻还要保住哪些值，以及执行这条指令时机器允许怎样读写。</p>
@@ -145,7 +146,7 @@
 </tbody>
 </table></div>
 <p>试着把右图中 p 的每条边指回左边某一行。p 与 t 的冲突出现在复制以后，此时 s 和 v 已经退场。</p>
-<p><button id="fig-62" class="plate" type="button" data-zoom aria-label="放大插图 · 四个程序位置的活跃值和对应的六点冲突图"><img width="880" height="482" src="assets/images/44-interference.svg" alt="四个程序位置的活跃值和对应的六点冲突图"><span><b>图 62</b>逆扫定义得到冲突边<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-62" class="plate" type="button" data-zoom aria-label="放大插图 · 四个程序位置的活跃值和对应的六点冲突图"><img width="880" height="482" src="assets/images/44-interference.svg" alt="四个程序位置的活跃值和对应的六点冲突图"><span><b>图 66</b>逆扫定义得到冲突边<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>从上往下核对实物。R0 加 R1 的结果覆盖 R0。复制两端本来就在 R0，机器可以不动。最后 R2 增加 4，交给下一块的是 R0 与 R2。三只寄存器已经够用。p 有四个邻居不等于 p 在某一瞬间必须同时跟四个别的值共存，因为邻居可能出现在不同时段。</p>
 <h3>对着 LLVM 的两份输出找寄存器</h3>
 <p>刚才的 R0、R1、R2 是我们自己选的。真正的编译器给同一个 C 循环选了什么？翻到 LLVM 18.1.8 输出的<a href="examples/aarch64/sum.before-ra-rewrite.mir">改写前</a>和<a href="examples/aarch64/sum.after-ra-rewrite.mir">改写后</a>两份机器中间表示（MIR）。在文件末尾找 <code>bb.4</code>。这些机器指令中，百分号紧接数字表示虚拟寄存器，美元符号开头的是目标寄存器。下面逐行对照，省略类型和指令标记，只列本次要追踪的操作数。</p>

@@ -27,6 +27,12 @@ for(const line of read('README.md').split('\n')){
 assert.equal(chapters.length,59)
 assert.equal(parts.length,10)
 const demos=chapters.filter(c=>c.demo)
+const {load}=require(path.join(src,'scripts/visuals/lessons.cjs'))
+const material=chapters.flatMap(c=>Array.from(read(c.file).matchAll(/<!-- walk:(\w+):([\w-]+) -->/g)))
+const available=load([...new Set(material.map(m=>m[1]))])
+const walks=new Map(available.map(w=>[w.id,w]))
+assert.equal(walks.size,material.length,'Regenerate marked diagrams in the book')
+fs.copyFileSync(path.join(src,'scripts/visuals/draw.js'),path.join(out,'assets/draw.js'))
 for(const c of demos){
   const f=path.join(out,'assets/demos',c.id+'.js')
   // The same data supplies the demo gallery and the step player.
@@ -91,14 +97,18 @@ md.renderer.rules.link_open=(ts,i,opts,env,slf)=>{
   t.attrSet('href',link(env.file,t.attrGet('href')))
   return slf.renderToken(ts,i,opts)
 }
+let oldNumber=0
 md.renderer.rules.image=(ts,i,opts,env)=>{
   const t=ts[i], url=link(env.file,t.attrGet('src')), name=path.basename(url)
   const svg=read('assets/'+name)
   const [w,h]=svg.match(/viewBox="0 0 (\d+) (\d+)"/).slice(1)
   const title=svg.match(/<title[^>]*>(.*?)<\/title>/s)[1]
+  const walk=name.includes('-walk-')?walks.get(name.replace('-walk-','-').replace('.svg','')):null
+  // Keep existing bookmarks pointing at the original images when new plates are inserted.
+  const anchor=walk?'map-'+walk.id:'fig-'+String(++oldNumber).padStart(2,'0')
   const no=String(illustrations.length+1).padStart(2,'0')
-  illustrations.push({no,name,url,title,file:env.file,chapter:env.id,alt:t.content})
-  return `<button id="fig-${no}" class="plate" type="button" data-zoom aria-label="放大插图 · ${esc(t.content)}"><img width="${w}" height="${h}" src="${url}" alt="${esc(t.content)}"><span><b>图 ${no}</b>${title}${icon('expand')}</span></button>`
+  illustrations.push({no,name,url,title,file:env.file,chapter:env.id,alt:t.content,anchor,walk})
+  return `<button id="${anchor}" class="plate" type="button" data-zoom aria-label="放大插图 · ${esc(t.content)}"><img width="${w}" height="${h}" src="${url}" alt="${esc(t.content)}"><span><b>图 ${no}</b>${title}${icon('expand')}</span></button>`
 }
 function frame(title,content,where='',scripts=[]){
   const nav=(href,name,key)=>`<a href="${href}"${where===key?' aria-current="page"':''}>${name}</a>`
@@ -146,8 +156,15 @@ function article(item){
     const label=heading?.[1]||'开篇'
     if(heading)meta.push([key,label])
     const text=raw.replace(/^## .+\n/,'').trim()
-    search.push([href+'#'+key,(chapter?id+' · ':'')+title,label,text.replace(/[\n`$#*|]/g,' ').replace(/\]\([^)]+\)/g,']').replace(/\s+/g,' ')])
-    const html=md.render(text,env)
+    search.push([href+'#'+key,(chapter?id+' · ':'')+title,label,text.replace(/<!--.*?-->/g,'').replace(/[\n`$#*|]/g,' ').replace(/\]\([^)]+\)/g,']').replace(/\s+/g,' ')])
+    const html=md.render(text,env).replace(/<!-- walk:\w+:([\w-]+) -->([\s\S]*?)<!-- \/walk -->/g,(_,key,inside)=>{
+      const w=walks.get(key)
+      assert.equal(w.ch,id,key)
+      const n=w.steps.length
+      const control=`<div class="walk-bar"><button type="button" data-watch="${key}">${icon('play')}一步步看<span>${n} 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-${key}">收起讲解</button></div>`
+      assert.ok(inside.includes('<ol>'),key)
+      return `<div class="walk" id="walk-${key}">${inside.replace('<ol>',control+'<ol id="notes-'+key+'">')}</div>`
+    })
     let trial=''
     if(id==='44'&&key==='s0'){
       trial=fs.readFileSync(path.join(__dirname,'register.html'),'utf8')
@@ -164,11 +181,14 @@ function article(item){
   const crumb=chapter?`<a href="index.html#p${part.id}">${icon('back')}${part.num}　${part.title}</a>`:'<a href="index.html">← 阅读首页</a>'
   const controls=chapter?`<div class="actions"><button data-deck>${icon('screen')}逐页放映</button>${demo?`<a href="#demo" class="demo-link">${icon('play')}交互演示</a>`:''}<button data-size aria-label="调节字号">字号 <b>A</b></button></div>`:''
   const side=meta.map(([key,label])=>`<a href="#${key}" class="${key==='demo'?'demo-link':''}">${esc(label)}</a>`).join('')
+  const local=illustrations.filter(f=>f.walk&&f.chapter===id).map(f=>f.walk)
+  const data=JSON.stringify(local.map(({id,title,steps,frames})=>({id,title,steps,frames}))).replaceAll('<','\\u003c')
   const body=`<div class="reading wrap" data-id="${id}">
     <div class="reading-body">
     <div class="chapter-head">${crumb}
     <h1>${chapter?`<span>第 ${+id} 章</span>`:''}${esc(title)}</h1>
     ${chapter?`<p>${item.q}</p>`:''}${controls}</div>
+    ${local.length?`<script id="walk-data" type="application/json">${data}</script><details class="walk-index"><summary>逐步图解 · ${local.length} 幅</summary>${local.map(w=>`<a href="#walk-${w.id}">${icon('list')}${esc(w.title)}</a>`).join('')}</details>`:''}
     <details class="local-mobile"><summary>本页目录</summary>${side}</details>
     <article>${blocks}</article>
     ${chapter?`<nav class="pager">${navChapter(chapters[+id-2],'上一章')}${navChapter(chapters[+id],'下一章')}</nav>`:''}
@@ -176,13 +196,16 @@ function article(item){
     <aside><b>${chapter?'本章目录':'本页目录'}</b><nav>${side}</nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="${github+file}">原稿 ↗</a></div></aside>
     </div>`
-  write(href,frame((chapter?`第 ${+id} 章　`:'')+title,body,chapter?'book':id,demo?['assets/demos/'+id+'.js']:[]))
+  const scripts=local.length?['assets/draw.js']:[]
+  if(demo)scripts.push('assets/demos/'+id+'.js')
+  write(href,frame((chapter?`第 ${+id} 章　`:'')+title,body,chapter?'book':id,scripts))
 }
 for(const item of chapters)article(item)
 for(const f of ['GLOSSARY.md','NOTATION.md','LEARNING-PATH.md','examples/README.md']){
   article({file:f,id:specials[f].split('.')[0],title:read(f).split('\n')[0].slice(2),href:specials[f]})
 }
-assert.equal(illustrations.length,87)
+assert.equal(oldNumber,87)
+assert.equal(illustrations.length,87+walks.size)
 write('assets/search.js','window.bookIndex='+JSON.stringify(search)+';')
 
 
@@ -210,7 +233,7 @@ const home=`<div class="cover"><div class="wrap hero">
   <p>从一段 C 程序出发，沿着语法树、控制流和寄存器，一步步读懂 LLVM 怎样生成机器指令。</p>
   <div class="entry"><a id="resume" class="primary" href="01.html"><span>开始阅读</span>${icon('next')}</a><a href="demos.html">${icon('play')}互动演示</a></div>
   </div>${cover()}</div></div>
-  <div class="wrap catalogue" id="contents"><div class="toc-top"><h2>全书目录</h2><span>10 篇　/　59 章　/　${demos.length} 个演示</span><a href="guide.html">按目标选路线 ${icon('next')}</a></div>
+  <div class="wrap catalogue" id="contents"><div class="toc-top"><h2>全书目录</h2><span>10 篇　/　59 章　/　${demos.length} 个演示　/　<a href="demos.html#walks">${walks.size} 幅逐步图解</a></span><a href="guide.html">按目标选路线 ${icon('next')}</a></div>
   <div class="toc-view"><nav class="parts" aria-label="分篇目录">${parts.map(p=>`<a href="#p${p.id}"><span>${String(p.id).padStart(2,'0')}</span>${p.title}</a>`).join('')}</nav><div>${toc}</div></div>
   </div>`
 write('index.html',frame(book,home,'book'))
@@ -219,8 +242,16 @@ const demoCards=demos.map(c=>{
   const pic=illustrations.find(i=>i.chapter===c.id)
   return `<div class="tile"><a href="${c.href}#play"><div class="tile-pic"><img src="${pic.url}" alt=""><span>${icon('play')}</span></div><div class="tile-copy"><small>第 ${+c.id} 章　·　${c.cases} 个案例</small><h2>${esc(c.demoTitle)}</h2><p>${esc(c.q)}</p></div></a><a class="read-more" href="${c.href}#demo">回到正文 ${icon('next')}</a></div>`
 }).join('\n')
-write('demos.html',frame('互动演示',`<div class="wrap">${lead('互动演示','选一幅图进入放映。左右滑动或按方向键逐步推演，空格键控制播放，Esc 返回正文。也可以<a href="44.html#assign">亲手给加法选一只寄存器</a>。')}<div class="tiles">${demoCards}</div></div>`,'demos'))
-const gallery=illustrations.map(i=>`<figure data-ch="${i.chapter}"><button type="button" data-zoom aria-label="放大 · ${i.title}"><img loading="lazy" src="${i.url}" alt="${esc(i.alt)}"></button><figcaption><a href="${specials[i.file]}#fig-${i.no}">${i.chapter==='lab'?'实验':'第 '+Number(i.chapter)+' 章'}　${i.title} ${icon('next')}</a></figcaption></figure>`).join('\n')
+const directory=parts.map(p=>{
+  const rows=illustrations.filter(f=>f.walk&&p.chapters.some(ch=>ch.id===f.chapter))
+  if(!rows.length)return ''
+  return `<details><summary>${p.num} · ${p.title}　${rows.length} 幅</summary>${rows.map(f=>
+    `<div><a href="${f.chapter}.html#walk-${f.walk.id}"><b>${f.chapter}</b> ${f.title}</a><a href="${f.chapter}.html#play-${f.walk.id}">${icon('play')}${f.walk.steps.length} 步</a></div>`
+  ).join('')}</details>`
+}).join('')
+const library=`<section class="walk-list" id="walks"><h2>逐步图解</h2><p>点图名回到正文，点步数开始放映。共 ${walks.size} 幅。</p>${directory}</section>`
+write('demos.html',frame('互动演示',`<div class="wrap">${lead('互动演示','选一幅图进入放映。左右滑动或按方向键逐步推演，空格键控制播放，Esc 返回正文。也可以<a href="#walks">按篇找逐步图解</a>，或<a href="44.html#assign">亲手给加法选一只寄存器</a>。')}<div class="tiles">${demoCards}</div>${library}</div>`,'demos'))
+const gallery=illustrations.map(i=>`<figure data-ch="${i.chapter}"><button type="button" data-zoom aria-label="放大 · ${i.title}"><img loading="lazy" src="${i.url}" alt="${esc(i.alt)}"></button><figcaption><a href="${specials[i.file]}#${i.anchor}">${i.chapter==='lab'?'实验':'第 '+Number(i.chapter)+' 章'}　${i.title} ${icon('next')}</a></figcaption></figure>`).join('\n')
 write('figures.html',frame('插图册',`<div class="wrap">${lead('插图册','点图放大查看，点图名回到对应段落。')}
-<div class="gallery-tools"><input type="search" placeholder="搜索章号或图名" aria-label="搜索章号或图名"><label><input type="checkbox"> 灰度预览</label><output>87 幅</output><button data-print>打印选图</button></div><div class="gallery">${gallery}</div></div>`,'figures'))
-console.log(`${chapters.length} chapters, ${parts.length} parts, ${demos.length} demos, ${nMath} math, ${illustrations.length} figures`)
+<div class="gallery-tools"><input type="search" placeholder="搜索章号或图名" aria-label="搜索章号或图名"><label><input type="checkbox"> 灰度预览</label><output>${illustrations.length} 幅</output><button data-print>打印选图</button></div><div class="gallery">${gallery}</div></div>`,'figures'))
+console.log(`${chapters.length} chapters, ${parts.length} parts, ${demos.length} demos, ${nMath} math, ${illustrations.length} figures, ${walks.size} step diagrams`)

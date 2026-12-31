@@ -25,6 +25,7 @@
     <div class="chapter-head"><a href="index.html#p6"><i data-i="back" aria-hidden="true"></i>第六篇　让程序运行得更快</a>
     <h1><span>第 34 章</span>编译优化的基本原则与正确性</h1>
     <p>一个反例能否否定看似等价的改写？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">34.1 先写下这次变换要保持什么</a><a href="#s2" class="">34.2 选择结果不等于允许提前计算</a><a href="#s3" class="">34.3 机器数值还有哪些陷阱</a><a href="#s4" class="">34.4 合法之后才谈成本</a><a href="#s5" class="">34.5 练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>一位同学把<a href="examples/sum.c">正数求和</a>里的条件分支改成两行。他希望每一轮都做同样的工作，避免机器猜错下一步。</p>
@@ -116,7 +117,7 @@ sum += v &gt; <span class="hljs-number">0</span> ? v : <span class="hljs-number"
 <p>暂时不用概率公式，拿恰好 100 次执行计账。保留分支时，每次都先付 5 个周期，合计 500。若有 12 次预测错误，再付 120，合计 620，平均每次 6.2。无分支一边总共付 700。若错误次数变为 25，第一笔仍是 500，第二笔变成 250，总成本就超过了 700。分界恰在两者相差的 200 个周期被用完时，每错一次多付 10，允许错 20 次。</p>
 <p>这里数的是猜错的次数。即便恰好有一半元素为正，也还不知道猜错多少次。若同号元素成段出现，和正负交替出现时，判断历史就不同。<a href="43.html">第 43 章讨论控制转移的代价</a>时，会看到指令重叠执行怎样改变这份账。</p>
 <p>横轴每向右走一格，预测失误率提高 20 个百分点。先在图上读出两条线的交点，再用代数验算。</p>
-<p><button id="fig-49" class="plate" type="button" data-zoom aria-label="放大插图 · 按教学成本，保留分支的期望成本从 5 线性升至 15 周期，条件选择固定为 7 周期，两者在失误率 20% 时相遇。"><img width="880" height="504" src="assets/images/34-cost.svg" alt="按教学成本，保留分支的期望成本从 5 线性升至 15 周期，条件选择固定为 7 周期，两者在失误率 20% 时相遇。"><span><b>图 49</b>何时值得用更多算术换掉分支<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-49" class="plate" type="button" data-zoom aria-label="放大插图 · 按教学成本，保留分支的期望成本从 5 线性升至 15 周期，条件选择固定为 7 周期，两者在失误率 20% 时相遇。"><img width="880" height="504" src="assets/images/34-cost.svg" alt="按教学成本，保留分支的期望成本从 5 线性升至 15 周期，条件选择固定为 7 周期，两者在失误率 20% 时相遇。"><span><b>图 53</b>何时值得用更多算术换掉分支<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>失误率超过 20% 时第二种方案在这个模型里胜出。若数组几乎全为正，失误率可能很低。若无分支版本延长值的寿命并迫使寄存器溢出，7 也不再成立。这些数字是教学假设，真实判断应固定输入分布、目标、优化参数，比较输出并重复测量。</p>
 <p>另一个常见选择是<strong>尾代码重复</strong>。若两个前驱都跳到同一小尾块，把尾块复制到前驱，可能省去跳转并暴露常量。但代码体积增加，且新的定义需要在后续汇合处修复 SSA。反方向的尾合并节省空间，又可能增加跳转。做哪一种取决于当前目标是时间、体积，还是某段热点的时延。</p>
 </section>
