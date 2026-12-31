@@ -43,7 +43,7 @@ for b,plans in routes.items():
         doc+=['']
     (dest/(labels[b]+'.md')).write_text('\n'.join(doc))
 digest=Counter(x['sha256'] for x in rows)
-lines=['# 三本书的图表总账','','[教材目录](../../README.md) · [教材插图](../../FIGURE-GUIDE.md) · [校勘记录](../README.md) · [转写图语法](mermaid.md) · [逐图校读](readback.md)','','## 口径','','只统计 46 个正文原章中的位图引用。虎书和龙书取现有分章文件。CodeGen 顶层校订稿已替换大量位图，因此另取 origin 里的逐章转写，包含表格、分栏、续表和数学符号裁片。原书文件夹中的附件总数与章节引用数并不相同。','','| 材料 | 位图引用 | 其中 HTML 表内 | 不同内容的位图 |','|---|---:|---:|---:|']
+lines=['# 三本书的图表总账','','[教材目录](../../README.md) · [教材插图](../../FIGURE-GUIDE.md) · [校勘记录](../README.md) · [转写图语法](mermaid.md) · [逐图校读](readback.md) · [逐项语义核查](audit/README.md)','','## 口径','','只统计 46 个正文原章中的位图引用。虎书和龙书取现有分章文件。CodeGen 顶层校订稿已替换大量位图，因此另取 origin 里的逐章转写，包含表格、分栏、续表和数学符号裁片。原书文件夹中的附件总数与章节引用数并不相同。','','| 材料 | 位图引用 | 其中 HTML 表内 | 不同内容的位图 |','|---|---:|---:|---:|']
 for b in routes:
     sub=[x for x in rows if x['b']==b]
     lines+=[f'| [{names[b]}]({labels[b]}.md) | {len(sub)} | {sum(x["label"]=="表内插图" for x in sub)} | {len(set(x["sha256"] for x in sub))} |']

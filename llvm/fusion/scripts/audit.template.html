@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>原图语义核查 · 杨的编译原理学习指南</title>
+<style>
+:root{font:16px/1.68 system-ui,sans-serif;color:#203950;background:#f5f7f9;--navy:#153952;--accent:#a44612}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:1380px;margin:auto;padding:clamp(14px,3vw,44px)}
+nav,.row,footer,form{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+nav{font-size:.88rem;margin-bottom:1rem}
+h1,h2,p{margin:.3em 0}
+h1{font-size:clamp(1.55rem,3vw,2.35rem);letter-spacing:.02em}
+h2{font-size:1.08rem}
+a{color:#075c86;text-underline-offset:.22em}
+details{margin:1rem 0;color:#41576a}
+summary,button,select{cursor:pointer}
+form{background:var(--navy);color:white;border-radius:.65rem;padding:.9rem}
+label{font-size:.8rem;display:grid;gap:.2rem;min-width:0;flex:1 1 7.5rem}
+label:last-of-type{flex:3 1 15rem}
+input,select,button{font:inherit;font-size:.95rem;padding:.45rem;border:1px solid #aab9c5;border-radius:.36rem;background:white;min-height:2.5rem;min-width:0;color:var(--navy)}
+button{padding-inline:.85rem}
+form button{align-self:end;background:#e6eef5}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #ed8b3a;outline-offset:3px}
+#count{margin:1.1rem 0 .5rem;font-variant-numeric:tabular-nums;font-weight:600}
+article{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);background:white;border:1px solid #d6e0e8;border-radius:.6rem;margin-bottom:1rem;overflow:hidden;break-inside:avoid}
+.preview{display:grid;place-items:center;border-right:1px solid #d6e0e8;min-height:9rem;padding:.65rem}
+img{object-fit:contain;max-width:100%;max-height:18rem;min-width:0}
+section{padding:clamp(1rem,2vw,1.5rem);overflow-wrap:anywhere}
+small{font-size:.87rem;color:#566d81}
+b{font-size:.87rem;border:1px solid #bed4db;border-radius:.3rem;background:#eff6fa;padding:.06rem .5rem}
+b.attention{color:var(--accent);background:#fff4e8;border-color:#eec199}
+p strong{color:#536c7f;font-size:.88rem;margin-right:.8rem}
+.links{margin-top:.75rem;font-size:.91rem}
+footer{justify-content:center}
+@media(max-width:700px){article{grid-template-columns:minmax(0,1fr)}.preview{border-right:0;border-bottom:1px solid #d6e0e8}img{max-height:15rem}}
+@media print{nav,form,footer{display:none}article{border-color:#555}b.attention{border:2px solid}}
+</style>
+<main>
+<nav><a href="../../../../fusion-html/index.html">《指南》电子版</a> / <a href="README.md">核查总览</a> / <a href="../README.md">原图总账</a></nav>
+<h1>原图语义核查</h1>
+<p id="summary"></p>
+<details><summary>怎样读判定和证据</summary>
+<p>交互、图解、转写分别表示核心关系可通过逐步演示、静态图或文字与公式等复核。可以换例子和记号。部分表示仍少关键步骤或条件，缺口表示建议补讲，取舍表示有理由略去，待核表示原意仍存疑。</p>
+<p>点原图查看大图。点章节阅读对应正文，点逐步图或演示开始放映。表格按位图引用计数，续表和表内图片可能各占一项。类别选“全部”可以跨类别检索。</p></details>
+<form id="filters">
+<label>来源<select name="book"><option value="">三本书</option></select></label>
+<label>类别<select name="kind"><option value="">全部</option></select></label>
+<label>判定<select name="level"><option value="">全部</option></select></label>
+<label>编号、主题或证据<input type="search" name="q" placeholder="例如 码08-079、回边、§33.5"></label>
+<button type="reset">清空筛选</button>
+</form>
+<div id="count" tabindex="-1" role="status"></div>
+<div id="results"></div>
+<footer><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></footer>
+<noscript>请启用 JavaScript，或从核查总览打开分书 Markdown 清单。</noscript>
+</main>
+<script type="application/json" id="data">__AUDIT__</script>
+<script>
+'use strict'
+const byId=id=>document.getElementById(id)
+const {rows,books,kinds,levels,refs,summary}=JSON.parse(byId('data').textContent)
+const form=byId('filters'), controls=form.elements, pageSize=20
+const initial=new URLSearchParams(location.search)
+for(const [key,name] of Object.entries(books)) controls.book.add(new Option(name,key))
+for(const kind of kinds) controls.kind.add(new Option(kind,kind))
+for(const level of levels) controls.level.add(new Option(level,level))
+for(const name of ['book','kind','level','q']){
+  controls[name].value=initial.get(name)??(name==='kind'?'图':'')
+}
+let page=Math.max(1,parseInt(initial.get('page'),10)||1)
+byId('summary').textContent=summary
+function el(parent,tag,text='',cls=''){
+  const item=document.createElement(tag)
+  item.textContent=text
+  if(cls)item.className=cls
+  return parent.appendChild(item)
+}
+function link(parent,url,text,cls=''){
+  const a=el(parent,'a',text,cls)
+  a.href=url
+  a.target='_blank'
+  a.rel='noopener'
+  return a
+}
+function card([id,kind,level,keys,meaning,comparison,img,source]){
+  const item=el(byId('results'),'article')
+  const preview=link(item,img,'','preview')
+  const photo=el(preview,'img')
+  photo.loading='lazy'
+  photo.alt=id+' 原图，打开大图'
+  photo.src=img
+  const content=el(item,'section')
+  const head=el(content,'div','','row')
+  el(head,'h2',id)
+  el(head,'small',books[id[0]]+' · '+kind)
+  el(head,'b',level,['部分','待核','缺口'].includes(level)?'attention':'')
+  link(head,source,'原文 L'+source.split('#L')[1])
+  for(const [label,description] of [['原图',meaning],['对照',comparison]]){
+    const p=el(content,'p')
+    el(p,'strong',label)
+    p.append(description)
+  }
+  const links=el(content,'div','','row links')
+  for(const key of keys)link(links,refs[key][1],refs[key][0])
+}
+function render(){
+  const params=new URLSearchParams(new FormData(form))
+  const {book,kind,level,q}=Object.fromEntries(params)
+  const word=q.trim().toLowerCase()
+  const found=rows.filter(([id,k,s,keys,m,c])=>
+    (!book||id.startsWith(book))&&(!kind||kind===k)&&(!level||level===s)&&
+    (!word||[id,m,c,...keys,...keys.map(r=>refs[r][0])].join(' ').toLowerCase().includes(word)))
+  const pages=Math.ceil(found.length/pageSize)
+  page=Math.min(page,Math.max(pages,1))
+  const start=(page-1)*pageSize
+  byId('count').textContent=found.length?'共 '+found.length+' 处，显示第 '+(start+1)+'–'+Math.min(found.length,start+pageSize)+' 处':'没有匹配项，可调整类别或清空筛选。'
+  byId('results').replaceChildren()
+  found.slice(start,start+pageSize).forEach(card)
+  byId('page').textContent=pages?page+' / '+pages:'0 / 0'
+  byId('prev').disabled=page<=1
+  byId('next').disabled=page>=pages
+  params.set('page',page)
+  if(location.protocol!=='file:')history.replaceState(null,'','?'+params)
+}
+form.oninput=()=>{page=1;render()}
+form.onsubmit=e=>e.preventDefault()
+form.onreset=()=>requestAnimationFrame(()=>{page=1;render()})
+for(const [id,step] of [['prev',-1],['next',1]]){
+  byId(id).onclick=()=>{page+=step;render();byId('count').focus();byId('count').scrollIntoView()}
+}
+render()
+</script>
+</html>

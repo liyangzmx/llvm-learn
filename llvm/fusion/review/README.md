@@ -12,7 +12,7 @@
 
 ## 图表的第二遍检查
 
-[图表总账](figures/README.md)另外统计 HTML 单元格和 CodeGen 原稿裁片。[语法报告](figures/mermaid.md)定位 37 个解析失败的图定义，[图文复核](figures/readback.md)按来源图判断应当怎样理解。这三种记录各有用途。
+[图表总账](figures/README.md)另外统计 HTML 单元格和 CodeGen 原稿裁片。[语法报告](figures/mermaid.md)定位 37 个解析失败的图定义，[图文复核](figures/readback.md)按来源图判断应当怎样理解。[逐项语义核查](figures/audit/README.md)把原图与《指南》的章节、图解和演示逐一对照，列出保留的关系与仍需补讲的内容。
 
 ## 数学排版的第二遍检查
 

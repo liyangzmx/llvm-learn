@@ -1,6 +1,6 @@
 # 三本书的图表总账
 
-[教材目录](../../README.md) · [教材插图](../../FIGURE-GUIDE.md) · [校勘记录](../README.md) · [转写图语法](mermaid.md) · [逐图校读](readback.md)
+[教材目录](../../README.md) · [教材插图](../../FIGURE-GUIDE.md) · [校勘记录](../README.md) · [转写图语法](mermaid.md) · [逐图校读](readback.md) · [逐项语义核查](audit/README.md)
 
 ## 口径
 
