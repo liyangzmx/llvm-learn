@@ -116,7 +116,7 @@ done: 把 S 交还给调用者</code></pre></div>
 <p>处理器还要把指令编码译成控制信号，真实机器可以同时处理多条指令。此处只观察依照指令语义会得到的状态。到第 43 章再研究多个操作怎样重叠执行。</p>
 <div class="walk" id="walk-01-2">
 <h3>地址 4100 里装着什么</h3>
-<p>把纸上机器暂停在第二次比较之后。沿着下标找到四个相邻的字节，再看寄存器 V 得到的数。试着指出哪一步才真正读了数组。</p>
+<p>第二次来到 test，刚比较完下标 1 和长度 4，先暂停纸上机器。沿着下标找到四个相邻的字节，再看寄存器 V 得到的数。试着指出哪一步才真正读了数组。</p>
 <p><button id="map-01-2" class="plate" type="button" data-zoom aria-label="放大插图 · 地址 4100 里装着什么"><img width="760" height="404" src="assets/images/01-walk-2.svg" alt="地址 4100 里装着什么"><span><b>图 02</b>地址 4100 里装着什么<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="01-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-01-2">收起讲解</button></div><ol id="notes-01-2">
 <li><strong>圈出第二个元素</strong>　数组从零编号，第二轮要处理的是下标 1。上一轮已经把 3 加进了累计值，这一步先不碰它。</li>

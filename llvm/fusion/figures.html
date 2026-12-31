@@ -437,7 +437,7 @@ figcaption{margin-top:.9rem}
   <div class="meta"><a href="02-front-end/13.md">第 13 章　LR、SLR、LR(1) 与 LALR</a><span>图 60</span></div>
   <h2>同一枚等号来自哪条路</h2>
   <a class="image" href="assets/13-walk-5.svg" title="打开原尺寸 SVG"><img src="assets/13-walk-5.svg" width="760" height="404" alt="同一枚等号来自哪条路"></a>
-  <figcaption>读到第一个名字，两边的 id 都能成为 L。左边可以接等号，S → L · = R。右边的星号还在等，L → * · R。先把解引用做完，* R 归约成 L。分别决定何时移进，两路最终都移进等号。</figcaption>
+  <figcaption>读到第一个名字，两边的 id 都能成为 L。左边可以接等号，S → L · = R。右边的星号还在等，* L → * R，等号不动。先把解引用做完，* R 归约成 L。分别决定何时移进，两路最终都移进等号。</figcaption>
 </figure>
 <figure id="fig-13-merge" data-part="02" data-chapter="13">
   <div class="meta"><a href="02-front-end/13.md">第 13 章　LR、SLR、LR(1) 与 LALR</a><span>图 61</span></div>
@@ -609,8 +609,8 @@ figcaption{margin-top:.9rem}
 </figure>
 <figure id="fig-22-walk-2" data-part="04" data-chapter="22">
   <div class="meta"><a href="04-ir-and-runtime/22.md">第 22 章　数组、结构体与内存地址计算</a><span>图 89</span></div>
-  <h2>从 4096 走到第 2 行第 1 列</h2>
-  <a class="image" href="assets/22-walk-2.svg" title="打开原尺寸 SVG"><img src="assets/22-walk-2.svg" width="760" height="404" alt="从 4096 走到第 2 行第 1 列"></a>
+  <h2>从 4096 走到行号 2、列号 1</h2>
+  <a class="image" href="assets/22-walk-2.svg" title="打开原尺寸 SVG"><img src="assets/22-walk-2.svg" width="760" height="404" alt="从 4096 走到行号 2、列号 1"></a>
   <figcaption>从左上角起步，m[0][0] 在 4096。跨过第一行，4096 + 16 = 4112。再跨一行，4112 + 16 = 4128。只跨一格，4128 + 4 = 4132。从答案往回找，36 = 2 × 16 + 4。</figcaption>
 </figure>
 <figure id="fig-22-layout" data-part="04" data-chapter="22">
@@ -671,7 +671,7 @@ figcaption{margin-top:.9rem}
   <div class="meta"><a href="05-program-analysis/25.md">第 25 章　基本块与控制流图</a><span>图 99</span></div>
   <h2>从第 5 行走回第 3 行</h2>
   <a class="image" href="assets/25-walk-1.svg" title="打开原尺寸 SVG"><img src="assets/25-walk-1.svg" width="760" height="404" alt="从第 5 行走回第 3 行"></a>
-  <figcaption>找出两个去处，第 5 行检查 v ≤ 0。第一项是正数，5 → 6，和变成 3。走过步进，6 → 7 → 8。无条件转回，8 → 3，检查 1 &lt; 4。再看第二项，5 → 7，和仍是 3。</figcaption>
+  <figcaption>找出两个去处，第 5 行检查 v ≤ 0。第一项是正数，5 → 6，和变成 3。走过步进，6 → 7 → 8。无条件转回，8 → 3，1 ≥ 4 不成立。再看第二项，5 → 7，和仍是 3。</figcaption>
 </figure>
 <figure id="fig-25-leaders" data-part="05" data-chapter="25">
   <div class="meta"><a href="05-program-analysis/25.md">第 25 章　基本块与控制流图</a><span>图 100</span></div>
@@ -891,8 +891,8 @@ figcaption{margin-top:.9rem}
 </figure>
 <figure id="fig-35-walk-3" data-part="06" data-chapter="35">
   <div class="meta"><a href="06-optimization/35.md">第 35 章　局部优化、值编号与公共子表达式消除</a><span>图 136</span></div>
-  <h2>假路不用这个和，为何还要补算</h2>
-  <a class="image" href="assets/35-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/35-walk-3.svg" width="760" height="404" alt="假路不用这个和，为何还要补算"></a>
+  <h2>块 C 不用这个和，为何还要补算</h2>
+  <a class="image" href="assets/35-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/35-walk-3.svg" width="760" height="404" alt="块 C 不用这个和，为何还要补算"></a>
   <figcaption>把请求放在 A，A 的 Q = 1。真路在 B 停下，B 要用，送出 0。假路可以再等，C 不用，送出 1。看两路能否共同推迟，0 与 1 取交得到 0。分别安排位置，B 和 C 各算，D 复用。</figcaption>
 </figure>
 <figure id="fig-36-walk-1" data-part="06" data-chapter="36">
@@ -963,8 +963,8 @@ figcaption{margin-top:.9rem}
 </figure>
 <figure id="fig-39-walk-3" data-part="06" data-chapter="39">
   <div class="meta"><a href="06-optimization/39.md">第 39 章　过程间分析与函数内联</a><span>图 148</span></div>
-  <h2>从两条地址事实推出 r 的目标</h2>
-  <a class="image" href="assets/39-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/39-walk-3.svg" width="760" height="404" alt="从两条地址事实推出 r 的目标"></a>
+  <h2>从四条语句事实推出 r 的目标</h2>
+  <a class="image" href="assets/39-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/39-walk-3.svg" width="760" height="404" alt="从四条语句事实推出 r 的目标"></a>
   <figcaption>只看已知语句，pp 指向槽，q 指向 x。第 1 轮求指向，新增两条 pt。第 2 轮处理写入，新增 mem(slot,x)。第 3 轮处理读取，新增 pt(r,x)。第 4 轮复查，两张表都没有新增项。</figcaption>
 </figure>
 <figure id="fig-39-bdd" data-part="06" data-chapter="39">
@@ -1307,7 +1307,7 @@ figcaption{margin-top:.9rem}
   <div class="meta"><a href="10-advanced-optimization/55.md">第 55 章　存储层次与数据局部性</a><span>图 205</span></div>
   <h2>为什么第二列还要重新取第一列的块</h2>
   <a class="image" href="assets/55-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/55-walk-3.svg" width="760" height="404" alt="为什么第二列还要重新取第一列的块"></a>
-  <figcaption>前四次装满，读块 0、2、4、6。完成第一列，留下 14、12、10、8。开始第二列，块 0 挤掉块 8。走到第二列中间，8、10、12、14 全被换掉。数完八列，逐列 64，逐行 16。</figcaption>
+  <figcaption>前四次装满，读块 0、2、4、6。完成第一列，留下 14、12、10、8。开始第二列，块 0 挤掉块 8。走到第二列中间，8、10、12、14 全被换掉。算完第二列，16 次全缺失。从两列推到八列，逐列 64，逐行 16。</figcaption>
 </figure>
 <figure id="fig-55-walk-4" data-part="10" data-chapter="55">
   <div class="meta"><a href="10-advanced-optimization/55.md">第 55 章　存储层次与数据局部性</a><span>图 206</span></div>
