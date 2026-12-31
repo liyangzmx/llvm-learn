@@ -109,7 +109,7 @@
 </table></div>
 <p>若改用<a href="29.html">第 29 章的先进先出队列</a>，先展开 T 再展开 P，一样能找到这四个块。关键是把「见过」与「处理完」分开。T 还在等待时就已经算见过，所以从 P 逆着边再找到 T，也不用多压一次。这里连通关系固定，第一次找到一条合格路径就足够。求活跃性时，一个块处理完还可能收到新事实，那里才需要反复入队。</p>
 <p>左图保留原有控制边。中、右图只有内部边改为逆向收集方向，虚线回边 L→H 保持原方向作定位。浅色区域应当恰好包含 H、T、P、L。</p>
-<p><button id="fig-45" class="plate" type="button" data-zoom aria-label="放大插图 · 从 L 回溯，把 T 和 P 都纳入集合。预先标记的 H 不会再次压栈，防止错误加入初始化块 E。"><img width="880" height="480" src="assets/images/31-natural.svg" alt="从 L 回溯，把 T 和 P 都纳入集合。预先标记的 H 不会再次压栈，防止错误加入初始化块 E。"><span><b>图 124</b>逆向寻找循环时，不能越过头块<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-45" class="plate" type="button" data-zoom aria-label="放大插图 · 从 L 回溯，把 T 和 P 都纳入集合。预先标记的 H 不会再次压栈，防止错误加入初始化块 E。"><img width="880" height="480" src="assets/images/31-natural.svg" alt="从 L 回溯，把 T 和 P 都纳入集合。预先标记的 H 不会再次压栈，防止错误加入初始化块 E。"><span><b>图 130</b>逆向寻找循环时，不能越过头块<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>证明也可以沿逆序走。每次新加入的节点都有一条避开 H 到 L 的路径，因为它可以先到触发自己的旧节点。反过来，对任意符合条件的路径，从末尾开始归纳，逆向搜索不会漏掉它的起点。若有外部路径能绕开 H 进入这组节点之一，再接到 L 就与 H 支配 L 矛盾。于是内部节点都受 H 支配。对于 H→H 的自环，初始化后不用弹栈，恰好只含 H。</p>
 </section>
 <section id="s2" data-label="31.2 一张图中有四种容易混淆的位置"><h2>31.2 一张图中有四种容易混淆的位置</h2>
@@ -152,7 +152,7 @@
 <div class="walk" id="walk-31-2">
 <h3>准备工作放在哪里才只做一次</h3>
 <p>在 E 末尾、H 的测试前和 T 的取数前各放一个计数器。先让数组只有 3 和负二，走过一个位置就给它加一。最后换成空数组，哪一个位置这次完全没有经过？</p>
-<p><button id="map-31-2" class="plate" type="button" data-zoom aria-label="放大插图 · 准备工作放在哪里才只做一次"><img width="760" height="404" src="assets/images/31-walk-2.svg" alt="准备工作放在哪里才只做一次"><span><b>图 125</b>准备工作放在哪里才只做一次<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-31-2" class="plate" type="button" data-zoom aria-label="放大插图 · 准备工作放在哪里才只做一次"><img width="760" height="404" src="assets/images/31-walk-2.svg" alt="准备工作放在哪里才只做一次"><span><b>图 131</b>准备工作放在哪里才只做一次<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="31-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-31-2">收起讲解</button></div><ol id="notes-31-2">
 <li><strong>从外面进来</strong>　每次调用从 E 开始。它只在进入循环之前出现，后面的回边指向 H，因此往后再走几轮也不会重做 E。</li>
 <li><strong>走过第一轮</strong>　下标零通过 H，T 读到正数，经过 P 和 L。现在测试和读取都发生过一次，三个位置的次数暂时相同。</li>
@@ -168,7 +168,7 @@
 <div class="walk" id="walk-31-3">
 <h3>有环却找不到统一入口</h3>
 <p>先把 A 和 B 连成一圈，再把入口 E 分别连到它们。把手指放在 E 上，尝试绕开 A 到 B，再反过来走一次。这样可以检验圈中的哪一条边符合回边条件。</p>
-<p><button id="map-31-3" class="plate" type="button" data-zoom aria-label="放大插图 · 有环却找不到统一入口"><img width="760" height="404" src="assets/images/31-walk-3.svg" alt="有环却找不到统一入口"><span><b>图 126</b>有环却找不到统一入口<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-31-3" class="plate" type="button" data-zoom aria-label="放大插图 · 有环却找不到统一入口"><img width="760" height="404" src="assets/images/31-walk-3.svg" alt="有环却找不到统一入口"><span><b>图 132</b>有环却找不到统一入口<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="31-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-31-3">收起讲解</button></div><ol id="notes-31-3">
 <li><strong>先画内部的环</strong>　从 A 可以到 B，从 B 也能回到 A，两点互相可达。现在还没有检查外面能从几个地方进入。</li>
 <li><strong>接上入口和出口</strong>　从入口有两个选择。若直达 B，就能沿着出口边去 X，整段路程可以完全跳过 A。</li>

@@ -103,7 +103,7 @@
 <div class="walk" id="walk-12-1">
 <h3>把最右推导一行一行倒过来</h3>
 <p>从表格底部已经写好的三个 v 开始，每次只把刚展开的那一小段缩回左部。沿图向上读，在每一步核对归约编号，看看为什么最先处理左边的 v。</p>
-<p><button id="map-12-1" class="plate" type="button" data-zoom aria-label="放大插图 · 把最右推导一行一行倒过来"><img width="760" height="404" src="assets/images/12-walk-1.svg" alt="把最右推导一行一行倒过来"><span><b>图 57</b>把最右推导一行一行倒过来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-12-1" class="plate" type="button" data-zoom aria-label="放大插图 · 把最右推导一行一行倒过来"><img width="760" height="404" src="assets/images/12-walk-1.svg" alt="把最右推导一行一行倒过来"><span><b>图 63</b>把最右推导一行一行倒过来<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="12-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-12-1">收起讲解</button></div><ol id="notes-12-1">
 <li><strong>找到最晚出现的 v</strong>　正向推导最后才把最左边的因子换成 v。倒推时先撤销这一处，右边的乘法部分原封不动。</li>
 <li><strong>把左端提升为 E</strong>　把左端的 F 缩回 T，再把 T 缩回 E。现在已恢复到左边为表达式、右边还有两个操作数的那一行。</li>
@@ -203,7 +203,7 @@
 <p><code>E - v │ * v</code> 与第 5 行相同。把第二个 v 归约为 F，得到 <code>E - F │ * v</code>，正好退回第 4 行。再把 F 归约成 T，退回第 3 行。现在要回到第 2 行，得把最右边的 v 变回 F。可它还在竖线右边，栈顶碰不到它。于是先移进乘号，再移进最后的 v，变成 <code>E - T * v │</code>。这两步都停留在第 3 行的句型，接着一次归约才退回第 2 行。</p>
 <p>实际分析器预先拿不到一张写好的推导表。这里把答案摆在旁边，是为了看清它究竟要作出什么判断。<a href="13.html">第 13 章构造的状态表</a>会让程序自己找到此时该移进的依据。</p>
 <p>把长表中最容易误判的部分单独拿出来。图中第一、末行的栈形相同，请先只看剩余输入，决定哪一行允许把整段归约为 E。</p>
-<p><button id="fig-16" class="plate" type="button" data-zoom aria-label="放大插图 · 乘号前先移进乘号和 v，接着把 v 归约成 F，把乘法归约成 T，最后才归约减法。"><img width="880" height="488" src="assets/images/12-handle.svg" alt="乘号前先移进乘号和 v，接着把 v 归约成 F，把乘法归约成 T，最后才归约减法。"><span><b>图 58</b>相同栈顶如何作两种决定<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-16" class="plate" type="button" data-zoom aria-label="放大插图 · 乘号前先移进乘号和 v，接着把 v 归约成 F，把乘法归约成 T，最后才归约减法。"><img width="880" height="488" src="assets/images/12-handle.svg" alt="乘号前先移进乘号和 v，接着把 v 归约成 F，把乘法归约成 T，最后才归约减法。"><span><b>图 64</b>相同栈顶如何作两种决定<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>两次出现 <code>E - T</code> 的栈，一次移进、一次归约。差别来自栈外仍有的输入。若 v 的值依次是 9、5、2，归约 3 时才把 5 与 2 组合成 10，归约 1 时拿到 9 与 10，最后得到 −1。无须先建立一棵完整的推导树才能算这个例子。</p>
 <p>数字被替换为 F 和 T 后，还能找回它原来的值吗？可以在符号旁边另写一列。把 v 换成 F 时抄下 5，再换成 T 时也保留 5。到乘法归约时，右边的 F 已经带着 2，于是新 T 旁边填 10。若只希望检查语法，这一列可以省掉。<a href="16.html">第 16 章的综合属性</a>会说明怎样把这些随归约传上去的信息换成类型或树节点。</p>
 </section>
@@ -218,7 +218,7 @@
 <div class="walk" id="walk-12-4">
 <h3>同一处冲突能算出两个数</h3>
 <p>这里故意改用允许二义的减法文法。把三个 v 的值依次换成 9、5、2，遇到第二个减号时暂停。先归约和先移进分别会留下哪两棵树？</p>
-<p><button id="map-12-4" class="plate" type="button" data-zoom aria-label="放大插图 · 同一处冲突能算出两个数"><img width="760" height="404" src="assets/images/12-walk-4.svg" alt="同一处冲突能算出两个数"><span><b>图 59</b>同一处冲突能算出两个数<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-12-4" class="plate" type="button" data-zoom aria-label="放大插图 · 同一处冲突能算出两个数"><img width="760" height="404" src="assets/images/12-walk-4.svg" alt="同一处冲突能算出两个数"><span><b>图 65</b>同一处冲突能算出两个数<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="12-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-12-4">收起讲解</button></div><ol id="notes-12-4">
 <li><strong>停在第二个减号前</strong>　栈上已有 E、减号和 E，下一项也是减号。只用这条二义的减法规则，还不能排除任意一种动作。</li>
 <li><strong>左边先归约</strong>　先把已经完成的减法缩成一个 E。接下来减去最后的 2 时，左边拿到的就是这个整体。</li>

@@ -26,12 +26,18 @@
     <div class="chapter-head"><a href="index.html#p1"><i data-i="back" aria-hidden="true"></i>第一篇　走进编译器</a>
     <h1><span>第 2 章</span>编译器的结构与工作流程</h1>
     <p>一个名字在不同阶段各代表什么？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"02-1","title":"同一个名字在两处做什么","steps":[["认出四次用名","sum = sum + a[i]","把运算符和括号暂时遮住。还看得到四次名字出现，只看这四个名字却判断不了谁是要写回的对象。"],["先组合下标","a 和 i → a[i]","方括号告诉我们，i 用来选出数组里的一个元素。下标访问形成一个整体，交给上一层使用。"],["组成加法","sum + a[i]","等号右侧的 sum 要贡献旧值，另一个加数来自数组元素。加法只需要两个输入，整个下标访问占一个。"],["找出写入目标","目标 ← 加法结果","左边的 sum 直接连到赋值，给出写回的位置。顺着右边的树找到另一个 sum，中间还隔着一次加法。"]],"frames":[[["text",200,23,"sum = sum + a[i]",20],["box",55,275,74,35,"sum",true],["box",159,275,74,35,"sum",true],["box",262,275,74,35,"a",true],["box",351,275,74,35,"i",true]],[["text",200,23,"sum = sum + a[i]",20],["arrow",287,227,262,255,true],["arrow",326,227,351,255,true],["box",306,208,134,36,"下标访问",true],["box",55,275,74,35,"sum",false],["box",159,275,74,35,"sum",false],["box",262,275,74,35,"a",true],["box",351,275,74,35,"i",true]],[["text",200,23,"sum = sum + a[i]",20],["arrow",215,159,159,255,true],["arrow",278,159,303,188,true],["box",246,139,110,38,"加法",true],["arrow",287,227,262,255,false],["arrow",326,227,351,255,false],["box",306,208,134,36,"下标访问",false],["box",55,275,74,35,"sum",false],["box",159,275,74,35,"sum",true],["box",262,275,74,35,"a",false],["box",351,275,74,35,"i",false]],[["text",200,23,"sum = sum + a[i]",20],["arrow",161,94,55,255,true],["arrow",215,94,235,118,true],["box",190,74,112,38,"赋值",true],["arrow",215,159,159,255,false],["arrow",278,159,303,188,false],["box",246,139,110,38,"加法",false],["arrow",287,227,262,255,false],["arrow",326,227,351,255,false],["box",306,208,134,36,"下标访问",false],["box",55,275,74,35,"sum",true],["text",55,316,"写回",16,"teal"],["box",159,275,74,35,"sum",false],["text",159,316,"读旧值",16,"teal"],["box",262,275,74,35,"a",false],["text",262,316,"基址",16,"teal"],["box",351,275,74,35,"i",false],["text",351,316,"下标",16,"teal"]]]},{"id":"02-3","title":"删一条边以后，哪些块还能到达","steps":[["标记入口","已到达 E","先给入口打上记号。接下来只从已经到达的地方出发，顺着箭头去找新的位置。"],["检查两个分支","E → T 或 E → F","条件的值还不知道，两条路都要考虑。把两边都记下来，表示两种可能，并不表示一次运行会同时走两边。"],["两条路都到 X","可达 E、T、F、X","从 T 可以走到 X，从 F 也可以走到 X。到过的位置只用记一次，所以这轮一共标出了四个块。"],["已知条件为真","去掉 E → F","条件确定后删掉通往 F 的入口。擦掉旧标记，只保留起点 E，再沿剩下的边重新检查。"],["沿剩下的路重走","可达 E、T、X","F 仍有一条边指向 X，但从入口到不了 F。若拿上一次得到的集合来回答，就会多报一个可达块。"]],"frames":[[["arrow",178.63066965651245,62.60489022338308,112.36933034348756,123.39510977661692,false],["arrow",221.36933034348755,62.60489022338308,287.63066965651245,123.39510977661692,false],["arrow",112.66390113747127,162.2788844984836,178.33609886252873,220.7211155015164,false],["arrow",287.33609886252873,162.2788844984836,221.66390113747127,220.7211155015164,false],["dot",200,43,27,"E",true],["dot",91,143,27,"T",false],["dot",309,143,27,"F",false],["dot",200,240,27,"X",false],["text",115,69,"真",16,"teal"],["text",286,69,"假",16,"muted"],["box",200,307,302,41,"当前已标记   E",true]],[["arrow",178.63066965651245,62.60489022338308,112.36933034348756,123.39510977661692,true],["arrow",221.36933034348755,62.60489022338308,287.63066965651245,123.39510977661692,true],["arrow",112.66390113747127,162.2788844984836,178.33609886252873,220.7211155015164,false],["arrow",287.33609886252873,162.2788844984836,221.66390113747127,220.7211155015164,false],["dot",200,43,27,"E",true],["dot",91,143,27,"T",true],["dot",309,143,27,"F",true],["dot",200,240,27,"X",false],["text",115,69,"真",16,"teal"],["text",286,69,"假",16,"muted"],["box",200,307,302,41,"当前已标记   E  T  F",true]],[["arrow",178.63066965651245,62.60489022338308,112.36933034348756,123.39510977661692,true],["arrow",221.36933034348755,62.60489022338308,287.63066965651245,123.39510977661692,true],["arrow",112.66390113747127,162.2788844984836,178.33609886252873,220.7211155015164,true],["arrow",287.33609886252873,162.2788844984836,221.66390113747127,220.7211155015164,true],["dot",200,43,27,"E",true],["dot",91,143,27,"T",true],["dot",309,143,27,"F",true],["dot",200,240,27,"X",true],["text",115,69,"真",16,"teal"],["text",286,69,"假",16,"muted"],["box",200,307,302,41,"从 E 可达   E  T  F  X",true]],[["arrow",178.63066965651245,62.60489022338308,112.36933034348756,123.39510977661692,false],["arrow",112.66390113747127,162.2788844984836,178.33609886252873,220.7211155015164,false],["arrow",287.33609886252873,162.2788844984836,221.66390113747127,220.7211155015164,false],["dot",200,43,27,"E",true],["dot",91,143,27,"T",false],["dot",309,143,27,"F",false],["dot",200,240,27,"X",false],["text",115,69,"真",16,"teal"],["text",286,69,"假边已删",16,"muted"],["box",200,307,302,41,"当前已标记   E",true]],[["arrow",178.63066965651245,62.60489022338308,112.36933034348756,123.39510977661692,true],["arrow",112.66390113747127,162.2788844984836,178.33609886252873,220.7211155015164,true],["arrow",287.33609886252873,162.2788844984836,221.66390113747127,220.7211155015164,false],["dot",200,43,27,"E",true],["dot",91,143,27,"T",true],["dot",309,143,27,"F",false],["dot",200,240,27,"X",true],["text",115,69,"真",16,"teal"],["text",286,69,"假边已删",16,"muted"],["box",200,307,302,41,"从 E 可达   E  T  X",true]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-02-1"><i data-i="list" aria-hidden="true"></i>同一个名字在两处做什么</a><a href="#walk-02-3"><i data-i="list" aria-hidden="true"></i>删一条边以后，哪些块还能到达</a></details>
+    <script id="walk-data" type="application/json">[{"id":"02-1","title":"同一个名字在两处做什么","steps":[["认出四次用名","sum = sum + a[i]","把运算符和括号暂时遮住。还看得到四次名字出现，只看这四个名字却判断不了谁是要写回的对象。"],["先组合下标","a 和 i → a[i]","方括号告诉我们，i 用来选出数组里的一个元素。下标访问形成一个整体，交给上一层使用。"],["组成加法","sum + a[i]","等号右侧的 sum 要贡献旧值，另一个加数来自数组元素。加法只需要两个输入，整个下标访问占一个。"],["找出写入目标","目标 ← 加法结果","左边的 sum 直接连到赋值，给出写回的位置。顺着右边的树找到另一个 sum，中间还隔着一次加法。"]],"frames":[[["text",200,23,"sum = sum + a[i]",20],["box",55,275,74,35,"sum",true],["box",159,275,74,35,"sum",true],["box",262,275,74,35,"a",true],["box",351,275,74,35,"i",true]],[["text",200,23,"sum = sum + a[i]",20],["arrow",287,227,262,255,true],["arrow",326,227,351,255,true],["box",306,208,134,36,"下标访问",true],["box",55,275,74,35,"sum",false],["box",159,275,74,35,"sum",false],["box",262,275,74,35,"a",true],["box",351,275,74,35,"i",true]],[["text",200,23,"sum = sum + a[i]",20],["arrow",215,159,159,255,true],["arrow",278,159,303,188,true],["box",246,139,110,38,"加法",true],["arrow",287,227,262,255,false],["arrow",326,227,351,255,false],["box",306,208,134,36,"下标访问",false],["box",55,275,74,35,"sum",false],["box",159,275,74,35,"sum",true],["box",262,275,74,35,"a",false],["box",351,275,74,35,"i",false]],[["text",200,23,"sum = sum + a[i]",20],["arrow",161,94,55,255,true],["arrow",215,94,235,118,true],["box",190,74,112,38,"赋值",true],["arrow",215,159,159,255,false],["arrow",278,159,303,188,false],["box",246,139,110,38,"加法",false],["arrow",287,227,262,255,false],["arrow",326,227,351,255,false],["box",306,208,134,36,"下标访问",false],["box",55,275,74,35,"sum",true],["text",55,316,"写回",16,"teal"],["box",159,275,74,35,"sum",false],["text",159,316,"读旧值",16,"teal"],["box",262,275,74,35,"a",false],["text",262,316,"基址",16,"teal"],["box",351,275,74,35,"i",false],["text",351,316,"下标",16,"teal"]]]},{"id":"02-deep-sign","title":"最高位怎样让一次比较翻转","steps":[["写下四格","位串 1110","先别急着报出十进制的数。从右边往左看，每添一个位置，它对应的无符号权重就是前一格的两倍。"],["只加右边三格","4 + 2 + 0 = 6","最右一格是零，虽然这个位置的权重是一，它实际贡献的量仍是零。另两格各贡献四和二。"],["按无符号读","8 + 6 = 14","放开最左的一格。它写的是一，按无符号读法贡献八。把它与刚算出的六合在一起，得到十四。"],["沿补码那一路读","−8 + 6 = −2","纸上的四格都没改。换成有符号补码读法，最高位贡献负八，右边三格贡献的六保持原样。"],["各自与零比较","无符号真，有符号假","十四大于零，负二小于零。若下一阶段只得到四个比特，还需要知道比较应沿哪种读法进行。"]],"frames":[[["text",76,19,"最高位",16,"muted"],["text",240,19,"低三位",16,"muted"],["box",76,54,72,41,"1",true,21],["box",158,54,72,41,"1",true,21],["box",240,54,72,41,"1",true,21],["box",322,54,72,41,"0",true,21]],[["text",76,19,"最高位",16,"muted"],["text",240,19,"低三位",16,"muted"],["box",76,54,72,41,"1",false,21],["box",158,54,72,41,"1",true,21],["box",240,54,72,41,"1",true,21],["box",322,54,72,41,"0",true,21],["arrow",158,76,158,99,true],["text",158,116,"1 × 4",16,"teal"],["arrow",240,76,240,99,true],["text",240,116,"1 × 2",16,"teal"],["arrow",322,76,322,99,true],["text",322,116,"0 × 1",16,"teal"],["path","M132 132V141H349V132",true,false,false],["arrow",240,142,240,153,true],["box",240,174,180,37,"合计 6",true,18]],[["text",76,19,"最高位",16,"muted"],["text",240,19,"低三位",16,"muted"],["box",76,54,72,41,"1",true,21],["box",158,54,72,41,"1",false,21],["box",240,54,72,41,"1",false,21],["box",322,54,72,41,"0",false,21],["arrow",158,76,158,99,false],["text",158,116,"1 × 4",16,"teal"],["arrow",240,76,240,99,false],["text",240,116,"1 × 2",16,"teal"],["arrow",322,76,322,99,false],["text",322,116,"0 × 1",16,"teal"],["path","M132 132V141H349V132",false,false,false],["arrow",240,142,240,153,false],["box",240,174,180,37,"合计 6",false,18],["path","M76 76V228",true],["text",45,151,"+8",18,"teal"],["arrow",182,194,150,228,true],["box",104,255,174,51,"无符号\n8 + 6 = 14",true]],[["text",76,19,"最高位",16,"muted"],["text",240,19,"低三位",16,"muted"],["box",76,54,72,41,"1",true,21],["box",158,54,72,41,"1",false,21],["box",240,54,72,41,"1",false,21],["box",322,54,72,41,"0",false,21],["arrow",158,76,158,99,false],["text",158,116,"1 × 4",16,"teal"],["arrow",240,76,240,99,false],["text",240,116,"1 × 2",16,"teal"],["arrow",322,76,322,99,false],["text",322,116,"0 × 1",16,"teal"],["path","M132 132V141H349V132",false,false,false],["arrow",240,142,240,153,false],["box",240,174,180,37,"合计 6",false,18],["path","M76 76V228",false],["text",45,151,"+8",18,"teal"],["arrow",182,194,150,228,false],["box",104,255,174,51,"无符号\n8 + 6 = 14",false],["path","M113 54H117V6H376V215H337V228",true],["text",348,170,"−8",18,"teal"],["arrow",272,194,278,228,true],["box",296,255,174,51,"补码\n−8 + 6 = −2",true]],[["text",76,19,"最高位",16,"muted"],["text",240,19,"低三位",16,"muted"],["box",76,54,72,41,"1",true,21],["box",158,54,72,41,"1",false,21],["box",240,54,72,41,"1",false,21],["box",322,54,72,41,"0",false,21],["arrow",158,76,158,99,false],["text",158,116,"1 × 4",16,"teal"],["arrow",240,76,240,99,false],["text",240,116,"1 × 2",16,"teal"],["arrow",322,76,322,99,false],["text",322,116,"0 × 1",16,"teal"],["path","M132 132V141H349V132",false,false,false],["arrow",240,142,240,153,false],["box",240,174,180,37,"合计 6",false,18],["path","M76 76V228",false],["text",45,151,"+8",18,"teal"],["arrow",182,194,150,228,false],["box",104,255,174,51,"无符号\n8 + 6 = 14",false],["path","M113 54H117V6H376V215H337V228",false],["text",348,170,"−8",18,"teal"],["arrow",272,194,278,228,false],["box",296,255,174,51,"补码\n−8 + 6 = −2",false],["text",104,309,"14 > 0 为真",18,"teal"],["text",296,309,"−2 > 0 为假",18,"accent"]]]},{"id":"02-3","title":"删一条边以后，哪些块还能到达","steps":[["标记入口","已到达 E","先给入口打上记号。接下来只从已经到达的地方出发，顺着箭头去找新的位置。"],["检查两个分支","E → T 或 E → F","条件的值还不知道，两条路都要考虑。把两边都记下来，表示两种可能，并不表示一次运行会同时走两边。"],["两条路都到 X","可达 E、T、F、X","从 T 可以走到 X，从 F 也可以走到 X。到过的位置只用记一次，所以这轮一共标出了四个块。"],["已知条件为真","去掉 E → F","条件确定后删掉通往 F 的入口。擦掉旧标记，只保留起点 E，再沿剩下的边重新检查。"],["沿剩下的路重走","可达 E、T、X","F 仍有一条边指向 X，但从入口到不了 F。若拿上一次得到的集合来回答，就会多报一个可达块。"]],"frames":[[["arrow",178.63066965651245,62.60489022338308,112.36933034348756,123.39510977661692,false],["arrow",221.36933034348755,62.60489022338308,287.63066965651245,123.39510977661692,false],["arrow",112.66390113747127,162.2788844984836,178.33609886252873,220.7211155015164,false],["arrow",287.33609886252873,162.2788844984836,221.66390113747127,220.7211155015164,false],["dot",200,43,27,"E",true],["dot",91,143,27,"T",false],["dot",309,143,27,"F",false],["dot",200,240,27,"X",false],["text",115,69,"真",16,"teal"],["text",286,69,"假",16,"muted"],["box",200,307,302,41,"当前已标记   E",true]],[["arrow",178.63066965651245,62.60489022338308,112.36933034348756,123.39510977661692,true],["arrow",221.36933034348755,62.60489022338308,287.63066965651245,123.39510977661692,true],["arrow",112.66390113747127,162.2788844984836,178.33609886252873,220.7211155015164,false],["arrow",287.33609886252873,162.2788844984836,221.66390113747127,220.7211155015164,false],["dot",200,43,27,"E",true],["dot",91,143,27,"T",true],["dot",309,143,27,"F",true],["dot",200,240,27,"X",false],["text",115,69,"真",16,"teal"],["text",286,69,"假",16,"muted"],["box",200,307,302,41,"当前已标记   E  T  F",true]],[["arrow",178.63066965651245,62.60489022338308,112.36933034348756,123.39510977661692,true],["arrow",221.36933034348755,62.60489022338308,287.63066965651245,123.39510977661692,true],["arrow",112.66390113747127,162.2788844984836,178.33609886252873,220.7211155015164,true],["arrow",287.33609886252873,162.2788844984836,221.66390113747127,220.7211155015164,true],["dot",200,43,27,"E",true],["dot",91,143,27,"T",true],["dot",309,143,27,"F",true],["dot",200,240,27,"X",true],["text",115,69,"真",16,"teal"],["text",286,69,"假",16,"muted"],["box",200,307,302,41,"从 E 可达   E  T  F  X",true]],[["arrow",178.63066965651245,62.60489022338308,112.36933034348756,123.39510977661692,false],["arrow",112.66390113747127,162.2788844984836,178.33609886252873,220.7211155015164,false],["arrow",287.33609886252873,162.2788844984836,221.66390113747127,220.7211155015164,false],["dot",200,43,27,"E",true],["dot",91,143,27,"T",false],["dot",309,143,27,"F",false],["dot",200,240,27,"X",false],["text",115,69,"真",16,"teal"],["text",286,69,"假边已删",16,"muted"],["box",200,307,302,41,"当前已标记   E",true]],[["arrow",178.63066965651245,62.60489022338308,112.36933034348756,123.39510977661692,true],["arrow",112.66390113747127,162.2788844984836,178.33609886252873,220.7211155015164,true],["arrow",287.33609886252873,162.2788844984836,221.66390113747127,220.7211155015164,false],["dot",200,43,27,"E",true],["dot",91,143,27,"T",true],["dot",309,143,27,"F",false],["dot",200,240,27,"X",true],["text",115,69,"真",16,"teal"],["text",286,69,"假边已删",16,"muted"],["box",200,307,302,41,"从 E 可达   E  T  X",true]]]},{"id":"02-deep-queue","title":"遇到回边，队列还会变长吗","steps":[["从入口开始","队列 E","从入口到自己允许走零步。先给 E 打勾，并给它留一张纸条，表示还没有查看从 E 出发的边。"],["取出 E","队列 H","入口的后继只有 H。找到它时就打勾并放入队列，已经办完的 E 仍然有勾，纸条却可以丢掉。"],["取出 H","队列 B、D","按给定的次序先检查 B，再检查 D。两处都还没有勾，于是各添一张纸条，下一张该先取 B。"],["取出 B","只剩 D，不再加 H","从 B 沿回边能到 H。它已经打过勾，故不再排队。U 也有入边，却还没有一条从入口到它的路。"],["办完 D","队列空，U 不可达","D 没有后继，拿走它的纸条后没有新的工作。检查过的四个位置始终保留着勾，只有 U 留空。"]],"frames":[[["arrow",69,78,129,78,false],["arrow",146,101,146,159,false],["arrow",179,78,252,78,false],["path","M178 183H222V121L173 94",false],["text",257,146,"回边",15,"muted"],["path","M318 167C285 103 383 103 352 167"],["dot",45,78,23,"E",true,false,18],["text",45,40,"✓",18,"teal"],["dot",154,78,23,"H",false,false,18],["dot",154,183,23,"B",false,false,18],["dot",277,78,23,"D",false,false,18],["dot",335,183,23,"U",false,false,18],["text",55,182,"✓ 已发现",15,"teal"],["line",14,221,386,221],["text",57,261,"待查",17],["box",145,261,76,41,"E",true,18],["text",200,310,"左端先取",16,"teal"]],[["arrow",69,78,129,78,true],["arrow",146,101,146,159,false],["arrow",179,78,252,78,false],["path","M178 183H222V121L173 94",false],["text",257,146,"回边",15,"muted"],["path","M318 167C285 103 383 103 352 167"],["dot",45,78,23,"E",true,false,18],["text",45,40,"✓",18,"teal"],["dot",154,78,23,"H",false,false,18],["text",154,40,"✓",18,"teal"],["dot",154,183,23,"B",false,false,18],["dot",277,78,23,"D",false,false,18],["dot",335,183,23,"U",false,false,18],["text",55,182,"✓ 已发现",15,"teal"],["line",14,221,386,221],["text",57,261,"待查",17],["box",145,261,76,41,"H",true,18],["text",200,310,"E 办完了",16,"teal"]],[["arrow",69,78,129,78,false],["arrow",146,101,146,159,true],["arrow",179,78,252,78,true],["path","M178 183H222V121L173 94",false],["text",257,146,"回边",15,"muted"],["path","M318 167C285 103 383 103 352 167"],["dot",45,78,23,"E",false,false,18],["text",45,40,"✓",18,"teal"],["dot",154,78,23,"H",true,false,18],["text",154,40,"✓",18,"teal"],["dot",154,183,23,"B",false,false,18],["text",113,183,"✓",18,"teal"],["dot",277,78,23,"D",false,false,18],["text",277,40,"✓",18,"teal"],["dot",335,183,23,"U",false,false,18],["text",55,182,"✓ 已发现",15,"teal"],["line",14,221,386,221],["text",57,261,"待查",17],["box",145,261,76,41,"B",true,18],["box",232,261,76,41,"D",false,18],["text",200,310,"下次先取 B",16,"teal"]],[["arrow",69,78,129,78,false],["arrow",146,101,146,159,false],["arrow",179,78,252,78,false],["path","M178 183H222V121L173 94",true],["text",257,146,"回边",15,"accent"],["path","M318 167C285 103 383 103 352 167"],["dot",45,78,23,"E",false,false,18],["text",45,40,"✓",18,"teal"],["dot",154,78,23,"H",false,false,18],["text",154,40,"✓",18,"teal"],["dot",154,183,23,"B",true,false,18],["text",113,183,"✓",18,"teal"],["dot",277,78,23,"D",false,false,18],["text",277,40,"✓",18,"teal"],["dot",335,183,23,"U",false,false,18],["text",55,182,"✓ 已发现",15,"teal"],["line",14,221,386,221],["text",57,261,"待查",17],["box",145,261,76,41,"D",true,18],["text",200,310,"H 已有勾",16,"teal"]],[["arrow",69,78,129,78,false],["arrow",146,101,146,159,false],["arrow",179,78,252,78,false],["path","M178 183H222V121L173 94",false],["text",257,146,"回边",15,"muted"],["path","M318 167C285 103 383 103 352 167"],["dot",45,78,23,"E",false,false,18],["text",45,40,"✓",18,"teal"],["dot",154,78,23,"H",false,false,18],["text",154,40,"✓",18,"teal"],["dot",154,183,23,"B",false,false,18],["text",113,183,"✓",18,"teal"],["dot",277,78,23,"D",true,false,18],["text",277,40,"✓",18,"teal"],["dot",335,183,23,"U",false,false,18],["text",55,182,"✓ 已发现",15,"teal"],["line",14,221,386,221],["text",57,261,"待查",17],["text",185,261,"空",18,"accent"],["text",200,310,"共处理四张纸条",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 4 幅</summary><a href="#walk-02-1"><i data-i="list" aria-hidden="true"></i>同一个名字在两处做什么</a><a href="#walk-02-deep-sign"><i data-i="list" aria-hidden="true"></i>最高位怎样让一次比较翻转</a><a href="#walk-02-3"><i data-i="list" aria-hidden="true"></i>删一条边以后，哪些块还能到达</a><a href="#walk-02-deep-queue"><i data-i="list" aria-hidden="true"></i>遇到回边，队列还会变长吗</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">2.1 一行代码穿过哪些接口</a><a href="#s2" class="">2.2 为什么费力造一个中间层</a><a href="#s3" class="">2.3 一次扫描、一趟变换、一个阶段</a><a href="#s4" class="">2.4 弄清报错发生在哪个边界</a><a href="#s5" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>请看 <code>sum = sum + a[i];</code> 中两次出现的 sum。词法分析器认出它们的拼写相同。语义分析器查明它们指向同一个局部变量。生成代码时，右边要读旧值，左边要接收新值。将来分配寄存器时，旧值和新值可能先后放在同一只寄存器中。四个问题都涉及 sum，回答问题需要的证据却一层层增加。</p>
 </section>
 <section id="s1" data-label="2.1 一行代码穿过哪些接口"><h2>2.1 一行代码穿过哪些接口</h2>
+<p>先把纸上的程序改动三个字母。两行各试一次，每次开始时 <code>sum</code> 是 3，<code>old</code> 是 10，<code>i</code> 是 3，数组仍是 3、−2、0、5。下列是两次独立实验用的 C 语句，几个名字都已在外层声明好。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>sum = sum + a[i];
+sum = old + a[i];</code></pre></div>
+<p>请算出两个答案，再给别人报信。若你只许说“执行一次加法，把结果存回 sum”，别人能复原你刚刚做的两次计算吗？</p>
+<p>下标 3 选中第四个元素 5。第一行算 3 加 5，得到 8。第二行算 10 加 5，得到 15。两行的加法、下标访问和写回动作都一样，变化只在<strong>到哪里拿第一个加数</strong>。如果报信内容完全相同，对方收到以后就没有依据选 8 还是 15。</p>
+<p>编译器里，负责交出一份记录的部分与接收这份记录的部分，要先约好记录的形式、每一项的含义以及可以信赖哪些前提。这组约定就是这里说的<strong>接口</strong>。比如一个下标若只写成数字 3，交接双方还得约好从零还是从一编号。约定可以写在共同遵守的规则里，不必随每个数字抄一遍。</p>
 <p>这里的“接口”可以在纸上试出来。让一个人看<a href="01.html">第 1 章的求和循环</a>，另一个人只能读他写下的记录。假如看程序的人只写了“名字、等号、名字、加号、名字、左方括号、名字、右方括号、分号”，同伴能画出赋值的大致形状，却无法判断左边的名字在右边出现过没有。把四处名字的拼写补回去，才知道左边的 sum 在右边又出现一次。再问这两处是不是同一个局部变量，还得看到它们在什么地方声明。每次交接都可以用这种办法检查有没有过早扔掉信息。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -80,6 +86,137 @@
 </tbody>
 </table></div>
 <p>C 的预处理本身就要先切分预处理记号，宏展开后再形成供分析使用的词法单元。表内分行便于观察接口。预处理、词法、语法及语义工作通常归在前端。以 IR 为对象的分析和变换构成中端的主要内容。把计算映射到某种机器并发射指令属于后端。链接器还有自己的输入格式和职责。日常用一条 <code>clang</code> 命令就能完成多步，是因为驱动程序替我们组合了工具。</p>
+<h3>把一行文字抄成能查回去的记录</h3>
+<p>回到第一行，暂时只处理普通的英文字母、空格和标点。把铅笔放在首字符之前，记下 0。笔尖每滑过一个字符，计数加一。这样第一个 <code>sum</code> 横跨的两个边界是 0 和 3。记号 <code>[0,3)</code> 左边的方括号表示包含位置 0，右边的圆括号表示不包含位置 3。取 0、1、2 三格恰好取完这个名字。用末端减开头就能算出长度。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">次序</th>
+<th>原文</th>
+<th>占用的区间</th>
+<th>交出的种类</th>
+<th style="text-align:right">若是名字，查拼写表第几项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>sum</code></td>
+<td><code>[0,3)</code></td>
+<td>名字</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>=</code></td>
+<td><code>[4,5)</code></td>
+<td>赋值号</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>sum</code></td>
+<td><code>[6,9)</code></td>
+<td>名字</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td><code>+</code></td>
+<td><code>[10,11)</code></td>
+<td>加号</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>a</code></td>
+<td><code>[12,13)</code></td>
+<td>名字</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td><code>[</code></td>
+<td><code>[13,14)</code></td>
+<td>左方括号</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>i</code></td>
+<td><code>[14,15)</code></td>
+<td>名字</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td><code>]</code></td>
+<td><code>[15,16)</code></td>
+<td>右方括号</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><code>;</code></td>
+<td><code>[16,17)</code></td>
+<td>分号</td>
+<td style="text-align:right">—</td>
+</tr>
+</tbody>
+</table></div>
+<p>检查第三行，为什么从 6 开始？前三格用来拼 sum，接着一个空格、一个等号、又一个空格，计数正好走到 6。把九段长度相加得 13，再补上四个空格，共 17 个字符。这样能发现不少漏抄和重复计数的错误。<a href="05.html">第 5 章</a>把整段 if 放回来后，原来的 0 就要改成 14。第二个 sum 的起点也跟着平移到 20。</p>
+<p>拼写表只需三项，按首次见到的次序记作 1 对应 sum、2 对应 a、3 对应 i。继续用这张表处理第二份试验，第一次遇到 old 时给它第 4 号。把两张表并排，词法单元的种类相同，区间相同，唯独第三行的拼写编号从 1 变成了 4。这个小整数足以让下一步找回两个不同的加数来源，前提是下一步也能访问<strong>同一张</strong>拼写表。</p>
+<p>如果接收者另造了一张表，碰巧把第 1 号分给 i，第 3 号分给 sum，所有编号仍然在范围内，读出来的名字却反了。只检查“传来的是一个整数”挡不住这个错误。工具要把中间结果存到文件、换个进程再读，就得连同解释编号所需的信息一起保存，或在读入时重建对应关系。</p>
+<h3>找到同一个声明，为什么还要保留两处使用</h3>
+<p>把第一句放进另一个函数，观察初始化之后才执行的赋值。下面假定 a 指向至少四个可读整数，仍用开头的数组。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">tryOne</span><span class="hljs-params">(<span class="hljs-type">int</span> a[])</span> {
+    <span class="hljs-type">int</span> sum = <span class="hljs-number">10</span>;
+    {
+        <span class="hljs-type">int</span> sum = <span class="hljs-number">3</span>;
+        <span class="hljs-type">int</span> i = <span class="hljs-number">3</span>;
+        sum = sum + a[i];
+    }
+    <span class="hljs-keyword">return</span> sum;
+}</code></pre></div>
+<p>在外层声明边上写甲，内层声明边上写乙。现在从赋值左边的名字向外找，先看到乙，停。右边那个名字也先遇到乙。走到返回语句时，包着乙的右花括号已经过去，能找到的变成甲。用这三次查找的结果做一张很小的执行表。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>停在哪里</th>
+<th style="text-align:right">甲的值</th>
+<th style="text-align:right">乙的值</th>
+<th>下一步要用谁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>刚进入内层，完成两次初始化</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">3</td>
+<td>读乙和数组元素</td>
+</tr>
+<tr>
+<td>刚算出 3 加 5，尚未写回</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">3</td>
+<td>把 8 交给乙</td>
+</tr>
+<tr>
+<td>执行完赋值，尚未走出内层</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">8</td>
+<td>离开内层</td>
+</tr>
+<tr>
+<td>准备返回</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">生存期已结束</td>
+<td>读甲</td>
+</tr>
+</tbody>
+</table></div>
+<p>程序返回 10。若只给拼写编号 1 留一个存数位置，内层会把外层的 10 冲掉。若替每次出现都造一个新对象，赋值右边又找不到初始化留下的 3。正确的划分在这两个极端之间。拼写可共用，出现的位置要分开，哪些出现指向同一声明则由<a href="17.html">第 17 章的作用域规则</a>决定。</p>
+<p>再把最后的 <code>return sum;</code> 移到赋值之后、内层右花括号之前。只有一次查找的结论变了，返回值就变成 8。这个例子还提醒我们，“刚才的赋值算出了 8”和“调用者最终拿到了 8”是两件需要分别核实的事。</p>
 <p>试着只保留 <code>sum + a[i]</code> 这一小块。先圈住 <code>a[i]</code>，把它看成“数组里取出的一个数”。圈外只剩 sum 加这个数。若改写成 <code>(sum + a)[i]</code>，最外面做的就成了下标访问，里面先做整数与指针的加法。两种写法用到的名字完全一样，运算的先后依赖却变了。<a href="15.html">第 15 章的抽象语法树</a>用父子关系保留这层差别。<a href="18.html">第 18 章的类型检查</a>还会追问加号拿到的究竟是哪两种值。这里暂且只辨认结构，能否安全取到元素还要另查数组范围。</p>
 <div class="walk" id="walk-02-1">
 <h3>同一个名字在两处做什么</h3>
@@ -91,15 +228,260 @@
 <li><strong>组成加法</strong>　等号右侧的 sum 要贡献旧值，另一个加数来自数组元素。加法只需要两个输入，整个下标访问占一个。</li>
 <li><strong>找出写入目标</strong>　左边的 sum 直接连到赋值，给出写回的位置。顺着右边的树找到另一个 sum，中间还隔着一次加法。</li>
 </ol>
-</div></section>
+</div>
+<h3>给两棵树分别代一次数</h3>
+<p>现在单独计算前面提过的两个表达式，不执行 if 和赋值。设 sum 为 2，i 为 0。沿用<a href="01.html">第 1 章的纸上机器</a>，首地址 4096，每个整数占四字节。先猜 <code>(sum + a)[i]</code> 会不会因为括号位置奇怪而报错。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>要查的内容</th>
+<th><code>sum + a[i]</code></th>
+<th><code>(sum + a)[i]</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先形成的部分</td>
+<td><code>a[i]</code> 指定下标 0 的元素</td>
+<td><code>sum + a</code> 指向首元素往后两个元素处</td>
+</tr>
+<tr>
+<td>读哪个地址</td>
+<td>4096 加 0，仍是 4096</td>
+<td>4096 加 8 再加 0，得到 4104</td>
+</tr>
+<tr>
+<td>内存里读到什么</td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr>
+<td>最外层要做什么</td>
+<td>整数 2 加 3，得 5</td>
+<td>从已指定的元素取值，得 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>右边容易错在第一步。C 允许整数加指针，整数数的是元素。a 指向一个 int，加 2 要走过两个 int，跳过的距离就是 8 字节。接着在新指针上取下标 0，仍在原数组第三项。两种表达式在这组输入上都能通过类型检查，访问也都合法。若嫌括号将来用不上，可以在树建好后让父子关系记住分组。若在建树前就把括号全擦掉，两种原程序会留下相同的记录，差异再也找不回来了。</p>
+</section>
 <section id="s2" data-label="2.2 为什么费力造一个中间层"><h2>2.2 为什么费力造一个中间层</h2>
 <p>设两种语言都能写整数加法，目标有三种处理器。若每个组合分别处理整条翻译链，要维护六种组合。若能同意一门公共表示，就有两套生成接口和三套消费接口。推广到 m 种语言和 n 类机器，组合数量从乘积走向和。</p>
 <p><button id="fig-02" class="plate" type="button" data-zoom aria-label="放大插图 · 两个前端产生公共表示，三套后端可以分别读取它"><img width="880" height="384" src="assets/images/02-interfaces.svg" alt="两个前端产生公共表示，三套后端可以分别读取它"><span><b>图 08</b>公共接口怎样减少重复实现<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<h3>为什么一张表数乘法，另一张数加法</h3>
+<p>把两门语言记作甲、乙，把三种机器记作一、二、三。只看“把整数加法变成机器能做的操作”这一小项任务。先画出应当支持的组合。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>从哪里来</th>
+<th>机器一</th>
+<th>机器二</th>
+<th>机器三</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>语言甲</td>
+<td>甲一</td>
+<td>甲二</td>
+<td>甲三</td>
+</tr>
+<tr>
+<td>语言乙</td>
+<td>乙一</td>
+<td>乙二</td>
+<td>乙三</td>
+</tr>
+</tbody>
+</table></div>
+<p>一行有三个格子，两行就是三加三。若每格各写一套完整的翻译办法，已有六套。假设现在能把其中重复的工作提出来，让甲、乙各有一个前端，把机器一、二、三各交给一个后端。要分别维护的这两类连接便是两个加三个，共五个。拿乙二举例，先走乙的前端，再走机器二的后端，原来的格子还是能填上。</p>
+<p>把行数记作 m，列数记作 n，二者都取正整数。<code>mn</code> 表示把 n 加 m 次。<code>m+n</code> 只把行数和列数相加。什么时候后一种方法真的少？</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>m</mi><mi>n</mi><mo>−</mo><mo stretchy="false">(</mo><mi>m</mi><mo>+</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mi>m</mi><mi>n</mi><mo>−</mo><mi>m</mi><mo>−</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>−</mo><mn>1</mn><mo>=</mo><mo stretchy="false">(</mo><mi>m</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>−</mo><mn>1.</mn></mrow><annotation encoding="application/x-tex">mn-(m+n)=mn-m-n+1-1=(m-1)(n-1)-1.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">mn</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">mn</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.</span></span></span></span></span></div>
+<p>中间多写一个 1 又减掉一个 1，总数没有变化。这样做是为了把前四项收成一个乘积。也可以在表上划掉第一行和第一列，剩下的矩形正有 <code>(m−1)(n−1)</code> 个格。交叉的左上角原本只有一个格子，按一整行再加一整列计数却算了两次，因此还要从余量里扣掉一格。</p>
+<p>把 m 和 n 都换成 2，两边各有四个，没省。若只有一门语言，直接做 n 套与接入公共层用 n 加一个接口相比，后者还多一个。此时若仍选用公共层，理由可以是复用现成的优化器和验证工具。无论怎样组织，实现之后还要测试所有承诺支持的组合。表格没有因为共用了后端就少掉任何一格。</p>
 <p>这笔账只计算接口，不能拿它估工期。假想语言 A 规定整数溢出时截断，语言 B 规定抛出异常。把二者都无条件翻译成一条只保留低位的加法会丢掉 B 的异常。前端可以给 B 生成“求和并检测溢出，若溢出则转入异常处理”的结构。后端若有现成指令，可以合起来实现。<strong>公共接口的价值在于让后面看不见源语言的阶段仍有足够信息做对事。</strong></p>
 <p>再看反方向。已知整数下标还不足以确定元素地址，目标数据布局决定类型大小和对齐。即使还在中端，也可能要查询目标属性。把三段画成边界，方便分工，但不能推断信息只沿一条直线流动。</p>
+<h3>同样是四个 1，为什么一个大于零，一个小于零</h3>
+<p>我们可以给接口做一种很有用的试验。挑两份程序，设法让它们交给下一阶段的记录完全相同，再找一组合法输入让它们要求不同的答案。只要成功一次，就找到了这份记录缺少的信息。</p>
+<p>先用四格纸片演示。每格只写 0 或 1，称为一个比特。右端一格的 1 表示一份，往左一格就翻一倍。于是从右到左，四格依次值 1、2、4、8。为什么要翻倍？最右一格只能区分零和一。再增加一格，需要它单独表示旧的一格装不下的第一个数 2。前两格合起来能表示到 3，再增加一格就让它从 4 开始。</p>
+<p>按无符号数读 <code>1111</code>，四格全要，得到 8 加 4 加 2 加 1，共 15。若按有符号补码读，最高位的权重改为负八，另外三格照旧，这一次算出的是 −8 加 4 加 2 加 1，得到 −1。下面用同一组位做几次比较。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>四格内容</th>
+<th style="text-align:right">无符号数</th>
+<th style="text-align:right">有符号补码</th>
+<th>无符号大于零</th>
+<th>有符号大于零</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0000</code></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td>假</td>
+<td>假</td>
+</tr>
+<tr>
+<td><code>0011</code></td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>真</td>
+<td>真</td>
+</tr>
+<tr>
+<td><code>0111</code></td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td>真</td>
+<td>真</td>
+</tr>
+<tr>
+<td><code>1000</code></td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">−8</td>
+<td>真</td>
+<td>假</td>
+</tr>
+<tr>
+<td><code>1110</code></td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">−2</td>
+<td>真</td>
+<td>假</td>
+</tr>
+<tr>
+<td><code>1111</code></td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">−1</td>
+<td>真</td>
+<td>假</td>
+</tr>
+</tbody>
+</table></div>
+<p>遮住后两列，先从最高位分两类。它为 0 时，最高位的贡献无论如何都是 0，两个结果必然相同。它为 1 时，其余各格最多凑到 7。有符号数最大也只有 −8 加 7，无符号数最小也有 8。这样靠两种情况，就核对了全部十六种输入，无须逐一穷举。</p>
+<div class="walk" id="walk-02-deep-sign">
+<h3>最高位怎样让一次比较翻转</h3>
+<p>先按四位补码把主例中的负二写在纸片上。用手挡住最左一格，算出右边三格的贡献，再放开手，沿两种读法把同一格算进去。</p>
+<p><button id="map-02-deep-sign" class="plate" type="button" data-zoom aria-label="放大插图 · 最高位怎样让一次比较翻转"><img width="760" height="404" src="assets/images/02-walk-deep-sign.svg" alt="最高位怎样让一次比较翻转"><span><b>图 09</b>最高位怎样让一次比较翻转<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="02-deep-sign"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-02-deep-sign">收起讲解</button></div><ol id="notes-02-deep-sign">
+<li><strong>写下四格</strong>　先别急着报出十进制的数。从右边往左看，每添一个位置，它对应的无符号权重就是前一格的两倍。</li>
+<li><strong>只加右边三格</strong>　最右一格是零，虽然这个位置的权重是一，它实际贡献的量仍是零。另两格各贡献四和二。</li>
+<li><strong>按无符号读</strong>　放开最左的一格。它写的是一，按无符号读法贡献八。把它与刚算出的六合在一起，得到十四。</li>
+<li><strong>沿补码那一路读</strong>　纸上的四格都没改。换成有符号补码读法，最高位贡献负八，右边三格贡献的六保持原样。</li>
+<li><strong>各自与零比较</strong>　十四大于零，负二小于零。若下一阶段只得到四个比特，还需要知道比较应沿哪种读法进行。</li>
+</ol>
+</div>
+<h3>到 LLVM IR 里寻找决定正负的那个词</h3>
+<p>把格数从四格放宽到三十二格。用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">2^k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span></span></span></span></span></span></span></span> 表示把 2 连乘 k 次，零次约定得 1。最右格的权重就是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>0</mn></msup></mrow><annotation encoding="application/x-tex">2^0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span></span></span></span></span></span></span></span>，左端一格的无符号权重是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>31</mn></msup></mrow><annotation encoding="application/x-tex">2^{31}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">31</span></span></span></span></span></span></span></span></span></span></span></span>。余下三十一格全写 1 会得到多少？先回到四格想一想。<code>0111</code> 加一就进位成 <code>1000</code>，前者恰好比后者少一。原样推到三十二格，低三十一格的最大和就是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>31</mn></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^{31}-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">31</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>。</p>
+<p>所以三十二个 1 若按无符号解释，得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>31</mn></msup><mo>+</mo><mo stretchy="false">(</mo><msup><mn>2</mn><mn>31</mn></msup><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><msup><mn>2</mn><mn>32</mn></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^{31}+(2^{31}-1)=2^{32}-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">31</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">31</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>。按补码解释，得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><msup><mn>2</mn><mn>31</mn></msup><mo>+</mo><mo stretchy="false">(</mo><msup><mn>2</mn><mn>31</mn></msup><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-2^{31}+(2^{31}-1)=-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">31</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">31</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span>。写成十进制，前一个是 4294967295，后一个是 −1。再把最右一格改成 0，就分别少一，恰好可以解释主例中的负二。</p>
+<p>现在只看两个 C 函数。约定这台机器的 int 和 unsigned int 都占 32 位，没有填充位，负数用补码。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">signedTest</span><span class="hljs-params">(<span class="hljs-type">int</span> x)</span>       { <span class="hljs-keyword">return</span> x &gt; <span class="hljs-number">0</span>; }
+<span class="hljs-type">int</span> <span class="hljs-title function_">unsignedTest</span><span class="hljs-params">(<span class="hljs-type">unsigned</span> x)</span> { <span class="hljs-keyword">return</span> x &gt; <span class="hljs-number">0u</span>; }</code></pre></div>
+<p>第二行的 <code>unsigned</code> 是 <code>unsigned int</code> 的简写，<code>0u</code> 表示无符号整数零。给第一个函数传 −1，给第二个函数传 4294967295u。它们收到相同的三十二个 1。函数在 C 中应该分别返回整数 0 和 1。</p>
+<p>下面两条是手写的 LLVM IR <strong>片段</strong>，分属不同的函数。假定两个函数各自的形参都叫 <code>%x</code>。先找两行文字里唯一不同的一个字母。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%ok</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">sgt</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%x</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span>
+<span class="hljs-variable">%ok</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">ugt</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%x</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span></code></pre></div>
+<p><code>i32</code> 给出整数的位数。<code>icmp</code> 表示整数比较，<code>gt</code> 是“大于”。前面的 s 要求按有符号数比较，u 要求按无符号数比较。比较产生的 <code>%ok</code> 是一位真假值。若要完成这两个返回 int 的函数，还可以各自在后面接上两行。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%answer</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">zext</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%ok</span> <span class="hljs-keyword">to</span> <span class="hljs-type">i32</span>
+<span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%answer</span></code></pre></div>
+<p><code>zext</code> 叫零扩展。原有的一位留在最右，其余三十一格填零。这样假成为整数 0，真成为整数 1。若误以为“一位的真全是 1，所以扩大后也要把每格涂成 1”，给调用者的 int 就会变成 −1。C 的比较要求真值恰好为 1，单看它能不能让下一条 if 进入真分支，查不出这个差错。</p>
+<p>回头看开头的接口试验。若只交出“比较两个 32 位数，前者是否大于后者”，两个函数的输入位串与操作说明都一样，接收者只能作出同一个决定。两种源程序却要相反的答案。只保留一份大小信息不够，给比较加上解释规则就能区别这两个问题。这也是<a href="18.html">第 18 章检查整数转换</a>要在生成比较指令前先做的工作。</p>
+<h3>原程序的 if 在随书文件里去了哪里</h3>
+<p>先看<a href="examples/step.ll">手写的 step.ll</a>。找到 <code>%pos = icmp sgt i32 %x, 0</code>，再找下一行 <code>br i1 %pos</code>。比较结果决定下一步往哪里走。<a href="03.html">第 3 章</a>会逐步跟着这两个去向走到底。</p>
+<p>再看<a href="examples/aarch64/sum.ll">随书保存的求和函数</a>。它由 Clang 18.1.8 针对 AArch64 生成，带有优化，处理的是整个循环。文件开头也有 <code>icmp sgt</code>，但操作数是函数接收的长度 <code>%1</code>。想找对数组元素的检查，应先找取数指令，再找取出的数交给了谁。下面连续三行摘自循环内部。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%12</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">load</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%11</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span><span class="hljs-punctuation">,</span> <span class="hljs-title">!tbaa</span> <span class="hljs-title">!5</span>
+<span class="hljs-variable">%13</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">tail</span> <span class="hljs-keyword">call</span> <span class="hljs-type">i32</span> <span class="hljs-title">@llvm.smax.i32</span>(<span class="hljs-type">i32</span> <span class="hljs-variable">%12</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> <span class="hljs-number">0</span>)
+<span class="hljs-variable">%14</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-keyword">nuw</span> <span class="hljs-keyword">nsw</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%13</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%10</span></code></pre></div>
+<p>暂时遮住每行的附加说明，只把百分号开头的名字圈起来。<code>%11</code> 给出地址，<code>load</code> 读出一个整数，交给 <code>%12</code>。第二行取 <code>%12</code> 和零按有符号数比较后的较大值，交给 <code>%13</code>。最后把这个增量和进入本轮时的旧和 <code>%10</code> 相加。这里 <code>@llvm.smax.i32</code> 是 LLVM 认识的内建运算。仅凭 <code>call</code> 的字样还不能断定机器会跳到另一个函数。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">进入一轮时的和 <code>%10</code></th>
+<th style="text-align:right">读出的 <code>%12</code></th>
+<th style="text-align:right">取较大值得到 <code>%13</code></th>
+<th style="text-align:right">新和 <code>%14</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">−2</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">8</td>
+</tr>
+</tbody>
+</table></div>
+<p>第二行最值得停下来。从 <code>%14</code> 往回倒推，这一次确实做了加法。原 C 程序在负数上却跳过了加法。二者能相符，是因为这里加的是 0。任取一个合法输入元素 x，若它为正，两边都增加 x。若它为零或负，两边都保留旧和。只要每轮开始时的和相同，结束时的和也相同。第一轮都从 0 出发，就可以一轮接一轮推出最后的结果相同。</p>
+<p>这一步使用了<a href="01.html">第 1 章</a>的假设。数组是普通可读内存，两次查看同一项期间内容稳定，正数累加不越界。若真分支还要发出一声提示，光把加数换成零就无法告诉我们该不该发声。检验改写要看程序承诺给外界的全部结果。</p>
+<p>继续翻到<a href="examples/aarch64/sum.s">随书汇编</a>，会看到 <code>ldr</code>、<code>bic</code>、<code>add</code>。哪一条留下了正数，哪一条消掉了负数？可以带着表里的第二行去查<a href="lab.html">逐阶段实验</a>。文件里没有叫 sum 的寄存器，也找不到 <code>%13</code> 这个名字。追踪哪个数被谁读走，比追踪某串字母更可靠。</p>
 </section>
 <section id="s3" data-label="2.3 一次扫描、一趟变换、一个阶段"><h2>2.3 一次扫描、一趟变换、一个阶段</h2>
 <p>语法分析器每缺一个词就向词法分析器索取，两者交错工作，一次读入文件便可完成两个概念阶段。相反，若先把 <code>x = 2</code> 的值传播到 <code>y = x + 3</code>，才能把加法折叠成 5。折叠后原来保存 2 的语句可能再也没人使用，还要做一次删除。一个优化阶段就有理由包含多趟处理。</p>
+<h3>把“再处理一次”摊在纸上</h3>
+<p>设 x、y 都是函数内部的普通整数，地址没有交给外面，除去下列三行没有其他地方使用它们。暂且要求每个做事的人只会一种操作。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>轮到谁</th>
+<th>第一句</th>
+<th>第二句</th>
+<th>第三句</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>起初</td>
+<td><code>x = 2</code></td>
+<td><code>y = x + 3</code></td>
+<td><code>return y</code></td>
+</tr>
+<tr>
+<td>把已知数送到使用处</td>
+<td><code>x = 2</code></td>
+<td><code>y = 2 + 3</code></td>
+<td><code>return y</code></td>
+</tr>
+<tr>
+<td>算出两个常数的和</td>
+<td><code>x = 2</code></td>
+<td><code>y = 5</code></td>
+<td><code>return y</code></td>
+</tr>
+<tr>
+<td>再送一次已知数</td>
+<td><code>x = 2</code></td>
+<td><code>y = 5</code></td>
+<td><code>return 5</code></td>
+</tr>
+<tr>
+<td>删除不再需要的计算</td>
+<td>—</td>
+<td>—</td>
+<td><code>return 5</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>第一位只把形如 <code>名字 = 常数</code> 的结果抄到后续读取处，不会做加法。所以他第一回能替换 x，却还不能把 y 换成 5。第二位接到两个确定的加数，才让 y 也符合第一位的要求。这里分别做的是<strong>常量传播</strong>与<strong>常量折叠</strong>。删掉没有读者且没有其他必要效果的计算，属于<a href="36.html">第 36 章的死代码删除</a>。</p>
+<p>试着交换前两位的出场次序，并且每人只许来一次。折叠时还看见 x，传播后才露出 2 加 3，此时会做加法的人已经走了。结果仍可运行并返回 5，只是把一次本来能提前完成的工作留到了运行时。另一种实现可以让一个人同时学会两种操作，读完第二句时就把 5 登记下来。表格是按分工拆开的推演，不能据此推算某个工具读了几遍文件。</p>
 <p>LLVM 常用 Pass 表示作用于模块、函数或循环等单位的工作。有的只计算信息，例如哪些块可以从入口到达。有的会修改程序。考虑这张小表。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -129,7 +511,7 @@
 <div class="walk" id="walk-02-3">
 <h3>删一条边以后，哪些块还能到达</h3>
 <p>把入口 E 当成起点，只能沿箭头方向走。先找出所有能到的块，然后把条件改成恒真，再从入口走一遍。留意 F 还有一条出去的边。</p>
-<p><button id="map-02-3" class="plate" type="button" data-zoom aria-label="放大插图 · 删一条边以后，哪些块还能到达"><img width="760" height="404" src="assets/images/02-walk-3.svg" alt="删一条边以后，哪些块还能到达"><span><b>图 09</b>删一条边以后，哪些块还能到达<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-02-3" class="plate" type="button" data-zoom aria-label="放大插图 · 删一条边以后，哪些块还能到达"><img width="760" height="404" src="assets/images/02-walk-3.svg" alt="删一条边以后，哪些块还能到达"><span><b>图 10</b>删一条边以后，哪些块还能到达<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="02-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-02-3">收起讲解</button></div><ol id="notes-02-3">
 <li><strong>标记入口</strong>　先给入口打上记号。接下来只从已经到达的地方出发，顺着箭头去找新的位置。</li>
 <li><strong>检查两个分支</strong>　条件的值还不知道，两条路都要考虑。把两边都记下来，表示两种可能，并不表示一次运行会同时走两边。</li>
@@ -137,9 +519,151 @@
 <li><strong>已知条件为真</strong>　条件确定后删掉通往 F 的入口。擦掉旧标记，只保留起点 E，再沿剩下的边重新检查。</li>
 <li><strong>沿剩下的路重走</strong>　F 仍有一条边指向 X，但从入口到不了 F。若拿上一次得到的集合来回答，就会多报一个可达块。</li>
 </ol>
-</div></section>
+</div>
+<h3>有一条边绕回来，打勾的过程还能停吗</h3>
+<p>把刚才的分支换成一个小循环。E 是入口，H 做测试，B 完成一次循环体，D 离开函数。旁边另有一段 U，只能从它自己再回到它自己。下表每行列出一段指令执行完后可以紧接着到达的位置，称为它的<strong>后继</strong>。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>后继，按检查先后排列</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>H</td>
+</tr>
+<tr>
+<td>H</td>
+<td>B、D</td>
+</tr>
+<tr>
+<td>B</td>
+<td>H</td>
+</tr>
+<tr>
+<td>D</td>
+<td>无</td>
+</tr>
+<tr>
+<td>U</td>
+<td>U</td>
+</tr>
+</tbody>
+</table></div>
+<p>叫一位同学专管打勾，另一位只管待办纸条。纸条按先来先办排成一行，左边取走，右边添入。这种先进先出的数据结构叫<strong>队列</strong>。勾的意思是“已经找到从入口到这里的一条路”，纸条的意思是“还没有检查完从这里出发的边”。同一个位置可以有勾却已经没有纸条。</p>
+<p>开始只给 E 打勾，并放一张 E 的纸条。取出最左一张，照表逐个检查它的后继。遇到没有勾的后继，<strong>立即打勾</strong>，再把它的纸条放到队尾。有勾就跳过。等手上这张的后继全部看完，再取下一张。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>刚处理谁</th>
+<th>本次查到的后继</th>
+<th>已打勾</th>
+<th>队列，左端先取</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>还没开始</td>
+<td>—</td>
+<td>E</td>
+<td>E</td>
+</tr>
+<tr>
+<td>E</td>
+<td>H 首次出现</td>
+<td>E、H</td>
+<td>H</td>
+</tr>
+<tr>
+<td>H</td>
+<td>先发现 B，再发现 D</td>
+<td>E、H、B、D</td>
+<td>B、D</td>
+</tr>
+<tr>
+<td>B</td>
+<td>H 已有勾</td>
+<td>E、H、B、D</td>
+<td>D</td>
+</tr>
+<tr>
+<td>D</td>
+<td>无</td>
+<td>E、H、B、D</td>
+<td>空</td>
+</tr>
+</tbody>
+</table></div>
+<p>留意处理 B 的那一行。在真实执行中，回到 H 后可能再做许多轮。在这次分析中，H 的后继表已经读过。我们只问某块能否沿图上的边走到，第二次到同一个 H 并不会给它添上新的后继。U 虽有一条进入自己的边，始终没有任何已发现的块能把它带进队列。</p>
+<div class="walk" id="walk-02-deep-queue">
+<h3>遇到回边，队列还会变长吗</h3>
+<p>把待查位置从左到右排开。每取走队首一张纸条，只检查这一处的后继。先看哪些地方已经打了勾，再决定本轮要向队尾放几张新纸条。</p>
+<p><button id="map-02-deep-queue" class="plate" type="button" data-zoom aria-label="放大插图 · 遇到回边，队列还会变长吗"><img width="760" height="404" src="assets/images/02-walk-deep-queue.svg" alt="遇到回边，队列还会变长吗"><span><b>图 11</b>遇到回边，队列还会变长吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="02-deep-queue"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-02-deep-queue">收起讲解</button></div><ol id="notes-02-deep-queue">
+<li><strong>从入口开始</strong>　从入口到自己允许走零步。先给 E 打勾，并给它留一张纸条，表示还没有查看从 E 出发的边。</li>
+<li><strong>取出 E</strong>　入口的后继只有 H。找到它时就打勾并放入队列，已经办完的 E 仍然有勾，纸条却可以丢掉。</li>
+<li><strong>取出 H</strong>　按给定的次序先检查 B，再检查 D。两处都还没有勾，于是各添一张纸条，下一张该先取 B。</li>
+<li><strong>取出 B</strong>　从 B 沿回边能到 H。它已经打过勾，故不再排队。U 也有入边，却还没有一条从入口到它的路。</li>
+<li><strong>办完 D</strong>　D 没有后继，拿走它的纸条后没有新的工作。检查过的四个位置始终保留着勾，只有 U 留空。</li>
+</ol>
+</div>
+<h3>为什么队列一空，答案就齐了</h3>
+<p>先查会不会多打勾。起点 E 走零步就能到。其余每一个新勾，都由某个已经打勾的位置沿一条真实存在的边送过来。把这条边接在原来的路后面，就能写出一条通到新位置的路。按打勾的先后逐项检查，每一项都有来历。</p>
+<p>再查会不会少打勾。假设队列已经空了，仍有一条从 E 出发的路能到某个没打勾的地方。顺着这条路从头找第一处漏勾。它不可能是 E。它前面那一处有勾，就一定排过队。现在队列已空，那张纸条必定处理过，处理时也一定检查过通向漏勾位置的边。按规则当时就该补勾，与假设抵触。这两个方向合起来，说明答案既不多也不少。</p>
+<p>最后数一数要做多少工作。设共有 n 个块、m 条边，块已编号，每个编号旁有一个可直接读写的标记。把 n 个标记清空要做 n 次。每块第一次被发现才入队，此后不重复，入队和出队各至多 n 次。后继按上表保存，检查一行只访问这行列出的边，每条边至多检查一次。假定从队首取一项和在队尾添一项的代价都是常数，总时间的上界写作 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mi>m</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n+m)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">m</span><span class="mclose">)</span></span></span></span>。这里的大 O 表示规模足够大后，工作量不超过 n 加 m 的某个固定倍数。表中有五个块、五条边，实际出队四次，检查四条边。上界把没有走到的 U 和它的自环也算进去了。</p>
+<p>这个证明只回答<strong>沿图上的边</strong>能否抵达。若条件之间互相制约，能连成一条路，未必有输入能让它整条执行。<a href="26.html">第 26 章</a>用连续两次检查同一个条件解释这个差别。</p>
+<h3>修改程序后，旧记录还能用吗</h3>
+<p>假设刚才算完，另一趟变换在 B 里把 <code>2 + 3</code> 改成 5，块和边都保持原样。前面两段证明用过哪些材料？只有入口和各块的后继表。它们没变，旧勾可以保留。若还缓存着“哪些块中出现了加法”，就得另查 B。</p>
+<p>现在改成给 B 增加一种可能，允许转到 U。即使 H、D 两行一个字没动，旧表里“U 不可达”的答案也已经错了，新路是 E、H、B、U。若后面的变换相信旧表，把 U 删了，就会把本来可能执行的指令也删掉。前面删边的例子里，过期记录使我们多留一个块。这里添边，过期记录却会让我们少留一个块。</p>
+<p>LLVM 的 Pass 管理器可以替后续工作保存分析结果。写变换的人需要说明哪些结果仍然有效。若现场维护了结果，还要确保更新覆盖所有改变。没有把握时，丢弃旧记录，等下次需要再算一次。可对照<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-appendix-c.md">CodeGen 附录 C</a>开头的分析与变换分类。到<a href="29.html">第 29 章</a>，同一个块还可能收到更多新事实，已经处理过一次也可能要重新排队。现在只追踪一项“是否发现过”，打一个勾才够用。</p>
+</section>
 <section id="s4" data-label="2.4 弄清报错发生在哪个边界"><h2>2.4 弄清报错发生在哪个边界</h2>
 <p><code>a[i + ]</code> 缺右操作数，语法分析阶段就能指出位置。<code>int a; a[i]</code> 的括号完整，却没有可下标的对象，需要语义信息。若只声明了 <code>int readValue(void);</code> 并正常调用，前端可按声明检查，生成目标文件也可能成功。直到生成可执行文件时，链接器仍找不到实际定义，才会报错。遇到最后一种情形，反复改括号当然毫无帮助。</p>
+<h3>让同一个小程序停在不同位置</h3>
+<p>假设把下面这段完整的 C 代码另存为 <code>ask.c</code>。先不要给 <code>readValue</code> 写函数体。假定在普通宿主环境构建可执行程序，也没有库替我们提供这个名字。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">readValue</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span>;
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> {
+    <span class="hljs-type">int</span> x = readValue();
+    <span class="hljs-keyword">return</span> x &gt; <span class="hljs-number">0</span>;
+}</code></pre></div>
+<p>第一行末尾的分号很关键。它声明有这样一个函数，不接受参数，返回 int。调用处的括号里空着，符合声明，返回的 int 也能用来初始化 x。要检查这两件事，编译器还用不着知道函数最终会返回几。</p>
+<p>如果手头有 Clang，可以按下表分次试验。每行都从写出的输入重新开始，带输出的步骤可放在空的临时目录中。表中是按上述假设推断的检查结果，具体报错措辞随工具而变。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>希望停在哪里</th>
+<th>此时能知道什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clang -fsyntax-only ask.c</code></td>
+<td>前端检查结束</td>
+<td>声明和调用在这份文件里相容</td>
+</tr>
+<tr>
+<td><code>clang -S -emit-llvm ask.c -o ask.ll</code></td>
+<td>得到文本 IR</td>
+<td>能记录一次返回 int 的外部调用</td>
+</tr>
+<tr>
+<td><code>clang -c ask.c -o ask.o</code></td>
+<td>得到可重定位目标文件</td>
+<td>调用还可以留下待解析的引用</td>
+</tr>
+<tr>
+<td><code>clang ask.o -o ask</code></td>
+<td>尝试得到可执行文件</td>
+<td>缺少 readValue 的定义，正常链接无法完成</td>
+</tr>
+</tbody>
+</table></div>
+<p>试着只改一个地方，把调用改为 <code>readValue(7)</code>。这次第一行命令就有证据指出实参与声明不符。再把调用改回原样，在另一份 <code>answer.c</code> 里写 <code>int readValue(void) { return -2; }</code>，同时提供这两份文件编译链接。运行到比较时，负二不大于零，main 返回 0。程序里没有打印语句，屏幕上没有数字完全正常。若把函数体改成返回 5，main 的结果变成 1，仍不会自动把 1 打印出来。</p>
+<p>还有一类错误不该指望通过“在哪一步报错”找到。若把 <code>x &gt; 0</code> 误写成 <code>x &lt; 0</code>，词、树、类型和外部定义全都能对应起来。只有知道希望程序回答什么，才能判定计算错了。先挑一个正数和一个负数各走一遍，再补零检查边界。能生成文件、能启动，以及算对了题意，这三件事需要不同的证据。<a href="49.html">第 49 章</a>会把目标文件里待解析的引用展开，<a href="34.html">第 34 章</a>再讨论如何检验改写保持了原程序的含义。</p>
 <p>读工具输出时，不妨总写下三件事。上一步给了什么保证，这一步新增了什么事实，下一步可以据此做什么。后面的记号会变，这三个问题始终有用。</p>
 </section>
 <section id="s5" data-label="练习"><h2>练习</h2>
@@ -147,6 +671,13 @@
 <li>基础。<code>total</code> 与 <code>Total</code> 的区别能在词法层观察吗？确定它们分别绑定谁还需要什么？</li>
 <li>演算。四种源语言、五套目标，各加一种之后，直接组合与公共接口各增加多少？</li>
 <li>迁移。把所有变量逐一改名而不改变任何控制边，能否保留刚才的可达集合？哪些缓存可能失效？</li>
+<li><strong>找使用位置。</strong> 把本章第一行赋值改成 <code>sum=sum+a[i];</code>，从 0 开始重新编号。两处 sum 的区间是什么？若仍沿用原拼写表，哪几项需要重新编号？</li>
+<li><strong>分清声明。</strong> 在 <code>tryOne</code> 的内层把 <code>int sum = 3;</code> 换成 <code>int old = 3;</code>，其余行不动。数组仍是主例。赋值读谁、写谁，函数返回几？</li>
+<li><strong>从两端查地址。</strong> 仍用首址 4096 和四字节整数，令 sum 为 1，i 为 2。分别求 <code>sum + a[i]</code> 与 <code>(sum + a)[i]</code> 读的地址及最终值。若把 i 改成 3，哪一边会失去合法读取的保证？</li>
+<li><strong>找最小反例。</strong> 纸片增至五格，按无符号值从小到大试。第一个让两种“大于零”给出不同答案的位串是什么？若只试全零和最右一位为 1 的 <code>00001</code>，能否查出混用？</li>
+<li><strong>复查队列。</strong> 在 2.3 的循环图中只把 B 的后继改为 H、U，仍按列出的顺序检查。写出每次取完一张并处理后的队列。U 的自环会让 U 再次排队吗？</li>
+<li><strong>检查两种缓存。</strong> 在起初的三行小程序中，把 <code>x = 2</code> 改成 <code>x = 4</code>，重新从源语句做优化。假设它们始终在同一个直线块里。原有的可达集合与原先推出的返回常数能否分别保留？若另有一句 <code>emit(x)</code> 在返回前输出 x，能删掉这次输出吗？</li>
+<li><strong>验收一个接口。</strong> 一位同学翻译 <code>int f(int x) { return x &gt; 0; }</code>。他用有符号比较，但将一位结果的最高位复制到所有新增位。另一位同学用无符号比较，随后补零。按本章 32 位模型，在 0、2、−2 中选择尽量少的输入，区分这两份译文和正确版本。只观察 <code>if (f(x))</code> 能完成同样的区分吗？</li>
 </ol>
 <details>
 <summary>答案与理由</summary>
@@ -154,6 +685,13 @@
 <li>C 区分大小写，拼写不同。绑定还要看每个位置可见的声明、所属名字空间和作用域。</li>
 <li>直接组合从 20 到 30，多 10 个。公共接口从 9 到 11，多 2 个。原有组合仍需做兼容性测试。</li>
 <li>若确实只改显示名并保持块身份和边，路径集合未变，可达性有效。以拼写为键的名字查找、调试信息或打印缓存可能需要更新。若所谓改名引发遮蔽，就已违反前提。</li>
+<li>两段是 <code>[0,3)</code>、<code>[4,7)</code>。第一段后紧跟等号，等号占位置 3，故下一段从 4 开始。名字出现的次序没有改变，sum、a、i 仍查原表第 1、2、3 项，没有一项要重新编号。旧位置表却不能照搬，若仍按 <code>[6,9)</code> 取第二个名字，就会读出 <code>m+a</code>。</li>
+<li>内层只声明了 old 和 i，查 sum 时都要再向外走一层。右侧读甲的 10，加上第四个元素 5，再给甲写回 15。离开内层时失效的是 old 和 i，甲仍然存在，最终返回 15。只改声明而漏改使用，改变了绑定。</li>
+<li>左边沿下标 2 到 <code>4096 + 2 × 4 = 4104</code>，读 0，加 1 得 1。右边先把指针移到 4100，再向前走两个整数到 4108，读 5。若 i 为 3，左边读最后一项，算出 6。右边会试图从 4112 读取。它是恰好越过数组末项的位置，可以用作停止标记，不能从那里取一个数组元素。</li>
+<li><code>01111</code> 为 15，下一项 <code>10000</code> 按无符号读是 16，按补码读是 −16，首次分别得到真和假。更小的无符号数最高位都为零，改掉这一位的权重并不影响结果。因此只试题中的两组小数值会让错误蒙混过关。</li>
+<li>处理 E 后为 <code>H</code>，处理 H 后为 <code>B D</code>，处理 B 后为 <code>D U</code>，处理 D 后为 <code>U</code>，处理 U 后为空。B 的第一个后继 H 早有勾，第二个后继 U 初次发现，当场打勾再排队。因此处理 U 时遇见自己的名字已经有勾，不会重复加入。与原图相比，最终多发现 U，多检查 B 到 U 和 U 到自身两条边。</li>
+<li>块和控制边都没变，旧可达集合仍有效。传播后加法变成 4 加 3，结果应从 5 改为 7。若仍返回 5，说明把只适用于旧赋值的结论留了下来。增加输出后可以改成先 <code>emit(4)</code> 再 <code>return 7</code>，失去用途的局部变量可以消去，外界能观察到的输出须保留。</li>
+<li>选 2 和 −2，按这个顺序比较两次返回的整数。正确版本给出 <code>(1,0)</code>。第一份在正数上把一位的 1 扩成三十二个 1，给出 <code>(−1,0)</code>。第二份把 −2 当成很大的无符号数，给出 <code>(1,1)</code>。单试 2 分不开正确版本与第二份，单试 −2 分不开正确版本与第一份，试 0 三者全相同，因此两次已经最少。若只用返回值决定是否进入 if，1 与 −1 都令条件成立，第一份与正确版本永远无法靠这个观察区分。</li>
 </ol>
 </details>
 <p><strong>阅读线索</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC1%E7%AB%A0-%E7%BB%AA%E8%AE%BA.md">虎书 §1.1</a>的模块与接口、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch1.md">龙书 §1.2</a>的阶段与趟、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-appendix-c.md">CodeGen 附录 C</a>的 Pass 组织可以连起来读。</p>

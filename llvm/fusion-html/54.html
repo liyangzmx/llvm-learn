@@ -80,7 +80,7 @@
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-78" class="plate" type="button" data-zoom aria-label="放大插图 · 并排写出两次应用的约束，按位置合一"><img width="880" height="412" src="assets/images/54-unify.svg" alt="并排写出两次应用的约束，按位置合一"><span><b>图 203</b>两次应用要求同一个 f 同时满足两个箭头类型<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-78" class="plate" type="button" data-zoom aria-label="放大插图 · 并排写出两次应用的约束，按位置合一"><img width="880" height="412" src="assets/images/54-unify.svg" alt="并排写出两次应用的约束，按位置合一"><span><b>图 209</b>两次应用要求同一个 f 同时满足两个箭头类型<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>令 f 为整数加一，x 为 3，实际计算得到 5。令 f 为“判断整数是否大于 0”，内层得到 Bool，外层却期待 Int，违反了刚刚推导的等式。无须运行程序，矛盾已经暴露。</p>
 </section>
 <section id="s3" data-label="54.3 合一为什么不会随意排除解"><h2>54.3 合一为什么不会随意排除解</h2>
@@ -97,7 +97,7 @@
 <div class="walk" id="walk-54-3">
 <h3>为什么不能给 x x 填出有限类型</h3>
 <p>把同一个 x 在表达式中的两个位置连起来。左边要能调用，右边是送进去的参数。试着把类型展开两层，注意那个一直留在里面的空位。</p>
-<p><button id="map-54-3" class="plate" type="button" data-zoom aria-label="放大插图 · 为什么不能给 x x 填出有限类型"><img width="760" height="404" src="assets/images/54-walk-3.svg" alt="为什么不能给 x x 填出有限类型"><span><b>图 204</b>为什么不能给 x x 填出有限类型<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-54-3" class="plate" type="button" data-zoom aria-label="放大插图 · 为什么不能给 x x 填出有限类型"><img width="760" height="404" src="assets/images/54-walk-3.svg" alt="为什么不能给 x x 填出有限类型"><span><b>图 210</b>为什么不能给 x x 填出有限类型<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="54-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-54-3">收起讲解</button></div><ol id="notes-54-3">
 <li><strong>同一个参数出现两次</strong>　在这层函数里只声明了一次 x。两处使用先写同一个待填类型，不能各起一个互不相干的名字。</li>
 <li><strong>按调用的要求连线</strong>　右边传进去的类型是 α，结果先记作 β。左边的 x 因此必须接收 α 并产生 β。</li>
@@ -112,7 +112,7 @@
 <div class="walk" id="walk-54-4">
 <h3>哪些类型可以在每次调用时重新选择</h3>
 <p>keep 收到 y，却总把外层的 x 交回。先区分输入和输出各来自哪层，再给它传一次整数和一次布尔值。比较两次调用里哪一端可以换。</p>
-<p><button id="map-54-4" class="plate" type="button" data-zoom aria-label="放大插图 · 哪些类型可以在每次调用时重新选择"><img width="760" height="404" src="assets/images/54-walk-4.svg" alt="哪些类型可以在每次调用时重新选择"><span><b>图 205</b>哪些类型可以在每次调用时重新选择<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-54-4" class="plate" type="button" data-zoom aria-label="放大插图 · 哪些类型可以在每次调用时重新选择"><img width="760" height="404" src="assets/images/54-walk-4.svg" alt="哪些类型可以在每次调用时重新选择"><span><b>图 211</b>哪些类型可以在每次调用时重新选择<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="54-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-54-4">收起讲解</button></div><ol id="notes-54-4">
 <li><strong>圈出外层的 x</strong>　只看同一次外层调用，x 已经由外面交给我们。给它的类型留一个待填的名字 α。</li>
 <li><strong>读出 keep 的箭头</strong>　内层参数 y 的类型先叫 β。函数体用的是外面的 x，所以无论传给 y 什么，输出类型都由 x 决定。</li>

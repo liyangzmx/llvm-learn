@@ -94,7 +94,7 @@
 <div class="walk" id="walk-08-1">
 <h3>先试三种最小的片段</h3>
 <p>给每个片段两个端点 p、q。用左手指尖在图上走，右手指尖压住输入开头。遇见实线箭头才核对并划掉一个字符。</p>
-<p><button id="map-08-1" class="plate" type="button" data-zoom aria-label="放大插图 · 先试三种最小的片段"><img width="760" height="404" src="assets/images/08-walk-1.svg" alt="先试三种最小的片段"><span><b>图 34</b>先试三种最小的片段<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-08-1" class="plate" type="button" data-zoom aria-label="放大插图 · 先试三种最小的片段"><img width="760" height="404" src="assets/images/08-walk-1.svg" alt="先试三种最小的片段"><span><b>图 40</b>先试三种最小的片段<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="08-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>3 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-08-1">收起讲解</button></div><ol id="notes-08-1">
 <li><strong>字符片段</strong>　把 a 压在右手指尖下。左手沿实线到达出口，右手也要挪一格。如果输入一开始就是空串，这条路便走不通。</li>
 <li><strong>空串片段</strong>　这一次允许左手沿虚线走，右手留在原地。输入为空也能成功。若还剩 a，单凭这个片段不能认完整串。</li>
@@ -104,7 +104,7 @@
 <div class="walk" id="walk-08-1-nfa">
 <h3>把第 6 章的树接成一张图</h3>
 <p>沿着 (a|b)*abb 的树从叶子往上接。实线旁的字母要读掉，虚线一律表示 ε。上半部从左往右走，到 7 后拐向下方，沿下排向左走。</p>
-<p><button id="map-08-1-nfa" class="plate" type="button" data-zoom aria-label="放大插图 · 把第 6 章的树接成一张图"><img width="760" height="404" src="assets/images/08-walk-1-nfa.svg" alt="把第 6 章的树接成一张图"><span><b>图 35</b>把第 6 章的树接成一张图<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-08-1-nfa" class="plate" type="button" data-zoom aria-label="放大插图 · 把第 6 章的树接成一张图"><img width="760" height="404" src="assets/images/08-walk-1-nfa.svg" alt="把第 6 章的树接成一张图"><span><b>图 41</b>把第 6 章的树接成一张图<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="08-1-nfa"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-08-1-nfa">收起讲解</button></div><ol id="notes-08-1-nfa">
 <li><strong>两片叶子</strong>　各画一条边。上边读 a，下边读 b。先把两个小片段分开，方便检查每条边究竟消耗哪个字符。</li>
 <li><strong>接上选择</strong>　从新入口 1 可以空走到 2 或 4。任走一支，读掉一个字符，接着从 3 或 5 空走到同一个出口 6。</li>
@@ -117,7 +117,7 @@
 <div class="walk" id="walk-08-1-closure">
 <h3>只读一个 a，为什么亮起七个点</h3>
 <p>把上一幅图描在纸上，先标出不读字符也能到的点。换一支笔，专画读完第一个 a 后的位置。两种记号要分开，旧点要有新的来路才能留下。</p>
-<p><button id="map-08-1-closure" class="plate" type="button" data-zoom aria-label="放大插图 · 只读一个 a，为什么亮起七个点"><img width="760" height="404" src="assets/images/08-walk-1-closure.svg" alt="只读一个 a，为什么亮起七个点"><span><b>图 36</b>只读一个 a，为什么亮起七个点<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-08-1-closure" class="plate" type="button" data-zoom aria-label="放大插图 · 只读一个 a，为什么亮起七个点"><img width="760" height="404" src="assets/images/08-walk-1-closure.svg" alt="只读一个 a，为什么亮起七个点"><span><b>图 42</b>只读一个 a，为什么亮起七个点<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="08-1-closure"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-08-1-closure">收起讲解</button></div><ol id="notes-08-1-closure">
 <li><strong>从 0 沿虚线走</strong>　0 本身也在起始集合里。先走一步空边得到两处新位置。7 是可以开始试读尾串的地方，1 是准备进入括号的地方。</li>
 <li><strong>补完起始闭包</strong>　1 还能空走到 2、4。2、4、7 的出边都带字符，先停。把这五个点合在一张纸上，给整张纸取名 A。</li>
@@ -129,7 +129,7 @@
 <div class="walk" id="walk-08-1-table">
 <h3>从两个集合算出完整转移表</h3>
 <p>这台机器只读 a、b。每拿出一张纸，就分别试这两个字符，都从同一个旧集合出发。每试完一个字符都要补完空边。问号表示尚未计算。</p>
-<p><button id="map-08-1-table" class="plate" type="button" data-zoom aria-label="放大插图 · 从两个集合算出完整转移表"><img width="760" height="404" src="assets/images/08-walk-1-table.svg" alt="从两个集合算出完整转移表"><span><b>图 37</b>从两个集合算出完整转移表<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-08-1-table" class="plate" type="button" data-zoom aria-label="放大插图 · 从两个集合算出完整转移表"><img width="760" height="404" src="assets/images/08-walk-1-table.svg" alt="从两个集合算出完整转移表"><span><b>图 43</b>从两个集合算出完整转移表<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="08-1-table"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-08-1-table">收起讲解</button></div><ol id="notes-08-1-table">
 <li><strong>起点先入队</strong>　A 存的是刚才从 0 出发的空边闭包。每个大写字母代表一整组编号。本图暂时只登记 A，接下来再填它的两个格子。</li>
 <li><strong>展开 A</strong>　读 a 的结果刚算过。改从 A 读 b 时，只有 4 能读，走到 5。补入 6、1、7、2、4，得到第三个集合 C。</li>
@@ -142,7 +142,7 @@
 <div class="walk" id="walk-08-1-dfa">
 <h3>照着表，每次只添两条边</h3>
 <p>把上一张表放在左手边，用右手遮住还没看的行。从这个图开始，所有箭头都要读字符。每画完一行，用手指从同一个点分别走一次 a 和 b。</p>
-<p><button id="map-08-1-dfa" class="plate" type="button" data-zoom aria-label="放大插图 · 照着表，每次只添两条边"><img width="760" height="404" src="assets/images/08-walk-1-dfa.svg" alt="照着表，每次只添两条边"><span><b>图 38</b>照着表，每次只添两条边<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-08-1-dfa" class="plate" type="button" data-zoom aria-label="放大插图 · 照着表，每次只添两条边"><img width="760" height="404" src="assets/images/08-walk-1-dfa.svg" alt="照着表，每次只添两条边"><span><b>图 44</b>照着表，每次只添两条边<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="08-1-dfa"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-08-1-dfa">收起讲解</button></div><ol id="notes-08-1-dfa">
 <li><strong>只放起点</strong>　短箭头指出进入机器的位置。别把它当作一条字符边。起点不含 10，所以现在还不能接受。</li>
 <li><strong>画 A 行</strong>　从 A 向右读 a，向下读 b。原图读 a 时的两条分支已收进同一个集合 B，这里只需一根标 a 的箭头。</li>
@@ -155,7 +155,7 @@
 <div class="walk" id="walk-08-1-min">
 <h3>从五个状态回到第 7 章的四个</h3>
 <p>试着给任意两个同组状态接上相同的后文。先用空串试，再用一个字符，再用两个。只要找到一次不同的接受结果，就得把它们分开。</p>
-<p><button id="map-08-1-min" class="plate" type="button" data-zoom aria-label="放大插图 · 从五个状态回到第 7 章的四个"><img width="760" height="404" src="assets/images/08-walk-1-min.svg" alt="从五个状态回到第 7 章的四个"><span><b>图 39</b>从五个状态回到第 7 章的四个<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-08-1-min" class="plate" type="button" data-zoom aria-label="放大插图 · 从五个状态回到第 7 章的四个"><img width="760" height="404" src="assets/images/08-walk-1-min.svg" alt="从五个状态回到第 7 章的四个"><span><b>图 45</b>从五个状态回到第 7 章的四个<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="08-1-min"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-08-1-min">收起讲解</button></div><ol id="notes-08-1-min">
 <li><strong>先看能否现在结束</strong>　一个字符都不接就能把 E 和其他四个状态分开。上图只有 E 画了双圈，其他点都要再读一些字符。</li>
 <li><strong>尝试只接 b</strong>　从 D 接 b 能到 E，其余三个非终态接 b 都不能接受。再看 a 列，大家全到 B，暂时没有其他区别。</li>
@@ -170,7 +170,7 @@
 1 --ε--&gt; 8       8 --ε--&gt; 6,9
 6 --ε--&gt; 2,4     3 --ε--&gt; 7       5 --ε--&gt; 7
 7 --ε--&gt; 6,9</code></pre></div>
-<p><button id="fig-10" class="plate" type="button" data-zoom aria-label="放大插图 · 沿字符边消耗一个字符，沿虚线走空转移"><img width="880" height="416" src="assets/images/08-thompson.svg" alt="沿字符边消耗一个字符，沿虚线走空转移"><span><b>图 40</b>从 a 出发，继续读任意多个 b 或 c<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-10" class="plate" type="button" data-zoom aria-label="放大插图 · 沿字符边消耗一个字符，沿虚线走空转移"><img width="880" height="416" src="assets/images/08-thompson.svg" alt="沿字符边消耗一个字符，沿虚线走空转移"><span><b>图 46</b>从 a 出发，继续读任意多个 b 或 c<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>初态 0，唯一终态 9。读 a 前只有 0，读完 a 先得到 1，然后顺空边依次得到 8、6、9、2、4。9 已在其中，说明可以当场结束。若继续读 b，旧集合中只有 2 能接，先到 3，再到 7、6、9、2、4。请暂时遮住最后两行，自己算一次 c。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -232,7 +232,7 @@
 <div class="walk" id="walk-08-2">
 <h3>换一张表，为什么只剩三个状态</h3>
 <p>现在只看本节的 a(b|c)*。字母表多了 c，名称 A、B、C、D 按本节表格重新解释。把 B、C、D 合成一个双圈 M，先别急着把两个单圈也合起来。</p>
-<p><button id="map-08-2" class="plate" type="button" data-zoom aria-label="放大插图 · 换一张表，为什么只剩三个状态"><img width="760" height="404" src="assets/images/08-walk-2.svg" alt="换一张表，为什么只剩三个状态"><span><b>图 41</b>换一张表，为什么只剩三个状态<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-08-2" class="plate" type="button" data-zoom aria-label="放大插图 · 换一张表，为什么只剩三个状态"><img width="760" height="404" src="assets/images/08-walk-2.svg" alt="换一张表，为什么只剩三个状态"><span><b>图 47</b>换一张表，为什么只剩三个状态<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="08-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-08-2">收起讲解</button></div><ol id="notes-08-2">
 <li><strong>从起点读 a</strong>　B、C、D 都接受，三列的去处也分别相同。先把它们都写成 M。起点读 a 原来到 B，现在直接指向 M。</li>
 <li><strong>再读 b 或 c</strong>　在原表里，读 b 到 C，读 c 到 D。合并之后两者都在 M 里面，所以画一条标有两个字母的自环。</li>
@@ -294,7 +294,7 @@
 <div class="walk" id="walk-08-2-pos">
 <h3>把能紧挨着出现的叶子填进格子</h3>
 <p>给 a、b、c 和结束标记依次编号 1、2、3、4。行表示刚刚读过的叶子，列表示下一片可能的叶子。先问一句，读完 a 有可能直接结束吗？</p>
-<p><button id="map-08-2-pos" class="plate" type="button" data-zoom aria-label="放大插图 · 把能紧挨着出现的叶子填进格子"><img width="760" height="404" src="assets/images/08-walk-2-pos.svg" alt="把能紧挨着出现的叶子填进格子"><span><b>图 42</b>把能紧挨着出现的叶子填进格子<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-08-2-pos" class="plate" type="button" data-zoom aria-label="放大插图 · 把能紧挨着出现的叶子填进格子"><img width="760" height="404" src="assets/images/08-walk-2-pos.svg" alt="把能紧挨着出现的叶子填进格子"><span><b>图 48</b>把能紧挨着出现的叶子填进格子<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="08-2-pos"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-08-2-pos">收起讲解</button></div><ol id="notes-08-2-pos">
 <li><strong>先列叶子</strong>　在左边只写可能消耗输入的三个位置。4 只用来判断能否结束，不把它当作输入字符来读。</li>
 <li><strong>重复处向回接</strong>　星号里的一轮可以读 b，也可以读 c。下一轮又可以重新选，因而 bb、bc、cb、cc 对应的四个格子都要勾上。</li>
@@ -345,7 +345,7 @@
 <div class="walk" id="walk-08-3">
 <h3>同一个入口怎样保留三个答案</h3>
 <p>虚线表示空边。字母边上的 L 代表任意一个小写英文字母。先把 ifx 的三个字符分别压在图上试，再看扫描器什么时候能把答案交出去。</p>
-<p><button id="map-08-3" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个入口怎样保留三个答案"><img width="760" height="404" src="assets/images/08-walk-3.svg" alt="同一个入口怎样保留三个答案"><span><b>图 43</b>同一个入口怎样保留三个答案<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-08-3" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个入口怎样保留三个答案"><img width="760" height="404" src="assets/images/08-walk-3.svg" alt="同一个入口怎样保留三个答案"><span><b>图 49</b>同一个入口怎样保留三个答案<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="08-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-08-3">收起讲解</button></div><ol id="notes-08-3">
 <li><strong>合并入口</strong>　先沿空边到达三个入口。把 IF、ID、ASSIGN 留在各自的终点上。双圈都表示允许停下，圈里的名字决定要返回什么。</li>
 <li><strong>读 i</strong>　上路等着 f，中路已经可以把 i 当名字交出，下路只认等号，走不下去了。现在先记住一个候选，别急着交出它。</li>
@@ -357,7 +357,7 @@
 <section id="s4" data-label="8.4 为什么要保存上一次成功的位置"><h2>8.4 为什么要保存上一次成功的位置</h2>
 <p>遇到死边时只退一个字符还不够。沿用第 6 章数字规则，试读 <code>12e+x</code>。到 <code>12</code> 时 INT 成功，接着 e 和加号都能沿指数规则走，但还没见必需的数字。最后 x 使尝试失败，最近的成功处离当前试读位置已经有两格。若其余规则允许字母和加号，按本章规则可继续交出 ID(e)、PLUS、ID(x)。完整 C 的预处理数字规则不同，不能用此例推断它的诊断。</p>
 <p>下图将两个位置分开标出。试探停在 x 之前，返回的整数却必须在 e 之前截断。请用手遮住后半段，检查下一轮还应当看到哪些字符。</p>
-<p><button id="fig-11" class="plate" type="button" data-zoom aria-label="放大插图 · 试读 12e+x 时，游标到达位置 4，最近的成功位置仍为 2，分词结束后回退两格。"><img width="880" height="452" src="assets/images/08-last-accept.svg" alt="试读 12e+x 时，游标到达位置 4，最近的成功位置仍为 2，分词结束后回退两格。"><span><b>图 44</b>试探游标与最后的接受边界<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-11" class="plate" type="button" data-zoom aria-label="放大插图 · 试读 12e+x 时，游标到达位置 4，最近的成功位置仍为 2，分词结束后回退两格。"><img width="880" height="452" src="assets/images/08-last-accept.svg" alt="试读 12e+x 时，游标到达位置 4，最近的成功位置仍为 2，分词结束后回退两格。"><span><b>图 50</b>试探游标与最后的接受边界<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>下面是允许任意长度回退的教学伪代码。用 <code>p</code> 保存已经交给调用者的边界，<code>j</code> 负责试探。假定普通规则不接受空串，<code>fail</code> 表示再无成功可能。</p>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>scan_one():
     if p == length: return END
@@ -383,7 +383,7 @@
 <div class="walk" id="walk-08-4">
 <h3>四个字符，怎么会试读十次</h3>
 <p>规则只有单个 a 和一串 a 后跟 b。横着看一轮要试几格，竖着看同一个字符被试了几遍。粗框表示这一轮最终交出的那个字符。</p>
-<p><button id="map-08-4" class="plate" type="button" data-zoom aria-label="放大插图 · 四个字符，怎么会试读十次"><img width="760" height="404" src="assets/images/08-walk-4.svg" alt="四个字符，怎么会试读十次"><span><b>图 45</b>四个字符，怎么会试读十次<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-08-4" class="plate" type="button" data-zoom aria-label="放大插图 · 四个字符，怎么会试读十次"><img width="760" height="404" src="assets/images/08-walk-4.svg" alt="四个字符，怎么会试读十次"><span><b>图 51</b>四个字符，怎么会试读十次<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="08-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-08-4">收起讲解</button></div><ol id="notes-08-4">
 <li><strong>第一轮试到末尾</strong>　直到文件末尾都没有 b，长规则失败。短规则只记下第一个 a。第二格虽然被试过，下一轮还得从它开始。</li>
 <li><strong>第二轮重新开始</strong>　从第二个 a 开始，先记住这个单独的 a，随后一直试到末尾。长规则仍然失败，只有第二个 a 能交出。</li>
@@ -429,7 +429,7 @@
 <div class="walk" id="walk-08-5">
 <h3>第二个引号为什么没让字符串结束</h3>
 <p>先在纸上写下六个源字符。第 3 格是一根反斜杠，第 4 格是双引号。这里采用简化规则，只演示把这两格合成一个双引号的情形。</p>
-<p><button id="map-08-5" class="plate" type="button" data-zoom aria-label="放大插图 · 第二个引号为什么没让字符串结束"><img width="760" height="404" src="assets/images/08-walk-5.svg" alt="第二个引号为什么没让字符串结束"><span><b>图 46</b>第二个引号为什么没让字符串结束<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-08-5" class="plate" type="button" data-zoom aria-label="放大插图 · 第二个引号为什么没让字符串结束"><img width="760" height="404" src="assets/images/08-walk-5.svg" alt="第二个引号为什么没让字符串结束"><span><b>图 52</b>第二个引号为什么没让字符串结束<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="08-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-08-5">收起讲解</button></div><ol id="notes-08-5">
 <li><strong>开引号</strong>　记住起点并切换模式。两个边界引号属于源文件的拼写，却都不放进字符串的内容。</li>
 <li><strong>普通字母</strong>　在字符串模式里读到 a，直接追加一个字符。此时还不能交出完整的字符串，因为没有遇到闭引号。</li>

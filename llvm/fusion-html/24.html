@@ -72,7 +72,7 @@
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-34" class="plate" type="button" data-zoom aria-label="放大插图 · 左边按调用关系逐层退回，右边按词法父层直接回到 outer"><img width="880" height="500" src="assets/images/24-links.svg" alt="左边按调用关系逐层退回，右边按词法父层直接回到 outer"><span><b>图 99</b>一次调用有两种父关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-34" class="plate" type="button" data-zoom aria-label="放大插图 · 左边按调用关系逐层退回，右边按词法父层直接回到 outer"><img width="880" height="500" src="assets/images/24-links.svg" alt="左边按调用关系逐层退回，右边按词法父层直接回到 outer"><span><b>图 105</b>一次调用有两种父关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>动态链是描述调用者关系的一种模型，实现不一定显式保存整条链。静态链（static link）是一种访问非局部变量的方案。它负责找到正确的外层活动。同一段 outer 若递归或多次调用，光有函数的代码地址仍不能区分它的各份 x。</p>
 <h3>编译器能否把 x 直接换成 7</h3>
 <p>暂时遮住实参，只在外层 x 的声明旁写一个编号 ①，在 caller 的 x 旁写 ②。沿源码缩进查找，把 read 里那次读取标为 ①。<a href="17.html">第 17 章名字绑定</a>所做的决定到这里已经结束。把 caller 中的 99 改成 9，也不会改变读取处的编号。</p>
@@ -86,7 +86,7 @@
 <div class="walk" id="walk-24-2">
 <h3>递归两层，父环境地址传几次</h3>
 <p>给三份环境的开头分别标上 800、760 和 720。从 caller 开始追踪它交给 read 的地址。每次交接都要分清当前环境放在哪里，以及开头那格存着谁的地址。</p>
-<p><button id="map-24-2" class="plate" type="button" data-zoom aria-label="放大插图 · 递归两层，父环境地址传几次"><img width="760" height="404" src="assets/images/24-walk-2.svg" alt="递归两层，父环境地址传几次"><span><b>图 100</b>递归两层，父环境地址传几次<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-24-2" class="plate" type="button" data-zoom aria-label="放大插图 · 递归两层，父环境地址传几次"><img width="760" height="404" src="assets/images/24-walk-2.svg" alt="递归两层，父环境地址传几次"><span><b>图 106</b>递归两层，父环境地址传几次<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="24-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-24-2">收起讲解</button></div><ol id="notes-24-2">
 <li><strong>把 x 放进外层</strong>　外层环境从 800 开始，x 占用偏移八处的位置。这次外层实参是七，最终应该到地址 808 读出七。</li>
 <li><strong>进入 caller</strong>　caller 的词法父层就是 outer。把外层环境的起点写进链接槽，不能把 x 的值七直接当成父环境地址。</li>
@@ -111,7 +111,7 @@
 <div class="walk" id="walk-24-3">
 <h3>同一段加法代码，为什么得到两个和</h3>
 <p>让两个加法器都接收整数 2。先把每份结构体里留下的整数找出来，再看它和调用时给的 2 怎样进入同一段代码。创建加法器的函数此时已经返回。</p>
-<p><button id="map-24-3" class="plate" type="button" data-zoom aria-label="放大插图 · 同一段加法代码，为什么得到两个和"><img width="760" height="404" src="assets/images/24-walk-3.svg" alt="同一段加法代码，为什么得到两个和"><span><b>图 101</b>同一段加法代码，为什么得到两个和<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-24-3" class="plate" type="button" data-zoom aria-label="放大插图 · 同一段加法代码，为什么得到两个和"><img width="760" height="404" src="assets/images/24-walk-3.svg" alt="同一段加法代码，为什么得到两个和"><span><b>图 107</b>同一段加法代码，为什么得到两个和<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="24-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-24-3">收起讲解</button></div><ol id="notes-24-3">
 <li><strong>创建第一份</strong>　第一份结构体保存 add_env 的函数地址，也把整数七复制了进去。创建函数离开后，这份整数依然可用。</li>
 <li><strong>创建第二份</strong>　另一次调用复制九十九，代码字段却仍然指向 add_env。两份结构体可以分别带着不同的第一个参数。</li>

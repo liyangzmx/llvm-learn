@@ -34,7 +34,7 @@
 <section id="s1" data-label="22.1 一个下标的单位"><h2>22.1 一个下标的单位</h2>
 <p>在 C 中，<code>a[i]</code> 的语义可由 <code>*(a+i)</code> 理解。设元素类型占 w 字节，首地址的示意数值为 B，前 i 个元素正好占 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">i w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span> 字节，于是元素位置为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>+</mo><mi>i</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">B+i w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span>。这一步描述布局，不要求 C 程序把指针强转成整数。</p>
 <p>以 B=4096、w=4 为例。地址 4100 读出 −2，加 7 得 5，写到 4104。读取和写入哪怕最终由一条机器指令组合，也保留了不同的语义角色。仅取 <code>&amp;a[2]</code> 时不用读取原值。C 允许构造同一数组的尾后一位指针用于比较，不能据此读取它所指的内容。</p>
-<p><button id="fig-30" class="plate" type="button" data-zoom aria-label="放大插图 · 基址已经给出时与先从指针槽读出基址时，生成的读取次数不同"><img width="880" height="400" src="assets/images/22-array.svg" alt="基址已经给出时与先从指针槽读出基址时，生成的读取次数不同"><span><b>图 91</b>数组起点在哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-30" class="plate" type="button" data-zoom aria-label="放大插图 · 基址已经给出时与先从指针槽读出基址时，生成的读取次数不同"><img width="880" height="400" src="assets/images/22-array.svg" alt="基址已经给出时与先从指针槽读出基址时，生成的读取次数不同"><span><b>图 97</b>数组起点在哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>图中 MEM(e) 表示从地址 e 读取一个指针。若这个指针放在内存里，取元素时会涉及两次读取，一次取得基址，一次取得元素。若基址已在寄存器里，第一次可以省去。用一个具体数值检查，假设槽地址是 800，槽中存放 4096，i 为 2，w 为 4。要访问的是 4104，而非 808。把指针槽的地址误当作基址，恰好少了一层读取。</p>
 </section>
 <section id="s2" data-label="22.2 行优先是怎样算出来的"><h2>22.2 行优先是怎样算出来的</h2>
@@ -50,7 +50,7 @@
 <div class="walk" id="walk-22-2">
 <h3>从 4096 走到行号 2、列号 1</h3>
 <p>给三行四列的矩阵逐格写上地址。先走两整行，再在这一行内移动一格。每走一步都把跨过的整数个数换成字节数，最后从地址反推一次行列号。</p>
-<p><button id="map-22-2" class="plate" type="button" data-zoom aria-label="放大插图 · 从 4096 走到行号 2、列号 1"><img width="760" height="404" src="assets/images/22-walk-2.svg" alt="从 4096 走到行号 2、列号 1"><span><b>图 92</b>从 4096 走到行号 2、列号 1<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-22-2" class="plate" type="button" data-zoom aria-label="放大插图 · 从 4096 走到行号 2、列号 1"><img width="760" height="404" src="assets/images/22-walk-2.svg" alt="从 4096 走到行号 2、列号 1"><span><b>图 98</b>从 4096 走到行号 2、列号 1<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="22-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-22-2">收起讲解</button></div><ol id="notes-22-2">
 <li><strong>从左上角起步</strong>　下标都从零开始。图中的数字是每个整数最前面那个字节的地址，沿同一行向右一步增加四。</li>
 <li><strong>跨过第一行</strong>　第一行装四个整数，每个四字节。走完这十六个字节到下一行的开头，这时列号仍然是零。</li>
@@ -62,7 +62,7 @@
 <section id="s3" data-label="22.3 一字节字段为什么可能花掉四字节空间"><h2>22.3 一字节字段为什么可能花掉四字节空间</h2>
 <p>采用一种常见布局，char 大小和对齐均为 1，int 为 4，short 为 2，结构体按最大成员对齐，成员按声明顺序排列。下面的布局不是所有 C 实现的固定答案。</p>
 <div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Item</span> {</span> <span class="hljs-type">char</span> tag; <span class="hljs-type">int</span> value; <span class="hljs-type">short</span> count; };</code></pre></div>
-<p><button id="fig-31" class="plate" type="button" data-zoom aria-label="放大插图 · 结构体中三个成员占用七字节，成员之间和尾部共有五字节填充"><img width="880" height="316" src="assets/images/22-layout.svg" alt="结构体中三个成员占用七字节，成员之间和尾部共有五字节填充"><span><b>图 93</b>一个 Item 占用的十二个字节<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-31" class="plate" type="button" data-zoom aria-label="放大插图 · 结构体中三个成员占用七字节，成员之间和尾部共有五字节填充"><img width="880" height="316" src="assets/images/22-layout.svg" alt="结构体中三个成员占用七字节，成员之间和尾部共有五字节填充"><span><b>图 99</b>一个 Item 占用的十二个字节<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>先给每个字节编个号，从 0 开始。若一个字段长 4 字节，从 4 开始就会占掉 4、5、6、7 四个位置。下一个空闲位置是 8。记住「占到哪一格」和「下一格从哪儿开始」相差 1，就不容易在连放几个字段时多算一格。</p>
 <p>四字节对齐要求起点能被 4 整除。候选偏移依次是 0、4、8、12。假设最前面的 0 已被 tag 占用，从候选中划掉它，第一个剩下的就是 4。下面的向上取整符号把同一件事写得短一些。即使除法结果只比整数多出一点点，也要选下一个完整的对齐单位。</p>
 <p>令 p 是下一个空闲偏移，要求按 a 字节对齐。最早可用的位置为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo stretchy="false">⌈</mo><mi>p</mi><mi mathvariant="normal">/</mi><mi>a</mi><mo stretchy="false">⌉</mo></mrow><annotation encoding="application/x-tex">a\lceil p/a\rceil</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mopen">⌈</span><span class="mord mathnormal">p</span><span class="mord">/</span><span class="mord mathnormal">a</span><span class="mclose">⌉</span></span></span></span>，因为它是所有不小于 p 的 a 的倍数中最小的一个。放 tag 后 p=1，value 起点要上调到 4，结束后 p=8。count 从 8 开始，结束后 p=10。若此时就宣布结构体占 10 字节，数组第二项中的 value 偏移是 14，破坏四字节对齐。补到 12 后，下一项的 value 在偏移 16。</p>
@@ -119,7 +119,7 @@
 <div class="walk" id="walk-22-4">
 <h3>两个索引各走多远</h3>
 <p>这里的 Item 一项占十二字节。先按整个结构体的大小挪动，再放大看第三项的字段布局。图中每个数都从数组首址开始计，别把字段编号直接加到地址上。</p>
-<p><button id="map-22-4" class="plate" type="button" data-zoom aria-label="放大插图 · 两个索引各走多远"><img width="760" height="404" src="assets/images/22-walk-4.svg" alt="两个索引各走多远"><span><b>图 94</b>两个索引各走多远<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-22-4" class="plate" type="button" data-zoom aria-label="放大插图 · 两个索引各走多远"><img width="760" height="404" src="assets/images/22-walk-4.svg" alt="两个索引各走多远"><span><b>图 100</b>两个索引各走多远<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="22-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-22-4">收起讲解</button></div><ol id="notes-22-4">
 <li><strong>给数组划格</strong>　第一项占偏移 0 到 11。下一项从 12 开始，第三项从 24 开始。此时只需数完整项，不用挑字段。</li>
 <li><strong>遇到索引 2</strong>　第一个索引一次跨过一个完整结构体。跨两项才找到目标结构体的起点，指针还没有对准 value。</li>
