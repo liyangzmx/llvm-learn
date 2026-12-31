@@ -10,13 +10,13 @@
 | 2 提取 | [三书分节索引](review/coverage/README.md)，244 个编号小节，加虎书第 12 章整章 | 去向按主题登记，个别历史实现和算法变体只提取代表思路 |
 | 3 编排 | [章节顺序与先修](OUTLINE.md)、[学习路线](LEARNING-PATH.md) | 主线按教学依赖排列，工具实际执行可能有多轮重复 |
 | 4 样章 | [自动机](02-front-end/07.md)、[不动点](05-program-analysis/28.md)、[图着色](07-code-generation/45.md) | 三篇均已并入正文章序，保留手算、证明、反例和练习 |
-| 5 正文 | [59 章](README.md)、[277 幅 SVG](FIGURE-GUIDE.md)、[离线图册](figures.html)、[LLVM 实验](examples/README.md) | 书中例子有明确的输入范围或教学模型，未要求搭建编译器源码树 |
+| 5 正文 | [59 章](README.md)、[301 幅 SVG](FIGURE-GUIDE.md)、[离线图册](figures.html)、[LLVM 实验](examples/README.md) | 书中例子有明确的输入范围或教学模型，未要求搭建编译器源码树 |
 | 6 交叉审校 | [术语](GLOSSARY.md)、[记号](NOTATION.md)、[图文对照](review/figures/readback.md) | 抽查三书重合内容与跨章示例，见下表 |
 | 7 验证 | [复算脚本、版本、结果](review/VALIDATION.md) | 模型与有限样本用来找反例，不能替代一般性证明或硬件基准 |
 | 8 逐步图解 | [图解目录](../fusion-html/demos.html#walks)首轮增加 134 幅、617 步。第 6、7、8 章分别增加 4、7、11 幅，其余每章增加两幅 | 对照 `1c298dd`，原有文字、87 幅 SVG、20 个演示与 LLVM 实验均保留。图解按选定输入推演，换输入做对照可用原有多案例演示 |
-| 9 深度扩写 | [59 章教学深度审计](review/coverage/depth.md)和[十一项审稿问题](WRITING-GUIDE.md)已完成。第 1 至 18 章已扩写，两版同步增加 56 幅、289 步，累计 190 幅、906 步逐步图解 | 第 19 至 59 章保留原有通读稿和图解，尚待逐章扩写。交互版已支持全书逐题核对 |
+| 9 深度扩写 | [59 章教学深度审计](review/coverage/depth.md)和[十一项审稿问题](WRITING-GUIDE.md)已完成。第 1 至 24 章已扩写，两版同步增加 80 幅、414 步，累计 214 幅、1,031 步逐步图解 | 第 25 至 59 章保留原有通读稿和图解，尚待逐章扩写。交互版已支持全书逐题核对 |
 
-## 前三篇怎样检验学习效果
+## 前四篇怎样检验学习效果
 
 | 章节 | 读完应能独立完成 | 可以回查的材料 |
 |---|---|---|
@@ -26,6 +26,9 @@
 | [12](02-front-end/12.md) 至 [14](02-front-end/14.md) | 连做两次空归约，追踪向前看符号来自哪条边，在不改变原输入的副本上比较几种修补方案 | [第 13 章选读推演](../fusion-html/13.html#walk-13-deep-propagate)、[跨章实验](LEARNING-PATH.md) |
 | [15](03-semantics/15.md) 至 [16](03-semantics/16.md) | 给一棵树中两处相同的加法编号，指出出错的是哪一处。写出两条合法的属性求值顺序，检查最终的差与中途减出负数的次数 | [给语法树编号](../fusion-html/15.html#fold)、[排出求值顺序](../fusion-html/16.html#attributes) |
 | [17](03-semantics/17.md) 至 [18](03-semantics/18.md) | 修改一条绑定后还能查回旧版本。解开指针类型的等式，识别无穷展开。在三处相同的下标表达式旁写出声明、地址与读写次序 | [复制符号表路径](../fusion-html/17.html#versions)、[解类型等式](../fusion-html/18.html#unify)、[第三篇实验](LEARNING-PATH.md#三次写着-ai1为什么最后还要再读一次) |
+| [19](04-ir-and-runtime/19.md) 至 [20](04-ir-and-runtime/20.md) | 在一份 IR 上分别追踪控制流和值的来源，说明为什么地址可以复用而旧读数可能失效。给连续赋值编值号，找出能合并的子表达式 | [判断能否复用](../fusion-html/19.html#reuse)、[填写值号](../fusion-html/20.html#numbers) |
+| [21](04-ir-and-runtime/21.md) 至 [22](04-ir-and-runtime/22.md) | 补完六处跳转，试跑尾后下标。给结构体数组排字段，算出下一项的起点，再把二维下标和字段号译成字节地址 | [回填与试跑](../fusion-html/21.html#patch)、[字段布局](../fusion-html/22.html#layout) |
+| [23](04-ir-and-runtime/23.md) 至 [24](04-ir-and-runtime/24.md) | 保存每次调用的 n 和返回地址，递归返回后还原栈。为读写同一个计数器的闭包配好环境，解释为什么两次返回 88 时总数不同 | [递归拆栈](../fusion-html/23.html#frames)、[闭包绑定](../fusion-html/24.html#closures)、[第四篇实验](LEARNING-PATH.md#计数器停在-52函数为什么返回-68) |
 
 ## 贯穿案例如何保持一致
 
