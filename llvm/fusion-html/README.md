@@ -3,7 +3,7 @@
 把 `llvm/fusion-html/` 整个目录保存在本地，用浏览器打开 [index.html](index.html)。正文、公式、插图、搜索和放映均可离线使用。GitHub 的代码查看页显示 HTML 源文件。原书、校勘依据与外部参考链接需要联网。
 
 - [全书目录](index.html#contents)收录 10 篇 59 章。每一章都有独立页面、当章目录、字号选择、练习解答和逐页放映。首页会在浏览器允许本地存储时记住最近一章。
-- [互动演示](demos.html)提供 65 个演示、231 个预设案例，共 2,014 步。其中 29 个演示可以改输入。另可[按篇查找](demos.html#practice) 59 项章内练习和 2 项跨章推演。[图册](figures.html)收录全书 744 幅可放大的插图。点击图名可回到对应段落。
+- [互动演示](demos.html)覆盖全部 59 章，提供 100 个演示、342 个预设案例，共 2,694 步。其中 64 个演示可以改输入。另可[按篇查找](demos.html#practice) 59 项章内练习和 2 项跨章推演。[图册](figures.html)收录全书 744 幅可放大的插图。点击图名可回到对应段落。
 - [逐步图解](demos.html#walks)按篇列出 59 章的 657 幅图解，共 2,773 步。点每张新图下方的「一步步看」逐步放映，或选「展开讲解」对照完整过程。章首的「逐页放映」也会带你走完这些步骤。
 - [学习路线](guide.html)、[术语](glossary.html)、[记号](symbols.html)和 [LLVM 实验](lab.html)各有独立页面。按 `/` 搜索章号、术语或正文片段。
 
@@ -67,6 +67,15 @@
 打开[第 44 章的小实验](44.html#assign)，先选 R0，看看旧的 s 去了哪里。取消勾选「旧 s」，观察相同的指令为何又可用了。再把「旧 s」和「旧 v」同时勾上，试试还有没有地方写入 8。
 
 想看真实指令，可以从[第 40 章的五条汇编](40.html#play)走到第二轮。记住 w10 从 −2 变成 0 的那一步。到[第 44 章的放映](44.html#play)切换到「LLVM · 真实指派」，再对照[实验记录](lab.html)里的两份 MIR。最后用[第 46 章的时间轴](46.html#play)比较两只和三只寄存器的分配。
+
+下面四个实验可以接着做。每次只改一个条件，先写出预测，再点「下一步」。
+
+| 问题 | 第一次试 | 再改一下 |
+|---|---|---|
+| [两只窄寄存器能否拼成一只宽的](44.html#play-lanes) | 输入 `0100 2`，剩下 R0、R3 | 改成 `0100 0`，仍剩两只，这次能选 P1 |
+| [哪里的读回更贵](45.html#play-heat) | 输入 `3 2`，汇合处估计读回 48 次 | 改成 `3 0`，内层测试还在，比较却不再发生 |
+| [哪种分配花费更低](46.html#play-matrix) | 输入 `1 3`，先固定两端都为 0 | 改成 `6 0`，两张边表没变，观察 B 的选择 |
+| [多留一个溢出槽要不要增大栈帧](47.html#play-align) | 输入 `1 8`，找出数组前的四个空字节 | 改成 `2 8` 和 `3 8`，比较整个帧的大小 |
 
 ## 在不同屏幕上读
 
@@ -149,6 +158,20 @@ llvm-objdump -s --section=.text "$work/c.o"
 | [53](53.html#demo)、[56](56.html#demo)、[58](58.html#demo)、[59](59.html#demo) | 延迟计算、重叠发射、向量通道与尾部、分析结果失效 |
 | [51](51.html#demo)、[55](55.html#demo)、[57](57.html#demo) | 复制收集中的共享、缓存替换和更改循环顺序的影响 |
 
+还可以按下面的路线逐次改变输入。
+
+| 从哪儿开始 | 接着试什么 |
+|---|---|
+| [解释执行](01.html#play-vm)、[类型转换](02.html#play-cast) | [算一次编译的回本次数](04.html#play)，再判断你的程序是只跑一次还是反复运行 |
+| [定位空白后的词](05.html#play-blank)、[识别浮点数](06.html#play-float) | [比较词法规则](08.html#play-rules)，观察同样长的匹配如何打破平局 |
+| [拆括号串](09.html#play-split)、[查可空前缀](11.html#play-prefix) | [空归约](12.html#play-empty)与[遇错后的弹栈](14.html#play)都会改变栈，为什么只有一次需要报错 |
+| [分桶查找](17.html#play-buckets)、[调整求值顺序](20.html#play-order) | 对照[表达式的结果](21.html#play-result)、[字段地址](22.html#play-record)和[外层声明](24.html#play-scope) |
+| [找最小不动点](28.html#play-fix)、[分开两条路径的取值](29.html#play-pairs) | [从出口倒推](30.html#play-exit)，再换一个要绕开的结点 |
+| [只读低半字节](35.html#play-halves)、[展开奇数轮](37.html#play-unroll) | [保留几个调用点](39.html#play-context)，留意哪里丢失了区分两次调用所需的信息 |
+| [移位试减](40.html#play-divide)、[给树安排求值顺序](41.html#play-order) | [比较重复指令段](48.html#play-repeat)、[给 bl 填位移](49.html#play-call) |
+| [从根集合出发](51.html#play-sweep)、[定位对象字段](52.html#play) | [交换闭包顺序](53.html#play-capture)、[给两次调用选类型](54.html#play)，观察哪些信息可以共享 |
+| [改变缓存容量](55.html#play-stride) | [改变两轮之间的距离](56.html#play-names)，观察有几个值需要同时保留 |
+
 ## 从书稿重新生成
 
 [Markdown 书稿](../fusion/README.md)是正文来源。编辑对应的章文件，在 [assets/demos](assets/demos/) 维护案例。在[演示清单](tools/demos.cjs)登记脚本名和小节编号。[构建脚本](tools/build.cjs)读取清单生成正文、放映入口、目录预览和搜索索引。同章第一个脚本沿用章号，例如 `07.js` 对应 `07.html#play`，其余脚本用后缀区分，例如 `07-sets.js` 对应 `07.html#play-sets`。构建只写入本目录，生成的页面和搜索索引随仓库保存。第 42 章的依赖图按原来的六条边绘制，构建会检查这些边。
@@ -170,6 +193,8 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node tools
 ```sh
 NODE_PATH="$PWD/tools/node_modules" CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node ../fusion/scripts/visuals/check.cjs
 ```
+
+三轮原理图与原书编号的对应关系可以用 `node ../fusion/scripts/visuals/check-atlas.cjs` 检查。单独核对演示的计算结果可运行 `node tools/check-models.cjs`。
 
 只复测第四篇时，可以沿用上面的 CHROME 设置，运行 `node tools/test-workbench.cjs`。它检查六项动手练习和跨章推演，也随完整测试一起执行。
 

@@ -273,3 +273,27 @@ sh scripts/check_rules.sh --llvm
 | [栈帧与目标文件](../07-code-generation/47.md) | 在 arm64 macOS 上从 [last.ll](../examples/analysis/last.ll) 用 `-O0` 生成[汇编](../examples/analysis/last.arm64.s)和[转储](../examples/analysis/last.arm64.dump)。用 `otool -t`、`otool -tv` 依次输出指令字与反汇编。检查脚本从指令字解出 0x2c 到 0x14 的回跳及两条加载的位置。演示的入口 SP 取 4096，便于手算 |
 | [七项新增演示](../../fusion-html/tools/check-models.cjs) | 新增 24 个预设、249 步。覆盖上限 −9 到 9、两组四张卡片的 48 种次序、两种算式各 120 种排法、错误跳转与漏写反例、两处插槽的 81 种组合。BPF 按随书布局推演 |
 | 两版一致性 | [校验器](../scripts/check_book.py)检查章序、题目、链接、表格和公式。KaTeX 与 MathJax 分别通过 1,504 段，Mermaid 可渲染。HTML 内有 1,440 段公式。Chrome 测试 66 个离线页面、65 项演示共 231 例 2,014 步、17 种窗口。另对七个新入口各测六种窗口下的正文和放映画面。窗口测试未使用实体手机或平板 |
+
+## 2026 年 12 月 31 日 · 三轮原理图与可改输入的演示
+
+对照扩写前的 `49e8196`，逐章去掉本轮带有 `walk:atlas` 标记的新增段落，合并重复空行后，59 章原文一致。原书有时把一个构造过程分成多张图，教材把这些图合在一次播放中。三轮合计 326 项原图记录，新增 303 幅图解、1,055 步。原书的图、表、代码与公式分别统计。
+
+| 复查对象 | 验证方法与结果 |
+|---|---|
+| [核查清单](figures/audit/README.md) | 第一轮 18 项缺图，第二轮 237 项原先讲解不全，第三轮从原来用文字说明的 148 项中选出 71 项。现有 636 项原理图中，484 项有逐步图或演示，42 项有静态图，77 项用文字等方式说明，另有 31 项主动取舍、2 项图文矛盾待查。脚本能核对证据与链接，内容是否等价要结合例子判断 |
+| [新图与原图的对应](../scripts/visuals/check-atlas.cjs) | 从 `llvm/fusion` 运行 `node scripts/visuals/check-atlas.cjs`。由原图编号找到小节与图解，再反向核对。比较末帧生成的 SVG 与两版插图文件，检查播放过程确有图形变化 |
+| [两套版面](../scripts/visuals/check.cjs) | 657 幅图解、2,773 步，横竖共 5,546 帧。Chrome 检查 744 幅 SVG 的 20,712 个文字节点，并将全图册一次输出为打印文件。未做实体打样 |
+| [独立演示](../../fusion-html/tools/check-models.cjs) | 新增 35 项，每项均可改输入。新增 111 个预设、680 步。检查正常答案、非法输入和反例，例如枚举四格寄存器的 64 种占用与保留组合，复算 100 组 B 的费用，检查有符号 26 位调用位移的正负边界 |
+| [交互版整站](../../fusion-html/tools/test.cjs) | 离线检查 66 页、590 道练习、1,440 段公式与 10,836 页放映。核对 100 个独立演示的 342 个预设、2,694 步，以及 657 幅逐步图解的 2,773 步。第 2、9、39 章只有带后缀的演示入口，首页按实际锚点跳转 |
+| 交互版适配 | 用 Chrome 模拟 17 种窗口。在 320、568、744、834、1194、1440 像素宽的窗口中另查 35 个新入口和放映布局，共 210 次。未用手机或平板真机验收 |
+
+重新构建时先按[交互版的说明](../../fusion-html/README.md#从书稿重新生成)安装依赖。在 `llvm/fusion` 目录执行下面的命令。本次在临时副本重建，章节、图片和页面与仓库文件一致。
+
+```sh
+node scripts/visuals/generate.cjs
+python3 scripts/catalog.py
+node ../fusion-html/tools/build.cjs
+node scripts/visuals/check-atlas.cjs
+python3 scripts/audit_figures.py --check
+node ../fusion-html/tools/check-models.cjs
+```

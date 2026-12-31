@@ -253,7 +253,7 @@ function cover(){
     <div class="sketch-ctrl"><button aria-label="上一步" data-cover="-1">${icon('back')}</button><span aria-live="polite"><b>01 / 03</b>　${steps[0]}</span><button aria-label="下一步" data-cover="1">${icon('next')}</button></div>
   </div></div>`
 }
-const toc=parts.map(p=>`<section id="p${p.id}" class="part"><h3><span>${p.num}</span>${p.title}</h3>${p.chapters.map(c=>`<div class="toc-row"><a href="${c.href}"><b>${c.id}</b><span><strong>${esc(c.title)}</strong><small>${esc(c.q)}</small></span>${icon('next')}</a>${c.lessons.length?`<a class="jump" href="${c.href}#${c.lessons.length>1?'demos':'demo'}" aria-label="第 ${+c.id} 章，${c.lessons.length} 个演示">${icon('play')}演示${c.lessons.length>1?' ×'+c.lessons.length:''}</a>`:''}</div>`).join('\n')}</section>`).join('')
+const toc=parts.map(p=>`<section id="p${p.id}" class="part"><h3><span>${p.num}</span>${p.title}</h3>${p.chapters.map(c=>`<div class="toc-row"><a href="${c.href}"><b>${c.id}</b><span><strong>${esc(c.title)}</strong><small>${esc(c.q)}</small></span>${icon('next')}</a>${c.lessons.length?`<a class="jump" href="${c.href}#${c.lessons.length>1?'demos':c.lessons[0].anchor}" aria-label="第 ${+c.id} 章，${c.lessons.length} 个演示">${icon('play')}演示${c.lessons.length>1?' ×'+c.lessons.length:''}</a>`:''}</div>`).join('\n')}</section>`).join('')
 const home=`<div class="cover"><div class="wrap hero">
   <div class="hero-text">
   <div class="eyebrow"><span></span> C 语言 · LLVM 18.1.8</div>
