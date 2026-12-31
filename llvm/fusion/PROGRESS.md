@@ -10,13 +10,13 @@
 | 2 提取 | [三书分节索引](review/coverage/README.md)，244 个编号小节，加虎书第 12 章整章 | 去向按主题登记，个别历史实现和算法变体只提取代表思路 |
 | 3 编排 | [章节顺序与先修](OUTLINE.md)、[学习路线](LEARNING-PATH.md) | 主线按教学依赖排列，工具实际执行可能有多轮重复 |
 | 4 样章 | [自动机](02-front-end/07.md)、[不动点](05-program-analysis/28.md)、[图着色](07-code-generation/45.md) | 三篇均已并入正文章序，保留手算、证明、反例和练习 |
-| 5 正文 | [59 章](README.md)、[301 幅 SVG](FIGURE-GUIDE.md)、[离线图册](figures.html)、[LLVM 实验](examples/README.md) | 书中例子有明确的输入范围或教学模型，未要求搭建编译器源码树 |
+| 5 正文 | [59 章](README.md)、[441 幅 SVG](FIGURE-GUIDE.md)、[离线图册](figures.html)、[LLVM 实验](examples/README.md) | 书中例子有明确的输入范围或教学模型，未要求搭建编译器源码树 |
 | 6 交叉审校 | [术语](GLOSSARY.md)、[记号](NOTATION.md)、[图文对照](review/figures/readback.md) | 抽查三书重合内容与跨章示例，见下表 |
 | 7 验证 | [复算脚本、版本、结果](review/VALIDATION.md) | 模型与有限样本用来找反例，不能替代一般性证明或硬件基准 |
 | 8 逐步图解 | [图解目录](../fusion-html/demos.html#walks)首轮增加 134 幅、617 步。第 6、7、8 章分别增加 4、7、11 幅，其余每章增加两幅 | 对照 `1c298dd`，原有文字、87 幅 SVG、20 个演示与 LLVM 实验均保留。图解按选定输入推演，换输入做对照可用原有多案例演示 |
-| 9 深度扩写 | [59 章教学深度审计](review/coverage/depth.md)和[十一项审稿问题](WRITING-GUIDE.md)已完成。第 1 至 24 章已扩写，两版同步增加 80 幅、414 步，累计 214 幅、1,031 步逐步图解 | 第 25 至 59 章保留原有通读稿和图解，尚待逐章扩写。交互版已支持全书逐题核对 |
+| 9 深度扩写 | [逐章起点](review/coverage/depth.md)和[十一项审稿问题](WRITING-GUIDE.md)可回查。第 1 至 24 章新增 80 幅、414 步，第 25 至 59 章新增 140 幅、687 步。两版都有 354 幅、1,718 步逐步图解和 590 题逐题解答 | 每章均有动手练习。学术证明和机器模型的取舍见本页末尾，检查范围见[记录](review/VALIDATION.md) |
 
-## 前四篇怎样检验学习效果
+## 十篇怎样检验学习效果
 
 | 章节 | 读完应能独立完成 | 可以回查的材料 |
 |---|---|---|
@@ -29,6 +29,15 @@
 | [19](04-ir-and-runtime/19.md) 至 [20](04-ir-and-runtime/20.md) | 在一份 IR 上分别追踪控制流和值的来源，说明为什么地址可以复用而旧读数可能失效。给连续赋值编值号，找出能合并的子表达式 | [判断能否复用](../fusion-html/19.html#reuse)、[填写值号](../fusion-html/20.html#numbers) |
 | [21](04-ir-and-runtime/21.md) 至 [22](04-ir-and-runtime/22.md) | 补完六处跳转，试跑尾后下标。给结构体数组排字段，算出下一项的起点，再把二维下标和字段号译成字节地址 | [回填与试跑](../fusion-html/21.html#patch)、[字段布局](../fusion-html/22.html#layout) |
 | [23](04-ir-and-runtime/23.md) 至 [24](04-ir-and-runtime/24.md) | 保存每次调用的 n 和返回地址，递归返回后还原栈。为读写同一个计数器的闭包配好环境，解释为什么两次返回 88 时总数不同 | [递归拆栈](../fusion-html/23.html#frames)、[闭包绑定](../fusion-html/24.html#closures)、[第四篇实验](LEARNING-PATH.md#计数器停在-52函数为什么返回-68) |
+| [25](05-program-analysis/25.md) 至 [29](05-program-analysis/29.md) | 画出 6 块 7 边的循环图。让一个入口集合改变，决定还要通知哪几个前驱。比较不同取队顺序的结果 | [切块和连边](../fusion-html/25.html#blocks)、[运行队列](../fusion-html/29.html#worklist) |
+| [30](05-program-analysis/30.md) 至 [33](05-program-analysis/33.md) | 说出 H 为什么支配回跳点。按前驱同时选择两个 φ 的输入，沿一条边交换两个值，保住将被覆盖的旧值 | [选择来路](../fusion-html/32.html#phi-edge)、[拆边计数](../fusion-html/guide.html#s8) |
+| [34](06-optimization/34.md) 至 [36](06-optimization/36.md) | 先画出除法真正执行的路径，再决定哪里能补一次求和。让一条迟到的边改变常量推断 | [部分冗余](../fusion-html/35.html#partial)、[可执行边](../fusion-html/36.html#sccp) |
+| [37](06-optimization/37.md) 至 [39](06-optimization/39.md) | 拿零轮和全负输入检验外提。改变读写偏移与调用点，分别解释能否复用第一次加载 | [外提反例](../fusion-html/37.html#hoist)、[重叠字节](../fusion-html/38.html#overlap)、[调用点](../fusion-html/39.html#context) |
+| [40](07-code-generation/40.md) 至 [43](07-code-generation/43.md) | 从四个字节读回 −2，给寻址模式计价。说明 250 加 13 截成八位为什么得到 7，再按延迟填发射表 | [读数](../fusion-html/40.html#bytes)、[切树](../fusion-html/41.html#tiles)、[调度](../fusion-html/43.html#issue) |
+| [44](07-code-generation/44.md) 至 [48](07-code-generation/48.md) | 给四环上色，再把一段区间延长。找到谁遭到驱逐，给它安排槽位。对照实际加载找到循环中的下标寄存器 | [分配](../fusion-html/44.html#assign)、[扫描](../fusion-html/46.html#scan)、[汇编逐步练习](../fusion-html/guide.html#trace-count) |
+| [49](08-linking-and-loading/49.md) 至 [50](08-linking-and-loading/50.md) | 区分两种调用的基准和位移单位。解释为什么数据段的文件大小只有 4 字节，内存却需要 20 字节 | [算位移](../fusion-html/49.html#relocate)、[查地址](../fusion-html/50.html#segment)、[检查 ELF](../fusion-html/guide.html#s11) |
+| [51](09-advanced-languages/51.md) 至 [54](09-advanced-languages/54.md) | 两条引用指向同一对象时只复制一次。换掉函数入口或环境地址，核对各次计数，再找出能泛化的类型变量 | [复制回收](../fusion-html/51.html#forward)、[换环境](../fusion-html/guide.html#s12)、[类型](../fusion-html/54.html#generic) |
+| [55](10-advanced-optimization/55.md) 至 [59](10-advanced-optimization/59.md) | 逐次更新缓存组，证明哪一种换序保留依赖。算完向量通道与尾部后，再判断哪些旧分析结果还适用 | [交换循环](../fusion-html/57.html#order)、[向量](../fusion-html/58.html#lanes)、[失效](../fusion-html/59.html#invalidate) |
 
 ## 贯穿案例如何保持一致
 

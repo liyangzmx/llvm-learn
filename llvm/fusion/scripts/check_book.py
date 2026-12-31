@@ -14,7 +14,7 @@ for item in manifest:
     path=root.parent/item['path']
     assert hashlib.sha256(path.read_bytes()).hexdigest()==item['sha256'],path
 errors=[]; refs=set(); math=[]; graphs=[]
-count=0; tables=0; answers=0
+count=0; tables=0; answers=0; exercises=0
 readme=(root/'README.md').read_text()
 for f in mds:
     rel=str(f.relative_to(root))
@@ -24,7 +24,16 @@ for f in mds:
         ch=int(f.stem)
         if not re.match(fr'# 第 {ch} 章　.+\n',s): issue(1,'chapter title')
         if f']({rel})' not in readme: issue(1,'missing from contents')
-        if '<details>' not in s: issue(1,'missing solution')
+        # Each chapter ends with a numbered exercise list and one folded key.
+        before, _, key = s.partition('<details>')
+        questions = before.rsplit('\n## ', 1)[-1]
+        solutions = key.partition('</summary>')[2].partition('</details>')[0]
+        numbers = [str(i) for i in range(1, 11)]
+        for kind, section in [('questions', questions), ('answers', solutions)]:
+            found = re.findall(r'^(\d+)\. ', section, re.M)
+            if found != numbers: issue(1, f'{kind} expected 1 through 10, found {found}')
+        if s.count('<details>') != 1: issue(1,'expected one solution section')
+        exercises += len(re.findall(r'^\d+\. ', questions, re.M))
         if s.count('[全书目录]')!=2:issue(1,'navigation')
         for i in (ch-2,ch):
             if 0<=i<len(chapters) and s.count('](../'+str(chapters[i].relative_to(root))+')')<2: issue(1,'adjacent chapter')
@@ -85,7 +94,7 @@ for svg in svgs:
     if svg.resolve() not in refs: errors.append('unused '+svg.name)
 if len(sys.argv)>1:
     Path(sys.argv[1]).write_text(json.dumps(dict(math=math,graphs=graphs),ensure_ascii=False))
-print(f'{len(chapters)} chapters, {answers} solutions, {len(mds)} Markdown files, {tables} tables, {count} local references, {len(svgs)} SVG, {len(graphs)} Mermaid, {len(math)} math, {len(errors)} issues')
+print(f'{len(chapters)} chapters, {answers} solution sections, {exercises} questions, {len(mds)} Markdown files, {tables} tables, {count} local references, {len(svgs)} SVG, {len(graphs)} Mermaid, {len(math)} math, {len(errors)} issues')
 if errors:
     print('\n'.join(errors[:60]))
     sys.exit(1)

@@ -60,7 +60,7 @@ async function main(){
         const summary=await p.evaluate(()=>{
           const questions=Array.from(document.querySelectorAll('article [data-solve]'))
           const answers=document.querySelectorAll('article section > details > ol > li')
-          if(!questions.length||answers.length!==questions.length)throw Error('Unpaired exercise')
+          if(questions.length!==10||answers.length!==questions.length)throw Error('Unpaired exercise')
           for(const [i,b] of questions.entries()){
             b.click()
             if(b.nextElementSibling.innerHTML!==answers[i].innerHTML)throw Error('Answer '+i)

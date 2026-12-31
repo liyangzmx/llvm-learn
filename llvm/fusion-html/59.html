@@ -29,7 +29,7 @@
     <div class="chapter-head"><a href="index.html#p10"><i data-i="back" aria-hidden="true"></i>第十篇　现代编译器的进阶优化</a>
     <h1><span>第 59 章</span>现代编译器的架构与演进</h1>
     <p>在整条流水线上如何选择分析和变换时机？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a class="lab-link" href="#invalidate"><i data-i="list" aria-hidden="true"></i>动手练习</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"59-3","title":"一处调用怎样一步步化成常量","steps":[["先挡住函数体","调用结果未知","调用者看得见四个初值，仍不知道被调函数怎样使用它们。仅凭函数名不能把调用直接改成 8。"],["看见定义并内联","上界固定为 4","确认会执行的定义，把调用展开到这里。长度 4 现在和循环测试出现在一起，可以确定执行四轮。"],["展开并核对读取","正、非正、非正、正","确认四项仍是已知初值，展开循环后逐一比较。第二和第三项都不会改变部分和。"],["沿路径传播","3 → 3 → 3 → 8","从零开始，逐步累加留下的贡献。删除不可能走的路径以后，每一步的和都有了确定的数值。"],["把结果交回调用点","8 等于 8，返回 0","第 49 章调用者只检查结果是否等于 8。若其余工作没有可观察效果，它们现在也有机会一起消失。"]],"frames":[[["box",200,33,303,47,"sumPositive(a, 4) = ？",true],["text",52,92,"输入",16,"muted"],["box",137.75,92,65.5,40,"3",false,17],["box",207.25,92,65.5,40,"−2",false,17],["box",276.75,92,65.5,40,"0",false,17],["box",346.25,92,65.5,40,"5",false,17],["text",200,313,"只有实参，尚无求和过程",16,"teal"]],[["box",200,33,303,47,"内联后   n = 4",true],["text",52,92,"输入",16,"muted"],["box",137.75,92,65.5,40,"3",true,17],["box",207.25,92,65.5,40,"−2",true,17],["box",276.75,92,65.5,40,"0",true,17],["box",346.25,92,65.5,40,"5",true,17],["text",200,313,"已知四轮，继续检查初值",16,"teal"]],[["box",200,33,303,47,"内联后   n = 4",false],["text",52,92,"输入",16,"muted"],["box",137.75,92,65.5,40,"3",false,17],["box",207.25,92,65.5,40,"−2",false,17],["box",276.75,92,65.5,40,"0",false,17],["box",346.25,92,65.5,40,"5",false,17],["text",52,156,"大于 0",16,"muted"],["box",137.75,156,65.5,40,"真",true,17],["box",207.25,156,65.5,40,"假",true,17],["box",276.75,156,65.5,40,"假",true,17],["box",346.25,156,65.5,40,"真",true,17],["arrow",138,115,138,133],["arrow",207.5,115,207.5,133],["arrow",277,115,277,133],["arrow",346.5,115,346.5,133],["text",200,313,"四次条件判断已经确定",16,"teal"]],[["box",200,33,303,47,"内联后   n = 4",false],["text",52,92,"输入",16,"muted"],["box",137.75,92,65.5,40,"3",false,17],["box",207.25,92,65.5,40,"−2",false,17],["box",276.75,92,65.5,40,"0",false,17],["box",346.25,92,65.5,40,"5",false,17],["text",52,156,"大于 0",16,"muted"],["box",137.75,156,65.5,40,"真",false,17],["box",207.25,156,65.5,40,"假",false,17],["box",276.75,156,65.5,40,"假",false,17],["box",346.25,156,65.5,40,"真",false,17],["arrow",138,115,138,133],["arrow",207.5,115,207.5,133],["arrow",277,115,277,133],["arrow",346.5,115,346.5,133],["text",52,220,"部分和",16,"muted"],["box",137.75,220,65.5,40,"3",true,17],["box",207.25,220,65.5,40,"3",true,17],["box",276.75,220,65.5,40,"3",true,17],["box",346.25,220,65.5,40,"8",true,17],["text",138,188,"加 3",15,"teal"],["text",207,188,"保留",15,"teal"],["text",277,188,"保留",15,"teal"],["text",346,188,"加 5",15,"teal"],["text",200,313,"这一处调用的结果是 8",16,"teal"]],[["box",200,33,303,47,"内联后   n = 4",false],["text",52,92,"输入",16,"muted"],["box",137.75,92,65.5,40,"3",false,17],["box",207.25,92,65.5,40,"−2",false,17],["box",276.75,92,65.5,40,"0",false,17],["box",346.25,92,65.5,40,"5",false,17],["text",52,156,"大于 0",16,"muted"],["box",137.75,156,65.5,40,"真",false,17],["box",207.25,156,65.5,40,"假",false,17],["box",276.75,156,65.5,40,"假",false,17],["box",346.25,156,65.5,40,"真",false,17],["arrow",138,115,138,133],["arrow",207.5,115,207.5,133],["arrow",277,115,277,133],["arrow",346.5,115,346.5,133],["text",52,220,"部分和",16,"muted"],["box",137.75,220,65.5,40,"3",false,17],["box",207.25,220,65.5,40,"3",false,17],["box",276.75,220,65.5,40,"3",false,17],["box",346.25,220,65.5,40,"8",false,17],["text",138,188,"加 3",15,"teal"],["text",207,188,"保留",15,"teal"],["text",277,188,"保留",15,"teal"],["text",346,188,"加 5",15,"teal"],["path","M346 243 V294 H313",true],["box",179,294,263,46,"判断成立，main 返回 0",true]]]},{"id":"59-4","title":"多少次调用能抵回编译成本","steps":[["先换单位","2 毫秒 = 200 万纳秒","把编译付出的时间和每次能省的时间换成相同单位。一次花出去的成本，得靠后面很多次调用慢慢抵回。"],["先跑两万次","省 1 毫秒，仍多花 1","两万乘五十纳秒是一百万纳秒，折合一毫秒。扣掉一开始的两毫秒，眼下仍然亏一毫秒。"],["找到持平的位置","4 万次正好持平","把两百万纳秒除以每次五十纳秒，得到四万。到这里总节省恰好等于最初付出的成本。"],["再算十万次","5 − 2 = 3 毫秒","若十万次都适用，一共省五毫秒，扣掉编译还有三毫秒。检查和切换若也花时间，净收益会下降。"],["只让两万次适用","净收益回到 −1 毫秒","调用总数仍是十万，但只有两万次满足专门版本的长度条件。其余调用没有这笔收益，不能一起乘五十。"]],"frames":[[["text",200,24,"每一格表示一毫秒",16,"muted"],["text",56,64,"编译花费",15,"muted"],["rect",115,48,36,32,true],["rect",156,48,36,32,true],["text",354,64,"花 2",16,"accent"],["line",194,42,194,283,false,true],["text",200,311,"虚线标出两毫秒的成本",16,"teal"]],[["text",200,24,"每一格表示一毫秒",16,"muted"],["text",56,64,"编译花费",15,"muted"],["rect",115,48,36,32,true],["rect",156,48,36,32,true],["text",354,64,"花 2",16,"accent"],["text",56,112,"用两万次",15,"muted"],["rect",115,96,36,32,true],["text",354,112,"省 1",16,"ink"],["line",194,42,194,283,false,true],["text",200,311,"还差一格才持平",16,"teal"]],[["text",200,24,"每一格表示一毫秒",16,"muted"],["text",56,64,"编译花费",15,"muted"],["rect",115,48,36,32,true],["rect",156,48,36,32,true],["text",354,64,"花 2",16,"accent"],["text",56,112,"用两万次",15,"muted"],["rect",115,96,36,32,false],["text",354,112,"省 1",16,"ink"],["text",56,160,"用四万次",15,"muted"],["rect",115,144,36,32,true],["rect",156,144,36,32,true],["text",354,160,"省 2",16,"ink"],["line",194,42,194,283,false,true],["text",200,311,"恰好抵回成本",16,"teal"]],[["text",200,24,"每一格表示一毫秒",16,"muted"],["text",56,64,"编译花费",15,"muted"],["rect",115,48,36,32,true],["rect",156,48,36,32,true],["text",354,64,"花 2",16,"accent"],["text",56,112,"用两万次",15,"muted"],["rect",115,96,36,32,false],["text",354,112,"省 1",16,"ink"],["text",56,160,"用四万次",15,"muted"],["rect",115,144,36,32,false],["rect",156,144,36,32,false],["text",354,160,"省 2",16,"ink"],["text",56,208,"用十万次",15,"muted"],["rect",115,192,36,32,true],["rect",156,192,36,32,true],["rect",197,192,36,32,true],["rect",238,192,36,32,true],["rect",279,192,36,32,true],["text",354,208,"省 5",16,"ink"],["line",194,42,194,283,false,true],["text",200,311,"超过虚线三格，净省三毫秒",16,"teal"]],[["text",200,24,"每一格表示一毫秒",16,"muted"],["text",56,64,"编译花费",15,"muted"],["rect",115,48,36,32,true],["rect",156,48,36,32,true],["text",354,64,"花 2",16,"accent"],["text",56,112,"用两万次",15,"muted"],["rect",115,96,36,32,false],["text",354,112,"省 1",16,"ink"],["text",56,160,"用四万次",15,"muted"],["rect",115,144,36,32,false],["rect",156,144,36,32,false],["text",354,160,"省 2",16,"ink"],["text",56,208,"用十万次",15,"muted"],["rect",115,192,36,32,false],["rect",156,192,36,32,false],["rect",197,192,36,32,false],["rect",238,192,36,32,false],["rect",279,192,36,32,false],["text",354,208,"省 5",16,"ink"],["text",56,256,"仅两万次",15,"muted"],["rect",115,240,36,32,true],["text",354,256,"省 1",16,"ink"],["line",194,42,194,283,false,true],["text",200,311,"只算实际使用专门版本的次数",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-59-3"><i data-i="list" aria-hidden="true"></i>一处调用怎样一步步化成常量</a><a href="#walk-59-4"><i data-i="list" aria-hidden="true"></i>多少次调用能抵回编译成本</a></details>
+    <script id="walk-data" type="application/json">[{"id":"59-deep-reads","title":"源码里出现两次的下标，哪一次能省","steps":[["同一份比较","读 5，判断为正","比较从下标三取得五，进入更新和的路径。此时两种代码的部分和都是三。"],["先走原程序","原位置仍然是 5","普通数组内容没有变化，第二次使用可以沿用同一个数，不必再取一遍。"],["插入一次改写","另一份把 5 改成 4","右边的程序在条件成立时先写回四。下标和地址都没动，里面的内容却不同了。"],["分别加给旧和","原版得 8，改后得 7","沿实际使用的数分别相加。若右边仍沿用比较时的数，就会漏掉中间的写入。"],["回查能否沿用","要查位置，也要查内容","左路能重用五的前提在右路已被打破。还要记得这里始终假定读取本身没有特殊作用。"]],"frames":[[["box",200,34,194,46,"读 5，比较成立",true,17]],[["box",200,34,194,46,"读 5，比较成立",false,17],["arrow",156,60,100,105,true],["box",100,130,161,44,"仍为 5",true,17]],[["box",200,34,194,46,"读 5，比较成立",false,17],["arrow",156,60,100,105,false],["box",100,130,161,44,"仍为 5",false,17],["arrow",244,60,300,105,true],["box",300,130,161,44,"先改写为 4",true,17]],[["box",200,34,194,46,"读 5，比较成立",false,17],["arrow",156,60,100,105,false],["box",100,130,161,44,"仍为 5",false,17],["arrow",100,154,100,191,true],["box",100,215,161,44,"3 + 5 = 8",true,18],["arrow",244,60,300,105,false],["box",300,130,161,44,"先改写为 4",false,17],["arrow",300,154,300,191,true],["box",300,215,161,44,"3 + 4 = 7",true,18]],[["box",200,34,194,46,"读 5，比较成立",false,17],["arrow",156,60,100,105,false],["box",100,130,161,44,"仍为 5",false,17],["arrow",100,154,100,191,false],["box",100,215,161,44,"3 + 5 = 8",false,18],["text",100,290,"可以沿用读数",16,"accent"],["arrow",244,60,300,105,false],["box",300,130,161,44,"先改写为 4",false,17],["arrow",300,154,300,191,false],["box",300,215,161,44,"3 + 4 = 7",false,18],["text",300,290,"不能沿用旧读数",16,"accent"]]]},{"id":"59-deep-collapse","title":"从四个块到一个块，旧结论还剩哪几条","steps":[["先画原图","经过 A 或 B 都能到 J","此时只查图上的控制边，J 的直接支配者是 E。实际条件恒真这一点还没有化成删边动作。"],["代入常量","只会选择 A","沿真路能到达 J，B 的减法不会为这次返回提供输入。若只查旧图，仍然会看到 B。"],["删除不可达的一路","现在必经 A","单独保留三个块来观察，J 的入边只剩 A，原先那条支配结论已经过期。"],["把直线合到 E","输出只剩 E","本次化简还消掉单输入选择，并把直线接成一个块。原有块名不能再用来查入口。"],["另查接口","仍接收一个 x","形参和可达加法都还在，输入十会交还十五。不同问题可以有不同的失效范围。"]],"frames":[[["line",200,10,200,322,false,true],["box",101,37,72,39,"E",true],["box",101,211,72,39,"J",true],["arrow",85,59,52,102,false,false],["box",52,124,70,39,"A",false],["arrow",52,146,85,189,false,false],["arrow",117,59,150,102,false,false],["box",150,124,70,39,"B",false],["arrow",150,146,117,189,false,false],["text",101,266,"原图",16,"muted"]],[["line",200,10,200,322,false,true],["box",101,37,72,39,"E",false],["box",101,211,72,39,"J",false],["arrow",85,59,52,102,true,false],["box",52,124,70,39,"A",true],["arrow",52,146,85,189,true,false],["arrow",117,59,150,102,false,true],["box",150,124,70,39,"B",false],["arrow",150,146,117,189,false,true],["text",101,266,"原图",16,"muted"]],[["line",200,10,200,322,false,true],["box",101,37,72,39,"E",false],["box",101,211,72,39,"J",false],["arrow",85,59,52,102,false,false],["box",52,124,70,39,"A",false],["arrow",52,146,85,189,false,false],["arrow",117,59,150,102,false,true],["box",150,124,70,39,"B",false],["arrow",150,146,117,189,false,true],["text",101,266,"原图",16,"muted"],["box",302,37,77,39,"E",false],["arrow",302,59,302,102,true],["box",302,124,77,39,"A",true],["arrow",302,146,302,189,true],["box",302,211,77,39,"J",false],["text",302,266,"只删一路",16,"accent"]],[["line",200,10,200,322,false,true],["box",101,37,72,39,"E",false],["box",101,211,72,39,"J",false],["arrow",85,59,52,102,false,false],["box",52,124,70,39,"A",false],["arrow",52,146,85,189,false,false],["arrow",117,59,150,102,false,true],["box",150,124,70,39,"B",false],["arrow",150,146,117,189,false,true],["text",101,266,"原图",16,"muted"],["box",302,54,156,48,"E",true,18],["arrow",302,82,302,119,true],["box",302,144,157,44,"返回 x + 5",true,17]],[["line",200,10,200,322,false,true],["box",101,37,72,39,"E",false],["box",101,211,72,39,"J",false],["arrow",85,59,52,102,false,false],["box",52,124,70,39,"A",false],["arrow",52,146,85,189,false,false],["arrow",117,59,150,102,false,true],["box",150,124,70,39,"B",false],["arrow",150,146,117,189,false,true],["text",101,266,"原图",16,"muted"],["box",302,54,156,48,"E",false,18],["arrow",302,82,302,119,false],["box",302,144,157,44,"返回 x + 5",false,17],["text",302,218,"一个形参",16,"accent"],["box",302,277,155,47,"10 → 15",true,18]]]},{"id":"59-3","title":"一处调用怎样一步步化成常量","steps":[["先挡住函数体","调用结果未知","调用者看得见四个初值，仍不知道被调函数怎样使用它们。仅凭函数名不能把调用直接改成 8。"],["看见定义并内联","上界固定为 4","确认会执行的定义，把调用展开到这里。长度 4 现在和循环测试出现在一起，可以确定执行四轮。"],["展开并核对读取","正、非正、非正、正","确认四项仍是已知初值，展开循环后逐一比较。第二和第三项都不会改变部分和。"],["沿路径传播","3 → 3 → 3 → 8","从零开始，逐步累加留下的贡献。删除不可能走的路径以后，每一步的和都有了确定的数值。"],["把结果交回调用点","8 等于 8，返回 0","第 49 章调用者只检查结果是否等于 8。若其余工作没有可观察效果，它们现在也有机会一起消失。"]],"frames":[[["box",200,33,303,47,"sumPositive(a, 4) = ？",true],["text",52,92,"输入",16,"muted"],["box",137.75,92,65.5,40,"3",false,17],["box",207.25,92,65.5,40,"−2",false,17],["box",276.75,92,65.5,40,"0",false,17],["box",346.25,92,65.5,40,"5",false,17],["text",200,313,"只有实参，尚无求和过程",16,"teal"]],[["box",200,33,303,47,"内联后   n = 4",true],["text",52,92,"输入",16,"muted"],["box",137.75,92,65.5,40,"3",true,17],["box",207.25,92,65.5,40,"−2",true,17],["box",276.75,92,65.5,40,"0",true,17],["box",346.25,92,65.5,40,"5",true,17],["text",200,313,"已知四轮，继续检查初值",16,"teal"]],[["box",200,33,303,47,"内联后   n = 4",false],["text",52,92,"输入",16,"muted"],["box",137.75,92,65.5,40,"3",false,17],["box",207.25,92,65.5,40,"−2",false,17],["box",276.75,92,65.5,40,"0",false,17],["box",346.25,92,65.5,40,"5",false,17],["text",52,156,"大于 0",16,"muted"],["box",137.75,156,65.5,40,"真",true,17],["box",207.25,156,65.5,40,"假",true,17],["box",276.75,156,65.5,40,"假",true,17],["box",346.25,156,65.5,40,"真",true,17],["arrow",138,115,138,133],["arrow",207.5,115,207.5,133],["arrow",277,115,277,133],["arrow",346.5,115,346.5,133],["text",200,313,"四次条件判断已经确定",16,"teal"]],[["box",200,33,303,47,"内联后   n = 4",false],["text",52,92,"输入",16,"muted"],["box",137.75,92,65.5,40,"3",false,17],["box",207.25,92,65.5,40,"−2",false,17],["box",276.75,92,65.5,40,"0",false,17],["box",346.25,92,65.5,40,"5",false,17],["text",52,156,"大于 0",16,"muted"],["box",137.75,156,65.5,40,"真",false,17],["box",207.25,156,65.5,40,"假",false,17],["box",276.75,156,65.5,40,"假",false,17],["box",346.25,156,65.5,40,"真",false,17],["arrow",138,115,138,133],["arrow",207.5,115,207.5,133],["arrow",277,115,277,133],["arrow",346.5,115,346.5,133],["text",52,220,"部分和",16,"muted"],["box",137.75,220,65.5,40,"3",true,17],["box",207.25,220,65.5,40,"3",true,17],["box",276.75,220,65.5,40,"3",true,17],["box",346.25,220,65.5,40,"8",true,17],["text",138,188,"加 3",15,"teal"],["text",207,188,"保留",15,"teal"],["text",277,188,"保留",15,"teal"],["text",346,188,"加 5",15,"teal"],["text",200,313,"这一处调用的结果是 8",16,"teal"]],[["box",200,33,303,47,"内联后   n = 4",false],["text",52,92,"输入",16,"muted"],["box",137.75,92,65.5,40,"3",false,17],["box",207.25,92,65.5,40,"−2",false,17],["box",276.75,92,65.5,40,"0",false,17],["box",346.25,92,65.5,40,"5",false,17],["text",52,156,"大于 0",16,"muted"],["box",137.75,156,65.5,40,"真",false,17],["box",207.25,156,65.5,40,"假",false,17],["box",276.75,156,65.5,40,"假",false,17],["box",346.25,156,65.5,40,"真",false,17],["arrow",138,115,138,133],["arrow",207.5,115,207.5,133],["arrow",277,115,277,133],["arrow",346.5,115,346.5,133],["text",52,220,"部分和",16,"muted"],["box",137.75,220,65.5,40,"3",false,17],["box",207.25,220,65.5,40,"3",false,17],["box",276.75,220,65.5,40,"3",false,17],["box",346.25,220,65.5,40,"8",false,17],["text",138,188,"加 3",15,"teal"],["text",207,188,"保留",15,"teal"],["text",277,188,"保留",15,"teal"],["text",346,188,"加 5",15,"teal"],["path","M346 243 V294 H313",true],["box",179,294,263,46,"判断成立，main 返回 0",true]]]},{"id":"59-deep-ten","title":"十个输入分两组读，还余几项","steps":[["先装前八项","分成两份四项","同一轮向量主体取两份四项，第一份从下标零开始，第二份从下标四开始。"],["各自取正","负二与负一改为零","每个位置只和零比较，两个四项向量还是先前的顺序。"],["同一位置相加","得到 3、7、2、5","第一列是三加零，第二列零加七，第三列零加二，第四列五加零。"],["把四项合为一份","前八项合计 17","在向量各通道之间再次相加，得到与逐项处理前八项相同的贡献。"],["再看末尾两项","负四、六让结果到 23","余下两项未曾进过上面的两次加载。负四贡献零，最后的六把十七补到二十三。"]],"frames":[[["text",50,35,"前四项",16,"muted"],["box",124,35,59,42,3,true,18],["box",198,35,59,42,-2,true,18],["box",272,35,59,42,0,true,18],["box",346,35,59,42,5,true,18],["text",50,97,"后四项",16,"muted"],["box",124,97,59,42,-1,true,18],["box",198,97,59,42,7,true,18],["box",272,97,59,42,2,true,18],["box",346,97,59,42,0,true,18]],[["text",50,35,"前四项",16,"muted"],["box",124,35,59,42,3,false,18],["box",198,35,59,42,0,true,18],["box",272,35,59,42,0,false,18],["box",346,35,59,42,5,false,18],["text",50,97,"后四项",16,"muted"],["box",124,97,59,42,0,true,18],["box",198,97,59,42,7,false,18],["box",272,97,59,42,2,false,18],["box",346,97,59,42,0,false,18]],[["text",50,35,"前四项",16,"muted"],["box",124,35,59,42,3,false,18],["box",198,35,59,42,0,false,18],["box",272,35,59,42,0,false,18],["box",346,35,59,42,5,false,18],["text",50,97,"后四项",16,"muted"],["box",124,97,59,42,0,false,18],["box",198,97,59,42,7,false,18],["box",272,97,59,42,2,false,18],["box",346,97,59,42,0,false,18],["text",50,171,"合并",16,"muted"],["box",124,171,59,42,3,true,18],["box",198,171,59,42,7,true,18],["box",272,171,59,42,2,true,18],["box",346,171,59,42,5,true,18],["line",15,131,385,131,false,true]],[["text",50,35,"前四项",16,"muted"],["box",124,35,59,42,3,false,18],["box",198,35,59,42,0,false,18],["box",272,35,59,42,0,false,18],["box",346,35,59,42,5,false,18],["text",50,97,"后四项",16,"muted"],["box",124,97,59,42,0,false,18],["box",198,97,59,42,7,false,18],["box",272,97,59,42,2,false,18],["box",346,97,59,42,0,false,18],["text",50,171,"合并",16,"muted"],["box",124,171,59,42,3,false,18],["box",198,171,59,42,7,false,18],["box",272,171,59,42,2,false,18],["box",346,171,59,42,5,false,18],["line",15,131,385,131,false,true],["box",200,232,303,41,"3 + 7 + 2 + 5 = 17",true,18]],[["text",50,35,"前四项",16,"muted"],["box",124,35,59,42,3,false,18],["box",198,35,59,42,0,false,18],["box",272,35,59,42,0,false,18],["box",346,35,59,42,5,false,18],["text",50,97,"后四项",16,"muted"],["box",124,97,59,42,0,false,18],["box",198,97,59,42,7,false,18],["box",272,97,59,42,2,false,18],["box",346,97,59,42,0,false,18],["text",50,171,"合并",16,"muted"],["box",124,171,59,42,3,false,18],["box",198,171,59,42,7,false,18],["box",272,171,59,42,2,false,18],["box",346,171,59,42,5,false,18],["line",15,131,385,131,false,true],["box",200,232,303,41,"3 + 7 + 2 + 5 = 17",false,18],["box",200,298,303,43,"余下两项   17 + 0 + 6 = 23",true,17]]]},{"id":"59-4","title":"多少次调用能抵回编译成本","steps":[["先换单位","2 毫秒 = 200 万纳秒","把编译付出的时间和每次能省的时间换成相同单位。一次花出去的成本，得靠后面很多次调用慢慢抵回。"],["先跑两万次","省 1 毫秒，仍多花 1","两万乘五十纳秒是一百万纳秒，折合一毫秒。扣掉一开始的两毫秒，眼下仍然亏一毫秒。"],["找到持平的位置","4 万次正好持平","把两百万纳秒除以每次五十纳秒，得到四万。到这里总节省恰好等于最初付出的成本。"],["再算十万次","5 − 2 = 3 毫秒","若十万次都适用，一共省五毫秒，扣掉编译还有三毫秒。检查和切换若也花时间，净收益会下降。"],["只让两万次适用","净收益回到 −1 毫秒","调用总数仍是十万，但只有两万次满足专门版本的长度条件。其余调用没有这笔收益，不能一起乘五十。"]],"frames":[[["text",200,24,"每一格表示一毫秒",16,"muted"],["text",56,64,"编译花费",15,"muted"],["rect",115,48,36,32,true],["rect",156,48,36,32,true],["text",354,64,"花 2",16,"accent"],["line",194,42,194,283,false,true],["text",200,311,"虚线标出两毫秒的成本",16,"teal"]],[["text",200,24,"每一格表示一毫秒",16,"muted"],["text",56,64,"编译花费",15,"muted"],["rect",115,48,36,32,true],["rect",156,48,36,32,true],["text",354,64,"花 2",16,"accent"],["text",56,112,"用两万次",15,"muted"],["rect",115,96,36,32,true],["text",354,112,"省 1",16,"ink"],["line",194,42,194,283,false,true],["text",200,311,"还差一格才持平",16,"teal"]],[["text",200,24,"每一格表示一毫秒",16,"muted"],["text",56,64,"编译花费",15,"muted"],["rect",115,48,36,32,true],["rect",156,48,36,32,true],["text",354,64,"花 2",16,"accent"],["text",56,112,"用两万次",15,"muted"],["rect",115,96,36,32,false],["text",354,112,"省 1",16,"ink"],["text",56,160,"用四万次",15,"muted"],["rect",115,144,36,32,true],["rect",156,144,36,32,true],["text",354,160,"省 2",16,"ink"],["line",194,42,194,283,false,true],["text",200,311,"恰好抵回成本",16,"teal"]],[["text",200,24,"每一格表示一毫秒",16,"muted"],["text",56,64,"编译花费",15,"muted"],["rect",115,48,36,32,true],["rect",156,48,36,32,true],["text",354,64,"花 2",16,"accent"],["text",56,112,"用两万次",15,"muted"],["rect",115,96,36,32,false],["text",354,112,"省 1",16,"ink"],["text",56,160,"用四万次",15,"muted"],["rect",115,144,36,32,false],["rect",156,144,36,32,false],["text",354,160,"省 2",16,"ink"],["text",56,208,"用十万次",15,"muted"],["rect",115,192,36,32,true],["rect",156,192,36,32,true],["rect",197,192,36,32,true],["rect",238,192,36,32,true],["rect",279,192,36,32,true],["text",354,208,"省 5",16,"ink"],["line",194,42,194,283,false,true],["text",200,311,"超过虚线三格，净省三毫秒",16,"teal"]],[["text",200,24,"每一格表示一毫秒",16,"muted"],["text",56,64,"编译花费",15,"muted"],["rect",115,48,36,32,true],["rect",156,48,36,32,true],["text",354,64,"花 2",16,"accent"],["text",56,112,"用两万次",15,"muted"],["rect",115,96,36,32,false],["text",354,112,"省 1",16,"ink"],["text",56,160,"用四万次",15,"muted"],["rect",115,144,36,32,false],["rect",156,144,36,32,false],["text",354,160,"省 2",16,"ink"],["text",56,208,"用十万次",15,"muted"],["rect",115,192,36,32,false],["rect",156,192,36,32,false],["rect",197,192,36,32,false],["rect",238,192,36,32,false],["rect",279,192,36,32,false],["text",354,208,"省 5",16,"ink"],["text",56,256,"仅两万次",15,"muted"],["rect",115,240,36,32,true],["text",354,256,"省 1",16,"ink"],["line",194,42,194,283,false,true],["text",200,311,"只算实际使用专门版本的次数",16,"teal"]]]},{"id":"59-deep-hit","title":"十万次都要检查，六万次命中才持平","steps":[["先付编译费","固定花 2 毫秒","横着画出最初的两格。编译工作只做一次，接下来需要由真正命中的调用慢慢补回。"],["所有调用再查一次","十万次共花 1 毫秒","每一次都花十纳秒。十万次共一百万纳秒，已有成本再多一格，总数是三毫秒。"],["命中四万次","省 2，还差 1","每次计算省五十纳秒。四万次已经够付编译本身，却没付掉每次调用的检查。"],["命中六万次","省 3，恰好持平","六万次合计省下三百万纳秒。与竖着的虚线对齐，说明现在才收回全部投入。"],["命中八万次","省 4，净省 1","入口检查的总次数仍为十万。多出的两万次命中多省一毫秒，这次终于有正收益。"]],"frames":[[["text",144,25,"1 ms",15,"muted"],["text",210,25,"2 ms",15,"muted"],["text",276,25,"3 ms",15,"muted"],["text",342,25,"4 ms",15,"muted"],["text",60,77,"成本",16],["box",144,77,56,41,"编",true,17],["box",210,77,56,41,"编",true,17]],[["text",144,25,"1 ms",15,"muted"],["text",210,25,"2 ms",15,"muted"],["text",276,25,"3 ms",15,"muted"],["text",342,25,"4 ms",15,"muted"],["line",309,46,309,328,false,true],["text",60,77,"成本",16],["box",144,77,56,41,"编",false,17],["box",210,77,56,41,"编",false,17],["box",276,77,56,41,"查",true,17]],[["text",144,25,"1 ms",15,"muted"],["text",210,25,"2 ms",15,"muted"],["text",276,25,"3 ms",15,"muted"],["text",342,25,"4 ms",15,"muted"],["line",309,46,309,328,false,true],["text",60,77,"成本",16],["box",144,77,56,41,"编",false,17],["box",210,77,56,41,"编",false,17],["box",276,77,56,41,"查",false,17],["text",60,148,"命中四万",16],["box",144,148,56,41,"省",true,17],["box",210,148,56,41,"省",true,17]],[["text",144,25,"1 ms",15,"muted"],["text",210,25,"2 ms",15,"muted"],["text",276,25,"3 ms",15,"muted"],["text",342,25,"4 ms",15,"muted"],["line",309,46,309,328,true,true],["text",60,77,"成本",16],["box",144,77,56,41,"编",false,17],["box",210,77,56,41,"编",false,17],["box",276,77,56,41,"查",false,17],["text",60,148,"命中四万",16],["box",144,148,56,41,"省",false,17],["box",210,148,56,41,"省",false,17],["text",60,219,"命中六万",16],["box",144,219,56,41,"省",true,17],["box",210,219,56,41,"省",true,17],["box",276,219,56,41,"省",true,17]],[["text",144,25,"1 ms",15,"muted"],["text",210,25,"2 ms",15,"muted"],["text",276,25,"3 ms",15,"muted"],["text",342,25,"4 ms",15,"muted"],["line",309,46,309,328,false,true],["text",60,77,"成本",16],["box",144,77,56,41,"编",false,17],["box",210,77,56,41,"编",false,17],["box",276,77,56,41,"查",false,17],["text",60,148,"命中四万",16],["box",144,148,56,41,"省",false,17],["box",210,148,56,41,"省",false,17],["text",60,219,"命中六万",16],["box",144,219,56,41,"省",false,17],["box",210,219,56,41,"省",false,17],["box",276,219,56,41,"省",false,17],["text",60,290,"命中八万",16],["box",144,290,56,41,"省",true,17],["box",210,290,56,41,"省",true,17],["box",276,290,56,41,"省",true,17],["box",342,290,56,41,"省",true,17]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-59-deep-reads"><i data-i="list" aria-hidden="true"></i>源码里出现两次的下标，哪一次能省</a><a href="#walk-59-deep-collapse"><i data-i="list" aria-hidden="true"></i>从四个块到一个块，旧结论还剩哪几条</a><a href="#walk-59-3"><i data-i="list" aria-hidden="true"></i>一处调用怎样一步步化成常量</a><a href="#walk-59-deep-ten"><i data-i="list" aria-hidden="true"></i>十个输入分两组读，还余几项</a><a href="#walk-59-4"><i data-i="list" aria-hidden="true"></i>多少次调用能抵回编译成本</a><a href="#walk-59-deep-hit"><i data-i="list" aria-hidden="true"></i>十万次都要检查，六万次命中才持平</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">59.1 表示一变，容易回答的问题就变了</a><a href="#s2" class="">59.2 把“做一次优化”拆成几份职责</a><a href="#invalidate" class="">试一试 · 改动一条路径，旧答案还能用吗？</a><a href="#s3" class="">59.3 同一项优化为什么隔一会儿还要再做</a><a href="#s4" class="">59.4 编译工作可以推迟到何时</a><a href="#s5" class="">59.5 如果现在要支持一台新机器</a><a href="#s6" class="">59.6 一次贯穿全书的自测</a><a href="#s7" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p>请最后一次看这段<a href="examples/sum.c">求和程序</a>。把它交给编译器，某次输出保留条件分支，另一次输出用向量选择，还有一次在调用它的地方只剩一个常数。它们可以都正确。整本书要带走的能力，就是能指出这三种结果各自依赖哪些信息，又要拿什么证据确认它们。</p>
@@ -83,6 +83,52 @@
 <p>翻到<a href="32.html">第 32 章的手写 SSA</a>。找到 T 中的加载，把 5 写在 v 旁边。因为它大于零，这次走 P，算出 added 为 8。L 沿来自 P 的边把 8 交给 carry，再回到 H。此时下标已是 4，下一步去 X，刚才的 8 才成为返回值。沿着名字追踪，数值传了几次，能据此断定机器也做了同样多次搬运吗？</p>
 <p>拿<a href="44.html">第 44 章实际分配后的机器指令</a>对照。同一组输入走到最后一项时，w10 装入 5，清除负数贡献的指令让 5 原样留下，累加指令把 w0 里的 3 更新成 8。机器可以在旧值最后一次被读完后复用它的位置。这里比较的是两份实现怎样完成同一件事，手写 SSA 和那份机器输出不需要逐条对应。</p>
 <p>共享中间表示还带来组织上的便利。三种前端、四种目标若直接两两对接，有十二种组合。让前端能产生同一种明确约定的表示，各后端消费它，理想化的适配部件只需三加四个。仍有十二条端到端路径要验证，运行时约定、目标布局、异常处理和向量能力也没有消失。共享接口节约的是重复实现，不能把它当作语义天然一致的保证。</p>
+<h3>试在两次读取之间停下来</h3>
+<p>回到最初的 <a href="examples/sum.c">C 程序</a>，把最后一项有贡献的那一轮单独抄在纸上。左边是 <code>if (a[i] &gt; 0)</code>，右边是 <code>sum = sum + a[i];</code>。明明写了两次 <code>a[i]</code>，为什么刚才在机器里只找了一条读取？先不要数源程序中下标表达式出现了几次，改数这一轮中各次使用需要什么信息。</p>
+<p>第一次比较得知道读出的数是 5，所以要从原始提供者取得它。之后若确实还在同一轮，i 没有变化，a 没有换成另一根指针，数组的那个位置没有被写过，而且读取本身没有必须保留的额外效果，那么加法要的还是这份 5。给定一个满足这些条件的输入，第二个表达式直接使用第一次得到的数就能给出原先的整数。对非正数的那一轮，第二个表达式本来就没执行，改成加零还需要知道普通整数加零保持原值。</p>
+<p>单改一处，让数组中存的是要按易变语义访问的对象。即使拿调试器观察的这一次恰好仍然读到 5，所需的访问次数也不能由这个读数相等的证据直接删掉。再换一种改动，不碰类型，在条件成立时先给当前元素减一，然后才求和。此时最后一步正确的贡献是 4，沿用比较时的 5 就错了。第一个反例让「少读一次」本身可以被观察，第二个让读到的数字也不同。<a href="35.html">第 35 章</a>的结果复用和<a href="38.html">第 38 章</a>的内存证明，正好各管这条推理中的一部分。</p>
+<div class="walk" id="walk-59-deep-reads">
+<h3>源码里出现两次的下标，哪一次能省</h3>
+<p>先追踪最后一轮对五的两次使用。再在两次使用之间加上一次改写，对照两路最后的部分和。</p>
+<p><button id="map-59-deep-reads" class="plate" type="button" data-zoom aria-label="放大插图 · 源码里出现两次的下标，哪一次能省"><img width="760" height="404" src="assets/images/59-walk-deep-reads.svg" alt="源码里出现两次的下标，哪一次能省"><span><b>图 434</b>源码里出现两次的下标，哪一次能省<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="59-deep-reads"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-59-deep-reads">收起讲解</button></div><ol id="notes-59-deep-reads">
+<li><strong>同一份比较</strong>　比较从下标三取得五，进入更新和的路径。此时两种代码的部分和都是三。</li>
+<li><strong>先走原程序</strong>　普通数组内容没有变化，第二次使用可以沿用同一个数，不必再取一遍。</li>
+<li><strong>插入一次改写</strong>　右边的程序在条件成立时先写回四。下标和地址都没动，里面的内容却不同了。</li>
+<li><strong>分别加给旧和</strong>　沿实际使用的数分别相加。若右边仍沿用比较时的数，就会漏掉中间的写入。</li>
+<li><strong>回查能否沿用</strong>　左路能重用五的前提在右路已被打破。还要记得这里始终假定读取本身没有特殊作用。</li>
+</ol>
+</div>
+<h3>给共享表示添一列必须留下的证据</h3>
+<p>假定现在有两个源语言前端，都会把一组 32 位整数送给同一个后端。让它们各自翻译「这个数大于零吗」。纸上填三组位型，所有位为零，只有最低位为一，以及所有位全为一。前两组不能帮助我们分辨采用哪一种比较。第三组若按有符号补码理解就是负一，若按无符号理解就是四十二亿九千四百九十六万七千二百九十五。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>传来的位型</th>
+<th>按有符号整数大于零</th>
+<th>按无符号整数大于零</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>00000000</code></td>
+<td>否</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>00000001</code></td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>ffffffff</code></td>
+<td>否</td>
+<td>是</td>
+</tr>
+</tbody>
+</table></div>
+<p>若两种前端都只交给下一层一个 i32 和一个没有写清含义的「大于」，后端拿到的两份输入完全相同，不可能对最后一行同时给出两个正确答案。可以让比较指令本身选择 <code>icmp sgt</code> 或 <code>icmp ugt</code>，也可以先把要求准确改写成等价的其他运算。原先类型名称未必继续保留，区分这两项行为的信息却必须留下来。章首那条取正同样要求按有符号整数选较大者。</p>
+<p>由此再看三个前端、四个目标的算术。若扩充到第四个前端，直接两两对接需另做四处，使用共同表示理想上只需添一套产生这种表示的部件。若新前端引入一种原来没法表达的操作，必须先决定怎样表达它，可能还要让多个目标学会实现它，或者由统一的降低步骤翻译成现有操作。这里省下的是原本重复写的部分。一个新增能力需要触及多少旧部件，要看它能不能由已经讲清的接口说出来。</p>
 </section>
 <section id="s2" data-label="59.2 把“做一次优化”拆成几份职责"><h2>59.2 把“做一次优化”拆成几份职责</h2>
 <p>编译器常把若干有明确输入与作用范围的处理步骤称作遍（pass）。有的计算事实，例如给出循环中的不变量。有的改变程序，例如把满足条件的计算挪到循环外。后者能否复用前者，取决于中间发生过什么。</p>
@@ -119,11 +165,51 @@
 </tbody>
 </table></div>
 <p>比较两张图时，先在左图找一条绕开 A 到达 J 的路，再试着在右图重复一次。消失的这条路正是旧分析结果失效的原因。</p>
-<p><button id="fig-86" class="plate" type="button" data-zoom aria-label="放大插图 · 删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><img width="880" height="460" src="assets/images/59-invalidate.svg" alt="删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><span><b>图 430</b>删除一条分支后刷新支配信息<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-86" class="plate" type="button" data-zoom aria-label="放大插图 · 删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><img width="880" height="460" src="assets/images/59-invalidate.svg" alt="删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><span><b>图 435</b>删除一条分支后刷新支配信息<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>“这个分析必须有”“已有就用”“本次修改以后它仍有效”是三个声明。第一个要求没有时先计算，第二个允许缺席，第三个承诺结果没有过期。若凭空作出第三项承诺，旧事实可能让下一遍错误地移动代码。反之每做一件小事就把所有分析丢弃，虽较保守，编译开销也可能很大。</p>
 <p>把这件事缩成一次具体的安全检查。优化器想在 J 中直接使用 A 刚定义的值。沿旧图从 E 走 B 也能到 J，根本没经过 A，所以不能这样改。删掉 B 以后，再沿新图试走一次，所有到 J 的路径都必须经过 A。若仍查旧支配树，这次会错失机会。反过来，若已经按新图记下 A 支配 J，后来又增加一条绕开 A 的路，继续沿用那条结论就可能读到没有定义的值。回看<a href="30.html">第 30 章的支配定义</a>，关键的“每条路径”始终指眼下这份程序。</p>
 <p>作用范围同样重要。循环遍处理单个循环，函数遍能看见整个函数，模块遍能看见一组定义。涉及相互递归函数时，可以按调用图强连通分量一起处理。适配器负责从较大范围遍历到较小范围。先对函数 F 做完甲、乙两遍再处理 G，与先对所有函数做甲再做乙，可能有不同的缓存局部性，若甲乙依赖跨函数信息，还要重新核实顺序。</p>
 <p>在本书参照的 LLVM 18.1.8 中，常规中端优化使用新遍管理器，传统目标代码生成路径仍大量使用旧管理体系。理解依赖与失效原则比背诵某版流程名单更持久，版本背景可查<a href="https://releases.llvm.org/18.1.8/docs/NewPassManager.html">该版遍管理说明</a>。</p>
+<h3>把失效写成一次可复查的实验</h3>
+<p>在一个临时目录里把下面的手写 IR 存作 <code>diamond.ll</code>。故意让入口的条件已经是真，仍在图上留下两个后继。参数 x 从外面来，使得最终答案不能直接变成一个固定的整数。两处加减用普通固定宽度 IR 运算。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">define</span> <span class="hljs-type">i32</span> <span class="hljs-title">@pick</span>(<span class="hljs-type">i32</span> <span class="hljs-variable">%x</span>) {
+E:
+  <span class="hljs-keyword">br</span> <span class="hljs-type">i1</span> <span class="hljs-keyword">true</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%A</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%B</span>
+A:
+  <span class="hljs-variable">%a</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%x</span><span class="hljs-punctuation">,</span> <span class="hljs-number">5</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%J</span>
+B:
+  <span class="hljs-variable">%b</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">sub</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%x</span><span class="hljs-punctuation">,</span> <span class="hljs-number">3</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%J</span>
+J:
+  <span class="hljs-variable">%v</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-variable">%a</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%A</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%b</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%B</span> ]
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%v</span>
+}</code></pre></div>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>opt -passes=<span class="hljs-string">&#x27;print&lt;domtree&gt;,simplifycfg,print&lt;domtree&gt;,verify&#x27;</span> \
+  -S diamond.ll -o straight.ll</code></pre></div>
+<p>这条 LLVM 18.1.8 命令先打印一次支配树，再做控制流化简，又打印一次，最后核对 IR 结构。打开生成文件以前，先用 x 为 10 的执行独立预测。走 E、A、J，A 给出 15，J 选择 15。B 虽然写着能得到 7 的减法，本次根本不执行。再问第一次打印的支配树里，A 是否已经成为 J 的父亲？</p>
+<p>本次第一棵树有 E 作为根，A、J、B 都是它的直接孩子。询问控制图支配关系时，图中还有一条 E 经 B 到 J 的边序列。仅仅知道条件恒真，和真的把不可达边从图上拿掉，是两件不同的事。第二次打印时，根下面连 A、J 也找不到了。检查 <code>straight.ll</code>，函数体只剩下这一个块。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>E:
+  <span class="hljs-variable">%a</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%x</span><span class="hljs-punctuation">,</span> <span class="hljs-number">5</span>
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%a</span></code></pre></div>
+<p>教材表里为了看清直接支配者如何变化，特意在 E→A→J 停了一下。这个命令继续把直线合成了一块。若另一个步骤还保存着「去 J 上找那条 φ」的要求，套到这份输出上，连要访问的块都不存在。若只依赖函数的形参个数，本次从头到尾都是一项，也没有必要重新发现一次。把修改前后并排放着，才容易说清每条旧结论还能不能用。</p>
+<p>结构检查通过又能回答什么？它可以阻止你留下一个引用已删定义的普通使用，却不能替你检查手工抄写时有没有把 5 换成 6。用 10 做一次输入测试能抓到这一处错误。要证明全部输入，仍需用恒真的分支条件、A 中的同一条加法、J 中必取这个来源三项串起来。本节实测的两份树也没有告诉我们工具内部是原地维护还是废弃后重算。要确认结果已经符合新图，重新沿边检查就是独立的办法。</p>
+<div class="walk" id="walk-59-deep-collapse">
+<h3>从四个块到一个块，旧结论还剩哪几条</h3>
+<p>左边保留原控制边，右边依次画出删边后的中间状态和实际输出。不要对已经不存在的块继续提问。</p>
+<p><button id="map-59-deep-collapse" class="plate" type="button" data-zoom aria-label="放大插图 · 从四个块到一个块，旧结论还剩哪几条"><img width="760" height="404" src="assets/images/59-walk-deep-collapse.svg" alt="从四个块到一个块，旧结论还剩哪几条"><span><b>图 436</b>从四个块到一个块，旧结论还剩哪几条<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="59-deep-collapse"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-59-deep-collapse">收起讲解</button></div><ol id="notes-59-deep-collapse">
+<li><strong>先画原图</strong>　此时只查图上的控制边，J 的直接支配者是 E。实际条件恒真这一点还没有化成删边动作。</li>
+<li><strong>代入常量</strong>　沿真路能到达 J，B 的减法不会为这次返回提供输入。若只查旧图，仍然会看到 B。</li>
+<li><strong>删除不可达的一路</strong>　单独保留三个块来观察，J 的入边只剩 A，原先那条支配结论已经过期。</li>
+<li><strong>把直线合到 E</strong>　本次化简还消掉单输入选择，并把直线接成一个块。原有块名不能再用来查入口。</li>
+<li><strong>另查接口</strong>　形参和可达加法都还在，输入十会交还十五。不同问题可以有不同的失效范围。</li>
+</ol>
+</div>
+<h3>分析该按什么范围付费</h3>
+<p>设处理 F 时，有一项控制图分析需要扫描它的 100 个块，每查一次已经保存的答案只需一个时间单位。先把一次完整计算定为 100 个单位。随后有三次请求。第一次没有记录。第二次以前只改了一条算术的常数。第三次以前真的删掉了一个分支，假设此时重算整图需 80 个单位。若连有无记录的检查也计入，三次都查一次表，只有第一次和第三次重算，合计 <code>3+100+80=183</code>。若第二次也把仍有效的答案扔掉，另多花一百。</p>
+<p>再假设一次增量维护需要 10 个单位，可以在改图时连同所有受影响的记录一起修好。若第三次查询一定到来，这种做法比等到第三次重算省下七十。若第三次查询不再来，原本只需丢掉旧结果，主动维护就多付了十。给一个更接近决策的问题，十次类似改动中只有一次后来还要查。每次都维护，付一百。每次先作废，到需要才重算，只付八十。决定如何保留应同时看改动范围、下一次真的用到的机会和更新证据是否可靠。</p>
+<p>范围还会沿调用传播。假定函数 G 原来只读参数所指的内存，F 依据它的摘要把调用前后的两次读取合并。若有人给 G 新增了一次对同一对象的写，F 自己的语句没改，原来的依据仍然失效。若已经把两次读取合成一次，光擦掉缓存的摘要并不能让被删除的读取自动长回来。可以先在正确的定义和调用关系下重做优化，或在依赖这些事实的代码生效以前安排相应的检查与退路。缓存事实与已经依据它改写过的程序，需要分别处理。</p>
 </section><div class="trial practice workbench" id="invalidate" role="group" aria-labelledby="invalidate-heading" hidden>
   <h3 id="invalidate-heading">改动一条路径，旧答案还能用吗？</h3>
   <div class="bench-setup"></div>
@@ -153,13 +239,87 @@
 <div class="walk" id="walk-59-3">
 <h3>一处调用怎样一步步化成常量</h3>
 <p>只研究调用者里给定四个常量的那一次求和。先假设只见声明，接着逐步补足定义、数组内容和循环次数，看看每一步新能确定什么。</p>
-<p><button id="map-59-3" class="plate" type="button" data-zoom aria-label="放大插图 · 一处调用怎样一步步化成常量"><img width="760" height="404" src="assets/images/59-walk-3.svg" alt="一处调用怎样一步步化成常量"><span><b>图 431</b>一处调用怎样一步步化成常量<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-59-3" class="plate" type="button" data-zoom aria-label="放大插图 · 一处调用怎样一步步化成常量"><img width="760" height="404" src="assets/images/59-walk-3.svg" alt="一处调用怎样一步步化成常量"><span><b>图 437</b>一处调用怎样一步步化成常量<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="59-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-59-3">收起讲解</button></div><ol id="notes-59-3">
 <li><strong>先挡住函数体</strong>　调用者看得见四个初值，仍不知道被调函数怎样使用它们。仅凭函数名不能把调用直接改成 8。</li>
 <li><strong>看见定义并内联</strong>　确认会执行的定义，把调用展开到这里。长度 4 现在和循环测试出现在一起，可以确定执行四轮。</li>
 <li><strong>展开并核对读取</strong>　确认四项仍是已知初值，展开循环后逐一比较。第二和第三项都不会改变部分和。</li>
 <li><strong>沿路径传播</strong>　从零开始，逐步累加留下的贡献。删除不可能走的路径以后，每一步的和都有了确定的数值。</li>
 <li><strong>把结果交回调用点</strong>　第 49 章调用者只检查结果是否等于 8。若其余工作没有可观察效果，它们现在也有机会一起消失。</li>
+</ol>
+</div>
+<h3>把同一个调用者编译两次，只改变它看得到什么</h3>
+<p>下面做一件可以直接翻阅结果的实验。先到本书目录 <code>llvm/fusion</code>，把调用者存到临时目录。第一份输入只给 sumPositive 的声明，第二份把书里的定义放到同一个翻译单元。为了避免宿主平台影响目标选择，两次都指定 AArch64 Linux。无需交叉运行环境，只读 LLVM 18.1.8 生成的 IR。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>work=$(<span class="hljs-built_in">mktemp</span> -d)
+<span class="hljs-built_in">cat</span> &gt; <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/caller.c&quot;</span> &lt;&lt;<span class="hljs-string">&#x27;EOF&#x27;</span>
+int sumPositive(int [], int);
+int fixed(void) {
+    int a[] = {3, -2, 0, 5};
+    <span class="hljs-built_in">return</span> sumPositive(a, 4);
+}
+int <span class="hljs-built_in">test</span>(void) { <span class="hljs-built_in">return</span> fixed() == 8 ? 0 : 1; }
+EOF
+<span class="hljs-built_in">cat</span> examples/sum.c <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/caller.c&quot;</span> &gt; <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/both.c&quot;</span>
+clang -target aarch64-linux-gnu -O2 -fno-discard-value-names \
+  -S -emit-llvm <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/caller.c&quot;</span> -o <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/caller.ll&quot;</span>
+clang -target aarch64-linux-gnu -O2 -fno-discard-value-names \
+  -S -emit-llvm <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/both.c&quot;</span> -o <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/both.ll&quot;</span></code></pre></div>
+<p>先只打开 <code>caller.ll</code> 中 fixed 的定义。能看到 <code>alloca [4 x i32]</code> 和一次把常量内容放进这片区域的复制，随后还有下面两行所示的调用与返回，中间省略了一行结束局部生存期的标记。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%call</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">call</span> <span class="hljs-type">i32</span> <span class="hljs-title">@sumPositive</span>(<span class="hljs-type">ptr</span> noundef nonnull <span class="hljs-variable">%a</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> noundef <span class="hljs-number">4</span>) <span class="hljs-variable">#4</span>
+<span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%call</span></code></pre></div>
+<p>留意两个名字。被传进去的 %a 是那份局部数组的位置，整数 4 直接出现在实参中。尽管两个实参都交代清楚了，光读 <code>int sumPositive(int [], int);</code>，仍可以想象另一个同类型的实现，它只返回数组第一项。对这四项输入，那个实现会给 3。只见声明时，函数名不能排除这种可能。所以第一份 test 里仍有调用、与 8 比较、把比较得到的一位扩展成返回整数的动作。</p>
+<p>在 <code>both.ll</code> 搜索 <code>@fixed(</code> 与 <code>@test(</code>，本次两个函数体分别只剩 <code>ret i32 8</code> 和 <code>ret i32 0</code>。现在搜第三个名字 <code>@sumPositive(</code>，通用定义也还在。它仍有两个参数，内部能找到读取与循环。已知输入的调用能够去掉，和整个函数对将来别的调用还得留着，这两件事可以同时成立。这里改变的是一个翻译单元可见的内容，没有运行链接器，因而实验本身并没有演示一次实际的 LTO 构建。</p>
+<p>再做两个很小的修改，每次从原版独立出发。把最后的 5 换成 6，正数和变 9，test 应交还 1。另一次只把长度从 4 改成 3，数组本身仍有四项，最后那项就不在要求的范围内，fixed 应给 3，test 仍给 1。只测 test 分不出这两处改动，去 fixed 的返回位置再查一次才找得到区别。这个实验解释了为什么前面的测试常要求同时记录最后的结果与某个最早能分辨的中间量。</p>
+<h3>一份文件里，为什么常量旁边又有向量</h3>
+<p>在上述 <code>both.ll</code> 中读通用函数。先找到对 n 是否为正的判断，再在往下走的块里找到 <code>icmp ult i32 %n, 8</code>。能来到这里的 n 已经为正。本次输出中的这个判断把不足八项的情形送去逐项处理。进到 vector.body，看到两条 <code>load &lt;4 x i32&gt;</code>。第一条从当前下标开始，另一条从再往后四项开始。每条交出四个整数，两个向量合起来处理八项，所以更新下标的地方加的是 8。两次加载不表示从同一位置重复取数。</p>
+<p>为了自己核算，把输入加长成十项。下面采用 <code>3,−2,0,5,−1,7,2,0,−4,6</code>。逐项的正贡献是 <code>3,0,0,5,0,7,2,0,0,6</code>，总和是 23。再按这次生成的组织方式打组。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>当前阶段</th>
+<th>左右两份或剩余输入</th>
+<th>本步交出去的内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>两次加载</td>
+<td>(3,−2,0,5) 与 (−1,7,2,0)</td>
+<td>保持原位次</td>
+</tr>
+<tr>
+<td>分别与零取有符号较大者</td>
+<td>(3,0,0,5) 与 (0,7,2,0)</td>
+<td>两份四路贡献</td>
+</tr>
+<tr>
+<td>对应位置相加</td>
+<td>三加零、零加七、零加二、五加零</td>
+<td>(3,7,2,5)</td>
+</tr>
+<tr>
+<td>横向相加</td>
+<td>3 加 7 加 2 加 5</td>
+<td>17</td>
+</tr>
+<tr>
+<td>处理余下两项</td>
+<td>负四不增加，六再加上去</td>
+<td>23</td>
+</tr>
+</tbody>
+</table></div>
+<p>把这一段和<a href="58.html">第 58 章</a>对照。每个下标恰好贡献一次，没有因为同一条机器指令接触多个数就重复算某项。所有贡献非负，任取若干不同项的和都不超过总和，因此通道内部的中间和也不会越过前提给出的上界。若换成浮点数，改变加法组合还得面对舍入顺序，不能直接照此证明。若拿最初四项传给通用函数，按这次 IR 的边本来就不会进入八项的主循环。看见文件中有向量指令，仍要核对这次运行到底有没有走到。</p>
+<div class="walk" id="walk-59-deep-ten">
+<h3>十个输入分两组读，还余几项</h3>
+<p>每个方框横向对应四个通道。先分开去掉负贡献，再把位置相同的两数相加，底下另列未进入这八项的两个数。</p>
+<p><button id="map-59-deep-ten" class="plate" type="button" data-zoom aria-label="放大插图 · 十个输入分两组读，还余几项"><img width="760" height="404" src="assets/images/59-walk-deep-ten.svg" alt="十个输入分两组读，还余几项"><span><b>图 438</b>十个输入分两组读，还余几项<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="59-deep-ten"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-59-deep-ten">收起讲解</button></div><ol id="notes-59-deep-ten">
+<li><strong>先装前八项</strong>　同一轮向量主体取两份四项，第一份从下标零开始，第二份从下标四开始。</li>
+<li><strong>各自取正</strong>　每个位置只和零比较，两个四项向量还是先前的顺序。</li>
+<li><strong>同一位置相加</strong>　第一列是三加零，第二列零加七，第三列零加二，第四列五加零。</li>
+<li><strong>把四项合为一份</strong>　在向量各通道之间再次相加，得到与逐项处理前八项相同的贡献。</li>
+<li><strong>再看末尾两项</strong>　余下两项未曾进过上面的两次加载。负四贡献零，最后的六把十七补到二十三。</li>
 </ol>
 </div></section>
 <section id="s4" data-label="59.4 编译工作可以推迟到何时"><h2>59.4 编译工作可以推迟到何时</h2>
@@ -171,7 +331,7 @@
 <div class="walk" id="walk-59-4">
 <h3>多少次调用能抵回编译成本</h3>
 <p>先为一次即时编译付出 2 毫秒。每次真正用上专门版本可省 50 纳秒，暂不算入口检查。读图时先数能走这条路的次数，再扣掉编译时间。</p>
-<p><button id="map-59-4" class="plate" type="button" data-zoom aria-label="放大插图 · 多少次调用能抵回编译成本"><img width="760" height="404" src="assets/images/59-walk-4.svg" alt="多少次调用能抵回编译成本"><span><b>图 432</b>多少次调用能抵回编译成本<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-59-4" class="plate" type="button" data-zoom aria-label="放大插图 · 多少次调用能抵回编译成本"><img width="760" height="404" src="assets/images/59-walk-4.svg" alt="多少次调用能抵回编译成本"><span><b>图 439</b>多少次调用能抵回编译成本<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="59-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-59-4">收起讲解</button></div><ol id="notes-59-4">
 <li><strong>先换单位</strong>　把编译付出的时间和每次能省的时间换成相同单位。一次花出去的成本，得靠后面很多次调用慢慢抵回。</li>
 <li><strong>先跑两万次</strong>　两万乘五十纳秒是一百万纳秒，折合一毫秒。扣掉一开始的两毫秒，眼下仍然亏一毫秒。</li>
@@ -179,7 +339,87 @@
 <li><strong>再算十万次</strong>　若十万次都适用，一共省五毫秒，扣掉编译还有三毫秒。检查和切换若也花时间，净收益会下降。</li>
 <li><strong>只让两万次适用</strong>　调用总数仍是十万，但只有两万次满足专门版本的长度条件。其余调用没有这笔收益，不能一起乘五十。</li>
 </ol>
-</div></section>
+</div>
+<h3>检查费由谁来付</h3>
+<p>现在给刚才省略的入口判断标上价格。每次进入先花 10 纳秒检查长度，符合条件的调用在随后计算中能省 50 纳秒。没命中的调用继续用原版，检查费不退。一次编译仍要 2 毫秒。下面只讨论编译已发生以后再经过这个入口的十万次调用，先前为了观察热度而走过的次数不算进来。</p>
+<p>把每次调用在纸上画一格，在全部十万格里各划去 10 纳秒。然后只给命中的每格添回 50 纳秒。举例，十万次里有六万次符合长度条件，四万次不符合。每次命中的净节省是 40 纳秒，六万次节省 240 万纳秒。未命中的每次反而多花 10 纳秒，四万次多花 40 万纳秒。两者相抵，剩 200 万纳秒，刚好偿还编译时间。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>实际命中的调用</th>
+<th>计算本身节省</th>
+<th>全部检查</th>
+<th>编译</th>
+<th>净节省</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20000</td>
+<td>1 毫秒</td>
+<td>1 毫秒</td>
+<td>2 毫秒</td>
+<td>负 2 毫秒</td>
+</tr>
+<tr>
+<td>40000</td>
+<td>2 毫秒</td>
+<td>1 毫秒</td>
+<td>2 毫秒</td>
+<td>负 1 毫秒</td>
+</tr>
+<tr>
+<td>60000</td>
+<td>3 毫秒</td>
+<td>1 毫秒</td>
+<td>2 毫秒</td>
+<td>0</td>
+</tr>
+<tr>
+<td>80000</td>
+<td>4 毫秒</td>
+<td>1 毫秒</td>
+<td>2 毫秒</td>
+<td>1 毫秒</td>
+</tr>
+<tr>
+<td>100000</td>
+<td>5 毫秒</td>
+<td>1 毫秒</td>
+<td>2 毫秒</td>
+<td>2 毫秒</td>
+</tr>
+</tbody>
+</table></div>
+<p>把第三行用另一条路再算一遍。十万次检查共 100 万纳秒，先加上编译的 200 万纳秒，合计要抵回 300 万。每命中一次贡献 50，除得六万。一个办法先给不同人群分别算净收益，另一个先收齐总成本再加总收益，结果应相同。不要先把命中的收益改为 40，又把十万次检查全扣一遍，这样就重复扣掉了命中者交过的钱。</p>
+<div class="walk" id="walk-59-deep-hit">
+<h3>十万次都要检查，六万次命中才持平</h3>
+<p>按毫秒把编译和入口检查接成一条成本线，再让不同命中次数产生的收益与同一条线比较。每一小格代表一毫秒。</p>
+<p><button id="map-59-deep-hit" class="plate" type="button" data-zoom aria-label="放大插图 · 十万次都要检查，六万次命中才持平"><img width="760" height="404" src="assets/images/59-walk-deep-hit.svg" alt="十万次都要检查，六万次命中才持平"><span><b>图 440</b>十万次都要检查，六万次命中才持平<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="59-deep-hit"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-59-deep-hit">收起讲解</button></div><ol id="notes-59-deep-hit">
+<li><strong>先付编译费</strong>　横着画出最初的两格。编译工作只做一次，接下来需要由真正命中的调用慢慢补回。</li>
+<li><strong>所有调用再查一次</strong>　每一次都花十纳秒。十万次共一百万纳秒，已有成本再多一格，总数是三毫秒。</li>
+<li><strong>命中四万次</strong>　每次计算省五十纳秒。四万次已经够付编译本身，却没付掉每次调用的检查。</li>
+<li><strong>命中六万次</strong>　六万次合计省下三百万纳秒。与竖着的虚线对齐，说明现在才收回全部投入。</li>
+<li><strong>命中八万次</strong>　入口检查的总次数仍为十万。多出的两万次命中多省一毫秒，这次终于有正收益。</li>
+</ol>
+</div>
+<h3>什么时候调用再多也无济于事</h3>
+<p>设总次数是 N，实际命中 H 次，按纳秒计净节省为 <code>50H−10N−2000000</code>。若以后每五次里总有一次命中，五次检查就用光这次省下的 50，编译成本永远还没开始偿还。若每五次只有一次都不到，继续运行还会在入口检查上越亏越多。反过来，假定十次总有八次命中，每十次先省四百，再扣一百，还剩三百，平均每次能还三十。要偿还两百万，需要六万六千六百六十六又三分之二次的平均贡献。若按完整的十次一组结算，就需要六千六百六十七组。</p>
+<p>现在已观察到过去十万次里有八万次符合条件，是否就该立刻开始编译？把过去那段时间遮住，费用从决定编译时才付出，收益也只能从将来的命中中获得。若程序接下来只运行一千次，全部命中最多也只省四万纳秒的净执行时间，抵不回两百万。若接下来进入另一个阶段，长度四变得极少，过去的画像同样不能兑现。第 4 章讨论编译预算时，要数清一次构建能服务多少次运行。这里需要再问一句，这份新代码准备好以后还剩几次可用的调用。</p>
+<h3>长度四只能保证四项，不能保证结果八</h3>
+<p>把入口判断写成 C，试着找出它究竟放行了哪些数组。假定专门版本与普通版本都接受本书约定的有效输入。这里只写无须动态生成也能表达的选择逻辑。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">sumPositive</span><span class="hljs-params">(<span class="hljs-type">int</span> a[], <span class="hljs-type">int</span> n)</span>;
+<span class="hljs-type">int</span> <span class="hljs-title function_">choose_sum</span><span class="hljs-params">(<span class="hljs-type">int</span> a[], <span class="hljs-type">int</span> n)</span> {
+    <span class="hljs-keyword">if</span> (n != <span class="hljs-number">4</span>) <span class="hljs-keyword">return</span> sumPositive(a, n);
+    <span class="hljs-type">int</span> s = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">4</span>; ++i)
+        <span class="hljs-keyword">if</span> (a[i] &gt; <span class="hljs-number">0</span>) s += a[i];
+    <span class="hljs-keyword">return</span> s;
+}</code></pre></div>
+<p>沿 n 不等于四的边，交给原函数的仍是相同的指针与长度。n 等于四时，约定保证四项可读，内层固定循环按顺序检查下标零到三。每次只添加正数，按第 1 章的证明，出口就是所需的四项正数和。这里可以把固定四轮展开，却没有任何一处保证它们一定为 3、负二、零、5。拿 <code>{1,1,1,1}</code> 就会通过长度判断，正确答案是 4。若想直接返回 8，要从能确定内容的调用环境得到更强的条件，或者把足够的验证也纳入入口和费用。</p>
+<p>还有一个更微妙的错误。若只记住「上次同一根指针、长度也是四，曾算出 8」，下次仍可能得到 9。两次调用之间，调用者可以把最后一项从 5 改成 6。本书约定要求每次求和期间内容稳定，没有要求两次调用之间永远不变。若根据过去的对象状态生成代码，要么证明状态在使用时仍然成立，要么检测变化并转入仍适用的版本。统计上极少遇到的改动，哪怕只出现一次，也能推翻一个对全部调用的正确性承诺。</p>
+</section>
 <section id="s5" data-label="59.5 如果现在要支持一台新机器"><h2>59.5 如果现在要支持一台新机器</h2>
 <p>先从 <code>return 7;</code> 出发，一次只给测试增加一个新要求。这样某一步失败时才能知道该查什么。下表中的正例都需要结果检查，不能只检查编译器返回成功。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -219,12 +459,68 @@
 </tbody>
 </table></div>
 <p>目标描述可以生成寄存器表、指令匹配和编码数据。第 48 章的 <code>0x16c0</code> 能证明给定位域的合成正确，却没有验证函数返回、栈布局、外部调用等能力。遇到不支持的操作，要么有语义正确的展开或辅助调用，要么给出清楚诊断。静默截窄成另一项合法操作最难排查。</p>
+<h3>把「哪里先错」写进验收用例</h3>
+<p>假定新机器上主例偶尔给 3。先别把所有疑点都指向向量指令。只凭这一个结果，至少有几条解释。第一种，调用者只传了长度三。第二种，长度传对了，最后一轮的地址步进错读了第三项的零。第三种，最后一次加法算出了 8，退出边却交还了更新前的 3。要分开它们，挑最便宜的几个观察点。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>观察点</th>
+<th>少传一项</th>
+<th>取错元素</th>
+<th>交错了返回值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>函数收到的长度</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>有没有处理下标三</td>
+<td>没有</td>
+<td>有</td>
+<td>有</td>
+</tr>
+<tr>
+<td>那一次实际读数</td>
+<td>无</td>
+<td>0</td>
+<td>5</td>
+</tr>
+<tr>
+<td>末次加法后的和</td>
+<td>没有处理最后一项</td>
+<td>3</td>
+<td>8</td>
+</tr>
+<tr>
+<td>对外结果</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<p>这份表只假设一次有其中一种错误，未穷尽任何真实故障。好处是每次多观察一处，就能划掉不符合证据的解释。若机器代码已经改成向量，未必存在单独的「最后一轮」指令。可以改查包含下标三的那次加载、对应通道与最终归约。若在某个调用点连整个计算都消失，只剩返回常数，应该回到消失之前核对已知输入和改写条件。调试器里找不到名为 sum 的槽，本身不能说明漏掉了累加。</p>
+<h3>让有限测试尽量挑剔</h3>
+<p>先用一个较小的整数集合枚举短数组。长度从零到六，每格只允许负二、负一、零、一、二。长度 k 时有五的 k 次方种，因为每多一项，先前每个前缀都能再接五种。逐项相加是 <code>1+5+25+125+625+3125+15625=19531</code>。随书<a href="lab.html">实验说明</a>把相应的输入边界和独立核对方式列了出来。短例子一旦失败，往往可以直接带回纸面。</p>
+<p>只用这些输入还不够。上面的 AArch64 通用函数以八项为一次向量主体，枚举到六根本没有进入那条路径。另添七、八、九、十五、十六、十七项，分别让唯一的正数落在一组开头、末端和剩余部分。若十七项全为零，尾部少算一项也能蒙混过去。改成前十六项全零、第十七项是 7，少做一次就会直接从 7 变为 0。若把所有可能边界都改成穷举，十七项已经有五的十七次方份输入。按每一种改写新引入的判断挑选紧邻两侧的样例，往往比盲目把穷举长度加一更有针对性。</p>
+<p>最后分清要交给下一次实验的两类结论。测试覆盖到的每个输入给出本次执行的证据，能抓到与预期不符的行为。对未枚举的合法输入，则要靠每一步有明说的前提与保持条件。通用程序在循环头记住已处理前缀的贡献，向量版把同一批贡献分到多条通道，常量版则已经用固定的四项把这个前缀算完。若改了算术类型、内存约定或目标接口，就从最早使用那个条件的一步重新检查。</p>
 </section>
 <section id="s6" data-label="59.6 一次贯穿全书的自测"><h2>59.6 一次贯穿全书的自测</h2>
 <ol>
 <li><strong>追踪。</strong> 只把数组中的 −2 换成 −7，哪些中间数会变，最终返回值是否变化？若某次编译得到常量 8，能否拿这个机器码版本处理任意数组？</li>
 <li><strong>证明。</strong> 已知函数 G 只有一个调用者 F，能否无条件把 G 内联并删除其对外定义？再列出两项需要检查的事实。</li>
 <li><strong>设计。</strong> 为一种自称更快的向量循环设计五组有区分力的输入，并说明怎样把正确性与速度分开评估。</li>
+<li><strong>接口。</strong> 两个前端把 32 位的「大于零」都变成无符号比较。给出一份能识别错误的输入和一份看不出错误的输入。</li>
+<li><strong>失效。</strong> 在化简后只有 E 的 pick 里，保留原先的「J 有两个前驱」与「函数有一个形参」，哪一条还能回答当前问题？结构检查能证明加数一定为 5 吗？</li>
+<li><strong>实验。</strong> 不改数组，只把 fixed 的实参长度从 4 改成 3。按真实定义算 fixed 与 test，应各得多少？只给声明的版本能否单凭这个 3 算出结果？</li>
+<li><strong>覆盖。</strong> 按本章实际八项一组的输出，长度十七时有几个完整组、几个剩余项？怎样用两次测试区分漏掉整个第二组和只漏掉尾项？</li>
+<li><strong>预算。</strong> 一次编译 2 毫秒，每次入口检查 10 纳秒，命中一次另省 50 纳秒。总调用十五万次，其中七万次命中。净省多少？再增加一万次全部未命中的调用又如何？</li>
+<li><strong>判断。</strong> 只检查 n 为四并且第一项为 3，随后直接返回 8。给出通过条件却使答案出错的最短反例，说明还能保留什么专门化。</li>
+<li><strong>综合。</strong> 一份实现对四项主例和空输入都给出正确结果，却在九项输入上返回 0。第九项为 7，前八项全零。提出两个不同的错误位置和一个能把它们区分开的观察，说明修复后还要核对什么。</li>
 </ol>
 <details>
 <summary>用失效条件检查自己的答案</summary>
@@ -232,6 +528,13 @@
 <li>被读到的位型改变，比较仍为假，取正后仍是 0，最终为 8。若专门化依赖数组值已知，便不能将它冒充对任意输入有效的函数。只有在前提得以保证的调用点才可使用。</li>
 <li>只统计可见的直接调用不足以证明。要看地址是否逃逸、是否向其他模块导出、符号是否可能绑定到不同定义，以及内联时能否保持调用与异常语义。允许内联一个调用点，也未必能删除原定义。</li>
 <li>以四通道为例可用空输入、三项全负、四项正负零混合、五项且只有最后一项为正、较长且地址合法但不在向量边界对齐的数组。先与独立标量实现逐项比较结果，核对读写范围和整数条件。再固定机器、编译参数与输入分布，区分预热与稳定运行，重复计时并汇报波动。</li>
+<li>取位型 <code>ffffffff</code>，作为有符号数是负一，正确比较为假。误按无符号解释却得到真。全零在两种解释下都不大于零，无法发现。只测小的非负整数同样缺少分辨力。</li>
+<li>J 这个块已不在，原来的前驱记录没有当前对象可回答。形参 x 仍保留，个数还是一。把加数换成 6 仍能满足类型、定义使用与控制流结构，须从原来可走的路径和计算内容证明数值相等。</li>
+<li>只取 3、负二、零，正贡献合计 3。比较 3 是否为 8 不成立，test 返回 1。只有声明时知道的是要传一个长度 3，不能把参数的 3 当成函数返回的 3。两者相同只是这一组输入的巧合。</li>
+<li>十七除以八得两组余一。先让下标 15 是唯一的正数 7，再让下标 16 是唯一的正数 7。漏第二组而尾部正确时前一份错、后一份对，只漏尾项则相反。若两份都错，不能再强套这两个单一故障。</li>
+<li>七万次贡献三百五十万纳秒，检查花一百五十万，另有编译两百万，恰好持平。再多一万次没有新增收益，却再付十万纳秒，净损失 0.1 毫秒。把调用总次数都乘五十会明显高估。</li>
+<li><code>{3,0,0,0}</code> 合法且通过两项判断，正确返回 3。既然判断要求四项，不能再缩短长度。可把第一项的贡献固定为 3，再逐个检查另外三项。若第一项的读取是可观察操作，还得核对检查本身是否替代了原有读取。</li>
+<li>一种错误在计算分组后直接退出，漏掉标量余项。另一种已经读到 7 并算出新和，却在退出处交回了完整组的旧和。先查第九项是否真正读到并送入累加，前一种没有，后一种有。修复后既要复查七、八、九以及多组加余项的边界，也要确认没有越过尾端读取，返回值按约定交给调用者。性能另用同等条件比较。</li>
 </ol>
 </details>
 <p>把这段程序从头读到尾，源语言层的“只加正数”最后可能落在一次跳转、一次向量掩码选择，甚至一条返回常量的指令上。每次走到新的表示，都可以先写下同一个检查条件。<strong>处理完前 i 项，已有的贡献恰好等于前 i 项中正数的总和。</strong> 只要知道这句话在当前表示里对应哪些值、哪些边和哪些可观察行为，再陌生的优化也有了可以逐步核对的起点。</p>

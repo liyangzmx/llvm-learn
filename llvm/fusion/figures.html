@@ -74,7 +74,7 @@ figcaption{margin-top:.9rem}
 </select>
 <input id="query" type="search" placeholder="搜索章号、图名或读图提示" aria-label="搜索章号、图名或读图提示">
 <label><input id="gray" type="checkbox">灰度预览</label>
-<output id="count" aria-live="polite">433 幅</output>
+<output id="count" aria-live="polite">441 幅</output>
 <button type="button" id="print">打印选图</button>
 </form>
 <main>
@@ -2635,44 +2635,92 @@ figcaption{margin-top:.9rem}
   <a class="image" href="assets/58-walk-1.svg" title="打开原尺寸 SVG"><img src="assets/58-walk-1.svg" width="760" height="404" alt="四个数各自决定要不要留下"></a>
   <figcaption>对齐地址和通道，四项共 4 × 4 = 16 字节。读入有符号整数，3、−2、0、5。每列各比较一次，真、假、假、真。用条件选数据，3、0、0、5。</figcaption>
 </figure>
-<figure id="fig-58-lanes" data-part="10" data-chapter="58">
+<figure id="fig-58-walk-deep-keep" data-part="10" data-chapter="58">
   <div class="meta"><a href="10-advanced-optimization/58.md">第 58 章　向量化与并行化</a><span>图 427</span></div>
+  <h2>没有新贡献的通道保住哪份数</h2>
+  <a class="image" href="assets/58-walk-deep-keep.svg" title="打开原尺寸 SVG"><img src="assets/58-walk-deep-keep.svg" width="760" height="404" alt="没有新贡献的通道保住哪份数"></a>
+  <figcaption>填上旧和，7、8、9、10。再读一组，3、负二、0、5。比较正负，真、假、假、真。选择增量，3、0、0、5。与旧和合并，10、8、9、15。</figcaption>
+</figure>
+<figure id="fig-58-lanes" data-part="10" data-chapter="58">
+  <div class="meta"><a href="10-advanced-optimization/58.md">第 58 章　向量化与并行化</a><span>图 428</span></div>
   <h2>四路累加再做水平归约</h2>
   <a class="image" href="assets/58-lanes.svg" title="打开原尺寸 SVG"><img src="assets/58-lanes.svg" width="880" height="526" alt="前八个元素分四路归约为 25，再加尾部两项的贡献得到 27"></a>
   <figcaption>前八项分两轮取正数，四路得到 7、7、0、11，合并为 25，最后两个标量补入 2 得到 27。</figcaption>
 </figure>
+<figure id="fig-58-walk-deep-init" data-part="10" data-chapter="58">
+  <div class="meta"><a href="10-advanced-optimization/58.md">第 58 章　向量化与并行化</a><span>图 429</span></div>
+  <h2>总和从五开始，四条路各从多少开始</h2>
+  <a class="image" href="assets/58-walk-deep-init.svg" title="打开原尺寸 SVG"><img src="assets/58-walk-deep-init.svg" width="760" height="404" alt="总和从五开始，四条路各从多少开始"></a>
+  <figcaption>先算四路贡献，7、7、0、11。试着每路放五，12、12、5、16。改为只给首路，12、7、0、11。再把尾部交过来，两种答案相差十五。</figcaption>
+</figure>
 <figure id="fig-58-walk-3" data-part="10" data-chapter="58">
-  <div class="meta"><a href="10-advanced-optimization/58.md">第 58 章　向量化与并行化</a><span>图 428</span></div>
+  <div class="meta"><a href="10-advanced-optimization/58.md">第 58 章　向量化与并行化</a><span>图 430</span></div>
   <h2>提前读四个数，错在第几次写入</h2>
   <a class="image" href="assets/58-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/58-walk-3.svg" width="760" height="404" alt="提前读四个数，错在第几次写入"></a>
   <figcaption>先抄下四个输入，1、10、20、30。写入下标 1，1 + 1 = 2。写入下标 2，上排 3，下排 11。写入下标 3，上排 4，下排 21。完成剩余一项，上排 5，下排 31。</figcaption>
 </figure>
+<figure id="fig-58-walk-deep-four" data-part="10" data-chapter="58">
+  <div class="meta"><a href="10-advanced-optimization/58.md">第 58 章　向量化与并行化</a><span>图 431</span></div>
+  <h2>相距四项的依赖，能一次先读八项吗</h2>
+  <a class="image" href="assets/58-walk-deep-four.svg" title="打开原尺寸 SVG"><img src="assets/58-walk-deep-four.svg" width="760" height="404" alt="相距四项的依赖，能一次先读八项吗"></a>
+  <figcaption>初始十二个零，先读第零至三项。完成第一组，下标四至七得到一。现在再读第二组，拿到四个一。完成第二组，下标八至十一得到二。比较先读八项，末排错误地得到一。</figcaption>
+</figure>
 <figure id="fig-58-wave" data-part="10" data-chapter="58">
-  <div class="meta"><a href="10-advanced-optimization/58.md">第 58 章　向量化与并行化</a><span>图 429</span></div>
+  <div class="meta"><a href="10-advanced-optimization/58.md">第 58 章　向量化与并行化</a><span>图 432</span></div>
   <h2>按对角线启动并行波前</h2>
   <a class="image" href="assets/58-wave.svg" title="打开原尺寸 SVG"><img src="assets/58-wave.svg" width="880" height="516" alt="四乘四网格的七个波前和每一波可并行处理的点数"></a>
   <figcaption>四乘四网格，每点依赖左邻和上邻。坐标和为三的四个点彼此没有依赖，可在上一波完成之后同时计算。</figcaption>
 </figure>
+<figure id="fig-58-walk-deep-wavecost" data-part="10" data-chapter="58">
+  <div class="meta"><a href="10-advanced-optimization/58.md">第 58 章　向量化与并行化</a><span>图 433</span></div>
+  <h2>同一波里只有两只位置，十拍怎样数出来</h2>
+  <a class="image" href="assets/58-walk-deep-wavecost.svg" title="打开原尺寸 SVG"><img src="assets/58-walk-deep-wavecost.svg" width="760" height="404" alt="同一波里只有两只位置，十拍怎样数出来"></a>
+  <figcaption>数各波工作，1、2、3、4、3、2、1。先做头两波，各用一拍。进入长波，第三至第五波各两拍。收完最后两波，总共十拍。加上同步，六个间隔再花六拍。</figcaption>
+</figure>
+<figure id="fig-59-walk-deep-reads" data-part="10" data-chapter="59">
+  <div class="meta"><a href="10-advanced-optimization/59.md">第 59 章　现代编译器的架构与演进</a><span>图 434</span></div>
+  <h2>源码里出现两次的下标，哪一次能省</h2>
+  <a class="image" href="assets/59-walk-deep-reads.svg" title="打开原尺寸 SVG"><img src="assets/59-walk-deep-reads.svg" width="760" height="404" alt="源码里出现两次的下标，哪一次能省"></a>
+  <figcaption>同一份比较，读 5，判断为正。先走原程序，原位置仍然是 5。插入一次改写，另一份把 5 改成 4。分别加给旧和，原版得 8，改后得 7。回查能否沿用，要查位置，也要查内容。</figcaption>
+</figure>
 <figure id="fig-59-invalidate" data-part="10" data-chapter="59">
-  <div class="meta"><a href="10-advanced-optimization/59.md">第 59 章　现代编译器的架构与演进</a><span>图 430</span></div>
+  <div class="meta"><a href="10-advanced-optimization/59.md">第 59 章　现代编译器的架构与演进</a><span>图 435</span></div>
   <h2>删除一条分支后刷新支配信息</h2>
   <a class="image" href="assets/59-invalidate.svg" title="打开原尺寸 SVG"><img src="assets/59-invalidate.svg" width="880" height="460" alt="删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"></a>
   <figcaption>删去不可达分支 B 后，原有两条到 J 的路径只剩经 A 的一条，直接支配者从 E 改为 A。</figcaption>
 </figure>
+<figure id="fig-59-walk-deep-collapse" data-part="10" data-chapter="59">
+  <div class="meta"><a href="10-advanced-optimization/59.md">第 59 章　现代编译器的架构与演进</a><span>图 436</span></div>
+  <h2>从四个块到一个块，旧结论还剩哪几条</h2>
+  <a class="image" href="assets/59-walk-deep-collapse.svg" title="打开原尺寸 SVG"><img src="assets/59-walk-deep-collapse.svg" width="760" height="404" alt="从四个块到一个块，旧结论还剩哪几条"></a>
+  <figcaption>先画原图，经过 A 或 B 都能到 J。代入常量，只会选择 A。删除不可达的一路，现在必经 A。把直线合到 E，输出只剩 E。另查接口，仍接收一个 x。</figcaption>
+</figure>
 <figure id="fig-59-walk-3" data-part="10" data-chapter="59">
-  <div class="meta"><a href="10-advanced-optimization/59.md">第 59 章　现代编译器的架构与演进</a><span>图 431</span></div>
+  <div class="meta"><a href="10-advanced-optimization/59.md">第 59 章　现代编译器的架构与演进</a><span>图 437</span></div>
   <h2>一处调用怎样一步步化成常量</h2>
   <a class="image" href="assets/59-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/59-walk-3.svg" width="760" height="404" alt="一处调用怎样一步步化成常量"></a>
   <figcaption>先挡住函数体，调用结果未知。看见定义并内联，上界固定为 4。展开并核对读取，正、非正、非正、正。沿路径传播，3 → 3 → 3 → 8。把结果交回调用点，8 等于 8，返回 0。</figcaption>
 </figure>
+<figure id="fig-59-walk-deep-ten" data-part="10" data-chapter="59">
+  <div class="meta"><a href="10-advanced-optimization/59.md">第 59 章　现代编译器的架构与演进</a><span>图 438</span></div>
+  <h2>十个输入分两组读，还余几项</h2>
+  <a class="image" href="assets/59-walk-deep-ten.svg" title="打开原尺寸 SVG"><img src="assets/59-walk-deep-ten.svg" width="760" height="404" alt="十个输入分两组读，还余几项"></a>
+  <figcaption>先装前八项，分成两份四项。各自取正，负二与负一改为零。同一位置相加，得到 3、7、2、5。把四项合为一份，前八项合计 17。再看末尾两项，负四、六让结果到 23。</figcaption>
+</figure>
 <figure id="fig-59-walk-4" data-part="10" data-chapter="59">
-  <div class="meta"><a href="10-advanced-optimization/59.md">第 59 章　现代编译器的架构与演进</a><span>图 432</span></div>
+  <div class="meta"><a href="10-advanced-optimization/59.md">第 59 章　现代编译器的架构与演进</a><span>图 439</span></div>
   <h2>多少次调用能抵回编译成本</h2>
   <a class="image" href="assets/59-walk-4.svg" title="打开原尺寸 SVG"><img src="assets/59-walk-4.svg" width="760" height="404" alt="多少次调用能抵回编译成本"></a>
   <figcaption>先换单位，2 毫秒 = 200 万纳秒。先跑两万次，省 1 毫秒，仍多花 1。找到持平的位置，4 万次正好持平。再算十万次，5 − 2 = 3 毫秒。只让两万次适用，净收益回到 −1 毫秒。</figcaption>
 </figure>
+<figure id="fig-59-walk-deep-hit" data-part="10" data-chapter="59">
+  <div class="meta"><a href="10-advanced-optimization/59.md">第 59 章　现代编译器的架构与演进</a><span>图 440</span></div>
+  <h2>十万次都要检查，六万次命中才持平</h2>
+  <a class="image" href="assets/59-walk-deep-hit.svg" title="打开原尺寸 SVG"><img src="assets/59-walk-deep-hit.svg" width="760" height="404" alt="十万次都要检查，六万次命中才持平"></a>
+  <figcaption>先付编译费，固定花 2 毫秒。所有调用再查一次，十万次共花 1 毫秒。命中四万次，省 2，还差 1。命中六万次，省 3，恰好持平。命中八万次，省 4，净省 1。</figcaption>
+</figure>
 <figure id="fig-lab-mask" data-part="ex" data-chapter="实验">
-  <div class="meta"><a href="examples/README.md">从 C 的一个 if 追到 AArch64 的一条 bic</a><span>图 433</span></div>
+  <div class="meta"><a href="examples/README.md">从 C 的一个 if 追到 AArch64 的一条 bic</a><span>图 441</span></div>
   <h2>用算术右移生成符号掩码</h2>
   <a class="image" href="assets/lab-mask.svg" title="打开原尺寸 SVG"><img src="assets/lab-mask.svg" width="880" height="336" alt="正负两个输入如何经过移位、取反和与运算"></a>
   <figcaption>正数右移三十一位成为全零，负数成为全一。取反再按位与得到原非负数或零。</figcaption>

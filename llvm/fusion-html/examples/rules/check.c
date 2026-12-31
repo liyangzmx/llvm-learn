@@ -40,7 +40,13 @@ int main(void) {
     example();
     check(NULL, 0);
     const int ten[] = {3, -2, 0, 5, 4, 7, -1, 6, 2, -9};
+    /* The two 4-lane loads in the guide start at length 8. */
+    assert(positive(ten, 7) == 19);
+    assert(positive(ten, 8) == 25);
     assert(positive(ten, 10) == 27);
+    int twice[16];
+    for (int i = 0; i < 16; ++i) twice[i] = ten[i % 8];
+    assert(positive(twice, 16) == 50);
     check(ten, 10);
     const int items[] = {-2, 0, 3, 5};
     int a[65], cases = 0;
