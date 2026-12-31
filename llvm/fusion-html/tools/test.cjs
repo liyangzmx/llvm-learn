@@ -258,6 +258,42 @@ async function main(){
         }
       })
     }
+    for(const width of [320,390,744,834,1194,1440]){
+      await view(width,844);await open('15.html')
+      await p.evaluate(()=>{
+        const lab=document.getElementById('fold')
+        const get=s=>lab.querySelector(s)
+        const button=i=>get('.practice-choices').children[i]
+        const check=(ok,reason)=>{if(!ok)throw Error('Tree '+reason+' at '+innerWidth)}
+        for(const [example,ids] of [['a+b','1231234'],['b+a','1232145'],['a-b','1231245']]){
+          get('select').value=example
+          get('select').dispatchEvent(new Event('change'))
+          check(!lab.hidden&&get('[data-trial=prev]').disabled,'start')
+          for(let i=0;i<ids.length;i++){
+            check(get('.fold-tree .here text').textContent.startsWith('t'+(i+1)),'order')
+            if(i){
+              button(+ids[i]===1?1:0).click()
+              check(get('.practice-note').innerText.includes(+ids[i]===1?'记录':'当前要找')||
+                get('.practice-note').innerText.includes('登记'),'feedback')
+              get('[data-trial=hint]').click()
+            }
+            button(+ids[i]-1).click()
+            check(lab.scrollWidth<=lab.clientWidth+1,'overflow')
+          }
+          button(0).click()
+          check(get('.practice-note').textContent.includes('t3'),'bad position')
+          button(2).click()
+          check(get('.practice-task').textContent.includes('[8,9)')&&
+                get('.practice-task').textContent.includes(ids[6]+' 个结构号'),'end')
+          check(!!get('.fold-tree .shared')===(ids[6]==='4'),'ordered key')
+          get('[data-trial=prev]').click()
+          get('[data-trial=prev]').click()
+          check(get('.practice-task').innerText.includes('Mul(3,'+ids[5]+')'),'undo')
+          get('[data-trial=reset]').click()
+          check(get('[data-trial=prev]').disabled,'reset')
+        }
+      })
+    }
     await view(390,844);await open('44.html')
     const outcomes=await p.evaluate(()=>{
       const task=document.querySelector('#assign')

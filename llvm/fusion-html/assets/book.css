@@ -296,6 +296,26 @@ mark{background:var(--tint);color:var(--accent)}
  .subset-work svg{max-width:278px}
  #subsets .order-actions button{font-size:15px;padding:0 7px}
 }
+.practice{margin:2em 0}
+.practice select{font:16px var(--mono);background:var(--panel);padding:6px 12px;border-radius:6px;border:1px solid var(--rule);min-height:44px}
+.practice-task{font-weight:650;margin:8px 0}
+.practice-choices,.practice-links{display:flex;gap:6px;flex-wrap:wrap}
+.practice-choices button,.practice-links a{min-height:44px;padding:6px 10px;border-radius:6px;color:var(--teal);background:var(--panel);border:1px solid var(--rule);font-size:15px}
+.practice-choices button:hover,.practice-links a:hover{border-color:var(--accent);color:var(--accent)}
+.practice-note{min-height:3.3em;margin:10px 0;color:var(--muted)}
+.practice-links{margin:-16px 0 24px}
+.practice-links a{display:flex;align-items:center}
+#fold svg{display:block;width:100%;max-width:442px;margin:5px auto}
+.fold-source{display:flex;max-width:442px;margin:12px auto 0;gap:2px;font:600 18px/1.5 var(--mono);text-align:center}
+.fold-source span{flex:1;min-width:0;background:var(--panel);border-radius:4px}
+.fold-source small{display:block;font:13px/1.5 var(--mono)}
+.fold-source .here{background:var(--tint);color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+.fold-tree rect{stroke:var(--muted);stroke-width:1.6px;fill:var(--panel)}
+.fold-tree text{font:16px var(--mono)}
+.fold-tree text:last-child{font-weight:650}
+.fold-tree .here{color:var(--accent)}
+.fold-tree .here rect{fill:var(--tint);stroke:currentColor;stroke-width:3px}
+.fold-tree .shared rect{stroke-dasharray:5 3;stroke-width:2px}
 .trial-options,.trial-options label{display:flex;align-items:center;flex-wrap:wrap}
 .trial-options{gap:0 14px;color:var(--muted)}
 .trial-options label{min-height:44px;gap:6px;color:var(--ink);cursor:pointer}

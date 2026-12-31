@@ -1,0 +1,32 @@
+<div class="trial practice" id="fold" role="group" aria-labelledby="fold-heading" hidden>
+  <h3 id="fold-heading">两次出现，该领几个编号？</h3>
+  <label>右边改成
+    <select aria-label="乘号右边的表达式">
+      <option value="a+b">a + b</option>
+      <option value="b+a">b + a</option>
+      <option value="a-b">a − b</option>
+    </select>
+  </label>
+  <div class="fold-source" aria-label="字符与从零开始的偏移"></div>
+  <svg viewBox="0 0 360 198" role="img" aria-labelledby="fold-title fold-desc">
+    <title id="fold-title">按后序给七处表达式填写结构号</title>
+    <desc id="fold-desc">下层的四个名字分成两对，各自构成一个二元运算，最后相乘。粗框标记当前的位置。</desc>
+    <g fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M166 52V58Q166 66 158 66H98Q90 66 90 74V78"/>
+      <path d="M194 52V58Q194 66 202 66H262Q270 66 270 74V78"/>
+      <path d="M76 122V127Q76 135 68 135H53Q45 135 45 143V148"/>
+      <path d="M104 122V127Q104 135 112 135H127Q135 135 135 143V148"/>
+      <path d="M256 122V127Q256 135 248 135H233Q225 135 225 143V148"/>
+      <path d="M284 122V127Q284 135 292 135H307Q315 135 315 143V148"/>
+    </g>
+    <g class="fold-tree" text-anchor="middle" fill="currentColor"></g>
+  </svg>
+  <div class="practice-task" aria-live="polite"></div>
+  <div class="practice-choices" role="group" aria-label="选择结构号或字符位置"></div>
+  <div class="practice-note" role="status" aria-atomic="true"></div>
+  <div class="order-actions">
+    <button type="button" data-trial="reset">重来</button>
+    <button type="button" data-trial="prev">上一步</button>
+    <button type="button" data-trial="hint">提示</button>
+  </div>
+</div>

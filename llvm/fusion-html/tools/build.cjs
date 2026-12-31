@@ -146,9 +146,16 @@ ${['assets/search.js','assets/book.js',...scripts].map(s=>`<script defer src="${
 </html>`
 }
 const navChapter=(c,d)=>c?`<a href="${c.href}"><small>${d} · 第 ${+c.id} 章</small><strong>${c.title}</strong></a>`:'<a href="index.html#contents">回到全书目录</a>'
+// Each lab is a sibling of its section, so the slideshow stays readable on paper.
+const labs={
+  '01':{section:'s4',id:'read-order',label:'先查还是先读'},
+  '07':{section:'s5',id:'subsets',label:'亲手填 DFA 表'},
+  '15':{section:'s4',id:'fold',label:'给语法树编结构号'},
+  '44':{section:'s0',id:'assign',label:'自己分配寄存器',template:'register'}
+}
 function article(item){
   const {file,id,part,title,href,demo}=item, chapter=!!part
-  const source=read(file)
+  const source=read(file),lab=labs[id]
   const content=chapter?source.split('\n').slice(4).join('\n').split(/\n---\s*\n\[/)[0]:source.replace(/^# .+\n+/,'').replace(/^\[.*?\n\n/,'')
   if(chapter)assert.ok(source.split('\n')[2].includes('[全书目录]') && content && !content.includes('[全书目录]'),file+' navigation')
   const env={file,id}, meta=[], blocks=content.split(/(?=^## )/m).map((raw,i)=>{
@@ -166,17 +173,9 @@ function article(item){
       return `<div class="walk" id="walk-${key}">${inside.replace('<ol>',control+'<ol id="notes-'+key+'">')}</div>`
     })
     let trial=''
-    if(id==='01'&&key==='s4'){
-      trial=fs.readFileSync(path.join(__dirname,'read-order.html'),'utf8')
-      meta.push(['read-order','试一试 · 先查还是先读'])
-    }
-    if(id==='07'&&key==='s5'){
-      trial=fs.readFileSync(path.join(__dirname,'subsets.html'),'utf8')
-      meta.push(['subsets','试一试 · 亲手填 DFA 表'])
-    }
-    if(id==='44'&&key==='s0'){
-      trial=fs.readFileSync(path.join(__dirname,'register.html'),'utf8')
-      meta.push(['assign','试一试 · 自己分配寄存器'])
+    if(lab&&key===lab.section){
+      trial=fs.readFileSync(path.join(__dirname,(lab.template||lab.id)+'.html'),'utf8')
+      meta.push([lab.id,'试一试 · '+lab.label])
     }
     let demoBlock=''
     if(demo && label.startsWith(+id+'.'+demo+' ')){
@@ -205,8 +204,10 @@ function article(item){
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="${github+file}">原稿 ↗</a></div></aside>
     </div>`
   const scripts=local.length?['assets/draw.js']:[]
-  if(id==='01')scripts.push('assets/read-order.js')
-  if(id==='07')scripts.push('assets/subsets.js')
+  if(lab){
+    assert.ok(blocks.includes('id="'+lab.id+'"'),file+' lab')
+    if(!lab.template)scripts.push('assets/'+lab.id+'.js')
+  }
   if(demo)scripts.push('assets/demos/'+id+'.js')
   write(href,frame((chapter?`第 ${+id} 章　`:'')+title,body,chapter?'book':id,scripts))
 }
@@ -260,7 +261,11 @@ const directory=parts.map(p=>{
   ).join('')}</details>`
 }).join('')
 const library=`<section class="walk-list" id="walks"><h2>逐步图解</h2><p>点图名回到正文，点步数开始放映。共 ${walks.size} 幅。</p>${directory}</section>`
-write('demos.html',frame('互动演示',`<div class="wrap">${lead('互动演示','选一幅图进入放映。左右滑动或按方向键逐步推演，空格键控制播放，Esc 返回正文。还可以<a href="#walks">按篇找逐步图解</a>。想自己动手，试试<a href="01.html#read-order">比较两种读取次序</a>、<a href="07.html#subsets">从 NFA 填出 DFA 表</a>或<a href="44.html#assign">给加法选一只寄存器</a>。')}<div class="tiles">${demoCards}</div>${library}</div>`,'demos'))
+const practiceLinks=chapters.filter(c=>labs[c.id]).map(c=>{
+  const {id,label}=labs[c.id]
+  return `<a href="${c.href}#${id}">${c.id}　${label}</a>`
+}).join('')
+write('demos.html',frame('互动演示',`<div class="wrap">${lead('互动演示','选一幅图进入放映。左右滑动或按方向键逐步推演，空格键控制播放，Esc 返回正文。还可以<a href="#walks">按篇找逐步图解</a>。下面几项可以自己动手做。')}<nav class="practice-links" aria-label="动手练习">${practiceLinks}</nav><div class="tiles">${demoCards}</div>${library}</div>`,'demos'))
 const gallery=illustrations.map(i=>`<figure data-ch="${i.chapter}"><button type="button" data-zoom aria-label="放大 · ${i.title}"><img loading="lazy" src="${i.url}" alt="${esc(i.alt)}"></button><figcaption><a href="${specials[i.file]}#${i.anchor}">${i.chapter==='lab'?'实验':'第 '+Number(i.chapter)+' 章'}　${i.title} ${icon('next')}</a></figcaption></figure>`).join('\n')
 write('figures.html',frame('插图册',`<div class="wrap">${lead('插图册','点图放大查看，点图名回到对应段落。')}
 <div class="gallery-tools"><input type="search" placeholder="搜索章号或图名" aria-label="搜索章号或图名"><label><input type="checkbox"> 灰度预览</label><output>${illustrations.length} 幅</output><button data-print>打印选图</button></div><div class="gallery">${gallery}</div></div>`,'figures'))
