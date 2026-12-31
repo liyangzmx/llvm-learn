@@ -294,6 +294,131 @@ async function main(){
         }
       })
     }
+    for(const width of [320,390,744,834,1194,1440]){
+      await view(width,844);await open('16.html')
+      await p.evaluate(()=>{
+        const lab=document.getElementById('attributes')
+        const get=s=>lab.querySelector(s)
+        const cell=k=>get('[data-attr='+k+']')
+        const value=k=>cell(k).firstElementChild.textContent
+        const pick=keys=>{for(const k of keys)cell(k).click()}
+        const action=name=>get('[data-trial='+name+']').click()
+        const order=()=>get('.attr-order div').textContent
+        const message=()=>get('.practice-note').textContent
+        const check=(ok,why)=>{if(!ok)throw Error('Attributes '+why+' at '+innerWidth+' '+order()+' '+message())}
+        const fits=()=>check([lab,...lab.querySelectorAll('button')].every(el=>
+          el.scrollWidth<=el.clientWidth+1),'overflow')
+        const change=example=>{
+          get('select').value=example
+          get('select').dispatchEvent(new Event('change'))
+          check(!order()&&get('[data-trial=prev]').disabled&&value('E')==='E = ?','switch')
+        }
+        check(!lab.hidden&&lab.querySelectorAll('[data-attr]').length===7,'mount')
+        change('12-15-4')
+        pick('D')
+        check(!order()&&message().includes('A、B')&&value('D')==='D = ?','two missing')
+        fits()
+        pick('BBAD')
+        check(order()==='BAD'&&value('D')==='D = −3','no duplicates')
+        pick('E')
+        check(order()==='BAD'&&message().includes('还缺 C')&&cell('C').dataset.mark==='missing','one missing')
+        action('hint')
+        check(order()==='BAD'&&message().includes('C、F')&&cell('F').dataset.mark==='ready','hint')
+        pick('F')
+        action('prev')
+        check(order()==='BAD'&&value('F')==='F = ?'&&!cell('C').dataset.mark,'undo')
+        pick('CEG')
+        check(order()==='BADCE'&&message().includes('还缺 F'),'count blocked')
+        pick('FG')
+        check(order()==='BADCEFG'&&value('E')==='E = −7'&&value('G')==='G = 2','first result')
+        check(get('[data-trial=hint]').disabled&&get('.practice-task').textContent.includes('2 次'),'done')
+        fits()
+        action('prev')
+        check(order()==='BADCEF'&&value('G')==='G = ?'&&!get('[data-trial=hint]').disabled,'resume')
+        change('12-10-9')
+        pick('CABDF')
+        check(value('D')==='D = 2'&&value('F')==='F = 0','zero is known')
+        pick('G')
+        check(order()==='CABDF'&&message().includes('还缺 E'),'still waiting')
+        pick('EG')
+        check(order()==='CABDFEG'&&value('E')==='E = −7'&&value('G')==='G = 1','second result')
+        fits()
+        action('reset')
+        check(!order()&&get('[data-trial=prev]').disabled&&value('F')==='F = ?','reset')
+        pick('B')
+        check(value('B')==='B = 10','reset retains expression')
+        change('12-15-4')
+        fits()
+      })
+    }
+    for(const width of [320,390,744,834,1194,1440]){
+      await view(width,844);await open('17.html')
+      await p.evaluate(()=>{
+        const lab=document.getElementById('versions')
+        const get=s=>lab.querySelector(s),note=()=>get('.practice-note')
+        const assert=(ok,why)=>{if(!ok)throw Error('Versions '+why+' at '+innerWidth)}
+        const card=k=>get('[data-card='+k+']')
+        const pick=k=>card(k).click()
+        const look=k=>get('[data-lookup='+k+']')
+        const action=k=>get('[data-trial='+k+']').click()
+        const cells=k=>Array.from(look(k).closest('tr').cells,c=>c.textContent)
+        const check=state=>{
+          action('check')
+          assert(note().dataset.state===state,'check '+note().textContent)
+          assert(lab.scrollWidth<=lab.clientWidth+1,'overflow')
+        }
+        const old={a:'A₀ · 2',m:'M · 1',z:'Z · 3'}
+        assert(!lab.hidden&&get('select').value==='a','start')
+        for(const [target,newDecl] of [['a','A₁'],['z','Z₁'],['m','M₁']]){
+          get('select').value=target
+          get('select').dispatchEvent(new Event('change'))
+          assert(get('[data-trial=prev]').disabled,'clear history')
+          for(const k of 'maz')assert(cells(k)[2]===old[k],'initial table '+k)
+          check('error')
+          assert(note().textContent.includes('共用'),'missing target')
+          action('hint')
+          assert(note().textContent.includes(newDecl),'hint')
+          const other=target==='a'?'z':'a'
+          pick(target)
+          if(target!=='m'){
+            check('error')
+            assert(cells(target)[2]===old[target]&&note().textContent.includes('接上'),'unreachable leaf')
+            action('hint')
+            assert(note().textContent.includes('根 m'),'root hint')
+            pick('m')
+          }
+          check('ok')
+          pick(other)
+          check('error')
+          assert(note().textContent.includes('少做'),'extra copy')
+          action('prev')
+          check('ok')
+          for(const k of 'maz'){
+            const answer=k===target?newDecl+' · 4':k==='m'?'M · 5':old[k]
+            assert(cells(k)[1]===old[k]&&cells(k)[2]===answer,'lookup '+target+'/'+k)
+            look(k).click()
+            assert(look(k).getAttribute('aria-pressed')==='true','route '+k)
+            const path=get('.versions-route').children[1].textContent
+            assert(path.endsWith(answer.slice(-1)),'path '+path)
+          }
+          action('prev')
+          check('error')
+          assert(cells(target)[2]===old[target],'undo')
+          action('reset')
+          assert(get('select').value===target&&get('[data-trial=prev]').disabled,'reset')
+          pick(other)
+          pick(other)
+          assert(card(other).getAttribute('aria-pressed')==='false','toggle')
+          action('prev')
+          assert(card(other).getAttribute('aria-pressed')==='true','undo toggle')
+        }
+        action('reset')
+        for(const b of lab.querySelectorAll('select,button')){
+          const r=b.getBoundingClientRect()
+          assert(r.height>=44&&r.width>=44,'touch size '+b.textContent)
+        }
+      })
+    }
     await view(390,844);await open('44.html')
     const outcomes=await p.evaluate(()=>{
       const task=document.querySelector('#assign')

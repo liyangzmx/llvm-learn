@@ -151,6 +151,8 @@ const labs={
   '01':{section:'s4',id:'read-order',label:'先查还是先读'},
   '07':{section:'s5',id:'subsets',label:'亲手填 DFA 表'},
   '15':{section:'s4',id:'fold',label:'给语法树编结构号'},
+  '16':{section:'s2',id:'attributes',label:'排出属性求值顺序'},
+  '17':{section:'s3',id:'versions',label:'复制符号表路径'},
   '44':{section:'s0',id:'assign',label:'自己分配寄存器',template:'register'}
 }
 function article(item){
