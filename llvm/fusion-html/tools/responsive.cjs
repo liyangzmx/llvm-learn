@@ -1,5 +1,5 @@
 // Offline touch and desktop layouts. Use the same local Chrome as test.cjs.
-const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path')
+const assert=require('node:assert/strict'), path=require('node:path')
 const {pathToFileURL}=require('node:url')
 const root=path.resolve(__dirname,'..')
 const sizes=[[320,568],[568,320],[375,667],[667,375],[390,844],[844,390],[540,840],
@@ -93,8 +93,9 @@ async function main(){
     assert.equal(await font(),wideFont)
     await view(390,844)
     let steps=0
-    for(const script of fs.readdirSync(path.join(root,'assets/demos')).filter(f=>f.endsWith('.js'))){
-      await open(script.slice(0,-3),'#play')
+    for(const {id,play,anchor} of require('./demos.cjs').catalogue()){
+      await open(id,'#'+play)
+      await p.waitForSelector('#stage #'+anchor)
       const result=await p.evaluate(()=>{
         const q=s=>document.querySelector('#stage '+s), picker=q('.case-picker select'),input=q('input')
         let n=0
@@ -133,6 +134,8 @@ async function main(){
     await open('08','#play-08-1-dfa')
     await p.waitForSelector('#stage [id="v08-1-dfas-title"]')
     assert.deepEqual(await plot(),['1','0 0 400 426'])
+    await open('08','#play-thompson')
+    await p.waitForSelector('#stage #demo-thompson')
     await open('08','#play')
     await p.waitForSelector('#stage #demo')
     await open('08','#walk-08-1-dfa')

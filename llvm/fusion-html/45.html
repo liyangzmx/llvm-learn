@@ -14,6 +14,7 @@
 <script defer src="assets/steps.js"></script>
 <script defer src="assets/labs/paper.js"></script>
 <script defer src="assets/labs/color.js"></script>
+<script defer src="assets/demo-art.js"></script>
 <script defer src="assets/demos/45.js"></script>
 </head>
 <body>
@@ -521,7 +522,7 @@
 <h3>换一个牺牲对象，数数是否真的解了围</h3>
 <p>仍坚持原指令次序，若改为先将 a 写到栈槽，再算 b，c 一直放着。此时 c 在 R0，b 在 R1，马上该算 a 加 b。为了拿回 a，又要挤走 c 或 b。若挤走 b，刚要计算的另一个输入反而没了。若挤走 c，就还得为它安排一次保存与恢复。写回 a 本身没把关键时刻的三个需求分开。</p>
 <p>若改存 b，情况类似，下一条加法立刻就要它。挑 c 的关键在于它的下一次使用落在压力最高的那条加法之后。把覆盖三角形的点任意删一个，余下的抽象图都能涂成两色。真正的机器上还要看把这个点搬进搬出时新造出的需求。这一步把图上的删除试探变成了对具体指令次序的判断。</p>
-<div id="demo" class="demo"></div></section>
+<div id="demo" class="demo" data-script="45"></div></section>
 <section id="s5" data-label="45.5 哪个值值得保留在寄存器里"><h2>45.5 哪个值值得保留在寄存器里</h2>
 <p>假设两个候选点都能缓解当前的压力。v 在进入循环时定义一次，在退出时读一次。w 在循环内每轮定义、使用各一次，预计执行 100 轮。若简单地在每次定义后写回、每次使用前读入，v 多两次访存，w 可能多两百次。静态代码里它们各有一次定义和一次使用。</p>
 <p>一个粗略的评分是</p>

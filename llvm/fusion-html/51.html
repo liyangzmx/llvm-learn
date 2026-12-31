@@ -14,6 +14,7 @@
 <script defer src="assets/steps.js"></script>
 <script defer src="assets/labs/paper.js"></script>
 <script defer src="assets/labs/forward.js"></script>
+<script defer src="assets/demo-art.js"></script>
 <script defer src="assets/demos/51.js"></script>
 </head>
 <body>
@@ -304,7 +305,7 @@
 <h3>半区大小怎样影响连续分配</h3>
 <p>仍按旧例，每轮回收后存活 64 字节，每个半区 80 字节。假设再申请的都是八字节小对象，下一次回收时这些新对象都已不可达，长期存活的那批维持 64。一次回收后只能发两次小分配，第三次又会触发回收。每复制 64 字节只换来 16 字节新分配空间，平均每分配一个字节要摊四个字节的复制量。若把半区改为 128，同样的存活量让出 64，平均降为一个字节的复制量。</p>
 <p>一般地，设半区容量为 H，稳定的存活量为 L，先忽略对齐和无法用尽的尾部。两次回收之间约能分出 H 减 L 个字节，单看复制量，每个新分配字节分摊 <code>L/(H-L)</code>。当 L 越来越接近 H，这个数急剧上升。若 L 等于 H，分母为零，根本没有下一次分配空间，不能再用平均数掩盖失败。扩大半区会多占预留空间，降低复制频率也不等于单次暂停一定变短。要搬的存活字节和要改写的引用仍然在那里。</p>
-<div id="demo" class="demo"></div></section><div class="trial practice workbench" id="forward" role="group" aria-labelledby="forward-heading" hidden>
+<div id="demo" class="demo" data-script="51"></div></section><div class="trial practice workbench" id="forward" role="group" aria-labelledby="forward-heading" hidden>
   <h3 id="forward-heading">边复制边排队，遇到环还能停吗？</h3>
   <div class="bench-setup"></div>
   <div class="bench-picture"></div>

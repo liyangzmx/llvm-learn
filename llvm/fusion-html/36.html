@@ -14,6 +14,7 @@
 <script defer src="assets/steps.js"></script>
 <script defer src="assets/labs/paper.js"></script>
 <script defer src="assets/labs/sccp.js"></script>
+<script defer src="assets/demo-art.js"></script>
 <script defer src="assets/demos/36.js"></script>
 </head>
 <body>
@@ -311,7 +312,7 @@ S: return 0</code></pre></div>
 <p>限定本章这套教学指令，值都已初始化，算术按选定的位宽和规则正确计算，没有未定义的操作，外部输入用顶或已证实的常量描述。假定工作表已处理完，所有受影响的使用者都与最终操作数核对过。任选一次执行，只拿走到某个位置为止的有限前缀，即使程序之后不结束也无妨。</p>
 <p>起点已标记，形参的记录包含实际传入的数。假设前面的每一步都被记录覆盖。普通运算若凭常量折叠，输入一定就是那些常量，因此输出也相符。若给出多，自然包含实际结果。走到 φ 时，实际来的边已经有标记，所取的那一个数就在合并的证据中。遇到条件，若记录为某个确定的真假，执行就走被选择的边。若记录为多，两边都已标。记录若仍为空，说明前面的已执行计算至少有一个还未被正确覆盖，与假定冲突。</p>
 <p>一步接一步，实际前缀总被覆盖。所以稳定以后可以删掉没有被标记的边，对已覆盖位置用唯一常量替换。反方向却不能保证。一次记录成多之后分出的两条边，可能只有其中一条能与更早的输入约束同时满足。用「可能执行」作标记，就是有意把无法排除的情况也保留下来。</p>
-<div id="demo" class="demo"></div></section><div class="trial practice workbench" id="sccp" role="group" aria-labelledby="sccp-heading" hidden>
+<div id="demo" class="demo" data-script="36"></div></section><div class="trial practice workbench" id="sccp" role="group" aria-labelledby="sccp-heading" hidden>
   <h3 id="sccp-heading">先标边，再给 φ 填常量</h3>
   <div class="bench-setup"></div>
   <div class="bench-picture"></div>

@@ -12,6 +12,7 @@
 <script defer src="assets/book.js"></script>
 <script defer src="assets/draw.js"></script>
 <script defer src="assets/versions.js"></script>
+<script defer src="assets/demo-art.js"></script>
 <script defer src="assets/demos/17.js"></script>
 </head>
 <body>
@@ -496,7 +497,7 @@ lookup(name):
 <p>还可以把撤销信息藏到散列表自己的桶链中。设名字 x、y 碰巧散列到同一桶，插入总在链首。按上表登记后，链从头到尾依次是内层 x、外层 y、外层 x。查 y 要跳过第一个键，不能把桶首直接当答案。退出内层时，按登记逆序删除，内层 x 确实是桶首，弹掉即可。若想不按次序直接删除外层 y，仍照搬“删桶首”就会误删内层 x。这个常数时间撤销技巧依赖严格的后进先出，与散列函数是否完美无关。</p>
 <p>用前一节四个桶的编号再算一次。外层 m、a、z 依次登记，桶 1 是 <code>a A₀ → m M</code>，桶 2 是 <code>z Z</code>。这次另开一个练习块，在同一层先后声明 a 和 q，两个新名字的记录也都进入桶 1。此时从头到尾是 <code>q Q → a A₁ → a A₀ → m M</code>。查 a 先跳过 q，第一条相等的记录就拿到 A₁。退出必须先弹 q，再弹内层 a。若只记“这个块碰过桶 1”，退块时只弹一次，桶 1 的第一项就是那条本该撤销的内层 a。</p>
 <p>沿登记顺序总在桶首插入，可以证明每个桶里保留的是所有尚未退出的登记中，落到这里的那些记录的逆序。撤销全局最后一条登记时，这条记录在自己的桶里当然也排第一。因此在这项约定下，拿走桶首恰好撤销该登记。再对剩下的记录重复同一步即可。决定采用这种办法以前先问自己，所需的是一条可以依次撤回的行进路线，还是许多处需要同时保留的环境。两者得到的绑定应当一样，留在内存里的证据并不相同。</p>
-<div id="demo" class="demo"></div></section><div class="trial practice" id="versions" role="group" aria-labelledby="versions-heading" hidden>
+<div id="demo" class="demo" data-script="17"></div></section><div class="trial practice" id="versions" role="group" aria-labelledby="versions-heading" hidden>
   <h3 id="versions-heading">换一条绑定，最少复制几张卡？</h3>
   <div class="versions-setup">
     <label>内层遮蔽

@@ -14,6 +14,7 @@
 <script defer src="assets/steps.js"></script>
 <script defer src="assets/labs/paper.js"></script>
 <script defer src="assets/labs/phi-edge.js"></script>
+<script defer src="assets/demo-art.js"></script>
 <script defer src="assets/demos/32.js"></script>
 </head>
 <body>
@@ -467,7 +468,7 @@ b = φ([9, E], [a, L])</code></pre></div>
 <h3>按执行次数清点工作</h3>
 <p>把正数的个数记作 p。每读一个元素，都会走一次 T，再走一次 L，其中恰有 p 次还要顺路去 P。H 还要做最后一次失败的比较。于是 H 的两条 φ 各被取值 n 加一次，L 的一条共 n 次，合计 <code>3n + 2</code> 次。四项主例有两项正数，共选择十四次，算术加法中给下标加一做四次，给和加上正数做两次。静态文件里写着三条 φ 和两条 add，这两个数字没有随 n 增长。</p>
 <p>若只计数组读取，恰为 n 次。每项前后做的操作数有一个与 n 无关的上界，加上固定的入口和退出动作，按逐条解释这段 IR 的模型，运行步数随 n 线性增长。手算时若保留整张轨迹，需要 n 加一行。只为得出答案，可以让上一轮纸条在交完 next、carry 后回收，所需额外的整数格数是常量。这里数 φ 的选择只是读懂 IR 的办法，不等于机器必定发射十四条独立复制指令。</p>
-<div id="demo" class="demo"></div></section><div class="trial practice workbench" id="phi-edge" role="group" aria-labelledby="phi-edge-heading" hidden>
+<div id="demo" class="demo" data-script="32"></div></section><div class="trial practice workbench" id="phi-edge" role="group" aria-labelledby="phi-edge-heading" hidden>
   <h3 id="phi-edge-heading">走过哪条边，就拿哪份值</h3>
   <div class="bench-setup"></div>
   <div class="bench-picture"></div>

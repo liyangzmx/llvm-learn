@@ -14,6 +14,7 @@
 <script defer src="assets/steps.js"></script>
 <script defer src="assets/labs/paper.js"></script>
 <script defer src="assets/labs/cache.js"></script>
+<script defer src="assets/demo-art.js"></script>
 <script defer src="assets/demos/55.js"></script>
 </head>
 <body>
@@ -232,7 +233,7 @@ t=\lfloor b/8\rfloor.</annotation></semantics></math></span><span class="katex-h
 <h3>某个组挤不下时，改一处距离有什么用</h3>
 <p>让三份数据原来分别在地址零、一百二十八、二百五十六。最容易想到的是增加总容量。若布局可改，把第三份往后挪十六字节，逻辑内容不变，地址变为二百七十二，对应块十七、组一。它现在能与另外两份同时留下，组零只须容纳零和八。这个思路叫填充，在原本相邻的有效内容之间补出不参与计算的空间，改变后面访问的映射。</p>
 <p>这里改变地址只是教学安排。实际代码若把对象放在编译器无权改变的外部布局中，就不能擅自挪字段。若数组步长已经写入别的模块，修改布局还要让所有使用者一致。即便允许修改，白白增加的空间也可能使别处碰到更多缓存行或页。必须把原来反复冲突的请求和新增加的请求放在一张表里比较，不能把「加一点空隙」当作适合所有输入的规则。</p>
-<div id="demo" class="demo"></div></section><div class="trial practice workbench" id="cache" role="group" aria-labelledby="cache-heading" hidden>
+<div id="demo" class="demo" data-script="55"></div></section><div class="trial practice workbench" id="cache" role="group" aria-labelledby="cache-heading" hidden>
   <h3 id="cache-heading">哪一块会被挤走？</h3>
   <div class="bench-setup"></div>
   <div class="bench-picture"></div>

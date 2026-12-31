@@ -14,6 +14,7 @@
 <script defer src="assets/steps.js"></script>
 <script defer src="assets/labs/paper.js"></script>
 <script defer src="assets/labs/bytes.js"></script>
+<script defer src="assets/demo-art.js"></script>
 <script defer src="assets/demos/40.js"></script>
 </head>
 <body>
@@ -391,7 +392,7 @@ done:   MOV    R0,s
 <h3>还有一个看不见名字的操作数</h3>
 <p>用 <code>{-2,5}</code> 专门检查条件标志。第一轮 <code>subs</code> 把二减到一，因结果非零，记录是否为零的 Z 位为零。<code>bic</code> 过滤后得到零，<code>add</code> 得到的和也为零，这两条写法都保留了前面的 Z。于是 <code>b.ne</code> 见 Z 为零，继续。第二轮剩余数减到零，Z 变一，累加后和为五，分支仍按 Z 决定退出。若把加法换成同时写标志的 <code>adds</code>，第一轮会依据零和错误退出。</p>
 <p>分析机器指令时，标志这种没有写在逗号两侧的资源也必须记成读与写。即使候选调度只交换两条看起来操作了不同通用寄存器的指令，也要问它们之间有没有这种隐含的传递。第 43 章安排指令先后时，不能只把显式名字连成依赖边。</p>
-<div id="demo" class="demo"></div></section>
+<div id="demo" class="demo" data-script="40"></div></section>
 <section id="s3" data-label="40.3 代码生成器如何知道哪里有最新值"><h2>40.3 代码生成器如何知道哪里有最新值</h2>
 <p>暂时只看直线段 <code>u=x+y; z=u+y;</code>。假定 x、y 起初只在内存，u 是不再使用的临时值，z 必须在出口写回。分配器可用 R0、R1。生成第一条加法前先加载 x 和 y。</p>
 <div class="table-wrap" tabindex="0"><table>

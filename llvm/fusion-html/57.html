@@ -14,6 +14,7 @@
 <script defer src="assets/steps.js"></script>
 <script defer src="assets/labs/paper.js"></script>
 <script defer src="assets/labs/order.js"></script>
+<script defer src="assets/demo-art.js"></script>
 <script defer src="assets/demos/57.js"></script>
 </head>
 <body>
@@ -464,7 +465,7 @@ lli fast.ll
   <span class="hljs-variable">%6</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">insertelement</span> &lt;<span class="hljs-number">2</span> <span class="hljs-keyword">x</span> <span class="hljs-type">i32</span>&gt; <span class="hljs-variable">%5</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%3</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i64</span> <span class="hljs-number">1</span>
   <span class="hljs-variable">%7</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-keyword">nsw</span> &lt;<span class="hljs-number">2</span> <span class="hljs-keyword">x</span> <span class="hljs-type">i32</span>&gt; <span class="hljs-variable">%6</span><span class="hljs-punctuation">,</span> &lt;<span class="hljs-type">i32</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> <span class="hljs-number">2</span>&gt;</code></pre></div>
 <p>第一行从 %1 的编号 1 位置取出 3，放进结果的第一格，另一格尚无可用数据。第二行用 %3 的 4 覆盖第二格，组成 3、4。原来的计算要各自连加两次一，直接加二便得到 5、6。这里没有把 2、3 那一对直接交给第 2 行。把第一格的选择下标错看成零，就会对错列。未使用的 poison 格在参加计算之前已经被真正的值覆盖，不能把它当作整数零。具体向量宽度与代码形态会随目标和优化选择变化，实测的这几行说明保留原有读数关系并不强求重复去内存加载。下一章会更细地检查什么时候可以把好几个数合成一次操作。</p>
-<div id="demo" class="demo"></div></section>
+<div id="demo" class="demo" data-script="57"></div></section>
 <section id="s4" data-label="57.4 分块怎样缩短重访距离"><h2>57.4 分块怎样缩短重访距离</h2>
 <p>考虑矩阵乘加 <code>C[i][j] += A[i][k] * B[k][j]</code>，A、B、C 互不重叠，C 已有合法初值。按 i、j、k 递增时，每固定一个输出，B 的读取沿一列跨行。换成 i、k、j 后，固定一个 <code>A[i][k]</code>，对一段连续的 B 和 C 做更新。每个 C 元素所见的 k 仍递增，因此保留了它自己的累加顺序。若矩阵相互重叠，这个论证就不够了。</p>
 <p>再把三重循环各切成块。设每边有 N 项，块边为 b，均为正，以下用数学伪代码和左闭右开的范围，<code>min</code> 处理边缘。</p>

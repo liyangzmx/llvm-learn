@@ -14,6 +14,7 @@
 <script defer src="assets/steps.js"></script>
 <script defer src="assets/labs/paper.js"></script>
 <script defer src="assets/labs/issue.js"></script>
+<script defer src="assets/demo-art.js"></script>
 <script defer src="assets/demos/43.js"></script>
 </head>
 <body>
@@ -378,7 +379,7 @@ D   MOV    R1,7</code></pre></div>
 <h3>实现时一定要把每个空拍都走一遍吗</h3>
 <p>简化到单发射、固定延迟、无其他资源占用。维护一张按未来就绪时间排列的等待表，另有按高度挑选的可发表。前驱已排完的卡才进入两表之一。每次把时间已到的等待项转成可发项，选最高者，安排下一格。如果可发表为空而等待表中最早一项要到一千，时钟可以直接跳到一千。中间没有操作能够入表，逐拍清点不会产生新的选择。若还有未排操作、两表却都空，要回头查有没有环或漏放最初的源点。</p>
 <p>图有 V 个点、M 条边时，可以按反向拓扑次序算高度。所谓拓扑次序，就是每条边都由序列中较早的位置指向较晚的位置。反过来走便能在计算一个点之前先看完其所有后继，每条边只需参与一次取大，时间为 <code>O(V+M)</code>。正向调度时，每个点至多各进出两张表一次，更新前驱计数合计访问 M 条边。用二叉堆存两张优先表，每次插入或取顶最多沿树高调整，得到 <code>O(M+V log(V+1))</code> 的时间上界。多端口、保留若干相邻周期或动态计算压力时还得为选择兼容组合另计，不能把这个界直接照搬。</p>
-<div id="demo" class="demo"></div></section><div class="trial practice workbench" id="issue" role="group" aria-labelledby="issue-heading" hidden>
+<div id="demo" class="demo" data-script="43"></div></section><div class="trial practice workbench" id="issue" role="group" aria-labelledby="issue-heading" hidden>
   <h3 id="issue-heading">每个周期圈出能发射的指令</h3>
   <div class="bench-setup"></div>
   <div class="bench-picture"></div>

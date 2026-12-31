@@ -29,7 +29,7 @@ async function main(){
           math:all('annotation[encoding="application/x-tex"]').map(el=>el.textContent),
           raw:document.querySelector('article')?.innerText.includes('$`'),
           images:all('article .plate img').length,answers:all('article details summary').length,
-          demo:!!document.querySelector('#demo'),errors:all('.katex-error').length,
+          demos:all('article .demo').map(e=>e.id),errors:all('.katex-error').length,
           practices:all('.actions .lab-link').filter(a=>{
             const target=document.getElementById(a.hash.slice(1))
             return target&&!target.hidden&&target.getBoundingClientRect().height>0
@@ -112,10 +112,10 @@ async function main(){
             await p.waitForFunction(()=>!document.querySelector('#stage .walk-player'))
           }
         }
-        if(result.demo){
+        for(const id of result.demos){
           totals.demos++
-          const {cases,steps,issues}=await p.evaluate(()=>{
-            const host=document.querySelector('#demo')
+          const {cases,steps,issues}=await p.evaluate(id=>{
+            const host=document.getElementById(id)
             const el=s=>host.querySelector(s)
             const variants=Array.from(host.querySelectorAll('[data-case]'))
             let steps=0,issues=[]
@@ -137,23 +137,23 @@ async function main(){
             }
             variants[0].click()
             return {cases:variants.length,steps,issues}
-          })
+          },id)
           totals.cases+=cases;totals.steps+=steps
           if(issues.length)failures.push([f,issues])
-          await p.click('.present')
+          await p.click('#'+id+' .present')
           await p.keyboard.press('ArrowRight')
           assert.equal(await p.$eval('#stage .rail input',el=>el.value),'2',f)
           await p.keyboard.press('ArrowLeft')
           assert.equal(await p.$eval('#stage .rail input',el=>el.value),'1',f)
           await p.keyboard.press('Escape')
-          await p.waitForSelector('article #demo')
+          await p.waitForSelector('article #'+id)
         }
       }
       await view(375,812)
       const mobile=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
       if(mobile>1)failures.push([f,'mobile',mobile])
-      if(result.demo){
-        await p.click('.present')
+      for(const id of result.demos){
+        await p.click('#'+id+' .present')
         const bad=await p.evaluate(()=>{
           const out=[]
           for(const sel of ['#stage','#stage .scene','#stage .demo-ctrl']){
@@ -164,6 +164,7 @@ async function main(){
         })
         if(bad.length)failures.push([f,'mobile demo overflow',bad])
         await p.keyboard.press('Escape')
+        await p.waitForSelector('article #'+id)
       }
     }
     for(const l of new Set(links)){
@@ -171,7 +172,7 @@ async function main(){
       const u=new URL(l), dest=fileURLToPath(u), file=path.relative(root,dest)
       if(!fs.existsSync(dest)||file.startsWith('..')) failures.push('broken link '+l)
       if(u.hash.startsWith('#play-')&&anchors.get(file)?.has('walk-'+u.hash.slice(6)))continue
-      if(u.hash&&!(u.hash==='#play'&&anchors.get(file)?.has('demo'))&&!anchors.get(file)?.has(u.hash.slice(1)))
+      if(u.hash&&!anchors.get(file)?.has(u.hash.slice(1).replace(/^play(?=-|$)/,'demo')))
         failures.push('missing anchor '+l)
     }
     for(const width of [320,390,744,834,1194,1440]){
@@ -476,6 +477,7 @@ async function main(){
         }
       })
     }
+    await require('./test-demos.cjs')(p,open)
     await require('./test-workbench.cjs')(p)
     await require('./test-labs.cjs')(p)
     await view(390,844);await open('44.html')
@@ -523,7 +525,9 @@ async function main(){
     assert.ok(await p.$('#zoom[open] img'))
     console.log(totals)
     assert.equal(totals.chapters,59);assert.equal(totals.figures,87+totals.walks)
-    assert.equal(totals.demos,20)
+    const catalogue=require('./demos.cjs').catalogue()
+    assert.equal(totals.demos,catalogue.length)
+    assert.equal(totals.steps,catalogue.reduce((n,d)=>n+d.steps,0))
     assert.deepEqual(failures,[])
     console.log('Offline navigation, decks, replay, search, images, phone layout and all demo steps passed.')
   }finally{await browser.close()}

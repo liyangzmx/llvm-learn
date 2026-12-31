@@ -14,6 +14,7 @@
 <script defer src="assets/steps.js"></script>
 <script defer src="assets/labs/paper.js"></script>
 <script defer src="assets/labs/liveness.js"></script>
+<script defer src="assets/demo-art.js"></script>
 <script defer src="assets/demos/27.js"></script>
 </head>
 <body>
@@ -687,7 +688,7 @@ if.<span class="hljs-keyword">end</span>:
 <h3>一次扫描究竟花多少力气</h3>
 <p>假定有 N 个可达块、M 条边，一种分析追踪 K 个编号。机器一次对 W 个开关做按位运算，放一份集合至少要把 K 除以 W 向上取整份机器字，记为 R。例如追踪 130 个定义，用 64 位机器字，前两份各放 64 个，第三份只用两个位置。每块分别保留入口、出口、生成、杀死四份清单，就是 4NR 个字，若另存一套旧出口支持同步更新，再加 NR 个字。还没算图本身、编号表和临时区。</p>
 <p>预先做好块摘要以后，一轮逐边合并要看约 MR 份输入，逐块传递、比较还要常数倍 NR，数量级为 <code>O((M+N)R)</code>。从正确的极端开始，可能性事实只增不减，可用性事实只减不增。把每块被迭代的那一份表摊开总共 NK 位，每轮若没稳定，至少有一位永远改变。因此至多 NK 轮有变化，再扫一轮确认。这个上界故意放得宽。无环图沿依赖方向安排顺序，一次就能拿到已算好的邻居。带环时可以用<a href="26.html">第 26 章</a>的工作表只通知受影响的块。一次 64 位运算能同时合并许多事实，不能保证路径上的坏消息一轮就走完。</p>
-<div id="demo" class="demo"></div></section>
+<div id="demo" class="demo" data-script="27"></div></section>
 <section id="s5" data-label="27.5 练习"><h2>27.5 练习</h2>
 <ol>
 <li><strong>基础</strong>　将 B 改成 <code>x=7</code>，其入口 x 还活跃吗？A 出口 x 呢？</li>

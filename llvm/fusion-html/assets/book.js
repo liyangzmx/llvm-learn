@@ -176,6 +176,21 @@ if($('.gallery')){
     await Promise.all(all('figure:not([hidden]) img').map(img=>{img.loading='eager';return img.decode()}));window.print()
   }
 }
+const filters=$('.demo-filters')
+if(filters){
+  const field=$('input',filters),part=$('select',filters),tiles=all('.tile')
+  function filter(){
+    const term=field.value.trim().toLowerCase(),ch=term.match(/^(?:第\s*)?(\d{1,2})\s*章?$/)
+    for(const t of tiles){
+      const hit=ch?+ch[1]===+t.dataset.ch:t.textContent.toLowerCase().includes(term)
+      t.hidden=!hit||!!part.value&&part.value!==t.dataset.part
+    }
+    const n=tiles.filter(t=>!t.hidden).length
+    $('output',filters).textContent=n?n+' 个演示':'没有匹配的演示，请换个关键词或篇章'
+  }
+  field.oninput=part.onchange=filter
+  filter()
+}
 if($('.sketch')){
   let step=0
   const labels=['先看运算顺序','4 × 2 得到 8','3 + 8 得到 11']
@@ -235,10 +250,12 @@ search.onkeydown=e=>{
 
 
 // The projector has two tracks: the selected algorithm case or a full chapter.
-let presentation=null,player=null,lesson=null,restore=null,ownsFullscreen=false,stageRoute=''
+const players=new Map()
+function pauseOthers(keep){for(const [host,p] of players)if(host!==keep)p.stop()}
+let presentation=null,restore=null,ownsFullscreen=false,stageRoute=''
 const button=(name,title,glyph,primary=false)=>`<button type="button" data-${name}${primary?' class="primary"':''}>${glyph?ic(glyph):''}${title}</button>`
 function project(title,controller,restoreView){
-  player?.stop()
+  pauseOthers()
   presentation=controller;restore=restoreView;stageRoute=location.hash
   stage.innerHTML=`<div class="stage-top"><span>${esc(title)}</span><div class="stage-tools">${button('full','全屏','expand')}${button('quit','退出','x')}</div></div>`
   const full=$('[data-full]',stage)
@@ -267,11 +284,12 @@ document.addEventListener('fullscreenchange',()=>{
 })
 stage.addEventListener('close',()=>{
   if(ownsFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})
-  player?.stop()
+  presentation?.stop?.()
   restore?.();restore=null;presentation=null;stage.replaceChildren()
-  if(stageRoute==='#play'&&location.hash==='#play'){
-    location.replace('#demo')
-    $('#demo')?.scrollIntoView({block:'start'})
+  const origin=all('article .demo').find(host=>playHash(host)===stageRoute)
+  if(origin&&location.hash===stageRoute){
+    location.replace('#'+origin.id)
+    origin.scrollIntoView({block:'start'})
   }
 })
 const clamp=(x,n)=>Math.max(0,Math.min(x,n-1))
@@ -299,8 +317,8 @@ document.addEventListener('click',e=>{
 })
 // Rotation changes only the drawing. Do not replay the algorithm or reset its case.
 for(const query of [portrait,tallPlot])query.addEventListener('change',()=>{
-  player?.redraw()
-  if(presentation!==player)presentation?.redraw()
+  for(const p of players.values())if(p!==presentation)p.redraw()
+  presentation?.redraw()
 })
 let swipe
 stage.addEventListener('touchstart',e=>{
@@ -348,9 +366,12 @@ function sceneChange(box,content,animate){
     }
   }
 }
-window.lessonDemo=data=>mount(data,$('#demo'))
+const playHash=host=>'#'+host.id.replace(/^demo/,'play')
+window.lessonDemo=data=>{
+  const key=document.currentScript.getAttribute('src').split('/').pop().slice(0,-3)
+  mount(data,all('article .demo').find(host=>host.dataset.script===key))
+}
 function mount(data,host,opener){
-  if(!opener)lesson=data
   host.tabIndex=0
   host.setAttribute('role','region')
   host.setAttribute('aria-label',data.title+'。左右键逐步演示。')
@@ -360,6 +381,7 @@ function mount(data,host,opener){
     <div class="demo-config">
       <div class="variants" role="group" aria-label="演示案例">${data.cases.map((c,i)=>`<button type="button" data-case="${i}">${esc(c.label)}</button>`).join('')}</div>
       <label class="case-picker">案例<select aria-label="选择演示案例">${data.cases.map((c,i)=>`<option value="${i}">${esc(c.label)}</option>`).join('')}</select></label>
+      ${data.custom?'<button type="button" class="try-input">改输入</button>':''}
       ${zoomControl}
     </div>
     <div class="scene" tabindex="0" aria-label="推演图"></div>
@@ -395,6 +417,7 @@ function mount(data,host,opener){
   function move(by){stop();show(index+by)}
   function play(){
     if(timer){stop();return}
+    pauseOthers(host)
     if(index===steps().length-1)show(0,false)
     timer=setInterval(()=>show(index+1),+speed.value);status()
   }
@@ -403,6 +426,32 @@ function mount(data,host,opener){
   }
   all('[data-case]',host).forEach(b=>b.onclick=()=>selectCase(+b.dataset.case))
   picker.onchange=()=>selectCase(+picker.value)
+  if(data.custom){
+    // Keep at most one user case. A rejected input leaves the active frame intact.
+    const {prompt,initial,run}=data.custom,slot=data.cases.length
+    const dialog=document.createElement('dialog')
+    dialog.className='demo-input'
+    dialog.innerHTML=`<form><h3>${esc(data.title)}</h3><label>${esc(prompt)}<input type="text" maxlength="40" autocomplete="off" spellcheck="false"></label><p role="alert"></p><div><button type="button">取消</button><button type="submit" class="primary">从头推演</button></div></form>`
+    document.body.append(dialog)
+    const field=$('input',dialog),alert=$('[role=alert]',dialog)
+    field.value=initial
+    $('.try-input',host).onclick=()=>{stop();alert.textContent='';dialog.showModal();field.select()}
+    $('button',dialog).onclick=()=>dialog.close()
+    $('form',dialog).onsubmit=e=>{
+      e.preventDefault()
+      let result
+      try{result=run(field.value.trim())}
+      catch(error){alert.textContent=error.message;field.focus();return}
+      if(!data.cases[slot]){
+        const b=document.createElement('button')
+        b.type='button';b.dataset.case=slot;b.textContent='我的输入';b.onclick=()=>selectCase(slot)
+        $('.variants',host).append(b)
+        picker.add(new Option(b.textContent,String(slot)))
+      }
+      data.cases[slot]=result
+      dialog.close();selectCase(slot)
+    }
+  }
   speed.onchange=()=>{if(timer){stop();play()}}
   prev.onclick=()=>move(-1);next.onclick=()=>move(1);run.onclick=play
   rail.oninput=()=>{stop();show(+rail.value-1,false)}
@@ -423,7 +472,7 @@ function mount(data,host,opener){
     const holder=document.createElement('div')
     holder.style.height=host.offsetHeight+'px'
     host.replaceWith(holder)
-    project(data.title,player,()=>{
+    project(data.title,controls,()=>{
       holder.replaceWith(host);$('.present',host).focus({preventScroll:true})
     })
     stage.append(host);stage.showModal();host.focus()
@@ -431,11 +480,11 @@ function mount(data,host,opener){
   $('.present',host).onclick=launch
   show(0,false)
   if(opener){launch();return}
-  player=controls
+  players.set(host,{...controls,data})
 
 }
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){player?.stop();presentation?.stop?.()}
+  if(document.hidden){pauseOthers();presentation?.stop?.()}
 })
 // The original multi-case demos stay independent of these per-figure walkthroughs.
 const sequences=new Map()
@@ -470,7 +519,7 @@ function followLink(){
     stage.close()
     return
   }
-  if(hash==='#play')$('#demo .present')?.click()
+  for(const host of players.keys())if(playHash(host)===hash){$('.present',host).click();return}
   if(hash.startsWith('#play-')&&sequences.has(hash.slice(6))){
     $('#walk-'+hash.slice(6)+' [data-watch]').click()
   }
@@ -527,9 +576,9 @@ function openDeck(){
       steps.forEach((scene,i)=>slides.push({label:w.title,scene,example:'逐步图解',count:(i+1)+' / '+steps.length}))
       return
     }
-    if(el.id==='demo'){
+    if(players.has(el)){
       flush()
-      const c=lesson?.cases[0]
+      const lesson=players.get(el).data,c=lesson.cases[0]
       if(c)for(const [i,s] of c.steps.entries())slides.push({
         label:lesson.title,scene:s,count:(i+1)+' / '+c.steps.length,example:c.label
       })
@@ -583,7 +632,7 @@ function openDeck(){
       const previous=$('.scene',area)
       area.innerHTML=`<div class="demo slide-demo"><div class="demo-config"><b>${esc(s.label)} · ${esc(s.example)}</b>${zoomControl}</div><div class="scene" tabindex="0"></div><div class="step-caption"><div class="step-head"><strong>${esc(s.scene.title)}</strong><b>${s.count}</b></div><span>${esc(note)}</span></div></div>`
       if(previous) $('.scene',area).replaceWith(previous)
-      sceneChange($('.scene',area),content,!!s.scene.walk)
+      sceneChange($('.scene',area),content.replaceAll('frame-', 'deck-frame-'),!!s.scene.walk||content.includes('data-plot="lesson"'))
       if(zoomed)sizeControl($('.demo',area),true)
     }else{
       area.innerHTML=`<div class="slide"><h2>${esc(s.label)}</h2>${s.html}</div>`
@@ -607,11 +656,11 @@ function openDeck(){
 if($('[data-deck]'))$('[data-deck]').onclick=openDeck
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||e.defaultPrevented)return
-  if(viewer.open||jump.open)return
+  if(viewer.open||jump.open||$('.demo-input[open]'))return
   if(e.key==='Escape'&&stage.open){e.preventDefault();stage.close();return}
   if(e.target.matches('input,textarea,select,[contenteditable=true]'))return
   if(!document.querySelector('dialog[open]')&&e.key==='/'){e.preventDefault();$('[data-search]').click();return}
-  const current=stage.open?presentation:e.target.closest('#demo')?player:null
+  const current=stage.open?presentation:players.get(e.target.closest('.demo'))
   if(!current)return
   const offset={ArrowLeft:-1,ArrowRight:1,PageUp:-1,PageDown:1,Home:-1e6,End:1e6}[e.key]
   if(offset){e.preventDefault();current.move(offset)}

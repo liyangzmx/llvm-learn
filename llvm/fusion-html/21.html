@@ -13,6 +13,7 @@
 <script defer src="assets/draw.js"></script>
 <script defer src="assets/steps.js"></script>
 <script defer src="assets/patch.js"></script>
+<script defer src="assets/demo-art.js"></script>
 <script defer src="assets/demos/21.js"></script>
 </head>
 <body>
@@ -467,7 +468,7 @@ Act      执行真分支的动作
 Done     继续</code></pre></div>
 <p>第一段希望合法下标顺序进入读取，于是让失败者跳走。第二段后面紧挨着 Force，读到非正数可以直接过去。第三段希望 force 非零时顺序进入动作，故让等于零者跳走。对着前面的四行输入各走一次，核对读了哪一项、是否检查 force、是否执行动作。新旧版本的行号已经无法逐一配对，这三件事仍然可以逐一核对。</p>
 <p>切回 LLVM 时，不能直接把两个块之间的 <code>br</code> 擦掉。LLVM IR 的基本块必须以终结指令收尾，即使文字上紧跟着恰好就是那个目标。上面这种安排更接近后端在给机器指令排位置时遇到的问题。<a href="25.html">第 25 章</a>会先把与纸面位置无关的去向关系画成图。</p>
-<div id="demo" class="demo"></div></section><div class="trial practice workbench" id="patch" role="group" aria-labelledby="patch-heading" hidden>
+<div id="demo" class="demo" data-script="21"></div></section><div class="trial practice workbench" id="patch" role="group" aria-labelledby="patch-heading" hidden>
   <h3 id="patch-heading">填完六个跳转再试跑</h3>
   <div class="bench-setup"></div>
   <div class="bench-picture"></div>

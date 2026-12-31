@@ -13,6 +13,7 @@
 <script defer src="assets/draw.js"></script>
 <script defer src="assets/steps.js"></script>
 <script defer src="assets/frames.js"></script>
+<script defer src="assets/demo-art.js"></script>
 <script defer src="assets/demos/23.js"></script>
 </head>
 <body>
@@ -401,7 +402,7 @@ done:
 <p>借出去的数组要活到 use 完成最后一次访问。先把 SP 还到 4080 再调用 use，看起来 a 的地址仍在手上。可若 use 自己要留 16 字节，就会占用 [4064,4080)，当中已经有 <code>a[4]</code>。故障可以在第一次读取之前就发生。即使 use 不写自己的栈帧，指望已经归还的区间仍归自己，也违背了这套调用约定。</p>
 <p>正确的次序是等 use 回来，确认它交回的 SP 仍为 4048，才把 SP 设为 FP，一次撤销变长区。再从 4080、4088 取回旧 FP 与返回地址，最后将 SP 加 16。若在固定区之下还有两个先后进入的变长作用域，而离开内层后还要用外层数组，应该在进入内层前另记当时的 SP。退出内层只撤销到那处。一次跳回固定基址会连外层数组也一起撤销。这里每次只要记一个位置，代价与要归还的字节数无关。若还要求逐元素清零，那是另一份工作。</p>
 <p>专留一只寄存器来记 FP 也会有代价。<a href="47.html">第 47 章</a>会研究什么时候从 SP 就能算回所有地址。若函数整段期间 SP 只在入口和出口移动，且每个槽的位置都已知，多留一只通用寄存器有时更方便。</p>
-<div id="demo" class="demo"></div></section><div class="trial practice workbench" id="frames" role="group" aria-labelledby="frames-heading" hidden>
+<div id="demo" class="demo" data-script="23"></div></section><div class="trial practice workbench" id="frames" role="group" aria-labelledby="frames-heading" hidden>
   <h3 id="frames-heading">搭好栈帧，再逐层返回</h3>
   <div class="bench-setup"></div>
   <div class="bench-picture"></div>

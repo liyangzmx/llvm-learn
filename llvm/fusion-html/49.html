@@ -14,6 +14,7 @@
 <script defer src="assets/steps.js"></script>
 <script defer src="assets/labs/paper.js"></script>
 <script defer src="assets/labs/relocate.js"></script>
+<script defer src="assets/demo-art.js"></script>
 <script defer src="assets/demos/49.js"></script>
 </head>
 <body>
@@ -245,7 +246,7 @@ end:   return</code></pre></div>
 <h3>正数距离和负数距离共用四个字节</h3>
 <p>用一个反方向的小例子先练手。把目标设在 <code>0x1008</code>，起算点仍在 <code>0x1010</code>，相减得负八。四字节提供三十二位。若想知道负八在其中长什么样，可先写出零的前一个位模式，也就是全一，它表示负一。再向下减七，最后一个字节从 <code>ff</code> 变成 <code>f8</code>，高位都仍为 <code>ff</code>。小端按地址递增写下 <code>f8 ff ff ff</code>。</p>
 <p>验算时从内存取这四字节拼回 <code>0xfffffff8</code>，最高位为一，按三十二位有符号数解释成负八。用它加取完指令后的地址，向前面的低地址退八格。若把它当成无符号大正数再零扩展到六十四位，目的地会偏掉二的三十二次方字节。第 40 章加载负二时遇到的扩展问题，也会发生在机器解释位移时。写入前还得先证明距离在字段能表达的有符号范围内，不能拿一个已经被截断的低字节反证原来距离可表示。</p>
-<div id="demo" class="demo"></div></section><div class="trial practice workbench" id="relocate" role="group" aria-labelledby="relocate-heading" hidden>
+<div id="demo" class="demo" data-script="49"></div></section><div class="trial practice workbench" id="relocate" role="group" aria-labelledby="relocate-heading" hidden>
   <h3 id="relocate-heading">从对齐空隙算到调用位移</h3>
   <div class="bench-setup"></div>
   <div class="bench-picture"></div>

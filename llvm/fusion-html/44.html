@@ -11,6 +11,7 @@
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
 <script defer src="assets/draw.js"></script>
+<script defer src="assets/demo-art.js"></script>
 <script defer src="assets/demos/44.js"></script>
 </head>
 <body>
@@ -349,7 +350,7 @@ llc -verify-machineinstrs -stop-after=virtregrewriter \
 <h3>同一行有两次 w10，为什么只算一格</h3>
 <p>清位那一行的两个来源都是 w10，它们代表同一份刚读到的数。取第二轮的负二，第一个输入给出本身，另一个输入经过算术右移形成全一的掩码。按位清掉以后得到零。两个输入位置的处理方式不同，读取的原始内容仍然一样。只要在执行这次操作时都能看到旧内容，写回也可以沿用 w10。随书的<a href="lab.html">清位实验</a>列出了四种具体位型。</p>
 <p>反过来，把入口的 w0 和临时的 w10 都放在 w0 会怎样？取第一轮，部分和原为零，元素为 3。加载先把 w0 写成 3，清位仍是 3，累加便把 3 与 3 相加得到 6。返回之前还会继续循环，但第一处错误已经发生在存放读数时。目标文件里见到一个寄存器承担多种用途，不表示任何两个看起来都只用一次的名字都能这样安排。</p>
-<div id="demo" class="demo"></div></section>
+<div id="demo" class="demo" data-script="44"></div></section>
 <section id="s3" data-label="44.3 复制是一种特殊的定义"><h2>44.3 复制是一种特殊的定义</h2>
 <p>把片段改成 <code>t ← u</code> 后还要同时计算 <code>z ← t + u</code>。按一般规则，u 在复制后活跃，定义 t 会使 t—u 连边。但这次写入的内容恰好等于 u，本可以把加法做成“同一寄存器读两次”。</p>
 <p>若确知这是相同宽度、位型不变的普通复制，且指令允许同址，建图时可对这条指令从候选邻居中排除源 u，并单独记下“希望 t 和 u 同色”。<strong>只跳过本条指令引起的边。</strong> 假设稍后重新定义 t，而 u 的旧值仍在用，别处建立的真正冲突必须保留。改变位宽、清除高位的写入也不一定能当作复制。</p>

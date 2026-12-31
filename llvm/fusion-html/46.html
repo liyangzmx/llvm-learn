@@ -14,6 +14,7 @@
 <script defer src="assets/steps.js"></script>
 <script defer src="assets/labs/paper.js"></script>
 <script defer src="assets/labs/scan.js"></script>
+<script defer src="assets/demo-art.js"></script>
 <script defer src="assets/demos/46.js"></script>
 </head>
 <body>
@@ -229,7 +230,7 @@
 <p>回到位置二，假定 a、b、c 的终点分别为十、四、六。再给出一份更细的使用记录，a 接下来要在三、四、五、九读，b 在三读完，c 只在五读。若只能在二暂时存走一份，a 虽然最后才结束，下一次见它却只隔一个位置。c 可以一直等到五。现在问「谁能在最久之后才需取回」，答案改成 c。谁去内存更划算还要看保存费用与重新取得它的办法。</p>
 <p>例如 a 是刚从未变化的普通数组读到的值，原位置还能安全重读。c 是许多操作刚算出的量，没有其他副本。给一次存和一次取各记一分，忽略地址准备。若不管其他冲突，a 暂离且回到寄存器后能一直留下，一次重读只花一分。c 先存再取则要两分。若 a 回来后每用一次又得走，三次重读就已经比两分贵。这几笔是不同情形下的条件估计，不能仅数源码里出现几次名字就断言一定发几条加载。</p>
 <p>在整段分配的那张原表中，位置二把 a 擦掉，不表示程序运行到二才突然决定怎么处置它。若从定义开始就把它分到栈，还要为定义时产生 a 的动作找一个可写的临时位置，随后发存储。使用处若机器要求寄存器，也得在读取前再造一个短范围。若新范围又撞上其他活值，就得继续处理。删掉一条长线是改写的开头，最后能被目标指令真正读取才算完成。</p>
-<div id="demo" class="demo"></div></section><div class="trial practice workbench" id="scan" role="group" aria-labelledby="scan-heading" hidden>
+<div id="demo" class="demo" data-script="46"></div></section><div class="trial practice workbench" id="scan" role="group" aria-labelledby="scan-heading" hidden>
   <h3 id="scan-heading">先归还，再决定谁占寄存器</h3>
   <div class="bench-setup"></div>
   <div class="bench-picture"></div>

@@ -1,0 +1,33 @@
+// Keep the original #demo and #play links. Further demos in a chapter get a stable suffix.
+const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm'), assert=require('node:assert/strict')
+const root=path.resolve(__dirname,'../assets')
+const sections={
+  '01':2, '05':4, '06':2, '07':3, '07-sets':5, '07-min':6, '08-thompson':1, '08':4,
+  '13':4,
+  '17':3,'21':3,'23':2,'27':4,'28':2,'32':4,'36':3,'40':2,'43':3,'44':2,'45':4,
+  '46':2,'49':2,'51':3,'55':2,'57':3
+}
+function loadDemo(key){
+  const file='demos/'+key+'.js'
+  const scripts=['demo-art.js']
+  if(['25','30','31','33'].includes(key))scripts.push('sum-graph.js')
+  scripts.push(file)
+  let lesson
+  const scope=vm.createContext({window:{lessonDemo(data){assert.ok(!lesson,key);lesson=data}}})
+  for(const filename of scripts)vm.runInContext(fs.readFileSync(path.join(root,filename),'utf8'),scope,{filename,timeout:2500})
+  assert.ok(lesson?.title&&lesson.intro&&lesson.cases?.length>=2,key)
+  for(const c of lesson.cases){
+    assert.ok(c.label&&c.steps.length>=2,key)
+    for(const s of c.steps)assert.ok(s.title&&s.note&&s.html&&s.portrait,key+' '+c.label)
+  }
+  return {lesson,scripts}
+}
+function catalogue(){
+  return Object.keys(sections).sort((a,b)=>+a.slice(0,2)-b.slice(0,2)||sections[a]-sections[b]).map(key=>{
+    const {lesson,scripts}=loadDemo(key)
+    const suffix=key.slice(2)
+    return {key,scripts,id:key.slice(0,2),section:sections[key],anchor:'demo'+suffix,play:'play'+suffix,
+      title:lesson.title,intro:lesson.intro,cases:lesson.cases.length,steps:lesson.cases.reduce((n,c)=>n+c.steps.length,0)}
+  })
+}
+module.exports={sections,loadDemo,catalogue}
