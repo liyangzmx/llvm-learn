@@ -10,6 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
+<script defer src="assets/draw.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -25,7 +26,7 @@
     <div class="chapter-head"><a href="index.html#p4"><i data-i="back" aria-hidden="true"></i>第四篇　中间表示与运行时环境</a>
     <h1><span>第 19 章</span>为什么需要中间表示</h1>
     <p>何时能复用地址，何时能复用读出的值？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-
+    <script id="walk-data" type="application/json">[{"id":"19-1","title":"同样留下 3，究竟读了几次","steps":[["先问下标","n = 4，sum = 3","四项数组的合法下标从 0 到 3。此时手里只有下标和原来的和，第一道判断用不到数组里的数。"],["下标正好是 4","4 \u003c 4 为假","下标已经指向末项之后。左路直接结束，原来的和仍是 3，连判断正负用的那次读取也省掉了。"],["下标换成 1","−2 ≤ 0，读 1 次","下标通过了第一关。读到第 1 项是负数，条件已经失败，加法所在的语句不会再取一次数。"],["下标换成 3","3 + 5 = 8","第一次读到 5，条件成立。照未优化的写法，累加时还要读一次。把两个数合在一起，得到新和 8。"],["核对三条路","读取次数为 0、1、2","前两次试验都留下 3，读取次数却不同。只有最后一路同时经过两次读取，才有机会复用第一次读数。"]],"frames":[[["box",62,30,84,38,"a[0]=3",false],["box",154,30,84,38,"a[1]=−2",false],["box",246,30,84,38,"a[2]=0",false],["box",338,30,84,38,"a[3]=5",false],["box",200,90,116,40,"i \u003c 4 ？",true]],[["box",62,30,84,38,"a[0]=3",false],["box",154,30,84,38,"a[1]=−2",false],["box",246,30,84,38,"a[2]=0",false],["box",338,30,84,38,"a[3]=5",false],["box",200,90,116,40,"i \u003c 4 ？",false],["path","M142 90 H65 V114",true],["arrow",65,150,65,258,true],["box",65,132,78,34,"i = 4",true],["box",65,289,110,58,"读 0 次\n和为 3",true]],[["box",62,30,84,38,"a[0]=3",false],["box",154,30,84,38,"a[1]=−2",true],["box",246,30,84,38,"a[2]=0",false],["box",338,30,84,38,"a[3]=5",false],["box",200,90,116,40,"i \u003c 4 ？",false],["path","M142 90 H65 V114",false],["arrow",65,150,65,258,false],["box",65,132,78,34,"i = 4",false],["box",65,289,110,58,"读 0 次\n和为 3",false],["path","M230 110 V146",true],["box",230,168,168,42,"先读 a[i] 判正负",true],["arrow",192,190,192,204,true],["arrow",192,242,192,258,true],["box",192,223,100,36,"i=1  得 −2",true],["box",192,289,110,58,"读 1 次\n和为 3",true]],[["box",62,30,84,38,"a[0]=3",false],["box",154,30,84,38,"a[1]=−2",false],["box",246,30,84,38,"a[2]=0",false],["box",338,30,84,38,"a[3]=5",true],["box",200,90,116,40,"i \u003c 4 ？",false],["path","M142 90 H65 V114",false],["arrow",65,150,65,258,false],["box",65,132,78,34,"i = 4",false],["box",65,289,110,58,"读 0 次\n和为 3",false],["path","M230 110 V146",false],["box",230,168,168,42,"先读 a[i] 判正负",false],["arrow",192,190,192,204,false],["arrow",192,242,192,258,false],["box",192,223,100,36,"i=1  得 −2",false],["box",192,289,110,58,"读 1 次\n和为 3",false],["path","M314 168 H331 V204",true],["arrow",331,242,331,258,true],["box",331,223,110,36,"i=3  得 5",true],["box",331,289,120,58,"再读 1 次\n和为 8",true]],[["box",62,30,84,38,"a[0]=3",false],["box",154,30,84,38,"a[1]=−2",false],["box",246,30,84,38,"a[2]=0",false],["box",338,30,84,38,"a[3]=5",false],["box",200,90,116,40,"i \u003c 4 ？",false],["path","M142 90 H65 V114",false],["arrow",65,150,65,258,false],["box",65,132,78,34,"i = 4",false],["box",65,289,110,58,"读 0 次\n和为 3",false],["path","M230 110 V146",false],["box",230,168,168,42,"先读 a[i] 判正负",false],["arrow",192,190,192,204,false],["arrow",192,242,192,258,false],["box",192,223,100,36,"i=1  得 −2",false],["box",192,289,110,58,"读 1 次\n和为 3",false],["path","M314 168 H331 V204",false],["arrow",331,242,331,258,false],["box",331,223,110,36,"i=3  得 5",false],["box",331,289,120,58,"共读 2 次\n和为 8",false],["text",316,91,"n = 4",16,"teal"]]]},{"id":"19-2","title":"哪一行才真正读到零","steps":[["扩展下标","i32 的 2 → i64 的 2","扩展把下标放进更宽的整数类型，正数 2 的大小没有变。到这里还不知道数组第 2 项存着什么。"],["换成字节数","2 × 4 = 8","这里每个整数占四字节。要越过两个整数，必须向后走八个字节，不能只把地址加上二。"],["求出地址","4096 + 8 = 4104","地址指令把首址和偏移合起来。此时 p 已指向第三格，格子里是零还是别的数都不会影响这个地址。"],["读取第三格","load 得到 v = 0","现在才沿 p 读取四个字节。下标 2 从零开始编号，实际选中第三格，里面恰好存着整数 0。"],["判断正负","0 > 0 为假","比较使用上一步拿到的整数。若把地址 4104 当成读数去比较，原本为假的判断就会误走真路。"]],"frames":[[["box",76,32,124,40,"%i = 2"],["arrow",139,32,254,32,true],["text",196,17,"sext",15,"teal"],["box",322,32,132,40,"%idx = 2",true],["box",62,198,91,60,"4096\n？",false],["box",154,198,91,60,"4100\n？",false],["box",246,198,91,60,"4104\n？",false],["box",338,198,91,60,"4108\n？",false]],[["box",76,32,124,40,"%i = 2"],["arrow",139,32,254,32,false],["text",196,17,"sext",15,"teal"],["box",322,32,132,40,"%idx = 2",false],["arrow",322,52,322,78,true],["box",322,100,132,42,"偏移 8 字节",true],["box",76,100,124,42,"首址 4096"],["box",62,198,91,60,"4096\n？",false],["box",154,198,91,60,"4100\n？",false],["box",246,198,91,60,"4104\n？",false],["box",338,198,91,60,"4108\n？",false]],[["box",76,32,124,40,"%i = 2"],["arrow",139,32,254,32,false],["text",196,17,"sext",15,"teal"],["box",322,32,132,40,"%idx = 2",false],["arrow",322,52,322,78,false],["box",322,100,132,42,"偏移 8 字节",false],["box",76,100,124,42,"首址 4096"],["arrow",139,100,160,100,true],["arrow",255,100,236,100,true],["box",198,100,74,42,"相加",true],["path","M198 121 V142 H246 V166",true],["text",147,151,"%p = 4104",16,"teal"],["box",62,198,91,60,"4096\n？",false],["box",154,198,91,60,"4100\n？",false],["box",246,198,91,60,"4104\n？",true],["box",338,198,91,60,"4108\n？",false]],[["box",76,32,124,40,"%i = 2"],["arrow",139,32,254,32,false],["text",196,17,"sext",15,"teal"],["box",322,32,132,40,"%idx = 2",false],["arrow",322,52,322,78,false],["box",322,100,132,42,"偏移 8 字节",false],["box",76,100,124,42,"首址 4096"],["arrow",139,100,160,100,false],["arrow",255,100,236,100,false],["box",198,100,74,42,"相加",false],["path","M198 121 V142 H246 V166",false],["text",147,151,"%p = 4104",16,"teal"],["box",62,198,91,60,"4096\n？",false],["box",154,198,91,60,"4100\n？",false],["box",246,198,91,60,"4104\n0",true],["box",338,198,91,60,"4108\n？",false],["arrow",246,228,246,266,true],["text",277,246,"load",15,"teal"],["box",287,292,146,48,"%v = 0",true]],[["box",76,32,124,40,"%i = 2"],["arrow",139,32,254,32,false],["text",196,17,"sext",15,"teal"],["box",322,32,132,40,"%idx = 2",false],["arrow",322,52,322,78,false],["box",322,100,132,42,"偏移 8 字节",false],["box",76,100,124,42,"首址 4096"],["arrow",139,100,160,100,false],["arrow",255,100,236,100,false],["box",198,100,74,42,"相加",false],["path","M198 121 V142 H246 V166",false],["text",147,151,"%p = 4104",16,"teal"],["box",62,198,91,60,"4096\n？",false],["box",154,198,91,60,"4100\n？",false],["box",246,198,91,60,"4104\n0",true],["box",338,198,91,60,"4108\n？",false],["arrow",246,228,246,266,false],["text",277,246,"load",15,"teal"],["box",287,292,146,48,"%v = 0",false],["arrow",213,292,163,292,true],["box",89,292,146,48,"0 > 0 为假",true]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-19-1"><i data-i="list" aria-hidden="true"></i>同样留下 3，究竟读了几次</a><a href="#walk-19-2"><i data-i="list" aria-hidden="true"></i>哪一行才真正读到零</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">19.1 用三个形状看同一件事</a><a href="#s2" class="">19.2 一条地址指令不读取内存</a><a href="#s3" class="">19.3 IR 的语义约定比拼写更重要</a><a href="#s4" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>刚刚做完类型检查，你手上有一棵相当丰富的树。读者常会问，既然已经知道每个表达式的类型，为什么不给树上的每一类节点写一个生成汇编的函数，直接结束编译？对一个只编译计算器表达式的小项目，这样完全可行。试着把任务换成下面这句。</p>
@@ -88,7 +89,18 @@
 done:</code></pre></div>
 <p>现在沿所有能到达第二次读取的路线往回看，每一条都经过第一处读取。a 和 i 没有改变，中途没有写或会修改内存的调用。在这些前提下，可以让加法直接使用 v，去掉 q、w 两行。若中间插入 <code>adjust(a)</code>，这份证明会在哪一步断掉？地址可能仍相同，内容却可能改变。</p>
 <p>最后把问题交给一台机器。它可能支持“基址加寄存器乘四”的寻址，也可能只能用基址加短常数。前一种能把地址计算折进取数，后一种可能需要单独移位和加法。这时候精确的操作数宽度、访存约束和目标指令变得重要。</p>
-</section>
+<div class="walk" id="walk-19-1">
+<h3>同样留下 3，究竟读了几次</h3>
+<p>让三次试验都从 sum 为 3 开始。先把手指放在第一次判断上，轮流代入下标 4、1 和 3。沿线往下走，每碰到一次数组读取就记一笔。</p>
+<p><button id="map-19-1" class="plate" type="button" data-zoom aria-label="放大插图 · 同样留下 3，究竟读了几次"><img width="760" height="404" src="assets/images/19-walk-1.svg" alt="同样留下 3，究竟读了几次"><span><b>图 68</b>同样留下 3，究竟读了几次<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="19-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-19-1">收起讲解</button></div><ol id="notes-19-1">
+<li><strong>先问下标</strong>　四项数组的合法下标从 0 到 3。此时手里只有下标和原来的和，第一道判断用不到数组里的数。</li>
+<li><strong>下标正好是 4</strong>　下标已经指向末项之后。左路直接结束，原来的和仍是 3，连判断正负用的那次读取也省掉了。</li>
+<li><strong>下标换成 1</strong>　下标通过了第一关。读到第 1 项是负数，条件已经失败，加法所在的语句不会再取一次数。</li>
+<li><strong>下标换成 3</strong>　第一次读到 5，条件成立。照未优化的写法，累加时还要读一次。把两个数合在一起，得到新和 8。</li>
+<li><strong>核对三条路</strong>　前两次试验都留下 3，读取次数却不同。只有最后一路同时经过两次读取，才有机会复用第一次读数。</li>
+</ol>
+</div></section>
 <section id="s2" data-label="19.2 一条地址指令不读取内存"><h2>19.2 一条地址指令不读取内存</h2>
 <p>在 LLVM 18.1.8 的不透明指针写法中，指针值的类型拼作 <code>ptr</code>。下面取自一个手写函数的内部，%a 为指针，%i 为 i32。假定索引非负、地址索引宽度 64 位、元素是四字节且满足四字节对齐。</p>
 <div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%idx</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">sext</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%i</span> <span class="hljs-keyword">to</span> <span class="hljs-type">i64</span>
@@ -98,10 +110,21 @@ done:</code></pre></div>
 <p>读这四行时，可以先把每行等号左边圈起来。带百分号的名字记录这一步得到的结果。下一行右边再次出现同名，就沿着名字回到它的来源。比如最后一行的 <code>%v</code> 来自第三行，第三行需要第二行的 <code>%p</code>。这样倒着读一遍，就知道若要判断正负，先得完成哪些工作。</p>
 <p>再看等号右边。<code>i32</code> 表示 32 位整数类型，<code>sext</code> 保留有符号数的含义，把它扩成 64 位。<code>sgt</code> 里的 s 要求把参与比较的位按有符号数解释。若读得 −2，比较结果是假。若把同一组位当作无符号数，它代表很大的正数，分支就会选错。<a href="18.html">第 18 章的类型检查</a>在这里决定了应当生成哪一种比较。</p>
 <p>把首址写作 4096，i=2。扩展后的数值仍为 2。第二行的 i32 提供步长，得到 4104 所指的位置。第三行才读出对应的 0。最后比较得到假。若把第二行的元素类型改为 i8，地址就变成 4098。后面的四字节读取不能再无条件声称对齐为 4，也不再对应原数组的第三个元素。</p>
-<p><button id="fig-27" class="plate" type="button" data-zoom aria-label="放大插图 · 相同地址先后读到 0 和 7，数组基址和下标完全没有变"><img width="880" height="368" src="assets/images/19-address.svg" alt="相同地址先后读到 0 和 7，数组基址和下标完全没有变"><span><b>图 68</b>地址和一次读取有不同的含义<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-27" class="plate" type="button" data-zoom aria-label="放大插图 · 相同地址先后读到 0 和 7，数组基址和下标完全没有变"><img width="880" height="368" src="assets/images/19-address.svg" alt="相同地址先后读到 0 和 7，数组基址和下标完全没有变"><span><b>图 69</b>地址和一次读取有不同的含义<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>把地址和读取分开，编译器可以复用一个地址，即使它无法证明两个时刻从该地址读到的数相同。把所有信息塞在一个“求下标表达式的值”节点里，做这种区分便需要反复拆开节点。</p>
 <p>以后可以分两次检查一项优化。先照<a href="25.html">第 25 章的控制流图</a>找一条能跳过首次读取却用到第二个结果的路。找不到这样的路，再照<a href="38.html">第 38 章的别名分析</a>检查两次读取之间的每一次写。即使写入用的是另一个名字，也可能落在刚才的 4104。</p>
-</section>
+<div class="walk" id="walk-19-2">
+<h3>哪一行才真正读到零</h3>
+<p>把四条 LLVM 指令拆开看。每得到一个新名字，先说清它装的是下标、地址、整数还是真假。沿数组上方的地址找一遍，再看看哪条指令需要读内存。</p>
+<p><button id="map-19-2" class="plate" type="button" data-zoom aria-label="放大插图 · 哪一行才真正读到零"><img width="760" height="404" src="assets/images/19-walk-2.svg" alt="哪一行才真正读到零"><span><b>图 70</b>哪一行才真正读到零<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="19-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-19-2">收起讲解</button></div><ol id="notes-19-2">
+<li><strong>扩展下标</strong>　扩展把下标放进更宽的整数类型，正数 2 的大小没有变。到这里还不知道数组第 2 项存着什么。</li>
+<li><strong>换成字节数</strong>　这里每个整数占四字节。要越过两个整数，必须向后走八个字节，不能只把地址加上二。</li>
+<li><strong>求出地址</strong>　地址指令把首址和偏移合起来。此时 p 已指向第三格，格子里是零还是别的数都不会影响这个地址。</li>
+<li><strong>读取第三格</strong>　现在才沿 p 读取四个字节。下标 2 从零开始编号，实际选中第三格，里面恰好存着整数 0。</li>
+<li><strong>判断正负</strong>　比较使用上一步拿到的整数。若把地址 4104 当成读数去比较，原本为假的判断就会误走真路。</li>
+</ol>
+</div></section>
 <section id="s3" data-label="19.3 IR 的语义约定比拼写更重要"><h2>19.3 IR 的语义约定比拼写更重要</h2>
 <p>中间表示（intermediate representation，IR）可以是一组内存对象，也可以有文本或二进制编码。LLVM IR 的文本文件常以 <code>.ll</code> 结尾，位码常以 <code>.bc</code> 结尾。把同一个模块从文本写成位码再读回，并没有因此做一次指令选择。反过来，从通用加法走到具体机器的加法，哪怕两次都打印成文本，约束已经换了。</p>
 <div class="table-wrap" tabindex="0"><table>

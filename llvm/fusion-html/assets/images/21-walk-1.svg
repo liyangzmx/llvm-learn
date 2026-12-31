@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v21-1p-title v21-1p-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v21-1p-title">真假两条路怎样交回一个整数</title>
+<desc id="v21-1p-desc">先判空，p 为空时写 0。再试一个负数，−2 &gt; 0 为假。换成正数，8 &gt; 0 为真。让两路汇合，ok 只写一次。</desc>
+<defs><marker id="v21-1p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v21-1p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="720">真假两条路怎样交回一个整数</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="640">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><rect x="120" y="12" width="160" height="46" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="200" y="35" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">p 非空？</text>
+<path d="M280 35 H321 V199" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v21-1p-0)"/>
+<text x="346" y="79" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">否</text>
+<path d="M120 35 H85 V108" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v21-1p-0)"/>
+<text x="62" y="74" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">是</text>
+<rect x="14" y="109" width="142" height="46" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="85" y="132" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">读数 &gt; 0 ？</text>
+<path d="M157 132L320 132" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v21-1p-0)"/>
+<text x="231" y="114" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="540">否，读到 −2</text>
+<rect x="256" y="201" width="130" height="46" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="321" y="224" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">ok = 0</text>
+<path d="M85 156L85 200" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v21-1p-0)"/>
+<text x="137" y="177" dy=".34em" style="fill:#213748" font-size="15" text-anchor="middle" font-weight="540">是，读到 8</text>
+<rect x="20" y="201" width="130" height="46" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="85" y="224" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">ok = 1</text>
+<path d="M85 248 V300 H129" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v21-1p-1)"/>
+<path d="M321 248 V300 H271" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v21-1p-0)"/>
+<rect x="130" y="277" width="140" height="46" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="200" y="300" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">汇合点 Join</text>
+</g>
+<path d="M466 107v234" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="107" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="107" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">1</text>
+<text x="495" y="96" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">先判空</text>
+<text x="495" y="118" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">p 为空时写 0</text>
+<circle cx="466" cy="185" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="185" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">2</text>
+<text x="495" y="174" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">再试一个负数</text>
+<text x="495" y="196" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">−2 &gt; 0 为假</text>
+<circle cx="466" cy="263" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="263" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">3</text>
+<text x="495" y="252" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">换成正数</text>
+<text x="495" y="274" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">8 &gt; 0 为真</text>
+<rect x="443" y="304" width="303" height="74" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="341" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="341" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="700">4</text>
+<text x="495" y="330" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="600">让两路汇合</text>
+<text x="495" y="352" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="710">ok 只写一次</text>
+</svg>

@@ -10,6 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
+<script defer src="assets/draw.js"></script>
 <script defer src="assets/demos/23.js"></script>
 </head>
 <body>
@@ -26,7 +27,7 @@
     <div class="chapter-head"><a href="index.html#p4"><i data-i="back" aria-hidden="true"></i>第四篇　中间表示与运行时环境</a>
     <h1><span>第 23 章</span>函数调用、活动记录与调用约定</h1>
     <p>递归中四份同名参数存在哪里？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-
+    <script id="walk-data" type="application/json">[{"id":"23-3","title":"调用回来，还找得到那个 6 吗","steps":[["记下旧值","R = 6","调用结束后还要用这个数。按约定下层函数可以自由改动 R，因此先找一个它不会使用的栈槽。"],["保留一份","栈槽 ← R","把寄存器中的六写进调用者自己的栈帧。此刻同一个数有两份，写入栈槽并不会清空寄存器。"],["下层改写 R","R = 20，A0 = 3","返回时 A0 中是三，R 却已经变成二十。若马上把两者相加，会得到二十三，栈里的备份还没派上用场。"],["取回旧值","R ← 栈槽","把栈里的六读回 R。此时二十可以被覆盖，返回的三还要参与加法，所以不能把六读进 A0。"],["把两份输入合起来","6 + 3 = 9","先保存再恢复，使加法读到原来的六和刚返回的三。若只需返回三，旧值不再有用，这两次访存就可以省去。"]],"frames":[[["text",81,28,"临时寄存器 R",16],["text",314,28,"调用者栈槽",16],["box",81,80,136,62,"6",true,23],["box",314,80,136,62,"空",false,23],["text",314,157,"返回寄存器 A0",16],["box",314,202,136,54,"待返回",false,20],["text",200,295,"下一步需要保护 R",17,"teal"]],[["text",81,28,"临时寄存器 R",16],["text",314,28,"调用者栈槽",16],["box",81,80,136,62,"6",false,23],["box",314,80,136,62,"6",true,23],["arrow",150,80,245,80,true],["text",198,61,"保存",15,"teal"],["text",314,157,"返回寄存器 A0",16],["box",314,202,136,54,"待返回",false,20],["text",200,295,"调用前已有备份",17,"teal"]],[["text",81,28,"临时寄存器 R",16],["text",314,28,"调用者栈槽",16],["box",81,80,136,62,"20",true,23],["box",314,80,136,62,"6",false,23],["text",198,80,"备份未变",15,"teal"],["text",314,157,"返回寄存器 A0",16],["box",314,202,136,54,"3",true,20],["box",100,202,175,54,"误用 20 得 23",true],["text",200,295,"旧值还在栈上",17,"teal"]],[["text",81,28,"临时寄存器 R",16],["text",314,28,"调用者栈槽",16],["box",81,80,136,62,"6",true,23],["box",314,80,136,62,"6",false,23],["arrow",245,80,150,80,true],["text",198,61,"恢复",15,"teal"],["text",314,157,"返回寄存器 A0",16],["box",314,202,136,54,"3",false,20],["text",200,295,"两个加数准备好了",17,"teal"]],[["text",81,28,"临时寄存器 R",16],["text",314,28,"调用者栈槽",16],["box",81,80,136,62,"6",false,23],["box",314,80,136,62,"6",false,23],["arrow",245,80,150,80,false],["text",198,61,"恢复",15,"teal"],["text",314,157,"返回寄存器 A0",16],["box",314,202,136,54,"3",false,20],["path","M81 112 V294 H122",true],["path","M314 230 V294 H278",true],["box",200,294,154,52,"6 + 3 = 9",true,20]]]},{"id":"23-4","title":"x0 和 w0 为什么不能分开用","steps":[["认出重叠区域","x0 = 4096，w1 = 4","图中把六十四位寄存器分成高低两半。w0 就是 x0 的低三十二位，入口时整个 x0 放着数组首址。"],["先复制指针","mov x8, x0","把完整地址复制给 x8。现在两只寄存器都能找到数组，接下来即使改写 x0，另一份地址也不会变。"],["再清零累加器","mov w0, wzr","wzr 提供零。写入 w0 后 x0 的高半也清零，于是整个 x0 变为零，x8 里的地址仍是四千零九十六。"],["沿正确地址取数","从 4096 取到 3","第一条加载从 x8 给出的地址读到三。指令还把 x8 推进四字节，为下一项准备地址四千一百。"],["试着反过来","先清零再复制会得到 0","若先写 w0 再复制 x0，送进 x8 的会是零。图中的地址 4096 已经丢失，不能再靠这两条指令找回。"]],"frames":[[["text",200,24,"入口  x0 存指针，w1 存长度 4",16],["box",111,85,176,70,"x0 高 32 位\n0",false],["box",289,85,176,70,"低 32 位 w0\n4096",true]],[["text",200,24,"入口  x0 存指针，w1 存长度 4",16],["box",111,85,176,70,"x0 高 32 位\n0",false],["box",289,85,176,70,"低 32 位 w0\n4096",false],["arrow",200,121,200,158,true],["text",105,140,"复制整个 x0",15,"teal"],["box",200,188,354,54,"x8   4096",true]],[["text",200,24,"入口  x0 存指针，w1 存长度 4",16],["box",111,85,176,70,"x0 高 32 位\n0",false],["box",289,85,176,70,"低 32 位 w0\n0",true],["text",200,140,"x8 在清零前已复制地址",15,"teal"],["box",200,188,354,54,"x8   4096",false]],[["text",200,24,"入口  x0 存指针，w1 存长度 4",16],["box",111,85,176,70,"x0 高 32 位\n0",false],["box",289,85,176,70,"低 32 位 w0\n0",false],["text",200,140,"x8 在清零前已复制地址",15,"teal"],["box",200,188,354,54,"x8   4096 → 4100",true],["arrow",200,216,200,237,true],["text",200,253,"用更新前的 4096 读出第一项 3",16,"teal"]],[["text",200,24,"入口  x0 存指针，w1 存长度 4",16],["box",111,85,176,70,"x0 高 32 位\n0",false],["box",289,85,176,70,"低 32 位 w0\n0",false],["text",200,140,"x8 在清零前已复制地址",15,"teal"],["box",200,188,354,54,"x8   4096 → 4100",false],["arrow",200,216,200,237,false],["text",200,253,"用更新前的 4096 读出第一项 3",16,"teal"],["box",200,304,354,45,"反过来做   x0 清零 → x8 收到 0",true]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-23-3"><i data-i="list" aria-hidden="true"></i>调用回来，还找得到那个 6 吗</a><a href="#walk-23-4"><i data-i="list" aria-hidden="true"></i>x0 和 w0 为什么不能分开用</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">23.1 每次进入都欠着一次返回</a><a href="#s2" class="">23.2 设计一个能让两份代码互相调用的约定</a><a href="#demo" class="demo-link">演示 · 递归到零，为什么少一个栈帧</a><a href="#s3" class="">23.3 谁应该为跨调用存活的值付费</a><a href="#s4" class="">23.4 从教学机器到具体 ABI</a><a href="#s5" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>同一个变量 n 能同时有四个值吗？把下面的函数调用一次，暂时不做内联和递归改写。输入范围取 0 到 100，避免有符号溢出。假想执行到最深处，停在第一个 return 上。</p>
@@ -92,12 +93,12 @@
 <p>正常的同步调用满足后进先出。用一片可伸缩的连续区域存放尚未完成的活动很自然。活动所需的参数、返回位置、临时空间和保存状态的逻辑集合叫活动记录。具体落在栈上的那一部分通常称为栈帧。能放在寄存器里的值、被优化消去的局部变量不一定占有独立的栈槽。</p>
 <h3>活动树为什么比栈多一个节点</h3>
 <p>把递归换成顺序调用。main 先调用 visit(1)，等它返回后再调用 visit(2)。活动树为每一次调用都保留一个节点，边从调用者指向被调用者。观察第二次调用刚开始的时刻，栈中只剩 main 和 visit(2)。之前 visit(1) 的帧即使还有残留字节，也没有合法的存活实例了。</p>
-<p><button id="fig-32" class="plate" type="button" data-zoom aria-label="放大插图 · 两个依次调用的兄弟节点只在活动树中共存"><img width="880" height="388" src="assets/images/23-calls.svg" alt="两个依次调用的兄弟节点只在活动树中共存"><span><b>图 73</b>活动树和活动栈记录不同的历史<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-32" class="plate" type="button" data-zoom aria-label="放大插图 · 两个依次调用的兄弟节点只在活动树中共存"><img width="880" height="388" src="assets/images/23-calls.svg" alt="两个依次调用的兄弟节点只在活动树中共存"><span><b>图 81</b>活动树和活动栈记录不同的历史<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>对普通同步调用，为什么活动栈总是树中一条从根到当前节点的路径？开始时只有根。每次调用添加当前节点的一个孩子，同时把这个孩子压栈。返回时当前孩子出栈，控制回到父节点。这两类操作都维持“栈恰好是当前祖先路径”的关系。这也解释了为什么栈空间按同时活跃的路径估计，不能把整棵树中所有帧的大小加起来。</p>
 </section>
 <section id="s2" data-label="23.2 设计一个能让两份代码互相调用的约定"><h2>23.2 设计一个能让两份代码互相调用的约定</h2>
 <p>假设一台教学机器用 A0 传入第一个参数并送回结果，用 RA 记录返回位置，SP 指向当前使用区间的低地址。执行 call 会覆盖 RA。入口 SP 为 4096，栈向小地址增长，非叶调用每层保留 16 字节。我们让每层在偏移 0 保存旧 n，在偏移 8 保存传入的 RA。n 占 4 字节，返回地址占 8 字节，中间留 4 字节。最内层碰到零时可直接返回，无需再建帧。</p>
-<p><button id="fig-33" class="plate" type="button" data-zoom aria-label="放大插图 · 三层非叶调用的栈帧和不建帧的基例"><img width="880" height="428" src="assets/images/23-stack.svg" alt="三层非叶调用的栈帧和不建帧的基例"><span><b>图 74</b>三角数递归调用中的栈<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-33" class="plate" type="button" data-zoom aria-label="放大插图 · 三层非叶调用的栈帧和不建帧的基例"><img width="880" height="428" src="assets/images/23-stack.svg" alt="三层非叶调用的栈帧和不建帧的基例"><span><b>图 82</b>三角数递归调用中的栈<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>3 这一层把 SP 减到 4080，保存 3 和返回到外部调用者的位置，令 A0=2 再调用。2 这一层的 SP 是 4064，1 这一层是 4048。0 返回时 A0=0。最内侧有帧的那层从 4048 读回 1，从 4056 读回自己的 RA，得到结果 1 后把 SP 恢复到 4064。再做两次就能回到原来的 4096。</p>
 <p>递归调用中的返回地址有时完全相同，因为都要回到同一条 call 的下一条指令。地址相同并不表示活动相同。各自保存的 n 和当前 SP 决定这一次是在替谁继续计算。</p>
 <div id="demo" class="demo"></div></section>
@@ -106,11 +107,33 @@
 <p>试做一次寄存器分配。另设机器上有临时寄存器 R，约定被调用的函数可以自由改写它。调用前 R 里是 6，调用后还要用这个 6 加上 A0 交回的 3。若下层恰好把 R 改成 20，直接加就得到 23。正确的做法之一是调用前把 6 存到当前栈帧中留给它的槽，返回后再取回 6，保住 A0 中的 3，最后相加得到 9。</p>
 <p>只改最后一步，让调用者直接返回 A0。此时旧的 6 已经没有读者，R 被改写成任何数都无妨。<a href="27.html">第 27 章的活跃性分析</a>就从后面的读取倒推出这份差别。<a href="44.html">第 44 章构造冲突图</a>时，还要把调用约定里允许破坏的寄存器列入考虑。给一个活过调用的值分配位置，光看调用前哪一格空着并不够。</p>
 <p>算一笔简化的账。某值跨过循环中的 100 次调用，每次临近调用都要存一次、取一次，会有 200 次访存。若改用当前函数负责恢复的寄存器，并能从头到尾占用它，入口、出口各一次就够了。若这只寄存器原本很抢手，别的值可能因此被挤到栈上。寄存器分配与调用约定的联系就在这里。</p>
-</section>
+<div class="walk" id="walk-23-3">
+<h3>调用回来，还找得到那个 6 吗</h3>
+<p>把三个位置分别留给临时寄存器 R、栈上的备份和返回寄存器 A0。假设调用之后仍要做一次加法。每一步只改动被写入的位置，看看哪份 6 能留到最后。</p>
+<p><button id="map-23-3" class="plate" type="button" data-zoom aria-label="放大插图 · 调用回来，还找得到那个 6 吗"><img width="760" height="404" src="assets/images/23-walk-3.svg" alt="调用回来，还找得到那个 6 吗"><span><b>图 83</b>调用回来，还找得到那个 6 吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="23-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-23-3">收起讲解</button></div><ol id="notes-23-3">
+<li><strong>记下旧值</strong>　调用结束后还要用这个数。按约定下层函数可以自由改动 R，因此先找一个它不会使用的栈槽。</li>
+<li><strong>保留一份</strong>　把寄存器中的六写进调用者自己的栈帧。此刻同一个数有两份，写入栈槽并不会清空寄存器。</li>
+<li><strong>下层改写 R</strong>　返回时 A0 中是三，R 却已经变成二十。若马上把两者相加，会得到二十三，栈里的备份还没派上用场。</li>
+<li><strong>取回旧值</strong>　把栈里的六读回 R。此时二十可以被覆盖，返回的三还要参与加法，所以不能把六读进 A0。</li>
+<li><strong>把两份输入合起来</strong>　先保存再恢复，使加法读到原来的六和刚返回的三。若只需返回三，旧值不再有用，这两次访存就可以省去。</li>
+</ol>
+</div></section>
 <section id="s4" data-label="23.4 从教学机器到具体 ABI"><h2>23.4 从教学机器到具体 ABI</h2>
 <p>以通用的 AArch64 调用约定为例，普通整型参数优先使用 x0 至 x7 的适当宽度，单个 int 结果通常经 w0 返回，x30 常作链接寄存器。寄存器名 w0 表示 x0 的低 32 位。对主例，入口 x0 可携带指针，w1 携带长度，出口 w0 却要放和。看<a href="examples/aarch64/sum.s">实际汇编</a>中为何先把 x0 复制到 x8，再把 w0 清零。若调换顺序，清零写入会破坏尚未备份的地址。</p>
 <p>返回地址、参数传递、栈对齐和寄存器职责都属于二进制接口的一部分。局部变量摆在哪一个偏移通常留给编译器选择。调用者和被调用者只需在共同边界达成一致。第 47 章将从最终栈布局的方向重新解释这个约定。</p>
-</section>
+<div class="walk" id="walk-23-4">
+<h3>x0 和 w0 为什么不能分开用</h3>
+<p>沿着实测汇编的两条 mov 看寄存器。假设数组从地址 4096 开始，长度为四。x0 和 w0 有一部分共用存储，试着调换两条指令，看下次取数的地址会变成什么。</p>
+<p><button id="map-23-4" class="plate" type="button" data-zoom aria-label="放大插图 · x0 和 w0 为什么不能分开用"><img width="760" height="404" src="assets/images/23-walk-4.svg" alt="x0 和 w0 为什么不能分开用"><span><b>图 84</b>x0 和 w0 为什么不能分开用<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="23-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-23-4">收起讲解</button></div><ol id="notes-23-4">
+<li><strong>认出重叠区域</strong>　图中把六十四位寄存器分成高低两半。w0 就是 x0 的低三十二位，入口时整个 x0 放着数组首址。</li>
+<li><strong>先复制指针</strong>　把完整地址复制给 x8。现在两只寄存器都能找到数组，接下来即使改写 x0，另一份地址也不会变。</li>
+<li><strong>再清零累加器</strong>　wzr 提供零。写入 w0 后 x0 的高半也清零，于是整个 x0 变为零，x8 里的地址仍是四千零九十六。</li>
+<li><strong>沿正确地址取数</strong>　第一条加载从 x8 给出的地址读到三。指令还把 x8 推进四字节，为下一项准备地址四千一百。</li>
+<li><strong>试着反过来</strong>　若先写 w0 再复制 x0，送进 x8 的会是零。图中的地址 4096 已经丢失，不能再靠这两条指令找回。</li>
+</ol>
+</div></section>
 <section id="s5" data-label="练习"><h2>练习</h2>
 <ol>
 <li><code>triangular(4)</code> 最多有几次活动？按本章的省帧规则消耗多少字节？</li>

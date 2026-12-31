@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v35-3p-title v35-3p-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v35-3p-title">假路不用这个和，为何还要补算</title>
+<desc id="v35-3p-desc">把请求放在 A，A 的 Q = 1。真路在 B 停下，B 要用，送出 0。假路可以再等，C 不用，送出 1。看两路能否共同推迟，0 与 1 取交得到 0。分别安排位置，B 和 C 各算，D 复用。</desc>
+<defs><marker id="v35-3p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v35-3p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="720">假路不用这个和，为何还要补算</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="640">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><rect x="107" y="12" width="186" height="52" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="200" y="38" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">A  请求可推迟</text>
+<path d="M156 65L98 109" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v35-3p-0)"/>
+<rect x="12" y="111" width="172" height="66" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="98" y="134" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">B  要算平方</text>
+<text x="98" y="154" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">先算 a + b</text>
+<path d="M98 178L152 257" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v35-3p-0)"/>
+<text x="78" y="212" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="middle" font-weight="540">传和值</text>
+<path d="M244 65L302 109" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v35-3p-0)"/>
+<rect x="216" y="111" width="172" height="66" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="302" y="134" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">C  只写 y</text>
+<text x="302" y="154" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">补算 a + b</text>
+<path d="M302 178L248 257" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v35-3p-0)"/>
+<text x="322" y="212" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="middle" font-weight="540">传和值</text>
+<rect x="84" y="259" width="232" height="68" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="200" y="293" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">D  复用两路交来的和</text>
+</g>
+<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">1</text>
+<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">把请求放在 A</text>
+<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">A 的 Q = 1</text>
+<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">2</text>
+<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">真路在 B 停下</text>
+<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">B 要用，送出 0</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">3</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">假路可以再等</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">C 不用，送出 1</text>
+<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">4</text>
+<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">看两路能否共同推迟</text>
+<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">0 与 1 取交得到 0</text>
+<rect x="443" y="325.6" width="303" height="62.400000000000006" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="700">5</text>
+<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="600">分别安排位置</text>
+<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="710">B 和 C 各算，D 复用</text>
+</svg>

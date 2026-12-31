@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v31-2p-title v31-2p-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v31-2p-title">准备工作放在哪里才只做一次</title>
+<desc id="v31-2p-desc">从外面进来，E、H、T 计数为 1、0、0。走过第一轮，H → T → P → L。第二轮跳过 P，H → T → L。循环最后还要测一次，H → X，计数 1、3、2。换成空数组，E → H → X，计数 1、1、0。</desc>
+<defs><marker id="v31-2p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v31-2p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="720">准备工作放在哪里才只做一次</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="640">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="155" y="23" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="540">E</text>
+<text x="243" y="23" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="540">H</text>
+<text x="331" y="23" dy=".34em" style="fill:#213748" font-size="18" text-anchor="middle" font-weight="540">T</text>
+<text x="59" y="62" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">进入</text>
+<rect x="118" y="42" width="74" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="155" y="62" dy=".34em" style="fill:#213748" font-size="19" text-anchor="middle" font-weight="570">1</text>
+<rect x="206" y="42" width="74" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="243" y="62" dy=".34em" style="fill:#213748" font-size="19" text-anchor="middle" font-weight="570">0</text>
+<rect x="294" y="42" width="74" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="331" y="62" dy=".34em" style="fill:#213748" font-size="19" text-anchor="middle" font-weight="570">0</text>
+<text x="59" y="116" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">读到 3</text>
+<rect x="118" y="96" width="74" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="155" y="116" dy=".34em" style="fill:#213748" font-size="19" text-anchor="middle" font-weight="570">1</text>
+<rect x="206" y="96" width="74" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="243" y="116" dy=".34em" style="fill:#213748" font-size="19" text-anchor="middle" font-weight="570">1</text>
+<rect x="294" y="96" width="74" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="331" y="116" dy=".34em" style="fill:#213748" font-size="19" text-anchor="middle" font-weight="570">1</text>
+<text x="59" y="170" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">读到 −2</text>
+<rect x="118" y="150" width="74" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="155" y="170" dy=".34em" style="fill:#213748" font-size="19" text-anchor="middle" font-weight="570">1</text>
+<rect x="206" y="150" width="74" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="243" y="170" dy=".34em" style="fill:#213748" font-size="19" text-anchor="middle" font-weight="570">2</text>
+<rect x="294" y="150" width="74" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="331" y="170" dy=".34em" style="fill:#213748" font-size="19" text-anchor="middle" font-weight="570">2</text>
+<text x="59" y="224" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">退出</text>
+<rect x="118" y="204" width="74" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="155" y="224" dy=".34em" style="fill:#213748" font-size="19" text-anchor="middle" font-weight="570">1</text>
+<rect x="206" y="204" width="74" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="243" y="224" dy=".34em" style="fill:#213748" font-size="19" text-anchor="middle" font-weight="570">3</text>
+<rect x="294" y="204" width="74" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="331" y="224" dy=".34em" style="fill:#213748" font-size="19" text-anchor="middle" font-weight="570">2</text>
+<text x="59" y="306" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">空数组</text>
+<rect x="118" y="286" width="74" height="40" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="155" y="306" dy=".34em" style="fill:#b84314" font-size="19" text-anchor="middle" font-weight="720">1</text>
+<rect x="206" y="286" width="74" height="40" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="243" y="306" dy=".34em" style="fill:#b84314" font-size="19" text-anchor="middle" font-weight="720">1</text>
+<rect x="294" y="286" width="74" height="40" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="331" y="306" dy=".34em" style="fill:#b84314" font-size="19" text-anchor="middle" font-weight="720">0</text>
+<path d="M17 251L383 251" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="200" y="267" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="540">重新清零，从头再走</text>
+</g>
+<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">1</text>
+<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">从外面进来</text>
+<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">E、H、T 计数为 1、0、0</text>
+<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">2</text>
+<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">走过第一轮</text>
+<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">H → T → P → L</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">3</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">第二轮跳过 P</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">H → T → L</text>
+<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">4</text>
+<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">循环最后还要测一次</text>
+<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">H → X，计数 1、3、2</text>
+<rect x="443" y="325.6" width="303" height="62.400000000000006" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="700">5</text>
+<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="600">换成空数组</text>
+<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="17" text-anchor="start" font-weight="710">E → H → X，计数 1、1、0</text>
+</svg>
