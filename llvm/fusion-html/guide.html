@@ -26,7 +26,7 @@
     <h1>学习路线</h1>
     </div>
 
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s4" class="">系统学习</a><a href="#s5" class="">带着问题回读</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a></details>
     <article><section id="s0" data-label="第一次来，先做一次不用装工具的实验"><h2>第一次来，先做一次不用装工具的实验</h2>
 <p>打开 <a href="examples/sum.c">C 函数</a>，把 3、−2、0、5 抄在纸上。按 <a href="01.html">第 1 章</a> 记录每次读数组之前的 i 和 sum。再读 <a href="03.html">第 3 章</a>，把 x=−2 这一轮走到返回，指出为什么没有执行加法。最后翻到<a href="lab.html">真实汇编的逐条解释</a>，看负数怎样变成零。</p>
 <p>能分别说清楚“为什么没有越界”“为什么负数没有被加入”“为什么汇编中仍有跳转”，就已经走完了从程序约束到机器表示的一小圈。</p>
@@ -193,7 +193,103 @@ clang -std=c11 -O0 -S -emit-llvm examples/repair.c -o -</code></pre></div>
 </table></div>
 <p>最后在两份程序里把条件和加法用两种颜色圈起来，带这张纸去<a href="15.html">第 15 章</a>。甲在两个地方都写了 <code>a[i]</code>，乙只在加法里写了它。哪两处表达式可以共用一份树形结构？如果将来要用下划线单独指出其中一处，还得另外记住什么？</p>
 </section>
-<section id="s3" data-label="只追一个问题，寄存器究竟怎么分"><h2>只追一个问题，寄存器究竟怎么分</h2>
+<section id="s3" data-label="三次写着 a[i][1]，为什么最后还要再读一次"><h2>三次写着 a[i][1]，为什么最后还要再读一次</h2>
+<p>前两篇的右方括号实验里，移动一枚标点就能改变树形。读过第 15 至 18 章后，试一个连拼写都没有变的问题。下面的 <code>a[i][1]</code> 出现了三次。用笔给它们依次标上甲、乙、丙。甲和丙读到的整数一定相同吗？</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">score</span><span class="hljs-params">(<span class="hljs-type">int</span> a[][<span class="hljs-number">3</span>], <span class="hljs-type">int</span> i)</span> {
+    <span class="hljs-type">int</span> first = a[i][<span class="hljs-number">1</span>];
+    {
+        <span class="hljs-type">int</span> i = <span class="hljs-number">0</span>;
+        a[i][<span class="hljs-number">1</span>] += <span class="hljs-number">1</span>;
+    }
+    <span class="hljs-keyword">return</span> first + a[i][<span class="hljs-number">1</span>];
+}</code></pre></div>
+<p>调用者每次都给一份新的两行三列数组 <code>{{10,11,12},{20,21,22}}</code>。只试参数 i 为 0 和 1 两种情形。数组可写，途中没有其他人改它，所有算术结果都能用 int 表示。把下面的步骤当作四次检查同一张草稿的机会。</p>
+<h3>先抄树形，再给名字接线</h3>
+<ol>
+<li><a href="15.html">第 15 章</a>先画三份 <code>Index(Index(Name(a),Name(i)),1)</code>。三个下标的形状相同。甲的父亲需要一个初始化用的整数，乙的父亲要在原处加一，丙的父亲要求一个加数。即使将来共用了某些节点，也得留着这三处来源。</li>
+<li><a href="16.html">第 16 章</a>从内向外算一行的宽度。三个 int，每个四字节，所以一行占 12 字节。表面上三处都能写成 <code>首地址 + 12 × i + 4</code>。用笔圈住 i，先别代数。</li>
+<li><a href="17.html">第 17 章</a>给形参 i 取名 d₀，给块里的 i 取名 d₁。甲的 i 连到 d₀，乙的 i 连到 d₁。离开右花括号，d₁ 不再可见，丙又连到 d₀。三处的 a 都来自同一个形参。给结构键补上声明身份后，甲和丙的地址计算可以匹配，乙的键发生了变化。</li>
+<li><a href="18.html">第 18 章</a>在三处下标上方标明用途。甲从位置取值，保存在 first。乙从位置取旧值，做加法，再写回原处。丙还得提供一个整数。现在要决定的是，能否把 first 直接拿给丙，省掉这一次读取。</li>
+</ol>
+<h3>写下地址，找一个反例</h3>
+<p>沿用首地址 4096。下标 0 的行从 4096 开始，下标 1 的行从 4108 开始。列下标始终为 1，所以两行被选中的位置依次是 4100 和 4112。先把这两个数字填在纸上，再填写数值。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">传入的 i</th>
+<th>甲读到什么</th>
+<th>乙改了哪里</th>
+<th>丙读到什么</th>
+<th style="text-align:right">实际返回</th>
+<th style="text-align:right">假如把丙换成 first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td>4100 的 11</td>
+<td>4100 的 11 变为 12</td>
+<td>4100 的 12</td>
+<td style="text-align:right">11 + 12 = 23</td>
+<td style="text-align:right">11 + 11 = 22</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td>4112 的 21</td>
+<td>4100 的 11 变为 12</td>
+<td>4112 的 21</td>
+<td style="text-align:right">21 + 21 = 42</td>
+<td style="text-align:right">21 + 21 = 42</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一行里，甲和乙的 i 属于不同声明，运行时却恰好都取 0。甲和丙指向完全相同的位置，中间的写入又确实改变了那里的数。第二行里，恰好能用旧数算出同样的结果。只跑第二行就会放过一种错误的优化。</p>
+<h3>用实测 IR 找到两条证据</h3>
+<p>打开<a href="examples/binding.c">源码</a>、<a href="examples/check_binding.c">测试入口</a>和<a href="examples/aarch64/binding.ll">保存的 IR</a>。想自己复算，可以从 <code>llvm/fusion</code> 或 <code>llvm/fusion-html</code> 目录执行。</p>
+<div class="listing"><div><span>示例</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>cc -std=c11 -O2 examples/binding.c examples/check_binding.c -o check-binding
+./check-binding
+clang -std=c11 -Wshadow -fsyntax-only examples/binding.c
+clang -target aarch64-unknown-linux-gnu -std=c11 -O1 -S -emit-llvm examples/binding.c -o -</code></pre></div>
+<p><code>-Wshadow</code> 请 Clang 提醒我们检查同名遮蔽。在随书文件里，开头有两行注释，Clang 18.1.8 指出第 6 行第 13 列的内层 i，附注指回第 3 行第 27 列的形参。这里保留这处合法的遮蔽，用它来检验我们画的连线。</p>
+<p>最后一条命令的结果里，沿两条证据各走一遍。下表只列出关键操作，编号来自这份记录。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>在哪里找</th>
+<th>纸上记什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%4 = getelementptr ... %3, i64 1</code></td>
+<td>按传入的行下标和固定的列下标算出甲、丙共用的地址</td>
+</tr>
+<tr>
+<td><code>%5 = load i32, ptr %4</code></td>
+<td>第一次读取，得到 first</td>
+</tr>
+<tr>
+<td><code>%6 = getelementptr ... i64 0, i64 1</code></td>
+<td>乙的行下标固定为 0</td>
+</tr>
+<tr>
+<td><code>%7 = load</code>、<code>%8 = add</code>、<code>store i32 %8, ptr %6</code></td>
+<td>乙取旧整数，加一，写回</td>
+</tr>
+<tr>
+<td><code>%9 = load i32, ptr %4</code></td>
+<td>又用原先的地址读一次，这次得到丙的值</td>
+</tr>
+<tr>
+<td><code>%10 = add nsw i32 %9, %5</code></td>
+<td>两次读数相加，交回调用者</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一条证据是两条 <code>load</code> 都用了 <code>%4</code>，地址计算已经可以共用。第二条证据是它们中间隔着对 <code>%6</code> 所指对象的 <code>store</code>，而 <code>%4</code> 和 <code>%6</code> 在参数为 0 时可能指向同一个元素。所以不能无条件用 <code>%5</code> 替换 <code>%9</code>。编译器还有别的合法实现，例如根据行下标分别算出返回值。本次观察只描述这份清单。</p>
+<p><strong>合上答案再试一次。</strong> 把两行中间的数分别换成 x 和 y。其他元素不变，继续假定每一步都可表示。能不能用两条式子直接写出返回值？传入 0 时，先得 x，更新后得 x+1，合计 2x+1。传入 1 时，两次都读 y，合计 2y。测试入口让 x 和 y 各取 −2 至 2 五个整数，逐一核对 50 种组合，也核对了写回后的数组。沿着这条线，可继续读<a href="19.html">第 19 章的中间表示</a>和<a href="38.html">第 38 章的别名分析</a>。</p>
+</section>
+<section id="s4" data-label="只追一个问题，寄存器究竟怎么分"><h2>只追一个问题，寄存器究竟怎么分</h2>
 <ol>
 <li><a href="40.html">第 40 章</a>先算数组第二轮。读数后 <code>w10</code> 里是 −2，过滤后是 0。只改一只寄存器就完成了这两步。</li>
 <li><a href="44.html">第 44 章</a>查明 <code>%17</code> 最后一次出现在哪一行。把实际分配和<a href="lab.html">随书实验</a>的两份 MIR 对照，再用三只纸上的寄存器算最后一轮。</li>
@@ -201,7 +297,7 @@ clang -std=c11 -O0 -S -emit-llvm examples/repair.c -o -</code></pre></div>
 <li><a href="46.html">第 46 章</a>换成按时间分配，先看到 46.2。把 c 的终点从 6 移到 12，自己判断该把谁放进栈。到<a href="47.html">第 47 章</a>再看这个位置如何换算成地址。</li>
 </ol>
 </section>
-<section id="s4" data-label="系统学习"><h2>系统学习</h2>
+<section id="s5" data-label="系统学习"><h2>系统学习</h2>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
@@ -264,7 +360,7 @@ clang -std=c11 -O0 -S -emit-llvm examples/repair.c -o -</code></pre></div>
 </tbody>
 </table></div>
 </section>
-<section id="s5" data-label="带着问题回读"><h2>带着问题回读</h2>
+<section id="s6" data-label="带着问题回读"><h2>带着问题回读</h2>
 <ul>
 <li><strong>看不懂公式。</strong> 从<a href="symbols.html">记号表</a>选一行，再读<a href="27.html">第 27 章</a>的具体集合。能手算一轮后读<a href="28.html">第 28 章</a>。先把有限集合的结论证明完，再读完备格的扩展证明。</li>
 <li><strong>想读懂 LLVM IR。</strong> 先读<a href="19.html">第 19 章</a>和<a href="22.html">第 22 章</a>，比较地址与值。接着读<a href="25.html">第 25</a>、<a href="30.html">30</a>、<a href="32.html">32</a> 章，最后对同一个函数比较手写 IR 与<a href="examples/aarch64/sum.ll">工具生成的 IR</a>。</li>
@@ -274,7 +370,7 @@ clang -std=c11 -O0 -S -emit-llvm examples/repair.c -o -</code></pre></div>
 </section></article>
 
     </div>
-    <aside><b>本页目录</b><nav><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s4" class="">系统学习</a><a href="#s5" class="">带着问题回读</a></nav>
+    <aside><b>本页目录</b><nav><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/LEARNING-PATH.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
