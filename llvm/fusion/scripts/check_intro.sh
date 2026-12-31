@@ -15,4 +15,9 @@ for opt in -O0 -O2; do
         printf '%s %s  ' "$fn" "$opt"
         "$work/test"
     done
+    "${CC:-cc}" -std=c11 -Wall -Wextra -pedantic "$opt" examples/sum.c examples/repair.c -o "$work/repair"
+    printf '8 6\n7 0\n10 10\n' > "$work/expected"
+    "$work/repair" > "$work/actual"
+    diff -u "$work/expected" "$work/actual"
+    printf 'Bracket placement %s  3 pairs passed\n' "$opt"
 done

@@ -26,7 +26,7 @@
     <h1>学习路线</h1>
     </div>
 
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s3" class="">系统学习</a><a href="#s4" class="">带着问题回读</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s4" class="">系统学习</a><a href="#s5" class="">带着问题回读</a></details>
     <article><section id="s0" data-label="第一次来，先做一次不用装工具的实验"><h2>第一次来，先做一次不用装工具的实验</h2>
 <p>打开 <a href="examples/sum.c">C 函数</a>，把 3、−2、0、5 抄在纸上。按 <a href="01.html">第 1 章</a> 记录每次读数组之前的 i 和 sum。再读 <a href="03.html">第 3 章</a>，把 x=−2 这一轮走到返回，指出为什么没有执行加法。最后翻到<a href="lab.html">真实汇编的逐条解释</a>，看负数怎样变成零。</p>
 <p>能分别说清楚“为什么没有越界”“为什么负数没有被加入”“为什么汇编中仍有跳转”，就已经走完了从程序约束到机器表示的一小圈。</p>
@@ -70,7 +70,130 @@
 </tbody>
 </table></div>
 </section>
-<section id="s2" data-label="只追一个问题，寄存器究竟怎么分"><h2>只追一个问题，寄存器究竟怎么分</h2>
+<section id="s2" data-label="一枚右方括号，怎样把结果从 8 变成 6"><h2>一枚右方括号，怎样把结果从 8 变成 6</h2>
+<p>读完前两篇，试着把同一个错误从纸上追到 LLVM。将下面的条件抄两遍。每遍只准插入一枚 <code>]</code>，分别放在 i 后面和 0 后面。先别看两种写法的输出。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">if</span> (a[i &gt; <span class="hljs-number">0</span>) sum = sum + a[i];</code></pre></div>
+<h3>先用前端的眼光读</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>到哪一站</th>
+<th>先动笔</th>
+<th>可以怎样核对</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="05.html">第 5 章</a></td>
+<td>在第一个右圆括号之前，把已经认出的词逐一画线</td>
+<td><code>if</code>、<code>(</code>、<code>a</code>、<code>[</code>、<code>i</code>、<code>&gt;</code>、<code>0</code> 都能单独认出。此处没有哪个字节应报 BAD</td>
+</tr>
+<tr>
+<td><a href="06.html">第 6 章</a>到<a href="08.html">第 8 章</a></td>
+<td>把 <code>&gt;</code> 改成 <code>&gt;=</code>，按照最长匹配重新切一次。之后换回原式</td>
+<td>中间的一项换了种类，右方括号仍不见踪影。识别出完整运算符还不能保证两侧的表达式配齐</td>
+</tr>
+<tr>
+<td><a href="09.html">第 9 章</a>到<a href="11.html">第 11 章</a></td>
+<td>两种补法各画一棵条件树，圈出最后才做的运算</td>
+<td>甲的树根是比较，左边是下标访问。乙的树根是下标访问，比较在下标里面。这里先不画条件所需的隐式转换</td>
+</tr>
+<tr>
+<td><a href="12.html">第 12 章</a>到<a href="14.html">第 14 章</a></td>
+<td>沿内层尚未结束的下标向右读。读到 <code>&gt;</code> 时，试构造一种能继续的写法</td>
+<td><code>i &gt; 0</code> 可以整个当作下标。直至 <code>)</code> 出现，才确定内层欠了一个 <code>]</code>。错误在这里暴露，修补却有两个位置</td>
+</tr>
+</tbody>
+</table></div>
+<h3>把两种修改各走四轮</h3>
+<p>甲是 <code>if (a[i] &gt; 0)</code>，乙是 <code>if (a[i &gt; 0])</code>。C 的关系比较得到整数 0 或 1，条件把非零的整数当作真。两件事放在一起，乙会先用 i 与 0 比，再用比较结果选择条件读取的那一项。可是一旦条件为真，等号右边仍然用原来的 i 取加数。给这两处下标各留一列，可以防止算到一半换错了对象。</p>
+<p>沿用<a href="01.html">第 1 章</a>的 <code>{3,-2,0,5}</code>，起始和为 0。下表的和都是本轮结束值。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">i</th>
+<th style="text-align:right">若执行加法，加入什么</th>
+<th>甲的条件</th>
+<th style="text-align:right">甲的和</th>
+<th>乙的条件用哪个元素</th>
+<th style="text-align:right">乙的和</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td>3 大于 0</td>
+<td style="text-align:right">3</td>
+<td><code>a[0]</code> 为 3，真</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">−2</td>
+<td>−2 不大于 0</td>
+<td style="text-align:right">3</td>
+<td><code>a[1]</code> 为 −2，真</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+<td>0 不大于 0</td>
+<td style="text-align:right">3</td>
+<td><code>a[1]</code> 为 −2，真</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">5</td>
+<td>5 大于 0</td>
+<td style="text-align:right">8</td>
+<td><code>a[1]</code> 为 −2，真</td>
+<td style="text-align:right">6</td>
+</tr>
+</tbody>
+</table></div>
+<p>合上表再答两问。第一次让两个和分开的下标是 1 还是 2？能否找到一次两边的条件不同，乙虽多做了一次加法，自己的和却没变？第一问看第二行，第一次分开是在 i 为 1 时。第二问看第三行，乙确实加了 0。只观察乙的累计值，甚至看不出这一轮有没有执行加法。</p>
+<p>换两个输入，先自己报出两列结果。对于 <code>{0,0,7,0}</code>，乙只会检查前两项，永远看不到非零的条件，得到 0。甲得到 7。对于 <code>{3,2,0,5}</code>，乙每次都加，甲跳过一次加零，两边恰好都是 10。这正好能回到<a href="04.html">第 4 章</a>讨论的问题。想推翻两份程序等价的说法，一个不同的答案就够。只得到多组相同的答案仍须小心。</p>
+<h3>让编译器说出比较的对象</h3>
+<p>可以用<a href="examples/sum.c">甲的程序</a>和<a href="examples/repair.c">乙及三组输入</a>核对。在 <code>llvm/fusion</code> 或 <code>llvm/fusion-html</code> 目录里执行，前两行用本机的 C 编译器得到可运行的程序。后三行只为观察中间表示。</p>
+<div class="listing"><div><span>示例</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>cc -std=c11 examples/sum.c examples/repair.c -o repair
+./repair
+clang --version
+clang -std=c11 -O0 -S -emit-llvm examples/sum.c -o -
+clang -std=c11 -O0 -S -emit-llvm examples/repair.c -o -</code></pre></div>
+<p>程序每行先印甲再印乙，三行依次为 <code>8 6</code>、<code>7 0</code>、<code>10 10</code>。两份运行仅使用这里的小整数。若自己改数据，乙可能把负数加进和，不能只沿用甲对正数总和的约束，要检查两份程序每一步累加都在 <code>int</code> 范围里。</p>
+<p>读 IR 时不用从头翻译。在 <code>sumPositive</code> 和 <code>sumByIndexTest</code> 两个函数里各找第一条 <code>getelementptr</code>，这是计算元素地址的指令。再找<a href="02.html">第 2 章</a>学过的 <code>icmp sgt</code>，沿着<a href="03.html">第 3 章</a>的办法看谁使用谁的结果。下面省去编号和存放局部变量的操作，保留 Clang 18.1.8 在这两个条件里给出的先后次序。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>先找什么</th>
+<th>甲</th>
+<th>乙</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正负比较</td>
+<td>先用 i 算地址，<code>load</code> 读出元素，再用 <code>icmp sgt</code> 比元素和 0</td>
+<td>先用 <code>icmp sgt</code> 比 i 和 0</td>
+</tr>
+<tr>
+<td>地址靠什么计算</td>
+<td>下标来自 i</td>
+<td><code>zext</code> 把比较结果补成整数 0 或 1，再扩到地址计算用的位宽</td>
+</tr>
+<tr>
+<td>条件分支听谁的</td>
+<td>元素大于零就进入加法</td>
+<td>读出元素，<code>icmp ne</code> 判断它是否非零</td>
+</tr>
+</tbody>
+</table></div>
+<p>最后在两份程序里把条件和加法用两种颜色圈起来，带这张纸去<a href="15.html">第 15 章</a>。甲在两个地方都写了 <code>a[i]</code>，乙只在加法里写了它。哪两处表达式可以共用一份树形结构？如果将来要用下划线单独指出其中一处，还得另外记住什么？</p>
+</section>
+<section id="s3" data-label="只追一个问题，寄存器究竟怎么分"><h2>只追一个问题，寄存器究竟怎么分</h2>
 <ol>
 <li><a href="40.html">第 40 章</a>先算数组第二轮。读数后 <code>w10</code> 里是 −2，过滤后是 0。只改一只寄存器就完成了这两步。</li>
 <li><a href="44.html">第 44 章</a>查明 <code>%17</code> 最后一次出现在哪一行。把实际分配和<a href="lab.html">随书实验</a>的两份 MIR 对照，再用三只纸上的寄存器算最后一轮。</li>
@@ -78,7 +201,7 @@
 <li><a href="46.html">第 46 章</a>换成按时间分配，先看到 46.2。把 c 的终点从 6 移到 12，自己判断该把谁放进栈。到<a href="47.html">第 47 章</a>再看这个位置如何换算成地址。</li>
 </ol>
 </section>
-<section id="s3" data-label="系统学习"><h2>系统学习</h2>
+<section id="s4" data-label="系统学习"><h2>系统学习</h2>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
@@ -141,7 +264,7 @@
 </tbody>
 </table></div>
 </section>
-<section id="s4" data-label="带着问题回读"><h2>带着问题回读</h2>
+<section id="s5" data-label="带着问题回读"><h2>带着问题回读</h2>
 <ul>
 <li><strong>看不懂公式。</strong> 从<a href="symbols.html">记号表</a>选一行，再读<a href="27.html">第 27 章</a>的具体集合。能手算一轮后读<a href="28.html">第 28 章</a>。先把有限集合的结论证明完，再读完备格的扩展证明。</li>
 <li><strong>想读懂 LLVM IR。</strong> 先读<a href="19.html">第 19 章</a>和<a href="22.html">第 22 章</a>，比较地址与值。接着读<a href="25.html">第 25</a>、<a href="30.html">30</a>、<a href="32.html">32</a> 章，最后对同一个函数比较手写 IR 与<a href="examples/aarch64/sum.ll">工具生成的 IR</a>。</li>
@@ -151,7 +274,7 @@
 </section></article>
 
     </div>
-    <aside><b>本页目录</b><nav><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s3" class="">系统学习</a><a href="#s4" class="">带着问题回读</a></nav>
+    <aside><b>本页目录</b><nav><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s4" class="">系统学习</a><a href="#s5" class="">带着问题回读</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/LEARNING-PATH.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
