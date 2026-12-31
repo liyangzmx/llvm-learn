@@ -1,6 +1,8 @@
 // Independent answers for the textbook examples. Check the displayed result, not just that SVG exists.
 const assert=require('node:assert/strict')
-const {loadDemo}=require('./demos.cjs')
+const {loadDemo,sections}=require('./demos.cjs')
+const files=require('node:fs').readdirSync(require('node:path').join(__dirname,'../assets/demos'))
+assert.deepEqual(files.filter(f=>f.endsWith('.js')).sort(),Object.keys(sections).map(k=>k+'.js').sort())
 const get=k=>loadDemo(k).lesson
 function finalFrame(c){
   const last=c.steps.at(-1)
@@ -52,3 +54,23 @@ expect('53',[/实际计算 1 次/,/实际计算 2 次/,/实际计算 1 次/,/实
 expect('56',[/周期 12/,/周期 5 .*冲突/,/周期 6 .*还没到/,/周期 16/])
 expect('58',[/结果 27/,/结果 19/,/结果 32/,/结果 3/])
 expect('59',[/查到 A/,/查到 E/,/查到 E/,/没有定义 v/])
+const step=get('03').custom.run
+for(const s of [-999,-7,0,3,999])for(const x of [-999,-2,0,5,999]){
+  const trace=step(s+' '+x)
+  assert.match(finalFrame(trace),new RegExp('w0 = '+(x>0?s+x:s)+'(?![0-9])'))
+  assert.match(trace.steps.at(-2).html,/0x0aa17c28.*0x0b000100.*0xd65f03c0/)
+}
+const read=get('07').custom.run
+for(let n=1;n<=7;n++)for(let k=0;k<2**n;k++){
+  const input=k.toString(2).padStart(n,'0').replaceAll('0','a').replaceAll('1','b')
+  const last=read(input).steps.at(-1)
+  assert.equal(last.title.endsWith('→ D'),input.endsWith('abb'),input)
+}
+const allocate=get('46').custom.run
+for(const n of [2,3])for(let end=3;end<=12;end++)for(const policy of ['最晚','新来']){
+  const trace=allocate(n+' '+end+' '+policy)
+  const spill=n===3?'无':policy==='新来'||end>=10?'c':'a'
+  assert.match(trace.steps.at(-1).html,new RegExp('溢出 '+spill))
+}
+assert.throws(()=>allocate('1 6'))
+assert.throws(()=>allocate('3 13'))

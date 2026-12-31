@@ -3,7 +3,7 @@
 把 `llvm/fusion-html/` 整个目录保存在本地，用浏览器打开 [index.html](index.html)。正文、公式、插图、搜索和放映均可离线使用。GitHub 的代码查看页显示 HTML 源文件。原书、校勘依据与外部参考链接需要联网。
 
 - [全书目录](index.html#contents)收录 10 篇 59 章。每一章都有独立页面、当章目录、字号选择、练习解答和逐页放映。首页会在浏览器允许本地存储时记住最近一章。
-- [互动演示](demos.html)提供 57 个演示、203 个预设案例，共 1,717 步。页首按篇列出 59 项章内练习，并另有 2 项跨章推演。[图册](figures.html)收录全书 441 幅可放大的插图。点击图名可回到对应段落。
+- [互动演示](demos.html)提供 58 个演示、207 个预设案例，共 1,765 步。其中 22 个演示可以改输入。另可[按篇查找](demos.html#practice) 59 项章内练习和 2 项跨章推演。[图册](figures.html)收录全书 441 幅可放大的插图。点击图名可回到对应段落。
 - [逐步图解](demos.html#walks)按篇列出 59 章的 354 幅图解，共 1,718 步。点每张新图下方的「一步步看」逐步放映，或选「展开讲解」对照完整过程。章首的「逐页放映」也会带你走完这些步骤。
 - [学习路线](guide.html)、[术语](glossary.html)、[记号](symbols.html)和 [LLVM 实验](lab.html)各有独立页面。按 `/` 搜索章号、术语或正文片段。
 
@@ -78,11 +78,30 @@
 
 ## 换一组输入
 
-[按篇、章号或算法查找演示](demos.html#cases)。有「改输入」按钮时，可以在正文或放映中输入自己的例子。点「从头推演」，再用「上一步」「下一步」回看。切回原案例后仍可选择「我的输入」，刷新页面后恢复预设。步数和案例统计只计预设。
+[按篇、章号或算法查找演示](demos.html#cases)。勾选「只看可改输入」可以缩小范围。有「改输入」按钮时，可以在正文或放映中输入自己的例子。点「从头推演」，再用「上一步」「下一步」回看。切回原案例后仍可选择「我的输入」，刷新页面后恢复预设。步数和案例统计只计预设。
 
 - [双缓冲区](05.html#play)里分别输入 `abcd` 和 `abcd(`。读完第四个字符后，为什么还要再查一次？
 - [正则式树](06.html#play)里比较 `ab*` 和 `(ab)*`，看空串能不能走到根。
 - [逐格填 DFA](07.html#play-sets)里把后缀换成 `aba`。填完最后一个接受态，再读一次 a，应该回到哪行？
+- [线性扫描](46.html#play)里先试 `2 9 最晚`，再试 `2 9 新来`。两次都是两只寄存器、区间 c 在位置 9 结束。前者把终点在 10 的 a 放到栈里，后者让新来的 c 进栈。再试 `3 9`，检查是否仍需溢出。
+- [四通道求和](58.html#play)里选「十项」和「初值为 5」。先数剩下几个元素要单独处理，再看为什么总和只增加 5。
+
+## 跟一次调用走到机器码
+
+打开[第 3 章演示](03.html#play)，把输入从 `3 5` 改成 `3 -2`。盯住进入 join 的边。前一次从 add 进来，φ 选到 8。后一次从 entry 直接进来，φ 取 3。换成目标指令以后，两次都只执行三条指令。差别在于算术右移得到的掩码让 w8 留下了 5 还是 0。
+
+这个演示固定使用随书 [step.c](examples/step.c) 和教学版 [step.ll](examples/step.ll)，只改变两项实参。词法、树和控制流图保留与本例相关的部分。浏览器离线推演各步，机器码取自 LLVM 18.1.8 的一次实际编译。要复核指令，可以在 `llvm/fusion-html/` 运行下面的命令。
+
+```sh
+work=$(mktemp -d)
+clang -target aarch64-unknown-linux-gnu -O2 -c examples/step.c -o "$work/c.o"
+opt -S -passes='default<O2>' examples/step.ll -o "$work/step-opt.ll"
+llc -mtriple=aarch64-unknown-linux-gnu -filetype=obj "$work/step-opt.ll" -o "$work/ir.o"
+llvm-objdump -d "$work/c.o" "$work/ir.o"
+llvm-objdump -s --section=.text "$work/c.o"
+```
+
+本次两个文件的代码段都为 `28 7c a1 0a 00 01 00 0b c0 03 5f d6`。每四字节一条指令，依次为 `bic`、`add`、`ret`。换后端、参数或编译器版本，寄存器编号和指令选择都可能变化。
 
 ## 试一次放映
 
@@ -103,6 +122,7 @@
 | 章节 | 适合推演的问题 |
 |---|---|
 | [01](01.html#demo) | 只有四个元素，为什么需要做五次边界检查 |
+| [03](03.html#demo) | 从同一次调用对照 C、语法树、LLVM IR 和 AArch64 机器码 |
 | [05](05.html#demo)、[06](06.html#demo) | 缓冲区换批与词素边界、正则式的结合顺序和可空性 |
 | [07 子集构造](07.html#demo-sets)、[07 最小化](07.html#demo-min)、[08 Thompson 构造](08.html#demo-thompson) | 沿空边扩展集合，按转移目标拆组，把正则片段接成 NFA |
 | [07](07.html#demo)、[08](08.html#demo)、[13](13.html#demo) | 状态集合怎样变化，最长匹配在哪里回退，LR 的表和栈怎样配合 |
@@ -124,7 +144,7 @@
 
 ## 从书稿重新生成
 
-[Markdown 书稿](../fusion/README.md)是正文来源。编辑对应的章文件，在 [assets/demos](assets/demos/) 维护案例。新增演示时同步更新 [构建脚本](tools/build.cjs) 里的小节号。构建只写入本目录，生成的页面和搜索索引随仓库保存。第 42 章的依赖图按原来的六条边绘制，构建会检查这些边。
+[Markdown 书稿](../fusion/README.md)是正文来源。编辑对应的章文件，在 [assets/demos](assets/demos/) 维护案例。在[演示清单](tools/demos.cjs)登记脚本名和小节编号。[构建脚本](tools/build.cjs)读取清单生成正文、放映入口、目录预览和搜索索引。同章第一个脚本沿用章号，例如 `07.js` 对应 `07.html#play`，其余脚本用后缀区分，例如 `07-sets.js` 对应 `07.html#play-sets`。构建只写入本目录，生成的页面和搜索索引随仓库保存。第 42 章的依赖图按原来的六条边绘制，构建会检查这些边。
 
 逐步图解的绘图指令和讲解保存在 [scripts/visuals](../fusion/scripts/visuals/)。更新时先在 `llvm/fusion` 中执行 `node scripts/visuals/generate.cjs` 和 `python3 scripts/catalog.py`。生成器只替换章内成对的 walk 注释之间的内容，并更新对应 SVG。用相同的指令生成纸面末帧、横屏推演和竖屏推演。
 

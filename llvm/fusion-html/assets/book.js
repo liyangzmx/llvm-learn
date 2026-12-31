@@ -178,17 +178,18 @@ if($('.gallery')){
 }
 const filters=$('.demo-filters')
 if(filters){
-  const field=$('input',filters),part=$('select',filters),tiles=all('.tile')
+  const field=$('input[type=search]',filters),part=$('select',filters),tiles=all('.tile')
+  const custom=$('input[type=checkbox]',filters)
   function filter(){
     const term=field.value.trim().toLowerCase(),ch=term.match(/^(?:第\s*)?(\d{1,2})\s*章?$/)
     for(const t of tiles){
-      const hit=ch?+ch[1]===+t.dataset.ch:t.textContent.toLowerCase().includes(term)
-      t.hidden=!hit||!!part.value&&part.value!==t.dataset.part
+      const hit=ch?+ch[1]===+t.dataset.ch:(t.dataset.topic+' '+t.textContent).toLowerCase().includes(term)
+      t.hidden=!hit||(part.value!==''&&part.value!==t.dataset.part)||(custom.checked&&!t.hasAttribute('data-custom'))
     }
     const n=tiles.filter(t=>!t.hidden).length
     $('output',filters).textContent=n?n+' 个演示':'没有匹配的演示，请换个关键词或篇章'
   }
-  field.oninput=part.onchange=filter
+  field.oninput=part.onchange=custom.onchange=filter
   filter()
 }
 if($('.sketch')){
@@ -286,7 +287,7 @@ stage.addEventListener('close',()=>{
   if(ownsFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})
   presentation?.stop?.()
   restore?.();restore=null;presentation=null;stage.replaceChildren()
-  const origin=all('article .demo').find(host=>playHash(host)===stageRoute)
+  const origin=Array.from(players.keys()).find(host=>playHash(host)===stageRoute)
   if(origin&&location.hash===stageRoute){
     location.replace('#'+origin.id)
     origin.scrollIntoView({block:'start'})
@@ -390,7 +391,7 @@ function mount(data,host,opener){
       <div class="buttons">${button('run','播放','play')}<select data-speed aria-label="播放速度"><option value="5600">0.5×</option><option value="2800" selected>1×</option><option value="1400">2×</option></select></div>
       <div class="buttons">${button('prev','上一步','back')}${button('next','下一步','next',true)}</div></div>`
   let choice=0,index=0,timer=null
-  const picker=$('.case-picker select',host)
+  const picker=$('.case-picker select',host),presetCount=data.cases.length
   const run=$('[data-run]',host),speed=$('[data-speed]',host),prev=$('[data-prev]',host),next=$('[data-next]',host),rail=$('input',host)
   const steps=()=>data.cases[choice].steps
   function status(){
@@ -403,6 +404,7 @@ function mount(data,host,opener){
     const s=steps()[index]
     for(const b of all('[data-case]',host))b.setAttribute('aria-pressed',String(+b.dataset.case===choice))
     picker.value=String(choice)
+    picker.parentNode.dataset.compact=choice>=presetCount?'自选':'案例 '+(choice+1)
     const [content,note]=drawing(s)
     sceneChange($('.scene',host),content,animate)
     $('.step-head strong',host).textContent=s.title
@@ -428,7 +430,7 @@ function mount(data,host,opener){
   picker.onchange=()=>selectCase(+picker.value)
   if(data.custom){
     // Keep at most one user case. A rejected input leaves the active frame intact.
-    const {prompt,initial,run}=data.custom,slot=data.cases.length
+    const {prompt,initial,run}=data.custom,slot=presetCount
     const dialog=document.createElement('dialog')
     dialog.className='demo-input'
     dialog.innerHTML=`<form><h3>${esc(data.title)}</h3><label>${esc(prompt)}<input type="text" maxlength="40" autocomplete="off" spellcheck="false"></label><p role="alert"></p><div><button type="button">取消</button><button type="submit" class="primary">从头推演</button></div></form>`

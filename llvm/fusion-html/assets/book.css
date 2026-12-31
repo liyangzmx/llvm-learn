@@ -122,7 +122,10 @@ footer a:first-child{font-weight:650;margin-right:auto}
 .tile,.gallery figure{display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--paper)}
 .tile>a:first-child{flex:1}
 .tile-pic,.gallery figure button{aspect-ratio:1.9;position:relative;background:#f5f5f5;display:flex;align-items:center;justify-content:center}
-.tile-pic img,.gallery figure img{position:absolute;width:100%;height:100%;object-fit:contain}
+.tile-pic{background:var(--panel);border-bottom:1px solid var(--rule)}
+.tile-pic>svg{position:absolute;width:100%;height:100%;padding:8px;background:var(--paper);font-family:var(--sans);fill:var(--ink)}
+.tile-pic>svg text{font-family:var(--sans)}
+.gallery figure img{position:absolute;width:100%;height:100%;object-fit:contain}
 .tile-pic span{position:absolute;bottom:12px;right:14px;display:grid;place-items:center;border-radius:50%;width:42px;height:42px;color:white;background:#b94412;border:2px solid white;box-shadow:0 2px 8px #0002}
 .tile:hover,.gallery figure:hover{border-color:var(--teal)}
 .tile-copy{padding:20px 20px 12px}
@@ -474,8 +477,9 @@ mark{background:var(--tint);color:var(--accent)}
 .variants [aria-pressed=true]{background:var(--tint);color:var(--accent);border-color:currentColor;font-weight:620}
 .demo-config{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px}
 .demo-filters select,.demo-input input{background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:7px;padding:8px 10px;max-width:100%;min-width:0;font-size:16px;min-height:44px}
-.demo-filters input,.demo-filters select{flex:1 1 224px}
+.demo-filters input[type=search],.demo-filters select{flex:1 1 224px}
 .demo-filters output{margin-left:0}
+.tiles+.practice-index{margin-top:44px}
 .demo-config .try-input{flex:none;color:var(--teal);font-weight:620;font-size:14px;margin-left:auto;min-height:44px;white-space:nowrap}
 .demo-input{width:min(430px,92vw);padding:24px}
 .demo-input label,.demo-input input{display:block;width:100%;margin-top:14px}
@@ -749,8 +753,11 @@ mark{background:var(--tint);color:var(--accent)}
  #stage .demo-config{grid-area:1/2;gap:4px;padding:4px}
  #stage .demo-config b{font-size:13px;line-height:1.4}
  #stage .variants{display:none}
- #stage .case-picker{display:flex;font-size:0;flex:auto;min-width:0;gap:0}
- #stage .case-picker select{flex:1;min-width:0;width:0;font-size:16px;padding-inline:4px;height:40px}
+ /* Native select retains full names. A compact caption fits beside the zoom button. */
+ #stage .case-picker{display:flex;position:relative;font-size:0;flex:auto;min-width:0;gap:0;overflow:hidden;border:1px solid var(--rule);border-radius:7px}
+ #stage .case-picker:focus-within{outline:2px solid var(--teal)}
+ #stage .case-picker::after{content:attr(data-compact) " ▾";font-size:14px;line-height:40px;text-align:center;color:var(--ink);width:100%;pointer-events:none}
+ #stage .case-picker select{position:absolute;inset:0;opacity:0;appearance:none;overflow:hidden;text-overflow:ellipsis;width:100%;height:100%;font-size:16px;padding:0}
  #stage .scene-size span{display:none}
  #stage .scene-size{min-height:40px;border:1px solid var(--rule);border-radius:7px}
  #stage .scene{grid-area:1/1/3/2;padding:0 6px}

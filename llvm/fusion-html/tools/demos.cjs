@@ -2,7 +2,7 @@
 const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm'), assert=require('node:assert/strict')
 const root=path.resolve(__dirname,'../assets')
 const sections={
-  '01':2, '05':4, '06':2, '07':3, '07-sets':5, '07-min':6, '08-thompson':1, '08':4,
+  '01':2, '03':3, '05':4, '06':2, '07':3, '07-sets':5, '07-min':6, '08-thompson':1, '08':4,
   '10':1, '11':3, '11-table':4, '12':4, '13-items':2, '13':4,
   '15':4,'16':3,'17':3,'18':5,'19':1,'20':3,'21':3,'22':3,'23':2,'24':3,
   '25':2,'26':2,'27':4,'28':2,'29':2,'30':3,'31':1,'32':4,'33':3,'33-copies':5,
@@ -29,7 +29,10 @@ function catalogue(){
   return Object.keys(sections).sort((a,b)=>+a.slice(0,2)-b.slice(0,2)||sections[a]-sections[b]).map(key=>{
     const {lesson,scripts}=loadDemo(key)
     const suffix=key.slice(2)
-    return {key,scripts,id:key.slice(0,2),section:sections[key],anchor:'demo'+suffix,play:'play'+suffix,
+    // Use an actual frame rather than a potentially unrelated illustration from the chapter.
+    const sample=lesson.cases[0].steps
+    const poster=sample[Math.floor(sample.length*.7)].html.replaceAll('frame-',key+'-poster-')
+    return {key,scripts,poster,custom:!!lesson.custom,id:key.slice(0,2),section:sections[key],anchor:'demo'+suffix,play:'play'+suffix,
       title:lesson.title,intro:lesson.intro,cases:lesson.cases.length,steps:lesson.cases.reduce((n,c)=>n+c.steps.length,0)}
   })
 }

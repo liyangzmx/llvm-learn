@@ -147,6 +147,10 @@
   window.lessonDemo({
     title: '两台自动机同步读一个串',
     intro: '切换输入，沿粗箭头看本步走过的边。粗圈表示当前位置，双圈表示接受态。',
+    custom:{prompt:'输入 1～7 个 a 或 b。两台机器都检查末尾是不是 abb。',initial:'abaabb',run:s=>{
+      if(!/^[ab]{1,7}$/.test(s))throw Error('请用小写字母 a 和 b，长度为 1 至 7。')
+      return trace(s)
+    }},
     cases: ['aababb', 'abbb', 'abbabba', 'babb'].map(trace)
   });
 })();

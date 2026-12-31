@@ -192,7 +192,7 @@ function article(item){
     }
     const demoBlock=lessons.filter(d=>label.startsWith(+id+'.'+d.section+' ')).map(d=>{
       meta.push([d.anchor,'演示 · '+d.title])
-      search.push([href+'#'+d.anchor,title,d.title,d.intro])
+      search.push([href+'#'+d.anchor,id+' · '+title,'演示 · '+d.title,d.intro])
       return `<div id="${d.anchor}" class="demo" data-script="${d.key}"></div>`
     }).join('')
     return `<section id="${key}" data-label="${esc(label)}">${heading?'<h2>'+esc(label)+'</h2>':''}\n${html}${demoBlock}</section>${trial}`
@@ -268,11 +268,9 @@ write('index.html',frame(book,home,'book'))
 const lead=(title,note)=>`<div class="page-title"><h1>${title}</h1><p>${note}</p></div>`
 const demoCards=demos.map(c=>{
   const chapter=chapters.find(ch=>ch.id===c.id)
-  const pics=illustrations.filter(i=>i.chapter===c.id)
-  const pic=pics[chapter.lessons.indexOf(c)]||pics[0]
-  return `<div class="tile" data-ch="${c.id}" data-part="${chapter.part.id}"><a href="${chapter.href}#${c.play}"><div class="tile-pic"><img loading="lazy" src="${pic.url}" alt=""><span>${icon('play')}</span></div><div class="tile-copy"><small>第 ${+c.id} 章　·　${c.cases} 个案例　·　${c.steps} 步</small><h2>${esc(c.title)}</h2><p>${esc(c.intro)}</p></div></a><a class="read-more" href="${chapter.href}#${c.anchor}">回到正文 ${icon('next')}</a></div>`
+  return `<div class="tile" data-ch="${c.id}" data-topic="${esc(chapter.title)}" data-part="${chapter.part.id}"${c.custom?' data-custom':''}><a href="${chapter.href}#${c.play}"><div class="tile-pic" aria-hidden="true">${c.poster}<span>${icon('play')}</span></div><div class="tile-copy"><small>第 ${+c.id} 章　·　${c.cases} 个案例　·　${c.steps} 步${c.custom?'　·　可改输入':''}</small><h2>${esc(c.title)}</h2><p>${esc(c.intro)}</p></div></a><a class="read-more" href="${chapter.href}#${c.anchor}">回到正文 ${icon('next')}</a></div>`
 }).join('\n')
-const filters=`<div class="gallery-tools demo-filters"><input type="search" placeholder="章号、算法或关键词" aria-label="搜索演示"><select aria-label="按篇筛选"><option value="">全部篇章</option>${parts.map(p=>`<option value="${p.id}">${p.num} · ${esc(p.title)}</option>`).join('')}</select><output>${demos.length} 个演示</output></div>`
+const filters=`<div class="gallery-tools demo-filters"><input type="search" placeholder="章号、算法或关键词" aria-label="搜索演示"><select aria-label="按篇筛选"><option value="">全部篇章</option>${parts.map(p=>`<option value="${p.id}">${p.num} · ${esc(p.title)}</option>`).join('')}</select><label><input type="checkbox"> 只看可改输入</label><output>${demos.length} 个演示</output></div>`
 const directory=parts.map(p=>{
   const rows=illustrations.filter(f=>f.walk&&p.chapters.some(ch=>ch.id===f.chapter))
   if(!rows.length)return ''
@@ -291,7 +289,7 @@ const practiceLinks=parts.map(part=>{
   return `<details><summary>${part.num}　${part.title}<span>${active.length} 项</span></summary><nav class="practice-links" aria-label="${part.num}">${items}</nav></details>`
 }).join('')
 const practices=`<section class="practice-index" id="practice"><h2>动手练习</h2><p>每章一题。选好输入后逐步作答，可以退回上一步。想把几章串起来，可从<a href="guide.html#visit">递归计数器</a>、<a href="guide.html#s8">拆边计数</a>或<a href="guide.html#trace-count">读写寄存器</a>开始。</p>${practiceLinks}</section>`
-write('demos.html',frame('互动演示',`<div class="wrap">${lead('互动演示','左右滑动或按方向键逐步推演，空格键控制播放，Esc 返回正文。也可以直接看<a href="#cases">多案例演示</a>或按篇查找<a href="#walks">逐步图解</a>。')}${practices}<h2 id="cases">多案例演示</h2>${filters}<div class="tiles">${demoCards}</div>${library}</div>`,'demos'))
+write('demos.html',frame('互动演示',`<div class="wrap">${lead('互动演示','左右滑动或按方向键逐步推演，空格键控制播放，Esc 返回正文。也可以按篇查找<a href="#practice">动手练习</a>和<a href="#walks">逐步图解</a>。')}<h2 id="cases">多案例演示</h2>${filters}<div class="tiles">${demoCards}</div>${practices}${library}</div>`,'demos'))
 const gallery=illustrations.map(i=>`<figure data-ch="${i.chapter}"><button type="button" data-zoom aria-label="放大 · ${i.title}"><img loading="lazy" src="${i.url}" alt="${esc(i.alt)}"></button><figcaption><a href="${specials[i.file]}#${i.anchor}">${i.chapter==='lab'?'实验':'第 '+Number(i.chapter)+' 章'}　${i.title} ${icon('next')}</a></figcaption></figure>`).join('\n')
 write('figures.html',frame('插图册',`<div class="wrap">${lead('插图册','点图放大查看，点图名回到对应段落。')}
 <div class="gallery-tools"><input type="search" placeholder="搜索章号或图名" aria-label="搜索章号或图名"><label><input type="checkbox"> 灰度预览</label><output>${illustrations.length} 幅</output><button data-print>打印选图</button></div><div class="gallery">${gallery}</div></div>`,'figures'))
