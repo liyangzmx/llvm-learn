@@ -78,6 +78,39 @@ async function test(page){
       finish('z = '+u+' × '+v+' = '+u*v)
     }
   })
+  await exercise(page,21,()=>{
+    const {setup,go,finish,check,get}=window.labTest
+    for(const i of [1,2,3,4])for(const force of [0,1]){
+      setup(i,force)
+      ;[2,5,5,7,7,8].forEach(go)
+      const seq=i===4?[1,5]:i===3?[2,3]:[2,3,4,5]
+      if(i===3||force)seq.push(7)
+      else seq.push(6)
+      seq.push(8)
+      seq.forEach(go)
+      check(get('.bench-picture').innerText.includes([0,...seq].join(' → ')),'path')
+      check(get('.patch-list svg').children.length===6,'patches')
+      finish('读数组 '+(i===4?0:1)+' 次')
+    }
+    setup(4,1)
+    ;[2,5,5,7,7,8,1,5,7,8].forEach(go)
+    const f=get('select')
+    f.value='3'
+    f.dispatchEvent(new Event('change'))
+    ;[2,3,7,8].forEach(go)
+    finish('执行动作，读数组 1 次')
+  })
+  await exercise(page,22,()=>{
+    const {setup,go,finish}=window.labTest
+    for(const [key,steps] of Object.entries({
+      tvc:[0,4,8,12,4124],tcv:[0,2,4,8,4116],vct:[0,4,6,8,4112],
+      ctv:[0,2,4,8,4116],vtc:[0,4,6,8,4112],cvt:[0,4,8,12,4124]
+    })){
+      setup(key)
+      steps.forEach(go)
+      finish('填充 '+(steps[3]-7)+' 字节')
+    }
+  })
 }
 module.exports=test
 if(require.main===module)(async()=>{

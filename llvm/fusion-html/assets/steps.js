@@ -1,6 +1,6 @@
 // Each exercise computes its own trace from the selected input. Replaying
 // a prior frame restores the whole drawing, including memory and registers.
-window.stepLab=(id,settings,trace)=>{
+window.stepLab=(id,settings,trace,keep=0)=>{
   const lab=document.getElementById(id),find=s=>lab.querySelector(s)
   const options=find('.bench-setup'),panel=find('.bench-picture'),buttons=find('.practice-choices')
   const note=find('.practice-note'),back=find('[data-trial=prev]'),hint=find('[data-trial=hint]')
@@ -9,7 +9,7 @@ window.stepLab=(id,settings,trace)=>{
     label.textContent=name
     for(const [key,text] of items)select.add(new Option(text,key))
     label.append(select);options.append(label)
-    select.onchange=restart
+    select.onchange=()=>restart(Math.min(index,keep))
     return select
   })
   let frames,index
@@ -44,12 +44,12 @@ window.stepLab=(id,settings,trace)=>{
     hint.onclick=()=>message('hint',help)
     if(focus)(buttons.firstElementChild||back).focus({preventScroll:true})
   }
-  function restart(){
+  function restart(start=0){
     frames=trace(...fields.map(f=>f.value))
-    show(0)
+    show(start)
   }
   back.onclick=()=>show(index-1)
-  find('[data-trial=reset]').onclick=restart
+  find('[data-trial=reset]').onclick=()=>restart()
   restart()
   lab.hidden=false
 }

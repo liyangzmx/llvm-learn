@@ -423,6 +423,12 @@ mark{background:var(--tint);color:var(--accent)}
  .workbench .order-actions button,.workbench .practice-choices button{font-size:14px;padding:6px 7px}
  .bench-cell,.bench-row,.bench-strip{font-size:14px}
 }
+.patch-list{position:relative;margin:6px auto;max-width:416px;padding-right:56px}
+.patch-list>div{display:flex;align-items:center;justify-content:space-between;padding:0 6px;height:32px;font:15px/1.2 var(--mono);border-radius:4px}
+.patch-list svg{position:absolute;top:0;right:0;width:56px;height:288px}
+#layout .practice-choices{gap:4px}
+#layout .practice-choices button{padding:4px 6px}
+#layout .bench-cell[data-blank]{border-color:var(--rule)}
 .trial-options,.trial-options label{display:flex;align-items:center;flex-wrap:wrap}
 .trial-options{gap:0 14px;color:var(--muted)}
 .trial-options label{min-height:44px;gap:6px;color:var(--ink);cursor:pointer}

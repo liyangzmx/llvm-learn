@@ -156,6 +156,8 @@ const labs={
   '18':{section:'s5',id:'unify',short:'解类型等式',label:'动手解类型等式'},
   '19':{section:'s1',id:'reuse',short:'能否复用读数',label:'哪些读取可以省掉？',template:'steps'},
   '20':{section:'s3',id:'numbers',short:'填写值号',label:'给每个结果找值号',template:'steps'},
+  '21':{section:'s3',id:'patch',short:'回填跳转',label:'填完六个跳转再试跑',template:'steps'},
+  '22':{section:'s3',id:'layout',short:'摆放结构体字段',label:'把字段放进字节格',template:'steps'},
   '44':{section:'s0',id:'assign',short:'分配寄存器',label:'自己分配寄存器',template:'register'}
 }
 function article(item){
