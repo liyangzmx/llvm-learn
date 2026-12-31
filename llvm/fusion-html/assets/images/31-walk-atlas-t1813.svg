@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v31-atlas-t1813p-title v31-atlas-t1813p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v31-atlas-t1813p-title">给循环单设一个只从外面进入的准备块</title>
+<desc id="v31-atlas-t1813p-desc">先试着放在头块，2、3、6、8 都进 4。给外部入口改道，2 和 3 先去 P。再模拟第二次到达，6、8 回到 4 不清零。</desc>
+<defs><marker id="v31-atlas-t1813p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v31-atlas-t1813p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="400">给循环单设一个只从外面进入的准备块</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><circle cx="116" cy="22" r="17" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="116" y="22" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">2</text>
+<path d="M116 39V59H170" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v31-atlas-t1813p-0)"/>
+<circle cx="284" cy="22" r="17" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="284" y="22" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">3</text>
+<path d="M284 39V59H230" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v31-atlas-t1813p-0)"/>
+<rect x="170" y="42" width="60" height="34" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="200" y="59" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">P</text>
+<path d="M200 76L200 86" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v31-atlas-t1813p-0)"/>
+<circle cx="200" cy="103" r="17" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="200" y="103" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">4</text>
+<path d="M200 120L200 140" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v31-atlas-t1813p-0)"/>
+<circle cx="200" cy="157" r="17" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="200" y="157" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">5</text>
+<path d="M183 157H116V193" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v31-atlas-t1813p-0)"/>
+<path d="M217 157H284V193" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v31-atlas-t1813p-0)"/>
+<circle cx="116" cy="210" r="17" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="116" y="210" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">6</text>
+<circle cx="284" cy="210" r="17" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="284" y="210" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">7</text>
+<path d="M284 227L284 241" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v31-atlas-t1813p-0)"/>
+<circle cx="284" cy="258" r="17" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="284" y="258" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">8</text>
+<path d="M99 210H41V115H186" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#v31-atlas-t1813p-1)"/>
+<path d="M301 258H359V115H214" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#v31-atlas-t1813p-1)"/>
+<path d="M116 227L116 245" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v31-atlas-t1813p-0)"/>
+<text x="116" y="261" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">退出</text>
+<path d="M12 284L388 284" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="200" y="311" dy=".34em" style="fill:#146d66" font-size="17" text-anchor="middle" font-weight="400">虚线回跳都绕过 P</text>
+</g>
+<path d="M466 146v156" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="146" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="146" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="135" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">先试着放在头块</text>
+<text x="495" y="157" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">2、3、6、8 都进 4</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">给外部入口改道</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">2 和 3 先去 P</text>
+<rect x="443" y="265" width="303" height="74" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="302" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="302" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="291" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">再模拟第二次到达</text>
+<text x="495" y="313" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">6、8 回到 4 不清零</text>
+</svg>

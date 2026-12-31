@@ -77,7 +77,7 @@
 <p>两个 <code>Name(&quot;sum&quot;)</code> 有不同的源区间。赋值外层另包 ExprStmt，使 <code>x = y = 1;</code> 可以表示成一条语句，其中嵌了两次赋值。若把所有赋值都建成只能出现在语句列表里的节点，处理嵌套赋值时就会碰壁。</p>
 <p>把<a href="05.html">第 5 章记录的两个区间</a>写回这棵树。左边那个 sum 占 <code>[14,17)</code>，加法里的占 <code>[20,23)</code>。现在假设编辑器在第二次使用上请求“跳转到声明”。它可以先按区间选中这一个 Name，再沿<a href="17.html">第 17 章的绑定关系</a>找到声明。若编辑器只想给赋值目标加下划线，则要从 Assign 走向它的目标孩子。一个问题沿名字指向声明的关系走，另一个沿父子关系走，两条路的终点不同。</p>
 <p>从 Assign 往下走到两次 sum，左边只需走一条边，右边会先经过 Add。虚线补充的是两处使用与同一声明的关系，不计入树的孩子数。</p>
-<p><button id="fig-21" class="plate" type="button" data-zoom aria-label="放大插图 · 赋值的目标是 sum。右侧是加法，左输入为另一次 sum，右输入为数组 a 与下标 i 构成的 Index。"><img width="880" height="535" src="assets/images/15-assignment.svg" alt="赋值的目标是 sum。右侧是加法，左输入为另一次 sum，右输入为数组 a 与下标 i 构成的 Index。"><span><b>图 137</b>sum 等于 sum 加 a[i] 的抽象语法树<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-21" class="plate" type="button" data-zoom aria-label="放大插图 · 赋值的目标是 sum。右侧是加法，左输入为另一次 sum，右输入为数组 a 与下标 i 构成的 Index。"><img width="880" height="535" src="assets/images/15-assignment.svg" alt="赋值的目标是 sum。右侧是加法，左输入为另一次 sum，右输入为数组 a 与下标 i 构成的 Index。"><span><b>图 150</b>sum 等于 sum 加 a[i] 的抽象语法树<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>括号可以消去到什么程度？<code>(a+b)*c</code> 的树为 <code>Mul(Add(a,b),c)</code>，<code>a+b*c</code> 的树为 <code>Add(a,Mul(b,c))</code>。分组已经保存在边的连接方式上，因而这里可以省去独立的圆括号节点。若目标还包括源码格式化、精确诊断或自动改写，就有理由另存标点范围，甚至保留显式括号节点。抽象程度取决于这棵树还要回答哪些问题。</p>
 <h3>把第 12 章的两种补法留到下一遍</h3>
 <p>还记得缺了一枚右括号的计算吗？把两种补法并排写下。假定现在由写程序的人选定其中一种，扫描和语法分析也已经做完。轮到另一位同学接手，他只拿到分析器保存的记录。他能不能知道这行要算出 8 还是 22？</p>
@@ -115,7 +115,7 @@
 <div class="walk" id="walk-15-deep-branches">
 <h3>把右括号留下的分组接到树上</h3>
 <p>左右各画一棵树，最上面都用同一枚减号。暂时遮住最下面的算式，先找出七和二之间的减号究竟连着哪两项，再从叶子一步步算回根。</p>
-<p><button id="map-15-deep-branches" class="plate" type="button" data-zoom aria-label="放大插图 · 把右括号留下的分组接到树上"><img width="760" height="404" src="assets/images/15-walk-deep-branches.svg" alt="把右括号留下的分组接到树上"><span><b>图 138</b>把右括号留下的分组接到树上<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-15-deep-branches" class="plate" type="button" data-zoom aria-label="放大插图 · 把右括号留下的分组接到树上"><img width="760" height="404" src="assets/images/15-walk-deep-branches.svg" alt="把右括号留下的分组接到树上"><span><b>图 151</b>把右括号留下的分组接到树上<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="15-deep-branches"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-15-deep-branches">收起讲解</button></div><ol id="notes-15-deep-branches">
 <li><strong>先画同样的部分</strong>　先接上最左的二十三。两棵树都缺一个右孩子，这个位置要能容纳后面的全部运算。</li>
 <li><strong>找根的右孩子</strong>　左边的三在右括号外，最后乘进减数。右边的三在括号内，乘法的结果还要交给七右边的减号。</li>
@@ -163,7 +163,7 @@
 <div class="walk" id="walk-15-atlas-c0202">
 <h3>从加号的两个孩子找到参数声明</h3>
 <p>只画 int f(int a,int b){ return a+b; } 的必要层次。实线表示语法上的包含关系，虚线从引用连回声明。</p>
-<p><button id="map-15-atlas-c0202" class="plate" type="button" data-zoom aria-label="放大插图 · 从加号的两个孩子找到参数声明"><img width="760" height="404" src="assets/images/15-walk-atlas-c0202.svg" alt="从加号的两个孩子找到参数声明"><span><b>图 139</b>从加号的两个孩子找到参数声明<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-15-atlas-c0202" class="plate" type="button" data-zoom aria-label="放大插图 · 从加号的两个孩子找到参数声明"><img width="760" height="404" src="assets/images/15-walk-atlas-c0202.svg" alt="从加号的两个孩子找到参数声明"><span><b>图 152</b>从加号的两个孩子找到参数声明<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="15-atlas-c0202"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-15-atlas-c0202">收起讲解</button></div><ol id="notes-15-atlas-c0202">
 <li><strong>先找语句</strong>　大括号围成复合语句。它的一个孩子是返回语句，返回值表达式又挂在这个孩子下面。</li>
 <li><strong>拆开加法</strong>　把加法分成左、右两个操作数。这两处只在读取名字，不能再把它们当成两个新参数声明。图中省略了取值转换。</li>
@@ -300,7 +300,7 @@ a[i &gt; 0]       Index(a, Greater(i,0))</code></pre></div>
 <div class="walk" id="walk-15-atlas-d0231">
 <h3>空语句列表怎样接上两棵树</h3>
 <p>处理 if (p) A; while (q) B;。约定 Seq 先执行左孩子，再执行右孩子，空列表不执行任何指令。</p>
-<p><button id="map-15-atlas-d0231" class="plate" type="button" data-zoom aria-label="放大插图 · 空语句列表怎样接上两棵树"><img width="760" height="404" src="assets/images/15-walk-atlas-d0231.svg" alt="空语句列表怎样接上两棵树"><span><b>图 140</b>空语句列表怎样接上两棵树<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-15-atlas-d0231" class="plate" type="button" data-zoom aria-label="放大插图 · 空语句列表怎样接上两棵树"><img width="760" height="404" src="assets/images/15-walk-atlas-d0231.svg" alt="空语句列表怎样接上两棵树"><span><b>图 153</b>空语句列表怎样接上两棵树<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="15-atlas-d0231"><i data-i="play" aria-hidden="true"></i>一步步看<span>3 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-15-atlas-d0231">收起讲解</button></div><ol id="notes-15-atlas-d0231">
 <li><strong>从空列表开始</strong>　还没读到第一条语句，已有序列用空叶占位。</li>
 <li><strong>追加判断</strong>　p 决定是否执行 A。无论 p 的真假，判断结束后都还要看下一条语句。</li>
@@ -346,7 +346,7 @@ Expr plus = {
 <div class="walk" id="walk-15-atlas-d0605">
 <h3>一个 i 占一行，读写怎样分开</h3>
 <p>给 i = i + 10 建一个表达式图，假设此处两个 i 绑定到同一普通变量。底层共用的是名字记录。</p>
-<p><button id="map-15-atlas-d0605" class="plate" type="button" data-zoom aria-label="放大插图 · 一个 i 占一行，读写怎样分开"><img width="760" height="404" src="assets/images/15-walk-atlas-d0605.svg" alt="一个 i 占一行，读写怎样分开"><span><b>图 141</b>一个 i 占一行，读写怎样分开<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-15-atlas-d0605" class="plate" type="button" data-zoom aria-label="放大插图 · 一个 i 占一行，读写怎样分开"><img width="760" height="404" src="assets/images/15-walk-atlas-d0605.svg" alt="一个 i 占一行，读写怎样分开"><span><b>图 154</b>一个 i 占一行，读写怎样分开<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="15-atlas-d0605"><i data-i="play" aria-hidden="true"></i>一步步看<span>3 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-15-atlas-d0605">收起讲解</button></div><ol id="notes-15-atlas-d0605">
 <li><strong>先登记两片叶子</strong>　令 i 的旧值为 7。叶子 1 提供同一声明的位置，需要取值时才从中读 7。</li>
 <li><strong>加法取两个输入</strong>　按运算的要求取旧值 7，加 10 得到 17。此刻内存中的 i 还没变。</li>
@@ -360,7 +360,7 @@ Expr plus = {
 <div class="walk" id="walk-15-4">
 <h3>两棵相同的下标树能省一次读取吗</h3>
 <p>给同一轮的数组元素一个初值 3。先检查条件，然后让一路保留原值、另一路写入 1。最后两路都读同一地址，看看哪一路还能沿用第一次的数。</p>
-<p><button id="map-15-4" class="plate" type="button" data-zoom aria-label="放大插图 · 两棵相同的下标树能省一次读取吗"><img width="760" height="404" src="assets/images/15-walk-4.svg" alt="两棵相同的下标树能省一次读取吗"><span><b>图 142</b>两棵相同的下标树能省一次读取吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-15-4" class="plate" type="button" data-zoom aria-label="放大插图 · 两棵相同的下标树能省一次读取吗"><img width="760" height="404" src="assets/images/15-walk-4.svg" alt="两棵相同的下标树能省一次读取吗"><span><b>图 155</b>两棵相同的下标树能省一次读取吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="15-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-15-4">收起讲解</button></div><ol id="notes-15-4">
 <li><strong>确认两个下标</strong>　先把两处下标访问画出来。名字绑定相同，下标也没有改变，所以这一轮的两处访问指向同一个元素。</li>
 <li><strong>第一次读得三</strong>　假定数组是普通数组，进入判断时该元素的值为 3。条件成立，接下来才会执行累加。</li>
@@ -492,7 +492,7 @@ Expr plus = {
 <div class="walk" id="walk-15-deep-shapes">
 <h3>七次出现怎样连到四份结构</h3>
 <p>上面一排是源码里各次出现的编号，下一排填结构号。每填一格就向下找对应的节点。乘法有左右两个输入位置，请在最后一步数清它们分别指到哪里。</p>
-<p><button id="map-15-deep-shapes" class="plate" type="button" data-zoom aria-label="放大插图 · 七次出现怎样连到四份结构"><img width="760" height="404" src="assets/images/15-walk-deep-shapes.svg" alt="七次出现怎样连到四份结构"><span><b>图 143</b>七次出现怎样连到四份结构<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-15-deep-shapes" class="plate" type="button" data-zoom aria-label="放大插图 · 七次出现怎样连到四份结构"><img width="760" height="404" src="assets/images/15-walk-deep-shapes.svg" alt="七次出现怎样连到四份结构"><span><b>图 156</b>七次出现怎样连到四份结构<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="15-deep-shapes"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-15-deep-shapes">收起讲解</button></div><ol id="notes-15-deep-shapes">
 <li><strong>先登记名字</strong>　左边加法下有两个不同的名字。各建一行结构，保留一和二这两个编号，准备交给加法。</li>
 <li><strong>第一次组合</strong>　从左孩子取一，从右孩子取二。表里还没有以这两个编号作输入的加法，添第三行。</li>
@@ -535,7 +535,7 @@ Expr plus = {
 <div class="walk" id="walk-15-deep-edit">
 <h3>只改右边一格，为什么要添两行</h3>
 <p>先把纸上的两个位置对到两次加法，再将右边的加号改成减号。每张卡片代表一次出现，卡片上写出所用的结构号。取 a 为七、b 为二，沿图重新计算。</p>
-<p><button id="map-15-deep-edit" class="plate" type="button" data-zoom aria-label="放大插图 · 只改右边一格，为什么要添两行"><img width="760" height="404" src="assets/images/15-walk-deep-edit.svg" alt="只改右边一格，为什么要添两行"><span><b>图 144</b>只改右边一格，为什么要添两行<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-15-deep-edit" class="plate" type="button" data-zoom aria-label="放大插图 · 只改右边一格，为什么要添两行"><img width="760" height="404" src="assets/images/15-walk-deep-edit.svg" alt="只改右边一格，为什么要添两行"><span><b>图 157</b>只改右边一格，为什么要添两行<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="15-deep-edit"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-15-deep-edit">收起讲解</button></div><ol id="notes-15-deep-edit">
 <li><strong>分开两次出现</strong>　从乘法的左边找到第一枚加号，从右边找到第二枚。它们现在都借用第三行结构，但指回源码的范围各自保留。</li>
 <li><strong>只改右边的词</strong>　沿右边走到第六次出现，再往上找精确区间。拿掉一个加号，放回一个减号，后面各字节的编号都不变。</li>
@@ -704,7 +704,7 @@ clang -std=c11 -O2 -S -emit-llvm square.c -o -</code></pre></div>
 <div class="walk" id="walk-15-5">
 <h3>逗号两边读到的是同一个 x 吗</h3>
 <p>先看左边的赋值，再用手挡住乘法部分，更新纸上记录的 x。等左边做完才放开右边。这次需要把更新过的值带过去，才能算出 y。</p>
-<p><button id="map-15-5" class="plate" type="button" data-zoom aria-label="放大插图 · 逗号两边读到的是同一个 x 吗"><img width="760" height="404" src="assets/images/15-walk-5.svg" alt="逗号两边读到的是同一个 x 吗"><span><b>图 145</b>逗号两边读到的是同一个 x 吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-15-5" class="plate" type="button" data-zoom aria-label="放大插图 · 逗号两边读到的是同一个 x 吗"><img width="760" height="404" src="assets/images/15-walk-5.svg" alt="逗号两边读到的是同一个 x 吗"><span><b>图 158</b>逗号两边读到的是同一个 x 吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="15-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-15-5">收起讲解</button></div><ol id="notes-15-5">
 <li><strong>写下最初的值</strong>　这里的逗号把两个表达式连成有顺序的整体。左边的任务还没完成时，不能先给乘法里的 x 填上 3。</li>
 <li><strong>先算左边</strong>　赋值右侧先读 x，加一得到 4。接下来要把这个计算结果写回 x 指定的对象。</li>
@@ -779,7 +779,7 @@ clang -std=c11 -O2 -S -emit-llvm square.c -o -</code></pre></div>
 <div class="walk" id="walk-15-deep-effects">
 <h3>沿着三层逗号找回漏印的一行</h3>
 <p>每个 Seq 都要先做左边，再做右边。图上方跟踪四个表达式，下方把已打印的数字按时间从左向右记录。留意自增之后，哪一次输出会把四写下来。</p>
-<p><button id="map-15-deep-effects" class="plate" type="button" data-zoom aria-label="放大插图 · 沿着三层逗号找回漏印的一行"><img width="760" height="404" src="assets/images/15-walk-deep-effects.svg" alt="沿着三层逗号找回漏印的一行"><span><b>图 146</b>沿着三层逗号找回漏印的一行<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-15-deep-effects" class="plate" type="button" data-zoom aria-label="放大插图 · 沿着三层逗号找回漏印的一行"><img width="760" height="404" src="assets/images/15-walk-deep-effects.svg" alt="沿着三层逗号找回漏印的一行"><span><b>图 159</b>沿着三层逗号找回漏印的一行<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="15-deep-effects"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-15-deep-effects">收起讲解</button></div><ol id="notes-15-deep-effects">
 <li><strong>先走到最左边</strong>　从最上面的逗号一路进入左孩子。遇到第一处调用前还没有打印过任何东西，先把局部变量写为三。</li>
 <li><strong>打印一次</strong>　第一处调用读到三，把它记到输出栏。调用结束后回到最里面的逗号，轮到它的右孩子自增。</li>

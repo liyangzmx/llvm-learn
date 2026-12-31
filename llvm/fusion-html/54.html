@@ -121,7 +121,7 @@
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-78" class="plate" type="button" data-zoom aria-label="放大插图 · 并排写出两次应用的约束，按位置合一"><img width="880" height="412" src="assets/images/54-unify.svg" alt="并排写出两次应用的约束，按位置合一"><span><b>图 607</b>两次应用要求同一个 f 同时满足两个箭头类型<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-78" class="plate" type="button" data-zoom aria-label="放大插图 · 并排写出两次应用的约束，按位置合一"><img width="880" height="412" src="assets/images/54-unify.svg" alt="并排写出两次应用的约束，按位置合一"><span><b>图 667</b>两次应用要求同一个 f 同时满足两个箭头类型<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>令 f 为整数加一，x 为 3，实际计算得到 5。令 f 为“判断整数是否大于 0”，内层得到 Bool，外层却期待 Int，违反了刚刚推导的等式。无须运行程序，矛盾已经暴露。</p>
 <h3>只把 let 换成普通形参，错误首次出现在哪一步</h3>
 <p>为了避免把算术也混进来，保留恒等函数和最简单的二元组。同样的运行想法可以写成以下两行教学表达式。第二行外层的括号把一个函数本身放到了被调用的位置。</p>
@@ -164,7 +164,7 @@
 <div class="walk" id="walk-54-deep-mono">
 <h3>把恒等函数换成形参，哪一步合不起来</h3>
 <p>两边都想先传 1 再传真。左边每次从方案取新实例，右边只有一个普通形参的类型。比较两次应用各自约束了哪个位置。</p>
-<p><button id="map-54-deep-mono" class="plate" type="button" data-zoom aria-label="放大插图 · 把恒等函数换成形参，哪一步合不起来"><img width="760" height="404" src="assets/images/54-walk-deep-mono.svg" alt="把恒等函数换成形参，哪一步合不起来"><span><b>图 608</b>把恒等函数换成形参，哪一步合不起来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-54-deep-mono" class="plate" type="button" data-zoom aria-label="放大插图 · 把恒等函数换成形参，哪一步合不起来"><img width="760" height="404" src="assets/images/54-walk-deep-mono.svg" alt="把恒等函数换成形参，哪一步合不起来"><span><b>图 668</b>把恒等函数换成形参，哪一步合不起来<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="54-deep-mono"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-54-deep-mono">收起讲解</button></div><ol id="notes-54-deep-mono">
 <li><strong>先读绑定</strong>　左边的 A 有量词保护，每次使用时才起新名。右边只有这一份 U，要供函数体里的两次调用一起使用。</li>
 <li><strong>第一次传 1</strong>　左边取 B 到 B 的箭头，把 B 填成 Int。右边的 U 被要求接收 Int，结果先留一个 P。</li>
@@ -187,7 +187,7 @@
 <div class="walk" id="walk-54-3">
 <h3>为什么不能给 x x 填出有限类型</h3>
 <p>把同一个 x 在表达式中的两个位置连起来。左边要能调用，右边是送进去的参数。试着把类型展开两层，注意那个一直留在里面的空位。</p>
-<p><button id="map-54-3" class="plate" type="button" data-zoom aria-label="放大插图 · 为什么不能给 x x 填出有限类型"><img width="760" height="404" src="assets/images/54-walk-3.svg" alt="为什么不能给 x x 填出有限类型"><span><b>图 609</b>为什么不能给 x x 填出有限类型<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-54-3" class="plate" type="button" data-zoom aria-label="放大插图 · 为什么不能给 x x 填出有限类型"><img width="760" height="404" src="assets/images/54-walk-3.svg" alt="为什么不能给 x x 填出有限类型"><span><b>图 669</b>为什么不能给 x x 填出有限类型<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="54-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-54-3">收起讲解</button></div><ol id="notes-54-3">
 <li><strong>同一个参数出现两次</strong>　在这层函数里只声明了一次 x。两处使用先写同一个待填类型，不能各起一个互不相干的名字。</li>
 <li><strong>按调用的要求连线</strong>　右边传进去的类型是 α，结果先记作 β。左边的 x 因此必须接收 α 并产生 β。</li>
@@ -249,7 +249,7 @@ C = Bool</code></pre></div>
 <div class="walk" id="walk-54-deep-occurs">
 <h3>自含何时才显现出来</h3>
 <p>三份等式都不直接写出一个变量包含自己。每消去一个名字，立刻把变化送到最后一份等式。对照右侧只含名字的情况。</p>
-<p><button id="map-54-deep-occurs" class="plate" type="button" data-zoom aria-label="放大插图 · 自含何时才显现出来"><img width="760" height="404" src="assets/images/54-walk-deep-occurs.svg" alt="自含何时才显现出来"><span><b>图 610</b>自含何时才显现出来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-54-deep-occurs" class="plate" type="button" data-zoom aria-label="放大插图 · 自含何时才显现出来"><img width="760" height="404" src="assets/images/54-walk-deep-occurs.svg" alt="自含何时才显现出来"><span><b>图 670</b>自含何时才显现出来<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="54-deep-occurs"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-54-deep-occurs">收起讲解</button></div><ol id="notes-54-deep-occurs">
 <li><strong>读首尾等式</strong>　两组都用相同的第一和第三条。先保留最后一条的来历，准备接受前面的替换。</li>
 <li><strong>都把 A 换成 B</strong>　右边要继续查 B 的内容。仅凭现在纸上的两个字母，还不能断言会不会自含。</li>
@@ -267,7 +267,7 @@ C = Bool</code></pre></div>
 <div class="walk" id="walk-54-atlas-d0630">
 <h3>共享类型变量，只合并一次</h3>
 <p>比较两棵函数类型图。左根 1 的参数是乘积 2，结果是 list 节点 8。右根 9 的参数是乘积 10，结果是变量 14。每个编号初始自成一类，表中用小编号作代表。</p>
-<p><button id="map-54-atlas-d0630" class="plate" type="button" data-zoom aria-label="放大插图 · 共享类型变量，只合并一次"><img width="760" height="404" src="assets/images/54-walk-atlas-d0630.svg" alt="共享类型变量，只合并一次"><span><b>图 611</b>共享类型变量，只合并一次<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-54-atlas-d0630" class="plate" type="button" data-zoom aria-label="放大插图 · 共享类型变量，只合并一次"><img width="760" height="404" src="assets/images/54-walk-atlas-d0630.svg" alt="共享类型变量，只合并一次"><span><b>图 671</b>共享类型变量，只合并一次<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="54-atlas-d0630"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-54-atlas-d0630">收起讲解</button></div><ol id="notes-54-atlas-d0630">
 <li><strong>先合并函数根</strong>　两个箭头都要核对参数和结果。把代表号写成相同只完成了第一步。</li>
 <li><strong>分解乘积</strong>　两个乘积都以函数和列表为孩子。函数 3 与 11 有两对孩子，列表 6 与 13 各有一个元素类型。</li>
@@ -283,7 +283,7 @@ C = Bool</code></pre></div>
 <div class="walk" id="walk-54-4">
 <h3>哪些类型可以在每次调用时重新选择</h3>
 <p>keep 收到 y，却总把外层的 x 交回。先区分输入和输出各来自哪层，再给它传一次整数和一次布尔值。比较两次调用里哪一端可以换。</p>
-<p><button id="map-54-4" class="plate" type="button" data-zoom aria-label="放大插图 · 哪些类型可以在每次调用时重新选择"><img width="760" height="404" src="assets/images/54-walk-4.svg" alt="哪些类型可以在每次调用时重新选择"><span><b>图 612</b>哪些类型可以在每次调用时重新选择<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-54-4" class="plate" type="button" data-zoom aria-label="放大插图 · 哪些类型可以在每次调用时重新选择"><img width="760" height="404" src="assets/images/54-walk-4.svg" alt="哪些类型可以在每次调用时重新选择"><span><b>图 672</b>哪些类型可以在每次调用时重新选择<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="54-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-54-4">收起讲解</button></div><ol id="notes-54-4">
 <li><strong>圈出外层的 x</strong>　只看同一次外层调用，x 已经由外面交给我们。给它的类型留一个待填的名字 α。</li>
 <li><strong>读出 keep 的箭头</strong>　内层参数 y 的类型先叫 β。函数体用的是外面的 x，所以无论传给 y 什么，输出类型都由 x 决定。</li>
@@ -303,7 +303,7 @@ C = Bool</code></pre></div>
 <div class="walk" id="walk-54-deep-env">
 <h3>在做差以前先把环境改对</h3>
 <p>看 f 接收整数零后交回的 t。左列跟踪外层形参，右列跟踪本次短名字，最后对比环境更新前后能否把 V 当作可重新选择的类型。</p>
-<p><button id="map-54-deep-env" class="plate" type="button" data-zoom aria-label="放大插图 · 在做差以前先把环境改对"><img width="760" height="404" src="assets/images/54-walk-deep-env.svg" alt="在做差以前先把环境改对"><span><b>图 613</b>在做差以前先把环境改对<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-54-deep-env" class="plate" type="button" data-zoom aria-label="放大插图 · 在做差以前先把环境改对"><img width="760" height="404" src="assets/images/54-walk-deep-env.svg" alt="在做差以前先把环境改对"><span><b>图 673</b>在做差以前先把环境改对<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="54-deep-env"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-54-deep-env">收起讲解</button></div><ol id="notes-54-deep-env">
 <li><strong>先留两格</strong>　外层函数进门时只知道 f 的类型是 U。给 t 的结果临时起一个没有用过的名字 V。</li>
 <li><strong>检查 f 的调用</strong>　实参零是整数，返回值要放入 t。f 的输出位置与 t 现在应是同一个类型。</li>
@@ -328,7 +328,7 @@ let id = lambda u. u in
 <div class="walk" id="walk-54-deep-twice">
 <h3>同样的函数类型会把 3 变成几</h3>
 <p>两边都接收整数加一，再接收三。用小圆点逐步记录整数值。左边只把加一连用两次，右边先把连用两次这一动作再做两次。</p>
-<p><button id="map-54-deep-twice" class="plate" type="button" data-zoom aria-label="放大插图 · 同样的函数类型会把 3 变成几"><img width="760" height="404" src="assets/images/54-walk-deep-twice.svg" alt="同样的函数类型会把 3 变成几"><span><b>图 614</b>同样的函数类型会把 3 变成几<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-54-deep-twice" class="plate" type="button" data-zoom aria-label="放大插图 · 同样的函数类型会把 3 变成几"><img width="760" height="404" src="assets/images/54-walk-deep-twice.svg" alt="同样的函数类型会把 3 变成几"><span><b>图 674</b>同样的函数类型会把 3 变成几<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="54-deep-twice"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-54-deep-twice">收起讲解</button></div><ol id="notes-54-deep-twice">
 <li><strong>两边都输入 3</strong>　先把两份实参放在各自起点。两边推导出的类型都允许整数加一作输入。</li>
 <li><strong>第一次加一</strong>　每条连线只表示一次加一。两边的第一步尚不能区分做的事情。</li>
@@ -346,7 +346,7 @@ let id = lambda u. u in
 <div class="walk" id="walk-54-atlas-d0628">
 <h3>递归求表长，哪个类型可以留到最后</h3>
 <p>临时给示例语言增加单态递归定义。在函数体内，各次出现的 length 先共用一个待定类型，退出定义后再泛化。</p>
-<p><button id="map-54-atlas-d0628" class="plate" type="button" data-zoom aria-label="放大插图 · 递归求表长，哪个类型可以留到最后"><img width="760" height="404" src="assets/images/54-walk-atlas-d0628.svg" alt="递归求表长，哪个类型可以留到最后"><span><b>图 615</b>递归求表长，哪个类型可以留到最后<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-54-atlas-d0628" class="plate" type="button" data-zoom aria-label="放大插图 · 递归求表长，哪个类型可以留到最后"><img width="760" height="404" src="assets/images/54-walk-atlas-d0628.svg" alt="递归求表长，哪个类型可以留到最后"><span><b>图 675</b>递归求表长，哪个类型可以留到最后<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="54-atlas-d0628"><i data-i="play" aria-hidden="true"></i>一步步看<span>3 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-54-atlas-d0628">收起讲解</button></div><ol id="notes-54-atlas-d0628">
 <li><strong>看空表测试</strong>　测试只问表空不空。表内是整数还是字符都不会改变测试。</li>
 <li><strong>看两条返回路径</strong>　空表交 0，非空时递归结果要加整数 1。两条路径都给同一种结果。</li>
@@ -411,7 +411,7 @@ clang -O1 -fno-discard-value-names -S -emit-llvm poly.c -o poly.ll</code></pre><
 <div class="walk" id="walk-54-atlas-t1601">
 <h3>写了类型和没写类型的两条路在哪里相遇</h3>
 <p>让一门教学语言规定加号只做整数加法。左边写明参数 x 为整数，右边只写 x + 1。两份函数最后都要把整数交给机器处理，先在树上贴好类型。</p>
-<p><button id="map-54-atlas-t1601" class="plate" type="button" data-zoom aria-label="放大插图 · 写了类型和没写类型的两条路在哪里相遇"><img width="760" height="404" src="assets/images/54-walk-atlas-t1601.svg" alt="写了类型和没写类型的两条路在哪里相遇"><span><b>图 616</b>写了类型和没写类型的两条路在哪里相遇<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-54-atlas-t1601" class="plate" type="button" data-zoom aria-label="放大插图 · 写了类型和没写类型的两条路在哪里相遇"><img width="760" height="404" src="assets/images/54-walk-atlas-t1601.svg" alt="写了类型和没写类型的两条路在哪里相遇"><span><b>图 676</b>写了类型和没写类型的两条路在哪里相遇<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="54-atlas-t1601"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-54-atlas-t1601">收起讲解</button></div><ol id="notes-54-atlas-t1601">
 <li><strong>显式声明走检查</strong>　左边从形参声明查到 x 为 int，常量 1 也是 int。若声明改成字符串，这里就要报告不匹配。</li>
 <li><strong>省略声明走推断</strong>　右边先给 x 一个未知类型。加法要求两端都是整数，统一后就能把同样的 int 标在 x 旁边。</li>

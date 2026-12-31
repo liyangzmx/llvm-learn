@@ -8,7 +8,7 @@
 
 | 原图与原文 | 类别 | 判定 | 原图表达的关系 | 对照结果 | 《指南》证据 |
 |---|---|---|---|---|---|
-| [龙05-025](../../../../compiler-loong/origin/images/f2fafe912e7c50dc769bb44e2cdcaab44aeb67a0ddfcc2ea20caca29f9efd802.jpg) [L1325](../../../../compiler-loong/origin/compiler-loong-ch5.md#L1325) | 图 | 待核 | 加入综合记录后，动作写 top−4 的 S₁ 和 top−5 的综合记录。图中 C.false 为问号，邻文却说展开时已复制 x。 | 《指南》没有此九格栈。按动作只填 true 的约定，false 应已从 S.next 取得，图文差异仍须核原版，不能直接改读。 | [§16.5](../../../03-semantics/16.md#L330)、[§21.4](../../../04-ir-and-runtime/21.md#L384) |
+| [龙05-025](../../../../compiler-loong/origin/images/f2fafe912e7c50dc769bb44e2cdcaab44aeb67a0ddfcc2ea20caca29f9efd802.jpg) [L1325](../../../../compiler-loong/origin/compiler-loong-ch5.md#L1325) | 图 | 待核 | 加入综合记录后，动作写 top−4 的 S₁ 和 top−5 的综合记录。图中 C.false 为问号，邻文却说展开时已复制 x。 | 《指南》没有此九格栈。按动作只填 true 的约定，false 应已从 S.next 取得，图文差异仍须核原版，不能直接改读。 | [§16.5](../../../03-semantics/16.md#L358)、[§21.4](../../../04-ir-and-runtime/21.md#L384) |
 
 ## 龙书 第 10 章
 

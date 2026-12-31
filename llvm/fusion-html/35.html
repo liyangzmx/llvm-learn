@@ -109,7 +109,7 @@
 <div class="walk" id="walk-35-1">
 <h3>让一个值号沿着三次运算传下去</h3>
 <p>先给 a、b、常量 1 分配编号，再代入整数 2 和 3。方框上半写值号，下半写这次运行的数。留意第 4 行出现的新值和 b 一样大，它们能共用编号吗？</p>
-<p><button id="map-35-1" class="plate" type="button" data-zoom aria-label="放大插图 · 让一个值号沿着三次运算传下去"><img width="760" height="404" src="assets/images/35-walk-1.svg" alt="让一个值号沿着三次运算传下去"><span><b>图 335</b>让一个值号沿着三次运算传下去<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-35-1" class="plate" type="button" data-zoom aria-label="放大插图 · 让一个值号沿着三次运算传下去"><img width="760" height="404" src="assets/images/35-walk-1.svg" alt="让一个值号沿着三次运算传下去"><span><b>图 367</b>让一个值号沿着三次运算传下去<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="35-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-1">收起讲解</button></div><ol id="notes-35-1">
 <li><strong>登记三个来源</strong>　值号只用来标识计算结果。把输入 a 和 b 分开登记，常量一另外领到三号，编号和数值从这里就不同。</li>
 <li><strong>第一次做加法</strong>　读到 a 和 b 的编号一和二，建立一条加法记录，结果领到四号。在本次运行中，四号对应的是五。</li>
@@ -175,7 +175,7 @@ t = <span class="hljs-number">2</span>;
 <div class="walk" id="walk-35-deep-holders">
 <h3>号还在，谁还拿得出那份和</h3>
 <p>固定 a 为 2、b 为 3，按语句顺序登记各变量的当前整数。看见 5 才能在这次手算中继续当作代表，最下面另列已证明可用的名字。</p>
-<p><button id="map-35-deep-holders" class="plate" type="button" data-zoom aria-label="放大插图 · 号还在，谁还拿得出那份和"><img width="760" height="404" src="assets/images/35-walk-deep-holders.svg" alt="号还在，谁还拿得出那份和"><span><b>图 336</b>号还在，谁还拿得出那份和<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-35-deep-holders" class="plate" type="button" data-zoom aria-label="放大插图 · 号还在，谁还拿得出那份和"><img width="760" height="404" src="assets/images/35-walk-deep-holders.svg" alt="号还在，谁还拿得出那份和"><span><b>图 368</b>号还在，谁还拿得出那份和<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="35-deep-holders"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-deep-holders">收起讲解</button></div><ol id="notes-35-deep-holders">
 <li><strong>初次计算再复制</strong>　算出五交给 p，再复制给 q。两份五来自同一计算，往后可以从任意一处取。</li>
 <li><strong>给 p 写零</strong>　重新赋值后从原来那格撤掉 p 的标签。原来的和既没有变零，也没有从 q 那里消失。</li>
@@ -234,7 +234,7 @@ t = <span class="hljs-number">2</span>;
 <div class="walk" id="walk-35-deep-scope">
 <h3>支配树退回一层，撤销哪个代表</h3>
 <p>图中实线画支配树，虚线画出 F 和 C 进入 D 的控制边。跟随检查次序，底下写当前可直接引用的名字。</p>
-<p><button id="map-35-deep-scope" class="plate" type="button" data-zoom aria-label="放大插图 · 支配树退回一层，撤销哪个代表"><img width="760" height="404" src="assets/images/35-walk-deep-scope.svg" alt="支配树退回一层，撤销哪个代表"><span><b>图 337</b>支配树退回一层，撤销哪个代表<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-35-deep-scope" class="plate" type="button" data-zoom aria-label="放大插图 · 支配树退回一层，撤销哪个代表"><img width="760" height="404" src="assets/images/35-walk-deep-scope.svg" alt="支配树退回一层，撤销哪个代表"><span><b>图 369</b>支配树退回一层，撤销哪个代表<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="35-deep-scope"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-deep-scope">收起讲解</button></div><ol id="notes-35-deep-scope">
 <li><strong>从 A 开始</strong>　A 只决定走向，进入支配树任意一棵子树之前，都没有可供复用的和。</li>
 <li><strong>检查 B 及其孩子</strong>　去 B 时把 u 登记为代表，进入 F 时这条记录还在。交换加数顺序仍会查到它。</li>
@@ -267,7 +267,7 @@ opt -passes=<span class="hljs-string">&#x27;mem2reg,early-cse&#x27;</span> -S ca
 <div class="walk" id="walk-35-atlas-d0906">
 <h3>一个偏移只算一次，为什么值还要读两次</h3>
 <p>设整数占四字节。先取 a[3] 的 5 作枢轴，此后数组可能被写。下标的乘法与内存取值要分别记账。</p>
-<p><button id="map-35-atlas-d0906" class="plate" type="button" data-zoom aria-label="放大插图 · 一个偏移只算一次，为什么值还要读两次"><img width="760" height="404" src="assets/images/35-walk-atlas-d0906.svg" alt="一个偏移只算一次，为什么值还要读两次"><span><b>图 338</b>一个偏移只算一次，为什么值还要读两次<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-35-atlas-d0906" class="plate" type="button" data-zoom aria-label="放大插图 · 一个偏移只算一次，为什么值还要读两次"><img width="760" height="404" src="assets/images/35-walk-atlas-d0906.svg" alt="一个偏移只算一次，为什么值还要读两次"><span><b>图 370</b>一个偏移只算一次，为什么值还要读两次<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="35-atlas-d0906"><i data-i="play" aria-hidden="true"></i>一步步看<span>3 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-atlas-d0906">收起讲解</button></div><ol id="notes-35-atlas-d0906">
 <li><strong>第一遍</strong>　把枢轴复制出来，保留 5。即使以后覆盖槽位，这份副本也不会自己改变。</li>
 <li><strong>B₅ 两次写</strong>　已知两次读取仍有效，就把先前读出的 8 和 3 分别写到对方的位置。两次存储之间不能再把刚改过的旧读当作新值。</li>
@@ -309,7 +309,7 @@ z = (a + b) + y;</code></pre></div>
 </tbody>
 </table></div>
 <p>图中暂用相同名字 t 保存两条来路的结果。若采用 SSA，则应在 D 用 φ 读取各自的版本。试着分别沿真、假两条路线计算次数。</p>
-<p><button id="fig-50" class="plate" type="button" data-zoom aria-label="放大插图 · 改写之前真路径在 B 与 D 计算两次 a 加 b。改写后 B、C 分别准备临时值 t，D 只读取 t，两条路各算一次。"><img width="880" height="540" src="assets/images/35-pre.svg" alt="改写之前真路径在 B 与 D 计算两次 a 加 b。改写后 B、C 分别准备临时值 t，D 只读取 t，两条路各算一次。"><span><b>图 339</b>两条路都算过，汇合后就能直接复用<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-50" class="plate" type="button" data-zoom aria-label="放大插图 · 改写之前真路径在 B 与 D 计算两次 a 加 b。改写后 B、C 分别准备临时值 t，D 只读取 t，两条路各算一次。"><img width="880" height="540" src="assets/images/35-pre.svg" alt="改写之前真路径在 B 与 D 计算两次 a 加 b。改写后 B、C 分别准备临时值 t，D 只读取 t，两条路各算一次。"><span><b>图 371</b>两条路都算过，汇合后就能直接复用<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>也可以在分支前统一求值，这里的算术允许这样做。但若两条路都很长，早早定义的 u 可能占用寄存器很久。若假路另有早退路径，则在错误位置补算还会给早退增添工作。</p>
 <p><strong>懒惰代码移动</strong>要同时处理这些要求。先从使用向后计算「预期执行」的表达式，即每条后续路径都会在改写操作数前计算它。对有限无环区域，可以写成</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mi>N</mi><mi>T</mi><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><munder><mo>⋂</mo><mrow><mi>S</mi><mo>∈</mo><mi>s</mi><mi>u</mi><mi>c</mi><mi>c</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></munder><mi>A</mi><mi>N</mi><mi>T</mi><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>S</mi><mo stretchy="false">]</mo><mo separator="true">,</mo><mspace width="1em"/><mi>A</mi><mi>N</mi><mi>T</mi><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><mi>A</mi><mi>N</mi><mi>T</mi><mi>L</mi><mi>O</mi><mi>C</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>∪</mo><mo stretchy="false">(</mo><mi>A</mi><mi>N</mi><mi>T</mi><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>∖</mo><mi>K</mi><mi>I</mi><mi>L</mi><mi>L</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">ANTOUT[B]=\bigcap_{S\in succ(B)} ANTIN[S],
@@ -355,7 +355,7 @@ ANTIN[B]=ANTLOC[B]\cup(ANTOUT[B]\setminus KILL[B]).</annotation></semantics></ma
 <div class="walk" id="walk-35-deep-kill">
 <h3>写六之前和之后，哪一份能交给 D</h3>
 <p>把同一条假路并排走两遍。左边在改写前算，右边在改写后算。每边都只做一次加法，先别看最后一行，猜猜差别出在哪。</p>
-<p><button id="map-35-deep-kill" class="plate" type="button" data-zoom aria-label="放大插图 · 写六之前和之后，哪一份能交给 D"><img width="760" height="404" src="assets/images/35-walk-deep-kill.svg" alt="写六之前和之后，哪一份能交给 D"><span><b>图 340</b>写六之前和之后，哪一份能交给 D<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-35-deep-kill" class="plate" type="button" data-zoom aria-label="放大插图 · 写六之前和之后，哪一份能交给 D"><img width="760" height="404" src="assets/images/35-walk-deep-kill.svg" alt="写六之前和之后，哪一份能交给 D"><span><b>图 372</b>写六之前和之后，哪一份能交给 D<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="35-deep-kill"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-deep-kill">收起讲解</button></div><ol id="notes-35-deep-kill">
 <li><strong>一同进入 C</strong>　C 先把 y 写成零。此时的 a 是二，跟进入分支前相同，b 一直为三。</li>
 <li><strong>先试左边的位置</strong>　二加三确实是五。如果后面没有改写，这份结果就能一直交到 D。右边先不动。</li>
@@ -419,7 +419,7 @@ ANTIN[B]=ANTLOC[B]\cup(ANTOUT[B]\setminus KILL[B]).</annotation></semantics></ma
 <div class="walk" id="walk-35-deep-counts">
 <h3>同样一百次调用，早退多了会怎样</h3>
 <p>每根横线的长度按实际加法次数画。第一组有六十次真路，第二组只有十次真路，两组都另有十次正常假路。</p>
-<p><button id="map-35-deep-counts" class="plate" type="button" data-zoom aria-label="放大插图 · 同样一百次调用，早退多了会怎样"><img width="760" height="404" src="assets/images/35-walk-deep-counts.svg" alt="同样一百次调用，早退多了会怎样"><span><b>图 341</b>同样一百次调用，早退多了会怎样<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-35-deep-counts" class="plate" type="button" data-zoom aria-label="放大插图 · 同样一百次调用，早退多了会怎样"><img width="760" height="404" src="assets/images/35-walk-deep-counts.svg" alt="同样一百次调用，早退多了会怎样"><span><b>图 373</b>同样一百次调用，早退多了会怎样<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="35-deep-counts"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-deep-counts">收起讲解</button></div><ol id="notes-35-deep-counts">
 <li><strong>先算第一组的原版</strong>　六十次各做两次，另十次只做一次，三十次早退都跳过加法。</li>
 <li><strong>移到分支以前</strong>　真路各省一次，三十次早退各多做一次，合起来仍然比原来少三十次。</li>
@@ -512,7 +512,7 @@ l0,-144c-2,-159.3,-10,-310.7,-24,-454c-53.3,-528,-210,-949.7,
 <div class="walk" id="walk-35-3">
 <h3>块 C 不用这个和，为何还要补算</h3>
 <p>跟着加法请求从 A 出发。让 B 立即用和来求平方，C 只给 y 写零，最后 D 两条路都用这个和。留意 C 自己可以推迟的请求为什么不能越过 D 的入口。</p>
-<p><button id="map-35-3" class="plate" type="button" data-zoom aria-label="放大插图 · 块 C 不用这个和，为何还要补算"><img width="760" height="404" src="assets/images/35-walk-3.svg" alt="块 C 不用这个和，为何还要补算"><span><b>图 342</b>块 C 不用这个和，为何还要补算<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-35-3" class="plate" type="button" data-zoom aria-label="放大插图 · 块 C 不用这个和，为何还要补算"><img width="760" height="404" src="assets/images/35-walk-3.svg" alt="块 C 不用这个和，为何还要补算"><span><b>图 374</b>块 C 不用这个和，为何还要补算<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="35-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-3">收起讲解</button></div><ol id="notes-35-3">
 <li><strong>把请求放在 A</strong>　两条路迟早都要计算 a 加 b，A 可以发出请求。它自己只做判断，尚未读取这个和，允许继续往后推。</li>
 <li><strong>真路在 B 停下</strong>　B 准备计算平方，必须先得到加法的结果。因此这份请求不能再推迟到 B 之后，出口写零。</li>
@@ -561,7 +561,7 @@ D:
 <div class="walk" id="walk-35-atlas-d0926">
 <h3>补算一条边，为什么要多一个块</h3>
 <p>B₂ 已算出 t = b+c，B₃ 没算。B₄ 同时接收这两条路，原来执行 d = b+c。假定 b 和 c 在两路上都没有再次改变。</p>
-<p><button id="map-35-atlas-d0926" class="plate" type="button" data-zoom aria-label="放大插图 · 补算一条边，为什么要多一个块"><img width="760" height="404" src="assets/images/35-walk-atlas-d0926.svg" alt="补算一条边，为什么要多一个块"><span><b>图 343</b>补算一条边，为什么要多一个块<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-35-atlas-d0926" class="plate" type="button" data-zoom aria-label="放大插图 · 补算一条边，为什么要多一个块"><img width="760" height="404" src="assets/images/35-walk-atlas-d0926.svg" alt="补算一条边，为什么要多一个块"><span><b>图 375</b>补算一条边，为什么要多一个块<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="35-atlas-d0926"><i data-i="play" aria-hidden="true"></i>一步步看<span>3 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-atlas-d0926">收起讲解</button></div><ol id="notes-35-atlas-d0926">
 <li><strong>从 B₂ 到 B₄</strong>　这条路已经有答案。若在 B₄ 开头补算，B₂ 这一路还是重复。</li>
 <li><strong>检查 B₃ 的另一出口</strong>　把计算塞在 B₃ 末尾会让 B₅ 白做一次。B₃ 有两个后继，B₄ 有两个前驱。</li>
@@ -571,7 +571,7 @@ D:
 <div class="walk" id="walk-35-atlas-d0927">
 <h3>不想给另一条路补算，能复制汇合块吗</h3>
 <p>B₂ 已有 t，B₃ 没有。两路经过 B₄ 后都可能去不需要 t 的 B₅，或去原本计算 d = b+c 的 B₆。B₄ 不改 b、c。</p>
-<p><button id="map-35-atlas-d0927" class="plate" type="button" data-zoom aria-label="放大插图 · 不想给另一条路补算，能复制汇合块吗"><img width="760" height="404" src="assets/images/35-walk-atlas-d0927.svg" alt="不想给另一条路补算，能复制汇合块吗"><span><b>图 344</b>不想给另一条路补算，能复制汇合块吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-35-atlas-d0927" class="plate" type="button" data-zoom aria-label="放大插图 · 不想给另一条路补算，能复制汇合块吗"><img width="760" height="404" src="assets/images/35-walk-atlas-d0927.svg" alt="不想给另一条路补算，能复制汇合块吗"><span><b>图 376</b>不想给另一条路补算，能复制汇合块吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="35-atlas-d0927"><i data-i="play" aria-hidden="true"></i>一步步看<span>3 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-atlas-d0927">收起讲解</button></div><ol id="notes-35-atlas-d0927">
 <li><strong>保住来路</strong>　把来自 B₂ 的路径单独交给 B₄′，若要结果，则让 B₆′ 做 d = t。</li>
 <li><strong>另一份保持原样</strong>　B₃ 不用提前计算。若走 B₆，就在原来需要的地方算。</li>
@@ -581,7 +581,7 @@ D:
 <div class="walk" id="walk-35-atlas-d0928">
 <h3>沿回边查一次，最早能算和该算在哪里</h3>
 <p>两路在 B₇ 汇合，之后必经 B₉，再由 B₁₀ 决定回到 B₉ 或退出。B₇、B₉ 都要 b+c。左路 B₂ 重写 c，右路 B₅ 自己就需要 b+c。</p>
-<p><button id="map-35-atlas-d0928" class="plate" type="button" data-zoom aria-label="放大插图 · 沿回边查一次，最早能算和该算在哪里"><img width="760" height="404" src="assets/images/35-walk-atlas-d0928.svg" alt="沿回边查一次，最早能算和该算在哪里"><span><b>图 345</b>沿回边查一次，最早能算和该算在哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-35-atlas-d0928" class="plate" type="button" data-zoom aria-label="放大插图 · 沿回边查一次，最早能算和该算在哪里"><img width="760" height="404" src="assets/images/35-walk-atlas-d0928.svg" alt="沿回边查一次，最早能算和该算在哪里"><span><b>图 377</b>沿回边查一次，最早能算和该算在哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="35-atlas-d0928"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-atlas-d0928">收起讲解</button></div><ol id="notes-35-atlas-d0928">
 <li><strong>先查改写</strong>　从 B₇ 倒看，经过左路的 B₃、B₄ 都能预期会用到这个和。穿过 B₂ 时，旧 c 对应的预期被杀死。</li>
 <li><strong>左路最早与最晚</strong>　先把计算候选放在 B₂ 后的 B₃，再延到汇合前最后一个专属块 B₄，缩短保存时间。</li>
@@ -592,7 +592,7 @@ D:
 <div class="walk" id="walk-35-atlas-d0930">
 <h3>为什么有时故意晚算一次</h3>
 <p>B₁ 分岔。左边 B₂、B₃ 空转三次，再经 B₄ 到 B₇，右边 B₅ 当场用和，再经 B₆ 到 B₇。两边都不改 b、c。</p>
-<p><button id="map-35-atlas-d0930" class="plate" type="button" data-zoom aria-label="放大插图 · 为什么有时故意晚算一次"><img width="760" height="404" src="assets/images/35-walk-atlas-d0930.svg" alt="为什么有时故意晚算一次"><span><b>图 346</b>为什么有时故意晚算一次<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-35-atlas-d0930" class="plate" type="button" data-zoom aria-label="放大插图 · 为什么有时故意晚算一次"><img width="760" height="404" src="assets/images/35-walk-atlas-d0930.svg" alt="为什么有时故意晚算一次"><span><b>图 378</b>为什么有时故意晚算一次<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="35-atlas-d0930"><i data-i="play" aria-hidden="true"></i>一步步看<span>3 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-atlas-d0930">收起讲解</button></div><ol id="notes-35-atlas-d0930">
 <li><strong>提前的好处</strong>　入口算一次，两路都能用。代价是左路要一直保管 t。</li>
 <li><strong>看回边</strong>　假定 b 和 c 本来就须保留，晚算能少占一个跨循环的位置。若两个操作数因此都要延寿，就应重新计数。</li>
@@ -602,7 +602,7 @@ D:
 <div class="walk" id="walk-35-atlas-d0931">
 <h3>刚把和算好，下一圈为什么又要算</h3>
 <p>B₁ 先用一次 x+y，B₂ 递增 x，B₃ 再用，随后可回 B₂ 或去出口 B₄ 再用。初值 x 为 1，y 为 5。</p>
-<p><button id="map-35-atlas-d0931" class="plate" type="button" data-zoom aria-label="放大插图 · 刚把和算好，下一圈为什么又要算"><img width="760" height="404" src="assets/images/35-walk-atlas-d0931.svg" alt="刚把和算好，下一圈为什么又要算"><span><b>图 347</b>刚把和算好，下一圈为什么又要算<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-35-atlas-d0931" class="plate" type="button" data-zoom aria-label="放大插图 · 刚把和算好，下一圈为什么又要算"><img width="760" height="404" src="assets/images/35-walk-atlas-d0931.svg" alt="刚把和算好，下一圈为什么又要算"><span><b>图 379</b>刚把和算好，下一圈为什么又要算<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="35-atlas-d0931"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-atlas-d0931">收起讲解</button></div><ol id="notes-35-atlas-d0931">
 <li><strong>第一次就使用</strong>　这里实际用到 6，不能等 B₂ 改完 x 才算。</li>
 <li><strong>第一次失效</strong>　B₂ 使旧式子失效，B₃ 的读取让新计算不能再往后挪。</li>
@@ -633,7 +633,7 @@ D:
 <div class="walk" id="walk-35-atlas-c0901">
 <h3>一次清理已经做完，为何最后又要做一次</h3>
 <p>追踪一条简化的机器 SSA 优化路线。两次删死指令之间，其他变换会改变哪些定义还有读者。假定下面的加法没有额外效果。</p>
-<p><button id="map-35-atlas-c0901" class="plate" type="button" data-zoom aria-label="放大插图 · 一次清理已经做完，为何最后又要做一次"><img width="760" height="404" src="assets/images/35-walk-atlas-c0901.svg" alt="一次清理已经做完，为何最后又要做一次"><span><b>图 348</b>一次清理已经做完，为何最后又要做一次<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-35-atlas-c0901" class="plate" type="button" data-zoom aria-label="放大插图 · 一次清理已经做完，为何最后又要做一次"><img width="760" height="404" src="assets/images/35-walk-atlas-c0901.svg" alt="一次清理已经做完，为何最后又要做一次"><span><b>图 380</b>一次清理已经做完，为何最后又要做一次<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="35-atlas-c0901"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-atlas-c0901">收起讲解</button></div><ol id="notes-35-atlas-c0901">
 <li><strong>先整理路径和位置</strong>　改变前驱后修正合流值。对生命周期与地址用途允许复用的栈对象，可让它们共用空间。此处说的槽与虚拟寄存器分配是两个问题。</li>
 <li><strong>第一次找死定义</strong>　设 u 等于 5 加 1，却没有任何读者。另一条 v 等于 x 加 2，仍有一条复制 w 取它，所以 v 不能只凭当前信息删除。</li>

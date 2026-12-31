@@ -140,7 +140,7 @@
 </tbody>
 </table></div>
 <p>两种覆盖的分界只差一条边。沿图中右侧的加载向下看，规则 I 把整个地址计算一并接走，根部的 P 只需接收结果。</p>
-<p><button id="fig-58" class="plate" type="button" data-zoom aria-label="放大插图 · 规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><img width="880" height="566" src="assets/images/41-cover.svg" alt="规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><span><b>图 395</b>两种树覆盖的代价<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-58" class="plate" type="button" data-zoom aria-label="放大插图 · 规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><img width="880" height="566" src="assets/images/41-cover.svg" alt="规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><span><b>图 433</b>两种树覆盖的代价<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>贪心的最大吞噬法（maximal munch）会选 X。它一下接管四个运算，却比 I 和 P 多花 2 个单位。甚至禁用 X 后，若仍从根尽量多取，M 比 P 多吞一个加载，结果仍要 4。关键差异在于，<strong>M 取走了加载，下一层就失去了用 I 联合处理地址和加载的机会</strong>。</p>
 <h3>拿四张小纸条做一次覆盖</h3>
 <p>把树上真正需要机器做的事分别剪成四张纸条。从下往上写「左移」「地址加」「取数」「整数加」。叶子 a、i、s 仍留在桌上，当作已经备好的输入。常量 2 写在左移纸条上，本题允许把它直接编进指令，无须另外从内存读。每翻过一张纸条，就得在背面注明哪个规则已经替我们做了这件事。</p>
@@ -180,7 +180,7 @@
 <div class="walk" id="walk-41-deep-tiles">
 <h3>用四张纸条查出重复的取数</h3>
 <p>把原树中的四件事从低到高排在左边，右边按规则画出覆盖范围。先看 M 后面还缺什么，再看 I 为何不能接这个任务。</p>
-<p><button id="map-41-deep-tiles" class="plate" type="button" data-zoom aria-label="放大插图 · 用四张纸条查出重复的取数"><img width="760" height="404" src="assets/images/41-walk-deep-tiles.svg" alt="用四张纸条查出重复的取数"><span><b>图 396</b>用四张纸条查出重复的取数<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-deep-tiles" class="plate" type="button" data-zoom aria-label="放大插图 · 用四张纸条查出重复的取数"><img width="760" height="404" src="assets/images/41-walk-deep-tiles.svg" alt="用四张纸条查出重复的取数"><span><b>图 434</b>用四张纸条查出重复的取数<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-deep-tiles"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-deep-tiles">收起讲解</button></div><ol id="notes-41-deep-tiles">
 <li><strong>列清四件事</strong>　最下面是首先能做的移位，从下往上得到地址、数组元素以及最后的和。每行只能被接管一次。</li>
 <li><strong>拿 M 盖住两行</strong>　M 包括最上面的整数加和取数，留给下面的是一条要求交付地址的线。</li>
@@ -196,7 +196,7 @@
 <div class="walk" id="walk-41-atlas-d0820">
 <h3>左边已经找到位置，右边还没开始算</h3>
 <p>把 a[i] = b + 1 按字节元素画在教学机器上。设 SP 为 100，数组偏移为 40，下标槽偏移为 8，槽内的 i 为 3，全局 b 为 6。</p>
-<p><button id="map-41-atlas-d0820" class="plate" type="button" data-zoom aria-label="放大插图 · 左边已经找到位置，右边还没开始算"><img width="760" height="404" src="assets/images/41-walk-atlas-d0820.svg" alt="左边已经找到位置，右边还没开始算"><span><b>图 397</b>左边已经找到位置，右边还没开始算<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-atlas-d0820" class="plate" type="button" data-zoom aria-label="放大插图 · 左边已经找到位置，右边还没开始算"><img width="760" height="404" src="assets/images/41-walk-atlas-d0820.svg" alt="左边已经找到位置，右边还没开始算"><span><b>图 435</b>左边已经找到位置，右边还没开始算<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-atlas-d0820"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-atlas-d0820">收起讲解</button></div><ol id="notes-41-atlas-d0820">
 <li><strong>拆出左右两侧</strong>　从 108 才能取到 i。右边要先从全局位置加载 b。左边的目的节点不会读取 a[i] 原有的内容。</li>
 <li><strong>先覆盖基址</strong>　这一步只把基址子树换成寄存器叶子。下标仍是一次读取，不能把地址 108 当成下标本身。</li>
@@ -207,7 +207,7 @@
 <div class="walk" id="walk-41-atlas-t0903">
 <h3>要把 x 写进数组，中间必须经寄存器吗</h3>
 <p>给教学机加一条从一个内存地址搬到另一个地址的指令 MOVEM。要做 a[2] = x，给定数组基址 400、每项四字节、x 的地址 900，x 的值为 7。比较两种方案的最后几步。</p>
-<p><button id="map-41-atlas-t0903" class="plate" type="button" data-zoom aria-label="放大插图 · 要把 x 写进数组，中间必须经寄存器吗"><img width="760" height="404" src="assets/images/41-walk-atlas-t0903.svg" alt="要把 x 写进数组，中间必须经寄存器吗"><span><b>图 398</b>要把 x 写进数组，中间必须经寄存器吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-atlas-t0903" class="plate" type="button" data-zoom aria-label="放大插图 · 要把 x 写进数组，中间必须经寄存器吗"><img width="760" height="404" src="assets/images/41-walk-atlas-t0903.svg" alt="要把 x 写进数组，中间必须经寄存器吗"><span><b>图 436</b>要把 x 写进数组，中间必须经寄存器吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-atlas-t0903"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-atlas-t0903">收起讲解</button></div><ol id="notes-41-atlas-t0903">
 <li><strong>把目的地址算好</strong>　树根表示写入。左支交出数组元素的位置，右支指明从哪里取得要写的值。这里是两个普通、不相交的内存位置。</li>
 <li><strong>第一种覆盖</strong>　先把内存 900 处的 7 读进临时寄存器 t，再把 t 存到地址 408，读写中间要为 t 保留一个位置。</li>
@@ -271,7 +271,7 @@ ADD32   out,s,v</code></pre></div>
 <div class="walk" id="walk-41-2">
 <h3>从树叶算到根，别重复计算加载</h3>
 <p>把代价写在运算旁，先按原价选出一条路，再把带索引的加载 I 从 2 涨到 4。注意 M 自己会读内存，给它报的是算地址的价钱。</p>
-<p><button id="map-41-2" class="plate" type="button" data-zoom aria-label="放大插图 · 从树叶算到根，别重复计算加载"><img width="760" height="404" src="assets/images/41-walk-2.svg" alt="从树叶算到根，别重复计算加载"><span><b>图 399</b>从树叶算到根，别重复计算加载<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-2" class="plate" type="button" data-zoom aria-label="放大插图 · 从树叶算到根，别重复计算加载"><img width="760" height="404" src="assets/images/41-walk-2.svg" alt="从树叶算到根，别重复计算加载"><span><b>图 437</b>从树叶算到根，别重复计算加载<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-2">收起讲解</button></div><ol id="notes-41-2">
 <li><strong>先得到地址</strong>　基址和下标已经在寄存器。左移一次再加上基址，送到下一层的地址一共花了两个单位。</li>
 <li><strong>比较两种读取</strong>　普通加载 L 还要付地址的费用，带索引的 I 已经包办了地址计算。此时取数最低只花 2。</li>
@@ -321,7 +321,7 @@ ADD32   out,s,v</code></pre></div>
 <div class="walk" id="walk-41-deep-tie">
 <h3>最低总价两条路，回溯时选哪一条</h3>
 <p>将 I 改成三。沿左边向下查 P 的输入，沿右边查 M 的输入。每格只写该规则自身的价格，最后从下往上数实际指令。</p>
-<p><button id="map-41-deep-tie" class="plate" type="button" data-zoom aria-label="放大插图 · 最低总价两条路，回溯时选哪一条"><img width="760" height="404" src="assets/images/41-walk-deep-tie.svg" alt="最低总价两条路，回溯时选哪一条"><span><b>图 400</b>最低总价两条路，回溯时选哪一条<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-deep-tie" class="plate" type="button" data-zoom aria-label="放大插图 · 最低总价两条路，回溯时选哪一条"><img width="760" height="404" src="assets/images/41-walk-deep-tie.svg" alt="最低总价两条路，回溯时选哪一条"><span><b>图 438</b>最低总价两条路，回溯时选哪一条<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-deep-tie"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-deep-tie">收起讲解</button></div><ol id="notes-41-deep-tie">
 <li><strong>检查根上的两项</strong>　先写 P 自身的一单位和 M 自身的两单位。不看根以下的费用，还分不出两份程序的胜负。</li>
 <li><strong>追 P 的输入</strong>　I 给出 P 要的那个三十二位数。它自己要的基址与下标已经就绪，到此停下。</li>
@@ -353,7 +353,7 @@ ADD32   out,s,v</code></pre></div>
 <div class="walk" id="walk-41-atlas-d0840">
 <h3>每个节点为什么要存三种价格</h3>
 <p>算 (a−b)+c×(d/e)，不交换乘法操作数。教学机的载入、存储、二元运算各计一。运算左边必须在寄存器，右边还允许取内存。表中“存回”允许先用两只寄存器计算。</p>
-<p><button id="map-41-atlas-d0840" class="plate" type="button" data-zoom aria-label="放大插图 · 每个节点为什么要存三种价格"><img width="760" height="404" src="assets/images/41-walk-atlas-d0840.svg" alt="每个节点为什么要存三种价格"><span><b>图 401</b>每个节点为什么要存三种价格<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-atlas-d0840" class="plate" type="button" data-zoom aria-label="放大插图 · 每个节点为什么要存三种价格"><img width="760" height="404" src="assets/images/41-walk-atlas-d0840.svg" alt="每个节点为什么要存三种价格"><span><b>图 439</b>每个节点为什么要存三种价格<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-atlas-d0840"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-atlas-d0840">收起讲解</button></div><ol id="notes-41-atlas-d0840">
 <li><strong>先标叶子</strong>　把 a 留在内存不花指令，若要求寄存器结果才要加载。</li>
 <li><strong>两个小子树</strong>　先装左边，再直接用内存右操作数。若要写回，额外付一次存储。</li>
@@ -364,7 +364,7 @@ ADD32   out,s,v</code></pre></div>
 <div class="walk" id="walk-41-atlas-t0907">
 <h3>乘法的两个源各从哪一行来</h3>
 <p>要算 (t87 + 3) × [t92]。临时名 t87 中是 4，t92 是地址 800，那里存着 6。把树的左右两支先各交给一条指令，再沿边去检查根的操作数。</p>
-<p><button id="map-41-atlas-t0907" class="plate" type="button" data-zoom aria-label="放大插图 · 乘法的两个源各从哪一行来"><img width="760" height="404" src="assets/images/41-walk-atlas-t0907.svg" alt="乘法的两个源各从哪一行来"><span><b>图 402</b>乘法的两个源各从哪一行来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-atlas-t0907" class="plate" type="button" data-zoom aria-label="放大插图 · 乘法的两个源各从哪一行来"><img width="760" height="404" src="assets/images/41-walk-atlas-t0907.svg" alt="乘法的两个源各从哪一行来"><span><b>图 440</b>乘法的两个源各从哪一行来<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-atlas-t0907"><i data-i="play" aria-hidden="true"></i>一步步看<span>3 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-atlas-t0907">收起讲解</button></div><ol id="notes-41-atlas-t0907">
 <li><strong>覆盖左边</strong>　源名单只有 t87。立即数 3 在指令里，t1 接收 4 加 3 得到的 7。</li>
 <li><strong>覆盖右边</strong>　读 t92 得地址 800，还要按这个地址访问内存才有 t2 的 6。若直接拿 t92 去乘，算到的是 5600。</li>
@@ -427,7 +427,7 @@ llc -O2 x86.ll -o -</code></pre></div>
 <div class="walk" id="walk-41-deep-scaled">
 <h3>从末一个能编码的下标跨出去</h3>
 <p>沿同一条换算路线从左到右读。上行仍能把位移放进缩放字段，下行则先把字节数放到寄存器，再用于寻址。</p>
-<p><button id="map-41-deep-scaled" class="plate" type="button" data-zoom aria-label="放大插图 · 从末一个能编码的下标跨出去"><img width="760" height="404" src="assets/images/41-walk-deep-scaled.svg" alt="从末一个能编码的下标跨出去"><span><b>图 403</b>从末一个能编码的下标跨出去<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-deep-scaled" class="plate" type="button" data-zoom aria-label="放大插图 · 从末一个能编码的下标跨出去"><img width="760" height="404" src="assets/images/41-walk-deep-scaled.svg" alt="从末一个能编码的下标跨出去"><span><b>图 441</b>从末一个能编码的下标跨出去<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-deep-scaled"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-deep-scaled">收起讲解</button></div><ol id="notes-41-deep-scaled">
 <li><strong>先看 4095</strong>　每项四字节，数组下标告诉我们要跨过多少项。第一行按字节算出要求的偏移。</li>
 <li><strong>核对十二位字段</strong>　无符号十二位能装的最大整数恰好是 4095，第一行可用一条带立即位移的读取。</li>
@@ -447,7 +447,7 @@ llc -O2 x86.ll -o -</code></pre></div>
 <div class="walk" id="walk-41-atlas-d0831">
 <h3>一条加法，哪一部分让 INC 匹配</h3>
 <p>假设 INC 只能把寄存器原地加一，普通立即数加法允许 1 到 15。两条指令没有额外副作用。</p>
-<p><button id="map-41-atlas-d0831" class="plate" type="button" data-zoom aria-label="放大插图 · 一条加法，哪一部分让 INC 匹配"><img width="760" height="404" src="assets/images/41-walk-atlas-d0831.svg" alt="一条加法，哪一部分让 INC 匹配"><span><b>图 404</b>一条加法，哪一部分让 INC 匹配<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-atlas-d0831" class="plate" type="button" data-zoom aria-label="放大插图 · 一条加法，哪一部分让 INC 匹配"><img width="760" height="404" src="assets/images/41-walk-atlas-d0831.svg" alt="一条加法，哪一部分让 INC 匹配"><span><b>图 442</b>一条加法，哪一部分让 INC 匹配<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-atlas-d0831"><i data-i="play" aria-hidden="true"></i>一步步看<span>3 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-atlas-d0831">收起讲解</button></div><ol id="notes-41-atlas-d0831">
 <li><strong>看常量叶</strong>　R1 原有 6，执行 INC 后得到 7。两种模板都能匹配，具体选哪个还要比较代价。</li>
 <li><strong>把常量改成 2</strong>　结果应为 8。专用模板的等于 1 检查失败，不能只看根是加号。</li>
@@ -457,7 +457,7 @@ llc -O2 x86.ll -o -</code></pre></div>
 <div class="walk" id="walk-41-atlas-d0835">
 <h3>沿孩子编号读出匹配路径</h3>
 <p>把根的左、右孩子分别记成 1、2，单孩子也记成 1。下面的 R 是寄存器，M 表示从地址取数，k 表示常量。</p>
-<p><button id="map-41-atlas-d0835" class="plate" type="button" data-zoom aria-label="放大插图 · 沿孩子编号读出匹配路径"><img width="760" height="404" src="assets/images/41-walk-atlas-d0835.svg" alt="沿孩子编号读出匹配路径"><span><b>图 405</b>沿孩子编号读出匹配路径<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-atlas-d0835" class="plate" type="button" data-zoom aria-label="放大插图 · 沿孩子编号读出匹配路径"><img width="760" height="404" src="assets/images/41-walk-atlas-d0835.svg" alt="沿孩子编号读出匹配路径"><span><b>图 443</b>沿孩子编号读出匹配路径<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-atlas-d0835"><i data-i="play" aria-hidden="true"></i>一步步看<span>3 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-atlas-d0835">收起讲解</button></div><ol id="notes-41-atlas-d0835">
 <li><strong>只有一个点</strong>　常量模板没有子路径。若想匹配加法，应先检查根号，再去比较叶子。</li>
 <li><strong>两条路同型</strong>　两个寄存器可以是不同的编号。两条路径都要检查，不能只查左边。</li>
@@ -471,7 +471,7 @@ llc -O2 x86.ll -o -</code></pre></div>
 <div class="walk" id="walk-41-4">
 <h3>先算右边，怎样少用一只寄存器</h3>
 <p>在减法树上，每个数字表示求出这棵子树至少要几只寄存器。两边算完还要做减法，先求出的那个数得一直留在手里。</p>
-<p><button id="map-41-4" class="plate" type="button" data-zoom aria-label="放大插图 · 先算右边，怎样少用一只寄存器"><img width="760" height="404" src="assets/images/41-walk-4.svg" alt="先算右边，怎样少用一只寄存器"><span><b>图 406</b>先算右边，怎样少用一只寄存器<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-4" class="plate" type="button" data-zoom aria-label="放大插图 · 先算右边，怎样少用一只寄存器"><img width="760" height="404" src="assets/images/41-walk-4.svg" alt="先算右边，怎样少用一只寄存器"><span><b>图 444</b>先算右边，怎样少用一只寄存器<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-4">收起讲解</button></div><ol id="notes-41-4">
 <li><strong>叶子各占一只</strong>　一次只考虑一个叶子。它单独求值时只需一只寄存器，五个叶子并不要求同时就绪。</li>
 <li><strong>两次加法分别标号</strong>　先留住 b 再读 c，两只正好。加法结果可以覆盖一只输入。另一边的 d 和 e 同理。</li>
@@ -540,7 +540,7 @@ llc -O2 x86.ll -o -</code></pre></div>
 <div class="walk" id="walk-41-deep-pressure">
 <h3>最挤的时候三格分别装什么</h3>
 <p>先让右侧的乘积完成，再把 a 取进来。按行逐步向下读，横线表示该格可以再借用，不要求硬件真的清零。</p>
-<p><button id="map-41-deep-pressure" class="plate" type="button" data-zoom aria-label="放大插图 · 最挤的时候三格分别装什么"><img width="760" height="404" src="assets/images/41-walk-deep-pressure.svg" alt="最挤的时候三格分别装什么"><span><b>图 407</b>最挤的时候三格分别装什么<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-deep-pressure" class="plate" type="button" data-zoom aria-label="放大插图 · 最挤的时候三格分别装什么"><img width="760" height="404" src="assets/images/41-walk-deep-pressure.svg" alt="最挤的时候三格分别装什么"><span><b>图 445</b>最挤的时候三格分别装什么<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-deep-pressure"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-deep-pressure">收起讲解</button></div><ol id="notes-41-deep-pressure">
 <li><strong>算出左因子</strong>　先用两格接住二和三，把和写回第一格。现在第二格可以重用。</li>
 <li><strong>保住 5 再读两项</strong>　下一份加法的两个输入分别为一和三。第一格还装着五，另外两格必须同时给它们。</li>
@@ -553,7 +553,7 @@ llc -O2 x86.ll -o -</code></pre></div>
 <div class="walk" id="walk-41-atlas-d0839">
 <h3>交错求值时，哪份中间数多等了一步</h3>
 <p>表达式 op(T₁,T₂) 的两棵纯子树分别由甲、乙两步算完。每步都能覆盖本子树的旧结果，寄存器可互换，无共享、无副作用。</p>
-<p><button id="map-41-atlas-d0839" class="plate" type="button" data-zoom aria-label="放大插图 · 交错求值时，哪份中间数多等了一步"><img width="760" height="404" src="assets/images/41-walk-atlas-d0839.svg" alt="交错求值时，哪份中间数多等了一步"><span><b>图 408</b>交错求值时，哪份中间数多等了一步<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-atlas-d0839" class="plate" type="button" data-zoom aria-label="放大插图 · 交错求值时，哪份中间数多等了一步"><img width="760" height="404" src="assets/images/41-walk-atlas-d0839.svg" alt="交错求值时，哪份中间数多等了一步"><span><b>图 446</b>交错求值时，哪份中间数多等了一步<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-atlas-d0839"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-atlas-d0839">收起讲解</button></div><ol id="notes-41-atlas-d0839">
 <li><strong>先做甲₁</strong>　若接着做别的子树，就得留着这个中间数。</li>
 <li><strong>先比较第二步</strong>　交错一侧必须同时保存甲₁ 和甲₂。连续一侧用乙₁ 覆盖甲₁。</li>
@@ -564,7 +564,7 @@ llc -O2 x86.ll -o -</code></pre></div>
 <div class="walk" id="walk-41-atlas-c0830">
 <h3>三个前驱只有一个最大标号时怎么记</h3>
 <p>试把树上的标号用作调度线索。这里约定查看三个前驱的标号，若最大值有多个便加一。下面把它用作启发式估计。</p>
-<p><button id="map-41-atlas-c0830" class="plate" type="button" data-zoom aria-label="放大插图 · 三个前驱只有一个最大标号时怎么记"><img width="760" height="404" src="assets/images/41-walk-atlas-c0830.svg" alt="三个前驱只有一个最大标号时怎么记"><span><b>图 409</b>三个前驱只有一个最大标号时怎么记<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-atlas-c0830" class="plate" type="button" data-zoom aria-label="放大插图 · 三个前驱只有一个最大标号时怎么记"><img width="760" height="404" src="assets/images/41-walk-atlas-c0830.svg" alt="三个前驱只有一个最大标号时怎么记"><span><b>图 447</b>三个前驱只有一个最大标号时怎么记<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-atlas-c0830"><i data-i="play" aria-hidden="true"></i>一步步看<span>3 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-atlas-c0830">收起讲解</button></div><ol id="notes-41-atlas-c0830">
 <li><strong>逐个读前驱</strong>　标号表示求出这一份结果时估计要用几格。这里还没有决定三个输入在指令里各占什么位置。</li>
 <li><strong>只数达到最大值的项</strong>　只有第三份要两格，前两份都只要一格。若按本题规则，此时不另加一。</li>
@@ -574,7 +574,7 @@ llc -O2 x86.ll -o -</code></pre></div>
 <div class="walk" id="walk-41-atlas-c0831">
 <h3>两个最大的标号并列时，为什么再加一</h3>
 <p>试把树上的标号用作调度线索。这里约定查看三个前驱的标号，若最大值有多个便加一。下面把它用作启发式估计。</p>
-<p><button id="map-41-atlas-c0831" class="plate" type="button" data-zoom aria-label="放大插图 · 两个最大的标号并列时，为什么再加一"><img width="760" height="404" src="assets/images/41-walk-atlas-c0831.svg" alt="两个最大的标号并列时，为什么再加一"><span><b>图 410</b>两个最大的标号并列时，为什么再加一<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-atlas-c0831" class="plate" type="button" data-zoom aria-label="放大插图 · 两个最大的标号并列时，为什么再加一"><img width="760" height="404" src="assets/images/41-walk-atlas-c0831.svg" alt="两个最大的标号并列时，为什么再加一"><span><b>图 448</b>两个最大的标号并列时，为什么再加一<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-atlas-c0831"><i data-i="play" aria-hidden="true"></i>一步步看<span>3 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-atlas-c0831">收起讲解</button></div><ol id="notes-41-atlas-c0831">
 <li><strong>逐个读前驱</strong>　标号表示求出这一份结果时估计要用几格。这里还没有决定三个输入在指令里各占什么位置。</li>
 <li><strong>只数达到最大值的项</strong>　先算出其中一份要保留它，另一份在计算时又要两格，这说明两份都很费位置。</li>

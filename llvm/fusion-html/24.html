@@ -76,7 +76,7 @@
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-34" class="plate" type="button" data-zoom aria-label="放大插图 · 左边按调用关系逐层退回，右边按词法父层直接回到 outer"><img width="880" height="500" src="assets/images/24-links.svg" alt="左边按调用关系逐层退回，右边按词法父层直接回到 outer"><span><b>图 226</b>一次调用有两种父关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-34" class="plate" type="button" data-zoom aria-label="放大插图 · 左边按调用关系逐层退回，右边按词法父层直接回到 outer"><img width="880" height="500" src="assets/images/24-links.svg" alt="左边按调用关系逐层退回，右边按词法父层直接回到 outer"><span><b>图 248</b>一次调用有两种父关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>动态链是描述调用者关系的一种模型，实现不一定显式保存整条链。静态链（static link）是一种访问非局部变量的方案。它负责找到正确的外层活动。同一段 outer 若递归或多次调用，光有函数的代码地址仍不能区分它的各份 x。</p>
 <h3>编译器能否把 x 直接换成 7</h3>
 <p>这一节先选一种实现，让 read 拿着一个地址去找外层变量。若这个 x 始终不变，语言也不要求观察它的地址，编译器还可以把本次调用的 x 直接作为额外参数传入。两种方法都要答对同一道题。</p>
@@ -199,7 +199,7 @@
 <div class="walk" id="walk-24-deep-parent">
 <h3>从 leaf 出发，在哪一层停下来</h3>
 <p>沿左侧实线从下往上取父链接。右边画出取得 y 的路线，以及让 show 看见 z 的路线。虚线表示把地址送给新的活动。</p>
-<p><button id="map-24-deep-parent" class="plate" type="button" data-zoom aria-label="放大插图 · 从 leaf 出发，在哪一层停下来"><img width="760" height="404" src="assets/images/24-walk-deep-parent.svg" alt="从 leaf 出发，在哪一层停下来"><span><b>图 227</b>从 leaf 出发，在哪一层停下来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-24-deep-parent" class="plate" type="button" data-zoom aria-label="放大插图 · 从 leaf 出发，在哪一层停下来"><img width="760" height="404" src="assets/images/24-walk-deep-parent.svg" alt="从 leaf 出发，在哪一层停下来"><span><b>图 249</b>从 leaf 出发，在哪一层停下来<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="24-deep-parent"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-24-deep-parent">收起讲解</button></div><ol id="notes-24-deep-parent">
 <li><strong>从最内层起步</strong>　先圈定手头的环境。它处在深度三，自己既没有 y 也没有 z，两个任务前面几步可以走同一条路。</li>
 <li><strong>走到深度二</strong>　到达 inside，若要读 t 就在这里停下。要读的 y 还隔着一层，别把这里的实参 5 当成 y。</li>
@@ -217,7 +217,7 @@
 <div class="walk" id="walk-24-2">
 <h3>递归两层，父环境地址传几次</h3>
 <p>给三份环境的开头分别标上 800、760 和 720。从 caller 开始追踪它交给 read 的地址。每次交接都要分清当前环境放在哪里，以及开头那格存着谁的地址。</p>
-<p><button id="map-24-2" class="plate" type="button" data-zoom aria-label="放大插图 · 递归两层，父环境地址传几次"><img width="760" height="404" src="assets/images/24-walk-2.svg" alt="递归两层，父环境地址传几次"><span><b>图 228</b>递归两层，父环境地址传几次<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-24-2" class="plate" type="button" data-zoom aria-label="放大插图 · 递归两层，父环境地址传几次"><img width="760" height="404" src="assets/images/24-walk-2.svg" alt="递归两层，父环境地址传几次"><span><b>图 250</b>递归两层，父环境地址传几次<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="24-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-24-2">收起讲解</button></div><ol id="notes-24-2">
 <li><strong>把 x 放进外层</strong>　外层环境从 800 开始，x 占用偏移八处的位置。这次外层实参是七，最终应该到地址 808 读出七。</li>
 <li><strong>进入 caller</strong>　caller 的词法父层就是 outer。把外层环境的起点写进链接槽，不能把 x 的值七直接当成父环境地址。</li>
@@ -311,7 +311,7 @@
 <div class="walk" id="walk-24-deep-display">
 <h3>同一个表项，先后交给两份 outer</h3>
 <p>把第零项的内容与各自的备份并排写在纸上。每行完成一件事。甲与乙都是深度零，内层读者查同一个表项，却应看到两个不同的数。</p>
-<p><button id="map-24-deep-display" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个表项，先后交给两份 outer"><img width="760" height="404" src="assets/images/24-walk-deep-display.svg" alt="同一个表项，先后交给两份 outer"><span><b>图 229</b>同一个表项，先后交给两份 outer<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-24-deep-display" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个表项，先后交给两份 outer"><img width="760" height="404" src="assets/images/24-walk-deep-display.svg" alt="同一个表项，先后交给两份 outer"><span><b>图 251</b>同一个表项，先后交给两份 outer<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="24-deep-display"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-24-deep-display">收起讲解</button></div><ol id="notes-24-deep-display">
 <li><strong>甲进入</strong>　甲把空标记留在自己的活动中，再让展示表第零项指向自己。此时通过表项能找到 7。</li>
 <li><strong>乙递归进入</strong>　乙还没有接管第零项时，先抄出甲的地址。这个备份属于乙，甲的备份仍然是空标记。</li>
@@ -342,7 +342,7 @@
 <div class="walk" id="walk-24-3">
 <h3>同一段加法代码，为什么得到两个和</h3>
 <p>让两个加法器都接收整数 2。先把每份结构体里留下的整数找出来，再看它和调用时给的 2 怎样进入同一段代码。创建加法器的函数此时已经返回。</p>
-<p><button id="map-24-3" class="plate" type="button" data-zoom aria-label="放大插图 · 同一段加法代码，为什么得到两个和"><img width="760" height="404" src="assets/images/24-walk-3.svg" alt="同一段加法代码，为什么得到两个和"><span><b>图 230</b>同一段加法代码，为什么得到两个和<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-24-3" class="plate" type="button" data-zoom aria-label="放大插图 · 同一段加法代码，为什么得到两个和"><img width="760" height="404" src="assets/images/24-walk-3.svg" alt="同一段加法代码，为什么得到两个和"><span><b>图 252</b>同一段加法代码，为什么得到两个和<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="24-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-24-3">收起讲解</button></div><ol id="notes-24-3">
 <li><strong>创建第一份</strong>　第一份结构体保存 add_env 的函数地址，也把整数七复制了进去。创建函数离开后，这份整数依然可用。</li>
 <li><strong>创建第二份</strong>　另一次调用复制九十九，代码字段却仍然指向 add_env。两份结构体可以分别带着不同的第一个参数。</li>
@@ -468,7 +468,7 @@ Pair <span class="hljs-title function_">bind_pair</span><span class="hljs-params
 <div class="walk" id="walk-24-deep-cells">
 <h3>把四个操作接到两格计数上</h3>
 <p>让每个操作旁边都保留一根指向环境的箭头。实线表示会改值，虚线只读。沿本步的粗箭头操作，下面按发生次序抄下每次的返回值。</p>
-<p><button id="map-24-deep-cells" class="plate" type="button" data-zoom aria-label="放大插图 · 把四个操作接到两格计数上"><img width="760" height="404" src="assets/images/24-walk-deep-cells.svg" alt="把四个操作接到两格计数上"><span><b>图 231</b>把四个操作接到两格计数上<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-24-deep-cells" class="plate" type="button" data-zoom aria-label="放大插图 · 把四个操作接到两格计数上"><img width="760" height="404" src="assets/images/24-walk-deep-cells.svg" alt="把四个操作接到两格计数上"><span><b>图 253</b>把四个操作接到两格计数上<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="24-deep-cells"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-24-deep-cells">收起讲解</button></div><ol id="notes-24-deep-cells">
 <li><strong>接好两组指针</strong>　四根箭头只有两个终点。先核对同组的递增与读取指向同一格，再看两组的目标彼此分开。</li>
 <li><strong>第一次 A.inc</strong>　沿实线去 x，读取原来的零，加一后写回这一格。第一个输出位置记下新值 1。</li>
@@ -565,7 +565,7 @@ clang -target aarch64-unknown-linux-gnu -ffreestanding -std=c11 -O1 -S -emit-llv
 <div class="walk" id="walk-24-deep-life">
 <h3>跨过一次返回，还能访问哪一格</h3>
 <p>把活动按进入、离开的先后画成横线，横向只表示事件次序。线的两个端点是创建和结束。检查某个时刻能不能读，先看那个对象的线是否还在。</p>
-<p><button id="map-24-deep-life" class="plate" type="button" data-zoom aria-label="放大插图 · 跨过一次返回，还能访问哪一格"><img width="760" height="404" src="assets/images/24-walk-deep-life.svg" alt="跨过一次返回，还能访问哪一格"><span><b>图 232</b>跨过一次返回，还能访问哪一格<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-24-deep-life" class="plate" type="button" data-zoom aria-label="放大插图 · 跨过一次返回，还能访问哪一格"><img width="760" height="404" src="assets/images/24-walk-deep-life.svg" alt="跨过一次返回，还能访问哪一格"><span><b>图 254</b>跨过一次返回，还能访问哪一格<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="24-deep-life"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-24-deep-life">收起讲解</button></div><ol id="notes-24-deep-life">
 <li><strong>main 准备输出区</strong>　调用 sample 时，外面的数组 out 已经有了存放位置。此刻还没有四个算好的答案。</li>
 <li><strong>sample 创建计数</strong>　第一组计数的格子属于 sample。这条线在 main 之内开始，和 out 不是同一个对象。</li>
@@ -585,7 +585,7 @@ clang -target aarch64-unknown-linux-gnu -ffreestanding -std=c11 -O1 -S -emit-llv
 <div class="walk" id="walk-24-atlas-t1501">
 <h3>栈帧退掉后，哪份记录还留着 5</h3>
 <p>主函数 main 内定义 add，调用 add(5) 会交出一个把实参加上 5 的函数 h。这里有意让每个栈帧保存环境指针 EP，并在独立的堆环境中保存逃逸变量。环境间的静态链记作 SL。</p>
-<p><button id="map-24-atlas-t1501" class="plate" type="button" data-zoom aria-label="放大插图 · 栈帧退掉后，哪份记录还留着 5"><img width="760" height="404" src="assets/images/24-walk-atlas-t1501.svg" alt="栈帧退掉后，哪份记录还留着 5"><span><b>图 233</b>栈帧退掉后，哪份记录还留着 5<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-24-atlas-t1501" class="plate" type="button" data-zoom aria-label="放大插图 · 栈帧退掉后，哪份记录还留着 5"><img width="760" height="404" src="assets/images/24-walk-atlas-t1501.svg" alt="栈帧退掉后，哪份记录还留着 5"><span><b>图 255</b>栈帧退掉后，哪份记录还留着 5<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="24-atlas-t1501"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-24-atlas-t1501">收起讲解</button></div><ol id="notes-24-atlas-t1501">
 <li><strong>给 main 一个环境</strong>　左边是调用栈，右边是堆。假定 main 的环境还含有别的被捕获变量，所以也要单独保存。</li>
 <li><strong>再调 add</strong>　add 的 EP 指向 add 本层环境。n 填入这个环境，静态链 SL 指向外层 main 的环境，沿它能查外层变量。</li>

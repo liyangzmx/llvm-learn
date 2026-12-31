@@ -59,13 +59,13 @@ f(5)</code></pre></div>
 }</code></pre></div>
 <p>让 <code>Closure f = make(3, 4);</code>，调用 <code>apply1(f, 5)</code>。入口读出 e.x=4、e.k=3，计算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>5</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>23</mn></mrow><annotation encoding="application/x-tex">4\times5+3=23</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">23</span></span></span></span>。内层不再依赖某次外层调用尚未返回，这个过程叫闭包变换。若 k 编译时固定为 3，常量传播可以把 3 直接写进代码，环境只剩 x。若 f 的去向也明确，内联可能把环境本身消掉。</p>
 <p>请把 C 版本的两个实参按位置念一遍。教学语法中的 make 只接收 x，k 是从外面找到的。改写时顺手把外层所需的 k 也变成显式形参，所以 C 里先传 3，再传 4。构造环境时却按结构体声明顺序先写 x 再写 k。若不看字段顺序，直接把实参照搬成 <code>{3,4}</code>，求出的就会是 3 乘 5 再加 4，结果 19。数的类型全对，来源却错了。</p>
-<p><button id="fig-76" class="plate" type="button" data-zoom aria-label="放大插图 · 同一段乘加代码配上两个不同环境，计算出 23 和 38"><img width="880" height="380" src="assets/images/53-env.svg" alt="同一段乘加代码配上两个不同环境，计算出 23 和 38"><span><b>图 598</b>代码共享与环境分离<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-76" class="plate" type="button" data-zoom aria-label="放大插图 · 同一段乘加代码配上两个不同环境，计算出 23 和 38"><img width="880" height="380" src="assets/images/53-env.svg" alt="同一段乘加代码配上两个不同环境，计算出 23 和 38"><span><b>图 658</b>代码共享与环境分离<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>图中的 g 由 make(3,7) 产生。尝试只更换环境，保留同一个入口和实参 5，便能复算出另一个结果 38。</p>
 <p>捕获一个不可变的指针不保证目标对象也不可变。后面的代码仍可能经其他别名改写对象。因此不可变绑定使替换变量更简单，但消除重复读取还需要第 38 章的内存分析。</p>
 <div class="walk" id="walk-53-1">
 <h3>函数体搬出去，哪些名字要一起带走</h3>
 <p>把乘加表达式中的三个名字分别圈出。每离开一层函数，就拿掉这一层自己能提供的参数。跟着剩余名单，可以找出调用时还要去哪儿取数。</p>
-<p><button id="map-53-1" class="plate" type="button" data-zoom aria-label="放大插图 · 函数体搬出去，哪些名字要一起带走"><img width="760" height="404" src="assets/images/53-walk-1.svg" alt="函数体搬出去，哪些名字要一起带走"><span><b>图 599</b>函数体搬出去，哪些名字要一起带走<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-53-1" class="plate" type="button" data-zoom aria-label="放大插图 · 函数体搬出去，哪些名字要一起带走"><img width="760" height="404" src="assets/images/53-walk-1.svg" alt="函数体搬出去，哪些名字要一起带走"><span><b>图 659</b>函数体搬出去，哪些名字要一起带走<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="53-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-53-1">收起讲解</button></div><ol id="notes-53-1">
 <li><strong>圈出所有用到的名字</strong>　先只读最内层的乘加，列出用到的三个名字。暂时不问它们在什么时刻才会得到具体数值。</li>
 <li><strong>越过内层参数 y</strong>　调用内层函数时会有人提供 y。它不需要提前放入环境。另两个名字得从外层找到并带进来。</li>
@@ -125,7 +125,7 @@ f(5)</code></pre></div>
 <div class="walk" id="walk-53-deep-twice">
 <h3>两次应用，共用入口却带着不同的环境</h3>
 <p>把两份环境各排成一列，第一次调用都给五，第二次把上一格交回同一个函数。顺着竖线看，左右两列在哪一步分开。</p>
-<p><button id="map-53-deep-twice" class="plate" type="button" data-zoom aria-label="放大插图 · 两次应用，共用入口却带着不同的环境"><img width="760" height="404" src="assets/images/53-walk-deep-twice.svg" alt="两次应用，共用入口却带着不同的环境"><span><b>图 600</b>两次应用，共用入口却带着不同的环境<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-53-deep-twice" class="plate" type="button" data-zoom aria-label="放大插图 · 两次应用，共用入口却带着不同的环境"><img width="760" height="404" src="assets/images/53-walk-deep-twice.svg" alt="两次应用，共用入口却带着不同的环境"><span><b>图 660</b>两次应用，共用入口却带着不同的环境<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="53-deep-twice"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-53-deep-twice">收起讲解</button></div><ol id="notes-53-deep-twice">
 <li><strong>先准备两份环境</strong>　左右两份记录指向同一段乘加代码。左列使用四，右列使用七，环境在两次调用之间不改。</li>
 <li><strong>第一次都送入 5</strong>　两边都从形参 y 拿五，乘数与加数却来自各自的环境。先把结果放在两份记录下面。</li>
@@ -162,7 +162,7 @@ f(5)</code></pre></div>
 <div class="walk" id="walk-53-atlas-t1503">
 <h3>沿当前函数的静态链，为什么找不到加数</h3>
 <p>另取一个两次应用的函数 twice(f,x) = f(f(x))。它和 add 一样定义在 main 中。把 add(5) 交出的闭包当作 f，x 取 3。两条线都能找到环境，但目的地不同。</p>
-<p><button id="map-53-atlas-t1503" class="plate" type="button" data-zoom aria-label="放大插图 · 沿当前函数的静态链，为什么找不到加数"><img width="760" height="404" src="assets/images/53-walk-atlas-t1503.svg" alt="沿当前函数的静态链，为什么找不到加数"><span><b>图 601</b>沿当前函数的静态链，为什么找不到加数<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-53-atlas-t1503" class="plate" type="button" data-zoom aria-label="放大插图 · 沿当前函数的静态链，为什么找不到加数"><img width="760" height="404" src="assets/images/53-walk-atlas-t1503.svg" alt="沿当前函数的静态链，为什么找不到加数"><span><b>图 661</b>沿当前函数的静态链，为什么找不到加数<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="53-atlas-t1503"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-53-atlas-t1503">收起讲解</button></div><ol id="notes-53-atlas-t1503">
 <li><strong>沿自己的静态链</strong>　twice 里若需读取 main 的变量，顺着本次环境里的 SL 就能找到。调用它时传进了什么函数，并不改变这条词法关系。</li>
 <li><strong>沿形参 f</strong>　f 指向一个闭包，里面的入口告诉我们执行哪段代码，环境指针告诉我们去哪里读 n。不能用 twice 的 SL 替换这个环境。</li>
@@ -213,7 +213,7 @@ loop(n,acc) = if n == 0 then acc else loop(n-1,acc+n)</code></pre></div>
 <div class="walk" id="walk-53-2">
 <h3>三次待办加法能否提前做完</h3>
 <p>把 tri 和带累计值的 loop 摆在一起。左边记下还欠哪几次加法，右边每向下一层就把旧 n 加入 acc。两边都从 3 出发。</p>
-<p><button id="map-53-2" class="plate" type="button" data-zoom aria-label="放大插图 · 三次待办加法能否提前做完"><img width="760" height="404" src="assets/images/53-walk-2.svg" alt="三次待办加法能否提前做完"><span><b>图 602</b>三次待办加法能否提前做完<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-53-2" class="plate" type="button" data-zoom aria-label="放大插图 · 三次待办加法能否提前做完"><img width="760" height="404" src="assets/images/53-walk-2.svg" alt="三次待办加法能否提前做完"><span><b>图 662</b>三次待办加法能否提前做完<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="53-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-53-2">收起讲解</button></div><ol id="notes-53-2">
 <li><strong>输入相同</strong>　两种写法都要得到前三个整数的和。左边等递归结果再加，右边一开始就带着累计值零。</li>
 <li><strong>拿走第一个 3</strong>　左边留下加 3 的任务，去求更小的问题。右边已经把 3 加进累计值，之后只用交还结果。</li>
@@ -238,7 +238,7 @@ loop(n,acc) = if n == 0 then acc else loop(n-1,acc+n)</code></pre></div>
 <div class="walk" id="walk-53-deep-old">
 <h3>减一已经算完，累加仍要读旧 n</h3>
 <p>上下放本轮与下一轮的两个参数。画出新 n 和新累计值分别从哪里取数，核对最下面那一对是否仍满足总和为六。</p>
-<p><button id="map-53-deep-old" class="plate" type="button" data-zoom aria-label="放大插图 · 减一已经算完，累加仍要读旧 n"><img width="760" height="404" src="assets/images/53-walk-deep-old.svg" alt="减一已经算完，累加仍要读旧 n"><span><b>图 603</b>减一已经算完，累加仍要读旧 n<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-53-deep-old" class="plate" type="button" data-zoom aria-label="放大插图 · 减一已经算完，累加仍要读旧 n"><img width="760" height="404" src="assets/images/53-walk-deep-old.svg" alt="减一已经算完，累加仍要读旧 n"><span><b>图 663</b>减一已经算完，累加仍要读旧 n<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="53-deep-old"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-53-deep-old">收起讲解</button></div><ol id="notes-53-deep-old">
 <li><strong>本轮在头部</strong>　两份当前值来自第一次进入的边。此时还未拿走任何一项，整个三角数都在待算部分。</li>
 <li><strong>先减一</strong>　产生一个将来供下一轮使用的值二。上面的旧三仍在，尚未改作其他用途。</li>
@@ -291,7 +291,7 @@ go(3, lambda r. r)</code></pre></div>
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-77" class="plate" type="button" data-zoom aria-label="放大插图 · 从第一次访问到第二次复用，只有一次请求进入 expensive"><img width="880" height="416" src="assets/images/53-lazy.svg" alt="从第一次访问到第二次复用，只有一次请求进入 expensive"><span><b>图 604</b>按需计算的求值与复用<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-77" class="plate" type="button" data-zoom aria-label="放大插图 · 从第一次访问到第二次复用，只有一次请求进入 expensive"><img width="880" height="416" src="assets/images/53-lazy.svg" alt="从第一次访问到第二次复用，只有一次请求进入 expensive"><span><b>图 664</b>按需计算的求值与复用<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若换成 <code>first(x)=1</code> 且实参永远不返回，按值会等待，按名和按需能立刻交出 1。因此求值顺序影响程序能否终止。插入可观察副作用时，执行次数也会变。即使没有副作用，延迟单元还可能让庞大的环境一直可达。分析性能时，时间、分配次数和峰值驻留空间都要算。</p>
 <p>即使<a href="35.html">第 35 章的公共子表达式消除</a>能证明重复求值可合并，仍要另问第一次求值能否推迟。把结果放在一个共享单元里，还会延长其中引用的存活时间。按<a href="51.html">第 51 章从根追踪</a>的办法，读到结果并替换延迟内容后，原环境才有机会失去这条来路。</p>
 <h3>先看见列表头，算不算得到了参数</h3>
@@ -376,7 +376,7 @@ let u = expensive() in
 <div class="walk" id="walk-53-deep-cells">
 <h3>四次去取八，第三次会不会重算</h3>
 <p>左边四次索取都找到甲。右边先找甲两次，再找独立的乙两次。每格标出本次是真算还是取已有结果。</p>
-<p><button id="map-53-deep-cells" class="plate" type="button" data-zoom aria-label="放大插图 · 四次去取八，第三次会不会重算"><img width="760" height="404" src="assets/images/53-walk-deep-cells.svg" alt="四次去取八，第三次会不会重算"><span><b>图 605</b>四次去取八，第三次会不会重算<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-53-deep-cells" class="plate" type="button" data-zoom aria-label="放大插图 · 四次去取八，第三次会不会重算"><img width="760" height="404" src="assets/images/53-walk-deep-cells.svg" alt="四次去取八，第三次会不会重算"><span><b>图 665</b>四次去取八，第三次会不会重算<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="53-deep-cells"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-53-deep-cells">收起讲解</button></div><ol id="notes-53-deep-cells">
 <li><strong>第一次索取</strong>　两份程序各自创建自己的甲。第一次索取时还没有任何结果，分别算出八并且存好。</li>
 <li><strong>第二次索取</strong>　左侧加法的第二个输入仍找同一份甲，甲现在已经有八了。两边先各得到十六。</li>
@@ -449,7 +449,7 @@ let u = expensive() in
 <div class="walk" id="walk-53-deep-tail">
 <h3>第二个人沿旧列表再走多远</h3>
 <p>首项已经就绪，沿每根箭头前进才请求下一份尾部。甲先走到六，乙再从开头出发，虚线标出可以照用的两段。</p>
-<p><button id="map-53-deep-tail" class="plate" type="button" data-zoom aria-label="放大插图 · 第二个人沿旧列表再走多远"><img width="760" height="404" src="assets/images/53-walk-deep-tail.svg" alt="第二个人沿旧列表再走多远"><span><b>图 606</b>第二个人沿旧列表再走多远<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-53-deep-tail" class="plate" type="button" data-zoom aria-label="放大插图 · 第二个人沿旧列表再走多远"><img width="760" height="404" src="assets/images/53-walk-deep-tail.svg" alt="第二个人沿旧列表再走多远"><span><b>图 666</b>第二个人沿旧列表再走多远<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="53-deep-tail"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-53-deep-tail">收起讲解</button></div><ol id="notes-53-deep-tail">
 <li><strong>共享开头</strong>　第一个列表结点已经得到。此时没有人要求下一项，还用不着开始任何尾部计算。</li>
 <li><strong>甲取到第二项</strong>　沿四后面的引用，求出首项为五的列表，保存它的位置。甲现在能读到五。</li>

@@ -2,7 +2,7 @@
 'use strict'
 const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict')
 const directory=path.join(__dirname,'atlas')
-const files=fs.readdirSync(directory).filter(f=>/^r[12]-[\w-]+\.cjs$/.test(f)).sort()
+const files=fs.readdirSync(directory).filter(f=>/^r[123]-[\w-]+\.cjs$/.test(f)).sort()
 module.exports=add=>{
   const seen=new Set()
   for(const file of files){

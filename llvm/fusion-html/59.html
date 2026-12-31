@@ -92,7 +92,7 @@
 <div class="walk" id="walk-59-deep-reads">
 <h3>源码里出现两次的下标，哪一次能省</h3>
 <p>先追踪最后一轮对五的两次使用。再在两次使用之间加上一次改写，对照两路最后的部分和。</p>
-<p><button id="map-59-deep-reads" class="plate" type="button" data-zoom aria-label="放大插图 · 源码里出现两次的下标，哪一次能省"><img width="760" height="404" src="assets/images/59-walk-deep-reads.svg" alt="源码里出现两次的下标，哪一次能省"><span><b>图 672</b>源码里出现两次的下标，哪一次能省<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-59-deep-reads" class="plate" type="button" data-zoom aria-label="放大插图 · 源码里出现两次的下标，哪一次能省"><img width="760" height="404" src="assets/images/59-walk-deep-reads.svg" alt="源码里出现两次的下标，哪一次能省"><span><b>图 735</b>源码里出现两次的下标，哪一次能省<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="59-deep-reads"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-59-deep-reads">收起讲解</button></div><ol id="notes-59-deep-reads">
 <li><strong>同一份比较</strong>　比较从下标三取得五，进入更新和的路径。此时两种代码的部分和都是三。</li>
 <li><strong>先走原程序</strong>　普通数组内容没有变化，第二次使用可以沿用同一个数，不必再取一遍。</li>
@@ -167,7 +167,7 @@
 </tbody>
 </table></div>
 <p>比较两张图时，先在左图找一条绕开 A 到达 J 的路，再试着在右图重复一次。消失的这条路正是旧分析结果失效的原因。</p>
-<p><button id="fig-86" class="plate" type="button" data-zoom aria-label="放大插图 · 删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><img width="880" height="460" src="assets/images/59-invalidate.svg" alt="删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><span><b>图 673</b>删除一条分支后刷新支配信息<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-86" class="plate" type="button" data-zoom aria-label="放大插图 · 删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><img width="880" height="460" src="assets/images/59-invalidate.svg" alt="删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><span><b>图 736</b>删除一条分支后刷新支配信息<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>“这个分析必须有”“已有就用”“本次修改以后它仍有效”是三个声明。第一个要求没有时先计算，第二个允许缺席，第三个承诺结果没有过期。若凭空作出第三项承诺，旧事实可能让下一遍错误地移动代码。反之每做一件小事就把所有分析丢弃，虽较保守，编译开销也可能很大。</p>
 <p>把这件事缩成一次具体的安全检查。优化器想在 J 中直接使用 A 刚定义的值。沿旧图从 E 走 B 也能到 J，根本没经过 A，所以不能这样改。删掉 B 以后，再沿新图试走一次，所有到 J 的路径都必须经过 A。若仍查旧支配树，这次会错失机会。反过来，若已经按新图记下 A 支配 J，后来又增加一条绕开 A 的路，继续沿用那条结论就可能读到没有定义的值。回看<a href="30.html">第 30 章的支配定义</a>，关键的“每条路径”始终指眼下这份程序。</p>
 <p>作用范围同样重要。循环遍处理单个循环，函数遍能看见整个函数，模块遍能看见一组定义。涉及相互递归函数时，可以按调用图强连通分量一起处理。适配器负责从较大范围遍历到较小范围。先对函数 F 做完甲、乙两遍再处理 G，与先对所有函数做甲再做乙，可能有不同的缓存局部性，若甲乙依赖跨函数信息，还要重新核实顺序。</p>
@@ -199,7 +199,7 @@ J:
 <div class="walk" id="walk-59-deep-collapse">
 <h3>从四个块到一个块，旧结论还剩哪几条</h3>
 <p>左边保留原控制边，右边依次画出删边后的中间状态和实际输出。不要对已经不存在的块继续提问。</p>
-<p><button id="map-59-deep-collapse" class="plate" type="button" data-zoom aria-label="放大插图 · 从四个块到一个块，旧结论还剩哪几条"><img width="760" height="404" src="assets/images/59-walk-deep-collapse.svg" alt="从四个块到一个块，旧结论还剩哪几条"><span><b>图 674</b>从四个块到一个块，旧结论还剩哪几条<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-59-deep-collapse" class="plate" type="button" data-zoom aria-label="放大插图 · 从四个块到一个块，旧结论还剩哪几条"><img width="760" height="404" src="assets/images/59-walk-deep-collapse.svg" alt="从四个块到一个块，旧结论还剩哪几条"><span><b>图 737</b>从四个块到一个块，旧结论还剩哪几条<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="59-deep-collapse"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-59-deep-collapse">收起讲解</button></div><ol id="notes-59-deep-collapse">
 <li><strong>先画原图</strong>　此时只查图上的控制边，J 的直接支配者是 E。实际条件恒真这一点还没有化成删边动作。</li>
 <li><strong>代入常量</strong>　沿真路能到达 J，B 的减法不会为这次返回提供输入。若只查旧图，仍然会看到 B。</li>
@@ -241,7 +241,7 @@ J:
 <div class="walk" id="walk-59-3">
 <h3>一处调用怎样一步步化成常量</h3>
 <p>只研究调用者里给定四个常量的那一次求和。先假设只见声明，接着逐步补足定义、数组内容和循环次数，看看每一步新能确定什么。</p>
-<p><button id="map-59-3" class="plate" type="button" data-zoom aria-label="放大插图 · 一处调用怎样一步步化成常量"><img width="760" height="404" src="assets/images/59-walk-3.svg" alt="一处调用怎样一步步化成常量"><span><b>图 675</b>一处调用怎样一步步化成常量<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-59-3" class="plate" type="button" data-zoom aria-label="放大插图 · 一处调用怎样一步步化成常量"><img width="760" height="404" src="assets/images/59-walk-3.svg" alt="一处调用怎样一步步化成常量"><span><b>图 738</b>一处调用怎样一步步化成常量<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="59-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-59-3">收起讲解</button></div><ol id="notes-59-3">
 <li><strong>先挡住函数体</strong>　调用者看得见四个初值，仍不知道被调函数怎样使用它们。仅凭函数名不能把调用直接改成 8。</li>
 <li><strong>看见定义并内联</strong>　确认会执行的定义，把调用展开到这里。长度 4 现在和循环测试出现在一起，可以确定执行四轮。</li>
@@ -315,7 +315,7 @@ clang -target aarch64-linux-gnu -O2 -fno-discard-value-names \
 <div class="walk" id="walk-59-deep-ten">
 <h3>十个输入分两组读，还余几项</h3>
 <p>每个方框横向对应四个通道。先分开去掉负贡献，再把位置相同的两数相加，底下另列未进入这八项的两个数。</p>
-<p><button id="map-59-deep-ten" class="plate" type="button" data-zoom aria-label="放大插图 · 十个输入分两组读，还余几项"><img width="760" height="404" src="assets/images/59-walk-deep-ten.svg" alt="十个输入分两组读，还余几项"><span><b>图 676</b>十个输入分两组读，还余几项<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-59-deep-ten" class="plate" type="button" data-zoom aria-label="放大插图 · 十个输入分两组读，还余几项"><img width="760" height="404" src="assets/images/59-walk-deep-ten.svg" alt="十个输入分两组读，还余几项"><span><b>图 739</b>十个输入分两组读，还余几项<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="59-deep-ten"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-59-deep-ten">收起讲解</button></div><ol id="notes-59-deep-ten">
 <li><strong>先装前八项</strong>　同一轮向量主体取两份四项，第一份从下标零开始，第二份从下标四开始。</li>
 <li><strong>各自取正</strong>　每个位置只和零比较，两个四项向量还是先前的顺序。</li>
@@ -333,7 +333,7 @@ clang -target aarch64-linux-gnu -O2 -fno-discard-value-names \
 <div class="walk" id="walk-59-4">
 <h3>多少次调用能抵回编译成本</h3>
 <p>先为一次即时编译付出 2 毫秒。每次真正用上专门版本可省 50 纳秒，暂不算入口检查。读图时先数能走这条路的次数，再扣掉编译时间。</p>
-<p><button id="map-59-4" class="plate" type="button" data-zoom aria-label="放大插图 · 多少次调用能抵回编译成本"><img width="760" height="404" src="assets/images/59-walk-4.svg" alt="多少次调用能抵回编译成本"><span><b>图 677</b>多少次调用能抵回编译成本<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-59-4" class="plate" type="button" data-zoom aria-label="放大插图 · 多少次调用能抵回编译成本"><img width="760" height="404" src="assets/images/59-walk-4.svg" alt="多少次调用能抵回编译成本"><span><b>图 740</b>多少次调用能抵回编译成本<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="59-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-59-4">收起讲解</button></div><ol id="notes-59-4">
 <li><strong>先换单位</strong>　把编译付出的时间和每次能省的时间换成相同单位。一次花出去的成本，得靠后面很多次调用慢慢抵回。</li>
 <li><strong>先跑两万次</strong>　两万乘五十纳秒是一百万纳秒，折合一毫秒。扣掉一开始的两毫秒，眼下仍然亏一毫秒。</li>
@@ -397,7 +397,7 @@ clang -target aarch64-linux-gnu -O2 -fno-discard-value-names \
 <div class="walk" id="walk-59-deep-hit">
 <h3>十万次都要检查，六万次命中才持平</h3>
 <p>按毫秒把编译和入口检查接成一条成本线，再让不同命中次数产生的收益与同一条线比较。每一小格代表一毫秒。</p>
-<p><button id="map-59-deep-hit" class="plate" type="button" data-zoom aria-label="放大插图 · 十万次都要检查，六万次命中才持平"><img width="760" height="404" src="assets/images/59-walk-deep-hit.svg" alt="十万次都要检查，六万次命中才持平"><span><b>图 678</b>十万次都要检查，六万次命中才持平<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-59-deep-hit" class="plate" type="button" data-zoom aria-label="放大插图 · 十万次都要检查，六万次命中才持平"><img width="760" height="404" src="assets/images/59-walk-deep-hit.svg" alt="十万次都要检查，六万次命中才持平"><span><b>图 741</b>十万次都要检查，六万次命中才持平<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="59-deep-hit"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-59-deep-hit">收起讲解</button></div><ol id="notes-59-deep-hit">
 <li><strong>先付编译费</strong>　横着画出最初的两格。编译工作只做一次，接下来需要由真正命中的调用慢慢补回。</li>
 <li><strong>所有调用再查一次</strong>　每一次都花十纳秒。十万次共一百万纳秒，已有成本再多一格，总数是三毫秒。</li>
@@ -424,7 +424,7 @@ clang -target aarch64-linux-gnu -O2 -fno-discard-value-names \
 <div class="walk" id="walk-59-atlas-m1141">
 <h3>同一条热路径，四个时刻都能优化吗</h3>
 <p>假设函数 f 调用 g 一千次，仅一次走错误分支。先问工具看见什么，再问它还能改动什么。</p>
-<p><button id="map-59-atlas-m1141" class="plate" type="button" data-zoom aria-label="放大插图 · 同一条热路径，四个时刻都能优化吗"><img width="760" height="404" src="assets/images/59-walk-atlas-m1141.svg" alt="同一条热路径，四个时刻都能优化吗"><span><b>图 679</b>同一条热路径，四个时刻都能优化吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-59-atlas-m1141" class="plate" type="button" data-zoom aria-label="放大插图 · 同一条热路径，四个时刻都能优化吗"><img width="760" height="404" src="assets/images/59-walk-atlas-m1141.svg" alt="同一条热路径，四个时刻都能优化吗"><span><b>图 742</b>同一条热路径，四个时刻都能优化吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="59-atlas-m1141"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-59-atlas-m1141">收起讲解</button></div><ol id="notes-59-atlas-m1141">
 <li><strong>源文件分别编译</strong>　剖面引导优化可在重新编译时读入上次运行采样的频数。它帮助估计哪条边常走，不能证明另一条路永远不会走。</li>
 <li><strong>翻译成对象</strong>　常规路径写机器码，也可以给链接时优化留下中间表示。这里把产物当作进入链接阶段的材料。</li>
@@ -524,7 +524,7 @@ clang -target aarch64-linux-gnu -O2 -fno-discard-value-names \
 <div class="walk" id="walk-59-atlas-m1301">
 <h3>换一台机器，同一段程序要重问什么</h3>
 <p>把一条含调用的整数加法带到新目标。通用算法负责找方案，右列的机器事实决定哪些方案能用。</p>
-<p><button id="map-59-atlas-m1301" class="plate" type="button" data-zoom aria-label="放大插图 · 换一台机器，同一段程序要重问什么"><img width="760" height="404" src="assets/images/59-walk-atlas-m1301.svg" alt="换一台机器，同一段程序要重问什么"><span><b>图 680</b>换一台机器，同一段程序要重问什么<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-59-atlas-m1301" class="plate" type="button" data-zoom aria-label="放大插图 · 换一台机器，同一段程序要重问什么"><img width="760" height="404" src="assets/images/59-walk-atlas-m1301.svg" alt="换一台机器，同一段程序要重问什么"><span><b>图 743</b>换一台机器，同一段程序要重问什么<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="59-atlas-m1301"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-59-atlas-m1301">收起讲解</button></div><ol id="notes-59-atlas-m1301">
 <li><strong>选择</strong>　常数 1 若能编码，就没有必要先把 1 放进另一只寄存器。</li>
 <li><strong>分配</strong>　让加数活过一次调用。可用寄存器的类别和保存约定决定能不能把这份加数留在原处。</li>

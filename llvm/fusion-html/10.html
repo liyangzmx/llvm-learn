@@ -145,11 +145,11 @@ parseP():
 <p>最后的值为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>−</mo><mn>6</mn><mo>=</mo><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">4-6=-2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">2</span></span></span></span>。乘号出现在输入更靠后的位置，却先被第三次 parseT 消费掉。原因是该层的返回条件尚未成立。减号的结合方向则由每轮用新节点覆盖 left 决定。循环开始前 left 是第一个完整项。假设已经表示前 k 项按左结合组成的树，再接一个运算符和完整的第 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 项，把旧树整体放在新节点左边，便得到前 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 项的正确树。这就是左折叠的归纳证明。</p>
 <p>对 <code>sum + a[i]</code> 再追一层。读到 a 后，parseP 看到 <code>[</code>，先消费它才递归进入 parseE。里面从 i 开始，依次从 parseP、parseT、parseE 返回，三层都不消费 <code>]</code>。只有发起这次下标解析的外层 parseP 消费 <code>]</code>。这条调用约定让 <code>a[b[i]]</code> 两个右括号各有归属。分析一个独立表达式还要由最外调用者检查 END，否则 <code>9 5</code> 的第一个 9 也能被当作完整输入。</p>
 <p>把注意力放在 <code>a[i]</code> 内层的 i 上。图中向右的一串调用越走越深，向左的三次返回却没有移动输入游标。若最里面的函数提前拿走右方括号，最外层的 <code>expect</code> 就会错报缺失。</p>
-<p><button id="fig-13" class="plate" type="button" data-zoom aria-label="放大插图 · 外层 parseP 读左方括号后调用 parseE，后者经 parseT 和内层 parseP 获得 i。返回外层后才读右方括号。"><img width="880" height="530" src="assets/images/10-recursion.svg" alt="外层 parseP 读左方括号后调用 parseE，后者经 parseT 和内层 parseP 获得 i。返回外层后才读右方括号。"><span><b>图 97</b>读完下标 i 后，哪一层消费右方括号<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-13" class="plate" type="button" data-zoom aria-label="放大插图 · 外层 parseP 读左方括号后调用 parseE，后者经 parseT 和内层 parseP 获得 i。返回外层后才读右方括号。"><img width="880" height="530" src="assets/images/10-recursion.svg" alt="外层 parseP 读左方括号后调用 parseE，后者经 parseT 和内层 parseP 获得 i。返回外层后才读右方括号。"><span><b>图 107</b>读完下标 i 后，哪一层消费右方括号<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk" id="walk-10-2">
 <h3>左边已经是一棵树</h3>
 <p>把 9 减 5 减 2 乘 3 交给递归下降分析器。先用纸挡住还没有读到的部分，观察减法函数等待时，乘法函数手里的那棵树怎样变化。</p>
-<p><button id="map-10-2" class="plate" type="button" data-zoom aria-label="放大插图 · 左边已经是一棵树"><img width="760" height="404" src="assets/images/10-walk-2.svg" alt="左边已经是一棵树"><span><b>图 98</b>左边已经是一棵树<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-10-2" class="plate" type="button" data-zoom aria-label="放大插图 · 左边已经是一棵树"><img width="760" height="404" src="assets/images/10-walk-2.svg" alt="左边已经是一棵树"><span><b>图 108</b>左边已经是一棵树<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="10-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-10-2">收起讲解</button></div><ol id="notes-10-2">
 <li><strong>先取到一项</strong>　第一个项只有数字 9。读到减号时，乘法这一层就可以返回，减法这一层接过这个叶子。</li>
 <li><strong>接入第二项</strong>　第二项是 5。用一个减法节点把 9 和 5 接起来，整棵树成为外层新的 left，等候下一个减号。</li>
@@ -222,7 +222,7 @@ parseP():
 <div class="walk" id="walk-10-deep-brackets">
 <h3>两次返回分别停在哪个右方括号前</h3>
 <p>横排编号表示下一个尚未读取的词。下方从叶子开始搭树。每次返回时先看游标，再猜哪个函数会拿走眼前的右方括号。</p>
-<p><button id="map-10-deep-brackets" class="plate" type="button" data-zoom aria-label="放大插图 · 两次返回分别停在哪个右方括号前"><img width="760" height="404" src="assets/images/10-walk-deep-brackets.svg" alt="两次返回分别停在哪个右方括号前"><span><b>图 99</b>两次返回分别停在哪个右方括号前<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-10-deep-brackets" class="plate" type="button" data-zoom aria-label="放大插图 · 两次返回分别停在哪个右方括号前"><img width="760" height="404" src="assets/images/10-walk-deep-brackets.svg" alt="两次返回分别停在哪个右方括号前"><span><b>图 109</b>两次返回分别停在哪个右方括号前<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="10-deep-brackets"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-10-deep-brackets">收起讲解</button></div><ol id="notes-10-deep-brackets">
 <li><strong>先把 i 交回去</strong>　两层下标都没结束。最里面的一次表达式解析交出 i，自己的返回动作不会读掉紧跟着的右方括号。</li>
 <li><strong>配好内侧括号</strong>　读过 b 后面左方括号的 P 负责取走第一个右方括号。现在才能把 b 和 i 接成一个下标节点。</li>
@@ -313,7 +313,7 @@ R → = E ; | ( E ) ;</code></pre></div>
 <div class="walk" id="walk-10-3">
 <h3>先读共同的名字，再选规则</h3>
 <p>把赋值和函数调用放在相邻两行。试着只露出每行的第一个词，判断能不能选定规则。等两行出现不同的词时，再把剩下的结构接上。</p>
-<p><button id="map-10-3" class="plate" type="button" data-zoom aria-label="放大插图 · 先读共同的名字，再选规则"><img width="760" height="404" src="assets/images/10-walk-3.svg" alt="先读共同的名字，再选规则"><span><b>图 100</b>先读共同的名字，再选规则<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-10-3" class="plate" type="button" data-zoom aria-label="放大插图 · 先读共同的名字，再选规则"><img width="760" height="404" src="assets/images/10-walk-3.svg" alt="先读共同的名字，再选规则"><span><b>图 110</b>先读共同的名字，再选规则<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="10-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-10-3">收起讲解</button></div><ol id="notes-10-3">
 <li><strong>两句都从 f 开始</strong>　不管 f 在这里要被赋值还是被调用，第一项的种类都相同。只靠这一项没有办法选定两条规则中的一条。</li>
 <li><strong>先做共同的事</strong>　把两条规则开头共有的名字读掉一次，再让 R 表示各自还没读的部分。名字本身仍然保留着。</li>
@@ -417,7 +417,7 @@ U → z y x U | ε</code></pre></div>
 <div class="walk" id="walk-10-deep-cycle">
 <h3>把三个未完成的调用改成一个循环</h3>
 <p>沿第一行向右进入函数。每次调用先留下一个尚未匹配的词，返回时从最近的一项读起。下方分别记下绕一圈和选择两个出口的结果。</p>
-<p><button id="map-10-deep-cycle" class="plate" type="button" data-zoom aria-label="放大插图 · 把三个未完成的调用改成一个循环"><img width="760" height="404" src="assets/images/10-walk-deep-cycle.svg" alt="把三个未完成的调用改成一个循环"><span><b>图 101</b>把三个未完成的调用改成一个循环<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-10-deep-cycle" class="plate" type="button" data-zoom aria-label="放大插图 · 把三个未完成的调用改成一个循环"><img width="760" height="404" src="assets/images/10-walk-deep-cycle.svg" alt="把三个未完成的调用改成一个循环"><span><b>图 111</b>把三个未完成的调用改成一个循环<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="10-deep-cycle"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-10-deep-cycle">收起讲解</button></div><ol id="notes-10-deep-cycle">
 <li><strong>先留下 x</strong>　选择从 B 起步的那支。还没有读词，先约定从 B 回来以后要匹配 x，把它写在 B 的右边。</li>
 <li><strong>把 y 插在前面</strong>　B 先去问 C。回来时 B 要先完成自己的 y，才轮得到外层的 x，所以把新记下的 y 放在 x 前面。</li>
@@ -496,7 +496,7 @@ V → y x z V | ε</code></pre></div>
 <div class="walk" id="walk-10-deep-backtrack">
 <h3>同一个 d 为什么会被读八遍</h3>
 <p>固定输入 aaad。树上每个点是一次调用，写在点里的数是本次入口还剩几个 a。先按层统计朴素试法的重复工作，再移去改写后省下的调用。</p>
-<p><button id="map-10-deep-backtrack" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个 d 为什么会被读八遍"><img width="760" height="404" src="assets/images/10-walk-deep-backtrack.svg" alt="同一个 d 为什么会被读八遍"><span><b>图 102</b>同一个 d 为什么会被读八遍<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-10-deep-backtrack" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个 d 为什么会被读八遍"><img width="760" height="404" src="assets/images/10-walk-deep-backtrack.svg" alt="同一个 d 为什么会被读八遍"><span><b>图 112</b>同一个 d 为什么会被读八遍<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="10-deep-backtrack"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-10-deep-backtrack">收起讲解</button></div><ol id="notes-10-deep-backtrack">
 <li><strong>从原串起步</strong>　入口还有三个 a。两支规则都以 a 开始，先把这次入口画在根上。画图从上向下按层统计，不表示实际执行次序。</li>
 <li><strong>两个分支各试一次</strong>　无论打算等 b 还是等 c，读掉第一个 a 后，子问题都是 aad。第一次失败后回到入口，第二次还要重做。</li>

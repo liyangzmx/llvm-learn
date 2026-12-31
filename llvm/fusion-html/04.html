@@ -48,7 +48,7 @@
 <div class="walk" id="walk-04-1">
 <h3>两种算法会读到同一地址吗</h3>
 <p>假定首地址为 4096，每个整数占四字节。左边每次都从下标重新算，右边保存刚用过的地址再加四。先算出下一行，再检查两栏是否相同。</p>
-<p><button id="map-04-1" class="plate" type="button" data-zoom aria-label="放大插图 · 两种算法会读到同一地址吗"><img width="760" height="404" src="assets/images/04-walk-1.svg" alt="两种算法会读到同一地址吗"><span><b>图 21</b>两种算法会读到同一地址吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-04-1" class="plate" type="button" data-zoom aria-label="放大插图 · 两种算法会读到同一地址吗"><img width="760" height="404" src="assets/images/04-walk-1.svg" alt="两种算法会读到同一地址吗"><span><b>图 22</b>两种算法会读到同一地址吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="04-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-04-1">收起讲解</button></div><ol id="notes-04-1">
 <li><strong>从首元素起步</strong>　下标为零时偏移也为零。右边还没有上一次的位置可以利用，因此先把首地址保存下来。</li>
 <li><strong>走一个元素</strong>　左边把下标 1 乘以 4，右边直接把保存的地址增加 4。两种办法刚好都走过一个整数。</li>
@@ -131,7 +131,7 @@
 <div class="walk" id="walk-04-2">
 <h3>把两份文件里的已知数接起来</h3>
 <p>假设 width 的定义唯一，调用一定到这里，也没有必须保留的副作用。沿着图找出 4 从哪里来、3 从哪里来，看看编译器什么时候才有足够信息算出 12。</p>
-<p><button id="map-04-2" class="plate" type="button" data-zoom aria-label="放大插图 · 把两份文件里的已知数接起来"><img width="760" height="404" src="assets/images/04-walk-2.svg" alt="把两份文件里的已知数接起来"><span><b>图 22</b>把两份文件里的已知数接起来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-04-2" class="plate" type="button" data-zoom aria-label="放大插图 · 把两份文件里的已知数接起来"><img width="760" height="404" src="assets/images/04-walk-2.svg" alt="把两份文件里的已知数接起来"><span><b>图 23</b>把两份文件里的已知数接起来<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="04-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-04-2">收起讲解</button></div><ol id="notes-04-2">
 <li><strong>先读调用处</strong>　单独读 two.c，只知道 width 返回一个整数。即使函数名让人想到宽度，也无法从名字推出那个整数。</li>
 <li><strong>取得函数定义</strong>　看到了 one.c 中的定义，并已确认这次调用会执行它。函数体只返回 4，可以把这个数带回调用处。</li>
@@ -154,7 +154,7 @@
 <div class="walk" id="walk-04-deep-visits">
 <h3>同是零字节，为什么最后打印的数不同</h3>
 <p>第一笔申请照常受理。第二笔申请零字节，试一次照常调用，再试一次直接返回零。两条路线都从同一份计数出发，观察哪里第一次出现分歧。</p>
-<p><button id="map-04-deep-visits" class="plate" type="button" data-zoom aria-label="放大插图 · 同是零字节，为什么最后打印的数不同"><img width="760" height="404" src="assets/images/04-walk-deep-visits.svg" alt="同是零字节，为什么最后打印的数不同"><span><b>图 23</b>同是零字节，为什么最后打印的数不同<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-04-deep-visits" class="plate" type="button" data-zoom aria-label="放大插图 · 同是零字节，为什么最后打印的数不同"><img width="760" height="404" src="assets/images/04-walk-deep-visits.svg" alt="同是零字节，为什么最后打印的数不同"><span><b>图 24</b>同是零字节，为什么最后打印的数不同<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="04-deep-visits"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-04-deep-visits">收起讲解</button></div><ol id="notes-04-deep-visits">
 <li><strong>从零开始计数</strong>　每次实验都从同一初始状态开始。记下字节数以外的另一项结果，程序最后还会打印受理次数。</li>
 <li><strong>先受理三项</strong>　第一笔申请走相同的代码。调用 width 把计数从零改成一，交回的四与三相乘得到十二。</li>
@@ -227,7 +227,7 @@
 <div class="walk" id="walk-04-atlas-c0101">
 <h3>程序跑过一遍，谁还能用上这些数字</h3>
 <p>有两个源文件。主程序每次调用一次 choose，库里写了快慢两条路径。沿实线读第一次构建，再循虚线找第二次构建多了什么。</p>
-<p><button id="map-04-atlas-c0101" class="plate" type="button" data-zoom aria-label="放大插图 · 程序跑过一遍，谁还能用上这些数字"><img width="760" height="404" src="assets/images/04-walk-atlas-c0101.svg" alt="程序跑过一遍，谁还能用上这些数字"><span><b>图 24</b>程序跑过一遍，谁还能用上这些数字<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-04-atlas-c0101" class="plate" type="button" data-zoom aria-label="放大插图 · 程序跑过一遍，谁还能用上这些数字"><img width="760" height="404" src="assets/images/04-walk-atlas-c0101.svg" alt="程序跑过一遍，谁还能用上这些数字"><span><b>图 25</b>程序跑过一遍，谁还能用上这些数字<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="04-atlas-c0101"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-04-atlas-c0101">收起讲解</button></div><ol id="notes-04-atlas-c0101">
 <li><strong>先把文件放到一起</strong>　每个前端各交一份中间表示。若链接时能同时看见调用处和函数体，就有机会在两份文件之间做优化。</li>
 <li><strong>让程序试跑</strong>　为区分两条路径而加入计数。给第一版程序一百个训练输入，记录每个分支各走了几次，输出一份带位置的记录。</li>
@@ -260,7 +260,7 @@
 </table></div>
 <p>暂时不列式子。深入优化先多花 18 秒，换成毫秒就是 18000。每运行一次能少花 30 毫秒。跑完 10 次才省下 300 毫秒，100 次省下 3000 毫秒，600 次刚好省下 18000 毫秒。此时两种选择打平。再跑一次，才第一次在累计时间上占优。看图时从两条线的起点读编译成本，从同样向右挪一格时各自升高多少读每次运行的成本。</p>
 <p>构建一次后运行 r 次，两个总时间分别为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>0.12</mn><mi>r</mi></mrow><annotation encoding="application/x-tex">2+0.12r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.12</span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span> 秒和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>+</mo><mn>0.09</mn><mi>r</mi></mrow><annotation encoding="application/x-tex">20+0.09r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.09</span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span> 秒。后者更小要求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><mo>&lt;</mo><mn>0.03</mn><mi>r</mi></mrow><annotation encoding="application/x-tex">18\lt 0.03r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">18</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.03</span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span>，即 r 大于 600。恰好执行 600 次时都耗时 74 秒。若每改一行就重新构建再测一次，第二套方案吃亏。若分发同一份程序执行百万次，收益就可观了。这些数字是为了推理而设，不能当作某个优化等级的跑分。</p>
-<p><button id="fig-04" class="plate" type="button" data-zoom aria-label="放大插图 · 两条累计成本线相交于运行 600 次、累计 74 秒的位置"><img width="880" height="484" src="assets/images/04-cost.svg" alt="两条累计成本线相交于运行 600 次、累计 74 秒的位置"><span><b>图 25</b>两种编译策略在六百次时持平<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-04" class="plate" type="button" data-zoom aria-label="放大插图 · 两条累计成本线相交于运行 600 次、累计 74 秒的位置"><img width="880" height="484" src="assets/images/04-cost.svg" alt="两条累计成本线相交于运行 600 次、累计 74 秒的位置"><span><b>图 26</b>两种编译策略在六百次时持平<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <h3>运行了九百次，为什么还没有收回成本</h3>
 <p>现在有一间实验室在一个终端上依次编译和运行程序。我们只比较终端忙了多少秒，假定一件事完成后才开始下一件，没有两件事同时发生。周一编译第一版，做四百组测试。周二研究者改了公式，得重新编译第二版，又做五百组测试。两版都沿用上面的时间表。</p>
 <p>先把快速构建方案从周一写到周二。第一版的运行花 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>400</mn><mo>×</mo><mn>120</mn><mo>=</mo><mn>48</mn><mtext> </mtext><mn>000</mn></mrow><annotation encoding="application/x-tex">400\times120=48\,000</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">400</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">120</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">48</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">000</span></span></span></span> 毫秒，一千毫秒是一秒，折成 48 秒，加编译的 2 秒共 50 秒。第二版运行花 60 秒，还要再加一次编译，得到 62 秒。若第一版的二进制文件已经放在那里，为什么不能省掉这 2 秒？那份文件实现的还是昨天的公式。</p>
@@ -304,7 +304,7 @@
 <div class="walk" id="walk-04-deep-rebuild">
 <h3>编译第二版时，累计时间差跳了一次</h3>
 <p>沿横轴数两版合计的运行次数，向上量深入优化累计多花的秒数。竖直的一段最容易漏掉，沿着它走时没有执行任何一组新测试。</p>
-<p><button id="map-04-deep-rebuild" class="plate" type="button" data-zoom aria-label="放大插图 · 编译第二版时，累计时间差跳了一次"><img width="760" height="404" src="assets/images/04-walk-deep-rebuild.svg" alt="编译第二版时，累计时间差跳了一次"><span><b>图 26</b>编译第二版时，累计时间差跳了一次<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-04-deep-rebuild" class="plate" type="button" data-zoom aria-label="放大插图 · 编译第二版时，累计时间差跳了一次"><img width="760" height="404" src="assets/images/04-walk-deep-rebuild.svg" alt="编译第二版时，累计时间差跳了一次"><span><b>图 27</b>编译第二版时，累计时间差跳了一次<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="04-deep-rebuild"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-04-deep-rebuild">收起讲解</button></div><ol id="notes-04-deep-rebuild">
 <li><strong>先编译第一版</strong>　先各编译一次，还没有执行任何测试。只比较累计时间差，深入优化在起点已经多用了十八秒。</li>
 <li><strong>跑完四百次</strong>　四百次运行各省三十毫秒，合起来省十二秒。落到横轴之前，深入优化的累计用时仍较长。</li>

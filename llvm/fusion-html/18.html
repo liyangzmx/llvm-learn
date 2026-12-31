@@ -210,7 +210,7 @@
       Read(Index(Read(Name(a)), Read(Name(i))))))</code></pre></div>
 <p>现在把 <code>a[i]</code> 移到赋值左边。基址 a 和 i 依旧要读，最外层那次读取元素的 Read 却应去掉。这个局部变化就是先做类型和使用方式分析的收益。对于 <code>++i</code>，既要取得可修改对象，又要读旧值并写回加一后的值。若把更复杂的左值表达式机械地复制两遍，可能重复执行其中的副作用。</p>
 <p>把两种语境放到一起看。沿上半图先把下标算到元素位置，再根据下面的分支检查，哪一种用途还需要这个位置里原先保存的整数？</p>
-<p><button id="fig-25" class="plate" type="button" data-zoom aria-label="放大插图 · 读取 a 与 i 得到数组元素的位置。用它作赋值目标可直接写入，用它做加法还要取出旧值。"><img width="880" height="476" src="assets/images/18-location.svg" alt="读取 a 与 i 得到数组元素的位置。用它作赋值目标可直接写入，用它做加法还要取出旧值。"><span><b>图 170</b>下标表达式作目标与作操作数的区别<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-25" class="plate" type="button" data-zoom aria-label="放大插图 · 读取 a 与 i 得到数组元素的位置。用它作赋值目标可直接写入，用它做加法还要取出旧值。"><img width="880" height="476" src="assets/images/18-location.svg" alt="读取 a 与 i 得到数组元素的位置。用它作赋值目标可直接写入，用它做加法还要取出旧值。"><span><b>图 186</b>下标表达式作目标与作操作数的区别<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <h3>用两次提问补全一棵赋值树</h3>
 <p>回到 <code>sum = sum + a[i];</code>。先从根往下，给每个孩子发一张纸条，写明它的父亲需要什么。回程时再从叶子往上交答案。这就是<a href="16.html">第 16 章</a>的两种方向。向下传的是用途，向上交的是类型和已经补好转换的子树。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -271,7 +271,7 @@
 <div class="walk" id="walk-18-deep-bump">
 <h3>下标加一，写回的还是原来那一格吗</h3>
 <p>把数组首地址写成 4096，让下标对象单独占一格。先用手指压住旧下标，再去改下标对象。两只手最终应该指在不同的地方。</p>
-<p><button id="map-18-deep-bump" class="plate" type="button" data-zoom aria-label="放大插图 · 下标加一，写回的还是原来那一格吗"><img width="760" height="404" src="assets/images/18-walk-deep-bump.svg" alt="下标加一，写回的还是原来那一格吗"><span><b>图 171</b>下标加一，写回的还是原来那一格吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-18-deep-bump" class="plate" type="button" data-zoom aria-label="放大插图 · 下标加一，写回的还是原来那一格吗"><img width="760" height="404" src="assets/images/18-walk-deep-bump.svg" alt="下标加一，写回的还是原来那一格吗"><span><b>图 187</b>下标加一，写回的还是原来那一格吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="18-deep-bump"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-18-deep-bump">收起讲解</button></div><ol id="notes-18-deep-bump">
 <li><strong>摆好两处存储</strong>　上面的小格保存下标，下面四格才属于数组。先把每一格的地址按四个字节递增写好。</li>
 <li><strong>留下旧值</strong>　后缀自增会提供旧整数。把 1 抄到另一张纸上，这一份将用来计算元素位置。</li>
@@ -316,7 +316,7 @@ opt -S -passes=mem2reg,verify &lt; raw.ll &gt; types.ll</code></pre></div>
 <p>第一行除法的两个操作数都是 int，先在整数域得到 2，赋给 double 时才变成 2.0。第二行一个操作数为 double，另一个先转成 double，得到 2.5。最终目标相同，内部运算的类型却不同。生成中间表示前，最好把这种隐式转换落在正确的子树边上。</p>
 <p>用显式转换给这个差异做一次定位。写 <code>(double)(5 / 2)</code>，括号里面先求出了整数商，变成浮点数时，余下的半个单位已经丢失。写 <code>(double)5 / 2</code>，转换先作用在 5 上，另一个操作数也会在除法前转换。这次才保留了小数部分。检查一棵带类型的树时，除了看根部写着什么类型，还要看转换节点夹在运算的上面还是下面。</p>
 <p>把赋值语句拆成两层，分别找出发生浮点转换的那一步。左边真正被转换的已经是商，右边被转换的仍是被除数。</p>
-<p><button id="fig-26" class="plate" type="button" data-zoom aria-label="放大插图 · 5 除以 2 先做整数除法再转换得到 2.0，5 除以 2.0 先转换再做浮点除法得到 2.5。"><img width="880" height="438" src="assets/images/18-division.svg" alt="5 除以 2 先做整数除法再转换得到 2.0，5 除以 2.0 先转换再做浮点除法得到 2.5。"><span><b>图 172</b>类型转换发生在除法之前还是之后<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-26" class="plate" type="button" data-zoom aria-label="放大插图 · 5 除以 2 先做整数除法再转换得到 2.0，5 除以 2.0 先转换再做浮点除法得到 2.5。"><img width="880" height="438" src="assets/images/18-division.svg" alt="5 除以 2 先做整数除法再转换得到 2.0，5 除以 2.0 先转换再做浮点除法得到 2.5。"><span><b>图 188</b>类型转换发生在除法之前还是之后<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>第三行更隐蔽。这里的有符号 int 与 unsigned int 同等级，通常算术转换将左边转成 unsigned int。若该类型为 32 位，−1 转成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>32</mn></msup><mo>−</mo><mn>1</mn><mo>=</mo><mn>4294967295</mn></mrow><annotation encoding="application/x-tex">2^{32}-1=4294967295</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4294967295</span></span></span></span>，同 1 作无符号比较，结果是 0。把转换挪到比较之后，结果就会改变。更宽的目标类型也未必保留所有值，例如按常用 IEEE 754 二进制单精度、舍入到最近且同距取偶时，整数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>24</mn></msup><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^{24}+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 变成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>24</mn></msup></mrow><annotation encoding="application/x-tex">2^{24}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span></span></span></span>。在这段数值范围，相邻可表示浮点数的距离已是 2。判断保真要看精度和取值，不能只比类型名称。</p>
 <p>在 LLVM IR 中，普通整数类型如 <code>i32</code> 本身不带有符号或无符号标签。假定 C 的 int 为 32 位，主例的有符号大于可以写成下面的手写 IR 片段，约定 <code>%x</code> 已是读取到的 <code>i32</code> 值。</p>
 <div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%positive</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">sgt</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%x</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span>
@@ -385,7 +385,7 @@ opt -S -passes=mem2reg,verify &lt; raw.ll &gt; types.ll</code></pre></div>
 <div class="walk" id="walk-18-deep-convert">
 <h3>先做除法，还是先把整数转成浮点数</h3>
 <p>给两个函数传入同一对形参。分别在发生除法的那一层写下操作数的类型。试试能否在两个函数返回之前，就找到半个单位在哪一步消失了。</p>
-<p><button id="map-18-deep-convert" class="plate" type="button" data-zoom aria-label="放大插图 · 先做除法，还是先把整数转成浮点数"><img width="760" height="404" src="assets/images/18-walk-deep-convert.svg" alt="先做除法，还是先把整数转成浮点数"><span><b>图 173</b>先做除法，还是先把整数转成浮点数<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-18-deep-convert" class="plate" type="button" data-zoom aria-label="放大插图 · 先做除法，还是先把整数转成浮点数"><img width="760" height="404" src="assets/images/18-walk-deep-convert.svg" alt="先做除法，还是先把整数转成浮点数"><span><b>图 189</b>先做除法，还是先把整数转成浮点数<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="18-deep-convert"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-18-deep-convert">收起讲解</button></div><ol id="notes-18-deep-convert">
 <li><strong>只给两个整数</strong>　左边将转换放在整个商的外层。右边把转换放在第一个操作数上。先把两边的输入写成一样。</li>
 <li><strong>左边先除</strong>　左边两个操作数都是整数。使用有符号整数除法，商向零截断，余下的半个单位没有进入结果。</li>
@@ -432,7 +432,7 @@ opt -S -passes=mem2reg,verify &lt; raw.ll &gt; types.ll</code></pre></div>
 <div class="walk" id="walk-18-atlas-d0626">
 <h3>两路汇到 int，拓宽一定保真吗</h3>
 <p>本图只对照 Java 的基本数值类型，不能照搬给 C。箭头表示允许的拓宽转换，省去可由多步到达的直接边。</p>
-<p><button id="map-18-atlas-d0626" class="plate" type="button" data-zoom aria-label="放大插图 · 两路汇到 int，拓宽一定保真吗"><img width="760" height="404" src="assets/images/18-walk-atlas-d0626.svg" alt="两路汇到 int，拓宽一定保真吗"><span><b>图 174</b>两路汇到 int，拓宽一定保真吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-18-atlas-d0626" class="plate" type="button" data-zoom aria-label="放大插图 · 两路汇到 int，拓宽一定保真吗"><img width="760" height="404" src="assets/images/18-walk-atlas-d0626.svg" alt="两路汇到 int，拓宽一定保真吗"><span><b>图 190</b>两路汇到 int，拓宽一定保真吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="18-atlas-d0626"><i data-i="play" aria-hidden="true"></i>一步步看<span>3 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-18-atlas-d0626">收起讲解</button></div><ol id="notes-18-atlas-d0626">
 <li><strong>从 byte 往下走</strong>　这三种带符号整数依次有 8、16、32 位。旧范围完全装得下。</li>
 <li><strong>再补一条支路</strong>　char 的范围为 0 至 65535，不能全放进有符号 short，却能放进 int。</li>
@@ -449,7 +449,7 @@ opt -S -passes=mem2reg,verify &lt; raw.ll &gt; types.ll</code></pre></div>
 <div class="walk" id="walk-18-5">
 <h3>方括号圈住的是谁</h3>
 <p>从名字 p 和 q 往外读。一个声明先构成数组，另一个先构成指针。假定指针八字节、整数四字节，分别检查对象本身多大和向前走一步有多远。</p>
-<p><button id="map-18-5" class="plate" type="button" data-zoom aria-label="放大插图 · 方括号圈住的是谁"><img width="760" height="404" src="assets/images/18-walk-5.svg" alt="方括号圈住的是谁"><span><b>图 175</b>方括号圈住的是谁<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-18-5" class="plate" type="button" data-zoom aria-label="放大插图 · 方括号圈住的是谁"><img width="760" height="404" src="assets/images/18-walk-5.svg" alt="方括号圈住的是谁"><span><b>图 191</b>方括号圈住的是谁<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="18-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-18-5">收起讲解</button></div><ol id="notes-18-5">
 <li><strong>从名字向外读</strong>　两个声明都有星号和长度三。先从名字往外走，p 先遇到方括号，q 先在圆括号内与星号结合。</li>
 <li><strong>画出 p 的三个槽</strong>　p 是数组，每个元素都是指向整数的指针。这里算数组自身占用的空间，无须把指针可能指向的整数也算进去。</li>
@@ -497,7 +497,7 @@ opt -S -passes=mem2reg,verify &lt; raw.ll &gt; types.ll</code></pre></div>
 <div class="walk" id="walk-18-deep-rows">
 <h3>读第二行第二列，为什么得到两个数</h3>
 <p>两边都取下标一和一。左边是连续的三整数行，右边是记录行地址的表。看清中途哪个数是位置，哪个数是从位置里取出来的。</p>
-<p><button id="map-18-deep-rows" class="plate" type="button" data-zoom aria-label="放大插图 · 读第二行第二列，为什么得到两个数"><img width="760" height="404" src="assets/images/18-walk-deep-rows.svg" alt="读第二行第二列，为什么得到两个数"><span><b>图 176</b>读第二行第二列，为什么得到两个数<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-18-deep-rows" class="plate" type="button" data-zoom aria-label="放大插图 · 读第二行第二列，为什么得到两个数"><img width="760" height="404" src="assets/images/18-walk-deep-rows.svg" alt="读第二行第二列，为什么得到两个数"><span><b>图 192</b>读第二行第二列，为什么得到两个数<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="18-deep-rows"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-18-deep-rows">收起讲解</button></div><ol id="notes-18-deep-rows">
 <li><strong>从两处起步</strong>　两个对象分开摆放。为了比较下标的作用，先分别标明它们的起点和一个元素的宽度。</li>
 <li><strong>先走一项</strong>　左边跨过三个整数，来到第二行。右边跨过一根八字节的指针，来到第二个表项。</li>
@@ -552,7 +552,7 @@ opt -S -passes=mem2reg,verify &lt; raw.ll &gt; types.ll</code></pre></div>
 <div class="walk" id="walk-18-deep-fill">
 <h3>同一条记录，为什么一边能填完，另一边会绕回来</h3>
 <p>左右各抄一遍第一条等式。第二条只改右边那个符号。每写下一项替换，就把它用到剩下的纸条上，绝不能在旧式子还没更新时就宣布成功。</p>
-<p><button id="map-18-deep-fill" class="plate" type="button" data-zoom aria-label="放大插图 · 同一条记录，为什么一边能填完，另一边会绕回来"><img width="760" height="404" src="assets/images/18-walk-deep-fill.svg" alt="同一条记录，为什么一边能填完，另一边会绕回来"><span><b>图 177</b>同一条记录，为什么一边能填完，另一边会绕回来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-18-deep-fill" class="plate" type="button" data-zoom aria-label="放大插图 · 同一条记录，为什么一边能填完，另一边会绕回来"><img width="760" height="404" src="assets/images/18-walk-deep-fill.svg" alt="同一条记录，为什么一边能填完，另一边会绕回来"><span><b>图 193</b>同一条记录，为什么一边能填完，另一边会绕回来<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="18-deep-fill"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-18-deep-fill">收起讲解</button></div><ol id="notes-18-deep-fill">
 <li><strong>同一个起点</strong>　两边都要求 α 是指针，指向什么还没有确定。先把这一条记在两张纸的顶上。</li>
 <li><strong>第二式分开</strong>　左边直接规定 β 是整数。右边让 β 与 α 相等。只看单独这一条，尚未见到矛盾。</li>
@@ -622,7 +622,7 @@ opt -S -passes=mem2reg,verify &lt; raw.ll &gt; types.ll</code></pre></div>
 <div class="walk" id="walk-18-6">
 <h3>类型配对以后还要核查长度</h3>
 <p>保留同一个四元素数组，只改调用时的一项。先沿着两列分别比较形参和实参，再用数组实际的元素个数检查访问范围。哪一个错误光靠类型就能发现？</p>
-<p><button id="map-18-6" class="plate" type="button" data-zoom aria-label="放大插图 · 类型配对以后还要核查长度"><img width="760" height="404" src="assets/images/18-walk-6.svg" alt="类型配对以后还要核查长度"><span><b>图 178</b>类型配对以后还要核查长度<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-18-6" class="plate" type="button" data-zoom aria-label="放大插图 · 类型配对以后还要核查长度"><img width="760" height="404" src="assets/images/18-walk-6.svg" alt="类型配对以后还要核查长度"><span><b>图 194</b>类型配对以后还要核查长度<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="18-6"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-18-6">收起讲解</button></div><ol id="notes-18-6">
 <li><strong>读函数签名</strong>　数组形式的形参在这个位置调整成指针。第二个参数是整数，告诉函数准备处理多少个元素。</li>
 <li><strong>传入数组名</strong>　这里的 data 会转换为指向首元素的指针。长度 4 与可供访问的四个整数相符，正常下标是零到三。</li>
