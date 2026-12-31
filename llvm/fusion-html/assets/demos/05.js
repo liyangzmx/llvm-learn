@@ -10,7 +10,7 @@
       let left=text(180,20,'每次最多读入四个字符',18,'muted')
       banks.forEach((buf,b)=>{
         const y=48+b*96
-        left+=text(16,y+16,b?'B':'A',20,'teal')+cells(40,y,312,40,[...buf.padEnd(4,'·')],i-starts[b],20)
+        left+=text(16,y+16,b?'B':'A',20,'teal')+cells(40,y,312,40,[...buf.padEnd(4,'·')],i<starts[b]+buf.length?i-starts[b]:-1,20)
         if(buf)for(let j=0;j<buf.length;j++)left+=text(78+j*79,y+60,starts[b]+j,16,'muted')
       })
       const right=text(180,20,'已经复制的词素',18,'muted')+box(4,48,352,52,name||'空','ok',19)+
@@ -25,13 +25,13 @@
       }
       const c=source[i]
       if(!/[A-Za-z_0-9]/.test(c)){
-        save('保留分隔符 '+c,'向前看见 '+c+'，名字到此结束。下一次扫描从偏移 '+i+' 开始，仍能读到它。','交出 ID，未取走 '+c)
+        save('保留分隔符 '+c,'向前看见 '+c+'，名字到此结束。下一次扫描从偏移 '+i+' 开始，仍能读到它。','交出词素，未取走 '+c)
         return {label:source,steps}
       }
       name+=c;i++
       save('复制 '+c+'，游标移到 '+i,'已确认区间 [0, '+i+')。'+(i%4===0?'批末并不表示词素结束，要继续请求数据。':'再看下一格，判断它是否仍属于名字。'),i%4===0?'本批读完，等待补充':'已收下 '+name.length+' 个字符')
     }
-    save('确认输入结束','底层再也没有字符可交付。此时可以提交末尾的名字，无须另加空格。','交出 ID，下一项为 EOF')
+    save('确认输入结束','底层再也没有字符可交付。交出完整词素，再查它是否是关键字，无须另加空格。','交出词素，下一项为 EOF')
     return {label:source,steps}
   }
   window.lessonDemo({title:'双缓冲区怎样接住跨界的名字',intro:'让游标一次走一格。第三批覆盖 A 时，检查 sumP 是否还在。也可以改名字，试试恰好填满一批的情形。',

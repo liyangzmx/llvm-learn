@@ -3,14 +3,15 @@ const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm'), a
 const root=path.resolve(__dirname,'../assets')
 const sections={
   '01':2, '05':4, '06':2, '07':3, '07-sets':5, '07-min':6, '08-thompson':1, '08':4,
-  '13':4,
-  '17':3,'21':3,'23':2,'27':4,'28':2,'32':4,'36':3,'40':2,'43':3,'44':2,'45':4,
+  '10':1, '11':3, '11-table':4, '12':4, '13-items':2, '13':4,
+  '15':4,'16':3,'17':3,'18':5,'19':1,'20':3,'21':3,'22':3,'23':2,'24':3,
+  '27':4,'28':2,'32':4,'36':3,'40':2,'43':3,'44':2,'45':4,
   '46':2,'49':2,'51':3,'55':2,'57':3
 }
 function loadDemo(key){
   const file='demos/'+key+'.js'
   const scripts=['demo-art.js']
-  if(['25','30','31','33'].includes(key))scripts.push('sum-graph.js')
+  if(key.startsWith('11'))scripts.push('predict.js')
   scripts.push(file)
   let lesson
   const scope=vm.createContext({window:{lessonDemo(data){assert.ok(!lesson,key);lesson=data}}})

@@ -1,8 +1,7 @@
 (() => {
   const {step,text,cells,box}=window.demoArt
   const set=s=>s.length?'{'+s.join(',')+'}':'∅'
-  function build(word){
-    const epsilon=word==='ε 环'
+  function build(word,epsilon=false){
     if(!epsilon&&!/^[ab]{1,3}$/.test(word))throw Error('请输入 1 至 3 个字母，只能用 a 和 b。')
     // Row entries are moves on a, b and ε. The final row is accepting.
     const graph=epsilon?[[[],[],[1]],[[2],[],[0]],[[],[],[3]],[[],[],[]]]:
@@ -49,5 +48,5 @@
     return {label:word,steps}
   }
   window.lessonDemo({title:'子集构造，逐格填出 DFA',intro:'试试 abb、aaa 和带 ε 环的小机器。读同一个字母，有时能去两个地方，有时一个也去不了。',
-    cases:['abb','aaa','ε 环'].map(build),custom:{prompt:'指定想识别的后缀，用 a、b 写 1～3 个字母。',initial:'aba',run:build}})
+    cases:[build('abb'),build('aaa'),build('ε 环',true)],custom:{prompt:'指定想识别的后缀，用 a、b 写 1～3 个字母。',initial:'aba',run:build}})
 })()

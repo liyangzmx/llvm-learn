@@ -15,6 +15,7 @@
       if(c==='('){
         const n=union()
         if(expr[pos++]!==')')throw Error('这个左括号还没有对应的右括号。')
+        n.end=pos
         return n
       }
       if(!['a','b','ε'].includes(c))throw Error('这里需要 a、b、ε 或左括号。')

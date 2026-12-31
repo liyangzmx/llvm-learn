@@ -52,7 +52,7 @@ async function main(){
       await within('#stage,.stage-top,#stage .scene,#stage .demo-config,#stage .demo-ctrl,#stage button',tag+' diagram')
       assert.ok(await p.$('#stage .walk-player [data-plot]'),tag+' diagram')
       await open('13','#play');await settle()
-      await within('#stage,.stage-top,.scene,.demo-config,.demo-ctrl,#stage button',tag)
+      await within('#stage,.stage-top,#stage .scene,#stage .demo-config,#stage .demo-ctrl,#stage button',tag)
       assert.ok(await p.$eval('#stage .scene',el=>el.clientHeight>130&&el.scrollHeight<=el.clientHeight+2),tag)
     }
     // Keep the same page and player alive while resizing the desktop window.
@@ -142,12 +142,12 @@ async function main(){
     await p.waitForSelector('article #demo')
     assert.ok(!await p.$('#stage[open]'))
     await open('13','#play')
-    await p.select('.case-picker select','1')
+    await p.select('#stage .case-picker select','1')
     await swipe('#stage .scene')
-    const frame=()=>p.evaluate(()=>[document.querySelector('.case-picker select').value,
+    const frame=()=>p.evaluate(()=>[document.querySelector('#stage .case-picker select').value,
       document.querySelector('#demo input').value,document.querySelector('#demo .scene svg').viewBox.baseVal.width<500])
     assert.deepEqual(await frame(),['1','2',true])
-    await p.tap('.scene-size');await swipe('#stage .scene')
+    await p.tap('#stage .scene-size');await swipe('#stage .scene')
     assert.deepEqual(await frame(),['1','2',true])
     await view(844,390);await settle()
     assert.deepEqual(await frame(),['1','2',false])
