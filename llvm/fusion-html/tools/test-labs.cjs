@@ -37,6 +37,11 @@ const checks={
   dispatch:[['Disk/draw/keep','正确到达 Shape.draw','1'],['Disk/score/move','错误指向 Disk.scale','0']],
   demand:[['need/2','1 次，返回 16','wait'],['name/3','3 次，返回 24','wait'],['value/0','1 次，返回 7','eval']],
   generic:[['keep/Bool','α 和 α','β'],['id/Bool','Int 和 Bool','β'],['mono/Bool','冲突','']],
+  cache:[['256/2','缺失 5 次','fill'],['272/2','缺失 3 次','fill'],['256/1','缺失 6 次','fill']],
+  pipeline:[['2/2','表可行','6'],['2/3','表不可行','7'],['3/3','表可行','7']],
+  order:[['row','5、6、11、20','2'],['column','1、1、11、20','2'],['reverse','5、6、11、20','4']],
+  lanes:[['10/4','另加 2，返回 27','8'],['10/2','另加 0，返回 27','10'],['3/4','返回 3','0']],
+  invalidate:[['remove','改成 A','E'],['bypass','仍为 E','E']],
 }
 function cases(id){
   let list=[]

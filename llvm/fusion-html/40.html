@@ -30,7 +30,7 @@
     <div class="chapter-head"><a href="index.html#p7"><i data-i="back" aria-hidden="true"></i>第七篇　从中间表示到机器指令</a>
     <h1><span>第 40 章</span>目标机器、指令集与代码生成</h1>
     <p>位宽与寻址约束怎样影响机器指令？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"40-3","title":"寄存器改写后，去哪里找旧值","steps":[["先装入两个加数","R0 = x，R1 = y","加载只是抄一份。读完以后，内存中的 x 和 y 都还在，寄存器里也各有一份。"],["先读两个旧值","u = x + y","两只寄存器都要读，但结果只写 R0。想再找 x，就得回到没有被改动的内存里。"],["再借一次 R0","z = u + y","第二次加法读完就不再需要 u。它的最后一份副本可以消失，新结果 z 却还没有写回。"],["让出口也能看见","内存和 R0 都有 z","把 R0 的内容写进 z 的内存位置。现在两处都是新值，以后再借用 R0 也不会丢掉结果。"]],"frames":[[["text",200,20,"内存中的副本",17,"muted"],["box",79.33333333333334,63,116.66666666666667,42,"x",false,16],["box",200,63,116.66666666666667,42,"y",false,16],["box",320.6666666666667,63,116.66666666666667,42,"旧 z",false,16],["arrow",79,86,126,174,true],["arrow",200,86,268,174,true],["box",125,204,120,50,"R0   x",false,18],["box",275,204,120,50,"R1   y",true,18],["text",200,257,"寄存器中的副本",17,"muted"],["line",12,281,388,281,false,true],["text",200,313,"x、y 各有两份",16,"teal"]],[["text",200,20,"内存中的副本",17,"muted"],["box",79.33333333333334,63,116.66666666666667,42,"x",false,16],["box",200,63,116.66666666666667,42,"y",false,16],["box",320.6666666666667,63,116.66666666666667,42,"旧 z",false,16],["box",200,125,212,40,"旧 R0 里的 x 加 y",true,16],["arrow",271,174,239,146],["arrow",158,146,125,174,true],["box",125,204,120,50,"R0   u",true,18],["box",275,204,120,50,"R1   y",false,18],["text",200,257,"寄存器中的副本",17,"muted"],["line",12,281,388,281,false,true],["text",200,313,"u 只在 R0 中",16,"teal"]],[["text",200,20,"内存中的副本",17,"muted"],["box",79.33333333333334,63,116.66666666666667,42,"x",false,16],["box",200,63,116.66666666666667,42,"y",false,16],["box",320.6666666666667,63,116.66666666666667,42,"旧 z",false,16],["box",200,125,212,40,"旧 R0 里的 u 加 y",true,16],["arrow",271,174,239,146],["arrow",158,146,125,174,true],["box",125,204,120,50,"R0   z",true,18],["box",275,204,120,50,"R1   y",false,18],["text",200,257,"寄存器中的副本",17,"muted"],["line",12,281,388,281,false,true],["text",200,313,"z 的新值只在 R0 中",16,"teal"]],[["text",200,20,"内存中的副本",17,"muted"],["box",79.33333333333334,63,116.66666666666667,42,"x",false,16],["box",200,63,116.66666666666667,42,"y",false,16],["box",320.6666666666667,63,116.66666666666667,42,"新 z",true,16],["arrow",130,174,317,86,true],["box",125,204,120,50,"R0   z",true,18],["box",275,204,120,50,"R1   y",false,18],["text",200,257,"寄存器中的副本",17,"muted"],["line",12,281,388,281,false,true],["text",200,313,"z 的新值已写回内存",16,"teal"]]]},{"id":"40-4","title":"一条加载能省几条指令","steps":[["把下标换成字节","3 × 4 = 12","数组从零编号，下标 3 前面恰有三个整数，每个四字节。先算要越过的字节数。"],["形成地址再取数","4096 + 12 = 4108","将字节偏移加到首地址，再读出 5。加上刚才的左移，这台教学机器共发出三条指令。"],["让加载代算地址","每轮少 3 − 1 = 2 条","允许带比例索引时，基址和下标可以直接交给加载。中间的偏移和地址不用各占一条指令了。"],["数完四次循环","12 − 4 = 8 条","四个元素都要读，连负数也一样。省的是动态执行的指令数，机器实际快多少还要看硬件。"]],"frames":[[["text",200,20,"普通寻址 · 下标 3",17,"muted"],["box",63,77,104,62,"左移两位\n12",true],["text",200,313,"偏移量还不是地址",16,"teal"]],[["text",200,20,"普通寻址 · 下标 3",17,"muted"],["box",63,77,104,62,"左移两位\n12",false],["box",200,77,104,62,"加上基址\n4108",true],["arrow",118,77,145,77,true],["box",337,77,104,62,"读四字节\n5",true],["arrow",255,77,282,77,true],["text",200,313,"每轮三条，取得一个数",16,"teal"]],[["text",200,20,"普通寻址 · 下标 3",17,"muted"],["box",63,77,104,62,"左移两位\n12",false],["box",200,77,104,62,"加上基址\n4108",false],["arrow",118,77,145,77,false],["box",337,77,104,62,"读四字节\n5",false],["arrow",255,77,282,77,false],["text",200,140,"带比例索引的加载",17,"muted"],["box",200,185,337,46,"读 [4096 + 3 × 4]，得到 5",true,17],["text",200,313,"每轮一条，仍取得同一个数",16,"teal"]],[["text",200,20,"普通寻址 · 下标 3",17,"muted"],["box",63,77,104,62,"左移两位\n12",false],["box",200,77,104,62,"加上基址\n4108",false],["arrow",118,77,145,77,false],["box",337,77,104,62,"读四字节\n5",false],["arrow",255,77,282,77,false],["text",200,140,"带比例索引的加载",17,"muted"],["box",200,185,337,46,"读 [4096 + 3 × 4]，得到 5",false,17],["text",44,235,"轮次",16,"muted"],["text",122,235,"1",16,"muted"],["text",200,235,"2",16,"muted"],["text",278,235,"3",16,"muted"],["text",356,235,"4",16,"muted"],["text",44,268,"省下",16,"muted"],["box",121.875,268,73.75,32,"2 条",true,16],["box",199.625,268,73.75,32,"2 条",true,16],["box",277.375,268,73.75,32,"2 条",true,16],["box",355.125,268,73.75,32,"2 条",true,16],["text",200,313,"四轮合计少执行八条",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-40-3"><i data-i="list" aria-hidden="true"></i>寄存器改写后，去哪里找旧值</a><a href="#walk-40-4"><i data-i="list" aria-hidden="true"></i>一条加载能省几条指令</a></details>
+    <script id="walk-data" type="application/json">[{"id":"40-deep-signed","title":"把同一个负二放进两种宽度","steps":[["先看地址","4100 处是 fe","小端机器把低字节放在低地址。读到的第一格是 fe，后面三格都是 ff。"],["改成数字顺序","低字节搬到右端","数字从高位向低位书写，所以可从最高地址倒着抄。这一排有三十二位，最高位为一。"],["向高处补零","更宽的正数","保留原来的低三十二位，左侧加八个十六进制零。若按六十四位比较，最高位现在是零。"],["改补符号位","六十四位仍为负二","把原来的最高位一复制到新增各位。高处成了八个 f，按六十四位有符号解释保留负二。"]],"frames":[[["text",63,20,4100,15],["box",63,56,70,36,"fe",true,17],["text",154,20,4101,15],["box",154,56,70,36,"ff",false,17],["text",245,20,4102,15],["box",245,56,70,36,"ff",false,17],["text",336,20,4103,15],["box",336,56,70,36,"ff",false,17]],[["text",63,20,4100,15],["box",63,56,70,36,"fe",false,17],["box",63,124,70,36,"ff",false,17],["text",154,20,4101,15],["box",154,56,70,36,"ff",false,17],["box",154,124,70,36,"ff",false,17],["text",245,20,4102,15],["box",245,56,70,36,"ff",false,17],["box",245,124,70,36,"ff",false,17],["text",336,20,4103,15],["box",336,56,70,36,"ff",false,17],["box",336,124,70,36,"fe",true,17],["text",200,91,"高位在左",14,"muted"]],[["text",63,20,4100,15],["box",63,56,70,36,"fe",false,17],["box",63,124,70,36,"ff",false,17],["text",154,20,4101,15],["box",154,56,70,36,"ff",false,17],["box",154,124,70,36,"ff",false,17],["text",245,20,4102,15],["box",245,56,70,36,"ff",false,17],["box",245,124,70,36,"ff",false,17],["text",336,20,4103,15],["box",336,56,70,36,"ff",false,17],["box",336,124,70,36,"fe",false,17],["text",200,91,"高位在左",14,"muted"],["line",20,151,380,151,false,true],["box",114,188,156,38,"00000000",true,17],["box",286,188,156,38,"fffffffe",false,17],["text",200,221,"零扩展，正数",16,"accent"]],[["text",63,20,4100,15],["box",63,56,70,36,"fe",false,17],["box",63,124,70,36,"ff",false,17],["text",154,20,4101,15],["box",154,56,70,36,"ff",false,17],["box",154,124,70,36,"ff",false,17],["text",245,20,4102,15],["box",245,56,70,36,"ff",false,17],["box",245,124,70,36,"ff",false,17],["text",336,20,4103,15],["box",336,56,70,36,"ff",false,17],["box",336,124,70,36,"fe",false,17],["text",200,91,"高位在左",14,"muted"],["line",20,151,380,151,false,true],["box",114,188,156,38,"00000000",false,17],["box",286,188,156,38,"fffffffe",false,17],["text",200,221,"零扩展，正数",16,"ink"],["box",114,273,156,38,"ffffffff",true,17],["box",286,273,156,38,"fffffffe",false,17],["text",200,306,"符号扩展，负二",16,"accent"]]]},{"id":"40-deep-sync","title":"第二轮的地址和次数在何时改变","steps":[["第二项尚未读取","i 为 1，剩 3 项","教学版给出地址四千一百，真实版 x8 也在这里。两边已有的和都是三。"],["读取后先看地址","取到负二，x8 加四","读数用旧地址，所以下一项的地址先被准备好。x9 还没有来得及变化。"],["再看计数","x9 从 3 降到 2","剩余两项。真实版此时已经准备好下轮的两个位置，数据本身却还没有过滤。"],["清掉负数","和保持 3","负数过滤成零，加到原来的三仍是三。教学版直接跳过加法，效果相同。"],["第一次重新配对","i 为 2，剩 2 项","来到第三轮开始，i 加一。四千零九十六加八与新的 x8 一致，四减二与 x9 一致。"]],"frames":[[["text",96,25,"教学循环",17],["text",299,25,"实际寄存器",17],["box",96,73,149,43,"i = 1",true,17],["box",299,73,156,43,"x8 = 4100",false,17],["arrow",173,73,218,73,true],["box",96,140,149,43,"n − i = 3",true,17],["box",299,140,156,43,"x9 = 3",false,17],["arrow",173,140,218,140,true],["box",96,207,149,43,"s = 3",true,17],["box",299,207,156,43,"w0 = 3",false,17],["arrow",173,207,218,207,true],["line",15,250,385,250,false,true],["box",200,294,330,42,"准备读取第二项",true,17]],[["text",96,25,"教学循环",17],["text",299,25,"实际寄存器",17],["box",96,73,149,43,"i = 1",false,17],["box",299,73,156,43,"x8 = 4104",true,17],["box",96,140,149,43,"n − i = 3",false,17],["box",299,140,156,43,"x9 = 3",false,17],["box",96,207,149,43,"s = 3",false,17],["box",299,207,156,43,"w0 = 3",false,17],["line",15,250,385,250,false,true],["box",200,294,330,42,"用旧地址取到 −2",true,17]],[["text",96,25,"教学循环",17],["text",299,25,"实际寄存器",17],["box",96,73,149,43,"i = 1",false,17],["box",299,73,156,43,"x8 = 4104",false,17],["box",96,140,149,43,"n − i = 3",false,17],["box",299,140,156,43,"x9 = 2",true,17],["box",96,207,149,43,"s = 3",false,17],["box",299,207,156,43,"w0 = 3",false,17],["line",15,250,385,250,false,true],["box",200,294,330,42,"还剩两项",true,17]],[["text",96,25,"教学循环",17],["text",299,25,"实际寄存器",17],["box",96,73,149,43,"i = 1",false,17],["box",299,73,156,43,"x8 = 4104",false,17],["box",96,140,149,43,"n − i = 3",false,17],["box",299,140,156,43,"x9 = 2",false,17],["box",96,207,149,43,"s = 3",false,17],["box",299,207,156,43,"w0 = 3",true,17],["line",15,250,385,250,false,true],["box",200,294,330,42,"过滤成 0，保留旧和",true,17]],[["text",96,25,"教学循环",17],["text",299,25,"实际寄存器",17],["box",96,73,149,43,"i = 2",true,17],["box",299,73,156,43,"x8 = 4104",true,17],["arrow",173,73,218,73,true],["box",96,140,149,43,"n − i = 2",true,17],["box",299,140,156,43,"x9 = 2",true,17],["arrow",173,140,218,140,true],["box",96,207,149,43,"s = 3",true,17],["box",299,207,156,43,"w0 = 3",true,17],["arrow",173,207,218,207,true],["line",15,250,385,250,false,true],["box",200,294,330,42,"下一项地址 4104",true,17]]]},{"id":"40-deep-alias","title":"先改了寄存器，沿 p 能读到七吗","steps":[["原来的 y","My 保存 2","指针 p 指向 y 的内存槽。此时顺着 p 去取值，可以得到旧的二。"],["新值出现","R1 保存 7","源程序已经把 y 改成七，生成器暂时把它留在寄存器。内存中的旧字节仍是二。"],["试走错误路线","直接读取只能得 2","沿 p 去读并不会自动查看 R1。把这次错误的结果单独记到右边，随后回到读取前。"],["先写回","My 也变成 7","从 R1 往内存走一次写操作，两处终于都有最新的七。先前的错误尝试不算入这条执行。"],["再做间接读取","沿 p 读到 7","仍然是那个内存地址，这次其中的内容已更新。如果确定同址，也可直接拿 R1 来提供读数。"]],"frames":[[["box",86,46,132,44,"R1  未用",false,17],["box",86,163,132,44,"My  存 2",true,17],["box",86,277,132,44,"指针 p",false,17],["arrow",86,253,86,188,false,true]],[["box",86,46,132,44,"R1  存 7",true,17],["box",86,163,132,44,"My  存 2",false,17],["box",86,277,132,44,"指针 p",false,17],["arrow",86,253,86,188,false,true]],[["box",86,46,132,44,"R1  存 7",false,17],["box",86,163,132,44,"My  存 2",false,17],["box",86,277,132,44,"指针 p",false,17],["arrow",86,253,86,188,true,true],["box",309,92,137,44,"错读 2",true,17],["path","M154 163H196V92H238",true]],[["box",86,46,132,44,"R1  存 7",true,17],["box",86,163,132,44,"My  存 7",true,17],["box",86,277,132,44,"指针 p",false,17],["arrow",86,253,86,188,false,true],["box",309,92,137,44,"错读 2",false,17],["text",310,47,"若没写回",16,"muted"],["arrow",86,70,86,138,true],["text",134,104,"写回",15,"teal"]],[["box",86,46,132,44,"R1  存 7",false,17],["box",86,163,132,44,"My  存 7",false,17],["box",86,277,132,44,"指针 p",false,17],["arrow",86,253,86,188,true,true],["box",309,92,137,44,"错读 2",false,17],["text",310,47,"若没写回",16,"muted"],["arrow",86,70,86,138,false],["text",134,104,"写回",15,"teal"],["path","M154 163H196V232H238",true],["box",309,232,137,44,"读到 7",true,17]]]},{"id":"40-3","title":"寄存器改写后，去哪里找旧值","steps":[["先装入两个加数","R0 = x，R1 = y","加载只是抄一份。读完以后，内存中的 x 和 y 都还在，寄存器里也各有一份。"],["先读两个旧值","u = x + y","两只寄存器都要读，但结果只写 R0。想再找 x，就得回到没有被改动的内存里。"],["再借一次 R0","z = u + y","第二次加法读完就不再需要 u。它的最后一份副本可以消失，新结果 z 却还没有写回。"],["让出口也能看见","内存和 R0 都有 z","把 R0 的内容写进 z 的内存位置。现在两处都是新值，以后再借用 R0 也不会丢掉结果。"]],"frames":[[["text",200,20,"内存中的副本",17,"muted"],["box",79.33333333333334,63,116.66666666666667,42,"x",false,16],["box",200,63,116.66666666666667,42,"y",false,16],["box",320.6666666666667,63,116.66666666666667,42,"旧 z",false,16],["arrow",79,86,126,174,true],["arrow",200,86,268,174,true],["box",125,204,120,50,"R0   x",false,18],["box",275,204,120,50,"R1   y",true,18],["text",200,257,"寄存器中的副本",17,"muted"],["line",12,281,388,281,false,true],["text",200,313,"x、y 各有两份",16,"teal"]],[["text",200,20,"内存中的副本",17,"muted"],["box",79.33333333333334,63,116.66666666666667,42,"x",false,16],["box",200,63,116.66666666666667,42,"y",false,16],["box",320.6666666666667,63,116.66666666666667,42,"旧 z",false,16],["box",200,125,212,40,"旧 R0 里的 x 加 y",true,16],["arrow",271,174,239,146],["arrow",158,146,125,174,true],["box",125,204,120,50,"R0   u",true,18],["box",275,204,120,50,"R1   y",false,18],["text",200,257,"寄存器中的副本",17,"muted"],["line",12,281,388,281,false,true],["text",200,313,"u 只在 R0 中",16,"teal"]],[["text",200,20,"内存中的副本",17,"muted"],["box",79.33333333333334,63,116.66666666666667,42,"x",false,16],["box",200,63,116.66666666666667,42,"y",false,16],["box",320.6666666666667,63,116.66666666666667,42,"旧 z",false,16],["box",200,125,212,40,"旧 R0 里的 u 加 y",true,16],["arrow",271,174,239,146],["arrow",158,146,125,174,true],["box",125,204,120,50,"R0   z",true,18],["box",275,204,120,50,"R1   y",false,18],["text",200,257,"寄存器中的副本",17,"muted"],["line",12,281,388,281,false,true],["text",200,313,"z 的新值只在 R0 中",16,"teal"]],[["text",200,20,"内存中的副本",17,"muted"],["box",79.33333333333334,63,116.66666666666667,42,"x",false,16],["box",200,63,116.66666666666667,42,"y",false,16],["box",320.6666666666667,63,116.66666666666667,42,"新 z",true,16],["arrow",130,174,317,86,true],["box",125,204,120,50,"R0   z",true,18],["box",275,204,120,50,"R1   y",false,18],["text",200,257,"寄存器中的副本",17,"muted"],["line",12,281,388,281,false,true],["text",200,313,"z 的新值已写回内存",16,"teal"]]]},{"id":"40-deep-agree","title":"把两条路的 y 安排到同一处","steps":[["沿左边来","y 在 R1","左路的最新 y 为七，R0 没有可用保证。后继若只知道这一路，读 R1 就足够。"],["沿右边来","y 在 R0","右路给的是十一，放在 R0。两条路的两个值没有同时到达，不能随手任选一个寄存器。"],["只在右边复制","把 11 送进 R1","确认右路 R1 可以覆盖，在这条路上增加一次复制。原来的 R0 也还保留十一。"],["会合后认位置","两路都读 R1","沿左边来仍拿到七，沿右边来则拿到十一。共同保证是一致的位置，数值仍随路径选取。"]],"frames":[[["text",98,22,"左路",17],["box",98,66,142,42,"R0  未定",false,16],["box",98,166,142,42,"R1  为 7",true,16],["text",200,272,"左边保证 R1",17,"accent"]],[["text",98,22,"左路",17],["box",98,66,142,42,"R0  未定",false,16],["box",98,166,142,42,"R1  为 7",false,16],["text",302,22,"右路",17],["box",302,66,142,42,"R0  为 11",true,16],["box",302,166,142,42,"R1  空闲",false,16],["text",200,272,"两边位置不一致",17,"accent"]],[["text",98,22,"左路",17],["box",98,66,142,42,"R0  未定",false,16],["box",98,166,142,42,"R1  为 7",false,16],["text",302,22,"右路",17],["box",302,66,142,42,"R0  为 11",false,16],["box",302,166,142,42,"R1  为 11",true,16],["arrow",302,90,302,142,true],["text",200,272,"右边补一次复制",17,"accent"]],[["text",98,22,"左路",17],["box",98,66,142,42,"R0  未定",false,16],["box",98,166,142,42,"R1  为 7",true,16],["text",302,22,"右路",17],["box",302,66,142,42,"R0  为 11",false,16],["box",302,166,142,42,"R1  为 11",true,16],["arrow",302,90,302,142,false],["arrow",98,190,174,252,true],["arrow",302,190,226,252,true],["box",200,277,174,44,"后继读取 R1",true,17]]]},{"id":"40-4","title":"一条加载能省几条指令","steps":[["把下标换成字节","3 × 4 = 12","数组从零编号，下标 3 前面恰有三个整数，每个四字节。先算要越过的字节数。"],["形成地址再取数","4096 + 12 = 4108","将字节偏移加到首地址，再读出 5。加上刚才的左移，这台教学机器共发出三条指令。"],["让加载代算地址","每轮少 3 − 1 = 2 条","允许带比例索引时，基址和下标可以直接交给加载。中间的偏移和地址不用各占一条指令了。"],["数完四次循环","12 − 4 = 8 条","四个元素都要读，连负数也一样。省的是动态执行的指令数，机器实际快多少还要看硬件。"]],"frames":[[["text",200,20,"普通寻址 · 下标 3",17,"muted"],["box",63,77,104,62,"左移两位\n12",true],["text",200,313,"偏移量还不是地址",16,"teal"]],[["text",200,20,"普通寻址 · 下标 3",17,"muted"],["box",63,77,104,62,"左移两位\n12",false],["box",200,77,104,62,"加上基址\n4108",true],["arrow",118,77,145,77,true],["box",337,77,104,62,"读四字节\n5",true],["arrow",255,77,282,77,true],["text",200,313,"每轮三条，取得一个数",16,"teal"]],[["text",200,20,"普通寻址 · 下标 3",17,"muted"],["box",63,77,104,62,"左移两位\n12",false],["box",200,77,104,62,"加上基址\n4108",false],["arrow",118,77,145,77,false],["box",337,77,104,62,"读四字节\n5",false],["arrow",255,77,282,77,false],["text",200,140,"带比例索引的加载",17,"muted"],["box",200,185,337,46,"读 [4096 + 3 × 4]，得到 5",true,17],["text",200,313,"每轮一条，仍取得同一个数",16,"teal"]],[["text",200,20,"普通寻址 · 下标 3",17,"muted"],["box",63,77,104,62,"左移两位\n12",false],["box",200,77,104,62,"加上基址\n4108",false],["arrow",118,77,145,77,false],["box",337,77,104,62,"读四字节\n5",false],["arrow",255,77,282,77,false],["text",200,140,"带比例索引的加载",17,"muted"],["box",200,185,337,46,"读 [4096 + 3 × 4]，得到 5",false,17],["text",44,235,"轮次",16,"muted"],["text",122,235,"1",16,"muted"],["text",200,235,"2",16,"muted"],["text",278,235,"3",16,"muted"],["text",356,235,"4",16,"muted"],["text",44,268,"省下",16,"muted"],["box",121.875,268,73.75,32,"2 条",true,16],["box",199.625,268,73.75,32,"2 条",true,16],["box",277.375,268,73.75,32,"2 条",true,16],["box",355.125,268,73.75,32,"2 条",true,16],["text",200,313,"四轮合计少执行八条",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-40-deep-signed"><i data-i="list" aria-hidden="true"></i>把同一个负二放进两种宽度</a><a href="#walk-40-deep-sync"><i data-i="list" aria-hidden="true"></i>第二轮的地址和次数在何时改变</a><a href="#walk-40-deep-alias"><i data-i="list" aria-hidden="true"></i>先改了寄存器，沿 p 能读到七吗</a><a href="#walk-40-3"><i data-i="list" aria-hidden="true"></i>寄存器改写后，去哪里找旧值</a><a href="#walk-40-deep-agree"><i data-i="list" aria-hidden="true"></i>把两条路的 y 安排到同一处</a><a href="#walk-40-4"><i data-i="list" aria-hidden="true"></i>一条加载能省几条指令</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">40.1 先约定一台能手工执行的机器</a><a href="#bytes" class="">试一试 · 先找到地址，再读四个字节</a><a href="#s2" class="">40.2 把一个循环翻译到底</a><a href="#demo" class="demo-link">演示 · 跟着五条汇编看寄存器</a><a href="#s3" class="">40.3 代码生成器如何知道哪里有最新值</a><a href="#s4" class="">40.4 一条复杂指令值多少钱</a><a href="#s5" class="">40.5 练习</a><a href="#s6" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p><code>sumPositive</code> 读到第三个元素时，i 等于 2。假定数组起点在地址 4096，<code>int</code> 占 4 字节，这个元素的读取地址是多少？答案是 4104。请再问一步，机器怎样得到 4104？数组起点可能在一只寄存器中，i 在另一只寄存器中。两数相加只得到 4098。光是实现一对方括号，就要弄清机器如何编号字节、如何解释寄存器、有哪些寻址方式。</p>
@@ -85,6 +85,65 @@
 <p>以数组 <code>{3, -2, 0, 5}</code> 为例。第二个元素从 4100 开始，四字节依次是 <code>fe ff ff ff</code>。<code>LD32</code> 读出寄存器值 <code>0x00000000fffffffe</code>。若随手换成有符号 64 位比较，得到的是正数 4294967294。原 C 表达式 <code>a[i] &gt; 0</code> 却为假。这里有两条正确路线，比较时只看低 32 位，或者先符号扩展再做 64 位比较。<strong>位宽与解释方法必须成对追踪。</strong></p>
 <p>读图时先用每格 4 字节的尺度找到第二个元素，再沿虚线放大到每格 1 字节。地址 4100 在两层都指向同一个字节。</p>
 <p><button id="fig-57" class="plate" type="button" data-zoom aria-label="放大插图 · 从基址和下标定位第二个整数，再将其展开为小端存放的四字节"><img width="880" height="496" src="assets/images/40-address.svg" alt="从基址和下标定位第二个整数，再将其展开为小端存放的四字节"><span><b>图 291</b>四字节整数的地址和位型<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<h3>从四个字节重新拼出负二</h3>
+<p>若十六进制已经忘得差不多，先记两个事实。十六种数码以 0 到 9 开头，接着 a、b、c、d、e、f 分别表示十到十五。一个字节有八个位，恰能用两个十六进制数码写完，因为十六乘十六是二百五十六。因此 <code>fe</code> 是十五乘十六再加十四，合二百五十四。<code>ff</code> 是二百五十五，八个位全为一。</p>
+<p>现在手里拿到四张卡片，按地址递增写着 <code>fe</code>、<code>ff</code>、<code>ff</code>、<code>ff</code>。小端把低地址对应的卡片放到整个数字的低位，也就是平常写数字的最右边。从高地址往回读，写出的数为 <code>0xfffffffe</code>。先把它当成无符号数。四个整字节若全为 <code>ff</code>，恰好比二的三十二次方少一。现在最低字节又少一，结果是二的三十二次方减二，即 4294967294。</p>
+<p>换成三十二位补码解释，最高位是 1 的那半区要从无符号读数中再减掉二的三十二次方。因此得负二。这个规则也可以从钟面理解，零往回退一步落在全一处，再退一步就是这些卡片给出的数。做定宽加法时，负二和正二的低三十二位加起来正好回到零。若为了和更宽的量比较还要维持负二，就得在高处补满 1。高处全填 0 会留在六十四位钟面的正数区，数值已经变了。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>要完成的动作</th>
+<th>看到的位</th>
+<th>读法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读内存，按地址往后看</td>
+<td><code>fe ff ff ff</code></td>
+<td>先记字节的地址顺序</td>
+</tr>
+<tr>
+<td>写成一个 32 位字</td>
+<td><code>fffffffe</code></td>
+<td>最右端是低八位</td>
+</tr>
+<tr>
+<td>零扩展到 64 位</td>
+<td><code>00000000 fffffffe</code></td>
+<td>两种 64 位读法都得正数</td>
+</tr>
+<tr>
+<td>符号扩展到 64 位</td>
+<td><code>ffffffff fffffffe</code></td>
+<td>有符号 64 位读作负二</td>
+</tr>
+</tbody>
+</table></div>
+<p>换一种颜色给低地址的 <code>fe</code> 做记号。若同一个负二改存到大端机器，四个地址中高位字节先来，<code>fe</code> 改在最后一个地址。若只是拿同样的内存字节交给另一种字节序去解释，却没有重排内存，数值会变成 <code>0xfeffffff</code>。在讨论「改字节序」时要说清是保持抽象数值重新存放，还是保持字节不动更换解释方法。</p>
+<div class="walk" id="walk-40-deep-signed">
+<h3>把同一个负二放进两种宽度</h3>
+<p>上排四个格子按地址递增排列。下排写成十六进制数字，最低字节在最右。试着跟住最低字节，再判断扩宽后哪个符号改变了。</p>
+<p><button id="map-40-deep-signed" class="plate" type="button" data-zoom aria-label="放大插图 · 把同一个负二放进两种宽度"><img width="760" height="404" src="assets/images/40-walk-deep-signed.svg" alt="把同一个负二放进两种宽度"><span><b>图 292</b>把同一个负二放进两种宽度<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="40-deep-signed"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-40-deep-signed">收起讲解</button></div><ol id="notes-40-deep-signed">
+<li><strong>先看地址</strong>　小端机器把低字节放在低地址。读到的第一格是 fe，后面三格都是 ff。</li>
+<li><strong>改成数字顺序</strong>　数字从高位向低位书写，所以可从最高地址倒着抄。这一排有三十二位，最高位为一。</li>
+<li><strong>向高处补零</strong>　保留原来的低三十二位，左侧加八个十六进制零。若按六十四位比较，最高位现在是零。</li>
+<li><strong>改补符号位</strong>　把原来的最高位一复制到新增各位。高处成了八个 f，按六十四位有符号解释保留负二。</li>
+</ol>
+</div>
+<h3>负下标一定意味着程序错了吗</h3>
+<p>设一个真正的 C 数组 <code>a</code> 有四个 int，首址四千零九十六。调用者把 <code>p = &amp;a[2]</code> 交给一个读取 <code>p[i]</code> 的函数。这里 p 指着第三项。下标 −1 从 p 往前退一项，落在第二项上，完全有效。若只知道 i 是一个三十二位 int，却在做地址运算时把输入的全一位型零扩展到六十四位，机器就会往前跳过四十多亿个元素。第一处错误发生在扩展下标，甚至还没读内存。</p>
+<p>沿正确路线，−1 先变成六十四个 1，按有符号仍为 −1。以四字节为步长，偏移为负四。四千一百零四加负四得到四千一百。沿错误路线，扩展后的数为 4294967295，乘四是 17179869180。即使这个偏移本身还装得进六十四位，拿它访问这个四项数组也没有依据。对象范围和机器能容纳的地址数字范围不能混为一谈。</p>
+<p>下面用两个小函数看编译器如何区分下标。把它们存成 <code>probe.c</code>，第二个只接收确实能在数组内向后定位的无符号下标。两种下标都用三十二位，目标为 AArch64 Linux。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">get_s</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">int</span> *p, <span class="hljs-type">int</span> i)</span> { <span class="hljs-keyword">return</span> p[i]; }
+<span class="hljs-type">int</span> <span class="hljs-title function_">get_u</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">int</span> *p, <span class="hljs-type">unsigned</span> i)</span> { <span class="hljs-keyword">return</span> p[i]; }</code></pre></div>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang --target=aarch64-linux-gnu -O2 -S probe.c -o -</code></pre></div>
+<p>Clang 18.1.8 的输出中，两处读取分别如下，第一行属于 <code>get_s</code>，第二行属于 <code>get_u</code>。</p>
+<div class="listing"><div><span>AArch64</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">ldr</span> <span class="hljs-built_in">w0</span>, [<span class="hljs-built_in">x0</span>, <span class="hljs-built_in">w1</span>, sxtw <span class="hljs-number">#2</span>]
+<span class="hljs-keyword">ldr</span> <span class="hljs-built_in">w0</span>, [<span class="hljs-built_in">x0</span>, <span class="hljs-built_in">w1</span>, uxtw <span class="hljs-number">#2</span>]</code></pre></div>
+<p>读成一句话就是「取 x0 里的基址，把 w1 的三十二位分别作符号扩展或零扩展，按二的二次方缩放偏移，再装入一个字到 w0」。<code>#2</code> 说的是左移两位，放大四倍。所加载的元素类型两边都是 int，发生改变的是<strong>用于计算地址的那一份数</strong>。稍后若需要把读到的元素也扩成六十四位，又得根据元素自己的类型另作选择。</p>
+<p>为什么同一行中可以用 x0 提供地址，又把结果写到 w0？本例先读旧的地址操作数，形成地址并读取数据，才写入目的寄存器。返回的是这个新数据，后面也不用原来的 p 了。若后面还要再次经 p 访问，生成器就不能只指望 x0 还保存原来的位。这个看似不起眼的安排，正好引出第三节的副本问题。</p>
 </section><div class="trial practice workbench" id="bytes" role="group" aria-labelledby="bytes-heading" hidden>
   <h3 id="bytes-heading">先找到地址，再读四个字节</h3>
   <div class="bench-setup"></div>
@@ -165,6 +224,73 @@ done:   MOV    R0,s
 </tbody>
 </table></div>
 <p>怎样确认它对别的数组也对？在 <code>test</code> 标签写一条断言。已有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>i</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">0\le i\le n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7955em;vertical-align:-0.136em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>，s 恰为前 i 项中正数的和。初值满足。若尚有元素，地址 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mn>4</mn><mi>i</mi></mrow><annotation encoding="application/x-tex">a+4i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord">4</span><span class="mord mathnormal">i</span></span></span></span> 在范围内，分支只把正数加入，再使 i 增加一，断言继续成立。退出时 i 等于 n。这里用到全书约定的正数累加不溢出，也用到数组内容稳定，故比较与累加可以共享一次读数。</p>
+<h3>把分支也当作能改变状态的指令</h3>
+<p>纸上再留一列 PC，记下一条要执行的指令。为方便占格，按出现次序从一到十二编号，test 在三，next 在九，done 在十一。这里的序号不是实际机器地址。试从主例的第二轮开始，只走到下一次测试。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">刚执行的序号</th>
+<th>从哪里读</th>
+<th>修改了什么</th>
+<th style="text-align:right">下一序号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">3</td>
+<td>i 为 1，n 为 4</td>
+<td>长度还够，继续</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>i 为 1</td>
+<td>off 得 4</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>a 为 4096，off 为 4</td>
+<td>p 得 4100</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td>p 指向的四个字节</td>
+<td>v 得 <code>0xfffffffe</code>，高位清零</td>
+<td style="text-align:right">7</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td>v 的低三十二位</td>
+<td>比较得非正，转移</td>
+<td style="text-align:right">9</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td>i 为 1</td>
+<td>i 得 2</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td>跳转目标</td>
+<td>重回测试</td>
+<td style="text-align:right">3</td>
+</tr>
+</tbody>
+</table></div>
+<p>这七次动作中，三、七、十都没有把新数据写进累加器或内存，却决定后面的读取与加法究竟是否发生。若只记录每条指令写了哪个数据寄存器，便会漏掉这样一类不可轻易删除的效果。第 25 章画的控制边在这里落实成 PC 的不同取值。最后一次到三时，i 等于 n，PC 直接得到十一。先前留下的 v 即使还是正数，执行也没有再读它的机会。</p>
+<p>现在数一次动态指令。假设教学表中每行算一条，标签不单独算，<code>RET</code> 算一条。初始化两条，长度测试 n＋1 条。每个元素必做移位、加基址、读数、判断正负、步进、回跳，六条各 n 次。假定有 p 项为正，累加另做 p 次，最后移到 R0 和返回再两条。合计 <code>7n+p+5</code>。代入四项、两个正数，得三十五条。换成空输入，仍有五条。静态放在纸上的十二条指令，不能拿十二直接乘四，也不能因其中几条处理非正数就说每项都比正项省一次判断。</p>
+<h3>让两个循环在同一位置互相作证</h3>
+<p>教学代码在 test 检查 i，真实的随书汇编在循环底部检查剩余次数。要跟踪同一项，不能简单用两段程序中的第三条对第三条。先挑两个位置，一个是教学版通过范围测试后、尚未读取之前，另一个是实际循环 <code>.LBB0_2</code> 的开头。若把 a 临时写成整数形式的首地址，下面三条关系应同时成立。</p>
+<ul>
+<li>教学版即将处理下标 i。汇编的 x8 应为 <code>a + 4*i</code>。</li>
+<li>教学版还剩包括这一项在内的 n−i 项。x9 应等于这个正整数。</li>
+<li>教学版 s 与汇编 w0 应该存着同一个正数前缀和。</li>
+</ul>
+<p>先找汇编中保证第一次能配对的部分。<code>cmp w1, #1</code> 后的 <code>b.lt</code> 让非正长度直接去返回零的路径。余下的输入至少有一项。<code>mov x8, x0</code> 先把地址移到 x8，随后 <code>mov w0, wzr</code> 用零寄存器的读数初始化和，<code>mov w9, w1</code> 复制正长度，写 w9 也会清掉 x9 的高三十二位。此时令 i 为零，三条全对。若把前两条搬运倒过来做，清零 w0 会同时破坏原本位于 x0 的地址。</p>
+<p>再过一轮。真实读取用旧 x8，随后指向下一项。倒计数减一，过滤过的增量要么为原值要么为零，所以两边的新和相等。若新计数非零，与教学版下次测试通过正好相符，三条关系恢复。若新计数为零，教学版下一次测试失败，双方都不用再读，结尾以同一和返回。把测试挪到循环底部之所以可行，离不开最初那次长度保护。</p>
 <h3>用第二轮认出真实机器上的四个位置</h3>
 <p>打开<a href="examples/aarch64/sum.s">随书汇编</a>，从 <code>.LBB0_2</code> 开始。只看这个循环。<code>x</code> 开头的名字表示 64 位寄存器，<code>w</code> 开头的名字指同号寄存器的低 32 位。下表把地址假定为从 4096 开始，按指令语义手算，省去循环外的准备工作。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -217,6 +343,54 @@ done:   MOV    R0,s
 </table></div>
 <p>第一条指令容易读反。<code>#4</code> 写在方括号外，本次先用 4100 取数，才把 4104 留给下次。第三条的三个 <code>w10</code> 也容易看花眼。先按旧值 −2 算出掩码，再把过滤后的 0 写回同一个地方。想逐位核对，可以看<a href="lab.html">实验的清位表</a>。</p>
 <p>还差一条 <code>b.ne</code>。它检查 <code>subs</code> 留下的标志，剩余次数为 2，继续。若误以为分支检查最近一次得到的和，拿只含 −2 和 5 的数组试试。第一轮部分和为零，却还欠第二轮的 5。等到<a href="44.html">第 44 章</a>，我们会追到这些名字是怎样分配出来的。</p>
+<div class="walk" id="walk-40-deep-sync">
+<h3>第二轮的地址和次数在何时改变</h3>
+<p>固定四项主例，左边给出教学循环的下一次读取，右边记录实际机器从第二轮到第三轮的变化。先看完左边，再算 x8 与 x9。</p>
+<p><button id="map-40-deep-sync" class="plate" type="button" data-zoom aria-label="放大插图 · 第二轮的地址和次数在何时改变"><img width="760" height="404" src="assets/images/40-walk-deep-sync.svg" alt="第二轮的地址和次数在何时改变"><span><b>图 293</b>第二轮的地址和次数在何时改变<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="40-deep-sync"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-40-deep-sync">收起讲解</button></div><ol id="notes-40-deep-sync">
+<li><strong>第二项尚未读取</strong>　教学版给出地址四千一百，真实版 x8 也在这里。两边已有的和都是三。</li>
+<li><strong>读取后先看地址</strong>　读数用旧地址，所以下一项的地址先被准备好。x9 还没有来得及变化。</li>
+<li><strong>再看计数</strong>　剩余两项。真实版此时已经准备好下轮的两个位置，数据本身却还没有过滤。</li>
+<li><strong>清掉负数</strong>　负数过滤成零，加到原来的三仍是三。教学版直接跳过加法，效果相同。</li>
+<li><strong>第一次重新配对</strong>　来到第三轮开始，i 加一。四千零九十六加八与新的 x8 一致，四减二与 x9 一致。</li>
+</ol>
+</div>
+<h3>三个相同的寄存器名怎样可能给出不同的数</h3>
+<p>纸上只取八位模拟 <code>bic</code> 的计算，移位量也跟着换成七。算术右移向左端补旧的符号位。右移七位之后，八个位置都从原符号位得到同样的位。清位操作把第一个输入中对应掩码为一的位置抹掉，等价于先对掩码逐位取反，再与第一个输入逐位做与。逐位与只有两边都是一时才留下一个一。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th>算术右移七位</th>
+<th>反转掩码</th>
+<th>与原输入逐位做与</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>00000101</code></td>
+<td><code>00000000</code></td>
+<td><code>11111111</code></td>
+<td><code>00000101</code></td>
+</tr>
+<tr>
+<td><code>11111110</code></td>
+<td><code>11111111</code></td>
+<td><code>00000000</code></td>
+<td><code>00000000</code></td>
+</tr>
+<tr>
+<td><code>10000000</code></td>
+<td><code>11111111</code></td>
+<td><code>00000000</code></td>
+<td><code>00000000</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一行连最小负数也能处理，因为从来没有试图求它的相反数。若把算术右移误作逻辑右移，左端一律补零，第二行产生的掩码就只是 <code>00000001</code>，只能抹掉最低一位，根本没消掉原来的负二。换回三十二位时，移位量随之变成三十一。汇编里的三个 w10 依次是目的、未移位的旧输入、参与移位的旧输入，同一位置在指令执行前后承担不同角色。</p>
+<h3>还有一个看不见名字的操作数</h3>
+<p>用 <code>{-2,5}</code> 专门检查条件标志。第一轮 <code>subs</code> 把二减到一，因结果非零，记录是否为零的 Z 位为零。<code>bic</code> 过滤后得到零，<code>add</code> 得到的和也为零，这两条写法都保留了前面的 Z。于是 <code>b.ne</code> 见 Z 为零，继续。第二轮剩余数减到零，Z 变一，累加后和为五，分支仍按 Z 决定退出。若把加法换成同时写标志的 <code>adds</code>，第一轮会依据零和错误退出。</p>
+<p>分析机器指令时，标志这种没有写在逗号两侧的资源也必须记成读与写。即使候选调度只交换两条看起来操作了不同通用寄存器的指令，也要问它们之间有没有这种隐含的传递。第 43 章安排指令先后时，不能只把显式名字连成依赖边。</p>
 <div id="demo" class="demo"></div></section>
 <section id="s3" data-label="40.3 代码生成器如何知道哪里有最新值"><h2>40.3 代码生成器如何知道哪里有最新值</h2>
 <p>暂时只看直线段 <code>u=x+y; z=u+y;</code>。假定 x、y 起初只在内存，u 是不再使用的临时值，z 必须在出口写回。分配器可用 R0、R1。生成第一条加法前先加载 x 和 y。</p>
@@ -258,17 +432,146 @@ done:   MOV    R0,s
 </table></div>
 <p>从寄存器查它保存哪些值，叫<strong>寄存器描述符</strong>。反过来查某个值在哪些位置可以找到，叫<strong>地址描述符</strong>。它们应当相互印证。第一次加法覆盖 R0 后，若仍记着 x 在 R0，后面读取 x 就会误用 u。若把所有临时值逢写必存，结果通常正确，却丧失了复用的好处。</p>
 <p>当下一条操作是 <code>*p=7</code>，而 p 可能指向 y，原来的 y 寄存器副本不能再代表“重新从 y 读取”的结果。还有一个对称的问题。若刚更新了 y 却只放在寄存器里，接下来 <code>*p</code> 可能要读它，就得先让相应内存可见，或证明这个读取能直接从新值取得。前面学过的别名分析在这里有了具体用途。</p>
+<h3>用数值给两本记录逐行对账</h3>
+<p>先回到 x 与 y 的两次加法，令 x 为四，y 为二。给每个最新值画一行，格子里只写能保证取得它的位置。用 Mx 表示 x 的内存槽，My、Mz 同理。为免混淆，另假定 Mz 起初是九十九。算出 z 但还没存时，那里依然放着九十九，不能登记为 z 的新副本。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>刚结束的时刻</th>
+<th>x 为 4</th>
+<th>y 为 2</th>
+<th>u 为 6</th>
+<th>z 为 8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>两次装入</td>
+<td>Mx、R0</td>
+<td>My、R1</td>
+<td>未产生</td>
+<td>未产生</td>
+</tr>
+<tr>
+<td>第一次加法</td>
+<td>Mx</td>
+<td>My、R1</td>
+<td>R0</td>
+<td>未产生</td>
+</tr>
+<tr>
+<td>第二次加法</td>
+<td>Mx</td>
+<td>My、R1</td>
+<td>不再需要</td>
+<td>R0</td>
+</tr>
+<tr>
+<td>存回 z</td>
+<td>Mx</td>
+<td>My、R1</td>
+<td>不再需要</td>
+<td>R0、Mz</td>
+</tr>
+</tbody>
+</table></div>
+<p>把手指停在第一次加法那一行，沿各列找 R0，只能找到 u。若另一份从寄存器出发的记录仍说 R0 可以提供 x，那就会拿六去代替四。正确的做法是每次覆盖寄存器时，先把这个位置从它原来代表的各份值中去掉，再登记新结果。若某次仅仅复制一个值，源位置还没有被改写，就应当把目的位置<strong>加进</strong>副本集合，无须把源位置抹去。</p>
+<p>反方向也有容易出错的地方。设先执行 <code>t = y</code>，允许两者共享 R1，因为它们此刻都是二。随后 y 改为七，t 仍代表旧的二。若 t 后面还要用，就要在覆盖 R1 前保证另有可用位置保存这个旧值。认为一个寄存器至多对应一个源名字，会漏掉这种共享机会。认为一度共享的名字永远可以互换，又会把后来的修改错误地传给 t。用第 32 章的版本名给旧 y 与新 y 分开编号，推理会轻松很多。</p>
+<h3>新的 y 藏在寄存器里时，谁能看见七</h3>
+<p>假定源代码刚完成 <code>y = 7</code>，紧接着做 <code>t = *p</code>。y 的内存槽 My 中原来存二。代码生成器刚在 R1 中得到了七，希望稍后再写回。现在 p 恰好指向 My，纸上摆出两个位置。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>时刻</th>
+<th style="text-align:right">R1 中的位表示</th>
+<th style="text-align:right">My 中的位表示</th>
+<th style="text-align:right">按源程序读 y 应得</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>入口</td>
+<td style="text-align:right">无关</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>新值只写到寄存器</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">7</td>
+</tr>
+<tr>
+<td>把新值存回 My</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+</tr>
+</tbody>
+</table></div>
+<p>如果在第二行直接发出 <code>LD32 R0,[p]</code>，数据来自 My，读到的只能是二。机器并不会查编译器手中的描述符，自行发现 R1 才是最新的 y。一个可行办法是先 <code>ST32 [My],R1</code>，再照 p 去读。这里 My 代表该槽的地址，假定生成器能给出所需的地址操作数。若已证明 p 正好指向这个普通 int，可以直接用 R1 的七作为 t，称为把刚写的值转发给读取。即使转发成功，也要在外面的调用者需要看到新 y 之前完成必要的写回。</p>
+<p>若只知道 p <strong>可能</strong>指向 My，另一个可能是指向存着十一的独立位置 Mx，能否也直接用七？拿后一种输入便知不行。保守处理是让可能被这次读取观察到的未写回修改先落到相应内存，再按实际 p 取值。若已证明必定是另一位置，便不必为了这次读专门抢先写回 My。三种别名结论在第 38 章听起来只差几个字，在这里分别决定了一条真实读取能否省下、一次写回能否推迟。</p>
+<div class="walk" id="walk-40-deep-alias">
+<h3>先改了寄存器，沿 p 能读到七吗</h3>
+<p>寄存器和内存各画一格，p 指向内存的那一格。沿上方的错误尝试读一次，再从同一个分歧点改为先写回。</p>
+<p><button id="map-40-deep-alias" class="plate" type="button" data-zoom aria-label="放大插图 · 先改了寄存器，沿 p 能读到七吗"><img width="760" height="404" src="assets/images/40-walk-deep-alias.svg" alt="先改了寄存器，沿 p 能读到七吗"><span><b>图 294</b>先改了寄存器，沿 p 能读到七吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="40-deep-alias"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-40-deep-alias">收起讲解</button></div><ol id="notes-40-deep-alias">
+<li><strong>原来的 y</strong>　指针 p 指向 y 的内存槽。此时顺着 p 去取值，可以得到旧的二。</li>
+<li><strong>新值出现</strong>　源程序已经把 y 改成七，生成器暂时把它留在寄存器。内存中的旧字节仍是二。</li>
+<li><strong>试走错误路线</strong>　沿 p 去读并不会自动查看 R1。把这次错误的结果单独记到右边，随后回到读取前。</li>
+<li><strong>先写回</strong>　从 R1 往内存走一次写操作，两处终于都有最新的七。先前的错误尝试不算入这条执行。</li>
+<li><strong>再做间接读取</strong>　仍然是那个内存地址，这次其中的内容已更新。如果确定同址，也可直接拿 R1 来提供读数。</li>
+</ol>
+</div>
+<h3>先写间接地址时要做相反的检查</h3>
+<p>调换角色，已经从 My 读二放到 R1，接着执行 <code>*p = 7</code>，随后又要取 y。若 p 指向 My，写完内存是七，R1 里还剩旧二。若 p 指向其他位置，R1 里的二仍可用。不能确定时，必须撤销「R1 一定代表当前 y」这项保证，下一次用 y 可以从已更新的内存重新读。撤销记录不要求真的把寄存器抹成零，甚至若先前的 <code>t = y</code> 还要用旧二，R1 正好可以继续为它服务。</p>
+<p>遇到函数调用时也可按同样的先后问。若它可能读一处尚未写回的位置，先让相应新值可见。若它可能修改某些位置，回来后不能沿用那些位置的旧副本保证。此外，即使函数保证不改内存，调用约定也可能允许它覆盖某些寄存器。第 39 章给出的内存效果和本章后面要说的寄存器约定解决不同问题，两份检查都少不了。</p>
+<h3>在 AArch64 上分辨还需要读的那一次</h3>
+<p>把两个函数添到本章的 <code>probe.c</code>，再次执行上面的编译命令。这里 y 指向可写的普通 int，p 指向可读的普通 int，允许二者指向同一个对象。<code>const</code> 限制经 p 写入，并没有保证别的指针不会修改它指向的内容。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">again</span><span class="hljs-params">(<span class="hljs-type">int</span> *y, <span class="hljs-type">const</span> <span class="hljs-type">int</span> *p)</span> { *y = <span class="hljs-number">7</span>; <span class="hljs-keyword">return</span> *p; }
+<span class="hljs-type">int</span> <span class="hljs-title function_">same</span><span class="hljs-params">(<span class="hljs-type">int</span> *y)</span> { *y = <span class="hljs-number">7</span>; <span class="hljs-keyword">return</span> *y; }</code></pre></div>
+<p>以下摘录 Clang 18.1.8 这一次的指令，略去标注。进入函数时 x0 保存 y 的地址，<code>again</code> 的 x1 保存 p 的地址。w0 用来交回整数。</p>
+<div class="listing"><div><span>AArch64</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-symbol">again:</span>
+    <span class="hljs-keyword">mov</span> <span class="hljs-built_in">w8</span>, <span class="hljs-number">#7</span>
+    <span class="hljs-keyword">str</span> <span class="hljs-built_in">w8</span>, [<span class="hljs-built_in">x0</span>]
+    <span class="hljs-keyword">ldr</span> <span class="hljs-built_in">w0</span>, [<span class="hljs-built_in">x1</span>]
+    ret
+<span class="hljs-symbol">same:</span>
+    <span class="hljs-keyword">mov</span> <span class="hljs-built_in">x8</span>, <span class="hljs-built_in">x0</span>
+    <span class="hljs-keyword">mov</span> <span class="hljs-built_in">w9</span>, <span class="hljs-number">#7</span>
+    <span class="hljs-keyword">mov</span> <span class="hljs-built_in">w0</span>, <span class="hljs-number">#7</span>
+    <span class="hljs-keyword">str</span> <span class="hljs-built_in">w9</span>, [<span class="hljs-built_in">x8</span>]
+    ret</code></pre></div>
+<p>在 <code>again</code> 中让 x0、x1 都装四千一百，先存后读就得到七。让 x1 改指四千零九十六，那里起初为十一，这次返回十一。若把读取无条件换成常量七，第二次就错了。<code>same</code> 知道读写同址，直接准备了返回值七，但仍有 <code>str</code>，因为调用者可以在返回后查看 y 所指的对象。第一条把 x0 另存到 x8 也有缘由，后面的 <code>mov w0, #7</code> 会改写同号寄存器，不能再把它解释成原来的地址。这份输出还用了另一只寄存器 w9 保存要写的七。能解释其正确性，并不等于已经证明这串指令条数最少。</p>
 <div class="walk" id="walk-40-3">
 <h3>寄存器改写后，去哪里找旧值</h3>
 <p>把寄存器和内存想成两排格子。每写一个新名字，先看看被它盖住的旧名字在别处还有没有副本。最后再找一次 z，看看出口要求满足了没有。</p>
-<p><button id="map-40-3" class="plate" type="button" data-zoom aria-label="放大插图 · 寄存器改写后，去哪里找旧值"><img width="760" height="404" src="assets/images/40-walk-3.svg" alt="寄存器改写后，去哪里找旧值"><span><b>图 292</b>寄存器改写后，去哪里找旧值<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-40-3" class="plate" type="button" data-zoom aria-label="放大插图 · 寄存器改写后，去哪里找旧值"><img width="760" height="404" src="assets/images/40-walk-3.svg" alt="寄存器改写后，去哪里找旧值"><span><b>图 295</b>寄存器改写后，去哪里找旧值<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="40-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-40-3">收起讲解</button></div><ol id="notes-40-3">
 <li><strong>先装入两个加数</strong>　加载只是抄一份。读完以后，内存中的 x 和 y 都还在，寄存器里也各有一份。</li>
 <li><strong>先读两个旧值</strong>　两只寄存器都要读，但结果只写 R0。想再找 x，就得回到没有被改动的内存里。</li>
 <li><strong>再借一次 R0</strong>　第二次加法读完就不再需要 u。它的最后一份副本可以消失，新结果 z 却还没有写回。</li>
 <li><strong>让出口也能看见</strong>　把 R0 的内容写进 z 的内存位置。现在两处都是新值，以后再借用 R0 也不会丢掉结果。</li>
 </ol>
-</div></section>
+</div>
+<h3>遇到两个前驱，保留哪一份登记</h3>
+<p>设左路把 y 的七留在 R1，右路把 y 的十一留在 R0，两边都没有把最新值存回 My。共同后继第一句要读 y。若把两边对 y 的记录简单并起来，写成「R0、R1 都可以拿」，选 R0 时左路会出错，选 R1 时右路会出错。能在后继直接依赖的，是无论走哪条边都能满足的<strong>位置约定</strong>。这两份记录还没有这样的共同位置。</p>
+<p>若右路的 R1 恰好空着，可以在右路末尾加一条把 R0 复制到 R1 的指令。到达后继时，R1 在左路存七、右路存十一，数值依然不同，位置却一致了。另一种做法是在各自路上把新 y 写到 My，后继再统一读取。前一种方法省访存，却要查右路 R1 能否随意覆盖。若右路还有另一个后继且那里要用 R1 的旧内容，可参考第 33 章先拆开相应的边，再只在需要的那条边上复制。第 28 章讲「可能的来源」常用并集，在这里问的是「到这里一定可信的副本在哪里」，合并前要先弄清记录在回答哪一个问题。</p>
+<div class="walk" id="walk-40-deep-agree">
+<h3>把两条路的 y 安排到同一处</h3>
+<p>左、右各是一种到达方式。先看两个结果分别在何处，再看只给右路增加一次复制以后，后继能不能固定读 R1。</p>
+<p><button id="map-40-deep-agree" class="plate" type="button" data-zoom aria-label="放大插图 · 把两条路的 y 安排到同一处"><img width="760" height="404" src="assets/images/40-walk-deep-agree.svg" alt="把两条路的 y 安排到同一处"><span><b>图 296</b>把两条路的 y 安排到同一处<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="40-deep-agree"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-40-deep-agree">收起讲解</button></div><ol id="notes-40-deep-agree">
+<li><strong>沿左边来</strong>　左路的最新 y 为七，R0 没有可用保证。后继若只知道这一路，读 R1 就足够。</li>
+<li><strong>沿右边来</strong>　右路给的是十一，放在 R0。两条路的两个值没有同时到达，不能随手任选一个寄存器。</li>
+<li><strong>只在右边复制</strong>　确认右路 R1 可以覆盖，在这条路上增加一次复制。原来的 R0 也还保留十一。</li>
+<li><strong>会合后认位置</strong>　沿左边来仍拿到七，沿右边来则拿到十一。共同保证是一致的位置，数值仍随路径选取。</li>
+</ol>
+</div>
+<h3>选谁让出位置</h3>
+<p>原来第一条加法之后不再用 x，R0 很好选。现在增添 <code>w = u + x</code>，同时 y 以后也还要用，两个寄存器都很紧张。设 x 的新值四只在 R0，内存尚未同步，y 的二在 R1 和 My 都有。可让第一条加法写 R1，旧 y 还有存处，R0 留给 x。下一条再用 R1 中的六和 R0 中的四算出十。以后需要 y 就从 My 重取。若反过来覆盖 R0，就得先给四找个存处，随后为了求 w 又马上要读回来。</p>
+<p>这类局部选择先排除没有办法保留后续所需值的候选，再考虑哪一份近期不会用、哪一份更容易找回。若成串操作很长，可以从后向前扫一遍，给每个名字记住下一次被读取的序号。越过一个新定义，旧值的使用就不能跨过它随意延伸。直线段里每个操作数只需处理固定几次，按名字直接查表时工作量与操作数总数同阶。若下一个地方是分支，还要把两条路的需求合起来，便回到第 27 章与第 44 章的活跃性。</p>
+</section>
 <section id="s4" data-label="40.4 一条复杂指令值多少钱"><h2>40.4 一条复杂指令值多少钱</h2>
 <p>给机器添一种寻址模式 <code>LD32 v,[a+i*4]</code>。刚才每轮的左移、加法和读数可以合在一起。执行四轮时少发出 8 条动态指令，算式是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">(3-1)\times4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>。还可以在循环外令 p 等于 a，每轮只更新 p 加 4。这个办法要保持 p 与循环计数之间的关系。若彻底删除 i，就得改用一个终点或剩余计数来保证退出。</p>
 <p>三种方案产生相同地址，成本依机器而定。若复合寻址多占一个执行端口，或者其编码需要更多字节，动态指令数最少的方案未必有最短运行时间。下一章先把代价固定成可相加的整数，学习怎样在这个明确前提下求最优覆盖。</p>
@@ -276,19 +579,34 @@ done:   MOV    R0,s
 <div class="walk" id="walk-40-4">
 <h3>一条加载能省几条指令</h3>
 <p>只圈出每一轮里找到地址、读取元素的部分。先跟着下标 3 算出 4108，再把相同的三步折进带比例索引的加载。别把别的循环指令也算进来。</p>
-<p><button id="map-40-4" class="plate" type="button" data-zoom aria-label="放大插图 · 一条加载能省几条指令"><img width="760" height="404" src="assets/images/40-walk-4.svg" alt="一条加载能省几条指令"><span><b>图 293</b>一条加载能省几条指令<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-40-4" class="plate" type="button" data-zoom aria-label="放大插图 · 一条加载能省几条指令"><img width="760" height="404" src="assets/images/40-walk-4.svg" alt="一条加载能省几条指令"><span><b>图 297</b>一条加载能省几条指令<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="40-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-40-4">收起讲解</button></div><ol id="notes-40-4">
 <li><strong>把下标换成字节</strong>　数组从零编号，下标 3 前面恰有三个整数，每个四字节。先算要越过的字节数。</li>
 <li><strong>形成地址再取数</strong>　将字节偏移加到首地址，再读出 5。加上刚才的左移，这台教学机器共发出三条指令。</li>
 <li><strong>让加载代算地址</strong>　允许带比例索引时，基址和下标可以直接交给加载。中间的偏移和地址不用各占一条指令了。</li>
 <li><strong>数完四次循环</strong>　四个元素都要读，连负数也一样。省的是动态执行的指令数，机器实际快多少还要看硬件。</li>
 </ol>
-</div></section>
+</div>
+<h3>给一次复杂寻址换三种标价</h3>
+<p>先约定只数生成偏移、形成地址、读取三件事。第一台纸上机器每条指令都占四字节，分别写三条占十二字节，一条复合读取只占四字节。循环体只摆一份，静态少八字节。循环四轮，动态少八条。两个八的单位不同，换成长十的数组，存下来的字节数没变，少执行的条数却成了二十。</p>
+<p>再换一台机器，三条简单指令各需一个发射位置，复合读取虽写成一条，在内部仍要用两个位置。假定只受总位置数限制且相互没有重叠收益，则每项从三份工作降到两份，少一份。若真正的瓶颈是每周期只能从内存取得一个元素，两个方案又都得读取同样多的数据。单靠这些数字还不能推导完整运行时间。第 43 章将把数据何时可用、每拍哪种资源还有空位分开计。</p>
+<p>最后看可编码的范围。假定某台教学机器的读指令只有六位无符号位移字段，以四字节为单位。六位提供六十四种编码，最小零，最大六十三，对应最大正偏移二百五十二字节。若数组中的一个已知下标为六十四，偏移二百五十六，不能简单把六十四的低六位塞进去，那会变成零。可先把基址向后移二百五十六，再用零偏移读，或者另选寄存器索引形式。在纸面算式等价之外，还要满足具体指令格式的条件。</p>
+<h3>两个单独编译的函数怎样接上</h3>
+<p>假设一种教学约定要求第一个指针进 R0，第二个整数进 R1，返回整数也从 R0 取。调用者把数组地址四千零九十六放在 R0，下标二放在 R1。被调者若照另一份约定反着读，就会拿二作基址，四千零九十六作下标。即使两边都正确实现了自己的四倍缩放，形成的数字也成了二加一万六千三百八十四，既不在目标位置，也不符合四字节自然对齐。</p>
+<p>再约定 R2 由被调者恢复，R3 可自由覆盖。调用者若想跨越这次调用保留一个旧读数，把它留在 R2 可以依赖对方履约，把它只留在 R3 就得自己先另存。对方即使这次恰好没用 R3，下一次单独重编也可能用到。第 47 章安排保存槽时会把这些责任变成栈上的具体位置。读一条指令先查机器能做什么，读两段代码为何能接在一起，还要查双方答应了什么。</p>
+</section>
 <section id="s5" data-label="40.5 练习"><h2>40.5 练习</h2>
 <ol>
 <li><strong>基础。</strong> 若数组起点为 8192，<code>a[3]</code> 的最后一个字节在哪？改为大端会不会改变这个地址？</li>
 <li><strong>跟踪。</strong> 第二轮用有符号 64 位比较，仍用 32 位加法，主例最终返回什么？只检查最后一项能否发现是哪条指令出错？</li>
 <li><strong>迁移。</strong> 在 <code>u=x+y</code> 后再用 x，且 x 在进入本块前已更新、内存还没同步。还能直接覆盖保存 x 的 R0 吗？</li>
+<li><strong>拼字节</strong>　小端地址从 5000 开始依次有 <code>01 02 00 80</code>。装成三十二位字是什么？零扩展后按有符号六十四位与零比，和原有符号三十二位的结论相同吗？</li>
+<li><strong>负下标</strong>　仍用四项数组，p 指向最后一项，求 <code>p[-2]</code> 的地址。若把下标的低三十二位零扩展，变成哪个非负整数？</li>
+<li><strong>动态条数</strong>　教学循环输入 <code>{-1,0,4}</code>，算实际指令条数。若只把三条寻址与读取合成一条，结果是多少？</li>
+<li><strong>标志</strong>　第一轮读到五，第二轮读到负二。若误让累加覆盖 Z，两次判断分别看到什么？第二次之后还有合法的第三项吗？</li>
+<li><strong>间接读</strong>　R1 有新 y 为七，My 仍为二，Mx 为十一。p 可能指两处，能直接用 R1 替代 <code>*p</code> 吗？若必指 My，哪些写回仍要考虑？</li>
+<li><strong>共享</strong>　<code>t=y</code> 后两者共享保存二的 R1，My 也为二。<code>*p=7</code> 且 p 指向 My。此时 R1 能代表 t 吗？能代表重新读取的 y 吗？</li>
+<li><strong>编码</strong>　若位移改成五位有符号补码，以四字节为单位，基址 4104，最远能直接到哪两个方向的地址？偏移正六十四字节能装进去吗？</li>
 </ol>
 <details>
 <summary>核对地址、位型与副本</summary>
@@ -296,6 +614,13 @@ done:   MOV    R0,s
 <li>起点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8192</mn><mo>+</mo><mn>3</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>8204</mn></mrow><annotation encoding="application/x-tex">8192+3\times4=8204</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">8192</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8204</span></span></span></span>，末字节 8207。大端改变字节顺序，覆盖地址不变。</li>
 <li>−2 的零扩展结果被当成正数，低 32 位相加后 s 从 3 变为 1，最后返回 6。只看结果无法区分它与“无条件累加所有元素”的错误，需要记录分支条件。</li>
 <li>若 R0 是 x 唯一的新副本，不能丢。可以先保存 x、改选即将失效的另一只寄存器，或在允许的情况下重算 x。选择前同时查下一次使用和可恢复的副本。</li>
+<li><strong>先从高地址往回写。</strong> 得 <code>0x80000201</code>。最高位为一，三十二位有符号解释为负。零扩展得到 <code>0x0000000080000201</code>，六十四位最高位为零且数非零，变成正数。要保留原符号应补高位一或仍按低三十二位比较。</li>
+<li><strong>把步长也带上。</strong> 最后一项在 4108，退两项减八得 4100。负二的低三十二位是 <code>fffffffe</code>，零扩展得到 4294967294。若还按四倍缩放，偏移就已远远超出四项数组，不能据它取数。</li>
+<li><strong>把失败的测试也数入。</strong> 三次读，只有四通过正数测试。两次初始化、四次长度测试、每项六条必做操作、一次累加、两条收尾，共二十七。每项少两条，三项省六条，变为二十一。</li>
+<li><strong>从最后改标志的地方查。</strong> 两次累加后和都是五，若写标志，Z 两次都为零，分支两次都想继续。第一次碰巧正确，第二次本应按剩余数零停下，却试图读取不存在的第三项。没有第三项可供合法追踪。</li>
+<li><strong>用另一路推翻。</strong> p 指 Mx 时应得十一，R1 给七，不能无条件转发。可先写回 My 后按 p 读取。若必指 My 且普通读无额外效果，读取可直接用七满足。后面若有其他观察者要通过内存看到新 y，还应在那之前写回，特别是调用者返回后要读的情形。</li>
+<li><strong>分别给旧值与当前值命名。</strong> t 记录赋值那一刻的二，R1 没被这次内存写改变，仍能代表 t。My 现在为七，当前 y 已经不同，应撤销 R1 代表最新 y 的记录，随后从 My 或其他可靠的七的副本取值。</li>
+<li><strong>先按字段再按字节。</strong> 五位补码范围负十六到十五，乘四对应负六十四至正六十。由 4104 向低地址最多到 4040，向高地址最多到 4164。正六十四需要编码正十六，五位补码放不下，照抄位型会误成负十六。这里仅问编码范围，实际访问仍要另有合法对象。</li>
 </ol>
 </details></section>
 <section id="s6" data-label="延伸阅读"><h2>延伸阅读</h2>

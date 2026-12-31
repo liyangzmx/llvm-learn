@@ -93,7 +93,7 @@
 </tbody>
 </table></div>
 <p>看第四行。执行前 a、b 和 c 都要保留。执行后 a 和 b 的使命结束，t 可以接收其中一只寄存器。若从源程序里统计“同一行出现了几种名字”，反而会误加 t 与 a、b 的冲突。</p>
-<p><button id="fig-63" class="plate" type="button" data-zoom aria-label="放大插图 · 左图中 a、b、c 两两冲突，t 和 x 只与 c 冲突且希望同色。右图拆分 c 后仅剩两条独立冲突边。"><img width="880" height="384" src="assets/images/45-color.svg" alt="左图中 a、b、c 两两冲突，t 和 x 只与 c 冲突且希望同色。右图拆分 c 后仅剩两条独立冲突边。"><span><b>图 307</b>溢出并合并前后的冲突图<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-63" class="plate" type="button" data-zoom aria-label="放大插图 · 左图中 a、b、c 两两冲突，t 和 x 只与 c 冲突且希望同色。右图拆分 c 后仅剩两条独立冲突边。"><img width="880" height="384" src="assets/images/45-color.svg" alt="左图中 a、b、c 两两冲突，t 和 x 只与 c 冲突且希望同色。右图拆分 c 后仅剩两条独立冲突边。"><span><b>图 319</b>溢出并合并前后的冲突图<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>先只看左图。把寄存器 R0、R1 想成两种颜色。实线两端必须异色。虚线两端若能同色，就可以删去复制。读图时可把虚线遮住，先检查硬性条件。a、b、c 三点两两相邻。无论先给谁上色，第二个点都要换色，第三个点便无色可用。这个三角形给出了具体的<strong>不可行证明</strong>。</p>
 </section>
 <section id="s2" data-label="45.2 为什么先删点，最后才选颜色"><h2>45.2 为什么先删点，最后才选颜色</h2>
@@ -156,7 +156,7 @@
 <p>回到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">K=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>。拿走 t 和 x 后，还剩一个三角形，每个点的度都是 2，低度规则用完了。在这张图上确实无解。若据此写下“每点的度都至少是 K，所以一定要溢出”，请用四环 <code>p—q—r—s—p</code> 试一遍。</p>
 <p>四个点的度也全是 2。把 p 暂时当成<strong>潜在溢出点</strong>压栈，剩下的路径依次删 q、r、s。倒过来，s 用 R0，r 用 R1，q 用 R0。放回 p 时，它有两个邻居，但 q 和 s 只占了一种颜色。p 用 R1，整张图合法。</p>
 <p>把手指放在图中虚线圈 p 的位置，等右邻和下邻都选完，再看它们到底用掉几种颜色。</p>
-<p><button id="fig-64" class="plate" type="button" data-zoom aria-label="放大插图 · 临时移走 p 后给路径着色，再用剩余颜色恢复 p"><img width="880" height="424" src="assets/images/45-pop.svg" alt="临时移走 p 后给路径着色，再用剩余颜色恢复 p"><span><b>图 308</b>四环的乐观着色<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-64" class="plate" type="button" data-zoom aria-label="放大插图 · 临时移走 p 后给路径着色，再用剩余颜色恢复 p"><img width="880" height="424" src="assets/images/45-pop.svg" alt="临时移走 p 后给路径着色，再用剩余颜色恢复 p"><span><b>图 320</b>四环的乐观着色<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>这就是乐观着色的依据。没有低度点时仍可试着压入一个高度点，真正弹出时才知道这轮选择是否给它留下了位置。一次贪心失败也可能只说明前面的颜色选得不好。对两色图还能专门做二分图检查，对更一般的约束则常常只给重着色有限的搜索预算。</p>
 </section><div class="trial practice workbench" id="color" role="group" aria-labelledby="color-heading" hidden>
   <h3 id="color-heading">少做一次复制，要多一只寄存器吗？</h3>
@@ -184,7 +184,7 @@
 <div class="walk" id="walk-45-3">
 <h3>省下一次复制为什么会用光颜色</h3>
 <p>实线连接不能共用一只寄存器的两个值。给四个点轮流分配 R0 和 R1，再试着让复制两端的 u 和 z 共用位置，看看图中多出了什么限制。</p>
-<p><button id="map-45-3" class="plate" type="button" data-zoom aria-label="放大插图 · 省下一次复制为什么会用光颜色"><img width="760" height="404" src="assets/images/45-walk-3.svg" alt="省下一次复制为什么会用光颜色"><span><b>图 309</b>省下一次复制为什么会用光颜色<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-45-3" class="plate" type="button" data-zoom aria-label="放大插图 · 省下一次复制为什么会用光颜色"><img width="760" height="404" src="assets/images/45-walk-3.svg" alt="省下一次复制为什么会用光颜色"><span><b>图 321</b>省下一次复制为什么会用光颜色<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="45-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-45-3">收起讲解</button></div><ol id="notes-45-3">
 <li><strong>先画冲突路径</strong>　相邻点不能同色。路径两头没有直接冲突，单看它们容易以为可以把复制两端合并。</li>
 <li><strong>沿路径分两种颜色</strong>　先给 u 选 R0。每向前跨一条实线都要换色，走过三条边，最后的 z 只能选 R1。</li>
@@ -290,7 +290,7 @@
 <div class="walk" id="walk-45-5">
 <h3>把指令条数换成执行次数</h3>
 <p>假设每次写回或读回都花一个单位，分别让 v 和 w 离开寄存器。只比较计划插入的额外访存，顺着循环入口、循环体和出口逐处数。</p>
-<p><button id="map-45-5" class="plate" type="button" data-zoom aria-label="放大插图 · 把指令条数换成执行次数"><img width="760" height="404" src="assets/images/45-walk-5.svg" alt="把指令条数换成执行次数"><span><b>图 310</b>把指令条数换成执行次数<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-45-5" class="plate" type="button" data-zoom aria-label="放大插图 · 把指令条数换成执行次数"><img width="760" height="404" src="assets/images/45-walk-5.svg" alt="把指令条数换成执行次数"><span><b>图 322</b>把指令条数换成执行次数<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="45-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-45-5">收起讲解</button></div><ol id="notes-45-5">
 <li><strong>在入口存一次 v</strong>　v 只在进入循环前定义。先把它保存在栈里，循环体不需要为了它反复读写。</li>
 <li><strong>看一轮中的 w</strong>　若改选 w，它在每一轮中都会重新定义并再次使用。哪怕只看一轮，就要多付两个单位。</li>

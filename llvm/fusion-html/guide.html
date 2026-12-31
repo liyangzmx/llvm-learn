@@ -28,7 +28,7 @@
     <h1>学习路线</h1>
     </div>
 
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a><a href="#s8" class="">数一数没有进入加法块的元素</a><a href="#s9" class="">好不容易拆出一条边，为什么又能整个删掉</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a><a href="#s8" class="">数一数没有进入加法块的元素</a><a href="#s9" class="">好不容易拆出一条边，为什么又能整个删掉</a><a href="#s10" class="">那个 −2 从哪只寄存器里消失</a><a href="#s11" class="">顺着一次调用找到地址和文件字节</a></details>
     <article><section id="s0" data-label="第一次来，先做一次不用装工具的实验"><h2>第一次来，先做一次不用装工具的实验</h2>
 <p>打开 <a href="examples/sum.c">C 函数</a>，把 3、−2、0、5 抄在纸上。按 <a href="01.html">第 1 章</a> 记录每次读数组之前的 i 和 sum。再读 <a href="03.html">第 3 章</a>，把 x=−2 这一轮走到返回，指出为什么没有执行加法。最后翻到<a href="lab.html">真实汇编的逐条解释</a>，看负数怎样变成零。</p>
 <p>能分别说清楚“为什么没有越界”“为什么负数没有被加入”“为什么汇编中仍有跳转”，就已经走完了从程序约束到机器表示的一小圈。</p>
@@ -789,10 +789,155 @@ opt -S -passes=<span class="hljs-string">&#x27;instcombine,verify&#x27;</span> c
   clang -O0 -Wno-override-module check_split.c <span class="hljs-string">&quot;<span class="hljs-variable">$file</span>&quot;</span> -o check-split
   ./check-split
 <span class="hljs-keyword">done</span></code></pre></div>
+</section>
+<section id="s10" data-label="那个 −2 从哪只寄存器里消失"><h2>那个 −2 从哪只寄存器里消失</h2>
+<p>仍在 <code>examples/analysis</code>，沿用前一题的 <code>flat.ll</code>。这次把一张纸折成三栏。第一栏只放表示「东西是什么」的名字。第二栏放机器操作和虚拟寄存器编号，第三栏填上具体寄存器。第一栏有数组基址、下标、和、跳过的项数、刚读到的元素。先猜最后两项可不可以共用一只寄存器，再去看三份输出。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>llc -mtriple=aarch64-unknown-linux-gnu -stop-after=finalize-isel flat.ll -o selected.mir
+llc -mtriple=aarch64-unknown-linux-gnu -stop-after=virtregrewriter flat.ll -o assigned.mir
+llc -mtriple=aarch64-unknown-linux-gnu flat.ll -o count.s</code></pre></div>
+<h3>先拿一条加载当路标</h3>
+<p>翻到两份 MIR 的 <code>body:</code>，前面还抄着 IR，别停错地方。找 <code>LDRWroX</code>。不认识这个名字也可以先看它读了谁，写了谁。下面按 LLVM 18.1.8 的这一次输出抄录，只留寄存器和核心操作。不同阶段都可能重编号，换机器后请从加载重新找，别按编号硬连。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>要跟踪的动作</th>
+<th>选择之后</th>
+<th>分配之后</th>
+<th>汇编中认哪一条</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>从数组读一个数</td>
+<td>%6、%0 给地址，写 %15</td>
+<td>x0、x10 给地址，写 w11</td>
+<td><code>ldr w11, [x0, x10, lsl #2]</code></td>
+</tr>
+<tr>
+<td>把非正数的贡献化为零</td>
+<td>%15 送到 BICWrs，写 %17</td>
+<td>w11 送入，写 w12</td>
+<td><code>bic w12, w11, w11, asr #31</code></td>
+</tr>
+<tr>
+<td>更新和</td>
+<td>%1 加 %17 得 %18</td>
+<td>w8 加 w12 写回 w8</td>
+<td><code>add w8, w8, w12</code></td>
+</tr>
+<tr>
+<td>更新项数</td>
+<td>比较用 %15，条件自增用 %2</td>
+<td>看 w11 与 1 的关系，按条件自增 w9</td>
+<td><code>cmp w11, #1</code> 和 <code>cinc w9, w9, lt</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>这里不按汇编顺序列表。用手指从上往下追同一个数，比盯着一长串寄存器更方便。把 x0 暂写为 4096。进入第二轮时 x10 为 1，先移两位得到 4，加载从 4100 读四个字节。<a href="40.html">第 40 章</a>算出的地址在这里被<a href="41.html">第 41 章</a>的一条指令直接用掉。加载之后 x10 已可加一。下一次还要等到循环测试通过才能读，但这次的 −2 已经在 w11 里，改下标不会把它改成第三个元素。</p>
+<h3>给三个时刻各拍一张纸面照片</h3>
+<p>从第二轮开头 w8 为 3、w9 为 0 开始。下面十六进制数都写满 32 位，<code>—</code> 只表示当前不需要知道它。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>停下的位置</th>
+<th style="text-align:right">w8</th>
+<th style="text-align:right">w9</th>
+<th>w11</th>
+<th>w12</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第二轮加载后</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+<td><code>fffffffe</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>做完 bic</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+<td><code>fffffffe</code></td>
+<td><code>00000000</code></td>
+</tr>
+<tr>
+<td>做完条件自增和累加</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">1</td>
+<td>旧位仍在，已用完</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>asr #31</code> 把符号位向右铺满 32 位。负数铺成全 1，非负数铺成全 0。<code>bic</code> 把掩码中为 1 的位清掉。−2 对上全 1，每位都被清掉。换成 5 对上全 0，就把 5 原样交给 w12。这是<a href="42.html">第 42 章</a>那个取大操作在此处的实现。再查 <code>count.s</code>，找不到对 <code>llvm.smax.i32</code> 的函数调用。</p>
+<p>第一张猜测现在可以核对。计数 w9 从上一轮带来，要等比较之后才能决定是否加一，绝不能被刚读的 w11 覆盖。那干脆让 w12 覆盖 w11 呢？在当前指令顺序下，后面还有一次比较。<strong>这里有个比冲突图多走一步的问题。</strong> −2 和 0 都小于 1，这里就算提前把 w11 写成 0，判断也不变。正数又会原样留下。事实上，若专门证明 <code>max(v,0) &lt; 1</code> 与 <code>v &lt; 1</code> 等价，就可改写比较的输入。分配器若只拿到现有读写关系，仍必须为原比较保留 w11。还可以先比较再清位，前提是中间操作不破坏条件标志。这分别要用到<a href="43.html">第 43 章的调度</a>和<a href="44.html">第 44 章的冲突</a>。</p>
+<p>回到加法，为何左边和右边却都能写 w8？这条加法取走旧和之后，旧和在这条路径上已经完成使命。把 <code>ADDWrr</code> 附近的 <code>killed</code> 和下一轮的读放在一起看。结束的是旧值的活跃期，寄存器本身马上可以容纳新值。<a href="45.html">第 45 章</a>可以从图上找冲突，<a href="46.html">第 46 章</a>可以在时间线上找重叠。两种画法都要先区分同一个名字在前后的两份内容。</p>
+<h3>先读哪个数，才能动返回寄存器</h3>
+<p>退出时 <code>mov w0, w8</code> 把和作为函数结果，<code>str w9, [x2]</code> 把计数写给调用者。写 w0 会改变同一只物理寄存器的 x0 视图。它开头还保存着数组地址，现在可以覆盖，因为最后一次读数组已经结束。去找函数入口的减 SP、出口的加 SP，这一份输出中都没有。没有为这个叶函数专门开栈帧，并不意味着两个结果都只能挤在返回寄存器里。第二个结果有调用者提供的地址。接下来看看<a href="47.html">第 47 章</a>的保存动作出现在了谁身上。</p>
+</section>
+<section id="s11" data-label="顺着一次调用找到地址和文件字节"><h2>顺着一次调用找到地址和文件字节</h2>
+<p>给前面的函数加一个短小的<a href="examples/analysis/report.c">调用者 report</a>。它把和与跳过的项数相加。仍取 3、−2、0、5，预期得到 10。本题的和、计数及两者相加都在 int 范围内。先记下这个 10，稍后我们会发现结果恰好相同也可能走错了路。</p>
+<h3>还没链接，调用点怎么会指向自己</h3>
+<p>仍在 <code>examples/analysis</code>。沿用 <code>flat.ll</code>，另用<a href="examples/analysis/globals.c">两个静态存储期的对象</a>给装载题留一小块数据。所有工具为 18.1.8，目标是 AArch64 Linux。只生成、查看文件，无须在这台机器上运行目标程序。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>llc -mtriple=aarch64-unknown-linux-gnu -filetype=obj flat.ll -o count.o
+clang -target aarch64-unknown-linux-gnu -O2 -c report.c globals.c
+llvm-objdump -dr report.o
+llvm-readelf -s report.o count.o</code></pre></div>
+<p>在反汇编里，从 <code>sub sp, sp, #0x20</code> 开始读。若原 SP 为 4096，现在是 4064。<code>stp</code> 把 x29、x30 这两只八字节寄存器存到 4080 和 4088 开始的地方。随后 x29 取 4080，x2 取 x29 减 4，指向 4076。用铅笔圈住 4076 到 4079。返回时，从这个位置读到的是 2。上一题的 <code>str w9, [x2]</code> 终于有了落脚处。w0 则已经带回 8。若误把 4076 当成 4080，四个字节就会覆盖保存的 x29 的一部分。逐字节排帧的用处在这里一目了然。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>10: 94000000   bl 0x10 &lt;report+0x10&gt;
+    0000000000000010: R_AARCH64_CALL26 sumAndCount
+14: b85fc3a8   ldur w8, [x29, #-0x4]
+18: 0b000100   add w0, w8, w0</code></pre></div>
+<p>左侧偏移按十六进制读。只看第一行，似乎会原地打转。再看紧跟的第二行，这处调用的位移还等着填。<a href="48.html">第 48 章</a>走到这里能写出操作码，也留下了一条交给下一步的记录。查符号表，<code>report.o</code> 旁边的 <code>UND</code> 说明它还在等别处提供定义。<code>count.o</code> 中这个函数的节内值为 0，表示它从自己代码节开头开始。两处都可能出现数字 0，只有前一处还没找到定义。</p>
+<h3>在纸上填进最后那个 8</h3>
+<p>打开<a href="examples/analysis/map.ld">布局文件</a>。我们故意给两个函数安排容易手算的地址。把 <code>report.o</code> 的代码放到 <code>0x10000</code>。它有 40 字节，占到 <code>0x10027</code>。下一段按 16 对齐，跳过 8 字节，<code>sumAndCount</code> 从 <code>0x10030</code> 开始。</p>
+<ol>
+<li>哪条指令需要改？起点加节内偏移，得到 <code>0x10010</code>。</li>
+<li>目标离它多远？<code>0x10030 − 0x10010 = 0x20</code>，也就是 32 字节。</li>
+<li>指令中写多少？这里每单位 4 字节，32 除以 4 得 8。原来的 <code>94000000</code> 填成 <code>94000008</code>，低地址在前的四个字节为 <code>08 00 00 94</code>。</li>
+</ol>
+<p>回看<a href="49.html">第 49 章</a>的教学调用。那道题相对下一条指令，按字节计。这道 AArch64 的 <code>bl</code> 从<strong>当前指令</strong>的地址起算，按四字节计。若从返回地址 <code>0x10014</code> 起算，会填成 7。真正执行时从 <code>0x10010</code> 前进 28 字节就落到 <code>0x1002c</code>，还差一条指令才到入口。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>ld.lld -m aarch64elf -T map.ld -entry=report -z max-page-size=4096 \
+  report.o count.o globals.o -o sample.elf
+llvm-objdump -d sample.elf
+llvm-readelf -l -s sample.elf
+llvm-objdump -s -j .data sample.elf</code></pre></div>
+<p>现在应读到 <code>10010: 94000008</code>，目标 <code>0x10030 &lt;sumAndCount&gt;</code>。这份文件专用来观察布局。<code>-entry=report</code> 只填入口地址，缺少准备参数、建立正常返回去处及退出进程的启动代码。<strong>不要直接运行 sample.elf。</strong> 想运行求和测试，用前面的宿主机测试程序。</p>
+<h3>文件只给了四个字节，内存为什么有二十个</h3>
+<p>找第二条 <code>LOAD</code>。文件偏移 <code>0x2000</code>，虚拟地址 <code>0x20000</code>，文件长度 4，内存长度 <code>0x14</code> 即 20，权限为读写。把手指放在那个很容易数漏的零上，文件和内存里的数字相差一个十六进制位。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>要查的内容</th>
+<th>起始虚拟地址</th>
+<th>初值证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>marker</td>
+<td><code>0x20000</code></td>
+<td>文件偏移 <code>0x2000</code> 处有 <code>05 00 00 00</code></td>
+</tr>
+<tr>
+<td>record[0]</td>
+<td><code>0x20004</code></td>
+<td>文件提供的部分刚结束，装载时补零</td>
+</tr>
+<tr>
+<td>record[3]</td>
+<td><code>0x20010</code></td>
+<td>最后四字节，仍在段内</td>
+</tr>
+</tbody>
+</table></div>
+<p>初学时很容易在文件的 <code>0x2004</code> 继续读。即使那个位置恰好有零，也不能用它解释 record。换个角度，从段长相减，20 减 4 正好容纳四个 int。<code>0x20014</code> 已经越过段尾。回到<a href="50.html">第 50 章</a>的两张表，符号表能把名字和位置接上，程序头表能说明那 16 字节为什么起初全是零。</p>
+<p>最后回收开头的 10。把数组换成 <code>{10}</code>，这次是 10 加 0，刚才是 8 加 2。若只检查 report 的返回值，就分不清这两种过程。替底层例程写测试时，仍要分开核对寄存器和存储位置里的两个结果。</p>
 </section></article>
 
     </div>
-    <aside><b>本页目录</b><nav><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a><a href="#s8" class="">数一数没有进入加法块的元素</a><a href="#s9" class="">好不容易拆出一条边，为什么又能整个删掉</a></nav>
+    <aside><b>本页目录</b><nav><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a><a href="#s8" class="">数一数没有进入加法块的元素</a><a href="#s9" class="">好不容易拆出一条边，为什么又能整个删掉</a><a href="#s10" class="">那个 −2 从哪只寄存器里消失</a><a href="#s11" class="">顺着一次调用找到地址和文件字节</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/LEARNING-PATH.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
