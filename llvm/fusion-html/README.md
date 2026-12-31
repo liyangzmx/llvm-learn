@@ -3,9 +3,17 @@
 把 `llvm/fusion-html/` 整个目录保存在本地，用浏览器打开 [index.html](index.html)。正文、公式、插图、搜索和放映均可离线使用。GitHub 的代码查看页显示 HTML 源文件。原书、校勘依据与外部参考链接需要联网。
 
 - [全书目录](index.html#contents)收录 10 篇 59 章。每一章都有独立页面、当章目录、字号选择、练习解答和逐页放映。首页会在浏览器允许本地存储时记住最近一章。
-- [互动演示](demos.html)提供 20 个演示、70 个案例，共 621 步。[图册](figures.html)收录全书 221 幅可放大的插图。点击图名可回到对应段落。
-- [逐步图解](demos.html#walks)按篇列出 59 章新增的 134 幅图解，共 617 步。点每张新图下方的「一步步看」逐步放映，或选「展开讲解」对照完整过程。章首的「逐页放映」也会带你走完这些步骤。
+- [互动演示](demos.html)提供 20 个演示、70 个案例，共 621 步。[图册](figures.html)收录全书 261 幅可放大的插图。点击图名可回到对应段落。
+- [逐步图解](demos.html#walks)按篇列出 59 章的 174 幅图解，共 821 步。点每张新图下方的「一步步看」逐步放映，或选「展开讲解」对照完整过程。章首的「逐页放映」也会带你走完这些步骤。
 - [学习路线](guide.html)、[术语](glossary.html)、[记号](symbols.html)和 [LLVM 实验](lab.html)各有独立页面。按 `/` 搜索章号、术语或正文片段。
+
+## 先猜，再动手核对
+
+- [第 1 章 · 先查还是先读](01.html#read-order)　选「一项」，走到两个版本都得出 7。再前进一步，看哪个版本试图读 4100。换成空指针，第一次分歧提前了几步？
+- [第 7 章 · 亲手填 DFA 表](07.html#subsets)　勾出能从 u 沿空边到达的所有状态，再轮流做字符移动和闭包。没有落点时选 ∅。填完表后试读 `aa`。再加上 z 回到 u 的边，哪一行会消失？
+- [前两篇综合实验](guide.html#s2)　找到「一枚右方括号，怎样把结果从 8 变成 6」。备好纸笔就能独立做，随书也有[两种修补的对照程序](examples/repair.c)。
+
+全书 278 道题可以在正文或逐页放映里逐题展开答案。前 14 章每章 10 题，答案按钮只显示当前题的解法。章末仍可一次展开整组解答。
 
 ## 用同一个式子从树走到 DFA
 
@@ -81,4 +89,4 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node tools
 NODE_PATH="$PWD/tools/node_modules" CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node ../fusion/scripts/visuals/check.cjs
 ```
 
-浏览器测试覆盖 66 个页面、链接与锚点、59 章的公式和练习、演示进退及案例切换、搜索、全屏和窄屏布局。HTML 中的 994 段公式覆盖正文、辅助阅读页与实验。Markdown 校验总数还包括校勘文档。排版由 KaTeX 在构建时完成，字体与 [KaTeX 许可](assets/katex/LICENSE.txt) 随页面保存在本地。
+浏览器测试覆盖 66 个页面、链接与锚点、59 章的公式和练习、演示进退及案例切换、搜索、全屏和窄屏布局。HTML 中的 1,312 段公式覆盖正文、辅助阅读页与实验。Markdown 校验总数还包括校勘文档。排版由 KaTeX 在构建时完成，字体与 [KaTeX 许可](assets/katex/LICENSE.txt) 随页面保存在本地。

@@ -10,10 +10,20 @@
 | 2 提取 | [三书分节索引](review/coverage/README.md)，244 个编号小节，加虎书第 12 章整章 | 去向按主题登记，个别历史实现和算法变体只提取代表思路 |
 | 3 编排 | [章节顺序与先修](OUTLINE.md)、[学习路线](LEARNING-PATH.md) | 主线按教学依赖排列，工具实际执行可能有多轮重复 |
 | 4 样章 | [自动机](02-front-end/07.md)、[不动点](05-program-analysis/28.md)、[图着色](07-code-generation/45.md) | 三篇均已并入正文章序，保留手算、证明、反例和练习 |
-| 5 正文 | [59 章](README.md)、[221 幅 SVG](FIGURE-GUIDE.md)、[离线图册](figures.html)、[LLVM 实验](examples/README.md) | 书中例子有明确的输入范围或教学模型，未要求搭建编译器源码树 |
+| 5 正文 | [59 章](README.md)、[261 幅 SVG](FIGURE-GUIDE.md)、[离线图册](figures.html)、[LLVM 实验](examples/README.md) | 书中例子有明确的输入范围或教学模型，未要求搭建编译器源码树 |
 | 6 交叉审校 | [术语](GLOSSARY.md)、[记号](NOTATION.md)、[图文对照](review/figures/readback.md) | 抽查三书重合内容与跨章示例，见下表 |
 | 7 验证 | [复算脚本、版本、结果](review/VALIDATION.md) | 模型与有限样本用来找反例，不能替代一般性证明或硬件基准 |
-| 8 逐步图解 | [图解目录](../fusion-html/demos.html#walks)收录新增的 134 幅图、617 步。第 6、7、8 章各增加 4、7、11 幅，其余每章增加两幅 | 对照 `1c298dd`，原有文字、87 幅 SVG、20 个演示与 LLVM 实验均保留。图解按选定输入推演，换输入做对照可用原有多案例演示 |
+| 8 逐步图解 | [图解目录](../fusion-html/demos.html#walks)首轮增加 134 幅、617 步。第 6、7、8 章分别增加 4、7、11 幅，其余每章增加两幅 | 对照 `1c298dd`，原有文字、87 幅 SVG、20 个演示与 LLVM 实验均保留。图解按选定输入推演，换输入做对照可用原有多案例演示 |
+| 9 深度扩写 | [59 章教学深度审计](review/coverage/depth.md)和[十一项审稿问题](WRITING-GUIDE.md)已完成。第 1 至 14 章已扩写，两版同步增加 40 幅、204 步，累计 174 幅、821 步逐步图解 | 第 15 至 59 章保留原有通读稿和图解，尚待逐章扩写。交互版已支持全书逐题核对 |
+
+## 前两篇怎样检验学习效果
+
+| 章节 | 读完应能独立完成 | 可以回查的材料 |
+|---|---|---|
+| [01](01-introduction/01.md) 至 [04](01-introduction/04.md) | 对同一组数列出每次测试、内存读取和累计值，指出一次不合法的提前读取，沿 IR 说明分支如何汇合，再计算多花的编译时间何时能收回 | [指针版 C](examples/sum_cursor.c)、[边界检查实验](../fusion-html/01.html#read-order) |
+| [05](02-front-end/05.md) 至 [08](02-front-end/08.md) | 把一个词切在两批之间，逐项检查区间。对有空边环的机器做子集构造，给出区分状态的最短串，再用压缩表重放一次扫描 | [分批扫描器](examples/scan.c)、[亲手填表](../fusion-html/07.html#subsets) |
+| [09](02-front-end/09.md) 至 [11](02-front-end/11.md) | 证明括号串的分割点唯一，展开三条相互调用的产生式，逐轮传递首符和后继，找出仍有冲突的单元格 | [第 11 章的集合推演](../fusion-html/11.html#walk-11-deep-cycle) |
+| [12](02-front-end/12.md) 至 [14](02-front-end/14.md) | 连做两次空归约，追踪向前看符号来自哪条边，在不改变原输入的副本上比较几种修补方案 | [第 13 章选读推演](../fusion-html/13.html#walk-13-deep-propagate)、[跨章实验](LEARNING-PATH.md) |
 
 ## 贯穿案例如何保持一致
 
