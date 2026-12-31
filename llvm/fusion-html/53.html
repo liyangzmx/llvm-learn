@@ -29,7 +29,7 @@
     <div class="chapter-head"><a href="index.html#p9"><i data-i="back" aria-hidden="true"></i>第九篇　高级语言与运行时系统</a>
     <h1><span>第 53 章</span>函数式语言的实现</h1>
     <p>函数如何记住环境，计算何时才发生？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a class="lab-link" href="#demand"><i data-i="list" aria-hidden="true"></i>动手练习</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"53-1","title":"函数体搬出去，哪些名字要一起带走","steps":[["圈出所有用到的名字","x、y、k","先只读最内层的乘加，列出用到的三个名字。暂时不问它们在什么时刻才会得到具体数值。"],["越过内层参数 y","内层自由变量是 x、k","调用内层函数时会有人提供 y。它不需要提前放入环境。另两个名字得从外层找到并带进来。"],["再越过外层参数 x","外层还需要 k","制造这个函数的 make 自己接收 x，所以它只需向更外面找 k。内层环境仍要同时装入 x 和 k。"],["按来源给数值归位","4 × 5 + 3 = 23","调用 make(3,4) 时，第一个形参 k 对应 3，第二个形参 x 对应 4。这里说的是参数位置，不能据此判断实参的求值顺序。环境按 x、k 排，真正调用时再补上 y 为 5。"]],"frames":[[["text",200,23,"内层函数体   x × y + k",18,"teal"],["dot",76,70,23,"x",true],["dot",200,70,23,"y",true],["dot",324,70,23,"k",true],["text",200,313,"先不代入数字",16,"teal"]],[["text",200,23,"内层函数体   x × y + k",18,"teal"],["dot",76,70,23,"x",false],["dot",200,70,23,"y",false],["dot",324,70,23,"k",false],["arrow",76,96,76,122],["arrow",200,96,200,122],["arrow",324,96,324,122],["box",76,148,111,46,"环境 x",true],["box",200,148,111,46,"参数 y",false],["box",324,148,111,46,"环境 k",true],["text",200,313,"只把 x 和 k 捕获进环境",16,"teal"]],[["text",200,23,"内层函数体   x × y + k",18,"teal"],["dot",76,70,23,"x",false],["dot",200,70,23,"y",false],["dot",324,70,23,"k",false],["arrow",76,96,76,122],["arrow",200,96,200,122],["arrow",324,96,324,122],["box",76,148,111,46,"环境 x",true],["box",200,148,111,46,"参数 y",false],["box",324,148,111,46,"环境 k",true],["text",76,206,"make 的参数",15,"muted"],["text",200,206,"调用时传入",15,"muted"],["text",324,206,"外层绑定",15,"muted"],["text",200,313,"制造函数时，外层只需再找 k",16,"teal"]],[["text",200,23,"内层函数体   x × y + k",18,"teal"],["dot",76,70,23,"x",false],["dot",200,70,23,"y",false],["dot",324,70,23,"k",false],["arrow",76,96,76,122],["arrow",200,96,200,122],["arrow",324,96,324,122],["box",76,148,111,46,"环境 x",true],["box",200,148,111,46,"参数 y",false],["box",324,148,111,46,"环境 k",true],["text",76,206,"make 的参数",15,"muted"],["text",200,206,"调用时传入",15,"muted"],["text",324,206,"外层绑定",15,"muted"],["box",76,253,120,41,"x = 4",true,17],["box",200,253,120,41,"y = 5",true,17],["box",324,253,120,41,"k = 3",true,17],["text",200,313,"按用途取值，结果为 23",16,"teal"]]]},{"id":"53-2","title":"三次待办加法能否提前做完","steps":[["输入相同","n = 3，acc = 0","两种写法都要得到前三个整数的和。左边等递归结果再加，右边一开始就带着累计值零。"],["拿走第一个 3","n = 2，acc = 3","左边留下加 3 的任务，去求更小的问题。右边已经把 3 加进累计值，之后只用交还结果。"],["再拿走 2","n = 1，acc = 5","左边又有一次加法要等，右边用旧的 n 更新累计值。若先减 n，这一步就会少加一个单位。"],["到达最小问题","n = 0，acc = 6","左边拿到 0 时，仍欠按顺序加 1、加 2、加 3 三步。右边走到这里，6 已经可以交回。"],["沿返回方向核对","两边都返回 6","左边由 0 得到 1，再得 3，最后得 6。右边没有待做的加法，满足调用约定时有机会改成循环。"]],"frames":[[["text",112,24,"tri 等返回再加",16,"muted"],["text",303,24,"loop 先累加",16,"muted"],["box",108,66,176,37,"等着加 3",false],["box",303,66,162,37,"n = 3   acc = 0",true],["text",200,313,"同一个求和问题",16,"teal"]],[["text",112,24,"tri 等返回再加",16,"muted"],["text",303,24,"loop 先累加",16,"muted"],["box",108,66,176,37,"等着加 3",false],["box",303,66,162,37,"n = 3   acc = 0",false],["arrow",85,87,85,107],["arrow",303,87,303,107],["box",108,128,176,37,"等着加 2",false],["box",303,128,162,37,"n = 2   acc = 3",true],["text",200,313,"3 留在左边，右边已经加过",16,"teal"]],[["text",112,24,"tri 等返回再加",16,"muted"],["text",303,24,"loop 先累加",16,"muted"],["box",108,66,176,37,"等着加 3",false],["box",303,66,162,37,"n = 3   acc = 0",false],["arrow",85,87,85,107],["arrow",303,87,303,107],["box",108,128,176,37,"等着加 2",false],["box",303,128,162,37,"n = 2   acc = 3",false],["arrow",85,149,85,169],["arrow",303,149,303,169],["box",108,190,176,37,"等着加 1",false],["box",303,190,162,37,"n = 1   acc = 5",true],["text",200,313,"左边等待，右边已有 5",16,"teal"]],[["text",112,24,"tri 等返回再加",16,"muted"],["text",303,24,"loop 先累加",16,"muted"],["box",108,66,176,37,"等着加 3",false],["box",303,66,162,37,"n = 3   acc = 0",false],["arrow",85,87,85,107],["arrow",303,87,303,107],["box",108,128,176,37,"等着加 2",false],["box",303,128,162,37,"n = 2   acc = 3",false],["arrow",85,149,85,169],["arrow",303,149,303,169],["box",108,190,176,37,"等着加 1",false],["box",303,190,162,37,"n = 1   acc = 5",false],["arrow",85,211,85,231],["arrow",303,211,303,231],["box",108,252,176,37,"返回 0",false],["box",303,252,162,37,"n = 0   acc = 6",true],["text",200,313,"左边还需回算，右边已有答案",16,"teal"]],[["text",112,24,"tri 等返回再加",16,"muted"],["text",303,24,"loop 先累加",16,"muted"],["box",108,66,176,37,"3 + 3 = 6",true],["box",303,66,162,37,"n = 3   acc = 0",false],["arrow",85,87,85,107],["arrow",303,87,303,107],["arrow",162,107,162,87,true],["box",108,128,176,37,"2 + 1 = 3",true],["box",303,128,162,37,"n = 2   acc = 3",false],["arrow",85,149,85,169],["arrow",303,149,303,169],["arrow",162,169,162,149,true],["box",108,190,176,37,"1 + 0 = 1",true],["box",303,190,162,37,"n = 1   acc = 5",false],["arrow",85,211,85,231],["arrow",303,211,303,231],["arrow",162,231,162,211,true],["box",108,252,176,37,"返回 0",true],["box",303,252,162,37,"n = 0   acc = 6",true],["text",200,313,"左边向上回算，右边直接交回",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-53-1"><i data-i="list" aria-hidden="true"></i>函数体搬出去，哪些名字要一起带走</a><a href="#walk-53-2"><i data-i="list" aria-hidden="true"></i>三次待办加法能否提前做完</a></details>
+    <script id="walk-data" type="application/json">[{"id":"53-1","title":"函数体搬出去，哪些名字要一起带走","steps":[["圈出所有用到的名字","x、y、k","先只读最内层的乘加，列出用到的三个名字。暂时不问它们在什么时刻才会得到具体数值。"],["越过内层参数 y","内层自由变量是 x、k","调用内层函数时会有人提供 y。它不需要提前放入环境。另两个名字得从外层找到并带进来。"],["再越过外层参数 x","外层还需要 k","制造这个函数的 make 自己接收 x，所以它只需向更外面找 k。内层环境仍要同时装入 x 和 k。"],["按来源给数值归位","4 × 5 + 3 = 23","调用 make(3,4) 时，第一个形参 k 对应 3，第二个形参 x 对应 4。这里说的是参数位置，不能据此判断实参的求值顺序。环境按 x、k 排，真正调用时再补上 y 为 5。"]],"frames":[[["text",200,23,"内层函数体   x × y + k",18,"teal"],["dot",76,70,23,"x",true],["dot",200,70,23,"y",true],["dot",324,70,23,"k",true],["text",200,313,"先不代入数字",16,"teal"]],[["text",200,23,"内层函数体   x × y + k",18,"teal"],["dot",76,70,23,"x",false],["dot",200,70,23,"y",false],["dot",324,70,23,"k",false],["arrow",76,96,76,122],["arrow",200,96,200,122],["arrow",324,96,324,122],["box",76,148,111,46,"环境 x",true],["box",200,148,111,46,"参数 y",false],["box",324,148,111,46,"环境 k",true],["text",200,313,"只把 x 和 k 捕获进环境",16,"teal"]],[["text",200,23,"内层函数体   x × y + k",18,"teal"],["dot",76,70,23,"x",false],["dot",200,70,23,"y",false],["dot",324,70,23,"k",false],["arrow",76,96,76,122],["arrow",200,96,200,122],["arrow",324,96,324,122],["box",76,148,111,46,"环境 x",true],["box",200,148,111,46,"参数 y",false],["box",324,148,111,46,"环境 k",true],["text",76,206,"make 的参数",15,"muted"],["text",200,206,"调用时传入",15,"muted"],["text",324,206,"外层绑定",15,"muted"],["text",200,313,"制造函数时，外层只需再找 k",16,"teal"]],[["text",200,23,"内层函数体   x × y + k",18,"teal"],["dot",76,70,23,"x",false],["dot",200,70,23,"y",false],["dot",324,70,23,"k",false],["arrow",76,96,76,122],["arrow",200,96,200,122],["arrow",324,96,324,122],["box",76,148,111,46,"环境 x",true],["box",200,148,111,46,"参数 y",false],["box",324,148,111,46,"环境 k",true],["text",76,206,"make 的参数",15,"muted"],["text",200,206,"调用时传入",15,"muted"],["text",324,206,"外层绑定",15,"muted"],["box",76,253,120,41,"x = 4",true,17],["box",200,253,120,41,"y = 5",true,17],["box",324,253,120,41,"k = 3",true,17],["text",200,313,"按用途取值，结果为 23",16,"teal"]]]},{"id":"53-deep-twice","title":"两次应用，共用入口却带着不同的环境","steps":[["先准备两份环境","x 不同，k 都是 3","左右两份记录指向同一段乘加代码。左列使用四，右列使用七，环境在两次调用之间不改。"],["第一次都送入 5","分别得到 23、38","两边都从形参 y 拿五，乘数与加数却来自各自的环境。先把结果放在两份记录下面。"],["把结果当作新实参","左给 23，右给 38","同一个函数再用一次。此时两列的实参已不再相同，分别沿各自的箭头向下。"],["再做一次乘加","最终得到 95、269","左边四乘二十三加三，右边七乘三十八加三。验证两次调用是否都取回了各自的环境。"]],"frames":[[["line",200,15,200,323,false,true],["box",100,40,163,47,"x = 4，k = 3",true],["box",300,40,163,47,"x = 7，k = 3",true]],[["line",200,15,200,323,false,true],["box",100,40,163,47,"x = 4，k = 3",false],["text",100,94,"第一次   y = 5",16,"muted"],["box",100,140,169,42,"4 × 5 + 3 = 23",true],["box",300,40,163,47,"x = 7，k = 3",false],["text",300,94,"第一次   y = 5",16,"muted"],["box",300,140,169,42,"7 × 5 + 3 = 38",true]],[["line",200,15,200,323,false,true],["box",100,40,163,47,"x = 4，k = 3",false],["text",100,94,"第一次   y = 5",16,"muted"],["box",100,140,169,42,"4 × 5 + 3 = 23",false],["arrow",100,163,100,204,true],["box",100,227,161,41,"再给 y = 23",true],["box",300,40,163,47,"x = 7，k = 3",false],["text",300,94,"第一次   y = 5",16,"muted"],["box",300,140,169,42,"7 × 5 + 3 = 38",false],["arrow",300,163,300,204,true],["box",300,227,161,41,"再给 y = 38",true]],[["line",200,15,200,323,false,true],["box",100,40,163,47,"x = 4，k = 3",false],["text",100,94,"第一次   y = 5",16,"muted"],["box",100,140,169,42,"4 × 5 + 3 = 23",false],["arrow",100,163,100,204,false],["box",100,227,161,41,"再给 y = 23",false],["box",100,298,169,47,"4 × 23 + 3 = 95",true],["box",300,40,163,47,"x = 7，k = 3",false],["text",300,94,"第一次   y = 5",16,"muted"],["box",300,140,169,42,"7 × 5 + 3 = 38",false],["arrow",300,163,300,204,false],["box",300,227,161,41,"再给 y = 38",false],["box",300,298,169,47,"7 × 38 + 3 = 269",true]]]},{"id":"53-2","title":"三次待办加法能否提前做完","steps":[["输入相同","n = 3，acc = 0","两种写法都要得到前三个整数的和。左边等递归结果再加，右边一开始就带着累计值零。"],["拿走第一个 3","n = 2，acc = 3","左边留下加 3 的任务，去求更小的问题。右边已经把 3 加进累计值，之后只用交还结果。"],["再拿走 2","n = 1，acc = 5","左边又有一次加法要等，右边用旧的 n 更新累计值。若先减 n，这一步就会少加一个单位。"],["到达最小问题","n = 0，acc = 6","左边拿到 0 时，仍欠按顺序加 1、加 2、加 3 三步。右边走到这里，6 已经可以交回。"],["沿返回方向核对","两边都返回 6","左边由 0 得到 1，再得 3，最后得 6。右边没有待做的加法，满足调用约定时有机会改成循环。"]],"frames":[[["text",112,24,"tri 等返回再加",16,"muted"],["text",303,24,"loop 先累加",16,"muted"],["box",108,66,176,37,"等着加 3",false],["box",303,66,162,37,"n = 3   acc = 0",true],["text",200,313,"同一个求和问题",16,"teal"]],[["text",112,24,"tri 等返回再加",16,"muted"],["text",303,24,"loop 先累加",16,"muted"],["box",108,66,176,37,"等着加 3",false],["box",303,66,162,37,"n = 3   acc = 0",false],["arrow",85,87,85,107],["arrow",303,87,303,107],["box",108,128,176,37,"等着加 2",false],["box",303,128,162,37,"n = 2   acc = 3",true],["text",200,313,"3 留在左边，右边已经加过",16,"teal"]],[["text",112,24,"tri 等返回再加",16,"muted"],["text",303,24,"loop 先累加",16,"muted"],["box",108,66,176,37,"等着加 3",false],["box",303,66,162,37,"n = 3   acc = 0",false],["arrow",85,87,85,107],["arrow",303,87,303,107],["box",108,128,176,37,"等着加 2",false],["box",303,128,162,37,"n = 2   acc = 3",false],["arrow",85,149,85,169],["arrow",303,149,303,169],["box",108,190,176,37,"等着加 1",false],["box",303,190,162,37,"n = 1   acc = 5",true],["text",200,313,"左边等待，右边已有 5",16,"teal"]],[["text",112,24,"tri 等返回再加",16,"muted"],["text",303,24,"loop 先累加",16,"muted"],["box",108,66,176,37,"等着加 3",false],["box",303,66,162,37,"n = 3   acc = 0",false],["arrow",85,87,85,107],["arrow",303,87,303,107],["box",108,128,176,37,"等着加 2",false],["box",303,128,162,37,"n = 2   acc = 3",false],["arrow",85,149,85,169],["arrow",303,149,303,169],["box",108,190,176,37,"等着加 1",false],["box",303,190,162,37,"n = 1   acc = 5",false],["arrow",85,211,85,231],["arrow",303,211,303,231],["box",108,252,176,37,"返回 0",false],["box",303,252,162,37,"n = 0   acc = 6",true],["text",200,313,"左边还需回算，右边已有答案",16,"teal"]],[["text",112,24,"tri 等返回再加",16,"muted"],["text",303,24,"loop 先累加",16,"muted"],["box",108,66,176,37,"3 + 3 = 6",true],["box",303,66,162,37,"n = 3   acc = 0",false],["arrow",85,87,85,107],["arrow",303,87,303,107],["arrow",162,107,162,87,true],["box",108,128,176,37,"2 + 1 = 3",true],["box",303,128,162,37,"n = 2   acc = 3",false],["arrow",85,149,85,169],["arrow",303,149,303,169],["arrow",162,169,162,149,true],["box",108,190,176,37,"1 + 0 = 1",true],["box",303,190,162,37,"n = 1   acc = 5",false],["arrow",85,211,85,231],["arrow",303,211,303,231],["arrow",162,231,162,211,true],["box",108,252,176,37,"返回 0",true],["box",303,252,162,37,"n = 0   acc = 6",true],["text",200,313,"左边向上回算，右边直接交回",16,"teal"]]]},{"id":"53-deep-old","title":"减一已经算完，累加仍要读旧 n","steps":[["本轮在头部","n 为 3，累计为 0","两份当前值来自第一次进入的边。此时还未拿走任何一项，整个三角数都在待算部分。"],["先减一","sub 得 2","产生一个将来供下一轮使用的值二。上面的旧三仍在，尚未改作其他用途。"],["用旧参数相加","add 得 0 加 3","加法要用两个旧值，沿虚线把三也送到右侧，不能把刚才算出的二拿来代替。"],["回到头部","一起取得 2 和 3","两条 φ 都选回边。二交给 n，三交给累计值，本次参数更新才全部完成。"],["核对剩余和","3 加 2 加 1 仍是 6","累计里已有三，余下二与一。如果上一步错用了 sub，加起来就会少一。"]],"frames":[[["box",93,43,141,47,"n = 3",true,18],["box",307,43,141,47,"acc = 0",true,18]],[["box",93,43,141,47,"n = 3",false,18],["box",307,43,141,47,"acc = 0",false,18],["arrow",93,69,93,127,true],["box",93,152,150,46,"sub   3 − 1",true,17]],[["box",93,43,141,47,"n = 3",false,18],["box",307,43,141,47,"acc = 0",false,18],["arrow",93,69,93,127,false],["box",93,152,150,46,"sub   3 − 1",false,17],["arrow",307,69,307,127,true],["arrow",146,68,254,127,true,true],["box",307,152,150,46,"add   0 + 3",true,17]],[["box",93,43,141,47,"n = 3",false,18],["box",307,43,141,47,"acc = 0",false,18],["arrow",93,69,93,127,false],["box",93,152,150,46,"sub   3 − 1",false,17],["arrow",307,69,307,127,false],["arrow",146,68,254,127,false,true],["box",307,152,150,46,"add   0 + 3",false,17],["arrow",93,177,93,210,true],["box",93,234,143,44,"n = 2",true,18],["arrow",307,177,307,210,true],["box",307,234,143,44,"acc = 3",true,18]],[["box",93,43,141,47,"n = 3",false,18],["box",307,43,141,47,"acc = 0",false,18],["arrow",93,69,93,127,false],["box",93,152,150,46,"sub   3 − 1",false,17],["arrow",307,69,307,127,false],["arrow",146,68,254,127,false,true],["box",307,152,150,46,"add   0 + 3",false,17],["arrow",93,177,93,210,false],["box",93,234,143,44,"n = 2",false,18],["arrow",307,177,307,210,false],["box",307,234,143,44,"acc = 3",false,18],["box",200,302,280,41,"3 + 2 + 1 = 6",true,18]]]},{"id":"53-deep-cells","title":"四次去取八，第三次会不会重算","steps":[["第一次索取","两边都要算甲","两份程序各自创建自己的甲。第一次索取时还没有任何结果，分别算出八并且存好。"],["第二次索取","两边都能复用甲","左侧加法的第二个输入仍找同一份甲，甲现在已经有八了。两边先各得到十六。"],["第三次索取","右列第一次见到乙","左边仍取甲的八。右边转到另一个已经创建却没有求值的单元乙，需要再做一次计算。"],["第四次索取","两边都只取出八","右边的乙刚刚算好，第二次到达当然也可以复用。两边的第二份加法都得到十六。"],["比较工作量","各得 32，算 1 次与 2 次","执行次数跟第一次访问了几份不同的单元有关。两边最终整数相同，得到它们所做的工作不同。"]],"frames":[[["text",133,21,"只用甲",16],["text",305,21,"甲和乙",16],["line",218,10,218,325,false,true],["text",32,64,1,17,"muted"],["box",133,64,140,39,"甲  计算 8",true,16],["box",305,64,140,39,"甲  计算 8",true,16]],[["text",133,21,"只用甲",16],["text",305,21,"甲和乙",16],["line",218,10,218,325,false,true],["text",32,64,1,17,"muted"],["box",133,64,140,39,"甲  计算 8",false,16],["box",305,64,140,39,"甲  计算 8",false,16],["text",32,120,2,17,"muted"],["box",133,120,140,39,"甲  取出 8",true,16],["box",305,120,140,39,"甲  取出 8",true,16]],[["text",133,21,"只用甲",16],["text",305,21,"甲和乙",16],["line",218,10,218,325,false,true],["text",32,64,1,17,"muted"],["box",133,64,140,39,"甲  计算 8",false,16],["box",305,64,140,39,"甲  计算 8",false,16],["text",32,120,2,17,"muted"],["box",133,120,140,39,"甲  取出 8",false,16],["box",305,120,140,39,"甲  取出 8",false,16],["text",32,176,3,17,"muted"],["box",133,176,140,39,"甲  取出 8",true,16],["box",305,176,140,39,"乙  计算 8",true,16]],[["text",133,21,"只用甲",16],["text",305,21,"甲和乙",16],["line",218,10,218,325,false,true],["text",32,64,1,17,"muted"],["box",133,64,140,39,"甲  计算 8",false,16],["box",305,64,140,39,"甲  计算 8",false,16],["text",32,120,2,17,"muted"],["box",133,120,140,39,"甲  取出 8",false,16],["box",305,120,140,39,"甲  取出 8",false,16],["text",32,176,3,17,"muted"],["box",133,176,140,39,"甲  取出 8",false,16],["box",305,176,140,39,"乙  计算 8",false,16],["text",32,232,4,17,"muted"],["box",133,232,140,39,"甲  取出 8",true,16],["box",305,232,140,39,"乙  取出 8",true,16]],[["text",133,21,"只用甲",16],["text",305,21,"甲和乙",16],["line",218,10,218,325,false,true],["text",32,64,1,17,"muted"],["box",133,64,140,39,"甲  计算 8",false,16],["box",305,64,140,39,"甲  计算 8",false,16],["text",32,120,2,17,"muted"],["box",133,120,140,39,"甲  取出 8",false,16],["box",305,120,140,39,"甲  取出 8",false,16],["text",32,176,3,17,"muted"],["box",133,176,140,39,"甲  取出 8",false,16],["box",305,176,140,39,"乙  计算 8",false,16],["text",32,232,4,17,"muted"],["box",133,232,140,39,"甲  取出 8",false,16],["box",305,232,140,39,"乙  取出 8",false,16],["box",133,301,146,43,"32，算一次",true],["box",305,301,146,43,"32，算两次",true]]]},{"id":"53-deep-tail","title":"第二个人沿旧列表再走多远","steps":[["共享开头","两人都从 4 起步","第一个列表结点已经得到。此时没有人要求下一项，还用不着开始任何尾部计算。"],["甲取到第二项","第一次计算尾部","沿四后面的引用，求出首项为五的列表，保存它的位置。甲现在能读到五。"],["甲再取第三项","第二次得到 6","五后面的尾部也第一次被要求，计算并接好下一个结点。甲的任务到这里结束。"],["乙从头走到六","前两段都已就绪","乙仍握着原来的开头。沿着已经保存的两段关系到达六，无须重新执行其中的计算。"],["乙继续取到八","再算两次，合计四次","这次才真正要求六和七各自的尾部。拿到第五项以后可以停下，不必再对八后面求值。"]],"frames":[[["box",46,123,44,48,4,true,19],["text",200,37,"共享的列表",17],["text",46,180,"甲",18,"accent"],["box",200,260,300,49,"尾部实际求值  0  次",true,17]],[["box",46,123,44,48,4,false,19],["arrow",70,123,99,123,true,false],["box",123,123,44,48,5,true,19],["text",200,37,"共享的列表",17],["text",123,180,"甲",18,"accent"],["box",200,260,300,49,"尾部实际求值  1  次",true,17]],[["box",46,123,44,48,4,false,19],["arrow",70,123,99,123,false,false],["box",123,123,44,48,5,false,19],["arrow",147,123,176,123,true,false],["box",200,123,44,48,6,true,19],["text",200,37,"共享的列表",17],["text",200,180,"甲",18,"accent"],["box",200,260,300,49,"尾部实际求值  2  次",true,17]],[["box",46,123,44,48,4,true,19],["arrow",70,123,99,123,true,true],["box",123,123,44,48,5,true,19],["arrow",147,123,176,123,true,true],["box",200,123,44,48,6,true,19],["text",200,37,"共享的列表",17],["text",200,78,"甲停下",16],["text",200,180,"乙",18,"accent"],["box",200,260,300,49,"尾部实际求值  2  次",true,17]],[["box",46,123,44,48,4,false,19],["arrow",70,123,99,123,false,true],["box",123,123,44,48,5,false,19],["arrow",147,123,176,123,false,true],["box",200,123,44,48,6,false,19],["arrow",224,123,253,123,true,false],["box",277,123,44,48,7,true,19],["arrow",301,123,330,123,true,false],["box",354,123,44,48,8,true,19],["text",200,37,"共享的列表",17],["text",200,78,"甲停下",16],["text",354,180,"乙",18,"accent"],["box",200,260,300,49,"尾部实际求值  4  次",true,17]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-53-1"><i data-i="list" aria-hidden="true"></i>函数体搬出去，哪些名字要一起带走</a><a href="#walk-53-deep-twice"><i data-i="list" aria-hidden="true"></i>两次应用，共用入口却带着不同的环境</a><a href="#walk-53-2"><i data-i="list" aria-hidden="true"></i>三次待办加法能否提前做完</a><a href="#walk-53-deep-old"><i data-i="list" aria-hidden="true"></i>减一已经算完，累加仍要读旧 n</a><a href="#walk-53-deep-cells"><i data-i="list" aria-hidden="true"></i>四次去取八，第三次会不会重算</a><a href="#walk-53-deep-tail"><i data-i="list" aria-hidden="true"></i>第二个人沿旧列表再走多远</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">53.1 把自由变量写成显式参数</a><a href="#s2" class="">53.2 有一种调用不必带回结果再工作</a><a href="#s3" class="">53.3 延迟计算和只算一次是两种选择</a><a href="#demand" class="">试一试 · 三种策略各算几次实参？</a><a href="#s4" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>第 24 章里，函数能连同它记住的数一起被返回。继续往前走一步。一个函数如果把另一个函数当作参数，后端如何知道要跳到哪里？一个参数若从来没被用到，调用时必须先花时间算它吗？先用一个极小的语言模型把这两件事分开。下文的 let、lambda 与列表是教学语法，落到机器上的表示沿用 C 风格的记录与函数指针。</p>
@@ -57,20 +57,107 @@ f(5)</code></pre></div>
 }</code></pre></div>
 <p>让 <code>Closure f = make(3, 4);</code>，调用 <code>apply1(f, 5)</code>。入口读出 e.x=4、e.k=3，计算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>5</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>23</mn></mrow><annotation encoding="application/x-tex">4\times5+3=23</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">23</span></span></span></span>。内层不再依赖某次外层调用尚未返回，这个过程叫闭包变换。若 k 编译时固定为 3，常量传播可以把 3 直接写进代码，环境只剩 x。若 f 的去向也明确，内联可能把环境本身消掉。</p>
 <p>请把 C 版本的两个实参按位置念一遍。教学语法中的 make 只接收 x，k 是从外面找到的。改写时顺手把外层所需的 k 也变成显式形参，所以 C 里先传 3，再传 4。构造环境时却按结构体声明顺序先写 x 再写 k。若不看字段顺序，直接把实参照搬成 <code>{3,4}</code>，求出的就会是 3 乘 5 再加 4，结果 19。数的类型全对，来源却错了。</p>
-<p><button id="fig-76" class="plate" type="button" data-zoom aria-label="放大插图 · 同一段乘加代码配上两个不同环境，计算出 23 和 38"><img width="880" height="380" src="assets/images/53-env.svg" alt="同一段乘加代码配上两个不同环境，计算出 23 和 38"><span><b>图 384</b>代码共享与环境分离<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-76" class="plate" type="button" data-zoom aria-label="放大插图 · 同一段乘加代码配上两个不同环境，计算出 23 和 38"><img width="880" height="380" src="assets/images/53-env.svg" alt="同一段乘加代码配上两个不同环境，计算出 23 和 38"><span><b>图 388</b>代码共享与环境分离<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>图中的 g 由 make(3,7) 产生。尝试只更换环境，保留同一个入口和实参 5，便能复算出另一个结果 38。</p>
 <p>捕获一个不可变的指针不保证目标对象也不可变。后面的代码仍可能经其他别名改写对象。因此不可变绑定使替换变量更简单，但消除重复读取还需要第 38 章的内存分析。</p>
 <div class="walk" id="walk-53-1">
 <h3>函数体搬出去，哪些名字要一起带走</h3>
 <p>把乘加表达式中的三个名字分别圈出。每离开一层函数，就拿掉这一层自己能提供的参数。跟着剩余名单，可以找出调用时还要去哪儿取数。</p>
-<p><button id="map-53-1" class="plate" type="button" data-zoom aria-label="放大插图 · 函数体搬出去，哪些名字要一起带走"><img width="760" height="404" src="assets/images/53-walk-1.svg" alt="函数体搬出去，哪些名字要一起带走"><span><b>图 385</b>函数体搬出去，哪些名字要一起带走<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-53-1" class="plate" type="button" data-zoom aria-label="放大插图 · 函数体搬出去，哪些名字要一起带走"><img width="760" height="404" src="assets/images/53-walk-1.svg" alt="函数体搬出去，哪些名字要一起带走"><span><b>图 389</b>函数体搬出去，哪些名字要一起带走<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="53-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-53-1">收起讲解</button></div><ol id="notes-53-1">
 <li><strong>圈出所有用到的名字</strong>　先只读最内层的乘加，列出用到的三个名字。暂时不问它们在什么时刻才会得到具体数值。</li>
 <li><strong>越过内层参数 y</strong>　调用内层函数时会有人提供 y。它不需要提前放入环境。另两个名字得从外层找到并带进来。</li>
 <li><strong>再越过外层参数 x</strong>　制造这个函数的 make 自己接收 x，所以它只需向更外面找 k。内层环境仍要同时装入 x 和 k。</li>
 <li><strong>按来源给数值归位</strong>　调用 make(3,4) 时，第一个形参 k 对应 3，第二个形参 x 对应 4。这里说的是参数位置，不能据此判断实参的求值顺序。环境按 x、k 排，真正调用时再补上 y 为 5。</li>
 </ol>
-</div></section>
+</div>
+<h3>同名的 x 从哪一行来</h3>
+<p>先把函数构造和直接调用写得再混一些。下面各个 let 只管它后面的部分，同名时选文字上包围该次使用的最近绑定。先把结果猜成一个具体的数，再看看在调用点附近查 x 会怎样。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>let x = 100
+let k = 3
+let make = lambda x. (lambda y. x * y + k)
+let f = make(4)
+let k = 20
+f(5)</code></pre></div>
+<p>把每个有歧义的名字旁边添一个小记号。第一行叫 x外，第三行形参叫 x参。第二行叫 k旧，第五行叫 k新。现在从乘号左边的 x 沿源程序的括号向外查。内层只绑定 y，第一处能提供 x 的是外层函数的参数 x参。再从加号右边的 k 出发，两层参数都不叫 k，接着找到 k旧。最后的 k新 不在这个函数体的外层，它在由 make 产生的结果已经取名 f 之后才出现。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>需要的量</th>
+<th>在哪儿决定从谁取</th>
+<th>什么时候拿到本次的值</th>
+<th>本次取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>x</td>
+<td>写下外层 lambda 的形参处</td>
+<td>调 make</td>
+<td>4</td>
+</tr>
+<tr>
+<td>k</td>
+<td>第二行 let</td>
+<td>建立外部绑定时</td>
+<td>3</td>
+</tr>
+<tr>
+<td>y</td>
+<td>内层 lambda 的形参处</td>
+<td>调 f</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>沿这张表，返回值仍是 23。若把 k 误接到离调用点最近的 k新，会得到 40。若连 x 也去调用处找，那里可见的 x外 和 k新 会给出 520。把每个绑定连同它自己的使用一起改成独一无二的拼写，正确程序的结果应该保持不变。一个实现若改个无关局部变量的名字就改变结果，先检查它是否把调用处的环境错当作定义处的环境。</p>
+<p>还有一个常遇到的疑问。既然能用手在函数体里把 x 和 k 填成 4 和 3，为什么还要存环境？令外层从输入中读取 x，连续两次调用 make，先后读到 4 和 7，两份结果都要留给以后用。编译时并不知道这两个输入。代码可以只保留一份乘加指令，再让不同的环境负责提供本次的两个数。若只留一个每次制函数都要覆盖的全局 x，第二次赋值就会使先前的 f 也变成乘七，f(5) 从 23 跑到 38。</p>
+<h3>什么才算把一个函数交给另一个函数</h3>
+<p>现在拿上一节的 C 类型写一个新函数。它让传来的操作做两次，第一回的输出就是第二回的输入。这里的函数有一个函数类型的参数，通常称为高阶函数。继续假定中间结果都在 int 的范围内。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">compose_self</span><span class="hljs-params">(Closure f, <span class="hljs-type">int</span> y)</span> {
+    <span class="hljs-type">int</span> z = apply1(f, y);
+    <span class="hljs-keyword">return</span> apply1(f, z);
+}</code></pre></div>
+<p>代入 <code>make(3,4)</code> 和 5，第一次得到 23，第二次得到 <code>4×23+3=95</code>。只把环境里的 x 换成 7，第一次成为 38，第二次得到 <code>7×38+3=269</code>。还可以保持环境不动，把入口换成另一个签名相同的函数 <code>e.x + y + e.k</code>，两次结果又变成 12 和 19。先后替换两个字段，就能检查使用闭包的地方有没有擅自把某一项写死。</p>
+<p>对接受这种参数的代码来说，必须先能取出入口，知道按怎样的类型把环境和 y 一起交过去，还要把返回的 int 交给后续位置。若只存入口，两个乘加闭包无法区分。若只存环境，又无法判断执行的是乘加还是三数相加。对这里两个整数都不可变、按值复制的模型，闭包变换的正确性可以逐项检查。原函数读 x、k 时的两个值，在新函数相应的字段读取处都相同。原有形参 y 仍由同一次调用提供。叶子都对，乘法的两个输入就相同，乘积相同，最后加法也给出同一个值。再调用一次时，把第一次的同值结果用作新的 y，证明就能重复使用。</p>
+<div class="walk" id="walk-53-deep-twice">
+<h3>两次应用，共用入口却带着不同的环境</h3>
+<p>把两份环境各排成一列，第一次调用都给五，第二次把上一格交回同一个函数。顺着竖线看，左右两列在哪一步分开。</p>
+<p><button id="map-53-deep-twice" class="plate" type="button" data-zoom aria-label="放大插图 · 两次应用，共用入口却带着不同的环境"><img width="760" height="404" src="assets/images/53-walk-deep-twice.svg" alt="两次应用，共用入口却带着不同的环境"><span><b>图 390</b>两次应用，共用入口却带着不同的环境<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="53-deep-twice"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-53-deep-twice">收起讲解</button></div><ol id="notes-53-deep-twice">
+<li><strong>先准备两份环境</strong>　左右两份记录指向同一段乘加代码。左列使用四，右列使用七，环境在两次调用之间不改。</li>
+<li><strong>第一次都送入 5</strong>　两边都从形参 y 拿五，乘数与加数却来自各自的环境。先把结果放在两份记录下面。</li>
+<li><strong>把结果当作新实参</strong>　同一个函数再用一次。此时两列的实参已不再相同，分别沿各自的箭头向下。</li>
+<li><strong>再做一次乘加</strong>　左边四乘二十三加三，右边七乘三十八加三。验证两次调用是否都取回了各自的环境。</li>
+</ol>
+</div>
+<h3>环境可以是一张平表，也可以指向上一层</h3>
+<p>上面的 Env 直接把需要的两个 int 排在一起。假若还有一个更外层的常量 h，内层要做 <code>x*y+k+h</code>，可以把 h 一并装进这张平表，也可以把 k、h 放在外层环境中，让本层只保存 x 和一根指向外层的指针。要读 k，后一种安排先找到外层，再按外层字段偏移取数。这条路线和<a href="24.html">第 24 章</a>沿父链接上行相同。若 make 本身早已返回，不能把父指针指到它已经结束的自动对象上。</p>
+<p>给两个方案定一组便于手算的报价。假设十个闭包共享同一份 k、h，各有自己的 x。int 占四字节，指针占八字节并按八对齐，暂不算代码入口、对象头以及分配器的开销。单纯三整数的平表每份十二字节，十份共一百二十。改成一份 x 加一根指针，x 后先补四字节，再放八字节指针，每份十六。外层两整数另占八，共一百六十八。明明少复制了两项数据，实算却更大。</p>
+<p>若共享的是一百个都要用的整数，平表每份四百零四，十份四千零四十。另一方案本层仍十六，十份一百六十，加外层四百，共五百六十。这个例子里共享才显著省空间。还得检查这些闭包何时死亡。若只有最后一份闭包长久存活，它却只读外层大表的第一项，一根父指针可能让大表里许多无用的内容也无法回收。只复制真正需要的字段可以缩短这部分保留时间。若捕获的是可修改的共享状态，则还要按语言约定保持它们指向同一格，不能仅凭字节数便宜就各自复制一个初值。</p>
+<h3>同一个调用点，什么时候能省掉记录</h3>
+<p>保留本章的 Env、Code、Closure、body、make、apply1 那一整段 C 定义，存入 <code>functions.c</code>。在其后追加以下三个函数，后面还要用到 loop。这里把 known 的输入限制在 0 到 100，其他调用也遵守算术不溢出的前提，supplied 交来的入口必须有效且符合函数指针类型。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">known</span><span class="hljs-params">(<span class="hljs-type">int</span> y)</span> { <span class="hljs-keyword">return</span> apply1(make(<span class="hljs-number">3</span>, <span class="hljs-number">4</span>), y); }
+<span class="hljs-type">int</span> <span class="hljs-title function_">supplied</span><span class="hljs-params">(Closure f, <span class="hljs-type">int</span> y)</span> { <span class="hljs-keyword">return</span> apply1(f, y); }
+<span class="hljs-type">int</span> <span class="hljs-title function_">loop</span><span class="hljs-params">(<span class="hljs-type">int</span> n, <span class="hljs-type">int</span> acc)</span> {
+    <span class="hljs-keyword">if</span> (n == <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> acc;
+    <span class="hljs-keyword">return</span> loop(n - <span class="hljs-number">1</span>, acc + n);
+}</code></pre></div>
+<p>用 LLVM 18.1.8 选 AArch64 Linux 目标，只观察 IR，不要求本机能运行这个目标的程序。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang -target aarch64-linux-gnu -O1 -fno-discard-value-names \
+  -S -emit-llvm functions.c -o functions.ll</code></pre></div>
+<p>这次在 known 的入口块只看到三条计算与返回指令。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%mul.i</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">shl</span> <span class="hljs-keyword">nsw</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%y</span><span class="hljs-punctuation">,</span> <span class="hljs-number">2</span>
+<span class="hljs-variable">%add.i</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">or</span> disjoint <span class="hljs-type">i32</span> <span class="hljs-variable">%mul.i</span><span class="hljs-punctuation">,</span> <span class="hljs-number">3</span>
+<span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%add.i</span></code></pre></div>
+<p>第一行移两位，相当于乘四。第二行明明是按位或，怎么能完成加三？把 y 取 5，按二进制只写低八位，移位后是 <code>00010100</code>。三是 <code>00000011</code>。二者没有同一位同时为一，因此相加时没有进位，按位或也得到 <code>00010111</code>，即 23。换成任何满足所给条件的 y，移位结果最低两位总是零，三的所有一又只在最低两位。这里的 disjoint 是对两边置位不交的承诺。若把 k 改成 4，这份理由就失效了。拿 y 为 1，四加四是八，四按位或四却仍是四。</p>
+<p>同一文件中，supplied 的主体仍然要处理传入的记录。本次读到以下四行，最后紧跟返回。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%f.coerce.fca.0.extract.i</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">extractvalue</span> [<span class="hljs-number">2</span> <span class="hljs-keyword">x</span> <span class="hljs-type">i64</span>] <span class="hljs-variable">%f.coerce</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span>
+<span class="hljs-variable">%0</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">inttoptr</span> <span class="hljs-type">i64</span> <span class="hljs-variable">%f.coerce.fca.0.extract.i</span> <span class="hljs-keyword">to</span> <span class="hljs-type">ptr</span>
+<span class="hljs-variable">%f.coerce.fca.1.extract.i</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">extractvalue</span> [<span class="hljs-number">2</span> <span class="hljs-keyword">x</span> <span class="hljs-type">i64</span>] <span class="hljs-variable">%f.coerce</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span>
+<span class="hljs-variable">%call.i</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">tail</span> <span class="hljs-keyword">call</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%0</span>(<span class="hljs-type">i64</span> <span class="hljs-variable">%f.coerce.fca.1.extract.i</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> noundef <span class="hljs-variable">%y</span>) <span class="hljs-variable">#3</span></code></pre></div>
+<p>这个目标把这份聚合参数作为两个六十四位分量传入。第零分量用来恢复入口指针，第一分量带着按值的环境，拆出来后作为调用的第一个实参。注意 <code>%0</code> 在参数括号的左边，说明这次跳到哪里要看实际传入的值。known 则从构造到使用都能看见固定的入口和两个整数，不必再从文件里寻找一份独立的闭包对象。换目标、增大环境或改变优化等级，观察到的传参形状也可能变化。</p>
+</section>
 <section id="s2" data-label="53.2 有一种调用不必带回结果再工作"><h2>53.2 有一种调用不必带回结果再工作</h2>
 <p>把第 23 章的三角数写成下面两种递归，限定 n 非负且所有运算有定义。</p>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>tri(n)      = if n == 0 then 0 else n + tri(n-1)
@@ -114,7 +201,7 @@ loop(n,acc) = if n == 0 then acc else loop(n-1,acc+n)</code></pre></div>
 <div class="walk" id="walk-53-2">
 <h3>三次待办加法能否提前做完</h3>
 <p>把 tri 和带累计值的 loop 摆在一起。左边记下还欠哪几次加法，右边每向下一层就把旧 n 加入 acc。两边都从 3 出发。</p>
-<p><button id="map-53-2" class="plate" type="button" data-zoom aria-label="放大插图 · 三次待办加法能否提前做完"><img width="760" height="404" src="assets/images/53-walk-2.svg" alt="三次待办加法能否提前做完"><span><b>图 386</b>三次待办加法能否提前做完<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-53-2" class="plate" type="button" data-zoom aria-label="放大插图 · 三次待办加法能否提前做完"><img width="760" height="404" src="assets/images/53-walk-2.svg" alt="三次待办加法能否提前做完"><span><b>图 391</b>三次待办加法能否提前做完<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="53-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-53-2">收起讲解</button></div><ol id="notes-53-2">
 <li><strong>输入相同</strong>　两种写法都要得到前三个整数的和。左边等递归结果再加，右边一开始就带着累计值零。</li>
 <li><strong>拿走第一个 3</strong>　左边留下加 3 的任务，去求更小的问题。右边已经把 3 加进累计值，之后只用交还结果。</li>
@@ -122,7 +209,43 @@ loop(n,acc) = if n == 0 then acc else loop(n-1,acc+n)</code></pre></div>
 <li><strong>到达最小问题</strong>　左边拿到 0 时，仍欠按顺序加 1、加 2、加 3 三步。右边走到这里，6 已经可以交回。</li>
 <li><strong>沿返回方向核对</strong>　左边由 0 得到 1，再得 3，最后得 6。右边没有待做的加法，满足调用约定时有机会改成循环。</li>
 </ol>
-</div></section>
+</div>
+<h3>若把等式里的 T 全部展开</h3>
+<p>先用不含乘法的办法复查三角数。把从一加到 n 的和记为 T(n)，约定 T(0) 为零。从和的右端拿走最后一个 n，余下的恰好是 T(n−1)。于是把同一个 n 从「还要做」挪到「已经做」的一侧，总数自然不会变。这个推理只在 n 大于零时用，不必给负的下标编造一个 T 值。初始在两侧分别摆 0 和整个任务，最后剩余部分变成空，累计的一侧就必须是原来的答案。</p>
+<p>要恢复前面的乘法公式，把 <code>1+2+…+n</code> 下方倒着写一遍，第一列是一和 n，第二列是二和 n 减一，每列都是 n 加一。共有 n 列，整个长方形上下两行合计 <code>n(n+1)</code>。每行原来一样大，除二就得到三角数。可在 32 位有符号 int 上试 n 为五万。最终和是 1250025000，可以放进这个类型。若先算 <code>50000*50001</code>，中间需要 2500050000，已经超过 2147483647。数学等式适用于没有此上界的整数，翻译时必须给中间量安排足够的范围。</p>
+<p>把尾调用的节省也按步骤数一遍。对非负 n，原始递归共有 n 次向下的递推，最后到一次零分支，随后还有 n 次加法要沿返回方向完成。把它直接实现成每次调用都另开活动记录，最深处同时有 n 加一份。带累计值的版本仍要做 n 次加法和 n 次减一，若改成循环，所需的参数位置却只要一对，额外位置不随 n 增长。若没有进行这一步变换，即使递归出现在尾部，机器仍可能每次建立新帧。</p>
+<h3>对照 loop 里那两个旧值</h3>
+<p>在刚才的 <code>functions.ll</code> 找 loop。这次的输出中，入口直接跳向一个名字含 tailrecurse 的块，下面摘取头部两条 φ 和继续循环时的三条指令，省略判断和退出。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%n.tr</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-variable">%n</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%entry</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%sub</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%if.end</span> ]
+<span class="hljs-variable">%acc.tr</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-variable">%acc</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%entry</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%add</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%if.end</span> ]
+<span class="hljs-comment">; 继续计算的 if.end 中</span>
+<span class="hljs-variable">%sub</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-keyword">nsw</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%n.tr</span><span class="hljs-punctuation">,</span> <span class="hljs-number">-1</span>
+<span class="hljs-variable">%add</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-keyword">nsw</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%acc.tr</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%n.tr</span>
+<span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%tailrecurse</span></code></pre></div>
+<p>先用入口参数 n 为 3、acc 为 0 检查。sub 算出 2。下一行却仍从 n.tr 拿 3，得到 3。等真的跳回头部，两个 φ 才分别接收 2 和 3。若把第二行加法的最后一个操作数改成 sub，定义当然找得着，类型也没变，第一轮却只把 2 算进去。尾调用变成循环的关键就在这组旧参数如何安全交接。本次 loop 的输出已经没有递归 call，和 supplied 中仍有一条标着 tail 的调用是两种不同的观察。</p>
+<div class="walk" id="walk-53-deep-old">
+<h3>减一已经算完，累加仍要读旧 n</h3>
+<p>上下放本轮与下一轮的两个参数。画出新 n 和新累计值分别从哪里取数，核对最下面那一对是否仍满足总和为六。</p>
+<p><button id="map-53-deep-old" class="plate" type="button" data-zoom aria-label="放大插图 · 减一已经算完，累加仍要读旧 n"><img width="760" height="404" src="assets/images/53-walk-deep-old.svg" alt="减一已经算完，累加仍要读旧 n"><span><b>图 392</b>减一已经算完，累加仍要读旧 n<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="53-deep-old"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-53-deep-old">收起讲解</button></div><ol id="notes-53-deep-old">
+<li><strong>本轮在头部</strong>　两份当前值来自第一次进入的边。此时还未拿走任何一项，整个三角数都在待算部分。</li>
+<li><strong>先减一</strong>　产生一个将来供下一轮使用的值二。上面的旧三仍在，尚未改作其他用途。</li>
+<li><strong>用旧参数相加</strong>　加法要用两个旧值，沿虚线把三也送到右侧，不能把刚才算出的二拿来代替。</li>
+<li><strong>回到头部</strong>　两条 φ 都选回边。二交给 n，三交给累计值，本次参数更新才全部完成。</li>
+<li><strong>核对剩余和</strong>　累计里已有三，余下二与一。如果上一步错用了 sub，加起来就会少一。</li>
+</ol>
+</div>
+<h3>谁还在等我回来</h3>
+<p>在一条语句里看见 return 还不够。试给 <code>return 1 + f(x);</code> 画一张纸条，写「回来后加一」。给 <code>return g(f(x));</code> 也画一张，发现它要对 f 的结果继续调 g。若别无清理工作，后一式中处在尾位置的是 g 的调用。再看 <code>if (c) return f(x); else return g(y);</code>，两个分支各自都能把结果原样交回。一个函数体可以有多个尾位置。</p>
+<p>这种判断还要顾及对象的生存期。设一个 C 函数把本地自动变量 z 的地址交给另一个函数，写成 <code>return read_one(&amp;z);</code>，对方需要解引用得到 z。若在转交以前就销毁 z 所在的活动，下一层可能把那格盖掉。即使返回值类型完全相同，也不能只凭表面写法就复用整个栈帧。可以另外证明读数能提前获得或为它安排合法的存放地点。上节的 loop 只传两个整数，没有这种指针依赖。</p>
+<p>还可以把「回来以后做什么」变成一个显式函数。以下教学写法中 cont 接收已经求出的结果，初始传入原样返回参数的函数。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>go(n, cont) =
+    if n == 0 then cont(0)
+    else go(n-1, lambda r. cont(n+r))
+
+go(3, lambda r. r)</code></pre></div>
+<p>第一次递归以前，创建一份记住 3 和原 cont 的闭包。第二次再记住 2 和前一份闭包，第三次记住 1。到零后让最内一份接收 0，它做一加零，交上一份做二加一，最后做三加三。这种把后续动作作为参数传下去的写法叫续延传递风格。每个调用都可以处在尾位置，若每一层仍创建一份独立环境，到了最深处，沿着 cont 仍能找到线性多份待办加法。把栈上等待的内容移到别的对象中，并不会自动减少总存储。带 acc 的版本之所以能进一步压成一个数，还用到了这里加法能按给定前提调整组合顺序。</p>
+</section>
 <section id="s3" data-label="53.3 延迟计算和只算一次是两种选择"><h2>53.3 延迟计算和只算一次是两种选择</h2>
 <p>设 <code>twice(x)=x+x</code>，实参是一段求和计算 expensive()，没有副作用且能够结束。按值调用在进入函数前计算一次。按名调用每次用到 x 都重新求实参，可能计算两次。按需调用把延迟计算和结果放在共享单元里，第一次要求结果时才算，之后直接复用。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -156,10 +279,173 @@ loop(n,acc) = if n == 0 then acc else loop(n-1,acc+n)</code></pre></div>
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-77" class="plate" type="button" data-zoom aria-label="放大插图 · 从第一次访问到第二次复用，只有一次请求进入 expensive"><img width="880" height="416" src="assets/images/53-lazy.svg" alt="从第一次访问到第二次复用，只有一次请求进入 expensive"><span><b>图 387</b>按需计算的求值与复用<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-77" class="plate" type="button" data-zoom aria-label="放大插图 · 从第一次访问到第二次复用，只有一次请求进入 expensive"><img width="880" height="416" src="assets/images/53-lazy.svg" alt="从第一次访问到第二次复用，只有一次请求进入 expensive"><span><b>图 393</b>按需计算的求值与复用<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若换成 <code>first(x)=1</code> 且实参永远不返回，按值会等待，按名和按需能立刻交出 1。因此求值顺序影响程序能否终止。插入可观察副作用时，执行次数也会变。即使没有副作用，延迟单元还可能让庞大的环境一直可达。分析性能时，时间、分配次数和峰值驻留空间都要算。</p>
 <p>即使<a href="35.html">第 35 章的公共子表达式消除</a>能证明重复求值可合并，仍要另问第一次求值能否推迟。把结果放在一个共享单元里，还会延长其中引用的存活时间。按<a href="51.html">第 51 章从根追踪</a>的办法，读到结果并替换延迟内容后，原环境才有机会失去这条来路。</p>
-</section><div class="trial practice workbench" id="demand" role="group" aria-labelledby="demand-heading" hidden>
+<h3>先看见列表头，算不算得到了参数</h3>
+<p>小函数 <code>first(x)=1</code> 完全不碰 x，<code>twice(x)</code> 要一个能做加法的整数。在二者之间还有一大类使用，只需要知道传来的东西外面长什么样。拿一个列表做试验。教学语言约定空表记为 <code>[]</code>，非空表是一对首项和其余部分，两个分量都允许延迟。函数 <code>empty(xs)</code> 只区分空表与非空表。函数 <code>head(xs)</code> 还要取得第一项，下面假设只对非空表用它。</p>
+<p>给出一份 <code>cons(expensive(), rest())</code>，让 expensive 返回 8，rest 若被要求则永远不停。第一次问 empty，只需看清这份值的最外层是 cons 就能回答假。谁也没有要求那个八，更没有走进 rest。第二次让同一份列表的 head 参与整数加一，才需要得到 8，给出 9。第三次若要求整个列表有几项，第一步能数出已有一项，接下来还要知道后面是空是非空。这次遇到 rest，完整长度就无法交付。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>请求</th>
+<th>识别最外层</th>
+<th>取得首项整数</th>
+<th>继续查尾部</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>是否为空</td>
+<td>需要</td>
+<td>无须</td>
+<td>无须</td>
+</tr>
+<tr>
+<td>首项加一</td>
+<td>需要</td>
+<td>需要</td>
+<td>无须</td>
+</tr>
+<tr>
+<td>完整长度</td>
+<td>需要</td>
+<td>无须知道首项是几</td>
+<td>需要</td>
+</tr>
+</tbody>
+</table></div>
+<p>这样看，前面说的「已经求值」还必须问清楚是哪个单元已经求到什么程度。外层可以存好一个 cons，其中两根引用各自通向尚未执行的计算。第一次返回了一个能继续使用的结果，完全不必递归地把所有能从那里走到的对象都算出来。若想提前算一部分来省去延迟单元，也要核对调用者究竟保证使用到哪一步。仅凭函数要判断列表是否为空，不能提前执行那个永远不会结束的尾部。</p>
+<h3>把四次请求分配给一个或两个单元</h3>
+<p>继续使用每次都返回 8 的纯计算。把 <code>twice</code> 看成取得同一个实参两次，再将拿到的两个数相加。先约定从左到右求外层加法的两个加数，暂不进行任何额外合并。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>let t = expensive() in twice(t) + twice(t)</code></pre></div>
+<p>按需绑定在执行 let 时新建一个单元，记作甲。两次把 t 作为参数交出去，都传给对方能回到甲的引用。第一份 twice 的形参即使改叫 u，另一份叫 v，沿着这两根线仍然抵达甲。逐次在甲旁写下发生了什么。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>第几次索取</th>
+<th>谁在索取</th>
+<th>看到什么</th>
+<th>要做的事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>左边的第一项</td>
+<td>甲待算</td>
+<td>执行一次求和，存入 8</td>
+</tr>
+<tr>
+<td>2</td>
+<td>左边的第二项</td>
+<td>甲已有 8</td>
+<td>直接读出，左边得 16</td>
+</tr>
+<tr>
+<td>3</td>
+<td>右边的第一项</td>
+<td>甲已有 8</td>
+<td>直接读出</td>
+</tr>
+<tr>
+<td>4</td>
+<td>右边的第二项</td>
+<td>甲已有 8</td>
+<td>直接读出，右边得 16</td>
+</tr>
+</tbody>
+</table></div>
+<p>现在只改绑定。第一份代码里的 t 产生一次延迟单元，下面的 t 与 u 各产生一份，约定两者没有被优化器合并。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>let t = expensive() in
+let u = expensive() in
+    twice(t) + twice(u)</code></pre></div>
+<p>前两次仍去甲，第三次却首次到乙，必须再做一次求和，第四次才从乙取现成的 8。两份程序的结果都是 32，求和分别执行一次和两次。若把第二个绑定改成直接让 u 指向 t 已有的单元，名字仍然有两个，求和又只做一次。反过来，一个函数每次进门都按同一行文字创建局部延迟单元，连续调用两次也会有两份。「一行出现了几次」「写了几个名字」「执行时创建了几个可共享的对象」，只有最后一项能让我们继续追到准确次数。</p>
+<div class="walk" id="walk-53-deep-cells">
+<h3>四次去取八，第三次会不会重算</h3>
+<p>左边四次索取都找到甲。右边先找甲两次，再找独立的乙两次。每格标出本次是真算还是取已有结果。</p>
+<p><button id="map-53-deep-cells" class="plate" type="button" data-zoom aria-label="放大插图 · 四次去取八，第三次会不会重算"><img width="760" height="404" src="assets/images/53-walk-deep-cells.svg" alt="四次去取八，第三次会不会重算"><span><b>图 394</b>四次去取八，第三次会不会重算<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="53-deep-cells"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-53-deep-cells">收起讲解</button></div><ol id="notes-53-deep-cells">
+<li><strong>第一次索取</strong>　两份程序各自创建自己的甲。第一次索取时还没有任何结果，分别算出八并且存好。</li>
+<li><strong>第二次索取</strong>　左侧加法的第二个输入仍找同一份甲，甲现在已经有八了。两边先各得到十六。</li>
+<li><strong>第三次索取</strong>　左边仍取甲的八。右边转到另一个已经创建却没有求值的单元乙，需要再做一次计算。</li>
+<li><strong>第四次索取</strong>　右边的乙刚刚算好，第二次到达当然也可以复用。两边的第二份加法都得到十六。</li>
+<li><strong>比较工作量</strong>　执行次数跟第一次访问了几份不同的单元有关。两边最终整数相同，得到它们所做的工作不同。</li>
+</ol>
+</div>
+<h3>用一个小 C 程序把差别印出来</h3>
+<p>把下面的程序单独存成 <code>force.c</code>。Cell 中的 run 与 input 表示尚未执行的工作，value 存已经算好的结果。这里特意把「计算了几次」作为统计数字打印，帮助观察实现。把计数从语言表达式的数值结果中独立出来。本例单线程，假定计算都正常结束，不在执行中递归要求同一个单元。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdlib.h&gt;</span></span>
+
+<span class="hljs-class"><span class="hljs-keyword">enum</span> <span class="hljs-title">Stage</span> {</span> WAITING, RUNNING, READY };
+<span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span>
+    <span class="hljs-class"><span class="hljs-keyword">enum</span> <span class="hljs-title">Stage</span> <span class="hljs-title">stage</span>;</span>
+    <span class="hljs-type">int</span> (*run)(<span class="hljs-type">int</span>);
+    <span class="hljs-type">int</span> input;
+    <span class="hljs-type">int</span> value;
+} Cell;
+<span class="hljs-type">static</span> <span class="hljs-type">int</span> calls;
+
+<span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">expensive</span><span class="hljs-params">(<span class="hljs-type">int</span> x)</span> {
+    ++calls;
+    <span class="hljs-keyword">return</span> x + <span class="hljs-number">3</span>;
+}
+
+<span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">force</span><span class="hljs-params">(Cell *p)</span> {
+    <span class="hljs-keyword">if</span> (p-&gt;stage == READY) <span class="hljs-keyword">return</span> p-&gt;value;
+    <span class="hljs-keyword">if</span> (p-&gt;stage == RUNNING) <span class="hljs-built_in">abort</span>();
+    p-&gt;stage = RUNNING;
+    <span class="hljs-type">int</span> answer = p-&gt;run(p-&gt;input);
+    p-&gt;value = answer;
+    p-&gt;stage = READY;
+    <span class="hljs-keyword">return</span> answer;
+}
+
+<span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">twice</span><span class="hljs-params">(Cell *p)</span> {
+    <span class="hljs-type">int</span> a = force(p);
+    <span class="hljs-type">int</span> b = force(p);
+    <span class="hljs-keyword">return</span> a + b;
+}
+
+<span class="hljs-type">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">test</span><span class="hljs-params">(<span class="hljs-type">int</span> shared)</span> {
+    Cell a = {WAITING, expensive, <span class="hljs-number">5</span>, <span class="hljs-number">0</span>};
+    Cell b = {WAITING, expensive, <span class="hljs-number">5</span>, <span class="hljs-number">0</span>};
+    calls = <span class="hljs-number">0</span>;
+    <span class="hljs-type">int</span> left = twice(&amp;a);
+    <span class="hljs-type">int</span> right = twice(shared ? &amp;a : &amp;b);
+    <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d %d\n&quot;</span>, left + right, calls);
+}
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> {
+    test(<span class="hljs-number">1</span>);
+    test(<span class="hljs-number">0</span>);
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre></div>
+<p>在能编译宿主 C 程序的环境中运行 <code>clang -O0 force.c -o force</code> 和 <code>./force</code>，应看到第一行 <code>32 1</code>，第二行 <code>32 2</code>。这段实验给两个分支都预备了 a、b 的存储。第一轮 b 自始至终没被访问，建好一份记录并没有迫使里面的函数运行。把两次 force 分成两句，是为了让读者能按明确顺序逐次检查。C 自己调用函数时仍按值传参，这里传过去的是同一根指针的副本。延迟和共享都由这几行 C 显式实现。</p>
+<p>若把 twice 的形参改成一个按值接收的 Cell，再对自己的局部副本调用两次 force，每次 twice 内部仍然能少算一次。可是它返回时，原来的 a 还留在 WAITING。左边和右边各自都会把自己的副本求值一次。正如第 24 章的两个计数器，共享必须落实到对同一个存储单元的更新。值相同的两份副本不提供这项保证。</p>
+<h3>传一份还没开始的计算，和传函数有什么区别</h3>
+<p>在纸上把 run 和 input 圈在一起，形状已经很像闭包。它们足以告诉我们，真要结果时该去哪一段代码、带上什么数据。若只留下这一圈，每取得一次引用都重新调用它，恰好得到重复求实参的做法。要实现按需共享，还要让所有使用者能找到同一个状态和同一份已保存的答案。</p>
+<p>反过来，普通的闭包 <code>make(3,4)</code> 可以第一次收到 5、第二次收到 6，应当分别返回 23 和 27。若也只用一个 READY 标志记住第一次答案，第二次就会错返 23。延迟单元代表的是已经确定了如何计算的一次请求。普通函数仍然等待将来每次调用各自的参数。要想缓存普通函数的多次调用，至少得区分哪些输入与环境状态允许沿用同一个结果。</p>
+<h3>怎样证明至多求值一次</h3>
+<p>只追踪一份单元。创建时标 WAITING，唯一能调用 run 的分支，必须先发现既非 READY 也非 RUNNING，然后立即改为 RUNNING。计算正常结束，结果写进 value，最后才宣布 READY。现在再调多少次 force 都会从第一条分支返回，不能回到调用 run 的那条路。若第一次要求它的请求从未发生，这条路连一次也不走。至多一次和恰好一次的差别正在这里。</p>
+<p>如果正在计算的单元又请求自己，run 还没交回整数，不能假装 value 里初始放着的零就是答案。程序里的 abort 只是一种教学处理，用来让重复进入这条错误路径显眼。语言实现可以有专门的异常或其他约定。若两个线程同时请求同一个单元，还需要协调谁负责执行、另一个何时可以看见完整的结果。把上面的普通字段直接交给多线程并发读写，并没有这个保证。</p>
+<p>令某份结果会被请求 k 次，真正求值一次的工作量是 c，创建单元需 b，每次查状态和取回结果需 d。按名方案不另行共享，计算部分是 kc。按需方案在 k 为正时约为 <code>b+c+kd</code>，在 k 为零时仍须计已经付出的 b。试取 c 为 100，b 为 6，d 为 2。请求一次分别为 100 与 108，两次分别为 200 与 110。若 c 本身只有 1，光是每次查状态就可能更贵。针对一个保证会被取值的便宜实参，直接按值传入有它的用处。</p>
+<h3>一个列表什么时候只做了一半</h3>
+<p>最后看个延迟真正改变工作量的问题。用方括号表示列表，写 <code>cons(h,t)</code> 表示首项是 h、其余部分是 t。令 <code>from(n) = cons(n, from(n+1))</code>。这里采用可以延迟尾部的教学构造，n 用数学整数。若调用者只取前三项，从 <code>from(4)</code> 起只需要当前的 4、沿尾部一次得到的 5、沿尾部第二次得到的 6。下一份尾部仍然可以只是一段将来从 7 开始的计算。若构造每个 cons 前必须先彻底算出整个尾部，第一项也交不出来。</p>
+<p>先让两个人持有同一个开头，甲取第二项，乙稍后也要第二项。若尾部从延迟求值后就把求出的后继单元存回原处，两人会沿同一条指针抵达 5。若各自重新请求构造 <code>from(4)</code>，就未必共享这件事。若有人一直握着最初的头指针，已求出的后继又彼此相连，取了 k 项以后前面那些单元仍然可能一个也回收不了。若只需逐项累加，处理完一项就放开旧头，且没有其他引用，已经走过的部分就可能陆续失去可达性。按需决定算到哪里，引用关系决定算过的东西能在什么时候离开内存。</p>
+<div class="walk" id="walk-53-deep-tail">
+<h3>第二个人沿旧列表再走多远</h3>
+<p>首项已经就绪，沿每根箭头前进才请求下一份尾部。甲先走到六，乙再从开头出发，虚线标出可以照用的两段。</p>
+<p><button id="map-53-deep-tail" class="plate" type="button" data-zoom aria-label="放大插图 · 第二个人沿旧列表再走多远"><img width="760" height="404" src="assets/images/53-walk-deep-tail.svg" alt="第二个人沿旧列表再走多远"><span><b>图 395</b>第二个人沿旧列表再走多远<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="53-deep-tail"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-53-deep-tail">收起讲解</button></div><ol id="notes-53-deep-tail">
+<li><strong>共享开头</strong>　第一个列表结点已经得到。此时没有人要求下一项，还用不着开始任何尾部计算。</li>
+<li><strong>甲取到第二项</strong>　沿四后面的引用，求出首项为五的列表，保存它的位置。甲现在能读到五。</li>
+<li><strong>甲再取第三项</strong>　五后面的尾部也第一次被要求，计算并接好下一个结点。甲的任务到这里结束。</li>
+<li><strong>乙从头走到六</strong>　乙仍握着原来的开头。沿着已经保存的两段关系到达六，无须重新执行其中的计算。</li>
+<li><strong>乙继续取到八</strong>　这次才真正要求六和七各自的尾部。拿到第五项以后可以停下，不必再对八后面求值。</li>
+</ol>
+</div></section><div class="trial practice workbench" id="demand" role="group" aria-labelledby="demand-heading" hidden>
   <h3 id="demand-heading">三种策略各算几次实参？</h3>
   <div class="bench-setup"></div>
   <div class="bench-picture"></div>
@@ -180,6 +466,13 @@ loop(n,acc) = if n == 0 then acc else loop(n-1,acc+n)</code></pre></div>
 <li><code>lambda a. lambda b. a + b + c</code> 的内层和整体各有哪些自由变量？</li>
 <li>把 <code>loop(3,0)</code> 错写成先减 n 再累加，结果是多少？</li>
 <li>若函数把实参用三次，比较三种求值策略。若一次也不用又如何？</li>
+<li><strong>绑定</strong>　把例子里最后的 k新 改成 1000，正确的 f(5) 会变吗？若把 k旧 改成 6 呢？</li>
+<li><strong>闭包</strong>　分别用 <code>make(3,4)</code> 与 <code>make(4,3)</code> 调用 compose_self，传入 2。中间结果与最后结果各是什么？</li>
+<li><strong>布局</strong>　按正文的字节约定，共享四个 int，每份闭包另有一个 int。五份闭包用平表和父指针各需多少字节？只剩一份还活着时呢？</li>
+<li><strong>尾位置</strong>　<code>return h(g(n));</code> 在没有额外清理时哪次调用处在尾位置？若 h 需要读取调用者一个即将被释放的局部对象，直接释放后跳过去可行吗？</li>
+<li><strong>计算</strong>　从 <code>loop(4,7)</code> 开始，分别写出五次进入头部时的 n、acc，并给出保持不变的数。</li>
+<li><strong>共享</strong>　按需模型里，甲乙两个名字指向同一份单元，丙独立，三者计算时都会给 8。按顺序要求乙、甲、丙、乙、丙，各次是否需要进入真正计算？若从未要求丙呢？</li>
+<li><strong>迁移</strong>　两人共享同一个 <code>from(4)</code>，甲先取前三项，乙再取前五项。按需且尾部只在跨到下一项时才求，合计真正执行了几次尾部计算？若两人分别构造自己的开头呢？</li>
 </ol>
 <details>
 <summary>解答</summary>
@@ -187,6 +480,13 @@ loop(n,acc) = if n == 0 then acc else loop(n-1,acc+n)</code></pre></div>
 <li>内层删去 b，留下 {a,c}。外层再删去 a，留下 {c}。</li>
 <li>累加 2、1、0，得到 3，正确值为 6。三个步骤各少 1。</li>
 <li>对没有另行优化的纯计算，按值一次，按名三次，按需一次并复用两次。一次也不用时，按值仍算一次，另外两者零次。按需仍可能付出创建单元的成本。</li>
+<li>k新 出现在定义闭包以后，没有绑定到函数体里的 k，改成 1000 仍为 23。k旧 才为环境供值，若改成 6，闭包的两个字段为 4、6，结果变为 26。</li>
+<li>第一份先做四乘二加三得 11，再做四乘十一加三得 47。第二份 x 为 3、k 为 4，先得 10，再得 34。两次传进去的 y 都从 2 开始，同一个入口仍能表现为不同的整数函数。</li>
+<li>平表一份有五个 int，共二十字节，五份一百。父指针方案每份十六，另有四个共享整数占十六，合计九十六。只剩一份活着且旧对象已经可回收时，平表二十，另一种十六加十六共三十二。不能只按构造时的峰值比较长期驻留。</li>
+<li>g 返回后还要把结果交给 h，故 g 不在尾位置。h 的结果可原样返回，但若它还依赖调用者的局部对象，提前结束对象生存期会破坏读取。应另证能传值或能维持原对象的有效存储。</li>
+<li>依次是 (4,7)、(3,11)、(2,14)、(1,16)、(0,17)。第一次的 7 加 10、第二次的 11 加 6，一直到最后的 17 加 0，都是 17。每次先把旧 n 加到累计值，再给下一轮减一。</li>
+<li>乙第一次触发共享单元，甲直接取 8，丙第一次触发自己的单元，后两次都直接取。实际计算两次，总共取得五次 8。若完全略去丙的两次请求，只有一次真正计算，丙即使已分配也仍在等待。</li>
+<li>首项现成，甲为到达第三项要让两份尾部求值。乙走前两段时读取已经存好的后继，继续到第五项再新算两次，总共四次。分开构造则甲两次、乙四次，合计六次。不需要为了取第五项再去计算第六项。</li>
 </ol>
 </details>
 <p><strong>来源</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC15%E7%AB%A0-%E5%87%BD%E6%95%B0%E5%BC%8F%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E8%AF%AD%E8%A8%80.md">虎书第 15 章</a>讨论闭包变换、尾递归、惰性计算。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC19%E7%AB%A0-%E9%9D%99%E6%80%81%E5%8D%95%E8%B5%8B%E5%80%BC%E5%BD%A2%E5%BC%8F.md">虎书第 19 章</a>说明函数式中间形式与控制流之间的联系。</p>

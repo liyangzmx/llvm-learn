@@ -29,7 +29,7 @@
     <div class="chapter-head"><a href="index.html#p9"><i data-i="back" aria-hidden="true"></i>第九篇　高级语言与运行时系统</a>
     <h1><span>第 54 章</span>多态类型与类型推导</h1>
     <p>同一个函数为何能用于不同的类型？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a class="lab-link" href="#generic"><i data-i="list" aria-hidden="true"></i>动手练习</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"54-3","title":"为什么不能给 x x 填出有限类型","steps":[["同一个参数出现两次","两个 x 的类型都是 α","在这层函数里只声明了一次 x。两处使用先写同一个待填类型，不能各起一个互不相干的名字。"],["按调用的要求连线","α = α → β","右边传进去的类型是 α，结果先记作 β。左边的 x 因此必须接收 α 并产生 β。"],["再展开最里面的 α","α = (α → β) → β","若把左边的要求照抄进参数位置，就要再画一层箭头。最下面仍旧留下一个 α 等待填写。"],["检查大小是否可能","有限类型下无解","箭头树比自己的参数子树至少多一个节点。现在却要求两者是同一棵树，在本章的有限类型里无法成立。"]],"frames":[[["text",200,19,"表达式  x x",17,"muted"],["box",91,62,155,42,"函数 x   α",true],["box",309,62,155,42,"参数 x   α",true],["line",171,62,229,62,false,true],["text",200,315,"同一条绑定，只能填一种类型",16,"teal"]],[["text",200,19,"表达式  x x",17,"muted"],["box",91,62,155,42,"函数 x   α",false],["box",309,62,155,42,"参数 x   α",false],["line",171,62,229,62,false,true],["dot",200,129,24,"→",true],["line",183,147,123,183,true],["line",217,147,277,183],["dot",107,198,23,"α",false],["dot",293,198,23,"β"],["text",55,197,"入",16,"muted"],["text",344,197,"出",16,"muted"],["text",200,315,"输入处又出现了 α",16,"teal"]],[["text",200,19,"表达式  x x",17,"muted"],["box",91,62,155,42,"函数 x   α",false],["box",309,62,155,42,"参数 x   α",false],["line",171,62,229,62,false,true],["dot",200,129,24,"→",false],["line",183,147,123,183,true],["line",217,147,277,183],["dot",107,198,23,"→",true],["dot",293,198,23,"β"],["text",55,197,"入",16,"muted"],["text",344,197,"出",16,"muted"],["line",90,215,54,249,true],["line",124,215,160,249],["dot",40,266,22,"α",true],["dot",174,266,22,"β"],["text",290,262,"仍需填写 α",16,"accent"],["text",200,315,"替换一次，又留下相同的要求",16,"teal"]],[["text",200,19,"表达式  x x",17,"muted"],["box",91,62,155,42,"函数 x   α",false],["box",309,62,155,42,"参数 x   α",false],["line",171,62,229,62,false,true],["dot",200,129,24,"→",false],["line",183,147,123,183,true],["line",217,147,277,183],["dot",107,198,23,"→",true],["dot",293,198,23,"β"],["text",55,197,"入",16,"muted"],["text",344,197,"出",16,"muted"],["line",90,215,54,249,true],["line",124,215,160,249],["dot",40,266,22,"α",true],["dot",174,266,22,"β"],["text",290,262,"仍需填写 α",16,"accent"],["text",200,315,"整棵树不能等于自己的真子树",16,"teal"]]]},{"id":"54-4","title":"哪些类型可以在每次调用时重新选择","steps":[["圈出外层的 x","x 的类型为 α","只看同一次外层调用，x 已经由外面交给我们。给它的类型留一个待填的名字 α。"],["读出 keep 的箭头","keep 接收 β，交回 α","内层参数 y 的类型先叫 β。函数体用的是外面的 x，所以无论传给 y 什么，输出类型都由 x 决定。"],["扣掉环境里的变量","去掉 α，只剩 β","从箭头里的两个自由类型变量出发，去掉已经在环境里出现的 α。只有 β 可以在各次使用时另选。"],["各试一种参数","Int → α，Bool → α","第一次传整数，第二次传布尔值。两次都拿回同一个 x，不能因为输入类型有两种就让输出也任意变化。"]],"frames":[[["box",200,35,222,47,"外层环境   x 属于 α",true],["text",200,313,"外层先给定一份 x",16,"teal"]],[["box",200,35,222,47,"外层环境   x 属于 α",false],["box",97,113,142,47,"参数 y   β",true],["box",303,113,142,47,"返回 x   α"],["arrow",170,113,230,113],["arrow",282,60,303,87],["text",200,313,"忽略 y，原样交回 x",16,"teal"]],[["box",200,35,222,47,"外层环境   x 属于 α",false],["box",97,113,142,47,"参数 y   β",false],["box",303,113,142,47,"返回 x   α"],["arrow",170,113,230,113],["arrow",282,60,303,87],["text",97,170,"可以另选",16,"teal"],["text",303,170,"与环境共用",16,"muted"],["line",97,139,97,153],["line",303,139,303,153],["text",200,313,"只泛化 β",16,"teal"]],[["box",200,35,222,47,"外层环境   x 属于 α",false],["box",97,113,142,47,"参数 y   β",false],["box",303,113,142,47,"返回 x   α"],["arrow",170,113,230,113],["arrow",282,60,303,87],["text",97,170,"可以另选",16,"teal"],["text",303,170,"与环境共用",16,"muted"],["line",97,139,97,153],["line",303,139,303,153],["box",97,215,142,37,"Int",true],["arrow",170,215,230,215],["box",303,215,142,37,"同一个 α"],["box",97,266,142,37,"Bool",true],["arrow",170,266,230,266],["box",303,266,142,37,"同一个 α"],["text",200,313,"变化的是参数的类型",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-54-3"><i data-i="list" aria-hidden="true"></i>为什么不能给 x x 填出有限类型</a><a href="#walk-54-4"><i data-i="list" aria-hidden="true"></i>哪些类型可以在每次调用时重新选择</a></details>
+    <script id="walk-data" type="application/json">[{"id":"54-deep-mono","title":"把恒等函数换成形参，哪一步合不起来","steps":[["先读绑定","方案与普通类型 U","左边的 A 有量词保护，每次使用时才起新名。右边只有这一份 U，要供函数体里的两次调用一起使用。"],["第一次传 1","两边都能接收整数","左边取 B 到 B 的箭头，把 B 填成 Int。右边的 U 被要求接收 Int，结果先留一个 P。"],["第二次传真","左边另取 C，右边仍用 U","左边只要处理自己的 C。右边给本次结果另起 Q 也无济于事，还得对齐同一只 U 的入口。"],["检查输入","右边要 Int 等于 Bool","两次要求落到同一份普通类型的参数位置，构造不同，不能合一。左边两份选择没有互相限制。"],["核对结果","只有左边得到二元组类型","一对整数和布尔值分别满足自己的要求。右边的失败只用到了输入约束，尚无须确定 P 和 Q。"]],"frames":[[["line",200,10,200,323,false,true],["text",101,22,"let 绑定",17],["text",299,22,"普通形参",17],["box",100,64,169,43,"∀A. A → A",true,17],["box",300,64,169,43,"U",true,17]],[["line",200,10,200,323,false,true],["text",101,22,"let 绑定",17],["text",299,22,"普通形参",17],["box",100,64,169,43,"∀A. A → A",false,17],["box",300,64,169,43,"U",false,17],["box",100,123,169,43,"B = Int",true,17],["box",300,123,169,43,"U = Int → P",true,17]],[["line",200,10,200,323,false,true],["text",101,22,"let 绑定",17],["text",299,22,"普通形参",17],["box",100,64,169,43,"∀A. A → A",false,17],["box",300,64,169,43,"U",false,17],["box",100,123,169,43,"B = Int",false,17],["box",300,123,169,43,"U = Int → P",false,17],["box",100,182,169,43,"C = Bool",true,17],["box",300,182,169,43,"U = Bool → Q",true,17]],[["line",200,10,200,323,false,true],["text",101,22,"let 绑定",17],["text",299,22,"普通形参",17],["box",100,64,169,43,"∀A. A → A",false,17],["box",300,64,169,43,"U",false,17],["box",100,123,169,43,"B = Int",false,17],["box",300,123,169,43,"U = Int → P",false,17],["box",100,182,169,43,"C = Bool",false,17],["box",300,182,169,43,"U = Bool → Q",false,17],["box",100,241,169,43,"B、C 分开",true,17],["box",300,241,169,43,"Int ≠ Bool",true,17]],[["line",200,10,200,323,false,true],["text",101,22,"let 绑定",17],["text",299,22,"普通形参",17],["box",100,64,169,43,"∀A. A → A",false,17],["box",300,64,169,43,"U",false,17],["box",100,123,169,43,"B = Int",false,17],["box",300,123,169,43,"U = Int → P",false,17],["box",100,182,169,43,"C = Bool",false,17],["box",300,182,169,43,"U = Bool → Q",false,17],["box",100,241,169,43,"B、C 分开",false,17],["box",300,241,169,43,"Int ≠ Bool",false,17],["box",100,300,169,43,"Int × Bool",true,17],["box",300,300,169,43,"合一失败",true,17]]]},{"id":"54-3","title":"为什么不能给 x x 填出有限类型","steps":[["同一个参数出现两次","两个 x 的类型都是 α","在这层函数里只声明了一次 x。两处使用先写同一个待填类型，不能各起一个互不相干的名字。"],["按调用的要求连线","α = α → β","右边传进去的类型是 α，结果先记作 β。左边的 x 因此必须接收 α 并产生 β。"],["再展开最里面的 α","α = (α → β) → β","若把左边的要求照抄进参数位置，就要再画一层箭头。最下面仍旧留下一个 α 等待填写。"],["检查大小是否可能","有限类型下无解","箭头树比自己的参数子树至少多一个节点。现在却要求两者是同一棵树，在本章的有限类型里无法成立。"]],"frames":[[["text",200,19,"表达式  x x",17,"muted"],["box",91,62,155,42,"函数 x   α",true],["box",309,62,155,42,"参数 x   α",true],["line",171,62,229,62,false,true],["text",200,315,"同一条绑定，只能填一种类型",16,"teal"]],[["text",200,19,"表达式  x x",17,"muted"],["box",91,62,155,42,"函数 x   α",false],["box",309,62,155,42,"参数 x   α",false],["line",171,62,229,62,false,true],["dot",200,129,24,"→",true],["line",183,147,123,183,true],["line",217,147,277,183],["dot",107,198,23,"α",false],["dot",293,198,23,"β"],["text",55,197,"入",16,"muted"],["text",344,197,"出",16,"muted"],["text",200,315,"输入处又出现了 α",16,"teal"]],[["text",200,19,"表达式  x x",17,"muted"],["box",91,62,155,42,"函数 x   α",false],["box",309,62,155,42,"参数 x   α",false],["line",171,62,229,62,false,true],["dot",200,129,24,"→",false],["line",183,147,123,183,true],["line",217,147,277,183],["dot",107,198,23,"→",true],["dot",293,198,23,"β"],["text",55,197,"入",16,"muted"],["text",344,197,"出",16,"muted"],["line",90,215,54,249,true],["line",124,215,160,249],["dot",40,266,22,"α",true],["dot",174,266,22,"β"],["text",290,262,"仍需填写 α",16,"accent"],["text",200,315,"替换一次，又留下相同的要求",16,"teal"]],[["text",200,19,"表达式  x x",17,"muted"],["box",91,62,155,42,"函数 x   α",false],["box",309,62,155,42,"参数 x   α",false],["line",171,62,229,62,false,true],["dot",200,129,24,"→",false],["line",183,147,123,183,true],["line",217,147,277,183],["dot",107,198,23,"→",true],["dot",293,198,23,"β"],["text",55,197,"入",16,"muted"],["text",344,197,"出",16,"muted"],["line",90,215,54,249,true],["line",124,215,160,249],["dot",40,266,22,"α",true],["dot",174,266,22,"β"],["text",290,262,"仍需填写 α",16,"accent"],["text",200,315,"整棵树不能等于自己的真子树",16,"teal"]]]},{"id":"54-deep-occurs","title":"自含何时才显现出来","steps":[["读首尾等式","先见到 A = B、C = A","两组都用相同的第一和第三条。先保留最后一条的来历，准备接受前面的替换。"],["都把 A 换成 B","末式成了 C = B","右边要继续查 B 的内容。仅凭现在纸上的两个字母，还不能断言会不会自含。"],["代入不同的 B","一边有箭头，另一边没有","左边的 B 要等于接收 C 并产生整数的函数。右边的 B 只要求与 C 同型。"],["重新检查末式","C = C → Int 与 C = C","左边整棵树要包住同一棵 C，右边只把同一个空格写了两次。"],["分别判定","左侧拒绝，右侧删同式","发生真包含才会强迫有限树无穷展开。右边三个名字可以共用任意一个普通类型。"]],"frames":[[["box",200,30,238,40,"A = B      C = A",true,18]],[["box",200,30,238,40,"A = B      C = A",false,18],["arrow",200,53,200,76,true],["box",200,100,171,42,"C = B",true,18]],[["box",200,30,238,40,"A = B      C = A",false,18],["arrow",200,53,200,76,false],["box",200,100,171,42,"C = B",false,18],["path","M155 124V139H100V153",true],["box",100,176,175,41,"B = C → Int",true,17],["path","M245 124V139H300V153",true],["box",300,176,175,41,"B = C",true,17]],[["box",200,30,238,40,"A = B      C = A",false,18],["arrow",200,53,200,76,false],["box",200,100,171,42,"C = B",false,18],["path","M155 124V139H100V153",false],["box",100,176,175,41,"B = C → Int",false,17],["arrow",100,199,100,222,true],["box",100,245,175,41,"C = C → Int",true,17],["path","M245 124V139H300V153",false],["box",300,176,175,41,"B = C",false,17],["arrow",300,199,300,222,true],["box",300,245,175,41,"C = C",true,17]],[["box",200,30,238,40,"A = B      C = A",false,18],["arrow",200,53,200,76,false],["box",200,100,171,42,"C = B",false,18],["path","M155 124V139H100V153",false],["box",100,176,175,41,"B = C → Int",false,17],["arrow",100,199,100,222,false],["box",100,245,175,41,"C = C → Int",false,17],["text",100,307,"出现检查失败",17,"accent"],["path","M245 124V139H300V153",false],["box",300,176,175,41,"B = C",false,17],["arrow",300,199,300,222,false],["box",300,245,175,41,"C = C",false,17],["text",300,307,"删去同式",17,"accent"]]]},{"id":"54-4","title":"哪些类型可以在每次调用时重新选择","steps":[["圈出外层的 x","x 的类型为 α","只看同一次外层调用，x 已经由外面交给我们。给它的类型留一个待填的名字 α。"],["读出 keep 的箭头","keep 接收 β，交回 α","内层参数 y 的类型先叫 β。函数体用的是外面的 x，所以无论传给 y 什么，输出类型都由 x 决定。"],["扣掉环境里的变量","去掉 α，只剩 β","从箭头里的两个自由类型变量出发，去掉已经在环境里出现的 α。只有 β 可以在各次使用时另选。"],["各试一种参数","Int → α，Bool → α","第一次传整数，第二次传布尔值。两次都拿回同一个 x，不能因为输入类型有两种就让输出也任意变化。"]],"frames":[[["box",200,35,222,47,"外层环境   x 属于 α",true],["text",200,313,"外层先给定一份 x",16,"teal"]],[["box",200,35,222,47,"外层环境   x 属于 α",false],["box",97,113,142,47,"参数 y   β",true],["box",303,113,142,47,"返回 x   α"],["arrow",170,113,230,113],["arrow",282,60,303,87],["text",200,313,"忽略 y，原样交回 x",16,"teal"]],[["box",200,35,222,47,"外层环境   x 属于 α",false],["box",97,113,142,47,"参数 y   β",false],["box",303,113,142,47,"返回 x   α"],["arrow",170,113,230,113],["arrow",282,60,303,87],["text",97,170,"可以另选",16,"teal"],["text",303,170,"与环境共用",16,"muted"],["line",97,139,97,153],["line",303,139,303,153],["text",200,313,"只泛化 β",16,"teal"]],[["box",200,35,222,47,"外层环境   x 属于 α",false],["box",97,113,142,47,"参数 y   β",false],["box",303,113,142,47,"返回 x   α"],["arrow",170,113,230,113],["arrow",282,60,303,87],["text",97,170,"可以另选",16,"teal"],["text",303,170,"与环境共用",16,"muted"],["line",97,139,97,153],["line",303,139,303,153],["box",97,215,142,37,"Int",true],["arrow",170,215,230,215],["box",303,215,142,37,"同一个 α"],["box",97,266,142,37,"Bool",true],["arrow",170,266,230,266],["box",303,266,142,37,"同一个 α"],["text",200,313,"变化的是参数的类型",16,"teal"]]]},{"id":"54-deep-env","title":"在做差以前先把环境改对","steps":[["先留两格","f 为 U，t 为 V","外层函数进门时只知道 f 的类型是 U。给 t 的结果临时起一个没有用过的名字 V。"],["检查 f 的调用","U = Int → V","实参零是整数，返回值要放入 t。f 的输出位置与 t 现在应是同一个类型。"],["把约束送回环境","环境里已有 V","不要再拿旧 U 的字面名字来做比较。f 的完整类型中已经有一处 V。"],["找自由变量","两列都出现 V","整数型不含待填空格。箭头右边的 V 和 t 的 V 属于同一个未定类型。"],["减去环境已有项","没有可泛化的变量","本地候选只有 V，去掉外层已经占用的 V 后为空。每次使用 t 都要遵守同一份类型。"]],"frames":[[["text",100,22,"外层环境",17],["text",300,22,"本次绑定",17],["box",100,62,150,40,"f 的类型 U",true],["box",300,62,150,40,"t 的类型 V",true]],[["text",100,22,"外层环境",17],["text",300,22,"本次绑定",17],["box",100,62,150,40,"f 的类型 U",false],["box",300,62,150,40,"t 的类型 V",false],["box",200,116,226,39,"应用要求 U = Int → V",true]],[["text",100,22,"外层环境",17],["text",300,22,"本次绑定",17],["box",100,62,150,40,"f 的类型 U",false],["box",300,62,150,40,"t 的类型 V",false],["box",200,116,226,39,"应用要求 U = Int → V",false],["box",100,174,161,42,"f   Int → V",true,18],["box",300,174,161,42,"t   V",true,18]],[["text",100,22,"外层环境",17],["text",300,22,"本次绑定",17],["box",100,62,150,40,"f 的类型 U",false],["box",300,62,150,40,"t 的类型 V",false],["box",200,116,226,39,"应用要求 U = Int → V",false],["box",100,174,161,42,"f   Int → V",false,18],["box",300,174,161,42,"t   V",false,18],["arrow",100,197,100,218,true],["box",100,242,118,42,"{ V }",true,18],["arrow",300,197,300,218,true],["box",300,242,118,42,"{ V }",true,18]],[["text",100,22,"外层环境",17],["text",300,22,"本次绑定",17],["box",100,62,150,40,"f 的类型 U",false],["box",300,62,150,40,"t 的类型 V",false],["box",200,116,226,39,"应用要求 U = Int → V",false],["box",100,174,161,42,"f   Int → V",false,18],["box",300,174,161,42,"t   V",false,18],["arrow",100,197,100,218,false],["box",100,242,118,42,"{ V }",false,18],["arrow",300,197,300,218,false],["box",300,242,118,42,"{ V }",false,18],["box",200,307,277,40,"{ V } 去掉 { V } 得空集",true,17]]]},{"id":"54-deep-twice","title":"同样的函数类型会把 3 变成几","steps":[["两边都输入 3","第一次加一前完全相同","先把两份实参放在各自起点。两边推导出的类型都允许整数加一作输入。"],["第一次加一","同时到 4","每条连线只表示一次加一。两边的第一步尚不能区分做的事情。"],["第二次加一","左边已经交回 5","一次 twice 把加一变成加二。左边的两步已做完，右边还要再用一次这个加二。"],["右边再加一","左边停在 5，右边到 6","第二次使用加二的过程刚走完第一步。别把第一次得到的五误当作整个右边的答案。"],["再加一次","最终是 5 与 7","右边实际完成四次加一。两份返回值同为整数，函数类型本身没有承诺把加法做几次。"]],"frames":[[["line",200,13,200,322,false,true],["text",100,23,"twice",17],["text",300,23,"twice twice",17],["dot",100,64,19,3,true],["dot",300,64,19,3,true]],[["line",200,13,200,322,false,true],["text",100,23,"twice",17],["text",300,23,"twice twice",17],["dot",100,64,19,3,false],["arrow",100,85,100,101,true],["dot",100,122,19,4,true],["text",149,93,"+1",15,"muted"],["dot",300,64,19,3,false],["arrow",300,85,300,101,true],["dot",300,122,19,4,true],["text",349,93,"+1",15,"muted"]],[["line",200,13,200,322,false,true],["text",100,23,"twice",17],["text",300,23,"twice twice",17],["dot",100,64,19,3,false],["arrow",100,85,100,101,false],["dot",100,122,19,4,false],["text",149,93,"+1",15,"muted"],["arrow",100,143,100,159,true],["dot",100,180,19,5,true],["text",149,151,"+1",15,"muted"],["dot",300,64,19,3,false],["arrow",300,85,300,101,false],["dot",300,122,19,4,false],["text",349,93,"+1",15,"muted"],["arrow",300,143,300,159,true],["dot",300,180,19,5,true],["text",349,151,"+1",15,"muted"],["box",100,259,139,43,"交回 5",true,17]],[["line",200,13,200,322,false,true],["text",100,23,"twice",17],["text",300,23,"twice twice",17],["dot",100,64,19,3,false],["arrow",100,85,100,101,false],["dot",100,122,19,4,false],["text",149,93,"+1",15,"muted"],["arrow",100,143,100,159,false],["dot",100,180,19,5,false],["text",149,151,"+1",15,"muted"],["dot",300,64,19,3,false],["arrow",300,85,300,101,false],["dot",300,122,19,4,false],["text",349,93,"+1",15,"muted"],["arrow",300,143,300,159,false],["dot",300,180,19,5,false],["text",349,151,"+1",15,"muted"],["arrow",300,201,300,217,true],["dot",300,238,19,6,true],["text",349,209,"+1",15,"muted"],["box",100,259,139,43,"交回 5",false,17]],[["line",200,13,200,322,false,true],["text",100,23,"twice",17],["text",300,23,"twice twice",17],["dot",100,64,19,3,false],["arrow",100,85,100,101,false],["dot",100,122,19,4,false],["text",149,93,"+1",15,"muted"],["arrow",100,143,100,159,false],["dot",100,180,19,5,true],["text",149,151,"+1",15,"muted"],["dot",300,64,19,3,false],["arrow",300,85,300,101,false],["dot",300,122,19,4,false],["text",349,93,"+1",15,"muted"],["arrow",300,143,300,159,false],["dot",300,180,19,5,false],["text",349,151,"+1",15,"muted"],["arrow",300,201,300,217,false],["dot",300,238,19,6,false],["text",349,209,"+1",15,"muted"],["arrow",300,259,300,275,true],["dot",300,296,19,7,true],["text",349,267,"+1",15,"muted"],["box",100,259,139,43,"交回 5",true,17]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-54-deep-mono"><i data-i="list" aria-hidden="true"></i>把恒等函数换成形参，哪一步合不起来</a><a href="#walk-54-3"><i data-i="list" aria-hidden="true"></i>为什么不能给 x x 填出有限类型</a><a href="#walk-54-deep-occurs"><i data-i="list" aria-hidden="true"></i>自含何时才显现出来</a><a href="#walk-54-4"><i data-i="list" aria-hidden="true"></i>哪些类型可以在每次调用时重新选择</a><a href="#walk-54-deep-env"><i data-i="list" aria-hidden="true"></i>在做差以前先把环境改对</a><a href="#walk-54-deep-twice"><i data-i="list" aria-hidden="true"></i>同样的函数类型会把 3 变成几</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">54.1 一条箭头里藏着怎样的承诺</a><a href="#s2" class="">54.2 先列约束，再统一</a><a href="#s3" class="">54.3 合一为什么不会随意排除解</a><a href="#s4" class="">54.4 let 为什么不能把所有变量都泛化</a><a href="#generic" class="">试一试 · 第二次使用，哪些空格能重填？</a><a href="#s5" class="">54.5 同一个源函数到了目标机上要几份代码</a><a href="#s6" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>写一个“把收到的东西原样送回”的函数，必须先决定它处理整数还是布尔值吗？机器最终要知道怎么传参，类型检查器却可以先证明一个更一般的结论。下面用含变量、函数、应用和 let 的纯表达式语言推导这个结论。它没有隐式数值转换、子类型或可变引用，C 仅用来解释最后的表示选择。</p>
@@ -40,10 +40,48 @@
 <p>把希腊字母 α 读成“第一个待填的类型”。同一个空格在纸上抄了两次，填一次就要把两处一起改。箭头左侧写参数的类型，右侧写返回值的类型。两侧共用同一个空格，说明选了整数输入就要交回整数。把两处空格都填成 Int 以后，只看这个具体的函数类型，无法断言输入是 3 时返回的一定是 3。要知道具体数值，还得看函数体里原样返回 x 的那一行。</p>
 <p>再给最外面那个倒过来的 A 配一句话，读作“对任意类型”。它界定了一份可以反复使用的方案。每次取用先在草稿上另抄一份，把这一份里的 α 改成一个没用过的名字。只改抄出来的纸，原先保存的方案仍可留给下一个使用点。</p>
 <p>两者的差别能从 <code>let id = lambda x. x in (id 3, id true)</code> 看出来。第一次把量词变量换成新变量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span>，要求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></mrow><annotation encoding="application/x-tex">\beta=\mathrm{Int}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathrm">Int</span></span></span></span></span>。第二次换成另一个新变量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi></mrow><annotation encoding="application/x-tex">\gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05556em;">γ</span></span></span></span>，要求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo>=</mo><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></mrow><annotation encoding="application/x-tex">\gamma=\mathrm{Bool}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05556em;">γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathrm">Bool</span></span></span></span></span>。最终得到一对值，类型为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow><mo>×</mo><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></mrow><annotation encoding="application/x-tex">\mathrm{Int}\times\mathrm{Bool}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathrm">Int</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathrm">Bool</span></span></span></span></span>。若每次直接改写 id 保存的原类型节点，第二次就会错误地要求 Int 等于 Bool。</p>
+<h3>先把表达式读出声来</h3>
+<p>把 <code>lambda x. x</code> 读成「给我一个 x，我把 x 交回」。点号以后的部分是函数体。把 <code>id 3</code> 读成「把 3 交给 id」，相当于熟悉的 C 调用写法 <code>id(3)</code>。把 <code>(id 3, id true)</code> 读成「先后两格各装一个结果」。这里的逗号构造二元组，左右两格都保留，不能按 C 的逗号运算符只取后一项。类型里的乘号同样表示一对东西，不要求把整数与布尔值相乘。</p>
+<p>再拿三个小表达式分清箭头与括号。约定多个应用从左向右结合，箭头从右向左结合。先把省去的括号补回去，再开始列约束。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>简写</th>
+<th>加括号</th>
+<th>先要问的类型问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>f x y</code></td>
+<td><code>(f x) y</code></td>
+<td>f 收到 x 后，结果还能否接收 y</td>
+</tr>
+<tr>
+<td><code>f (x y)</code></td>
+<td><code>f (x y)</code></td>
+<td>x 能否接收 y，交回的东西能否给 f</td>
+</tr>
+<tr>
+<td><code>A → B → C</code></td>
+<td><code>A → (B → C)</code></td>
+<td>收到 A 后，是否交回从 B 到 C 的函数</td>
+</tr>
+</tbody>
+</table></div>
+<p>假定 g 是一个收到整数就交回判断函数的函数，判断函数接收布尔值并返回整数。给它写类型 <code>Int → Bool → Int</code>，再看 <code>g 3 true</code>，第一步得到 <code>Bool → Int</code>，第二步得到 Int。若写成 <code>g (3 true)</code>，里面先要求整数 3 能被调用，类型检查就已失败。若给 g 写成 <code>(Int × Bool) → Int</code>，它要的是一次交齐两项的一对，调用写作 <code>g (3,true)</code>。能装下相同的两份数据，不等于接口本身相同。</p>
+<h3>一个字母有时能换，有时不能换</h3>
+<p>先准备两张都印有 <code>α → α</code> 的纸。甲是尚未解出的一个普通函数类型，乙是把 α 用「对任意类型」括起来后存进环境的方案。试做同一串操作「在一个位置要整数输入，在另一个位置要布尔输入」。</p>
+<p>甲只有一份待解的 α。第一个使用者要求它为 Int，所有共享这个空格的地方就都要填 Int。第二次再要求 Bool，发生矛盾。乙允许先把被量词绑定的变量换成新名字，第一张副本用 β，第二张用 γ。分别求解得到 β 为 Int、γ 为 Bool，原件不用涂改。这里有两个易犯的错误。若实例化时把同一张副本箭头两边分别换成 β 和 γ，就连本次输入与输出必须相同也丢了。若两张副本都用同一个 β，又把原本分开的两次选择强行捆在一起。</p>
+<p>不妨验证一次失败的使用。对 <code>id 3</code>，若把结果直接用作只接受布尔值的条件，应用时已经要求本次输入类型为 Int，输出同样是 Int，条件却要求它为 Bool。即使 id 能分别接受整数和布尔，也不能在这一次调用里把整数变成布尔。能选的是一份完整的箭头类型，每个绑定变量在这份箭头中只选一次。</p>
 </section>
 <section id="s2" data-label="54.2 先列约束，再统一"><h2>54.2 先列约束，再统一</h2>
 <p>表达式 <code>f x</code> 的意思是把 f 应用到 x。若 x 的类型是 A，结果暂记为全新的 B，就必须有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">type</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">)</mo><mo>=</mo><mi>A</mi><mo>→</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">\operatorname{type}(f)=A\to B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">type</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span></span>。求解这类等式称为合一（unification）。先推导一个高阶函数。</p>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>twice = lambda f. lambda x. f (f x)</code></pre></div>
+<h3>一条应用规则从哪里来</h3>
+<p>设 f 的类型暂记为 U，x 的类型为 V。把「调用以后会得到什么」记成一个还没用过的空格 W。能执行这个应用，前提就是 f 形如「接收一个 V，交回一个 W」，所以要让 U 和 <code>V → W</code> 一致。若 f 本来已经写清 <code>Int → Bool</code>，x 是 7，对齐两边入口得到 Int 等于 Int，出口要求 W 等于 Bool。此时知道调用的结果类型，却还不知道这个布尔值到底是真是假。</p>
+<p>如果 f 自己是另一段表达式，要先把那一段的约束连同环境更新好。例如 <code>(id id) 3</code> 里，把已经泛化的 id 取两次。外侧函数暂为 <code>A → A</code>，内侧实参为 <code>B → B</code>。给 <code>id id</code> 的结果起新名 C，得到方程 <code>A → A = (B → B) → C</code>。先看左边箭头的输入位置，A 要等于整棵 <code>B → B</code>，再看输出位置 C 也得等于这棵树。于是第一步返回一个恒等函数，接收 3 迫使 B 为 Int，最后得到整数。</p>
+<p>这里同样是一个名字连续写了两遍，下一节的 <code>x x</code> 却会被拒绝。差异发生得很早。前一种先在环境里查到可以独立取两次的方案，A、B 是分开的。后一种是形参，左右最初就共用一个空格。若在看到重复拼写的瞬间就判对错，会把名字如何绑定这条决定性的证据略掉。</p>
 <h3>两次用 f，为何不各换一份类型</h3>
 <p>这里的 twice 接收的是一个函数，和上一章把 x 加两遍的例子定义不同。按<a href="53.html">第 53 章的函数写法</a>，第一次给 twice 传 f，得到的结果还是一个等待 x 的函数。在它的函数体里，两次出现的 f 都指这一次调用传入的形参。这里让形参共用一份普通类型，不像前面那个已经泛化的 let 名字可以各取一份新实例。</p>
 <p>先把内层的 <code>f x</code> 暂叫作中间值 m，再把外层读作 <code>f m</code>。第一次调用时，f 的输入类型由 x 给出，输出类型由 m 给出。第二次调用时，同一个 f 接收 m，交回最终结果。把两次调用的入口对齐，可知 x 与 m 同型。再把出口对齐，m 与最终结果同型。表里的四个希腊字母只是为了在发现相等之前能分别指称这些位置。</p>
@@ -83,9 +121,58 @@
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-78" class="plate" type="button" data-zoom aria-label="放大插图 · 并排写出两次应用的约束，按位置合一"><img width="880" height="412" src="assets/images/54-unify.svg" alt="并排写出两次应用的约束，按位置合一"><span><b>图 388</b>两次应用要求同一个 f 同时满足两个箭头类型<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-78" class="plate" type="button" data-zoom aria-label="放大插图 · 并排写出两次应用的约束，按位置合一"><img width="880" height="412" src="assets/images/54-unify.svg" alt="并排写出两次应用的约束，按位置合一"><span><b>图 396</b>两次应用要求同一个 f 同时满足两个箭头类型<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>令 f 为整数加一，x 为 3，实际计算得到 5。令 f 为“判断整数是否大于 0”，内层得到 Bool，外层却期待 Int，违反了刚刚推导的等式。无须运行程序，矛盾已经暴露。</p>
-</section>
+<h3>只把 let 换成普通形参，错误首次出现在哪一步</h3>
+<p>为了避免把算术也混进来，保留恒等函数和最简单的二元组。同样的运行想法可以写成以下两行教学表达式。第二行外层的括号把一个函数本身放到了被调用的位置。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>let id = lambda z. z in (id 1, id true)
+(lambda f. (f 1, f true)) (lambda z. z)</code></pre></div>
+<p>若只按传值过程把函数体代进去，两行最后看起来都能得到整数 1 和真。这门教学语言却要先通过类型检查。第一行已经在 let 里完成泛化。第二行进入外层函数体时，f 只有一个普通待解类型 U。即使读者已经知道外面准备把恒等函数交给它，本章的形参规则也没有给 f 加量词。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>推导到哪里</th>
+<th>let 那行</th>
+<th>形参那行</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>进入二元组</td>
+<td>id 的方案可反复取用</td>
+<td>f 在本次函数体里只有 U</td>
+</tr>
+<tr>
+<td>左项用整数</td>
+<td>本次取 <code>B → B</code>，解 B 为 Int</td>
+<td>设结果 P，得 <code>U = Int → P</code></td>
+</tr>
+<tr>
+<td>右项用布尔</td>
+<td>另取 <code>C → C</code>，解 C 为 Bool</td>
+<td>设结果 Q，又要 <code>U = Bool → Q</code></td>
+</tr>
+<tr>
+<td>合并约束</td>
+<td>两个结果组成 <code>Int × Bool</code></td>
+<td>同一 U 的输入要求 Int 与 Bool 相等，失败</td>
+</tr>
+</tbody>
+</table></div>
+<p>错误发生在两份对 U 的要求第一次相遇时。P、Q 还没必要确定，光检查两份箭头的左孩子就够了。若把第二行右半改成 <code>f 2</code>，两个输入都要求 Int，只剩 P 与 Q 必须相同，外面再交来恒等函数就可得两个整数。若只把形参名字 f 换成 id，一点用也没有，给不给泛化机会取决于绑定规则。</p>
+<p>还可试着在函数体里再起一个 let 名字，写成 <code>lambda f. let g=f in (g 1,g true)</code>。g 的类型正是环境中 f 的类型 U。因为 U 仍被外层使用，它不能在 g 这里变成任意可选。下一节过后再回来查，会发现这两次调用还是要争同一个输入格子。在允许显式传入多态参数的其他系统中需要不同的函数类型和规则，本章不靠偷偷复制形参来扩大语言。</p>
+<div class="walk" id="walk-54-deep-mono">
+<h3>把恒等函数换成形参，哪一步合不起来</h3>
+<p>两边都想先传 1 再传真。左边每次从方案取新实例，右边只有一个普通形参的类型。比较两次应用各自约束了哪个位置。</p>
+<p><button id="map-54-deep-mono" class="plate" type="button" data-zoom aria-label="放大插图 · 把恒等函数换成形参，哪一步合不起来"><img width="760" height="404" src="assets/images/54-walk-deep-mono.svg" alt="把恒等函数换成形参，哪一步合不起来"><span><b>图 397</b>把恒等函数换成形参，哪一步合不起来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="54-deep-mono"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-54-deep-mono">收起讲解</button></div><ol id="notes-54-deep-mono">
+<li><strong>先读绑定</strong>　左边的 A 有量词保护，每次使用时才起新名。右边只有这一份 U，要供函数体里的两次调用一起使用。</li>
+<li><strong>第一次传 1</strong>　左边取 B 到 B 的箭头，把 B 填成 Int。右边的 U 被要求接收 Int，结果先留一个 P。</li>
+<li><strong>第二次传真</strong>　左边只要处理自己的 C。右边给本次结果另起 Q 也无济于事，还得对齐同一只 U 的入口。</li>
+<li><strong>检查输入</strong>　两次要求落到同一份普通类型的参数位置，构造不同，不能合一。左边两份选择没有互相限制。</li>
+<li><strong>核对结果</strong>　一对整数和布尔值分别满足自己的要求。右边的失败只用到了输入约束，尚无须确定 P 和 Q。</li>
+</ol>
+</div></section>
 <section id="s3" data-label="54.3 合一为什么不会随意排除解"><h2>54.3 合一为什么不会随意排除解</h2>
 <p>这里的类型是有限树。叶子是变量或固定的基本类型，内部节点是箭头、元组等构造子。每轮取出一个等式，只做下面几种操作。</p>
 <ol>
@@ -100,14 +187,84 @@
 <div class="walk" id="walk-54-3">
 <h3>为什么不能给 x x 填出有限类型</h3>
 <p>把同一个 x 在表达式中的两个位置连起来。左边要能调用，右边是送进去的参数。试着把类型展开两层，注意那个一直留在里面的空位。</p>
-<p><button id="map-54-3" class="plate" type="button" data-zoom aria-label="放大插图 · 为什么不能给 x x 填出有限类型"><img width="760" height="404" src="assets/images/54-walk-3.svg" alt="为什么不能给 x x 填出有限类型"><span><b>图 389</b>为什么不能给 x x 填出有限类型<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-54-3" class="plate" type="button" data-zoom aria-label="放大插图 · 为什么不能给 x x 填出有限类型"><img width="760" height="404" src="assets/images/54-walk-3.svg" alt="为什么不能给 x x 填出有限类型"><span><b>图 398</b>为什么不能给 x x 填出有限类型<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="54-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-54-3">收起讲解</button></div><ol id="notes-54-3">
 <li><strong>同一个参数出现两次</strong>　在这层函数里只声明了一次 x。两处使用先写同一个待填类型，不能各起一个互不相干的名字。</li>
 <li><strong>按调用的要求连线</strong>　右边传进去的类型是 α，结果先记作 β。左边的 x 因此必须接收 α 并产生 β。</li>
 <li><strong>再展开最里面的 α</strong>　若把左边的要求照抄进参数位置，就要再画一层箭头。最下面仍旧留下一个 α 等待填写。</li>
 <li><strong>检查大小是否可能</strong>　箭头树比自己的参数子树至少多一个节点。现在却要求两者是同一棵树，在本章的有限类型里无法成立。</li>
 </ol>
-</div></section>
+</div>
+<h3>用三道等式把合一器走到底</h3>
+<p>让 A、B、C 代表三个尚未解出的类型，给出以下等式。乘号只构造二元组。读第一行时不必给 A 猜一种基本类型，先看两边的外形。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>(A → B) × A = (Int → C) × Int
+C = Bool</code></pre></div>
+<p>把每一步之后仍要检查的条件写出来。若同名变量在多处出现，可用相同的下划线提醒自己一起更新。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>刚做完的动作</th>
+<th>待解条件</th>
+<th>此刻已登记的替换</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分解元组</td>
+<td><code>A → B = Int → C</code>，<code>A=Int</code>，<code>C=Bool</code></td>
+<td>空</td>
+</tr>
+<tr>
+<td>分解箭头</td>
+<td><code>A=Int</code>，<code>B=C</code>，<code>A=Int</code>，<code>C=Bool</code></td>
+<td>空</td>
+</tr>
+<tr>
+<td>消去 A</td>
+<td><code>B=C</code>，<code>Int=Int</code>，<code>C=Bool</code></td>
+<td>A 为 Int</td>
+</tr>
+<tr>
+<td>消去 B</td>
+<td><code>Int=Int</code>，<code>C=Bool</code></td>
+<td>A 为 Int，B 为 C</td>
+</tr>
+<tr>
+<td>删除同式</td>
+<td><code>C=Bool</code></td>
+<td>不变</td>
+</tr>
+<tr>
+<td>消去 C</td>
+<td>空</td>
+<td>A 为 Int，B 与 C 都为 Bool</td>
+</tr>
+</tbody>
+</table></div>
+<p>倒数一步前登记着 B 为 C。最后写下 C 为 Bool 时，别漏掉回头把 B 也解成 Bool。验收时把最终结果放回第一行，左右都变成 <code>(Int → Bool) × Int</code>。若第二个元组的末项由 Int 改成 Bool，第二行的两个 A 就会收到不同的要求。完成第一次消去以后，待解表里直接出现 <code>Int=Bool</code>。这是基本类型不同造成的失败，和无限展开那种失败可以给出不同的提示。</p>
+<h3>出现检查要沿已有的替换继续走</h3>
+<p>取 <code>A=B</code>、<code>B=C → Int</code>、<code>C=A</code>。只看三张独立的纸条，每张的左边都没有直接印在右边的复合结构里。先记 A 为 B，最后一条立刻变成 C 为 B。再记 B 为 <code>C → Int</code>，最后一条就变成 <code>C=C → Int</code>，这才出现不能接受的自含。若只在录入每张纸条时查看右边的字面拼写，等到追问 A 是什么才发现自己沿环走不完。</p>
+<p>换成 <code>A=B</code>、<code>B=C</code>、<code>C=A</code> 又如何？代入以后最后只剩 <code>C=C</code>。这是两个相同的名字，可以直接删去。最终三者共用一个普通变量，完全可以取 Int，也可以取别的有限类型。故「一组等式画成图有环」不是充分的报错证据。要检查的是经过替换后，某个变量是否被严格包在自己的构造树里面。若左、右只是同一份空格，就没有任何一层额外结构。</p>
+<p>遇到失败时最好同时记下等式来自哪个表达式。若只报 Int 与 Bool 不合，读者还得逐个猜是哪个用途遇到了问题。若指出同一个形参先在左侧接收 1，又在右侧接收 true，两个要求落在同一个输入位置上，便能直接解释失败。对于经过好几次替换才出现的自含，也应保留是哪一次传参让两个变量相等、又是哪一次应用引入了外面那层箭头。这与<a href="18.html">第 18 章</a>把类型错误定位到源表达式的做法相通。</p>
+<div class="walk" id="walk-54-deep-occurs">
+<h3>自含何时才显现出来</h3>
+<p>三份等式都不直接写出一个变量包含自己。每消去一个名字，立刻把变化送到最后一份等式。对照右侧只含名字的情况。</p>
+<p><button id="map-54-deep-occurs" class="plate" type="button" data-zoom aria-label="放大插图 · 自含何时才显现出来"><img width="760" height="404" src="assets/images/54-walk-deep-occurs.svg" alt="自含何时才显现出来"><span><b>图 399</b>自含何时才显现出来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="54-deep-occurs"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-54-deep-occurs">收起讲解</button></div><ol id="notes-54-deep-occurs">
+<li><strong>读首尾等式</strong>　两组都用相同的第一和第三条。先保留最后一条的来历，准备接受前面的替换。</li>
+<li><strong>都把 A 换成 B</strong>　右边要继续查 B 的内容。仅凭现在纸上的两个字母，还不能断言会不会自含。</li>
+<li><strong>代入不同的 B</strong>　左边的 B 要等于接收 C 并产生整数的函数。右边的 B 只要求与 C 同型。</li>
+<li><strong>重新检查末式</strong>　左边整棵树要包住同一棵 C，右边只把同一个空格写了两次。</li>
+<li><strong>分别判定</strong>　发生真包含才会强迫有限树无穷展开。右边三个名字可以共用任意一个普通类型。</li>
+</ol>
+</div>
+<h3>两份最一般的答案，名字不同要紧吗</h3>
+<p>若仅有 <code>A=B</code>，把 A 改成 B 或把 B 改成 A 都能解，最后保留哪个字母可以任意选择。两份结果只差给剩下空格重新起名。若给出两者都为 Int 的答案，它也满足等式，然而再也不能只靠给未定变量补内容，把它变成两者都为 Bool 的解。前面说的「最一般」正是在问有没有保留这种继续填空的能力。</p>
+<p>可以亲手做一次替换的复合。先让 A 取 <code>B → B</code>，再让 B 取 Bool。应用到原来的 A，先得到一棵箭头树，再把两个叶子一起改成 Bool，结果为 <code>Bool → Bool</code>。倒过来，先在尚未展开的 A 上替换 B，什么都没改，随后展开 A 只得到 <code>B → B</code>。写复合符号时从右边的操作开始做，口头上先后说出的顺序和纸面符号的位置恰好相反。</p>
+<h3>只写六个等式，最后会抄几次整数型</h3>
+<p>沿一串等式依次写 <code>T0=Int</code>、<code>T1=T0 × T0</code>、<code>T2=T1 × T1</code>，直到 <code>T5=T4 × T4</code>。最后一份类型若完全展开，整数叶子的数量从 1、2、4、8、16 增到 32。再算表示元组的内部节点，第一层一个，每再加一层，先复制原来两份，再多一个新的根。于是 T5 有 31 个元组节点，总共 63 个节点。再接一条相同形式的等式，整棵树立刻变成 127 个节点。</p>
+<p>若相同子树只记一次，每个新元组只需一个节点和两条都指向前一层的边。包括整数叶子在内只用六个节点就能表示 T5。沿着第 20 章共享子树的办法，既能节约复制时的空间，也提醒我们做出现检查时可记下本次已经查过的节点。若为了打印最终答案又把每个子树重复展开，就绕不开输出本身的长度。这里展示的是一个输入长得很慢、完整展开体积却成倍增加的例子，不宜由合一能终止就断言整门语言的推导总能在线性时间完成。</p>
+</section>
 <section id="s4" data-label="54.4 let 为什么不能把所有变量都泛化"><h2>54.4 let 为什么不能把所有变量都泛化</h2>
 <p>设类型环境为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi></mrow><annotation encoding="application/x-tex">\Gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Γ</span></span></span></span>，完成当前替换后，被绑定表达式的类型为 T。可泛化的集合为</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>F</mi><mi>V</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>∖</mo><mi>F</mi><mi>V</mi><mo stretchy="false">(</mo><mi mathvariant="normal">Γ</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">FV(T)\setminus FV(\Gamma).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∖</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="mopen">(</span><span class="mord">Γ</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
@@ -115,14 +272,67 @@
 <div class="walk" id="walk-54-4">
 <h3>哪些类型可以在每次调用时重新选择</h3>
 <p>keep 收到 y，却总把外层的 x 交回。先区分输入和输出各来自哪层，再给它传一次整数和一次布尔值。比较两次调用里哪一端可以换。</p>
-<p><button id="map-54-4" class="plate" type="button" data-zoom aria-label="放大插图 · 哪些类型可以在每次调用时重新选择"><img width="760" height="404" src="assets/images/54-walk-4.svg" alt="哪些类型可以在每次调用时重新选择"><span><b>图 390</b>哪些类型可以在每次调用时重新选择<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-54-4" class="plate" type="button" data-zoom aria-label="放大插图 · 哪些类型可以在每次调用时重新选择"><img width="760" height="404" src="assets/images/54-walk-4.svg" alt="哪些类型可以在每次调用时重新选择"><span><b>图 400</b>哪些类型可以在每次调用时重新选择<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="54-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-54-4">收起讲解</button></div><ol id="notes-54-4">
 <li><strong>圈出外层的 x</strong>　只看同一次外层调用，x 已经由外面交给我们。给它的类型留一个待填的名字 α。</li>
 <li><strong>读出 keep 的箭头</strong>　内层参数 y 的类型先叫 β。函数体用的是外面的 x，所以无论传给 y 什么，输出类型都由 x 决定。</li>
 <li><strong>扣掉环境里的变量</strong>　从箭头里的两个自由类型变量出发，去掉已经在环境里出现的 α。只有 β 可以在各次使用时另选。</li>
 <li><strong>各试一种参数</strong>　第一次传整数，第二次传布尔值。两次都拿回同一个 x，不能因为输入类型有两种就让输出也任意变化。</li>
 </ol>
-</div></section><div class="trial practice workbench" id="generic" role="group" aria-labelledby="generic-heading" hidden>
+</div>
+<h3>在纸上算一遍自由变量的差集</h3>
+<p>假定环境里有三项。外层 x 对应未定类型 A，另一个固定变量 flag 对应 Bool，先前定义好的 id 有方案 <code>∀B. B → B</code>。问这份环境还牵着哪些待解的空格。x 贡献 A，Bool 不含未定变量，id 中的 B 已经由它自己的量词管住，不贡献自由变量。三份清单合并，最后只有 A。</p>
+<p>现在新增 <code>keep = lambda y. x</code>。给 y 一份新变量 C，函数体查 x 得 A，整份类型为 <code>C → A</code>。从这棵树收集到 C、A 两个候选，删掉环境的 A，只剩 C。因此存下来的方案是 <code>∀C. C → A</code>。两次使用时可以分别展开为 <code>Int → A</code> 和 <code>Bool → A</code>，结果仍然共享同一个 A。若外层这次传来整数 12，给 keep 传 0 和真都会收到 12，二元组类型为 <code>Int × Int</code>。</p>
+<p>同一个 A 一直不能泛化吗？把整个表达式写完再问。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>lambda x. let keep = lambda y. x in (keep 1, keep true)</code></pre></div>
+<p>先不考虑外部的绑定。两次返回合起来是 <code>A × A</code>，整个函数的类型为 <code>A → (A × A)</code>。到了外面，若把这一整个函数以 let 绑定，外层环境中并没有自由的 A，便可以在那一层把 A 泛化。在同一次外层调用里，返回的两个值必须同型。不同外层调用之间却可以一次传 12、一次传真。能否换一种类型，取决于究竟站在哪一层给哪个表达式起名。</p>
+<h3>先更新环境，再做减法</h3>
+<p>考虑 <code>lambda f. let t=f 0 in ...</code>。给 f 的形参类型记 U，给调用结果记 V。推导 <code>f 0</code> 得到 <code>U=Int → V</code>。若立刻用旧环境的自由变量 U 去减 t 类型里的 V，会发现两个字母不同，于是错误地允许 t 的 V 在每个使用处随意重选。可 t 恰是这次调用已经交回的同一份结果。</p>
+<p>把替换送进环境再看。环境中 f 已变成 <code>Int → V</code>，自由变量恰好是 V。t 的候选也只有 V，做差后一个都不剩。若接下来的表达式要求 t 同时能给整数加法和布尔条件使用，就会在同一个 V 上发生 Int 与 Bool 的冲突。这也是合一完成以后，替换必须同时传给当前表达式和环境的原因。</p>
+<div class="walk" id="walk-54-deep-env">
+<h3>在做差以前先把环境改对</h3>
+<p>看 f 接收整数零后交回的 t。左列跟踪外层形参，右列跟踪本次短名字，最后对比环境更新前后能否把 V 当作可重新选择的类型。</p>
+<p><button id="map-54-deep-env" class="plate" type="button" data-zoom aria-label="放大插图 · 在做差以前先把环境改对"><img width="760" height="404" src="assets/images/54-walk-deep-env.svg" alt="在做差以前先把环境改对"><span><b>图 401</b>在做差以前先把环境改对<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="54-deep-env"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-54-deep-env">收起讲解</button></div><ol id="notes-54-deep-env">
+<li><strong>先留两格</strong>　外层函数进门时只知道 f 的类型是 U。给 t 的结果临时起一个没有用过的名字 V。</li>
+<li><strong>检查 f 的调用</strong>　实参零是整数，返回值要放入 t。f 的输出位置与 t 现在应是同一个类型。</li>
+<li><strong>把约束送回环境</strong>　不要再拿旧 U 的字面名字来做比较。f 的完整类型中已经有一处 V。</li>
+<li><strong>找自由变量</strong>　整数型不含待填空格。箭头右边的 V 和 t 的 V 属于同一个未定类型。</li>
+<li><strong>减去环境已有项</strong>　本地候选只有 V，去掉外层已经占用的 V 后为空。每次使用 t 都要遵守同一份类型。</li>
+</ol>
+</div>
+<h3>把各步连成一次完整推导</h3>
+<p>用一段新表达式检查规则是否能接起来。给整数常量固定类型 Int，给 true 固定类型 Bool，二元组分别推导两个成员。其他四种结构都用前面做过的动作。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>let apply = lambda f. lambda x. f x in
+let id = lambda u. u in
+    (apply id 1, apply id true)</code></pre></div>
+<p>最外层先求绑定右侧。令 f 为 F，x 为 X，应用返回 Y，解得 F 为 <code>X → Y</code>。先封闭内层得到 <code>X → Y</code>，再封闭外层，得到 <code>(X → Y) → X → Y</code>。环境里没有自由的 X、Y，两个都允许泛化。推导 id 同理，唯一的未知 U 允许泛化。现在两份方案已可存进环境，才开始推导二元组。</p>
+<p>第一项从 apply 取 <code>(A → B) → A → B</code>，从 id 取 <code>C → C</code>。要把 id 交给 apply，先令 <code>A → B = C → C</code>，得到 A 与 B 都是 C。剩下等着收参数的结果是 <code>C → C</code>，喂入整数 1 就填 C 为 Int。第二项重复相同操作，但开头三份新空格要换成 D、E、F₁。用真填入以后它们都取 Bool，与第一项毫无冲突。</p>
+<p>顺着这个例子可以读出一套递归处理次序。遇到变量，从环境取方案，只给量词绑定的部分换新名。遇到函数，先给形参一份普通新类型，再进扩充后的环境推函数体，用已求出的替换更新形参类型以后合成箭头。遇到应用，先推函数部分，用得到的替换更新环境再推实参，给输出新名，合一相应箭头。遇到 let，先推右侧，更新环境，做差泛化，最后扩充环境去推后面的正文。这段次序针对没有递归定义的这门小语言，不能擅自在求右侧时就允许一个未完成的名字任意实例化自己。</p>
+<h3>把同一个二次应用函数交给它自己</h3>
+<p>现在有足够的材料处理一个乍看像无限递归的表达式。把 54.2 中推过的 twice 用 let 绑定，在后面求 <code>twice twice</code>。暂把从 T 到 T 的函数类型简写为 F(T)。于是 twice 的普通类型可以写成从 F(T) 到 F(T)。这里的 F 只是帮助看清括号的缩写，不是一种新的基本类型。</p>
+<p>先圈出作为实参的那一次。由于 let 已经把 T 泛化，外面当函数用的 twice 可以取 <code>F(A) → F(A)</code>，里面当参数用的 twice 可以独立取 <code>F(B) → F(B)</code>。要使当参数的整份类型符合外面的输入，只需解 <code>F(A) = F(B) → F(B)</code>。把等号左边展开成 <code>A → A</code>，对齐两个入口和两个出口，得到两次相同的要求 <code>A=F(B)</code>。右边只用到 B，不含 A，出现检查通过。</p>
+<p>最后的结果取外面那份箭头的右边 F(A)，代入得 <code>F(B) → F(B)</code>。把缩写全去掉，就是 <code>(B → B) → (B → B)</code>。它和原先 twice 的类型形状相同。能不能据此断言两者做同一件事？拿整数加一的 inc 和输入 3 试一试。原先 twice 接 inc 再收 3，做两步，得到 5。现在先算 <code>twice twice</code>，实际上得到一个把 twice 连用两次的函数。把 inc 交给它，里面第一次把加一变成加二，第二次把加二变成加四。最后交入 3，得到 7。类型相同只保证这批输入都能交进去，并且结果都是整数。</p>
+<p>若外面的表达式改成 <code>lambda t. t t</code>，再打算把 twice 当作实参传来，形参 t 在函数体里没有两份供我们分别用 A 和 B 实例化的方案。函数体自己先要求一份普通类型等于以它自己作参数的箭头，已经不能通过。这个对照与本章开头的恒等函数实验合在一起，能检验两件不同的本领，既要看出哪些空格可以独立起名，也要在选定以后把同一个空格的每次出现都填成同一棵树。</p>
+<div class="walk" id="walk-54-deep-twice">
+<h3>同样的函数类型会把 3 变成几</h3>
+<p>两边都接收整数加一，再接收三。用小圆点逐步记录整数值。左边只把加一连用两次，右边先把连用两次这一动作再做两次。</p>
+<p><button id="map-54-deep-twice" class="plate" type="button" data-zoom aria-label="放大插图 · 同样的函数类型会把 3 变成几"><img width="760" height="404" src="assets/images/54-walk-deep-twice.svg" alt="同样的函数类型会把 3 变成几"><span><b>图 402</b>同样的函数类型会把 3 变成几<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="54-deep-twice"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-54-deep-twice">收起讲解</button></div><ol id="notes-54-deep-twice">
+<li><strong>两边都输入 3</strong>　先把两份实参放在各自起点。两边推导出的类型都允许整数加一作输入。</li>
+<li><strong>第一次加一</strong>　每条连线只表示一次加一。两边的第一步尚不能区分做的事情。</li>
+<li><strong>第二次加一</strong>　一次 twice 把加一变成加二。左边的两步已做完，右边还要再用一次这个加二。</li>
+<li><strong>右边再加一</strong>　第二次使用加二的过程刚走完第一步。别把第一次得到的五误当作整个右边的答案。</li>
+<li><strong>再加一次</strong>　右边实际完成四次加一。两份返回值同为整数，函数类型本身没有承诺把加法做几次。</li>
+</ol>
+</div>
+<h3>推导出了类型，能否保证运行一定结束</h3>
+<p>再回头看合一的终止证明。那里变小的是尚待处理的等式中不同变量的数量，以及这些等式里类型树的总体积。程序运行起来以后，机器并不在维护这两个计数。要证明某个执行会停止，得为执行本身另找随每一步推进而下降的量，或用其他适合这门语言的论证。即使以后为语言增添一个递归定义，简单的自调用也可能有一致的输入输出类型，却始终不把结果交回来。不能把约束求解的有限步数当作目标程序的时间上界。</p>
+<h3>为什么增加可修改的盒子会动摇这套办法</h3>
+<p>暂时越出纯语言，想象有三件新操作，分别创建一个装某类型的可修改盒子、写入、读出。若一个盒子的元素类型固定为 T，写入就要给 T，取出就得到 T。考虑先把恒等函数存入一个新盒子 cell，然后在一处把盒里的函数换成整数加一，另一处又取出来应用到 true。</p>
+<p>若错误地把这个已经创建的同一盒子登记成「每次可选一种 A，盒里装 <code>A → A</code>」，写入处会选 Int，允许放入整数加一。读取处会另选 Bool，断言拿到的是布尔到布尔的函数。运行时只有一个盒子，后一次真正取得的却是整数加一。类型推导批准了把布尔值交给整数加法的程序。问题出在两次独立选择背后共享了会变化的存储。</p>
+<p>一种保守的处理是对可能创建共享可变状态的绑定限制泛化，保留同一个未定变量。写入整数函数以后，读取就仍须按整数函数检查。若改成定义一个每次调用都创建新盒子的函数，两次真正独立的创建才有机会各自持有不同类型的内容。具体语言还会细分哪些形式允许泛化。不能只看右侧的静态箭头长相，就假定两次使用一定拿到两份独立的存储。</p>
+</section><div class="trial practice workbench" id="generic" role="group" aria-labelledby="generic-heading" hidden>
   <h3 id="generic-heading">第二次使用，哪些空格能重填？</h3>
   <div class="bench-setup"></div>
   <div class="bench-picture"></div>
@@ -142,6 +352,42 @@
 <p>一种办法是按具体类型生成专门版本，整数用整数寄存器，较大的记录按约定传递。容易优化，编译时间和代码体积可能增加。另一种办法是统一装箱，用相同大小的引用传递，通用代码可以共享，还要付出分配、间接读取与回收的代价。若需要比较或打印等随类型改变的操作，可以额外传入一张操作表。第 52 章里跟着对象走的方法表，在这里换成了跟着类型实参走的能力。</p>
 <p>C 的 <code>void *</code> 可以统一携带许多对象指针，却不会自动证明“返回值与输入类型相同”。这个关系由类型检查或程序员约定保证。重载又有不同问题，整型加法和浮点加法要根据类型选择不同实现，光有一个 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>→</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha\to\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> 的形状并不能决定调用哪条加法。</p>
 <p>从这里回到<a href="52.html">第 52 章的方法表</a>。假设通用代码除了传递两个值还要比较它们。即使已经证明两个值同型，仍须说明具体的比较规则。若调用者选定一种类型后把相应比较函数随同传入，通用代码就能按约定查到一个具体入口。这一步解决的是如何执行，前面的合一负责检查形参与实参能否配得上。</p>
+<h3>用 C 写出三种恒等入口和一份带比较器的通用代码</h3>
+<p>下面回到实际机器的表示问题。C 本身没有本章上面那套 let 推导。这里手工写出两个具体类型的恒等函数，再给对象指针写一个共用入口。最后给 first 额外传入一个比较操作。约定两个地址都指向仍存活、按约定类型对齐且可读的对象，比较器与实际类型相符。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">id_i</span><span class="hljs-params">(<span class="hljs-type">int</span> x)</span> { <span class="hljs-keyword">return</span> x; }
+<span class="hljs-type">_Bool</span> <span class="hljs-title function_">id_b</span><span class="hljs-params">(<span class="hljs-type">_Bool</span> b)</span> { <span class="hljs-keyword">return</span> b; }
+<span class="hljs-type">void</span> *<span class="hljs-title function_">id_box</span><span class="hljs-params">(<span class="hljs-type">void</span> *p)</span> { <span class="hljs-keyword">return</span> p; }
+
+<span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">less_i</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">void</span> *a, <span class="hljs-type">const</span> <span class="hljs-type">void</span> *b)</span> {
+    <span class="hljs-keyword">return</span> *(<span class="hljs-type">const</span> <span class="hljs-type">int</span> *)a &lt; *(<span class="hljs-type">const</span> <span class="hljs-type">int</span> *)b;
+}
+<span class="hljs-keyword">typedef</span> <span class="hljs-title function_">int</span> <span class="hljs-params">(*Less)</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">void</span> *, <span class="hljs-type">const</span> <span class="hljs-type">void</span> *)</span>;
+<span class="hljs-type">const</span> <span class="hljs-type">void</span> *<span class="hljs-title function_">first</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">void</span> *x, <span class="hljs-type">const</span> <span class="hljs-type">void</span> *y, Less less)</span> {
+    <span class="hljs-keyword">return</span> less(y,x) ? y : x;
+}
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> {
+    <span class="hljs-type">int</span> x=<span class="hljs-number">7</span>, y=<span class="hljs-number">4</span>;
+    <span class="hljs-type">const</span> <span class="hljs-type">int</span> *r=first(&amp;x,&amp;y,less_i);
+    <span class="hljs-keyword">return</span> *r != <span class="hljs-number">4</span> || id_i(x)!=<span class="hljs-number">7</span> || !id_b(<span class="hljs-number">1</span>) || id_box(&amp;y)!=&amp;y;
+}</code></pre></div>
+<p>顺一遍调用。x、y 的地址由两个不同的局部对象提供，first 不知道哪份地址排在前面就表示对象里的数更小。它把 y 的地址先交给 less_i，x 的地址后交给它。比较器按整数读取 4 和 7，得到真，故返回 y 的地址。若二者相等，严格小于为假，返回 x 的地址。这个约定连平局时选哪份对象也决定了。id_box 只是转交现成的对象地址，这个例子并没有为每个整数额外分配堆对象。</p>
+<p>把程序存为 <code>poly.c</code>。下面一份 IR 用来运行核对，另一份便于看简化后的函数接口。使用本机 LLVM 18.1.8，本次 int 为三十二位。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang -O0 -S -emit-llvm poly.c -o check.ll
+lli check.ll
+<span class="hljs-built_in">echo</span> $?
+clang -O1 -fno-discard-value-names -S -emit-llvm poly.c -o poly.ll</code></pre></div>
+<p>这次退出码为零。依次摘出 poly.ll 里前三个入口的返回操作，便可看见具体返回类型的区别。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%x</span>
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%b</span>
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%p</span></code></pre></div>
+<p>再看 first，它的两个对象参数和比较函数地址在 IR 中都以 ptr 传递。可执行的比较方式从哪儿来？沿着 %less 找到这一次间接调用，实测主体如下。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>  <span class="hljs-variable">%call</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">tail</span> <span class="hljs-keyword">call</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%less</span>(<span class="hljs-type">ptr</span> noundef <span class="hljs-variable">%y</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> noundef <span class="hljs-variable">%x</span>) <span class="hljs-variable">#2</span>
+  <span class="hljs-variable">%tobool.not</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">eq</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%call</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span>
+  <span class="hljs-variable">%cond</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">select</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%tobool.not</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%x</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%y</span>
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%cond</span></code></pre></div>
+<p>比较器返回 C 的 int，接着检查它是否为零。为零时选 x，否则选 y，恰与前面的平局约定一致。若在 C 中误把一只布尔对象的地址也塞进来，单看两个 <code>const void *</code> 参数并不会把「必须都是 int 对象」这个具体前提写在接口上。不要真的用错误的比较器去读。让上层类型系统先证明对应关系，再选择这样的低层表示，才有理由相信这次按整数读取是合法的。</p>
+<p>这里的多个具体入口是我们手工提供的选择，不能从三行返回指令推断 LLVM 会自动把任意语言的多态函数复制成三份。若通用操作根本不看内容，只负责转交一个已经装好的引用，共享入口就很简单。若还要计算大小、比较、复制或销毁具体元素，调用约定里还要有相应的布局或操作信息，或者直接为具体类型生成专门代码。这与<a href="39.html">第 39 章</a>内联以后才能看清某个调用点的具体输入有相似之处，保留多少信息会改变后面能做的优化。</p>
 </section>
 <section id="s6" data-label="练习"><h2>练习</h2>
 <ol>
@@ -149,6 +395,12 @@
 <li>合一 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>→</mo><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></mrow><annotation encoding="application/x-tex">\alpha\to\mathrm{Int}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathrm">Int</span></span></span></span></span> 和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow><mo>→</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">\mathrm{Bool}\to\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathrm">Bool</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span>，写出替换。</li>
 <li>推导 <code>lambda f. lambda g. lambda x. f (g x)</code>。若 g 是整数到布尔，f 是布尔到整数，组合后是什么类型？</li>
 <li>提高。上面证明了合一的最一般性，是否已经证明完整 let 语言的主类型定理？</li>
+<li>分别给 <code>f x y</code> 和 <code>f (x,y)</code> 写出对 f 的要求，已知 x 为整数、y 为布尔、结果为整数。两份类型能否直接合一？</li>
+<li>比较 <code>let id=lambda x. x in id id</code> 与 <code>lambda x. x x</code>。前者给两次使用各分配什么类型？后者最先在哪条等式失败？</li>
+<li>解 <code>A=B → C</code>、<code>B=D</code>、<code>D=Int</code>、<code>C=Bool</code>。若最后一条换成 <code>C=A</code> 呢？</li>
+<li>外层有 x 为 A，定义 <code>let keep=lambda y. x in (keep 3,keep false)</code>。求整个二元组的类型。若外面再包一层 <code>lambda x</code> 并在空环境将整个函数绑定，能泛化谁？</li>
+<li>推导 <code>lambda f. let t=f 0 in (t,t)</code>。若误给 t 两份互不相关的实例，所声称的结果会多允许怎样的类型？</li>
+<li>比较器只在第二份对象严格更小时选第二份。取两个不同的 int 对象都存 7，first 返回哪个地址？给出一项只检查返回数值会漏掉的错误。</li>
 </ol>
 <details>
 <summary>参考推导</summary>
@@ -157,6 +409,12 @@
 <li>分解箭头，得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></mrow><annotation encoding="application/x-tex">\alpha=\mathrm{Bool}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathrm">Bool</span></span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></mrow><annotation encoding="application/x-tex">\beta=\mathrm{Int}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathrm">Int</span></span></span></span></span>。代回后都是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow><mo>→</mo><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></mrow><annotation encoding="application/x-tex">\mathrm{Bool}\to\mathrm{Int}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord"><span class="mord mathrm">Bool</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathrm">Int</span></span></span></span></span>。</li>
 <li>x 取 A，g 取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A\to B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span></span>，f 取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>→</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">B\to C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span></span></span></span>。按参数次序写成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>B</mi><mo>→</mo><mi>C</mi><mo stretchy="false">)</mo><mo>→</mo><mo stretchy="false">(</mo><mi>A</mi><mo>→</mo><mi>B</mi><mo stretchy="false">)</mo><mo>→</mo><mi>A</mi><mo>→</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">(B\to C)\to(A\to B)\to A\to C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span></span></span></span>，箭头右结合。给定的两个函数合成后为整数到整数。</li>
 <li>还没有。合一只解决已给出的等式。完整证明还要对表达式结构归纳，证明约束的生成、替换对环境的作用以及每次泛化和实例化都正确且足够一般。</li>
+<li>第一式先把 x 交给 f，需交回 <code>Bool → Int</code>，所以 f 为 <code>Int → (Bool → Int)</code>。第二式一次交一对，要求 <code>(Int × Bool) → Int</code>。分解最外层箭头时输入位置分别为 Int 和元组，构造不同，不能直接合一。可以另写一个接收两项再组对调用的函数来适配。</li>
+<li>第一式给左边 <code>A → A</code>，右边 <code>B → B</code>。传参要求 A 为 <code>B → B</code>，应用结果也为 <code>B → B</code>，没有自含。第二式只给 x 一份 U，设应用结果 V，则要求 <code>U=U → V</code>，在箭头的参数位置找到 U 自己，出现检查失败。</li>
+<li>先把 A 记为从 B 到 C，再令 B 与 D 共用一格，D 取 Int，C 取 Bool。得到 A 为 <code>Int → Bool</code>，B 与 D 同为 Int。改末式后 C 要等于 <code>Int → C</code>，只能通过不断扩大自身才能满足，有限类型下无解。</li>
+<li>keep 的输入可分别取 Int 与 Bool，输出固定由外层 A 决定，整体为 <code>A × A</code>。再封闭 x，得到 <code>A → (A × A)</code>。若绑定这个完整函数时外面没有自由的 A，就能加上对 A 的量词。两次调用可选不同 A，一次结果里的两格仍共享同一个 A。</li>
+<li>给 f 初始类型 U，应用结果 V，解出 <code>U=Int → V</code>。更新后的环境含 V，所以 t 仍为普通的 V。整体为 <code>(Int → V) → (V × V)</code>。若错误地给两处 t 独立实例，就可能声称同一次求出的 t 在左边是整数、右边是布尔，得到不可能的混合对。</li>
+<li>less_i 读取第二个 7 与第一个 7，严格小于为假，返回 x 的地址。若把比较改成小于等于，会在平局时交出 y 的地址。两处读出的数仍是 7，唯有检查指针是否等于第一份对象的地址，或以后分别修改原对象再观察，才能发现选择不同。</li>
 </ol>
 </details>
 <p><strong>来源与进一步阅读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC16%E7%AB%A0-%E5%A4%9A%E6%80%81%E7%B1%BB%E5%9E%8B.md">虎书第 16 章</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch6.md">龙书第 6 章</a>。主类型方案的历史与完整理论见 Damas 与 Milner 的 <a href="https://doi.org/10.1145/582153.582176">Principal Type-Schemes for Functional Programs（1982）</a>。</p>

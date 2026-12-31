@@ -29,7 +29,7 @@
     <div class="chapter-head"><a href="index.html#p9"><i data-i="back" aria-hidden="true"></i>第九篇　高级语言与运行时系统</a>
     <h1><span>第 52 章</span>面向对象语言的实现</h1>
     <p>一份调用代码怎样选中多个方法？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a class="lab-link" href="#dispatch"><i data-i="list" aria-hidden="true"></i>动手练习</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"52-3","title":"调用前为什么要把指针减去 24","steps":[["标出完整对象","起点 1000","完整对象和左基类子对象从同一处起步。右基类占用对象的另一部分，有自己的起始位置。"],["把右侧交给调用者","1000 + 24 = 1024","接收右基类的代码拿到的是 1024。它可以照自己的布局取方法表，不能把这个数直接当成完整对象的起点。"],["先到调整入口","接收者仍是 1024","表项选中了一个负责修正地址的短入口。即使已经找对方法，还要把接收者换到方法所需的基准。"],["把起点调回来","1024 − 24 = 1000","把修正后的 1000 交给覆盖实现。对象本身没有搬家，改变的只是用来访问它的指针。"]],"frames":[[["text",83,23,"起点 1000",16,"muted"],["text",267,23,"偏移 24 处是 1024",16,"muted"],["box",108,71,186,52,"左基类子对象",true],["box",295,71,180,52,"右基类子对象",false],["text",200,313,"两个起点属于同一对象",16,"teal"]],[["text",83,23,"起点 1000",16,"muted"],["text",267,23,"偏移 24 处是 1024",16,"muted"],["box",108,71,186,52,"左基类子对象",false],["box",295,71,180,52,"右基类子对象",true],["arrow",295,99,295,133,true],["box",295,161,176,50,"右侧接收者 1024",true],["text",200,313,"从完整对象转到右侧",16,"teal"]],[["text",83,23,"起点 1000",16,"muted"],["text",267,23,"偏移 24 处是 1024",16,"muted"],["box",108,71,186,52,"左基类子对象",false],["box",295,71,180,52,"右基类子对象",false],["arrow",295,99,295,133,false],["box",295,161,176,50,"右侧接收者 1024",false],["arrow",295,188,295,224,true],["box",295,251,176,48,"调整入口  减 24",true],["text",200,313,"查表得到调整入口",16,"teal"]],[["text",83,23,"起点 1000",16,"muted"],["text",267,23,"偏移 24 处是 1024",16,"muted"],["box",108,71,186,52,"左基类子对象",false],["box",295,71,180,52,"右基类子对象",false],["arrow",295,99,295,133,false],["box",295,161,176,50,"右侧接收者 1024",false],["arrow",295,188,295,224,false],["box",295,251,176,48,"调整入口  减 24",false],["arrow",204,251,176,251,true],["box",93,251,159,48,"方法接收 1000",true],["arrow",93,224,93,100,true,true],["text",200,313,"修正接收者，指回完整对象起点",16,"teal"]]]},{"id":"52-4","title":"一次遍历怎样把类家族变成区间","steps":[["给根编号","Shape 得到 0","从零开始编号。每个类都只访问一次。现在只知道根的起点，还不知道整棵树会占多少个编号。"],["进入 Disk","左端点为 1","访问根的第一个孩子，把它的编号记作家族区间的起点。先别急着访问旁边的 Box。"],["先走完后代","Ring 得到 2","Ring 是 Disk 的孩子。它没有更多后代，回到 Disk 也没有别的孩子，所以区间右端已经确定为 2。"],["再回到根走另一支","Disk 家族是 [1,2]","Box 是 Shape 的另一个孩子，编号为 3，落在区间外。只有固定的单继承树才有这里用到的连续性保证。"]],"frames":[[["box",200,37,145,51,"0   Shape",true],["box",77.75,284,77.5,33,"0",false,16],["box",159.25,284,77.5,33,"",false,16],["box",240.75,284,77.5,33,"",false,16],["box",322.25,284,77.5,33,"",false,16],["text",200,322,"先走根",16,"teal"]],[["box",200,37,145,51,"0   Shape",false],["arrow",169,65,118,108],["box",98,136,139,50,"1   Disk",true],["box",77.75,284,77.5,33,"0",false,16],["box",159.25,284,77.5,33,"1",true,16],["box",240.75,284,77.5,33,"",false,16],["box",322.25,284,77.5,33,"",false,16],["text",200,322,"打开 Disk 的区间",16,"teal"]],[["box",200,37,145,51,"0   Shape",false],["arrow",169,65,118,108],["box",98,136,139,50,"1   Disk",true],["arrow",98,163,98,191,true],["box",98,219,139,50,"2   Ring",true],["box",77.75,284,77.5,33,"0",false,16],["box",159.25,284,77.5,33,"1",true,16],["box",240.75,284,77.5,33,"2",true,16],["box",322.25,284,77.5,33,"",false,16],["text",200,322,"离开 Disk 前最后一个编号是 2",16,"teal"]],[["box",200,37,145,51,"0   Shape",false],["arrow",169,65,118,108],["box",98,136,139,50,"1   Disk",true],["arrow",98,163,98,191,true],["box",98,219,139,50,"2   Ring",true],["arrow",231,65,282,108],["box",302,136,139,50,"3   Box"],["text",302,215,"3 大于 2",17,"muted"],["box",77.75,284,77.5,33,"0",false,16],["box",159.25,284,77.5,33,"1",true,16],["box",240.75,284,77.5,33,"2",true,16],["box",322.25,284,77.5,33,"3",false,16],["text",200,322,"1 和 2 在区间内，0 和 3 在外",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-52-3"><i data-i="list" aria-hidden="true"></i>调用前为什么要把指针减去 24</a><a href="#walk-52-4"><i data-i="list" aria-hidden="true"></i>一次遍历怎样把类家族变成区间</a></details>
+    <script id="walk-data" type="application/json">[{"id":"52-deep-receivers","title":"第三次调用能否沿用上次的十五","steps":[["先调用 a","普通表返回 3","接收者只有重量字段要读，普通表把调用送给 base_score。先记下三。"],["再调用 b","圆表返回 15","重量虽同为三，方法还读到半径五。把这次的十五加入三，累计十八。"],["把 c 的表交来","仍是圆表","第三次查到的函数入口没有变。先不填答案，手指移回本行看看换了哪一份对象。"],["随 c 进入方法","2 乘 7 等于 14","照旧入口重新读取接收者，得到的两个数字都不同。右栏只能填十四，不能沿用十五。"],["把三次结果相加","最后得到 32","按下标顺序把三、十五、十四累加。若复用的是上次的返回值，这里就会多出一。"]],"frames":[[["text",68,23,"接收者",16],["text",203,23,"方法表",16],["text",336,23,"得分",16],["box",68,70,102,42,"a   3",true,16],["arrow",121,70,150,70,true],["box",203,70,101,42,"普通表",true,16],["arrow",256,70,290,70,true],["box",336,70,87,42,3,true,17],["line",22,256,378,256,false,true],["text",200,297,"先记下 3",17,"accent"]],[["text",68,23,"接收者",16],["text",203,23,"方法表",16],["text",336,23,"得分",16],["box",68,70,102,42,"a   3",false,16],["arrow",121,70,150,70,false],["box",203,70,101,42,"普通表",false,16],["arrow",256,70,290,70,false],["box",336,70,87,42,3,false,17],["box",68,143,102,42,"b   3,5",true,16],["arrow",121,143,150,143,true],["box",203,143,101,42,"圆表",true,16],["arrow",256,143,290,143,true],["box",336,143,87,42,15,true,17],["line",22,256,378,256,false,true],["text",200,297,"小计 18",17,"accent"]],[["text",68,23,"接收者",16],["text",203,23,"方法表",16],["text",336,23,"得分",16],["box",68,70,102,42,"a   3",false,16],["arrow",121,70,150,70,false],["box",203,70,101,42,"普通表",false,16],["arrow",256,70,290,70,false],["box",336,70,87,42,3,false,17],["box",68,143,102,42,"b   3,5",false,16],["arrow",121,143,150,143,false],["box",203,143,101,42,"圆表",false,16],["arrow",256,143,290,143,false],["box",336,143,87,42,15,false,17],["box",68,216,102,42,"c   2,7",true,16],["arrow",121,216,150,216,true],["box",203,216,101,42,"圆表",true,16],["line",22,256,378,256,false,true],["text",200,297,"还得读 c 的字段",17,"accent"]],[["text",68,23,"接收者",16],["text",203,23,"方法表",16],["text",336,23,"得分",16],["box",68,70,102,42,"a   3",false,16],["arrow",121,70,150,70,false],["box",203,70,101,42,"普通表",false,16],["arrow",256,70,290,70,false],["box",336,70,87,42,3,false,17],["box",68,143,102,42,"b   3,5",false,16],["arrow",121,143,150,143,false],["box",203,143,101,42,"圆表",false,16],["arrow",256,143,290,143,false],["box",336,143,87,42,15,false,17],["box",68,216,102,42,"c   2,7",true,16],["arrow",121,216,150,216,false],["box",203,216,101,42,"圆表",false,16],["arrow",256,216,290,216,true],["box",336,216,87,42,14,true,17],["line",22,256,378,256,false,true],["text",200,297,"第三次得 14",17,"accent"]],[["text",68,23,"接收者",16],["text",203,23,"方法表",16],["text",336,23,"得分",16],["box",68,70,102,42,"a   3",false,16],["arrow",121,70,150,70,false],["box",203,70,101,42,"普通表",false,16],["arrow",256,70,290,70,false],["box",336,70,87,42,3,true,17],["box",68,143,102,42,"b   3,5",false,16],["arrow",121,143,150,143,false],["box",203,143,101,42,"圆表",false,16],["arrow",256,143,290,143,false],["box",336,143,87,42,15,true,17],["box",68,216,102,42,"c   2,7",false,16],["arrow",121,216,150,216,false],["box",203,216,101,42,"圆表",false,16],["arrow",256,216,290,216,false],["box",336,216,87,42,14,true,17],["line",22,256,378,256,false,true],["text",200,297,"3 + 15 + 14 = 32",17,"accent"]]]},{"id":"52-deep-slot","title":"旧调用者只认识八字节的偏移","steps":[["定下父类约定","槽一给 draw","表头从零开始，下一格在偏移八。旧调用者把这个偏移写进取入口的指令。"],["让子类重写","只换零号槽","子类换了计算分数的方法。绘图入口仍留在原处，原调用者取得的是预期的 draw。"],["试在前面插入","偏移八落到 score","把新方法塞在最前面，后两项整体下移。旧调用者还在原来的格子里取，误进计分方法。"],["把扩展放到末尾","偏移八重新指向 draw","恢复旧槽意义，把新方法放到后面。旧调用者不需要知道是否还有第三格。"]],"frames":[[["text",33,23,"偏移",15],["text",128,23,"父类",16],["text",306,23,"子类",16],["text",33,75,0,16],["box",128,75,121,44,"score",false,17],["text",33,148,8,16],["box",128,148,121,44,"draw",true,17],["text",33,221,16,16],["line",17,260,383,260,false,true],["text",200,300,"一号槽在偏移 8",17,"accent"]],[["text",33,23,"偏移",15],["text",128,23,"父类",16],["text",306,23,"子类",16],["text",33,75,0,16],["box",128,75,121,44,"score",false,17],["box",306,75,137,44,"新 score",false,16],["text",33,148,8,16],["box",128,148,121,44,"draw",true,17],["box",306,148,137,44,"draw",true,16],["text",33,221,16,16],["arrow",191,148,235,148,true],["line",17,260,383,260,false,true],["text",200,300,"只重写 score",17,"accent"]],[["text",33,23,"偏移",15],["text",128,23,"父类",16],["text",306,23,"子类",16],["text",33,75,0,16],["box",128,75,121,44,"score",false,17],["box",306,75,137,44,"scale",false,16],["text",33,148,8,16],["box",128,148,121,44,"draw",true,17],["box",306,148,137,44,"新 score",true,16],["text",33,221,16,16],["box",306,221,137,44,"draw",false,16],["arrow",191,148,235,148,true],["line",17,260,383,260,false,true],["text",200,300,"插到开头会错取入口",17,"accent"]],[["text",33,23,"偏移",15],["text",128,23,"父类",16],["text",306,23,"子类",16],["text",33,75,0,16],["box",128,75,121,44,"score",false,17],["box",306,75,137,44,"新 score",false,16],["text",33,148,8,16],["box",128,148,121,44,"draw",true,17],["box",306,148,137,44,"draw",true,16],["text",33,221,16,16],["box",306,221,137,44,"scale",true,16],["arrow",191,148,235,148,true],["line",17,260,383,260,false,true],["text",200,300,"在后面扩展保持旧约定",17,"accent"]]]},{"id":"52-deep-shared","title":"同一字段要从哪个地址起算","steps":[["先定正确位置","1000 加 40 得 1040","拿完整对象起点作参照，先求出编号应在的位置。下面各路都要回到这一处。"],["拿到右侧子对象","入口交来 1024","从右侧进入时起点已向后偏了二十四。先把这个数写到每份试算的开头。"],["不修正","去到 1064","拿右侧起点就加四十，比正确地址晚了二十四。方法入口对了也无法补回这个差。"],["只调整一次","退到 1000，再到 1040","把需要的二十四减去一次，恢复成共同实现要求的基准，最终读数位置才正确。"],["重复调整","去到 1016","再多减一次会从九百七十六开始算。应该退多少次要依据进入时和实现所需的两种视角。"]],"frames":[[["box",200,33,314,41,"基准   1000 + 40 = 1040",true,17]],[["box",200,33,314,41,"基准   1000 + 40 = 1040",false,17],["text",57,88,"右侧",15],["text",199,88,"调整后",15],["text",342,88,"加 40",15],["box",57,134,89,40,"1024",true,17],["box",57,209,89,40,"1024",true,17],["box",57,284,89,40,"1024",true,17]],[["box",200,33,314,41,"基准   1000 + 40 = 1040",false,17],["text",57,88,"右侧",15],["text",199,88,"调整后",15],["text",342,88,"加 40",15],["box",57,134,89,40,"1024",false,17],["arrow",104,134,151,134,true],["box",199,134,91,40,1024,true,17],["arrow",246,134,294,134,true],["box",342,134,91,40,1064,true,17],["box",57,209,89,40,"1024",false,17],["box",57,284,89,40,"1024",false,17]],[["box",200,33,314,41,"基准   1000 + 40 = 1040",false,17],["text",57,88,"右侧",15],["text",199,88,"调整后",15],["text",342,88,"加 40",15],["box",57,134,89,40,"1024",false,17],["arrow",104,134,151,134,false],["box",199,134,91,40,1024,false,17],["arrow",246,134,294,134,false],["box",342,134,91,40,1064,false,17],["box",57,209,89,40,"1024",false,17],["arrow",104,209,151,209,true],["box",199,209,91,40,1000,true,17],["arrow",246,209,294,209,true],["box",342,209,91,40,1040,true,17],["box",57,284,89,40,"1024",false,17]],[["box",200,33,314,41,"基准   1000 + 40 = 1040",false,17],["text",57,88,"右侧",15],["text",199,88,"调整后",15],["text",342,88,"加 40",15],["box",57,134,89,40,"1024",false,17],["arrow",104,134,151,134,false],["box",199,134,91,40,1024,false,17],["arrow",246,134,294,134,false],["box",342,134,91,40,1064,false,17],["box",57,209,89,40,"1024",false,17],["arrow",104,209,151,209,false],["box",199,209,91,40,1000,false,17],["arrow",246,209,294,209,false],["box",342,209,91,40,1040,false,17],["box",57,284,89,40,"1024",false,17],["arrow",104,284,151,284,true],["box",199,284,91,40,976,true,17],["arrow",246,284,294,284,true],["box",342,284,91,40,1016,true,17]]]},{"id":"52-3","title":"调用前为什么要把指针减去 24","steps":[["标出完整对象","起点 1000","完整对象和左基类子对象从同一处起步。右基类占用对象的另一部分，有自己的起始位置。"],["把右侧交给调用者","1000 + 24 = 1024","接收右基类的代码拿到的是 1024。它可以照自己的布局取方法表，不能把这个数直接当成完整对象的起点。"],["先到调整入口","接收者仍是 1024","表项选中了一个负责修正地址的短入口。即使已经找对方法，还要把接收者换到方法所需的基准。"],["把起点调回来","1024 − 24 = 1000","把修正后的 1000 交给覆盖实现。对象本身没有搬家，改变的只是用来访问它的指针。"]],"frames":[[["text",83,23,"起点 1000",16,"muted"],["text",267,23,"偏移 24 处是 1024",16,"muted"],["box",108,71,186,52,"左基类子对象",true],["box",295,71,180,52,"右基类子对象",false],["text",200,313,"两个起点属于同一对象",16,"teal"]],[["text",83,23,"起点 1000",16,"muted"],["text",267,23,"偏移 24 处是 1024",16,"muted"],["box",108,71,186,52,"左基类子对象",false],["box",295,71,180,52,"右基类子对象",true],["arrow",295,99,295,133,true],["box",295,161,176,50,"右侧接收者 1024",true],["text",200,313,"从完整对象转到右侧",16,"teal"]],[["text",83,23,"起点 1000",16,"muted"],["text",267,23,"偏移 24 处是 1024",16,"muted"],["box",108,71,186,52,"左基类子对象",false],["box",295,71,180,52,"右基类子对象",false],["arrow",295,99,295,133,false],["box",295,161,176,50,"右侧接收者 1024",false],["arrow",295,188,295,224,true],["box",295,251,176,48,"调整入口  减 24",true],["text",200,313,"查表得到调整入口",16,"teal"]],[["text",83,23,"起点 1000",16,"muted"],["text",267,23,"偏移 24 处是 1024",16,"muted"],["box",108,71,186,52,"左基类子对象",false],["box",295,71,180,52,"右基类子对象",false],["arrow",295,99,295,133,false],["box",295,161,176,50,"右侧接收者 1024",false],["arrow",295,188,295,224,false],["box",295,251,176,48,"调整入口  减 24",false],["arrow",204,251,176,251,true],["box",93,251,159,48,"方法接收 1000",true],["arrow",93,224,93,100,true,true],["text",200,313,"修正接收者，指回完整对象起点",16,"teal"]]]},{"id":"52-deep-open","title":"编号四来了，为什么不能只扩大区间","steps":[["先看旧次序","Disk 家族占 1 和 2","Disk 与它的孩子 Ring 恰好相邻，Box 编号三位于外侧。原来的两个端点足够。"],["新登记 Coin","拿到尚未用过的 4","保留原来的所有编号，新来的孩子只能排到 Box 之后。旧判断会把它拒之门外。"],["试把上界改为四","Box 也进来了","区间一到四确实接纳了 Coin，可是编号三必在中间。Box 现在也被错当成圆的家族。"],["保持编号不动","分成两段检查","原编号下可检查一到二，另加编号四。三留在两段之间，免于误收。"],["若允许统一重排","重新编号可连成一段","让 Coin 紧随 Ring，Box 移到四。必须同步更新旧编号与旧测试，此时一到三才代表完整家族。"]],"frames":[[["text",45,29,0,16],["box",45,78,71,38,"Shape",false,15],["line",45,106,45,219,false,true],["text",122,29,1,16],["box",122,78,71,38,"Disk",false,15],["line",122,106,122,219,false,true],["text",199,29,2,16],["box",199,78,71,38,"Ring",false,15],["line",199,106,199,219,false,true],["text",276,29,3,16],["box",276,78,71,38,"Box",false,15],["line",276,106,276,219,false,true],["line",122,155,199,155,true],["dot",122,155,7,"",true],["dot",199,155,7,"",true],["text",200,242,"旧区间 [1,2]",17,"accent"],["box",200,299,312,40,"命中 Disk 与 Ring",true,16]],[["text",45,29,0,16],["box",45,78,71,38,"Shape",false,15],["line",45,106,45,219,false,true],["text",122,29,1,16],["box",122,78,71,38,"Disk",false,15],["line",122,106,122,219,false,true],["text",199,29,2,16],["box",199,78,71,38,"Ring",false,15],["line",199,106,199,219,false,true],["text",276,29,3,16],["box",276,78,71,38,"Box",false,15],["line",276,106,276,219,false,true],["text",353,29,4,16],["box",353,78,71,38,"Coin",true,15],["line",353,106,353,219,false,true],["line",122,155,199,155,true],["dot",122,155,7,"",true],["dot",199,155,7,"",true],["text",200,242,"新孩子 4 在区间外",17,"accent"],["box",200,299,312,40,"漏判 Coin",true,16]],[["text",45,29,0,16],["box",45,78,71,38,"Shape",false,15],["line",45,106,45,219,false,true],["text",122,29,1,16],["box",122,78,71,38,"Disk",false,15],["line",122,106,122,219,false,true],["text",199,29,2,16],["box",199,78,71,38,"Ring",false,15],["line",199,106,199,219,false,true],["text",276,29,3,16],["box",276,78,71,38,"Box",true,15],["line",276,106,276,219,false,true],["text",353,29,4,16],["box",353,78,71,38,"Coin",false,15],["line",353,106,353,219,false,true],["line",122,155,353,155,true],["dot",122,155,7,"",true],["dot",199,155,7,"",true],["dot",276,155,7,"",true],["dot",353,155,7,"",true],["text",200,242,"3 被夹在中间",17,"accent"],["box",200,299,312,40,"误判 Box",true,16]],[["text",45,29,0,16],["box",45,78,71,38,"Shape",false,15],["line",45,106,45,219,false,true],["text",122,29,1,16],["box",122,78,71,38,"Disk",false,15],["line",122,106,122,219,false,true],["text",199,29,2,16],["box",199,78,71,38,"Ring",false,15],["line",199,106,199,219,false,true],["text",276,29,3,16],["box",276,78,71,38,"Box",false,15],["line",276,106,276,219,false,true],["text",353,29,4,16],["box",353,78,71,38,"Coin",false,15],["line",353,106,353,219,false,true],["line",122,155,199,155,true],["dot",122,155,7,"",true],["dot",199,155,7,"",true],["dot",353,155,7,"",true],["text",200,242,"保留 [1,2] 和 [4,4]",17,"accent"],["box",200,299,312,40,"分段后可用",true,16]],[["text",45,29,0,16],["box",45,78,71,38,"Shape",false,15],["line",45,106,45,219,false,true],["text",122,29,1,16],["box",122,78,71,38,"Disk",false,15],["line",122,106,122,219,false,true],["text",199,29,2,16],["box",199,78,71,38,"Ring",false,15],["line",199,106,199,219,false,true],["text",276,29,3,16],["box",276,78,71,38,"Coin",true,15],["line",276,106,276,219,false,true],["text",353,29,4,16],["box",353,78,71,38,"Box",true,15],["line",353,106,353,219,false,true],["line",122,155,276,155,true],["dot",122,155,7,"",true],["dot",199,155,7,"",true],["dot",276,155,7,"",true],["text",200,242,"重新编号后用 [1,3]",17,"accent"],["box",200,299,312,40,"旧判断也须同步改",true,16]]]},{"id":"52-4","title":"一次遍历怎样把类家族变成区间","steps":[["给根编号","Shape 得到 0","从零开始编号。每个类都只访问一次。现在只知道根的起点，还不知道整棵树会占多少个编号。"],["进入 Disk","左端点为 1","访问根的第一个孩子，把它的编号记作家族区间的起点。先别急着访问旁边的 Box。"],["先走完后代","Ring 得到 2","Ring 是 Disk 的孩子。它没有更多后代，回到 Disk 也没有别的孩子，所以区间右端已经确定为 2。"],["再回到根走另一支","Disk 家族是 [1,2]","Box 是 Shape 的另一个孩子，编号为 3，落在区间外。只有固定的单继承树才有这里用到的连续性保证。"]],"frames":[[["box",200,37,145,51,"0   Shape",true],["box",77.75,284,77.5,33,"0",false,16],["box",159.25,284,77.5,33,"",false,16],["box",240.75,284,77.5,33,"",false,16],["box",322.25,284,77.5,33,"",false,16],["text",200,322,"先走根",16,"teal"]],[["box",200,37,145,51,"0   Shape",false],["arrow",169,65,118,108],["box",98,136,139,50,"1   Disk",true],["box",77.75,284,77.5,33,"0",false,16],["box",159.25,284,77.5,33,"1",true,16],["box",240.75,284,77.5,33,"",false,16],["box",322.25,284,77.5,33,"",false,16],["text",200,322,"打开 Disk 的区间",16,"teal"]],[["box",200,37,145,51,"0   Shape",false],["arrow",169,65,118,108],["box",98,136,139,50,"1   Disk",true],["arrow",98,163,98,191,true],["box",98,219,139,50,"2   Ring",true],["box",77.75,284,77.5,33,"0",false,16],["box",159.25,284,77.5,33,"1",true,16],["box",240.75,284,77.5,33,"2",true,16],["box",322.25,284,77.5,33,"",false,16],["text",200,322,"离开 Disk 前最后一个编号是 2",16,"teal"]],[["box",200,37,145,51,"0   Shape",false],["arrow",169,65,118,108],["box",98,136,139,50,"1   Disk",true],["arrow",98,163,98,191,true],["box",98,219,139,50,"2   Ring",true],["arrow",231,65,282,108],["box",302,136,139,50,"3   Box"],["text",302,215,"3 大于 2",17,"muted"],["box",77.75,284,77.5,33,"0",false,16],["box",159.25,284,77.5,33,"1",true,16],["box",240.75,284,77.5,33,"2",true,16],["box",322.25,284,77.5,33,"3",false,16],["text",200,322,"1 和 2 在区间内，0 和 3 在外",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-52-deep-receivers"><i data-i="list" aria-hidden="true"></i>第三次调用能否沿用上次的十五</a><a href="#walk-52-deep-slot"><i data-i="list" aria-hidden="true"></i>旧调用者只认识八字节的偏移</a><a href="#walk-52-deep-shared"><i data-i="list" aria-hidden="true"></i>同一字段要从哪个地址起算</a><a href="#walk-52-3"><i data-i="list" aria-hidden="true"></i>调用前为什么要把指针减去 24</a><a href="#walk-52-deep-open"><i data-i="list" aria-hidden="true"></i>编号四来了，为什么不能只扩大区间</a><a href="#walk-52-4"><i data-i="list" aria-hidden="true"></i>一次遍历怎样把类家族变成区间</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">52.1 先用 C 建一张只有一格的表</a><a href="#s2" class="">52.2 加一个方法，为什么旧槽位要保留</a><a href="#dispatch" class="">试一试 · 接收者换了，调用点要改吗？</a><a href="#s3" class="">52.3 多继承把“对象的起点”变成了问题</a><a href="#s4" class="">52.4 判断类型与消除间接调用</a><a href="#s5" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>假设绘图库只认识“形状”，要把数组里的每个对象都画出来。圆和矩形使用不同的绘制方法。若每增加一种形状就修改一次循环里的判断，调用者必须知道所有具体类型。能不能让调用者只知道一条约定，真正的函数由对象自己提供？</p>
@@ -57,6 +57,73 @@
 <p>构造 <code>Shape a = { &amp;normal, 3 };</code> 和 <code>Disk b = { { &amp;round_ops, 3 }, 5 };</code>。第一次调用 <code>call_score(&amp;a)</code>，从 a 的首字段取到 normal，从表的第 0 槽取到 base_score，传回原来的接收者指针，返回 3。第二次调用 <code>call_score(&amp;b.base)</code>，入口形参类型相同，表却是 round_ops，所以执行 disk_score，得到 15。</p>
 <p><button id="fig-75" class="plate" type="button" data-zoom aria-label="放大插图 · 调用点相同，沿各自的 ops 第零槽选择入口，再传入对应对象"><img width="880" height="436" src="assets/images/52-dispatch.svg" alt="调用点相同，沿各自的 ops 第零槽选择入口，再传入对应对象"><span><b>图 381</b>一处动态调用，两个方法实现<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>这里有两个容易混淆的地址。表中保存共享的方法入口。接收者指针指明这一次操作哪个具体对象。两个半径不同的 Disk 可共享同一张表，结果仍会不同。将 Shape 指针转回 Disk 的依据是它确实指向一个 Disk 的首成员。若把独立的 Shape 错配到 round_ops，函数指针类型虽然能对上，读取半径仍然没有合法依据。</p>
+<h3>让循环真正接到三份不同的对象</h3>
+<p>可以在刚才的 C 代码后面接上这个函数。数组中每个格子保存一个地址。覆盖到 <code>return total</code> 这一行，先猜循环结束时 total 是多少。这里假定所有算术都在 int 能表示的范围内，三个局部对象在循环运行期间一直存活。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">check_scores</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> {
+    Shape a = { &amp;normal, <span class="hljs-number">3</span> };
+    Disk b = { { &amp;round_ops, <span class="hljs-number">3</span> }, <span class="hljs-number">5</span> };
+    Disk c = { { &amp;round_ops, <span class="hljs-number">2</span> }, <span class="hljs-number">7</span> };
+    <span class="hljs-type">const</span> Shape *items[] = { &amp;a, &amp;b.base, &amp;c.base };
+    <span class="hljs-type">int</span> total = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">3</span>; ++i)
+        total += call_score(items[i]);
+    <span class="hljs-keyword">return</span> total;
+}</code></pre></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">i</th>
+<th>从格子拿到</th>
+<th>查到的表</th>
+<th>进入的代码</th>
+<th>读取的对象数据</th>
+<th style="text-align:right">加完的 total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td><code>&amp;a</code></td>
+<td>normal</td>
+<td>base_score</td>
+<td>重量 3</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>&amp;b.base</code></td>
+<td>round_ops</td>
+<td>disk_score</td>
+<td>重量 3、半径 5</td>
+<td style="text-align:right">18</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>&amp;c.base</code></td>
+<td>round_ops</td>
+<td>disk_score</td>
+<td>重量 2、半径 7</td>
+<td style="text-align:right">32</td>
+</tr>
+</tbody>
+</table></div>
+<p>第二次到第三次，代码地址没有变化，接收者地址却变了。试着偷懒，把第二次调用的返回值也留下来供第三次复用，最后会得到三十三。共享一份实现并不意味着共享一次调用的结果。反过来，a 与 b 的重量相同，第一次与第二次却连代码都不同。只保存输入对象的一两个相同字段，也不足以证明调用可合并。第 35 章做公共子表达式消除时要检查输入和效果，方法调用还多了从哪个入口进、传给它哪份对象这两项。</p>
+<p>若扩展循环，让它处理任意长度的输入，可以在循环头写下不变式，total 恰为前 i 个对象分别按自身方法算出的分数之和。初值零无需访问对象。若还有一项，只要本格提供一份有效对象、对象的表与实际布局匹配、对应槽的函数符合约定，<code>call_score</code> 就能给出该项分数。加到旧和中并前进一步，又满足同一句话。这个证明没有列举所有可能的子类。将来新对象只要继续满足调用者赖以工作的约定，循环本身就不需要加一个分支。</p>
+<div class="walk" id="walk-52-deep-receivers">
+<h3>第三次调用能否沿用上次的十五</h3>
+<p>每个对象分别交出一张表和接收者。表相同的两行仍保留不同的字段。右侧是本次所得分数，最后再加总。</p>
+<p><button id="map-52-deep-receivers" class="plate" type="button" data-zoom aria-label="放大插图 · 第三次调用能否沿用上次的十五"><img width="760" height="404" src="assets/images/52-walk-deep-receivers.svg" alt="第三次调用能否沿用上次的十五"><span><b>图 382</b>第三次调用能否沿用上次的十五<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="52-deep-receivers"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-52-deep-receivers">收起讲解</button></div><ol id="notes-52-deep-receivers">
+<li><strong>先调用 a</strong>　接收者只有重量字段要读，普通表把调用送给 base_score。先记下三。</li>
+<li><strong>再调用 b</strong>　重量虽同为三，方法还读到半径五。把这次的十五加入三，累计十八。</li>
+<li><strong>把 c 的表交来</strong>　第三次查到的函数入口没有变。先不填答案，手指移回本行看看换了哪一份对象。</li>
+<li><strong>随 c 进入方法</strong>　照旧入口重新读取接收者，得到的两个数字都不同。右栏只能填十四，不能沿用十五。</li>
+<li><strong>把三次结果相加</strong>　按下标顺序把三、十五、十四累加。若复用的是上次的返回值，这里就会多出一。</li>
+</ol>
+</div>
+<h3>为什么不直接保存三份 Shape</h3>
+<p>把数组声明改成 <code>Shape values[] = { a, b.base, c.base };</code>，乍看像是只把指针间接访问省掉了。实际发生了一件重要的变化，后两项各复制了一份 Shape 成员，外侧的 Disk 没有一起搬过去。<code>values[1].ops</code> 仍指着圆的表，<code>&amp;values[1]</code> 现在却只指向一个独立的 Shape。沿那张表进入 disk_score 再找半径就没有了原来的对象依据。相邻字节里即使恰好有数据，也不能把它当作这一项的合法半径。不要靠运行这样一段错误程序来猜会返回多少。</p>
+<p>换个常见错误，分配 <code>Disk circles[2]</code>，把 <code>&amp;circles[0].base</code> 存入 <code>Shape *p</code>，随后写 <code>p[1]</code> 访问下一份基类。纸上的指针步长已经先报警了，按下面的布局 Shape 步长十六，Disk 步长二十四。第一个嵌入成员跟第二个嵌入成员也没有组成一个 C 的 Shape 数组。应当先在真正的 Disk 数组里用下标找下一项，再取 <code>&amp;circles[1].base</code>。若不同类型对象大小各异，像上例那样统一保存指针，就能用一个固定的数组元素宽度走过它们。</p>
 <h3>从一份对象里定位半径</h3>
 <p>借用<a href="22.html">第 22 章的布局算法</a>。设数据指针占 8 字节，按 8 字节对齐，int 占 4 字节，按 4 字节对齐，结构体只加满足对齐所需的填充。假定 b 从十进制地址 1000 开始，先不查表，只在纸上安放它的各部分。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -96,6 +163,12 @@
 </tbody>
 </table></div>
 <p>为何不在 1012 取半径？单独的 Shape 为满足连续排成数组的要求，在这台机器上占满 16 字节。Disk 嵌入的是这个完整成员，半径排在它之后。调用者看到的是从 1000 开始的一份 Shape，只有知道这块 Shape 嵌在 Disk 里的实现，才有理由继续去读 1016 的值。换一套布局规则，表里的具体地址也要重算。</p>
+<h3>手里是指向哪一种东西的指针</h3>
+<p>接着让 b 放在一千，c 放在一千零二十四。给只读表 round_ops 假想一个地址八千。为画这张纸，再假定函数指针也占八字节，表中那一格保存 disk_score 的入口。先给 b、c 两个对象的首字段都填上八千。沿 <code>&amp;c.base</code> 进去得到八千，再到表格取得入口。传入的仍是一千零二十四，方法从一千零三十二读到重量二，从一千零四十读到半径七。试把八千误作方法实参，重量就得去表后面的八千零八找，根本没有相应的对象。指向对象、指向表和指向函数是三种不同用途。</p>
+<p>这也能估计一笔占用。假定还有一万份相同布局的 Disk，若每份都直接携带六个八字节函数指针，仅这些入口就占四十八万字节。若改为每份一个八字节表指针，同类共享一份六项表，相关部分是一万乘八再加四十八，共八万零四十八字节。这个比较只数用于找到方法的指针，忽略对象主体、对齐变化及额外描述信息。若类只有一个方法且对象很少，其实还会多一张表。共享方法表也带来读取表项的工作，最终是否值得要看要支持的语言操作和对象数量。</p>
+<h3>哪些东西应当在构造结束前准备好</h3>
+<p>若用 C 函数替代花括号初始化，它至少要让对象在第一次对外可调用时满足前面的约定。先给 <code>base.ops</code> 赋圆的表，再填重量和半径，若中途就让外部拿到对象并调用 score，代码可能在半径还没有有效值的时候进入方法。反过来只填数字却没准备表，调用者连入口都找不到。这里的教学办法是把整份初始化做完，再把 <code>&amp;d.base</code> 放进列表。具体语言若允许构造期间调用可重写方法，还须明定该阶段如何找实现、哪些字段可读。</p>
+<p>方法表能由许多对象共享，通常比某一个对象活得久。上例把表声明为 <code>static const</code>，不会随着一次调用结束而失效。若在构造函数中临时造一张普通局部表，把它的地址交给寿命更长的对象，函数返回后表就不在了。再调用时即使对象自身仍活着，也不能沿这根指针查表。反过来，静态表仍在，也救不了早已超出生存期的局部 Disk。第 24 章讨论闭包代码和环境、第 51 章讨论对象可达性时，已经分别见过这种需要同时检查几种寿命的情形。</p>
 </section>
 <section id="s2" data-label="52.2 加一个方法，为什么旧槽位要保留"><h2>52.2 加一个方法，为什么旧槽位要保留</h2>
 <p>设父类的方法表约定第 0 槽为 score，第 1 槽为 draw。子类重写 score，继承 draw，另增 scale。一种直接的排列如下。</p>
@@ -127,6 +200,32 @@
 </table></div>
 <p>只知道 Shape 的调用点要调用 draw 时，无须搜索名字。它取第 1 槽，再传入接收者。若子类按方法名字重新排序，把 scale 插到开头，旧调用者便可能进入参数不合适的函数。父类字段的固定偏移也有类似要求。编译期能检查的私有成员访问限制并不要求每个字段旁再放一个“私有”字节。</p>
 <p>重写解决同一接口在不同接收者上的行为。重载则允许一组同名操作有不同参数签名，常由编译期依据参数类型选择。语言也可以先静态选出签名，再对该签名动态分派。</p>
+<h3>把槽号放进一条已经编好的指令</h3>
+<p>沿用一项八字节、表头没有其他信息的教学布局，假定表起点为八千。零号槽在八千，一号在八千零八，二号在八千零十六。只知道 Shape 的调用者可以生成这样的教学指令。右边的方括号表示去内存读指针，<code>CALL_INDIRECT</code> 表示用已经找到的函数指针发起调用。这里假设 draw 也只需接收者一个参数。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>table = load_pointer [receiver + 0]
+entry = load_function_pointer [table + 8]
+CALL_INDIRECT entry(receiver)</code></pre></div>
+<p>第二条里的八已经写进旧调用者。若新类按字母把 draw 改放零号槽、score 放一号槽，旧调用者仍会沿八去找，准确地拿到一个错误入口。即使两个操作恰好有同一种参数与返回类型，机器没有报错，也可能把本该画图的请求变成算分。要保持旧代码与新代码能一起运行，方法槽编号就和第 40 章约定的参数寄存器一样，属于双方必须遵守的接口。若能保证所有使用者一起重编，可以另行约定，但仍须全部改在同一处。</p>
+<p>把子类增加的 scale 放在二号槽，还有另一半条件。只有知道接收者确实提供了这个扩展接口，才可读取二号槽。把一份普通 Shape 交给只会画图的代码没有问题，交给无条件从第三格找 scale 的代码就不够。动态选择的范围由静态阶段约定的签名和可用方法限制。调用者在运行时只补全「选中哪一个匹配的实现」这一项信息。</p>
+<div class="walk" id="walk-52-deep-slot">
+<h3>旧调用者只认识八字节的偏移</h3>
+<p>左边按旧约定排槽，右边试两种新布局。横着对齐一号槽，看调用 draw 的旧指令会拿到谁。</p>
+<p><button id="map-52-deep-slot" class="plate" type="button" data-zoom aria-label="放大插图 · 旧调用者只认识八字节的偏移"><img width="760" height="404" src="assets/images/52-walk-deep-slot.svg" alt="旧调用者只认识八字节的偏移"><span><b>图 383</b>旧调用者只认识八字节的偏移<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="52-deep-slot"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-52-deep-slot">收起讲解</button></div><ol id="notes-52-deep-slot">
+<li><strong>定下父类约定</strong>　表头从零开始，下一格在偏移八。旧调用者把这个偏移写进取入口的指令。</li>
+<li><strong>让子类重写</strong>　子类换了计算分数的方法。绘图入口仍留在原处，原调用者取得的是预期的 draw。</li>
+<li><strong>试在前面插入</strong>　把新方法塞在最前面，后两项整体下移。旧调用者还在原来的格子里取，误进计分方法。</li>
+<li><strong>把扩展放到末尾</strong>　恢复旧槽意义，把新方法放到后面。旧调用者不需要知道是否还有第三格。</li>
+</ol>
+</div>
+<h3>score 和 draw 的签名不同怎么办</h3>
+<p>若 draw 返回空、还带一个颜色参数，就不能把每个槽都声明成 <code>int (*)(const Shape *)</code> 以后随便转型调用。延续本章的 C 模拟，可以给表的不同列分别写出类型。例如另起一张示意表，暂时不替换原函数。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span>
+    <span class="hljs-type">int</span>  (*score)(<span class="hljs-type">const</span> Shape *);
+    <span class="hljs-type">void</span> (*draw)(<span class="hljs-type">const</span> Shape *, <span class="hljs-type">int</span> color);
+} TwoOps;</code></pre></div>
+<p>知道表结构的代码拿到 <code>draw</code> 字段时，参数数量和返回类型已经确定。调用表达式必须给两项实参，第二项按 int 传。将入口强制转换到不兼容的函数指针类型再调用，不能替你补上少传的参数。若具体实现希望接收 <code>const Disk *</code>，可以像 disk_score 那样先写一个形参符合表约定的入口，再在其中依据有效布局找到 Disk。改变方法内部解释接收者的方式，不必破坏外面统一调用的签名。</p>
+<p>另一种设计是让表记名字和函数指针的对应关系，到调用时再按名字搜索。若一张表有 m 个名字，最直观的逐项找在末项命中要检查 m 次，还要付字符串比较的代价。若沿一条父类链逐层寻找实现，则需继续计入查了多少层。固定槽把这类工作放到安排类布局和填表时。调用时只做固定次数的寻址和读取，按基本操作计是常数时间。把父表的所有槽复制给子表再覆盖少数项目，则为每个类花费与槽数同阶的准备时间和存储。延迟到运行时查找或提前排好槽位，各自承担的代价落在不同环节。</p>
 </section><div class="trial practice workbench" id="dispatch" role="group" aria-labelledby="dispatch-heading" hidden>
   <h3 id="dispatch-heading">接收者换了，调用点要改吗？</h3>
   <div class="bench-setup"></div>
@@ -146,10 +245,61 @@
 <section id="s3" data-label="52.3 多继承把“对象的起点”变成了问题"><h2>52.3 多继承把“对象的起点”变成了问题</h2>
 <p>假设对象起点是 1000，左基类子对象偏移 0，右基类子对象偏移 24。把完整对象交给需要右基类的调用者时，它应看到 1024。如果右基类的一个虚方法最终进入要求完整对象起点的覆盖实现，就得从接收者减去 24。可在表里安排一个短小的调整入口，先修正指针，再跳到方法主体。这类入口常称为 thunk。</p>
 <p>假设同一个祖先从左右两条路都能到达，语言要先规定祖先子对象是两份还是共享一份。若是共享一份，祖先相对某个基类的位置可能随最终派生类变化，固定常量未必够用。需要通过布局描述再读一次偏移。把“运行时查表”理解为补上编译时没有的信息，会比背某一种机器布局更容易迁移。</p>
+<h3>找对入口却仍然可能读错哪一个字段</h3>
+<p>暂时离开前面的单继承 C 布局，换成本节假设的多基类对象。除了两处基类起点，再规定完整对象自身的编号字段在相对起点偏移四十处。此处存着整数十七。右基类方法表中某一格最终交给共同实现，那个实现只知道按完整对象的偏移读字段。拿一张纸，分别从完整指针和右基类指针出发计算。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>交给共同实现之前</th>
+<th style="text-align:right">共同实现收到的基准</th>
+<th style="text-align:right">再加四十得到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本来就是完整对象</td>
+<td style="text-align:right">1000</td>
+<td style="text-align:right">1040</td>
+</tr>
+<tr>
+<td>从右侧进入，先退二十四</td>
+<td style="text-align:right">1000</td>
+<td style="text-align:right">1040</td>
+</tr>
+<tr>
+<td>从右侧进入，直接转交</td>
+<td style="text-align:right">1024</td>
+<td style="text-align:right">1064</td>
+</tr>
+<tr>
+<td>已经调整过，却重复再退</td>
+<td style="text-align:right">976</td>
+<td style="text-align:right">1016</td>
+</tr>
+</tbody>
+</table></div>
+<p>第三行多走二十四，第四行少走二十四。即便左右两张方法表最后指向相同的算法，也不能据此把入口前的调整动作一并合掉。若右基类继承来的另一方法本身就要一份右基类指针，它的正确基准反倒是一千零二十四，不能逢右路就无条件先减。要看调用方交出的视角和具体入口要求的视角是否相同。</p>
+<p>在这种对象模型中，调整入口可以短到只做一次减法再转交。若已有的参数寄存器正好装着接收者，可以在跳往主体前原地修正。计算时还应确认传来的确实是合法子对象。若源语言要求某种指针转换把空指针仍变成空指针，就不能把空值也一概加上二十四。这里的地址是布局模型的手算，不是允许对任意 C 对象指针做跨越其子对象边界的字节运算的通用规则。</p>
+<div class="walk" id="walk-52-deep-shared">
+<h3>同一字段要从哪个地址起算</h3>
+<p>假定完整对象的编号总在起点后四十字节。三条路分别不调、调一次、调两次，末尾查的是同一个字段吗？</p>
+<p><button id="map-52-deep-shared" class="plate" type="button" data-zoom aria-label="放大插图 · 同一字段要从哪个地址起算"><img width="760" height="404" src="assets/images/52-walk-deep-shared.svg" alt="同一字段要从哪个地址起算"><span><b>图 384</b>同一字段要从哪个地址起算<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="52-deep-shared"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-52-deep-shared">收起讲解</button></div><ol id="notes-52-deep-shared">
+<li><strong>先定正确位置</strong>　拿完整对象起点作参照，先求出编号应在的位置。下面各路都要回到这一处。</li>
+<li><strong>拿到右侧子对象</strong>　从右侧进入时起点已向后偏了二十四。先把这个数写到每份试算的开头。</li>
+<li><strong>不修正</strong>　拿右侧起点就加四十，比正确地址晚了二十四。方法入口对了也无法补回这个差。</li>
+<li><strong>只调整一次</strong>　把需要的二十四减去一次，恢复成共同实现要求的基准，最终读数位置才正确。</li>
+<li><strong>重复调整</strong>　再多减一次会从九百七十六开始算。应该退多少次要依据进入时和实现所需的两种视角。</li>
+</ol>
+</div>
+<h3>同一祖先出现两条路，状态要有几份</h3>
+<p>设祖先 Named 只存一个名称编号，Left 和 Right 都从它派生，最后把 Left 与 Right 结合成一个对象 Both。从 Left 那边把编号改成七，从 Right 那边再读。若语言规定两边各自带一份祖先，Right 可能仍读到原来的三。若规定共享一份祖先，Right 应读到刚写的七。这一小段程序足以区分两种语义。光从四个类名和几条继承箭头，推不出答案。</p>
+<p>现在假定必须共享，并给出两套合法的教学布局。独立的 Left 对象中，从 Left 起点到那份 Named 要走十六字节。在 Both 对象中，Left 仍在零处，Right 在二十四处，共用的 Named 放在四十八处。只拿到 Left 视角时，若一律加十六，在独立对象里可行，嵌入 Both 时却到不了那份共享状态。可在各自的布局描述中分别放十六与四十八，由实际对象提供这个数。Right 视角若从二十四处出发，只要再走二十四。用一条实际访问反推，便能看出有时描述信息里除了入口还要保存位置差。</p>
+<p>若没有共享，左边问「我的祖先」和右边问「我的祖先」各有答案。一个只给 Both 而没有指定走哪一条路的祖先访问，可能有歧义。语言可以要求程序员明确写出路径，也可以通过其他规则确定唯一解释。第 17 章里同名声明的遮蔽发生在名字查找阶段，这里也需要先弄清名字指哪一份成员，再给那一份成员计算地址。</p>
 <div class="walk" id="walk-52-3">
 <h3>调用前为什么要把指针减去 24</h3>
 <p>按本节给出的布局，把同一对象的两个起点圈出来。先交给只认识右基类的调用者，再沿方法表里的调整入口，看看最终传给方法的是哪个地址。</p>
-<p><button id="map-52-3" class="plate" type="button" data-zoom aria-label="放大插图 · 调用前为什么要把指针减去 24"><img width="760" height="404" src="assets/images/52-walk-3.svg" alt="调用前为什么要把指针减去 24"><span><b>图 382</b>调用前为什么要把指针减去 24<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-52-3" class="plate" type="button" data-zoom aria-label="放大插图 · 调用前为什么要把指针减去 24"><img width="760" height="404" src="assets/images/52-walk-3.svg" alt="调用前为什么要把指针减去 24"><span><b>图 385</b>调用前为什么要把指针减去 24<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="52-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-52-3">收起讲解</button></div><ol id="notes-52-3">
 <li><strong>标出完整对象</strong>　完整对象和左基类子对象从同一处起步。右基类占用对象的另一部分，有自己的起始位置。</li>
 <li><strong>把右侧交给调用者</strong>　接收右基类的代码拿到的是 1024。它可以照自己的布局取方法表，不能把这个数直接当成完整对象的起点。</li>
@@ -161,22 +311,132 @@
 <p>对一棵固定的单继承树做深度优先编号。若 Shape、Disk、Ring、Box 按顺序编号 0、1、2、3，其中 Ring 继承 Disk，Box 直接继承 Shape，Disk 的子树占区间 [1,2]。判定某个对象是否属于 Disk 家族只需判断编号是否在区间中。原因是递归遍历一个节点的所有孩子后才离开它的子树。多继承形成的 DAG 或运行中才允许添加的新类可能打破这个区间假设。</p>
 <p>编译器若能证明某一调用点只能落到一个实现，就可以直接调用，进一步内联。即使训练显示 99% 都是 Disk，也只能据此优先安排对常见表的检查，保留另一条通用间接调用路径。对可动态添加字段的无类对象，可让拥有相同属性布局的对象共享一个形状标识，用“形状仍相同”保护缓存的字段偏移。对象一旦改变形状，旧偏移就不能裸用。</p>
 <p>把这次判断接到<a href="39.html">第 39 章的调用图</a>上。只看 call_score 的函数体，必须给两种可能入口都留位置。若某个调用点上能追溯到 b 的构造，并确认 ops 未被改写，就能把这一处的候选缩成 disk_score。别处对 call_score 的调用仍可能走到 base_score。</p>
+<h3>为什么判断父子关系可以只比较两次</h3>
+<p>把编号过程写成一段教学伪代码。<code>next</code> 从零开始，整次遍历共用这个计数，区间的两端都包括在内。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>visit(C):
+    lo[C] = next
+    next = next + 1
+    for each child D of C:
+        visit(D)
+    hi[C] = next - 1</code></pre></div>
+<p>进入 Disk 时，零已给 Shape，所以 lo 为一。给它自己编号后 next 成二。递归给 Ring 编号二，回到 Disk 时 next 已为三。此时马上记下 hi 为二，之后才轮到 Box。若把 hi 直接写成 next，Box 就会被错装进 Disk 家。这里刻意用包含右端的区间，与第 46 章半开的时间段不同。也可以统一写成半开区间，离开时把 next 原样保存，判断则必须改成严格小于右端。</p>
+<p>证明连续性时先看没有孩子的叶子。进入它只消耗一个编号，离开前没有别人能领号。反过来看有孩子的节点，先写自己的一个号，再依次写完各个孩子内部连续的号码段。两段之间计数没有跳过，也没有把兄弟之外的节点插进来，拼起来仍然连续。单继承树中每个非根节点又只从唯一父节点进入一次，所以区间里不会混入另一支。根有多少孩子都不影响这份证明。若共有 N 个类、每个孩子表只走一次，访问 N 个点和 N−1 条父子边，准备耗时与 N 同阶，存两端也与 N 同阶。每次判断只需把实际类的编号与两端比较，工作量不随树高增加。</p>
+<h3>今天新装了一个子类，能否只把右端加大</h3>
+<p>假设运行中才允许登记 Disk 的另一个子类 Coin。原来的对象和已经编好的判断都还在使用旧编号。不能随手把 Box 的三拿走，于是新类只能先领到四。请把每个编号逐项代回原测试，再试最顺手的修补办法。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>类</th>
+<th style="text-align:right">旧编号或新增编号</th>
+<th>确属 Disk 家族</th>
+<th>按旧范围 1 到 2</th>
+<th>把范围改为 1 到 4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shape</td>
+<td style="text-align:right">0</td>
+<td>否</td>
+<td>否</td>
+<td>否</td>
+</tr>
+<tr>
+<td>Disk</td>
+<td style="text-align:right">1</td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td>Ring</td>
+<td style="text-align:right">2</td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+</tr>
+<tr>
+<td>Box</td>
+<td style="text-align:right">3</td>
+<td>否</td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr>
+<td>Coin</td>
+<td style="text-align:right">4</td>
+<td>是</td>
+<td>否</td>
+<td>是</td>
+</tr>
+</tbody>
+</table></div>
+<p>旧范围在 Coin 上漏判，扩大范围又在 Box 上误判。还有没有更巧的两个端点？只要是连续的整数区间，同时包含一和四就一定包含三。要求排除三，已经从数学上否定了用现有编号的单一区间修好的可能。若类型测试是为了决定能否按 Disk 布局继续访问半径，把 Box 放进去甚至会给后面的错误访问开绿灯。</p>
+<p>一个修法是重新走树，把 Coin 紧跟 Ring 编成三，Box 改成四，Disk 的区间改为一到三。要么能一同更新所有用到旧数字的位置，要么让对象只持有指向类描述的引用，改描述时还要同步更新缓存和已生成的旧比较。只改新建对象，早先把三直接写在对象里的 Box 仍会被误判。若不能安排一致的切换，就不应把这两个时代的编号混用。</p>
+<p>另一个修法是让每个类记录自己的直接父类，从当前类一直问到根。Coin 先看自己，没命中再看父类 Disk，这次命中。Box 看自己再看 Shape，走到根也没命中。每次向上走一层，高度有限且父链没有环，就一定结束。最坏需要检查与树高同阶的类，只增加一个新孩子时却很容易接入。还可以给新类另走一条慢路，老范围仅在确认当前类属于旧编号系统时使用。若选择保存多个号码段，插入越多，待比较的段数也可能越来越多。不同方案在登记新类、更新旧代码和反复做判断之间分摊工作。</p>
+<div class="walk" id="walk-52-deep-open">
+<h3>编号四来了，为什么不能只扩大区间</h3>
+<p>上排把各类放在编号轴上。每次试一段包含两端的区间，检查有没有漏掉新孩子，或者误收先前的另一支。</p>
+<p><button id="map-52-deep-open" class="plate" type="button" data-zoom aria-label="放大插图 · 编号四来了，为什么不能只扩大区间"><img width="760" height="404" src="assets/images/52-walk-deep-open.svg" alt="编号四来了，为什么不能只扩大区间"><span><b>图 386</b>编号四来了，为什么不能只扩大区间<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="52-deep-open"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-52-deep-open">收起讲解</button></div><ol id="notes-52-deep-open">
+<li><strong>先看旧次序</strong>　Disk 与它的孩子 Ring 恰好相邻，Box 编号三位于外侧。原来的两个端点足够。</li>
+<li><strong>新登记 Coin</strong>　保留原来的所有编号，新来的孩子只能排到 Box 之后。旧判断会把它拒之门外。</li>
+<li><strong>试把上界改为四</strong>　区间一到四确实接纳了 Coin，可是编号三必在中间。Box 现在也被错当成圆的家族。</li>
+<li><strong>保持编号不动</strong>　原编号下可检查一到二，另加编号四。三留在两段之间，免于误收。</li>
+<li><strong>若允许统一重排</strong>　让 Coin 紧随 Ring，Box 移到四。必须同步更新旧编号与旧测试，此时一到三才代表完整家族。</li>
+</ol>
+</div>
+<h3>属于 Disk 家族就一定运行 disk_score 吗</h3>
+<p>让 Ring 继承 Disk 的全部数据布局，却重写 score。规定教学例中圆环返回重量乘半径再减一，算术均有定义。重量三、半径五的 Ring 的家族判断当然为真，但调用应当得到十四。若看到编号在一到二之间就直接进原来的 disk_score，会得到十五。判断对象能否当作某个基类使用，与判定某个槽的实际入口唯一，回答的是两个问题。</p>
+<p>反过来，两个类完全可以各有自己的表，draw 槽却都沿用 Shape 的实现。于是表地址不同，也不必然意味着这个调用有两份代码。要把间接调用改成直接调用，应把这个调用地点能收到的各份表先列出，再逐个投影到所用的槽，连同接收者调整一起检查。若只有一项可行且绑定不会变化，就得到把这个调用点直接化的依据。设候选类别有 m 个，固定槽索引时逐个看一次可用与 m 同阶的工作完成。算出候选集合本身可能要做第 39 章的跨过程传播，不能把它也当作免费。</p>
+<p>若训练时一百次中有九十九次拿到 round_ops，可以为它单独生成一条受保护的路，先比较 <code>p-&gt;ops == &amp;round_ops</code>，命中就按该表的约定执行，没命中仍然走一般调用。假定对象与只读表保持匹配，且比较期间没有其他动作改写指针，两路各有正确的入口。第一百次若是只重三的普通 Shape，必须仍能返回三。若一份检查成本记一分，一般调用的额外开销记五分，快路略去这五分，一百次检查共一百，另有一次慢路五分，比次次付五分的五百低。若命中只有十次，一百分检查加四百五十分慢路，反倒多了五十。这里只估分派开销，尚未把方法内联和机器分支预测算入。</p>
 <div class="walk" id="walk-52-4">
 <h3>一次遍历怎样把类家族变成区间</h3>
 <p>从 Shape 开始，每进入一个新类就写下一个编号。走进 Disk 时先访问它的所有后代，再去看同一层的 Box。最后用两个端点做判断。</p>
-<p><button id="map-52-4" class="plate" type="button" data-zoom aria-label="放大插图 · 一次遍历怎样把类家族变成区间"><img width="760" height="404" src="assets/images/52-walk-4.svg" alt="一次遍历怎样把类家族变成区间"><span><b>图 383</b>一次遍历怎样把类家族变成区间<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-52-4" class="plate" type="button" data-zoom aria-label="放大插图 · 一次遍历怎样把类家族变成区间"><img width="760" height="404" src="assets/images/52-walk-4.svg" alt="一次遍历怎样把类家族变成区间"><span><b>图 387</b>一次遍历怎样把类家族变成区间<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="52-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-52-4">收起讲解</button></div><ol id="notes-52-4">
 <li><strong>给根编号</strong>　从零开始编号。每个类都只访问一次。现在只知道根的起点，还不知道整棵树会占多少个编号。</li>
 <li><strong>进入 Disk</strong>　访问根的第一个孩子，把它的编号记作家族区间的起点。先别急着访问旁边的 Box。</li>
 <li><strong>先走完后代</strong>　Ring 是 Disk 的孩子。它没有更多后代，回到 Disk 也没有别的孩子，所以区间右端已经确定为 2。</li>
 <li><strong>再回到根走另一支</strong>　Box 是 Shape 的另一个孩子，编号为 3，落在区间外。只有固定的单继承树才有这里用到的连续性保证。</li>
 </ol>
-</div></section>
+</div>
+<h3>让 LLVM 帮我们分开三个层次的「知道」</h3>
+<p>把本章最初那段 C 定义、<code>check_scores</code> 和下面两个包装函数放在同一个 <code>shape.c</code> 文件。不要加入纯教学的布局与伪代码。用 Clang 18.1.8 以 AArch64 Linux 为目标生成 IR，再看汇编。假定 <code>known</code> 的调用者给出乘积能由 int 表示的重量和半径。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">unknown</span><span class="hljs-params">(<span class="hljs-type">const</span> Shape *p)</span> {
+    <span class="hljs-keyword">return</span> call_score(p);
+}
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">known</span><span class="hljs-params">(<span class="hljs-type">int</span> w, <span class="hljs-type">int</span> r)</span> {
+    Disk b = { { &amp;round_ops, w }, r };
+    <span class="hljs-keyword">return</span> call_score(&amp;b.base);
+}</code></pre></div>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang --target=aarch64-linux-gnu -O2 -S -emit-llvm -fno-discard-value-names shape.c -o -
+clang --target=aarch64-linux-gnu -O2 -S shape.c -o -</code></pre></div>
+<p><code>unknown</code> 的输入来自外界，无法仅从这个函数断定采取哪张表。下面节选该函数的主体，略去末尾的别名元数据及属性编号。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>  <span class="hljs-variable">%0</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">load</span> <span class="hljs-type">ptr</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%p</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">8</span>
+  <span class="hljs-variable">%1</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">load</span> <span class="hljs-type">ptr</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%0</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">8</span>
+  <span class="hljs-variable">%call.i</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">tail</span> <span class="hljs-keyword">call</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%1</span>(<span class="hljs-type">ptr</span> noundef nonnull <span class="hljs-variable">%p</span>)
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%call.i</span></code></pre></div>
+<p>第一条从接收者读表指针，第二条从表读入口指针。两个位置都在各自记录的开头，所以没出现显式的非零偏移。调用的目标是第二次读出的 <code>%1</code>，实参却仍是最初的 <code>%p</code>。汇编中这三个主要动作是 <code>ldr x8, [x0]</code>、<code>ldr x1, [x8]</code>、<code>br x1</code>。x0 仍然为接收者留着。这里调用结果恰好就是外层要交回的结果，可以在末尾直接跳转，让被调者沿原返回约定回去。普通调用若之后还有别的工作，就不能仅照抄这条末尾转移。</p>
+<p><code>known</code> 只知道具体实现，仍不知道参数的数字。它的 IR 中出现 <code>%mul.i = mul nsw i32 %r, %w</code>，随后直接返回这个乘积。汇编只见 <code>mul w0, w1, w0</code> 与 <code>ret</code>。本地构造的 Disk 没有逃出这个函数，取表、读函数入口、从内存再读回两个字段的动作都已无须单独出现。最后看 <code>check_scores</code>，连数字也已知，此次只留下 <code>ret i32 32</code>。先手算的三、十八、三十二在这个阶段不再逐个出现，但可以用最终值核对。</p>
+<p>若想在不依赖目标机的情况下直接测试 C 实现，可再附上 <code>int main(void) { return check_scores() != 32; }</code>，在与本机匹配的 LLVM 18.1.8 工具下生成本机字节码并运行。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang -O0 -emit-llvm -c shape.c -o shape.bc
+lli shape.bc</code></pre></div>
+<p>这次退出状态为零，表示结果检查通过。它只覆盖了我们构造的三份合法对象。给普通 Shape 错装圆的表，靠函数指针的表面签名仍可能编过，执行却没有正确的对象布局作为前提。这个实验不能替代对每一份构造与调用约定的检查。</p>
+</section>
 <section id="s5" data-label="练习"><h2>练习</h2>
 <ol>
 <li>两个 Disk 的 weight 都是 4，半径各为 2、7。需要几张 round_ops？两次调用的结果是什么？</li>
 <li>右基类指针是 2048，调整入口期待右基类在完整对象内偏移 32。送给方法的地址是多少？</li>
 <li>若调用点的接收者必为 Disk 或 Ring，但两者都继承了同一个 draw，实现唯一吗？有何额外条件？</li>
+<li><strong>布局</strong>　按本章 C 记录布局，两个 Disk 连续从 2000 开始。第二份的 weight、radius 各在什么地址？为何不能给第一份基类指针加一来找第二份？</li>
+<li><strong>复制</strong>　把 <code>b.base</code> 单独复制成 <code>Shape t</code>，它的 ops 与原来相同。直接调用 <code>call_score(&amp;t)</code> 有什么问题？</li>
+<li><strong>槽号</strong>　指针每项八字节，表从 6000 开始。旧调用者取 draw 用哪个地址？若新表在原表前插一项，旧调用者将错取哪个旧方法？</li>
+<li><strong>共享祖先</strong>　Both 从 3000 开始，Right 偏移 24，共享祖先偏移 48。只拿到 Right 指针时，要再走多少？能直接加 48 吗？</li>
+<li><strong>增量登记</strong>　旧类编号不变，新来两个 Disk 子类分别为 4 和 6，5 是 Box 的子类。若用若干互不相邻的闭区间精确表示 Disk 家族，最少要几段？</li>
+<li><strong>快速路径</strong>　仍按每次检查一分、未命中多付五分，做一百次。命中多少次正好打平？即使次次训练都命中，能否直接移除后备路径？</li>
+<li><strong>读指令</strong>　有人把 <code>unknown</code> 的汇编第一行换成 <code>ldr x0, [x0]</code>，第二行也改为 <code>ldr x1, [x0]</code>。仍能找到函数入口吗？进入方法时缺了什么？</li>
 </ol>
 <details>
 <summary>解答</summary>
@@ -184,6 +444,13 @@
 <li>可以共用一张。接收者改变，分别从自身字段读数，得到 8 和 28。</li>
 <li>2048−32=2016。这里已知传入的是有效右基类指针，算术只为说明偏移方向。</li>
 <li>在候选确实穷尽、绑定稳定时可以唯一。仍要保证接收者调整和调用约定正确，并保留语言规定的空引用检查等行为。方法入口相同不意味着能删除这些动作。</li>
+<li><strong>先走完整对象的步长。</strong> 每个 Disk 占二十四字节，第二份从 2024 开始。重量在加八的 2032，半径在加十六的 2040。第一份的基类只是嵌进去的一个成员，并没有和下一份基类组成 Shape 数组，按十六字节走甚至只会落到第一份半径附近。</li>
+<li><strong>表与承载对象分开检查。</strong> 复制带来重量和圆的表指针，没带来包围这个成员的 Disk。调用沿表进入 disk_score 后，没有依据把独立 t 当作完整 Disk 去取半径。若要保留圆的行为，应复制完整 Disk 再取其成员地址，并确保对象继续存活。</li>
+<li><strong>按零起点数格。</strong> draw 在一号槽，地址为 6008。表前插入一项且不另做兼容处理，旧零号 score 移到一号，draw 移到二号。旧代码仍读 6008，会拿到 score，既可能动作错也可能签名错。</li>
+<li><strong>按收到的基准求差。</strong> Right 起点为 3024，祖先在 3048，二者只差二十四。给 Right 直接加四十八会走到 3072，错把完整对象起点的相对偏移又用了一次。</li>
+<li><strong>先标出必须排除的编号。</strong> 目标编号为一、二、四、六，三与五都必须排除。可用一到二、四到四、六到六三段。任何一段若跨越相邻的两个小组都会误收三或五，故少于三段不行。</li>
+<li><strong>先收所有检查费。</strong> 一百次先花一百。要和原来的五百分打平，剩四百恰够八十次慢路，所以二十次命中打平。训练记录没有穷尽未来所有合法调用，只有另有证明排除了其他可能并保证绑定稳定等条件时，才能去掉相应后备路径。</li>
+<li><strong>把两个地址依次代入。</strong> 若对象在一千，表在八千，改后第一行让 x0 成为八千，第二行仍能从八千读到正确入口。但 x0 也负责传递接收者，方法这时拿到的是表地址，无法按对象布局读重量。原写法把表放到 x8，正好保住了一千。</li>
 </ol>
 </details>
 <p><strong>来源</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC14%E7%AB%A0-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%9A%84%E8%AF%AD%E8%A8%80.md">虎书第 14 章</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch12.md">龙书第 12 章</a>。C 首成员与结构体指针的关系见 <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf">N1570 第 6.7.2.1 节</a>。</p>
