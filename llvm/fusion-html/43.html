@@ -11,6 +11,9 @@
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
 <script defer src="assets/draw.js"></script>
+<script defer src="assets/steps.js"></script>
+<script defer src="assets/labs/paper.js"></script>
+<script defer src="assets/labs/issue.js"></script>
 <script defer src="assets/demos/43.js"></script>
 </head>
 <body>
@@ -28,7 +31,7 @@
     <h1><span>第 43 章</span>指令流水线、数据依赖与指令调度</h1>
     <p>五条指令为何至少要等六个周期？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
     <script id="walk-data" type="application/json">[{"id":"43-1","title":"同一条流水线，三次请求怎样交错","steps":[["发出 x","周期 0 开始","先让 x 占据算地址的那一段。这个周期只完成第一件事，数据还没有从后面的工序回来。"],["空下的位置接收 y","周期 1 开始","x 去访问数据，腾出的第一段可以替 y 算地址。这里假设 y 的地址不需要等待 x 的结果。"],["三段都在忙","周期 2 开始","同一时刻 z 算地址、y 访问、x 进入返回阶段。返回要占满这一周期，开头还拿不到 x。"],["先交出 x","刻度 3 可用 x","周期 2 到了右边界，x 的三个阶段才全部结束。此时 y 正要开始自己的返回阶段。"],["排空后数结果","在 3、4、5 依次交付","单个数都要等三个周期。因为三次请求错开进入流水线，最后却可以每隔一个周期拿到一个数。"]],"frames":[[["text",39,22,"周期",15,"muted"],["text",114,22,"地址",15,"muted"],["text",190,22,"访问",15,"muted"],["text",264,22,"返回",15,"muted"],["text",349,22,"刚可用",15,"muted"],["text",39,59,"0",16,"muted"],["box",114,59,59,33,"x",true,18],["text",200,313,"首个请求刚起步",16,"teal"]],[["text",39,22,"周期",15,"muted"],["text",114,22,"地址",15,"muted"],["text",190,22,"访问",15,"muted"],["text",264,22,"返回",15,"muted"],["text",349,22,"刚可用",15,"muted"],["text",39,59,"0",16,"muted"],["box",114,59,59,33,"x",false,18],["text",39,102,"1",16,"muted"],["box",114,102,59,33,"y",true,18],["box",190,102,59,33,"x",true,18],["text",200,313,"y 比 x 晚一个周期",16,"teal"]],[["text",39,22,"周期",15,"muted"],["text",114,22,"地址",15,"muted"],["text",190,22,"访问",15,"muted"],["text",264,22,"返回",15,"muted"],["text",349,22,"刚可用",15,"muted"],["text",39,59,"0",16,"muted"],["box",114,59,59,33,"x",false,18],["text",39,102,"1",16,"muted"],["box",114,102,59,33,"y",false,18],["box",190,102,59,33,"x",false,18],["text",39,145,"2",16,"muted"],["box",114,145,59,33,"z",true,18],["box",190,145,59,33,"y",true,18],["box",264,145,59,33,"x",true,18],["text",200,313,"x 还在返回途中",16,"teal"]],[["text",39,22,"周期",15,"muted"],["text",114,22,"地址",15,"muted"],["text",190,22,"访问",15,"muted"],["text",264,22,"返回",15,"muted"],["text",349,22,"刚可用",15,"muted"],["text",39,59,"0",16,"muted"],["box",114,59,59,33,"x",false,18],["text",39,102,"1",16,"muted"],["box",114,102,59,33,"y",false,18],["box",190,102,59,33,"x",false,18],["text",39,145,"2",16,"muted"],["box",114,145,59,33,"z",false,18],["box",190,145,59,33,"y",false,18],["box",264,145,59,33,"x",false,18],["text",39,188,"3",16,"muted"],["box",190,188,59,33,"z",true,18],["box",264,188,59,33,"y",true,18],["box",349,188,59,33,"x",true,18],["text",200,313,"x 已到，y 还在返回",16,"teal"]],[["text",39,22,"周期",15,"muted"],["text",114,22,"地址",15,"muted"],["text",190,22,"访问",15,"muted"],["text",264,22,"返回",15,"muted"],["text",349,22,"刚可用",15,"muted"],["text",39,59,"0",16,"muted"],["box",114,59,59,33,"x",false,18],["text",39,102,"1",16,"muted"],["box",114,102,59,33,"y",false,18],["box",190,102,59,33,"x",false,18],["text",39,145,"2",16,"muted"],["box",114,145,59,33,"z",false,18],["box",190,145,59,33,"y",false,18],["box",264,145,59,33,"x",false,18],["text",39,188,"3",16,"muted"],["box",190,188,59,33,"z",false,18],["box",264,188,59,33,"y",false,18],["box",349,188,59,33,"x",true,18],["text",39,231,"4",16,"muted"],["box",264,231,59,33,"z",false,18],["box",349,231,59,33,"y",true,18],["text",39,274,"5",16,"muted"],["box",349,274,59,33,"z",true,18],["text",200,313,"每项等三周期，交付相隔一周期",16,"teal"]]]},{"id":"43-2","title":"把清零提到加法前会怎样","steps":[["先看原来次序","3 + 10 = 13","加载把 3 放进 R1。加法读完 R2 里的旧值 10，才允许后面的指令把 R2 清成零。"],["把清零提前","3 + 0 = 3","加法还没读，R2 就被新值覆盖。这次错误来自重复使用同一个位置，和加载有没有完成无关。"],["让新值去别处","R4 = 0，R2 仍是 10","假定 R4 空闲。让提前执行的清零改写 R4，后面需要这份新零的操作也跟着改读 R4。"],["再核对一次出口","R3 又得到 13","加法保住了两个旧输入。若出口硬性要求 R2 是零，还要在用完旧值以后补一次搬回。"]],"frames":[[["text",200,22,"起点   R1 已读到 3，R2 有 10",17,"teal"],["text",74,65,"原顺序",16,"muted"],["box",74,109,118,44,"加 3 和 10",true,15],["arrow",74,134,74,156],["box",74,181,118,44,"R2 ← 0",true,15],["box",74,250,115,44,"R3 = 13",false,17],["text",200,313,"读完 10 才清零",16,"teal"]],[["text",200,22,"起点   R1 已读到 3，R2 有 10",17,"teal"],["text",74,65,"原顺序",16,"muted"],["box",74,109,118,44,"加 3 和 10",false,15],["arrow",74,134,74,156],["box",74,181,118,44,"R2 ← 0",false,15],["box",74,250,115,44,"R3 = 13",false,17],["text",200,65,"抢先写",16,"muted"],["box",200,109,118,44,"R2 ← 0",true,15],["arrow",200,134,200,156],["box",200,181,118,44,"加 3 和 0",true,15],["box",200,250,115,44,"R3 = 3",false,17],["text",200,313,"提前写 R2，旧值丢失",16,"teal"]],[["text",200,22,"起点   R1 已读到 3，R2 有 10",17,"teal"],["text",74,65,"原顺序",16,"muted"],["box",74,109,118,44,"加 3 和 10",false,15],["arrow",74,134,74,156],["box",74,181,118,44,"R2 ← 0",false,15],["box",74,250,115,44,"R3 = 13",false,17],["text",200,65,"抢先写",16,"muted"],["box",200,109,118,44,"R2 ← 0",false,15],["arrow",200,134,200,156],["box",200,181,118,44,"加 3 和 0",false,15],["box",200,250,115,44,"R3 = 3",false,17],["text",326,65,"改用 R4",16,"muted"],["box",326,109,118,44,"R4 ← 0",true,15],["arrow",326,134,326,156],["box",326,181,118,44,"加 3 和 10",true,15],["box",326,250,115,44,"R3 = 13",false,17],["text",200,313,"零放在 R4，旧值留下",16,"teal"]],[["text",200,22,"起点   R1 已读到 3，R2 有 10",17,"teal"],["text",74,65,"原顺序",16,"muted"],["box",74,109,118,44,"加 3 和 10",false,15],["arrow",74,134,74,156],["box",74,181,118,44,"R2 ← 0",false,15],["box",74,250,115,44,"R3 = 13",true,17],["text",200,65,"抢先写",16,"muted"],["box",200,109,118,44,"R2 ← 0",false,15],["arrow",200,134,200,156],["box",200,181,118,44,"加 3 和 0",false,15],["box",200,250,115,44,"R3 = 3",false,17],["text",326,65,"改用 R4",16,"muted"],["box",326,109,118,44,"R4 ← 0",false,15],["arrow",326,134,326,156],["box",326,181,118,44,"加 3 和 10",false,15],["box",326,250,115,44,"R3 = 13",true,17],["text",200,313,"若出口要求，读完再把零搬回",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-43-1"><i data-i="list" aria-hidden="true"></i>同一条流水线，三次请求怎样交错</a><a href="#walk-43-2"><i data-i="list" aria-hidden="true"></i>把清零提到加法前会怎样</a></details>
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">43.1 延迟和吞吐量是两个刻度</a><a href="#s2" class="">43.2 先排除绝对不能交换的次序</a><a href="#s3" class="">43.3 用一张就绪表排出最短的六周期</a><a href="#demo" class="demo-link">演示 · 把五条指令排进发射槽</a><a href="#s4" class="">43.4 一次改进怎样在下一阶段被抵消</a><a href="#s5" class="">43.5 为什么可以倒着调度</a><a href="#s6" class="">43.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">43.1 延迟和吞吐量是两个刻度</a><a href="#s2" class="">43.2 先排除绝对不能交换的次序</a><a href="#s3" class="">43.3 用一张就绪表排出最短的六周期</a><a href="#issue" class="">试一试 · 每个周期圈出能发射的指令</a><a href="#demo" class="demo-link">演示 · 把五条指令排进发射槽</a><a href="#s4" class="">43.4 一次改进怎样在下一阶段被抵消</a><a href="#s5" class="">43.5 为什么可以倒着调度</a><a href="#s6" class="">43.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p>一条加载在第 0 周期发射，到第 3 周期才交出数据。接着就要用这个数相加。第 1、2 周期只能空等吗？若程序中还有别的计算，可以试着挪到这两个空位。然而能挪、值得挪、挪过去机器准许发射，分别要回答三个问题。</p>
 </section>
@@ -97,7 +100,7 @@
 <div class="walk" id="walk-43-1">
 <h3>同一条流水线，三次请求怎样交错</h3>
 <p>一列代表一道工序，一行持续一个周期。横着读能看见同时工作的三段，沿着 x 往右下方读，可以查清消费者最早何时能拿到它。</p>
-<p><button id="map-43-1" class="plate" type="button" data-zoom aria-label="放大插图 · 同一条流水线，三次请求怎样交错"><img width="760" height="404" src="assets/images/43-walk-1.svg" alt="同一条流水线，三次请求怎样交错"><span><b>图 276</b>同一条流水线，三次请求怎样交错<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-43-1" class="plate" type="button" data-zoom aria-label="放大插图 · 同一条流水线，三次请求怎样交错"><img width="760" height="404" src="assets/images/43-walk-1.svg" alt="同一条流水线，三次请求怎样交错"><span><b>图 288</b>同一条流水线，三次请求怎样交错<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="43-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-43-1">收起讲解</button></div><ol id="notes-43-1">
 <li><strong>发出 x</strong>　先让 x 占据算地址的那一段。这个周期只完成第一件事，数据还没有从后面的工序回来。</li>
 <li><strong>空下的位置接收 y</strong>　x 去访问数据，腾出的第一段可以替 y 算地址。这里假设 y 的地址不需要等待 x 的结果。</li>
@@ -117,7 +120,7 @@ D   MOV    R1,7</code></pre></div>
 <div class="walk" id="walk-43-2">
 <h3>把清零提到加法前会怎样</h3>
 <p>固定 R2 的旧值为 10，R1 将读到 3。比较三种安排，逐一核对加法读到的两个值。改用空位时，还要问出口是否指定了寄存器。</p>
-<p><button id="map-43-2" class="plate" type="button" data-zoom aria-label="放大插图 · 把清零提到加法前会怎样"><img width="760" height="404" src="assets/images/43-walk-2.svg" alt="把清零提到加法前会怎样"><span><b>图 277</b>把清零提到加法前会怎样<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-43-2" class="plate" type="button" data-zoom aria-label="放大插图 · 把清零提到加法前会怎样"><img width="760" height="404" src="assets/images/43-walk-2.svg" alt="把清零提到加法前会怎样"><span><b>图 289</b>把清零提到加法前会怎样<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="43-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-43-2">收起讲解</button></div><ol id="notes-43-2">
 <li><strong>先看原来次序</strong>　加载把 3 放进 R1。加法读完 R2 里的旧值 10，才允许后面的指令把 R2 清成零。</li>
 <li><strong>把清零提前</strong>　加法还没读，R2 就被新值覆盖。这次错误来自重复使用同一个位置，和加载有没有完成无关。</li>
@@ -170,7 +173,7 @@ D   MOV    R1,7</code></pre></div>
 </tbody>
 </table></div>
 <p>沿上、下两条路分别读到 E。图中没有 A 到 C 的箭头，所以数据依赖允许两次加载换序。它们能否同周期发射，还要看机器。</p>
-<p><button id="fig-60" class="plate" type="button" data-zoom aria-label="放大插图 · 五条指令的两条独立依赖链在最终加法处汇合"><img width="880" height="390" src="assets/images/43-dependence.svg" alt="五条指令的两条独立依赖链在最终加法处汇合"><span><b>图 278</b>五个调度节点与两条关键路径<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-60" class="plate" type="button" data-zoom aria-label="放大插图 · 五条指令的两条独立依赖链在最终加法处汇合"><img width="880" height="390" src="assets/images/43-dependence.svg" alt="五条指令的两条独立依赖链在最终加法处汇合"><span><b>图 290</b>五个调度节点与两条关键路径<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若严格按 A、B、C、D、E 发射，开始周期分别为 0、3、4、7、8，z 到第 9 周期才就绪。把 A、C 两条加载靠近一点呢？</p>
 <p>在动用公式之前，可以先算一条无论怎样排都绕不过去的下界。<a href="42.html">第 42 章</a>里每条数据边都要求先有输入，再算结果。这里 A 和 C 都能在开头发射，可机器每次只收一条。较晚的那次加载最早在刻度 1 开始，到 4 交货。它后面的加法从 4 做到 5，最后两路求和从 5 做到 6。若有人给出一份五周期的排法，可以先检查他是否让两次加载同发，或者让加法提前读到了尚未返回的值。</p>
 <p>从最后一个节点往回算高度。令 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h(v)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mclose">)</span></span></span></span> 表示从 v 开始，沿最长依赖路径到完成所需要的时间。末节点高度就是它的延迟，其他节点满足</p>
@@ -231,9 +234,24 @@ D   MOV    R1,7</code></pre></div>
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-61" class="plate" type="button" data-zoom aria-label="放大插图 · 原顺序与列表调度的发射周期比较"><img width="880" height="348" src="assets/images/43-schedule.svg" alt="原顺序与列表调度的发射周期比较"><span><b>图 279</b>两种发射顺序的空闲周期<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-61" class="plate" type="button" data-zoom aria-label="放大插图 · 原顺序与列表调度的发射周期比较"><img width="880" height="348" src="assets/images/43-schedule.svg" alt="原顺序与列表调度的发射周期比较"><span><b>图 291</b>两种发射顺序的空闲周期<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>第 2 周期的空位不能靠改换优先级消掉。只有两条加载能先发，第二条最早在第 1 周期开始。它的结果最早第 4 周期可用，接着本支加法和最终加法至少各需一周期。故任何合法安排都至少到 6，表中方案达到这个下界。只取最长路径 5 和五条指令所需的 5 的最大值，会低估一次两条长链争抢首发位置的代价。</p>
-<div id="demo" class="demo"></div></section>
+<div id="demo" class="demo"></div></section><div class="trial practice workbench" id="issue" role="group" aria-labelledby="issue-heading" hidden>
+  <h3 id="issue-heading">每个周期圈出能发射的指令</h3>
+  <div class="bench-setup"></div>
+  <div class="bench-picture"></div>
+  <div class="bench-question" aria-live="polite" aria-atomic="true">
+    <span class="bench-index"></span><span class="practice-task"></span>
+  </div>
+  <div class="practice-choices"></div>
+  <div class="practice-note" role="status"></div>
+  <div class="order-actions">
+    <button type="button" data-trial="reset">重来</button>
+    <button type="button" data-trial="prev">上一步</button>
+    <button type="button" data-trial="hint">提示</button>
+  </div>
+</div>
+
 <section id="s4" data-label="43.4 一次改进怎样在下一阶段被抵消"><h2>43.4 一次改进怎样在下一阶段被抵消</h2>
 <p>原顺序只需让 u 陪 y 等待。新顺序中 x、y 在一段时间内都已分配目的位置。若把十几条彼此独立的加载全部提到最前面，虽然能覆盖延迟，很多结果却要一起等待后面的计算。机器寄存器数量有限，到一定程度便要额外存取。</p>
 <p>因此调度器除了高度，还可估计发射某条指令会新增几个长期保留的结果，又能使几个输入在最后一次使用后释放。若两个候选都不在关键路径上，先做能释放更多位置的那条可能更好。分配前能灵活重命名，分配后能看到具体寄存器和新增的栈操作。两次调度掌握的信息不同。</p>
@@ -347,7 +365,7 @@ D   MOV    R1,7</code></pre></div>
 </section></article>
     <nav class="pager"><a href="42.html"><small>上一章 · 第 42 章</small><strong>DAG、合法化与现代指令选择</strong></a><a href="44.html"><small>下一章 · 第 44 章</small><strong>寄存器分配与冲突图</strong></a></nav>
     </div>
-    <aside><b>本章目录</b><nav><a href="#s1" class="">43.1 延迟和吞吐量是两个刻度</a><a href="#s2" class="">43.2 先排除绝对不能交换的次序</a><a href="#s3" class="">43.3 用一张就绪表排出最短的六周期</a><a href="#demo" class="demo-link">演示 · 把五条指令排进发射槽</a><a href="#s4" class="">43.4 一次改进怎样在下一阶段被抵消</a><a href="#s5" class="">43.5 为什么可以倒着调度</a><a href="#s6" class="">43.6 练习</a><a href="#s7" class="">延伸阅读</a></nav>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">43.1 延迟和吞吐量是两个刻度</a><a href="#s2" class="">43.2 先排除绝对不能交换的次序</a><a href="#s3" class="">43.3 用一张就绪表排出最短的六周期</a><a href="#issue" class="">试一试 · 每个周期圈出能发射的指令</a><a href="#demo" class="demo-link">演示 · 把五条指令排进发射槽</a><a href="#s4" class="">43.4 一次改进怎样在下一阶段被抵消</a><a href="#s5" class="">43.5 为什么可以倒着调度</a><a href="#s6" class="">43.6 练习</a><a href="#s7" class="">延伸阅读</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/07-code-generation/43.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>

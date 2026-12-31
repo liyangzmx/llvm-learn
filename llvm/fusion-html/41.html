@@ -11,6 +11,9 @@
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
 <script defer src="assets/draw.js"></script>
+<script defer src="assets/steps.js"></script>
+<script defer src="assets/labs/paper.js"></script>
+<script defer src="assets/labs/tiles.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -27,7 +30,7 @@
     <h1><span>第 41 章</span>树模式匹配与指令选择</h1>
     <p>最先看到的大模式一定最合算吗？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
     <script id="walk-data" type="application/json">[{"id":"41-2","title":"从树叶算到根，别重复计算加载","steps":[["先得到地址","S + A = 1 + 1 = 2","基址和下标已经在寄存器。左移一次再加上基址，送到下一层的地址一共花了两个单位。"],["比较两种读取","普通 4，索引 2","普通加载 L 还要付地址的费用，带索引的 I 已经包办了地址计算。此时取数最低只花 2。"],["加上部分和","P 路线 3，M 路线 4","P 接过已经读好的数再花 1。M 从地址接手再花 2。直接包下整棵树的 X 花 5，也没赢。"],["只改 I 的价格","P 路线 5，M 路线 4","把 I 涨到 4，读数再便宜也要 4。M 不经过这一步，仍然只花 4，现在该选它。"]],"frames":[[["box",116,31,194,44,"地址   S + A = 2",true],["line",12,279,388,279,false,true],["text",200,313,"地址准备好，尚未读数",16,"teal"]],[["box",116,31,194,44,"地址   S + A = 2",false],["arrow",116,55,116,89],["box",116,114,207,44,"加载 L   2 + 2 = 4",false],["box",301,114,123,44,"索引 I = 2",true],["line",12,279,388,279,false,true],["text",200,313,"比较到读数这一步的总代价",16,"teal"]],[["box",116,31,194,44,"地址   S + A = 2",false],["arrow",116,55,116,89],["box",116,114,207,44,"加载 L   2 + 2 = 4",false],["box",301,114,123,44,"索引 I = 2",false],["path","M213 31 H389 V194 H368",false],["arrow",116,138,105,170],["arrow",260,138,168,170,true],["box",105,195,184,46,"P   2 + 1 = 3",true],["box",292,195,147,46,"M   2 + 2 = 4",false],["text",200,253,"另一条路   X 直接覆盖，代价 5",16,"muted"],["line",12,279,388,279,false,true],["text",200,313,"最低代价 3，选 I 再选 P",16,"teal"]],[["box",116,31,194,44,"地址   S + A = 2",false],["arrow",116,55,116,89],["box",116,114,207,44,"加载 L   2 + 2 = 4",false],["box",301,114,123,44,"索引 I = 4",true],["path","M213 31 H389 V194 H368",true],["arrow",116,138,105,170],["arrow",260,138,168,170,false],["box",105,195,184,46,"P   4 + 1 = 5",false],["box",292,195,147,46,"M   2 + 2 = 4",true],["text",200,253,"另一条路   X 直接覆盖，代价 5",16,"muted"],["line",12,279,388,279,false,true],["text",200,313,"最低代价 4，选 S、A、M",16,"teal"]]]},{"id":"41-4","title":"先算右边，怎样少用一只寄存器","steps":[["叶子各占一只","a、b、c、d、e 各为 1","一次只考虑一个叶子。它单独求值时只需一只寄存器，五个叶子并不要求同时就绪。"],["两次加法分别标号","1 + 1 = 2 只","先留住 b 再读 c，两只正好。加法结果可以覆盖一只输入。另一边的 d 和 e 同理。"],["在乘法处多留一只","1 + 2 = 3 只","一份加法结果占着一只，另一棵加法树还要两只。两个加法调换先后也躲不开这个峰值。"],["在根上比较顺序","先左 4，先右 3","先算乘积时峰值是三只。留下乘积再取 a 只占两只。最后仍用 a 减乘积，运算方向不能换。"]],"frames":[[["line",125,60,72,97],["line",165,60,219,97],["line",218,130,178,165],["line",256,130,295,165],["line",147,205,131,231],["line",171,205,187,231],["line",302,205,286,231],["line",326,205,342,231],["box",54,113,71,44,"a\n1 只",true,16],["box",119,254,71,44,"b\n1 只",true,16],["box",199,254,71,44,"c\n1 只",true,16],["box",274,254,71,44,"d\n1 只",true,16],["box",354,254,71,44,"e\n1 只",true,16],["box",159,182,71,44,"+",false,16],["box",314,182,71,44,"+",false,16],["box",237,113,71,44,"×",false,16],["box",145,43,71,44,"−",false,16],["text",200,313,"每个字母右边写最少用量",16,"teal"]],[["line",125,60,72,97],["line",165,60,219,97],["line",218,130,178,165],["line",256,130,295,165],["line",147,205,131,231],["line",171,205,187,231],["line",302,205,286,231],["line",326,205,342,231],["box",54,113,71,44,"a\n1 只",false,16],["box",119,254,71,44,"b\n1 只",false,16],["box",199,254,71,44,"c\n1 只",false,16],["box",274,254,71,44,"d\n1 只",false,16],["box",354,254,71,44,"e\n1 只",false,16],["box",159,182,71,44,"+\n2 只",true,16],["box",314,182,71,44,"+\n2 只",true,16],["box",237,113,71,44,"×",false,16],["box",145,43,71,44,"−",false,16],["text",200,313,"每一对加数同时在场",16,"teal"]],[["line",125,60,72,97],["line",165,60,219,97],["line",218,130,178,165],["line",256,130,295,165],["line",147,205,131,231],["line",171,205,187,231],["line",302,205,286,231],["line",326,205,342,231],["box",54,113,71,44,"a\n1 只",false,16],["box",119,254,71,44,"b\n1 只",false,16],["box",199,254,71,44,"c\n1 只",false,16],["box",274,254,71,44,"d\n1 只",false,16],["box",354,254,71,44,"e\n1 只",false,16],["box",159,182,71,44,"+\n2 只",false,16],["box",314,182,71,44,"+\n2 只",false,16],["box",237,113,71,44,"×\n3 只",true,16],["box",145,43,71,44,"−",false,16],["text",200,313,"乘积算好后只需留住一个数",16,"teal"]],[["line",125,60,72,97],["line",165,60,219,97],["line",218,130,178,165],["line",256,130,295,165],["line",147,205,131,231],["line",171,205,187,231],["line",302,205,286,231],["line",326,205,342,231],["box",54,113,71,44,"a\n1 只",false,16],["box",119,254,71,44,"b\n1 只",false,16],["box",199,254,71,44,"c\n1 只",false,16],["box",274,254,71,44,"d\n1 只",false,16],["box",354,254,71,44,"e\n1 只",false,16],["box",159,182,71,44,"+\n2 只",false,16],["box",314,182,71,44,"+\n2 只",false,16],["box",237,113,71,44,"×\n3 只",false,16],["box",145,43,71,44,"−\n3 只",true,16],["text",200,313,"先求乘积，再做 a 减乘积",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-41-2"><i data-i="list" aria-hidden="true"></i>从树叶算到根，别重复计算加载</a><a href="#walk-41-4"><i data-i="list" aria-hidden="true"></i>先算右边，怎样少用一只寄存器</a></details>
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">41.1 一棵树和四种切法</a><a href="#s2" class="">41.2 从树叶往上填一张成本表</a><a href="#s3" class="">41.3 形状相同，指令也可能不可用</a><a href="#s4" class="">41.4 求值顺序也会改变寄存器需求</a><a href="#s5" class="">41.5 练习</a><a href="#s6" class="">延伸阅读</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">41.1 一棵树和四种切法</a><a href="#s2" class="">41.2 从树叶往上填一张成本表</a><a href="#tiles" class="">试一试 · 只改一项代价，重算所有最优切法</a><a href="#s3" class="">41.3 形状相同，指令也可能不可用</a><a href="#s4" class="">41.4 求值顺序也会改变寄存器需求</a><a href="#s5" class="">41.5 练习</a><a href="#s6" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p>把 <code>s + a[i]</code> 翻成机器指令时，可以先求地址、读数再相加，也可以选一条直接从内存取第二个加数的指令。现在给你一册指令手册，每条指令附有代价。拿着最大的一块模式从根往下套，能得到最便宜的代码吗？</p>
 </section>
@@ -135,7 +138,7 @@
 </tbody>
 </table></div>
 <p>两种覆盖的分界只差一条边。沿图中右侧的加载向下看，规则 I 把整个地址计算一并接走，根部的 P 只需接收结果。</p>
-<p><button id="fig-58" class="plate" type="button" data-zoom aria-label="放大插图 · 规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><img width="880" height="566" src="assets/images/41-cover.svg" alt="规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><span><b>图 270</b>两种树覆盖的代价<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-58" class="plate" type="button" data-zoom aria-label="放大插图 · 规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><img width="880" height="566" src="assets/images/41-cover.svg" alt="规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><span><b>图 282</b>两种树覆盖的代价<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>贪心的最大吞噬法（maximal munch）会选 X。它一下接管四个运算，却比 I 和 P 多花 2 个单位。甚至禁用 X 后，若仍从根尽量多取，M 比 P 多吞一个加载，结果仍要 4。关键差异在于，<strong>M 取走了加载，下一层就失去了用 I 联合处理地址和加载的机会</strong>。</p>
 </section>
 <section id="s2" data-label="41.2 从树叶往上填一张成本表"><h2>41.2 从树叶往上填一张成本表</h2>
@@ -190,14 +193,29 @@ ADD32   out,s,v</code></pre></div>
 <div class="walk" id="walk-41-2">
 <h3>从树叶算到根，别重复计算加载</h3>
 <p>把代价写在运算旁，先按原价选出一条路，再把带索引的加载 I 从 2 涨到 4。注意 M 自己会读内存，给它报的是算地址的价钱。</p>
-<p><button id="map-41-2" class="plate" type="button" data-zoom aria-label="放大插图 · 从树叶算到根，别重复计算加载"><img width="760" height="404" src="assets/images/41-walk-2.svg" alt="从树叶算到根，别重复计算加载"><span><b>图 271</b>从树叶算到根，别重复计算加载<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-2" class="plate" type="button" data-zoom aria-label="放大插图 · 从树叶算到根，别重复计算加载"><img width="760" height="404" src="assets/images/41-walk-2.svg" alt="从树叶算到根，别重复计算加载"><span><b>图 283</b>从树叶算到根，别重复计算加载<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-2">收起讲解</button></div><ol id="notes-41-2">
 <li><strong>先得到地址</strong>　基址和下标已经在寄存器。左移一次再加上基址，送到下一层的地址一共花了两个单位。</li>
 <li><strong>比较两种读取</strong>　普通加载 L 还要付地址的费用，带索引的 I 已经包办了地址计算。此时取数最低只花 2。</li>
 <li><strong>加上部分和</strong>　P 接过已经读好的数再花 1。M 从地址接手再花 2。直接包下整棵树的 X 花 5，也没赢。</li>
 <li><strong>只改 I 的价格</strong>　把 I 涨到 4，读数再便宜也要 4。M 不经过这一步，仍然只花 4，现在该选它。</li>
 </ol>
-</div></section>
+</div></section><div class="trial practice workbench" id="tiles" role="group" aria-labelledby="tiles-heading" hidden>
+  <h3 id="tiles-heading">只改一项代价，重算所有最优切法</h3>
+  <div class="bench-setup"></div>
+  <div class="bench-picture"></div>
+  <div class="bench-question" aria-live="polite" aria-atomic="true">
+    <span class="bench-index"></span><span class="practice-task"></span>
+  </div>
+  <div class="practice-choices"></div>
+  <div class="practice-note" role="status"></div>
+  <div class="order-actions">
+    <button type="button" data-trial="reset">重来</button>
+    <button type="button" data-trial="prev">上一步</button>
+    <button type="button" data-trial="hint">提示</button>
+  </div>
+</div>
+
 <section id="s3" data-label="41.3 形状相同，指令也可能不可用"><h2>41.3 形状相同，指令也可能不可用</h2>
 <p>假设还有 <code>[base+disp]</code> 模式，位移占带符号的 8 位，范围是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">-128</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">128</span></span></span></span> 到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>127</mn></mrow><annotation encoding="application/x-tex">127</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">127</span></span></span></span>。<code>a[31]</code> 的位移为 124，可以匹配。<code>a[32]</code> 的位移为 128，形状只差一个常量，编码却会把它理解成 −128。匹配时应把超范围方案的成本设为无穷，保留显式求地址的方案。还有的机器把位移按元素计数，比较之前先换算单位并检查能否整除。</p>
 <p>树文法把寄存器、立即数、可折叠地址等结果形式写成非终结符，把运算符写在规则右端。若有许多模式共用 <code>load32</code> 根，先按根分组，再判断子树和立即数，能省掉许多无用尝试。固定有限规则集和有界深度时，每个节点需要尝试的规则及每次检查范围都有限，自底向上的简单标号可随节点数线性增长。随输入变化的复杂谓词另计。</p>
@@ -209,7 +227,7 @@ ADD32   out,s,v</code></pre></div>
 <div class="walk" id="walk-41-4">
 <h3>先算右边，怎样少用一只寄存器</h3>
 <p>在减法树上，每个数字表示求出这棵子树至少要几只寄存器。两边算完还要做减法，先求出的那个数得一直留在手里。</p>
-<p><button id="map-41-4" class="plate" type="button" data-zoom aria-label="放大插图 · 先算右边，怎样少用一只寄存器"><img width="760" height="404" src="assets/images/41-walk-4.svg" alt="先算右边，怎样少用一只寄存器"><span><b>图 272</b>先算右边，怎样少用一只寄存器<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-4" class="plate" type="button" data-zoom aria-label="放大插图 · 先算右边，怎样少用一只寄存器"><img width="760" height="404" src="assets/images/41-walk-4.svg" alt="先算右边，怎样少用一只寄存器"><span><b>图 284</b>先算右边，怎样少用一只寄存器<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-4">收起讲解</button></div><ol id="notes-41-4">
 <li><strong>叶子各占一只</strong>　一次只考虑一个叶子。它单独求值时只需一只寄存器，五个叶子并不要求同时就绪。</li>
 <li><strong>两次加法分别标号</strong>　先留住 b 再读 c，两只正好。加法结果可以覆盖一只输入。另一边的 d 和 e 同理。</li>
@@ -236,7 +254,7 @@ ADD32   out,s,v</code></pre></div>
 </section></article>
     <nav class="pager"><a href="40.html"><small>上一章 · 第 40 章</small><strong>目标机器、指令集与代码生成</strong></a><a href="42.html"><small>下一章 · 第 42 章</small><strong>DAG、合法化与现代指令选择</strong></a></nav>
     </div>
-    <aside><b>本章目录</b><nav><a href="#s1" class="">41.1 一棵树和四种切法</a><a href="#s2" class="">41.2 从树叶往上填一张成本表</a><a href="#s3" class="">41.3 形状相同，指令也可能不可用</a><a href="#s4" class="">41.4 求值顺序也会改变寄存器需求</a><a href="#s5" class="">41.5 练习</a><a href="#s6" class="">延伸阅读</a></nav>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">41.1 一棵树和四种切法</a><a href="#s2" class="">41.2 从树叶往上填一张成本表</a><a href="#tiles" class="">试一试 · 只改一项代价，重算所有最优切法</a><a href="#s3" class="">41.3 形状相同，指令也可能不可用</a><a href="#s4" class="">41.4 求值顺序也会改变寄存器需求</a><a href="#s5" class="">41.5 练习</a><a href="#s6" class="">延伸阅读</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/07-code-generation/41.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>

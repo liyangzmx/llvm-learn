@@ -71,7 +71,7 @@
 </tbody>
 </table></div>
 <p>图里画的是写入刚刚完成时的状态。现在顺着 p 的箭头再读一次，把结果和写入前的 3 比一比。</p>
-<p><button id="fig-53" class="plate" type="button" data-zoom aria-label="放大插图 · p 和 q 各指一个对象时，写 q 不会改变 p 所读的 3。两者都指向 x 时，第二次读 p 获得 9。"><img width="880" height="484" src="assets/images/38-alias.svg" alt="p 和 q 各指一个对象时，写 q 不会改变 p 所读的 3。两者都指向 x 时，第二次读 p 获得 9。"><span><b>图 259</b>两次读取之间，写入的是哪个对象<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-53" class="plate" type="button" data-zoom aria-label="放大插图 · p 和 q 各指一个对象时，写 q 不会改变 p 所读的 3。两者都指向 x 时，第二次读 p 获得 9。"><img width="880" height="484" src="assets/images/38-alias.svg" alt="p 和 q 各指一个对象时，写 q 不会改变 p 所读的 3。两者都指向 x 时，第二次读 p 获得 9。"><span><b>图 271</b>两次读取之间，写入的是哪个对象<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>指针值可以不变，指向位置的<strong>内容版本</strong>却发生变化。若我们不能证明两次访问互不影响，就要让这次写保留在第二次读的依赖关系中。</p>
 </section>
 <section id="s1" data-label="38.1 先画字节范围"><h2>38.1 先画字节范围</h2>
@@ -111,7 +111,7 @@
 </tbody>
 </table></div>
 <p>把区间的左右端点先落到刻度上，再涂满它们之间的方格。这样能区分接触同一个边界和读写同一个字节。</p>
-<p><button id="fig-54" class="plate" type="button" data-zoom aria-label="放大插图 · 一个访问从偏移 0 读四字节，与从偏移 4 开始的四字节访问首尾相接。若后者改从偏移 2 开始，两者重叠字节 2、3。"><img width="880" height="520" src="assets/images/38-bytes.svg" alt="一个访问从偏移 0 读四字节，与从偏移 4 开始的四字节访问首尾相接。若后者改从偏移 2 开始，两者重叠字节 2、3。"><span><b>图 260</b>两个起点不同，仍可能覆盖同一字节<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-54" class="plate" type="button" data-zoom aria-label="放大插图 · 一个访问从偏移 0 读四字节，与从偏移 4 开始的四字节访问首尾相接。若后者改从偏移 2 开始，两者重叠字节 2、3。"><img width="880" height="520" src="assets/images/38-bytes.svg" alt="一个访问从偏移 0 读四字节，与从偏移 4 开始的四字节访问首尾相接。若后者改从偏移 2 开始，两者重叠字节 2、3。"><span><b>图 272</b>两个起点不同，仍可能覆盖同一字节<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>在 LLVM 的别名查询语境里，NoAlias 可用来排除相关重叠，MayAlias 表示尚不能排除，PartialAlias 表明已知重叠但起点不同，MustAlias 表明起址一致。即使是最后一种情况，要直接复用整次加载，仍须核对访问大小、类型解释、对齐及中间效果。</p>
 </section><div class="trial practice workbench" id="overlap" role="group" aria-labelledby="overlap-heading" hidden>
   <h3 id="overlap-heading">圈出被写入覆盖的字节</h3>
@@ -206,7 +206,7 @@
 <div class="walk" id="walk-38-2">
 <h3>一次写入，为什么要保留两个旧目标</h3>
 <p>让指针槽 u 和 v 起初各有一个目标。q 可能指向其中任意一格，间接赋值只会改动它找到的格子。分别画出两种写入结果，再把同一列中的候选目标合并起来。</p>
-<p><button id="map-38-2" class="plate" type="button" data-zoom aria-label="放大插图 · 一次写入，为什么要保留两个旧目标"><img width="760" height="404" src="assets/images/38-walk-2.svg" alt="一次写入，为什么要保留两个旧目标"><span><b>图 261</b>一次写入，为什么要保留两个旧目标<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-38-2" class="plate" type="button" data-zoom aria-label="放大插图 · 一次写入，为什么要保留两个旧目标"><img width="760" height="404" src="assets/images/38-walk-2.svg" alt="一次写入，为什么要保留两个旧目标"><span><b>图 273</b>一次写入，为什么要保留两个旧目标<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="38-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-38-2">收起讲解</button></div><ol id="notes-38-2">
 <li><strong>画出原来的箭头</strong>　先区分存放指针的两个格子和整数本身。给 u 或 v 写入一个新地址，只会改变从这个格子出发的箭头。</li>
 <li><strong>假设 q 指向 u</strong>　执行间接赋值时，沿 q 找到 u，把 x 的地址写进去。这一次没有碰 v，它必须仍能找到 z。</li>
@@ -331,7 +331,7 @@
 <div class="walk" id="walk-38-4">
 <h3>移动一次写入，看哪次读数变了</h3>
 <p>让 p 和 q 都指向初值为 3 的 x。横着读一行就是一种指令次序。每读一次便把数记在框内，写入只改 x。执行完后同时核对两次读数和内存里的最终值。</p>
-<p><button id="map-38-4" class="plate" type="button" data-zoom aria-label="放大插图 · 移动一次写入，看哪次读数变了"><img width="760" height="404" src="assets/images/38-walk-4.svg" alt="移动一次写入，看哪次读数变了"><span><b>图 262</b>移动一次写入，看哪次读数变了<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-38-4" class="plate" type="button" data-zoom aria-label="放大插图 · 移动一次写入，看哪次读数变了"><img width="760" height="404" src="assets/images/38-walk-4.svg" alt="移动一次写入，看哪次读数变了"><span><b>图 274</b>移动一次写入，看哪次读数变了<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="38-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-38-4">收起讲解</button></div><ol id="notes-38-4">
 <li><strong>先读原值</strong>　沿 p 把三读出来，保存在 first 里。后来即使 x 再变化，这个已经抄出来的旧数也不会跟着改变。</li>
 <li><strong>再写再读</strong>　沿 q 把九写进同一个位置，第二次从 p 读就只能得到九。原来两次读数不同，所以比较返回一。</li>

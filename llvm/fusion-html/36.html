@@ -30,7 +30,7 @@
     <div class="chapter-head"><a href="index.html#p6"><i data-i="back" aria-hidden="true"></i>第六篇　让程序运行得更快</a>
     <h1><span>第 36 章</span>常量传播、复制传播与死代码消除</h1>
     <p>哪些块会执行，哪些值能变成常量？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"36-1","title":"从五条指令走到返回 5","steps":[["写下原程序","a = 2，b = a","第二行只把第一行的值交给 b。暂时保持后面三条指令原样，等找清每个名字的来源再改写。"],["沿复制替换","c = a + 3","在 b 得到 a 以后，a 没有重新赋值。把 c 右边的 b 换成 a，去掉中间的一次转手。"],["常量送到加法","c = 2 + 3","a 的值已经确定为二，把这个数填进加法。等号右侧现在没有未知的名字，编译时就能算出它。"],["直接算出结果","c = 5，d = 20","已知 c 等于五，乘四得到二十。但程序只返回五，从来没有人读取 d，乘法也没有额外效果。"],["删除无用的行","只剩 return 5","把返回值改成常数后，连 c 的定义也失去用途。四条局部计算都能删掉，调用者仍然拿到五。"]],"frames":[[["text",109,22,"原指令",17],["text",291,22,"当前写法",17],["box",109,65,152,40,"a = 2",true],["arrow",186,65,214,65,false],["box",291,65,152,40,"a = 2",false],["box",109,123,152,40,"b = a",true],["arrow",186,123,214,123,false],["box",291,123,152,40,"b = a",false],["box",109,181,152,40,"c = b + 3",false],["arrow",186,181,214,181,false],["box",291,181,152,40,"c = b + 3",false],["box",109,239,152,40,"d = c × 4",false],["arrow",186,239,214,239,false],["box",291,239,152,40,"d = c × 4",false],["box",109,297,152,40,"return c",false],["arrow",186,297,214,297,false],["box",291,297,152,40,"return c",false]],[["text",109,22,"原指令",17],["text",291,22,"当前写法",17],["box",109,65,152,40,"a = 2",false],["arrow",186,65,214,65,false],["box",291,65,152,40,"a = 2",false],["box",109,123,152,40,"b = a",false],["arrow",186,123,214,123,false],["box",291,123,152,40,"b = a",false],["box",109,181,152,40,"c = b + 3",false],["arrow",186,181,214,181,true],["box",291,181,152,40,"c = a + 3",true],["box",109,239,152,40,"d = c × 4",false],["arrow",186,239,214,239,false],["box",291,239,152,40,"d = c × 4",false],["box",109,297,152,40,"return c",false],["arrow",186,297,214,297,false],["box",291,297,152,40,"return c",false]],[["text",109,22,"原指令",17],["text",291,22,"当前写法",17],["box",109,65,152,40,"a = 2",false],["arrow",186,65,214,65,false],["box",291,65,152,40,"a = 2",false],["box",109,123,152,40,"b = a",false],["arrow",186,123,214,123,false],["box",291,123,152,40,"b = a",false],["box",109,181,152,40,"c = b + 3",false],["arrow",186,181,214,181,true],["box",291,181,152,40,"c = 2 + 3",true],["box",109,239,152,40,"d = c × 4",false],["arrow",186,239,214,239,false],["box",291,239,152,40,"d = c × 4",false],["box",109,297,152,40,"return c",false],["arrow",186,297,214,297,false],["box",291,297,152,40,"return c",false]],[["text",109,22,"原指令",17],["text",291,22,"当前写法",17],["box",109,65,152,40,"a = 2",false],["arrow",186,65,214,65,false],["box",291,65,152,40,"a = 2",false],["box",109,123,152,40,"b = a",false],["arrow",186,123,214,123,false],["box",291,123,152,40,"b = a",false],["box",109,181,152,40,"c = b + 3",false],["arrow",186,181,214,181,true],["box",291,181,152,40,"c = 5",true],["box",109,239,152,40,"d = c × 4",false],["arrow",186,239,214,239,true],["box",291,239,152,40,"d = 20",true],["box",109,297,152,40,"return c",false],["arrow",186,297,214,297,false],["box",291,297,152,40,"return c",false]],[["text",109,22,"原指令",17],["text",291,22,"当前写法",17],["box",109,65,152,40,"a = 2",false],["line",40,65,178,65,true],["box",109,123,152,40,"b = a",false],["line",40,123,178,123,true],["box",109,181,152,40,"c = b + 3",false],["line",40,181,178,181,true],["box",109,239,152,40,"d = c × 4",false],["line",40,239,178,239,true],["box",109,297,152,40,"return c",false],["arrow",186,297,214,297,true],["box",291,297,152,40,"return 5",true],["text",291,155,"没有其他效果\n也不再有读者",16,"muted"]]]},{"id":"36-5","title":"返回值没用到 x，可以删掉判断吗","steps":[["从返回语句开始","返回只要常量 0","若只从返回值找来源，根本看不到条件 c 和参数 x。试着想一想，调用者还能通过什么发现程序变了。"],["加上可见的输出","emit(x) 也要保留","函数除了交回零，还可能输出一行文字。只要有人能看到输出，就要单独从这条语句开始追查。"],["找到数的来源","输出需要 x","输出的内容取决于参数 x。沿数据来源回到这个参数，至少能保证做输出时拿到的数和原先一致。"],["还要找执行条件","只有 c 为真才输出","保留输出却删掉条件，会让 c 为假时也多出一次输出。所以分支本身和决定分支的 c 也要留下。"],["比较两种调用","都返回 0，输出不同","条件为真时输出一次，条件为假时一次也不输出。只比较两次的返回值，会漏掉这个调用者看得到的差别。"]],"frames":[[["box",200,264,170,48,"返回 0",true]],[["box",200,264,170,48,"返回 0",false],["box",113,162,172,54,"输出 emit(x)",true],["path","M113 190 V213 H168 V239"]],[["box",200,264,170,48,"返回 0",false],["box",113,162,172,54,"输出 emit(x)",false],["path","M113 190 V213 H168 V239"],["box",71,42,118,45,"参数 x",true],["arrow",71,66,71,134,true,true],["text",122,103,"提供数据",15,"teal"]],[["box",200,264,170,48,"返回 0",false],["box",113,162,172,54,"输出 emit(x)",false],["path","M113 190 V213 H168 V239"],["box",71,42,118,45,"参数 x",false],["arrow",71,66,71,134,false,true],["text",122,103,"提供数据",15,"teal"],["box",275,42,169,45,"判断 c",true],["path","M247 66 V106 H177 V134",true],["text",214,89,"真",15],["path","M321 66 V212 H243 V239",true],["text",347,144,"假",15]],[["box",200,264,170,48,"返回 0",false],["box",113,162,172,54,"输出 emit(x)",false],["path","M113 190 V213 H168 V239"],["box",71,42,118,45,"参数 x",false],["arrow",71,66,71,134,false,true],["text",122,103,"提供数据",15,"teal"],["box",275,42,169,45,"判断 c",false],["path","M247 66 V106 H177 V134",false],["text",214,89,"真",15],["path","M321 66 V212 H243 V239",false],["text",347,144,"假",15],["text",200,315,"虚线传数，实线选择执行路径",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-36-1"><i data-i="list" aria-hidden="true"></i>从五条指令走到返回 5</a><a href="#walk-36-5"><i data-i="list" aria-hidden="true"></i>返回值没用到 x，可以删掉判断吗</a></details>
+    <script id="walk-data" type="application/json">[{"id":"36-1","title":"从五条指令走到返回 5","steps":[["写下原程序","a = 2，b = a","第二行只把第一行的值交给 b。暂时保持后面三条指令原样，等找清每个名字的来源再改写。"],["沿复制替换","c = a + 3","在 b 得到 a 以后，a 没有重新赋值。把 c 右边的 b 换成 a，去掉中间的一次转手。"],["常量送到加法","c = 2 + 3","a 的值已经确定为二，把这个数填进加法。等号右侧现在没有未知的名字，编译时就能算出它。"],["直接算出结果","c = 5，d = 20","已知 c 等于五，乘四得到二十。但程序只返回五，从来没有人读取 d，乘法也没有额外效果。"],["删除无用的行","只剩 return 5","把返回值改成常数后，连 c 的定义也失去用途。四条局部计算都能删掉，调用者仍然拿到五。"]],"frames":[[["text",109,22,"原指令",17],["text",291,22,"当前写法",17],["box",109,65,152,40,"a = 2",true],["arrow",186,65,214,65,false],["box",291,65,152,40,"a = 2",false],["box",109,123,152,40,"b = a",true],["arrow",186,123,214,123,false],["box",291,123,152,40,"b = a",false],["box",109,181,152,40,"c = b + 3",false],["arrow",186,181,214,181,false],["box",291,181,152,40,"c = b + 3",false],["box",109,239,152,40,"d = c × 4",false],["arrow",186,239,214,239,false],["box",291,239,152,40,"d = c × 4",false],["box",109,297,152,40,"return c",false],["arrow",186,297,214,297,false],["box",291,297,152,40,"return c",false]],[["text",109,22,"原指令",17],["text",291,22,"当前写法",17],["box",109,65,152,40,"a = 2",false],["arrow",186,65,214,65,false],["box",291,65,152,40,"a = 2",false],["box",109,123,152,40,"b = a",false],["arrow",186,123,214,123,false],["box",291,123,152,40,"b = a",false],["box",109,181,152,40,"c = b + 3",false],["arrow",186,181,214,181,true],["box",291,181,152,40,"c = a + 3",true],["box",109,239,152,40,"d = c × 4",false],["arrow",186,239,214,239,false],["box",291,239,152,40,"d = c × 4",false],["box",109,297,152,40,"return c",false],["arrow",186,297,214,297,false],["box",291,297,152,40,"return c",false]],[["text",109,22,"原指令",17],["text",291,22,"当前写法",17],["box",109,65,152,40,"a = 2",false],["arrow",186,65,214,65,false],["box",291,65,152,40,"a = 2",false],["box",109,123,152,40,"b = a",false],["arrow",186,123,214,123,false],["box",291,123,152,40,"b = a",false],["box",109,181,152,40,"c = b + 3",false],["arrow",186,181,214,181,true],["box",291,181,152,40,"c = 2 + 3",true],["box",109,239,152,40,"d = c × 4",false],["arrow",186,239,214,239,false],["box",291,239,152,40,"d = c × 4",false],["box",109,297,152,40,"return c",false],["arrow",186,297,214,297,false],["box",291,297,152,40,"return c",false]],[["text",109,22,"原指令",17],["text",291,22,"当前写法",17],["box",109,65,152,40,"a = 2",false],["arrow",186,65,214,65,false],["box",291,65,152,40,"a = 2",false],["box",109,123,152,40,"b = a",false],["arrow",186,123,214,123,false],["box",291,123,152,40,"b = a",false],["box",109,181,152,40,"c = b + 3",false],["arrow",186,181,214,181,true],["box",291,181,152,40,"c = 5",true],["box",109,239,152,40,"d = c × 4",false],["arrow",186,239,214,239,true],["box",291,239,152,40,"d = 20",true],["box",109,297,152,40,"return c",false],["arrow",186,297,214,297,false],["box",291,297,152,40,"return c",false]],[["text",109,22,"原指令",17],["text",291,22,"当前写法",17],["box",109,65,152,40,"a = 2",false],["line",40,65,178,65,true],["box",109,123,152,40,"b = a",false],["line",40,123,178,123,true],["box",109,181,152,40,"c = b + 3",false],["line",40,181,178,181,true],["box",109,239,152,40,"d = c × 4",false],["line",40,239,178,239,true],["box",109,297,152,40,"return c",false],["arrow",186,297,214,297,true],["box",291,297,152,40,"return 5",true],["text",291,155,"没有其他效果\n也不再有读者",16,"muted"]]]},{"id":"36-deep-copy","title":"复制完以后，哪一步失去相等保证","steps":[["复制一份","两格同为 2","复制刚结束，读当前的任一格都会拿到二。接下来检查是否有操作改动其中一端。"],["先走假路","a 和 b 都保留 2","条件为零，跳过赋值。即使改用 a 加三也能得到五。"],["换走真路","a 变 10，b 仍是 2","十只写进左值 a，先前复制到 b 的数没有跟着变。这一刻丢掉相等的保证。"],["照原式返回","两路都得 5","从两边的 b 各取一次数，各加三。返回值不依赖条件的取值。"],["换用当前 a","真路误得 13","走真路时加法读到十。即使另一条路碰巧正确，也不能在两路共有的返回处这样替换。"]],"frames":[[["box",200,35,176,45,"a = 2，b = 2",true,18]],[["box",200,35,176,45,"a = 2，b = 2",false,18],["path","M149 60V78H102V102",true],["box",102,128,171,48,"假路   跳过",true],["text",102,184,"a = 2，b = 2",17,"accent"]],[["box",200,35,176,45,"a = 2，b = 2",false,18],["path","M149 60V78H102V102",false],["box",102,128,171,48,"假路   跳过",false],["text",102,184,"a = 2，b = 2",17,"ink"],["path","M251 60V78H298V102",true],["box",298,128,171,48,"真路   a 写 10",true],["text",298,184,"a = 10，b = 2",17,"accent"]],[["box",200,35,176,45,"a = 2，b = 2",false,18],["path","M149 60V78H102V102",false],["box",102,128,171,48,"假路   跳过",false],["text",102,184,"a = 2，b = 2",17,"ink"],["box",102,236,171,43,"b + 3 = 5",true,17],["path","M251 60V78H298V102",false],["box",298,128,171,48,"真路   a 写 10",false],["text",298,184,"a = 10，b = 2",17,"ink"],["box",298,236,171,43,"b + 3 = 5",true,17]],[["box",200,35,176,45,"a = 2，b = 2",false,18],["path","M149 60V78H102V102",false],["box",102,128,171,48,"假路   跳过",false],["text",102,184,"a = 2，b = 2",17,"ink"],["box",102,236,171,43,"b + 3 = 5",false,17],["box",102,301,171,43,"a + 3 = 5",false,17],["path","M251 60V78H298V102",false],["box",298,128,171,48,"真路   a 写 10",false],["text",298,184,"a = 10，b = 2",17,"ink"],["box",298,236,171,43,"b + 3 = 5",false,17],["box",298,301,171,43,"a + 3 = 13",true,17]]]},{"id":"36-deep-late","title":"迟到的 9 会怎样改变两个分支","steps":[["先处理 A","J 只收到 7","入口允许两条路，这时刚处理完左边。对右边的判断还不能作永久决定。"],["先推到 R","暂记 q 真，返回 8","七小于八，只标出左边。这里仍只是草稿，S 那条边还不能从图中擦掉。"],["处理 B","再标一条 B 到 J","未知条件可能为真，也可能为假。一支直接返回零，另一支给已经到过的 J 新添了一个来源。"],["合并新值","t 从 7 升到多","只看块是否访问过会错过这次更新。把两个不同输入放进同一格，提醒测试和加法重查。"],["检查比较","补上 J 到 S","统一的 t 已经不能保证小于八。原先去 R 的路还在，去 S 的边现在也要保留。"]],"frames":[[["box",159,28,109,37,"E",true],["path","M123 49V62H75V78",true],["path","M195 49V62H242V78",false],["box",75,100,116,39,"A   7",true],["box",242,100,116,39,"B   9",false],["path","M75 122V146H121V166",true],["path","M242 122V146H197V166",false,true],["path","M303 100H346V166",false,true],["box",346,190,84,43,"F   0",false],["box",159,190,190,43,"J    t 为 7",false]],[["box",159,28,109,37,"E",false],["path","M123 49V62H75V78",false],["path","M195 49V62H242V78",false],["box",75,100,116,39,"A   7",false],["box",242,100,116,39,"B   9",false],["path","M75 122V146H121V166",false],["path","M242 122V146H197V166",false,true],["path","M303 100H346V166",false,true],["box",346,190,84,43,"F   0",false],["box",159,190,190,43,"J    t 为 7",false],["path","M126 215V242H75V271",true],["path","M192 215V242H242V271",false,true],["box",75,295,123,43,"R   8",true],["box",242,295,123,43,"S   0",false]],[["box",159,28,109,37,"E",false],["path","M123 49V62H75V78",false],["path","M195 49V62H242V78",true],["box",75,100,116,39,"A   7",false],["box",242,100,116,39,"B   9",true],["path","M75 122V146H121V166",false],["path","M242 122V146H197V166",true,false],["path","M303 100H346V166",true,false],["box",346,190,84,43,"F   0",true],["box",159,190,190,43,"J    t 为 7",false],["path","M126 215V242H75V271",false],["path","M192 215V242H242V271",false,true],["box",75,295,123,43,"R   8",false],["box",242,295,123,43,"S   0",false]],[["box",159,28,109,37,"E",false],["path","M123 49V62H75V78",false],["path","M195 49V62H242V78",false],["box",75,100,116,39,"A   7",false],["box",242,100,116,39,"B   9",false],["path","M75 122V146H121V166",false],["path","M242 122V146H197V166",false,false],["path","M303 100H346V166",false,false],["box",346,190,84,43,"F   0",false],["box",159,190,190,43,"J    t 为多",true],["path","M126 215V242H75V271",false],["path","M192 215V242H242V271",false,true],["box",75,295,123,43,"R   8",false],["box",242,295,123,43,"S   0",false]],[["box",159,28,109,37,"E",false],["path","M123 49V62H75V78",false],["path","M195 49V62H242V78",false],["box",75,100,116,39,"A   7",false],["box",242,100,116,39,"B   9",false],["path","M75 122V146H121V166",false],["path","M242 122V146H197V166",false,false],["path","M303 100H346V166",false,false],["box",346,190,84,43,"F   0",false],["box",159,190,190,43,"J    t 为多",false],["path","M126 215V242H75V271",false],["path","M192 215V242H242V271",true,false],["box",75,295,123,43,"R   t + 1",false],["box",242,295,123,43,"S   0",true]]]},{"id":"36-deep-pair","title":"同一条回边，三个名字各得到什么","steps":[["先收入口","a、b、i 为 6、6、0","两个互相引用的名字都能先靠入口取得第一份证据，暂时没有任何回边输入。"],["处理步进","下一下标为 1","下标增加一，两只交换用的数则没有参加加法。分别列出即将走上回边的来源。"],["回边交值","旧 b 给 a，旧 a 给 b","两路交换必须同时取旧值。在下标那一列写出新来的 1。"],["逐列合并","6、6、多","前两列各自两次看到相同的六。末列出现不同的零和一，单一数字已经无法覆盖它们。"],["再查一次","交换仍保持两个 6","重算后下一下标也是多。把多与入口的零合并仍为多，两个交换值也没有再变。"]],"frames":[[["text",135,24,"a",18],["text",234,24,"b",18],["text",333,24,"i",18],["line",282,9,282,324,false,true],["text",48,69,"入口",16,"accent"],["box",135,69,75,36,"6",true,17],["box",234,69,75,36,"6",true,17],["box",333,69,75,36,"0",true,17]],[["text",135,24,"a",18],["text",234,24,"b",18],["text",333,24,"i",18],["line",282,9,282,324,false,true],["text",48,69,"入口",16,"ink"],["box",135,69,75,36,"6",false,17],["box",234,69,75,36,"6",false,17],["box",333,69,75,36,"0",false,17],["text",48,126,"来源",16,"accent"],["box",135,126,75,36,"旧 b",true,17],["box",234,126,75,36,"旧 a",true,17],["box",333,126,75,36,"i + 1",true,17]],[["text",135,24,"a",18],["text",234,24,"b",18],["text",333,24,"i",18],["line",282,9,282,324,false,true],["text",48,69,"入口",16,"ink"],["box",135,69,75,36,"6",false,17],["box",234,69,75,36,"6",false,17],["box",333,69,75,36,"0",false,17],["text",48,126,"来源",16,"ink"],["box",135,126,75,36,"旧 b",false,17],["box",234,126,75,36,"旧 a",false,17],["box",333,126,75,36,"i + 1",false,17],["text",48,183,"回边",16,"accent"],["box",135,183,75,36,"6",true,17],["box",234,183,75,36,"6",true,17],["box",333,183,75,36,"1",true,17]],[["text",135,24,"a",18],["text",234,24,"b",18],["text",333,24,"i",18],["line",282,9,282,324,false,true],["text",48,69,"入口",16,"ink"],["box",135,69,75,36,"6",false,17],["box",234,69,75,36,"6",false,17],["box",333,69,75,36,"0",false,17],["text",48,126,"来源",16,"ink"],["box",135,126,75,36,"旧 b",false,17],["box",234,126,75,36,"旧 a",false,17],["box",333,126,75,36,"i + 1",false,17],["text",48,183,"回边",16,"ink"],["box",135,183,75,36,"6",false,17],["box",234,183,75,36,"6",false,17],["box",333,183,75,36,"1",false,17],["text",48,240,"合并",16,"accent"],["line",12,211,390,211,false,true],["box",135,240,75,36,"6",true,17],["box",234,240,75,36,"6",true,17],["box",333,240,75,36,"多",true,17]],[["text",135,24,"a",18],["text",234,24,"b",18],["text",333,24,"i",18],["line",282,9,282,324,false,true],["text",48,69,"入口",16,"ink"],["box",135,69,75,36,"6",false,17],["box",234,69,75,36,"6",false,17],["box",333,69,75,36,"0",false,17],["text",48,126,"来源",16,"ink"],["box",135,126,75,36,"旧 b",false,17],["box",234,126,75,36,"旧 a",false,17],["box",333,126,75,36,"i + 1",false,17],["text",48,183,"回边",16,"ink"],["box",135,183,75,36,"6",false,17],["box",234,183,75,36,"6",false,17],["box",333,183,75,36,"1",false,17],["text",48,240,"合并",16,"ink"],["line",12,211,390,211,false,true],["box",135,240,75,36,"6",false,17],["box",234,240,75,36,"6",false,17],["box",333,240,75,36,"多",false,17],["text",48,297,"复查",16,"accent"],["box",135,297,75,36,"6",true,17],["box",234,297,75,36,"6",true,17],["box",333,297,75,36,"多",true,17]]]},{"id":"36-5","title":"返回值没用到 x，可以删掉判断吗","steps":[["从返回语句开始","返回只要常量 0","若只从返回值找来源，根本看不到条件 c 和参数 x。试着想一想，调用者还能通过什么发现程序变了。"],["加上可见的输出","emit(x) 也要保留","函数除了交回零，还可能输出一行文字。只要有人能看到输出，就要单独从这条语句开始追查。"],["找到数的来源","输出需要 x","输出的内容取决于参数 x。沿数据来源回到这个参数，至少能保证做输出时拿到的数和原先一致。"],["还要找执行条件","只有 c 为真才输出","保留输出却删掉条件，会让 c 为假时也多出一次输出。所以分支本身和决定分支的 c 也要留下。"],["比较两种调用","都返回 0，输出不同","条件为真时输出一次，条件为假时一次也不输出。只比较两次的返回值，会漏掉这个调用者看得到的差别。"]],"frames":[[["box",200,264,170,48,"返回 0",true]],[["box",200,264,170,48,"返回 0",false],["box",113,162,172,54,"输出 emit(x)",true],["path","M113 190 V213 H168 V239"]],[["box",200,264,170,48,"返回 0",false],["box",113,162,172,54,"输出 emit(x)",false],["path","M113 190 V213 H168 V239"],["box",71,42,118,45,"参数 x",true],["arrow",71,66,71,134,true,true],["text",122,103,"提供数据",15,"teal"]],[["box",200,264,170,48,"返回 0",false],["box",113,162,172,54,"输出 emit(x)",false],["path","M113 190 V213 H168 V239"],["box",71,42,118,45,"参数 x",false],["arrow",71,66,71,134,false,true],["text",122,103,"提供数据",15,"teal"],["box",275,42,169,45,"判断 c",true],["path","M247 66 V106 H177 V134",true],["text",214,89,"真",15],["path","M321 66 V212 H243 V239",true],["text",347,144,"假",15]],[["box",200,264,170,48,"返回 0",false],["box",113,162,172,54,"输出 emit(x)",false],["path","M113 190 V213 H168 V239"],["box",71,42,118,45,"参数 x",false],["arrow",71,66,71,134,false,true],["text",122,103,"提供数据",15,"teal"],["box",275,42,169,45,"判断 c",false],["path","M247 66 V106 H177 V134",false],["text",214,89,"真",15],["path","M321 66 V212 H243 V239",false],["text",347,144,"假",15],["text",200,315,"虚线传数，实线选择执行路径",16,"teal"]]]},{"id":"36-deep-dead","title":"沿保留关系找不到的一圈","steps":[["检查各自的读者","a 和 b 彼此需要","每条交换指令都有一个读者。只找没人读的指令，两条都找不出来。"],["从返回开始","交回常数 6","这里用直接返回六的变体。把返回当成必须保留的动作，它已经没有要继续查的数值名字。"],["保留循环判断","还要比较 i 与 n","为保留原有循环控制，沿条件找到两份输入。没有哪一份输入来自交换。"],["从 i 回查","步进和下标互相依赖","下标在回边使用下一下标，步进又要旧下标。两者虽然也成圈，却能从判断到达。"],["一并清除交换","留下右边的计数链","左边的两项只有内部的使用，整圈都没有接到保留动作。右边仍然控制着是否再做一轮。"]],"frames":[[["line",167,14,167,324,false,true],["box",82,44,131,40,"返回 6",false],["box",82,150,81,40,"a",true,18],["box",82,264,81,40,"b",true,18],["arrow",64,173,64,241,true],["arrow",100,241,100,173,true],["box",278,44,171,40,"继续循环吗",false],["box",231,150,77,40,"i",false,18],["box",342,150,77,40,"n",false,18],["box",231,264,98,40,"next",false,17],["arrow",231,66,231,127,false],["arrow",342,66,342,127,false],["arrow",211,173,211,241,false],["arrow",251,241,251,173,false],["text",335,207,"仍有用",15,"muted"]],[["line",167,14,167,324,false,true],["box",82,44,131,40,"返回 6",true],["box",82,150,81,40,"a",false,18],["box",82,264,81,40,"b",false,18],["arrow",64,173,64,241,false],["arrow",100,241,100,173,false],["box",278,44,171,40,"继续循环吗",false],["box",231,150,77,40,"i",false,18],["box",342,150,77,40,"n",false,18],["box",231,264,98,40,"next",false,17],["arrow",231,66,231,127,false],["arrow",342,66,342,127,false],["arrow",211,173,211,241,false],["arrow",251,241,251,173,false],["text",335,207,"仍有用",15,"muted"]],[["line",167,14,167,324,false,true],["box",82,44,131,40,"返回 6",false],["box",82,150,81,40,"a",false,18],["box",82,264,81,40,"b",false,18],["arrow",64,173,64,241,false],["arrow",100,241,100,173,false],["box",278,44,171,40,"继续循环吗",true],["box",231,150,77,40,"i",true,18],["box",342,150,77,40,"n",true,18],["box",231,264,98,40,"next",false,17],["arrow",231,66,231,127,true],["arrow",342,66,342,127,true],["arrow",211,173,211,241,false],["arrow",251,241,251,173,false],["text",335,207,"仍有用",15,"muted"]],[["line",167,14,167,324,false,true],["box",82,44,131,40,"返回 6",false],["box",82,150,81,40,"a",false,18],["box",82,264,81,40,"b",false,18],["arrow",64,173,64,241,false],["arrow",100,241,100,173,false],["box",278,44,171,40,"继续循环吗",false],["box",231,150,77,40,"i",true,18],["box",342,150,77,40,"n",false,18],["box",231,264,98,40,"next",true,17],["arrow",231,66,231,127,false],["arrow",342,66,342,127,false],["arrow",211,173,211,241,true],["arrow",251,241,251,173,true],["text",335,207,"仍有用",15,"muted"]],[["line",167,14,167,324,false,true],["box",82,44,131,40,"返回 6",false],["box",82,207,132,75,"a 和 b\n一起删除",true],["box",278,44,171,40,"继续循环吗",false],["box",231,150,77,40,"i",false,18],["box",342,150,77,40,"n",false,18],["box",231,264,98,40,"next",false,17],["arrow",231,66,231,127,false],["arrow",342,66,342,127,false],["arrow",211,173,211,241,false],["arrow",251,241,251,173,false],["text",335,207,"仍有用",15,"accent"]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-36-1"><i data-i="list" aria-hidden="true"></i>从五条指令走到返回 5</a><a href="#walk-36-deep-copy"><i data-i="list" aria-hidden="true"></i>复制完以后，哪一步失去相等保证</a><a href="#walk-36-deep-late"><i data-i="list" aria-hidden="true"></i>迟到的 9 会怎样改变两个分支</a><a href="#walk-36-deep-pair"><i data-i="list" aria-hidden="true"></i>同一条回边，三个名字各得到什么</a><a href="#walk-36-5"><i data-i="list" aria-hidden="true"></i>返回值没用到 x，可以删掉判断吗</a><a href="#walk-36-deep-dead"><i data-i="list" aria-hidden="true"></i>沿保留关系找不到的一圈</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">36.1 从三个简单动作开始</a><a href="#s2" class="">36.2 给「还不知道」和「已经不可能是单一常量」各一个符号</a><a href="#s3" class="">36.3 同时传播值和可执行边</a><a href="#sccp" class="">试一试 · 先标边，再给 φ 填常量</a><a href="#demo" class="demo-link">演示 · 让常量与控制流互相验证</a><a href="#s4" class="">36.4 一个循环会怎样推翻第一轮猜测</a><a href="#s5" class="">36.5 从行为反推必须保留的指令</a><a href="#s6" class="">36.6 练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>某个变量的两条定义分别是 7 和 9。在它们的汇合处，能否断言结果为 7？若只看两条赋值不能。若再知道通向 9 的分支永远不会执行，答案就变了。问题是，证明分支走不通的证据，有时正藏在已经求出的常量里。</p>
@@ -50,7 +50,7 @@ return c</code></pre></div>
 <div class="walk" id="walk-36-1">
 <h3>从五条指令走到返回 5</h3>
 <p>给 a、b、c、d 各留一行。先沿着等号把能确定的整数往下送，再从返回值反过来查哪一行需要保留。计算出一个数和必须保留这次计算，是两个问题。</p>
-<p><button id="map-36-1" class="plate" type="button" data-zoom aria-label="放大插图 · 从五条指令走到返回 5"><img width="760" height="404" src="assets/images/36-walk-1.svg" alt="从五条指令走到返回 5"><span><b>图 253</b>从五条指令走到返回 5<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-36-1" class="plate" type="button" data-zoom aria-label="放大插图 · 从五条指令走到返回 5"><img width="760" height="404" src="assets/images/36-walk-1.svg" alt="从五条指令走到返回 5"><span><b>图 261</b>从五条指令走到返回 5<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="36-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-36-1">收起讲解</button></div><ol id="notes-36-1">
 <li><strong>写下原程序</strong>　第二行只把第一行的值交给 b。暂时保持后面三条指令原样，等找清每个名字的来源再改写。</li>
 <li><strong>沿复制替换</strong>　在 b 得到 a 以后，a 没有重新赋值。把 c 右边的 b 换成 a，去掉中间的一次转手。</li>
@@ -58,7 +58,33 @@ return c</code></pre></div>
 <li><strong>直接算出结果</strong>　已知 c 等于五，乘四得到二十。但程序只返回五，从来没有人读取 d，乘法也没有额外效果。</li>
 <li><strong>删除无用的行</strong>　把返回值改成常数后，连 c 的定义也失去用途。四条局部计算都能删掉，调用者仍然拿到五。</li>
 </ol>
-</div></section>
+</div>
+<h3>一次复制能沿哪条路传下去</h3>
+<p>在一小段 C 里给复制制造一点麻烦。a 是普通形参，k 是另一份输入。为避免把加法溢出扯进来，这里用无符号整数。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">unsigned</span> <span class="hljs-title function_">saved</span><span class="hljs-params">(<span class="hljs-type">unsigned</span> a, <span class="hljs-type">int</span> k)</span> {
+    <span class="hljs-type">unsigned</span> b = a;
+    <span class="hljs-keyword">if</span> (k) a = <span class="hljs-number">10</span>;
+    <span class="hljs-keyword">return</span> b + <span class="hljs-number">3</span>;
+}</code></pre></div>
+<p>取 a 为 2。把返回里的 b 暂时用铅笔改成 a。若 k 为零，两版都返回 5。若 k 非零，原版仍返回 5，铅笔版却返回 13。两版第一次发生区别的地方在哪儿？赋 10 时两版动作完全相同，a 在两版里都从 2 变为 10。当场失效的是「以后可以把 b 看作当前 a」这条判断，真正读到不同的数是在返回处。</p>
+<p>无需枚举 a 的所有取值，只跟踪一句话「当前 a 和当前 b 相等」。执行复制以后可以打勾。只要随后的代码改写了任意一端，先把勾划掉，除非重新证明相等。合流时得看每一条能走的路是否都保留了它。在 k 的真假两边分别得到空白与勾，合流只能空白。这与<a href="27.html">第 27 章的可用表达式</a>同样需要交集。如果再把赋 10 后的一句写成 <code>b=a</code>，真路的勾又建立起来，两路都能用当前 a 替换当前 b，尽管两路中 a 的值未必一样。</p>
+<p>改成静态单赋值形式，入口的 a 起名 a0，复制给 b0。真路另起 a1 保存 10。若汇合后仍要用当前 a，可以让 a2 在 a1 与 a0 之间选。原返回式只用 b0，沿定义回查就是 a0。直接交回 a0 加 3，有没有 a2 都无妨。注意最后这步并没有求出 a0 是几。一次正确的复制传播可以在整个函数没有一个已知输入数值时完成。</p>
+<div class="walk" id="walk-36-deep-copy">
+<h3>复制完以后，哪一步失去相等保证</h3>
+<p>取入口的 a 为 2。列出两条路径上的 a、b，临近返回时才试用 a 代替 b。结果不等的那条路可以精确定位替换失效的时刻。</p>
+<p><button id="map-36-deep-copy" class="plate" type="button" data-zoom aria-label="放大插图 · 复制完以后，哪一步失去相等保证"><img width="760" height="404" src="assets/images/36-walk-deep-copy.svg" alt="复制完以后，哪一步失去相等保证"><span><b>图 262</b>复制完以后，哪一步失去相等保证<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="36-deep-copy"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-36-deep-copy">收起讲解</button></div><ol id="notes-36-deep-copy">
+<li><strong>复制一份</strong>　复制刚结束，读当前的任一格都会拿到二。接下来检查是否有操作改动其中一端。</li>
+<li><strong>先走假路</strong>　条件为零，跳过赋值。即使改用 a 加三也能得到五。</li>
+<li><strong>换走真路</strong>　十只写进左值 a，先前复制到 b 的数没有跟着变。这一刻丢掉相等的保证。</li>
+<li><strong>照原式返回</strong>　从两边的 b 各取一次数，各加三。返回值不依赖条件的取值。</li>
+<li><strong>换用当前 a</strong>　走真路时加法读到十。即使另一条路碰巧正确，也不能在两路共有的返回处这样替换。</li>
+</ol>
+</div>
+<h3>先删和先算，会留下不同的待办事项</h3>
+<p>回头看乘四的例子。若先查没有使用者的纯运算，d 可以立刻拿走，根本不用算 5 乘 4。此时 c 仍有返回语句这一个使用者，不能一路删到 a。若先把 c 算成 5，再把返回改成常量，c 的最后一个读者才随之消失。两种顺序都可以得到最后的 5，前一种能少算一次无用的乘法，后一种若不再回头检查删除机会，纸上就会剩下一串无人读取的常量定义。</p>
+<p>反过来，在调用者提供的有效输出位置要收到 d 时，第一次检查就会看到 d 还有读者。可以把写入的数据改成 20，再删除产生 d 的乘法。若 d 来自一个带输出效果且恰好总返回 20 的函数，替换数据和删除调用就分开了。拿一次调用做实验，记两列，一列是它交回的数，另一列是调用期间按顺序印出的东西。传播只改前一列，省去调用还要为后一列逐项负责。</p>
+</section>
 <section id="s2" data-label="36.2 给「还不知道」和「已经不可能是单一常量」各一个符号"><h2>36.2 给「还不知道」和「已经不可能是单一常量」各一个符号</h2>
 <p>对一个 SSA 值，维护下面的状态。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -91,6 +117,58 @@ return c</code></pre></div>
 <p>试着给两条来路上的状态各留一格。第一格是 7，第二格暂时没收到消息，合起来暂记 7。第二格后来也送来 7，结论不变。若第二格送来 9，再坚持写 7 就遗漏了一条来路。把它换成 9 同样不妥。此时升到顶，只表示这张表无法再给出唯一常量。若两条路都只会产生奇数，值为奇数的性质依然成立，只是这张表没有地方单独记录它。</p>
 <p><a href="28.html">第 28 章用包含关系比较记录</a>时，一个集合能比另一个多出一项。这里也可以想象先列出各条来路送到的数，空表对应底，只有一种数时写下它，一旦出现两个不同数就停止枚举，统一写顶。这样做省下了继续列数的空间，也放弃了区分「只能是 7 或 9」和「可以是任意输入」的能力。</p>
 <p>只要一直沿这个方向增加证据，一个值最多从底变为某个常量，再变为顶。注意这是<strong>分析器的状态</strong>，与 LLVM IR 的 undef、poison 各有自己的语义，不能直接替换。</p>
+<h3>拿一份故意算错的初始化来检查符号</h3>
+<p>考虑 <code>if (p) return 4; else return 9;</code>，其中 p 是外部传来的普通整数。在一张错误草稿里，把 p 的「编译时不知道」写成空，条件等待，真假两边都没登记。工作表里没有任何地方再给 p 添加数字，因为函数内部并没有计算它的语句。若此时宣布结束，就会把两个可以执行的返回都认成不可到达。随便试一个非零实参就能驳倒这种做法。</p>
+<p>在另一张错误草稿里，见到还未处理的内部计算也立即写多。例如 p 实际来自上一行 <code>p=3-3</code>，只是暂时还没收到计算结果。此时提早放行两条边，以后再收到零，多合并零仍然是多。两条路都是安全地留了下来，省去第一条返回的机会却白白错过了。两种错误的代价不同，前一种可能改错程序，后一种通常只使结论变弱。</p>
+<p>正确记录要先问证据由谁负责提供。调用者可传各种数，入口就要用足以覆盖它们的多。若另有可靠的调用条件证明此次 p 恒为零，可以在专用版本的入口直接给零。若证据来自函数内部一条尚未处理的指令，就应先等它，保证该指令有新证据时会通知这里。最后还要查一次，是否存在已经可能执行、条件却始终没有解释的分支。如果教学模型以外的操作没有相应求值规则，可以保守地承认它的结果可能变化，不能把不会分析当作程序绝不会执行。</p>
+<h3>照着四格小表算出每次合并</h3>
+<p>假设眼下只遇到两个不同的具体值 7 和 9。用「空」写底，用「多」写顶。把左边已经有的证据写在行头，把右边新收到的证据写在列头。表里的「多」包含无法预知的形参，不能反过来理解成已经见到两次实际运行。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>旧记录与新记录</th>
+<th>空</th>
+<th>7</th>
+<th>9</th>
+<th>多</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>空</td>
+<td>空</td>
+<td>7</td>
+<td>9</td>
+<td>多</td>
+</tr>
+<tr>
+<td>7</td>
+<td>7</td>
+<td>7</td>
+<td>多</td>
+<td>多</td>
+</tr>
+<tr>
+<td>9</td>
+<td>9</td>
+<td>多</td>
+<td>9</td>
+<td>多</td>
+</tr>
+<tr>
+<td>多</td>
+<td>多</td>
+<td>多</td>
+<td>多</td>
+<td>多</td>
+</tr>
+</tbody>
+</table></div>
+<p>逐格做一次心算。先来 7，再来空，再来 9，从第二行第一列得 7，接着第二行第三列得多。换成先来 9，再来 7，最后来空，第三行第二列得多，末行第一列仍为多。重复通知同一个 7 也不会凭空产生第二种数。把消息看成「列出所有来路可能交来的数」，合并就是收在一起，两个不同的数已经足够填多。无论先后、分组或重复多少次，最后能否只剩一种数这件事都不会改变。</p>
+<p>现在分开两种指令。<code>t=φ([7,A],[9,B])</code> 在两条路都能走时要合并 7 和 9，得到多。<code>t=7+9</code> 则要在同一次计算中同时取到两个加数，得 16。把加法也写成合并会把能算出的数全部扔掉。若右边的 9 还没来，加法也不能试着把左边的 7 当作结果。对于需要两个数值且没有额外恒等式可用的普通加法，先等输入都有证据，再按运算规则求结果。</p>
+<h3>用一个装不下的例子量出表的能力</h3>
+<p>若左右两路分别给出 7、9，测试 <code>t&lt;10</code>。把两个数各代一次，都是真。可是只看上表，合并后只剩多。把 7、12 也合并一次，同样得多，这次测试却有真有假。只看多这一个记号的算法无法把第一题肯定地判真，否则第二题也会被错判。若扩大记录，保留从 7 到 9 的范围，比较上界就能挽回第一题。这样一来，遇到循环把上界逐次推大时，原先「最多变两次」的计数也要重新估算。</p>
+<p>再进一步，有两对输入。一路 x 为 2、y 为 5，另一路 x 为 5、y 为 2。分别记范围会得到 x 在 2 到 5 之间，y 也在 2 到 5 之间。直接按范围加会允许 4 到 10 的数，真正能取的和却只有 7。丢失的是「哪两个数一起来」的关系。若把加法分到两路各做一次，再合并两个结果，简单的常量表也能给出 7。这个方法增加了程序中的静态计算位置，不能因为一次手算有用就对所有表达式都复制一遍。</p>
 </section>
 <section id="s3" data-label="36.3 同时传播值和可执行边"><h2>36.3 同时传播值和可执行边</h2>
 <p>下面使用 SSA 伪代码。先从 E 开始，分支判断只读已知值。</p>
@@ -150,12 +228,89 @@ S: return 0</code></pre></div>
 </tbody>
 </table></div>
 <p>图上左侧是这一次推导留下的路线。沿着实线向下走，留意两个分支是怎样先后确定的。</p>
-<p><button id="fig-51" class="plate" type="button" data-zoom aria-label="放大插图 · k 等于 2，只走 A。J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。"><img width="880" height="596" src="assets/images/36-sccp.svg" alt="k 等于 2，只走 A。J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。"><span><b>图 254</b>沿已证实可执行的边传播常量<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-51" class="plate" type="button" data-zoom aria-label="放大插图 · k 等于 2，只走 A。J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。"><img width="880" height="596" src="assets/images/36-sccp.svg" alt="k 等于 2，只走 A。J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。"><span><b>图 263</b>沿已证实可执行的边传播常量<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若只把基本块标为可达，两个块各自可达不代表连接它们的每条边都可达。φ 必须按边选取证据。这里 B 的 y 从未参与运算。如果一开始把它的 9 加进来，t 会立刻升到顶，第二次分支的答案也丢了。</p>
 <p>这种方法叫<strong>稀疏条件常量传播</strong>（SCCP）。稀疏来自只沿定义到使用的关系通知受影响的指令。条件来自同时更新可执行的控制边。可以维护两个工作表，一个装新出现的边，一个装值变化后要重算的用户。条件为已知真或假时只标记对应边，为顶时两条都标，为底时先等待证据。未知外部实参应按可能变化的值处理，不能因工作表暂空就把合法路径当作死路。</p>
 <p>若一条新来路使某个值从常量变成顶，需要通知所有以前利用它的分支和运算，补上先前没有考虑的边。等求解稳定后再永久改写代码，避免拿中间状态当结论。</p>
 <h3>一条边值得单独记下来吗</h3>
 <p>设入口可以直达 A，也可以绕到 B。A 唯一的后继是 J，B 里的条件已经证明恒假，假时直接返回，真时才去 J。若入口条件未知，B 可以执行，J 也可以经 A 到达。可是从 B 到 J 的那一条边永远走不通。若沿用上面的 φ，把 7 和 9 都送进来，就会错失把 t 化成 7 的机会。<a href="32.html">第 32 章把 φ 的读取放在入边上</a>，到了这里正好给出检查的单位。只对已标记的入边取值，便能在两个端点都可达时仍然排除那次读取。</p>
+<h3>把两本待办簿真的写出来</h3>
+<p>把上一小节的变体固定下来。入口按外部参数分到 A、B。A 定义 x 为 7 并去 J。B 定义 y 为 9，判断 <code>2&lt;1</code>，真去 J，假去 F 返回零。J 仍按原来的 φ 取 t，测试 t 是否小于 8，再去 R 或 S。定义一个简洁的纸面协议。边簿里记已经发现、尚未处理的边。值簿里记需要重新查看的使用位置，为节省篇幅写成「谁变了就去看谁的读者」。第一次进块时顺序看一次本块，若以后再进一条边，只需记得重新问块首的 φ。没有新操作数的普通指令不靠重复扫块获利。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>刚处理完</th>
+<th>边簿剩余</th>
+<th>值簿新增或应复查</th>
+<th>现在能怎样回答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>入口条件</td>
+<td>E→A、E→B</td>
+<td>无</td>
+<td>两路都要考虑</td>
+</tr>
+<tr>
+<td>E→B</td>
+<td>E→A、B→F</td>
+<td>y 的读者、假条件的读者</td>
+<td>B 可达，B→J 没有标记</td>
+</tr>
+<tr>
+<td>B 内的新值通知</td>
+<td>E→A、B→F</td>
+<td>已处理</td>
+<td>y 的读者在尚未到达的 J，暂不执行</td>
+</tr>
+<tr>
+<td>E→A</td>
+<td>B→F、A→J</td>
+<td>x 的读者</td>
+<td>已得到 7</td>
+</tr>
+<tr>
+<td>B→F</td>
+<td>A→J</td>
+<td>x 的通知还可等待</td>
+<td>可以返回零</td>
+</tr>
+<tr>
+<td>A→J</td>
+<td>J→R</td>
+<td>t 和 q 的读者，另有 x 的通知</td>
+<td>t 只收 7，比较为真</td>
+</tr>
+<tr>
+<td>J→R 和其余通知</td>
+<td>空</td>
+<td>空</td>
+<td>R 返回 8，旧通知不产生新边</td>
+</tr>
+</tbody>
+</table></div>
+<p>第三行把通知暂时放下，为何不会漏掉以后需要的值？因为第一次真正到 J 时会查看每个可执行的输入。若一条入边后来才获得标记，也会要求 J 重新合并。反过来，若先处理完 A→J 再收到 B 内 y 的消息，检查 y 所在的那条边仍然没有标记，照旧不能合入 9。两种先后都需要同时满足「值有证据」和「对应的入边已确认可能执行」。</p>
+<p>结果里 F 和 R 是两处不同的返回。若只考察到达 J 的执行，能断言 t 等于 7。若问整个函数所有调用是否都返回 8，沿 E、B、F 就能反驳。局部的常量结论只约束实际走到该定义的那些执行。</p>
+<h3>给迟到的边留一次改口机会</h3>
+<p>把 B 的测试换成另一份未知形参，其他不动。先处理 A、J、R，纸上暂时记着 t 为 7，q 为真。现在 B 的测试必须保留两个方向，新标出 B→J。J 虽然先前处理过，旧答案却要和新来的 9 重合一次，t 升到多。顺着 t 的两处使用，一处通到 q，另一处通到 R 的加一。q 失去常量，必须新标 J→S。R 的加法若只读取 t 的统一状态，也会失去唯一常量。</p>
+<p>这里还有一个小小的精度损失。实际能走到 R 的只可能是 t 为 7 的那条路，走到 R 时确实总是返回 8。简单算法却把两种输入一起送进 t，又没有在真边上恢复「小于 8」的额外信息。保留一条重算指令仍然安全。把先前暂定的 q 为真直接改成无条件跳转就不安全了，选择 B 且测试为真时，程序原来该从 J 去 S 返回零。可以在草稿中多记一条边、把旧常量升到多，实际删边要等消息传完。</p>
+<div class="walk" id="walk-36-deep-late">
+<h3>迟到的 9 会怎样改变两个分支</h3>
+<p>先沿 A 走完可以推导的部分。B 的条件稍后才收到通知，虚线表示还没标出的边。凡是依赖旧 7 的地方都要重新检查。</p>
+<p><button id="map-36-deep-late" class="plate" type="button" data-zoom aria-label="放大插图 · 迟到的 9 会怎样改变两个分支"><img width="760" height="404" src="assets/images/36-walk-deep-late.svg" alt="迟到的 9 会怎样改变两个分支"><span><b>图 264</b>迟到的 9 会怎样改变两个分支<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="36-deep-late"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-36-deep-late">收起讲解</button></div><ol id="notes-36-deep-late">
+<li><strong>先处理 A</strong>　入口允许两条路，这时刚处理完左边。对右边的判断还不能作永久决定。</li>
+<li><strong>先推到 R</strong>　七小于八，只标出左边。这里仍只是草稿，S 那条边还不能从图中擦掉。</li>
+<li><strong>处理 B</strong>　未知条件可能为真，也可能为假。一支直接返回零，另一支给已经到过的 J 新添了一个来源。</li>
+<li><strong>合并新值</strong>　只看块是否访问过会错过这次更新。把两个不同输入放进同一格，提醒测试和加法重查。</li>
+<li><strong>检查比较</strong>　统一的 t 已经不能保证小于八。原先去 R 的路还在，去 S 的边现在也要保留。</li>
+</ol>
+</div>
+<h3>从终点反证不会漏掉实际走到的边</h3>
+<p>限定本章这套教学指令，值都已初始化，算术按选定的位宽和规则正确计算，没有未定义的操作，外部输入用顶或已证实的常量描述。假定工作表已处理完，所有受影响的使用者都与最终操作数核对过。任选一次执行，只拿走到某个位置为止的有限前缀，即使程序之后不结束也无妨。</p>
+<p>起点已标记，形参的记录包含实际传入的数。假设前面的每一步都被记录覆盖。普通运算若凭常量折叠，输入一定就是那些常量，因此输出也相符。若给出多，自然包含实际结果。走到 φ 时，实际来的边已经有标记，所取的那一个数就在合并的证据中。遇到条件，若记录为某个确定的真假，执行就走被选择的边。若记录为多，两边都已标。记录若仍为空，说明前面的已执行计算至少有一个还未被正确覆盖，与假定冲突。</p>
+<p>一步接一步，实际前缀总被覆盖。所以稳定以后可以删掉没有被标记的边，对已覆盖位置用唯一常量替换。反方向却不能保证。一次记录成多之后分出的两条边，可能只有其中一条能与更早的输入约束同时满足。用「可能执行」作标记，就是有意把无法排除的情况也保留下来。</p>
 <div id="demo" class="demo"></div></section><div class="trial practice workbench" id="sccp" role="group" aria-labelledby="sccp-heading" hidden>
   <h3 id="sccp-heading">先标边，再给 φ 填常量</h3>
   <div class="bench-setup"></div>
@@ -175,6 +330,111 @@ S: return 0</code></pre></div>
 <section id="s4" data-label="36.4 一个循环会怎样推翻第一轮猜测"><h2>36.4 一个循环会怎样推翻第一轮猜测</h2>
 <p>看第 32 章 H 的 <code>%i = phi [0,E], [%next,L]</code>。入口先只知道 E→H，于是 i 为 0。假设 n 是外部未知参数，两边都可能到达。经过 L 后 next 得到 1，L→H 被标记，于是 i 合并 0 与 1 升到顶，next 也要重算。即使每次实际运行时下标都是确定数字，它也不再是整个程序中只取一个数的静态常量。</p>
 <p>固定输入 n=0 则完全不同。第一次比较就证明 H 只能去 X，L→H 不会出现，s 始终取入口的零。因此可以将这个特化版本化简成返回 0。</p>
+<h3>输入固定为 1，为什么循环条件仍会变成多</h3>
+<p>沿第一轮得到 i 为 0，判断 0 小于 1 为真，可以进循环体。做完步进得到 1，走回 H，合并入口的 0 和回边的 1，i 变为多。它的比较也必须重算，此时两个结果都得考虑。与 n 等于零的差别只在第一回能不能走到步进。虽然这次运行只做一次循环体，H 中同一份静态指令却执行了两次，取得两种不同的 i。若把第一次测试成功当成整个条件恒真，反而会删掉这次实际退出。</p>
+<p>把循环完整展开一轮，给下一次的测试另起一个静态位置，就可以分别看到 0 小于 1 和 1 不小于 1。常量表擅长给一个位置记一份结论，要记每一轮的细节，先得付出增加表示位置的代价。<a href="37.html">第 37 章</a>会用起点和步幅另外描述这一类有规律的变化。</p>
+<h3>两个互相等着对方的名字</h3>
+<p>看一个可以用 C 在纸上跑完的例子。假设 unsigned 为 32 位，n 为任意 unsigned。交换使用临时变量，两个新值都从上轮的旧值取得。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">unsigned</span> <span class="hljs-title function_">pair</span><span class="hljs-params">(<span class="hljs-type">unsigned</span> n)</span> {
+    <span class="hljs-type">unsigned</span> a = <span class="hljs-number">6</span>, b = <span class="hljs-number">6</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">unsigned</span> i = <span class="hljs-number">0</span>; i &lt; n; ++i) {
+        <span class="hljs-type">unsigned</span> tmp = a;
+        a = b;
+        b = tmp;
+    }
+    <span class="hljs-keyword">return</span> a;
+}</code></pre></div>
+<p>把赋值折到回边，H 中会出现两条相互引用的 φ。a 沿入口收 6，沿回边收 b。b 沿入口收 6，沿回边收 a。单看第一条，退到 b 才能知道结果。单看第二条，又得退回来找 a。如果规定「所有书写出来的输入都先化成常量才肯处理」，两条就会永远彼此等候。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>当前处理的证据</th>
+<th>a</th>
+<th>b</th>
+<th>i</th>
+<th>发生的事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>尚未进入</td>
+<td>空</td>
+<td>空</td>
+<td>空</td>
+<td>没有来路可选</td>
+</tr>
+<tr>
+<td>E→H</td>
+<td>6</td>
+<td>6</td>
+<td>0</td>
+<td>三条 φ 都先只看入口</td>
+</tr>
+<tr>
+<td>H→L</td>
+<td>6</td>
+<td>6</td>
+<td>0</td>
+<td>得到下一下标 1</td>
+</tr>
+<tr>
+<td>L→H</td>
+<td>6</td>
+<td>6</td>
+<td>多</td>
+<td>两个 6 各与 6 合并，下标却收 0 和 1</td>
+</tr>
+<tr>
+<td>重算读者</td>
+<td>6</td>
+<td>6</td>
+<td>多</td>
+<td>下一下标变多，重新送回仍无更改</td>
+</tr>
+</tbody>
+</table></div>
+<p>注意第三列与第四列在同一条回边上出现相反的结论。能否看成常量由每个名字收到的内容决定，和它有没有参与环没有简单的一一对应。现在可给这两个常量写一份共同证明。初次进入时二者都是 6。假设某次到 H 都是 6，下轮入口的 a 来自旧 b，仍是 6，b 来自旧 a，也仍是 6。退出时返回的那一项自然是 6。证明把两个命题一起保存，若只许自己假设旧 a 是 6，下一轮 a 偏偏要从 b 取得，证据就不够了。</p>
+<div class="walk" id="walk-36-deep-pair">
+<h3>同一条回边，三个名字各得到什么</h3>
+<p>左边给 a 和 b，右边给下标。回边上的两个读数取自交换以前，先抄好两数再一起送回。比较哪些列能保留入口的常量。</p>
+<p><button id="map-36-deep-pair" class="plate" type="button" data-zoom aria-label="放大插图 · 同一条回边，三个名字各得到什么"><img width="760" height="404" src="assets/images/36-walk-deep-pair.svg" alt="同一条回边，三个名字各得到什么"><span><b>图 265</b>同一条回边，三个名字各得到什么<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="36-deep-pair"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-36-deep-pair">收起讲解</button></div><ol id="notes-36-deep-pair">
+<li><strong>先收入口</strong>　两个互相引用的名字都能先靠入口取得第一份证据，暂时没有任何回边输入。</li>
+<li><strong>处理步进</strong>　下标增加一，两只交换用的数则没有参加加法。分别列出即将走上回边的来源。</li>
+<li><strong>回边交值</strong>　两路交换必须同时取旧值。在下标那一列写出新来的 1。</li>
+<li><strong>逐列合并</strong>　前两列各自两次看到相同的六。末列出现不同的零和一，单一数字已经无法覆盖它们。</li>
+<li><strong>再查一次</strong>　重算后下一下标也是多。把多与入口的零合并仍为多，两个交换值也没有再变。</li>
+</ol>
+</div>
+<h3>只换第二个初值，能否留下一个恒等式</h3>
+<p>把 b 初值换成 9。第一次返回 H 时，a 收到 6 和 9，b 收到 9 和 6，各自升到多。实际执行却很整齐。走零轮是 6、9，走一轮是 9、6，走两轮又回来。偶数轮退出交 6，奇数轮退出交 9。若误把交换写成 <code>a=b; b=a;</code>，第一轮结束时就会得到 9、9。只检查返回的 a 在 n 为 1 时甚至看不出错。取 n 为 2，错误版仍返回 9，正确版已经回到 6。</p>
+<p>若把最后一句换成返回 a 加 b，每次都是 15。用上一轮的两个数表示新和，得到旧 b 加旧 a，恰好仍是旧和。在这里初始值很小，即使换成普通有符号加法也无溢出。这份证明保留的是一条关于两个变量的式子。单独两格多与多无法证明它，说明循环中没能折叠某条指令，可能是缺少表示这个关系的手段。</p>
+<h3>在 LLVM 里对照哪两条 φ 消失</h3>
+<p>把下面的手写 IR 存为 <code>pair.ll</code>。独立的 L 负责步进，交换已体现在两条回边输入上。这里用无符号比较 <code>ult</code>，即使 n 恰为最大无符号数，最后一次步进也是从最大值减一加到最大值，随后退出。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">define</span> <span class="hljs-type">i32</span> <span class="hljs-title">@pair</span>(<span class="hljs-type">i32</span> <span class="hljs-variable">%n</span>) {
+E:
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%H</span>
+H:
+  <span class="hljs-variable">%a</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-number">6</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%E</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%b</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%L</span> ]
+  <span class="hljs-variable">%b</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-number">6</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%E</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%a</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%L</span> ]
+  <span class="hljs-variable">%i</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%E</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%next</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%L</span> ]
+  <span class="hljs-variable">%go</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">ult</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%i</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%n</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%go</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%L</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%X</span>
+L:
+  <span class="hljs-variable">%next</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%i</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%H</span>
+X:
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%a</span>
+}</code></pre></div>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>opt -S -passes=sccp pair.ll -o pair.after.ll</code></pre></div>
+<p>LLVM 18.1.8 实测中 H 的开头和 X 的内容如下，省去块间的其他指令。试着从末行往前找它还需要哪个 φ。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>H:
+  <span class="hljs-variable">%i</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%E</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%next</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%L</span> ]
+  <span class="hljs-variable">%go</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">ult</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%i</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%n</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%go</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%L</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%X</span>
+X:
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-number">6</span></code></pre></div>
+<p>返回不再使用任何循环中的名字，控制仍使用 i。单独运行这一步保留了循环。再从原文件出发只把 <code>%b</code> 定义行的 6 改为 9，重复命令，本次输出三条 φ 都在，末行也仍读 <code>%a</code>。这两次对比直接检验了入口常数与回边输入的作用。工具实际可以维护比本章三类状态更细的信息，不应把演示中的工作表处理顺序当作工具输出的运行日志。</p>
 </section>
 <section id="s5" data-label="36.5 从行为反推必须保留的指令"><h2>36.5 从行为反推必须保留的指令</h2>
 <p>朴素算法找没有用户的纯指令，删掉后再查它的操作数。遇到无用的循环递推，φ 和加法却可能互相引用，谁都还有用户。更积极的办法从有必要的动作出发反向标记。</p>
@@ -188,7 +448,7 @@ S: return 0</code></pre></div>
 <div class="walk" id="walk-36-5">
 <h3>返回值没用到 x，可以删掉判断吗</h3>
 <p>考虑条件为真时输出 x、最后总是返回零的函数。先从返回语句往回查，再把输出也当作必须保留的动作。每多保留一个动作，就追问它需要什么数、由谁决定执行。</p>
-<p><button id="map-36-5" class="plate" type="button" data-zoom aria-label="放大插图 · 返回值没用到 x，可以删掉判断吗"><img width="760" height="404" src="assets/images/36-walk-5.svg" alt="返回值没用到 x，可以删掉判断吗"><span><b>图 255</b>返回值没用到 x，可以删掉判断吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-36-5" class="plate" type="button" data-zoom aria-label="放大插图 · 返回值没用到 x，可以删掉判断吗"><img width="760" height="404" src="assets/images/36-walk-5.svg" alt="返回值没用到 x，可以删掉判断吗"><span><b>图 266</b>返回值没用到 x，可以删掉判断吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="36-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-36-5">收起讲解</button></div><ol id="notes-36-5">
 <li><strong>从返回语句开始</strong>　若只从返回值找来源，根本看不到条件 c 和参数 x。试着想一想，调用者还能通过什么发现程序变了。</li>
 <li><strong>加上可见的输出</strong>　函数除了交回零，还可能输出一行文字。只要有人能看到输出，就要单独从这条语句开始追查。</li>
@@ -196,12 +456,45 @@ S: return 0</code></pre></div>
 <li><strong>还要找执行条件</strong>　保留输出却删掉条件，会让 c 为假时也多出一次输出。所以分支本身和决定分支的 c 也要留下。</li>
 <li><strong>比较两种调用</strong>　条件为真时输出一次，条件为假时一次也不输出。只比较两次的返回值，会漏掉这个调用者看得到的差别。</li>
 </ol>
-</div></section>
+</div>
+<h3>一圈无人关心的计算，为什么找不到第一条可删指令</h3>
+<p>再用刚才原始的 <code>pair.ll</code>。直接把最后一句改成 <code>ret i32 6</code>，其他都留着，另存为 <code>unused.ll</code>。这次先不做常量传播，专门比较两种删除办法。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>opt -S -passes=dce unused.ll -o local.ll
+opt -S -passes=adce unused.ll -o marked.ll</code></pre></div>
+<p>在 LLVM 18.1.8 上实测，第一份输出保留了原来的三条 φ，第二份只剩 i 的那条。先数读者。a 有 b 在回边读它，b 有 a 在回边读它，i 被判断和步进读取，下一下标又被 i 读取。没有一处可以从「读者为零」启动这两个交换值的删除。再倒过来画保留关系。从常量返回找不到对 a、b 的需求，判断和步进也不读它们。从需要保留的动作走再久都走不到这里，两个名字才能一起撤掉。</p>
+<p>不能只因为 a、b 形成一个圈就删掉。把最后一句恢复为返回 a，返回根马上连到 a，再连到 b，整圈都被标记。本次只运行 <code>adce</code> 同样会留下它们。若另用前一节的证明把返回改成常量，才会切断最后一根通往外部读者的线。两个步骤解决不同的障碍，一个证明答数可以提前知道，一个清理由此不再承担任务的计算。</p>
+<div class="walk" id="walk-36-deep-dead">
+<h3>沿保留关系找不到的一圈</h3>
+<p>把箭头从读者指向提供数据的定义。图中只画循环条件、常数返回和两条交换输入之间的关系。试着从每个需要保留的动作出发追查。</p>
+<p><button id="map-36-deep-dead" class="plate" type="button" data-zoom aria-label="放大插图 · 沿保留关系找不到的一圈"><img width="760" height="404" src="assets/images/36-walk-deep-dead.svg" alt="沿保留关系找不到的一圈"><span><b>图 267</b>沿保留关系找不到的一圈<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="36-deep-dead"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-36-deep-dead">收起讲解</button></div><ol id="notes-36-deep-dead">
+<li><strong>检查各自的读者</strong>　每条交换指令都有一个读者。只找没人读的指令，两条都找不出来。</li>
+<li><strong>从返回开始</strong>　这里用直接返回六的变体。把返回当成必须保留的动作，它已经没有要继续查的数值名字。</li>
+<li><strong>保留循环判断</strong>　为保留原有循环控制，沿条件找到两份输入。没有哪一份输入来自交换。</li>
+<li><strong>从 i 回查</strong>　下标在回边使用下一下标，步进又要旧下标。两者虽然也成圈，却能从判断到达。</li>
+<li><strong>一并清除交换</strong>　左边的两项只有内部的使用，整圈都没有接到保留动作。右边仍然控制着是否再做一轮。</li>
+</ol>
+</div>
+<h3>返回发生在同一个地方，分支还可能有用</h3>
+<p>设 A 只写 x 为 4，B 只写 x 为 9，两块都去 J，J 有一条 φ 按来路取数并返回。若只按<a href="30.html">第 30 章</a>问「J 会不会执行」，选哪一支它都会执行。若沿返回的值回查，φ 的两个输入又都是立即数，没有任何算术指令可以继续追。这时最容易忽略的是提供输入的<strong>边的选择</strong>。删掉入口判断，任取一条路，就把原来可能的两种返回压成一种，改变了调用者看到的数值。</p>
+<p>因此保留这样的 φ 时，还要维护是哪条来路提供了当前值。可以保留能区分两条入边的条件和相应控制流。若另外证明两路只是在两个无副作用的常量间选择，也可以改用同一个条件直接选数。此时可能没有分支指令，条件仍是数据所需的输入。只有两条路都交同样的 4，且中途没有其他必须保留的行为时，这一选择才彻底失去作用。</p>
+<h3>数一次消息，别把每轮执行次数算进来</h3>
+<p>给三类状态的教学算法估算工作量。设有 N 条指令，M 条控制边，U 处操作数使用，φ 的每一格都算一处。每条边从没标记到已有标记最多一次，每个值从空到某常量再到多最多两次。若每次值改变只通知真正读取它的位置，值通知数最多为 2U，加上新边通知 M。某个分支从只选一边变到两边，已经登记的一边不必再入队。每次真实变化都消耗掉有限的一次机会，重复计算没有变化便不再发通知，求解终会停。</p>
+<p>消息数与处理消息的代价还要分开。一个有 k 个输入的 φ，若每来一条边便重扫全部 k 格，光这一个合流就可能查 k 乘 k 次。这里的状态只会增加证据，可以保留已有的合并结果。新边来时只合入该格当前值，已有边的来源变化时再合一次。先前纳入的旧信息已被新信息包含，不需要从旧结果里做减法。通知执行次序不同也无妨。若容许撤销可执行边，这个理由就失效了。</p>
+<p>以普通指令的操作数有固定上限、固定宽度运算和查表视为常数、按输入格增量更新为前提，建表和传播合起来约为 <code>O(N+M+U)</code>。若每个节点只标记一次，死代码反查的花费也与节点数和实际查过的依赖边数成正比。还没把求后支配树、列控制依赖或整理删除后的图算进去。运行时交换一百万次与编译时看同一条回边多少次，无需成正比。</p>
+</section>
 <section id="s6" data-label="36.6 练习"><h2>36.6 练习</h2>
 <ol>
 <li><strong>基础</strong>　把 A 的 x 和 B 的 y 都改成 7，c 是未知参数。t 是什么状态？</li>
 <li><strong>手算</strong>　保留 x=7、y=9，改为入口条件由未知参数决定。J 的 t、q 和返回路径分别怎样？</li>
 <li><strong>分析</strong>　<code>unused=read_device();</code> 的结果无人读取。为什么仍不一定能删？若语句改为标量无符号加法呢？</li>
+<li>令 b 先复制 a。真路只写 b 为 10，假路不改。汇合后返回 b 加 3。能用当前 a 替换 b 吗？若真路再令 a 等于 b 呢？</li>
+<li>三条来路分别交 7、空、7，合并后暂记什么？若第二条后来交 9，结果怎样？若是加法的一端为空，能直接取另一端吗？</li>
+<li>两路分别交 2、5 和 5、2。汇合后先求 x 减 y，再求 x 加 y。逐路求两个结果，哪些能仅凭分别保存的常量表得知？假设有符号计算均不溢出。</li>
+<li>B 和 J 都可达，B 去 J 的条件为假，J 从 A 取 7、从 B 取 9。若后来条件升到多，按顺序列出至少三次必须重新检查的地方。</li>
+<li>交换循环从 a 为 6、b 为 9 出发，令 n 为 3。写出各轮两个数，分别预测返回 a 和返回 a 加 b 的结果。为什么不能直接把返回 a 改成 9 用在所有 n 上？</li>
+<li>在互相引用的两条 φ 外增加每轮一次的 <code>emit(b)</code>，固定入口 a 和 b 都为 6。可否改成每轮输出 6？可否挪到循环外只输出一次？</li>
+<li>某 φ 有 100 个输入，边依次变为可执行，来源一旦出现便不会改变。每次重扫所有输入与增量合并各检查多少格？若后来撤掉唯一送 9 的边，其余都送 7，原先的增量办法能否直接继续？</li>
 </ol>
 <details>
 <summary>参考答案</summary>
@@ -209,6 +502,13 @@ S: return 0</code></pre></div>
 <li>两条边都要考虑，但 7 与 7 的最小上界仍是 7，q 恒真。</li>
 <li>t 合并不同常量得到顶。按本章常量域，q 也为顶，J→R 与 J→S 都保留。具体两条路径分别返回 8 和 0。</li>
 <li>读取设备可能改变设备状态或是程序规定的观察事件，返回值只是调用效果之一。若仅有非易变、已初始化的普通无符号变量相加，并写入无人观察的局部量，便可删除。</li>
+<li>取 a 为 2 走真路，b 变 10，原来返回 13，改用 a 只得 5。若末尾又令 a 等于 b，真路二者都是 10，假路都保留入口值，故可以使用汇合后的当前 a。不能偷偷换成赋值前那一个旧 a。</li>
+<li>两份 7 支持同一数字，空没有添入不同证据，暂为 7。若后来收到 9 就升到多，先前依赖单一 7 的读者也要重算。加法需要同次执行的两个输入，另一端可能是 0 也可能是 2，不能在没证据时把它当作加零。</li>
+<li>一路差为 −3，另一路差为 3，和都为 7。分别合并时 x、y 都得多，故普通的逐值运算规则两个结果都不能折成常量。先在两路各算和再合并，两份 7 会留下来。差即使这样做也仍有两种结果。</li>
+<li>先查 B 末尾的分支，补标 B→J。再查 J 的 φ，把 9 和已有的 7 合并成多。接着查小于 8 的比较和使用它的分支，补上去 S 的边。若加一直接使用 t，也需通知这条加法。B 与 J 早已可达，并没有替这些工作提供免查理由。</li>
+<li>从 6、9 到 9、6，再到 6、9，第三轮为 9、6。此时返回 a 得 9，返回和得 15。取 n 为零或二就能推翻 a 总为 9。和可以另证，每次只对调两个加数，并没有改变总和。</li>
+<li>假定 emit 只接收数值、不会通过别的途径改写两个局部量。入口均为 6，交换保持这件事，每次输出的参数都能换成 6。n 为零时原来一行也没有，n 为二时有两行。循环外单次输出在两种情况下都错，即使每行文字完全相同也不能省略次数。</li>
+<li>全扫每次看一百格，共一万次。按新边只看一格共一百次。原先合入 7 和 9 后只存多，没有留下各自的份数，撤掉一条边仍按只增规则会一直给多。应从剩余的边重新合并，或另存足以处理撤销的分类计数，才能恢复唯一的 7。</li>
 </ol>
 </details>
 <p><strong>对读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch9.md">龙书 9.4</a>讲常量域，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC19%E7%AB%A0-%E9%9D%99%E6%80%81%E5%8D%95%E8%B5%8B%E5%80%BC%E5%BD%A2%E5%BC%8F.md">虎书 19.3、19.5</a>把条件传播与控制依赖放入 SSA，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch9.md">CodeGen 9.2、9.5</a>补充机器 φ 和死指令限制。</p>

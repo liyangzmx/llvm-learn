@@ -29,7 +29,7 @@
     <div class="chapter-head"><a href="index.html#p6"><i data-i="back" aria-hidden="true"></i>第六篇　让程序运行得更快</a>
     <h1><span>第 35 章</span>局部优化、值编号与公共子表达式消除</h1>
     <p>哪些冗余可以消除，哪些只能在部分路径复用？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"35-1","title":"让一个值号沿着三次运算传下去","steps":[["登记三个来源","1 号是 2，2 号是 3","值号只用来标识计算结果。把输入 a 和 b 分开登记，常量一另外领到三号，编号和数值从这里就不同。"],["第一次做加法","add(1,2) 得 4 号","读到 a 和 b 的编号一和二，建立一条加法记录，结果领到四号。在本次运行中，四号对应的是五。"],["再看反向加法","p、q 都指向 4 号","无符号整数的加法允许交换次序。把两项按编号排好，又找到同一个加法键，直接使用现有结果。"],["把同一个值乘两次","mul(4,4) 得 5 号","乘法两个输入位置各读一次四号。它们在本次运行中都是五，结果二十五获得一个新值号五。"],["更新 a 后再求和","新 a 是 6 号，和是 7 号","旧 a 加一也得到三，却不能保证总和 b 相等。新 a 领到六号，再加 b 得七号，这次对应整数六。"]],"frames":[[["box",72,46,112,62,"b  2 号\n数值 3",true],["box",200,46,112,62,"a  1 号\n数值 2",true],["box",328,46,112,62,"常量  3 号\n数值 1",true]],[["box",72,46,112,62,"b  2 号\n数值 3",false],["box",200,46,112,62,"a  1 号\n数值 2",false],["box",328,46,112,62,"常量  3 号\n数值 1",false],["arrow",72,78,91,122,true],["arrow",181,78,141,122,true],["box",110,154,172,60,"p  4 号\n2 + 3 = 5",true]],[["box",72,46,112,62,"b  2 号\n数值 3",false],["box",200,46,112,62,"a  1 号\n数值 2",false],["box",328,46,112,62,"常量  3 号\n数值 1",false],["arrow",72,78,91,122,false],["arrow",181,78,141,122,false],["box",110,154,172,60,"p、q  4 号\n2 + 3 = 5",true]],[["box",72,46,112,62,"b  2 号\n数值 3",false],["box",200,46,112,62,"a  1 号\n数值 2",false],["box",328,46,112,62,"常量  3 号\n数值 1",false],["arrow",72,78,91,122,false],["arrow",181,78,141,122,false],["box",110,154,172,60,"p、q  4 号\n2 + 3 = 5",false],["arrow",76,185,76,234,true],["arrow",144,185,144,234,true],["box",110,268,172,64,"r  5 号\n5 × 5 = 25",true]],[["box",72,46,112,62,"b  2 号\n数值 3",false],["box",200,46,112,62,"a  1 号\n数值 2",false],["box",328,46,112,62,"常量  3 号\n数值 1",false],["arrow",72,78,91,122,false],["arrow",181,78,141,122,false],["box",110,154,172,60,"p、q  4 号\n2 + 3 = 5",false],["arrow",76,185,76,234,false],["arrow",144,185,144,234,false],["box",110,268,172,64,"r  5 号\n5 × 5 = 25",false],["path","M217 78 V105 H263 V123",true],["arrow",328,78,328,123,true],["box",294,154,172,60,"新 a  6 号\n2 + 1 = 3",true],["arrow",294,185,294,234,true],["text",342,210,"加 b",15,"teal"],["box",294,268,172,64,"s  7 号\n3 + 3 = 6",true]]]},{"id":"35-3","title":"块 C 不用这个和，为何还要补算","steps":[["把请求放在 A","A 的 Q = 1","两条路迟早都要计算 a 加 b，A 可以发出请求。它自己只做判断，尚未读取这个和，允许继续往后推。"],["真路在 B 停下","B 要用，送出 0","B 准备计算平方，必须先得到加法的结果。因此这份请求不能再推迟到 B 之后，出口写零。"],["假路可以再等","C 不用，送出 1","C 只给 y 赋零，整个块都没用到 a 加 b。只看这一条路，计算请求能一直推到 C 的出口。"],["看两路能否共同推迟","0 与 1 取交得到 0","要把请求统一推到 D，两边都得同意。B 已在前面使用过，取交之后 D 没有可一同接手的请求。"],["分别安排位置","B 和 C 各算，D 复用","B 计算一次供平方使用，C 在自己的路上补一次。各自把值交给 D，真路不必再加一次，假路也有了来源。"]],"frames":[[["box",200,38,186,52,"A  请求可推迟",true]],[["box",200,38,186,52,"A  请求可推迟",false],["arrow",156,65,98,109,true],["box",98,144,172,66,"B  要算平方\n不能再等",true],["text",78,212,"送出 0",16,"teal"]],[["box",200,38,186,52,"A  请求可推迟",false],["arrow",156,65,98,109,false],["box",98,144,172,66,"B  要算平方\n不能再等",false],["text",78,212,"送出 0",16,"teal"],["arrow",244,65,302,109,true],["box",302,144,172,66,"C  只写 y\n可再等",true],["text",322,212,"送出 1",16,"teal"]],[["box",200,38,186,52,"A  请求可推迟",false],["arrow",156,65,98,109,false],["box",98,144,172,66,"B  要算平方\n不能再等",false],["arrow",98,178,152,257,true],["text",78,212,"送出 0",16,"teal"],["arrow",244,65,302,109,false],["box",302,144,172,66,"C  只写 y\n可再等",false],["arrow",302,178,248,257,true],["text",322,212,"送出 1",16,"teal"],["box",200,293,232,68,"D  共同推迟？\n0 与 1 取交得 0",true]],[["box",200,38,186,52,"A  请求可推迟",false],["arrow",156,65,98,109,false],["box",98,144,172,66,"B  要算平方\n先算 a + b",true],["arrow",98,178,152,257,false],["text",78,212,"传和值",16,"teal"],["arrow",244,65,302,109,false],["box",302,144,172,66,"C  只写 y\n补算 a + b",true],["arrow",302,178,248,257,false],["text",322,212,"传和值",16,"teal"],["box",200,293,232,68,"D  复用两路交来的和",false]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-35-1"><i data-i="list" aria-hidden="true"></i>让一个值号沿着三次运算传下去</a><a href="#walk-35-3"><i data-i="list" aria-hidden="true"></i>块 C 不用这个和，为何还要补算</a></details>
+    <script id="walk-data" type="application/json">[{"id":"35-1","title":"让一个值号沿着三次运算传下去","steps":[["登记三个来源","1 号是 2，2 号是 3","值号只用来标识计算结果。把输入 a 和 b 分开登记，常量一另外领到三号，编号和数值从这里就不同。"],["第一次做加法","add(1,2) 得 4 号","读到 a 和 b 的编号一和二，建立一条加法记录，结果领到四号。在本次运行中，四号对应的是五。"],["再看反向加法","p、q 都指向 4 号","无符号整数的加法允许交换次序。把两项按编号排好，又找到同一个加法键，直接使用现有结果。"],["把同一个值乘两次","mul(4,4) 得 5 号","乘法两个输入位置各读一次四号。它们在本次运行中都是五，结果二十五获得一个新值号五。"],["更新 a 后再求和","新 a 是 6 号，和是 7 号","旧 a 加一也得到三，却不能保证总和 b 相等。新 a 领到六号，再加 b 得七号，这次对应整数六。"]],"frames":[[["box",72,46,112,62,"b  2 号\n数值 3",true],["box",200,46,112,62,"a  1 号\n数值 2",true],["box",328,46,112,62,"常量  3 号\n数值 1",true]],[["box",72,46,112,62,"b  2 号\n数值 3",false],["box",200,46,112,62,"a  1 号\n数值 2",false],["box",328,46,112,62,"常量  3 号\n数值 1",false],["arrow",72,78,91,122,true],["arrow",181,78,141,122,true],["box",110,154,172,60,"p  4 号\n2 + 3 = 5",true]],[["box",72,46,112,62,"b  2 号\n数值 3",false],["box",200,46,112,62,"a  1 号\n数值 2",false],["box",328,46,112,62,"常量  3 号\n数值 1",false],["arrow",72,78,91,122,false],["arrow",181,78,141,122,false],["box",110,154,172,60,"p、q  4 号\n2 + 3 = 5",true]],[["box",72,46,112,62,"b  2 号\n数值 3",false],["box",200,46,112,62,"a  1 号\n数值 2",false],["box",328,46,112,62,"常量  3 号\n数值 1",false],["arrow",72,78,91,122,false],["arrow",181,78,141,122,false],["box",110,154,172,60,"p、q  4 号\n2 + 3 = 5",false],["arrow",76,185,76,234,true],["arrow",144,185,144,234,true],["box",110,268,172,64,"r  5 号\n5 × 5 = 25",true]],[["box",72,46,112,62,"b  2 号\n数值 3",false],["box",200,46,112,62,"a  1 号\n数值 2",false],["box",328,46,112,62,"常量  3 号\n数值 1",false],["arrow",72,78,91,122,false],["arrow",181,78,141,122,false],["box",110,154,172,60,"p、q  4 号\n2 + 3 = 5",false],["arrow",76,185,76,234,false],["arrow",144,185,144,234,false],["box",110,268,172,64,"r  5 号\n5 × 5 = 25",false],["path","M217 78 V105 H263 V123",true],["arrow",328,78,328,123,true],["box",294,154,172,60,"新 a  6 号\n2 + 1 = 3",true],["arrow",294,185,294,234,true],["text",342,210,"加 b",15,"teal"],["box",294,268,172,64,"s  7 号\n3 + 3 = 6",true]]]},{"id":"35-deep-holders","title":"号还在，谁还拿得出那份和","steps":[["初次计算再复制","p 和 q 都记在旧号下","算出五交给 p，再复制给 q。两份五来自同一计算，往后可以从任意一处取。"],["给 p 写零","只剩 q","重新赋值后从原来那格撤掉 p 的标签。原来的和既没有变零，也没有从 q 那里消失。"],["想要同一份和","从 q 复制到 t","这时还有 q 能给出要求的数，t 无须重算。复制后 t 也成了一个合法来源。"],["再覆盖 q","只剩 t","把 q 改成一，检查代表名单是否也随之更新。现在最后一个能提供这份和的变量是 t。"],["最后覆盖 t","没有现成的代表","运算的键仍能查到，三个变量却各自装了别的整数。要交付五，得另存旧值或重新计算。"]],"frames":[[["box",200,38,205,48,"4 号   a + b = 5",false,18],["arrow",151,65,74,132,true],["box",74,158,94,46,"p = 5",true,17],["arrow",200,65,200,132,true],["box",200,158,94,46,"q = 5",false,17],["box",326,158,94,46,"未赋值",false,17],["line",16,219,384,219,false,true],["text",200,246,"可用代表",16,"muted"],["box",200,294,222,47,"p 和 q",true,19]],[["box",200,38,205,48,"4 号   a + b = 5",false,18],["box",74,158,94,46,"p = 0",true,17],["arrow",200,65,200,132,false],["box",200,158,94,46,"q = 5",false,17],["box",326,158,94,46,"未赋值",false,17],["line",16,219,384,219,false,true],["text",200,246,"可用代表",16,"muted"],["box",200,294,222,47,"q",true,19]],[["box",200,38,205,48,"4 号   a + b = 5",false,18],["box",74,158,94,46,"p = 0",false,17],["arrow",200,65,200,132,false],["box",200,158,94,46,"q = 5",false,17],["arrow",249,65,326,132,true],["box",326,158,94,46,"t = 5",true,17],["line",16,219,384,219,false,true],["text",200,246,"可用代表",16,"muted"],["box",200,294,222,47,"q 和 t",true,19]],[["box",200,38,205,48,"4 号   a + b = 5",false,18],["box",74,158,94,46,"p = 0",false,17],["box",200,158,94,46,"q = 1",true,17],["arrow",249,65,326,132,false],["box",326,158,94,46,"t = 5",false,17],["line",16,219,384,219,false,true],["text",200,246,"可用代表",16,"muted"],["box",200,294,222,47,"t",true,19]],[["box",200,38,205,48,"4 号   a + b = 5",false,18],["box",74,158,94,46,"p = 0",false,17],["box",200,158,94,46,"q = 1",false,17],["box",326,158,94,46,"t = 2",true,17],["line",16,219,384,219,false,true],["text",200,246,"可用代表",16,"muted"],["box",200,294,222,47,"空",true,19]]]},{"id":"35-deep-scope","title":"支配树退回一层，撤销哪个代表","steps":[["从 A 开始","表里还没有和","A 只决定走向，进入支配树任意一棵子树之前，都没有可供复用的和。"],["检查 B 及其孩子","F 可以直接读 u","去 B 时把 u 登记为代表，进入 F 时这条记录还在。交换加数顺序仍会查到它。"],["退到 A 去 C","撤去 u，登记 w","右路到不了 B。检查 C 时先前的代表已撤销，只有做完自己的加法才得到 w。"],["退到 A 去 D","两个代表都不在","回到 A 撤去 w。D 是 A 的另一个孩子，无论引用 u 还是 w 都有一路无法提供它。"],["给边配对","由 F 交 u，C 交 w","用 φ 接收两份结果。左侧的值虽然产生于 B，其进入 D 所走的却是 F 的出边。"]],"frames":[[["box",199,32,92,39,"A",true,18],["arrow",164,53,73,92,false],["arrow",235,53,328,92,false],["arrow",199,53,199,191,false],["box",73,114,109,40,"B  算 u",false],["box",328,114,111,40,"C  算 w",false],["arrow",73,136,73,191,false],["box",73,213,109,40,"F  取 u",false],["box",199,213,79,40,"D",false,18],["arrow",130,213,157,213,false,true],["path","M328 136V213H241",false,true],["box",200,293,334,46,"代表为空",true,17]],[["box",199,32,92,39,"A",false,18],["arrow",164,53,73,92,true],["arrow",235,53,328,92,false],["arrow",199,53,199,191,false],["box",73,114,109,40,"B  算 u",true],["box",328,114,111,40,"C  算 w",false],["arrow",73,136,73,191,true],["box",73,213,109,40,"F  取 u",true],["box",199,213,79,40,"D",false,18],["arrow",130,213,157,213,false,true],["path","M328 136V213H241",false,true],["box",200,293,334,46,"向下到 F，仍有 u",true,17]],[["box",199,32,92,39,"A",false,18],["arrow",164,53,73,92,false],["arrow",235,53,328,92,true],["arrow",199,53,199,191,false],["box",73,114,109,40,"B  算 u",false],["box",328,114,111,40,"C  算 w",true],["arrow",73,136,73,191,false],["box",73,213,109,40,"F  取 u",false],["box",199,213,79,40,"D",false,18],["arrow",130,213,157,213,false,true],["path","M328 136V213H241",false,true],["box",200,293,334,46,"在 C 计算后有 w",true,17]],[["box",199,32,92,39,"A",false,18],["arrow",164,53,73,92,false],["arrow",235,53,328,92,false],["arrow",199,53,199,191,true],["box",73,114,109,40,"B  算 u",false],["box",328,114,111,40,"C  算 w",false],["arrow",73,136,73,191,false],["box",73,213,109,40,"F  取 u",false],["box",199,213,79,40,"D",true,18],["arrow",130,213,157,213,false,true],["path","M328 136V213H241",false,true],["box",200,293,334,46,"进入 D，代表为空",true,17]],[["box",199,32,92,39,"A",false,18],["arrow",164,53,73,92,false],["arrow",235,53,328,92,false],["arrow",199,53,199,191,false],["box",73,114,109,40,"B  算 u",false],["box",328,114,111,40,"C  算 w",false],["arrow",73,136,73,191,false],["box",73,213,109,40,"F  取 u",false],["box",199,213,79,40,"D",true,18],["arrow",130,213,157,213,true,true],["path","M328 136V213H241",true,true],["box",200,293,334,46,"D 取 φ([u,F], [w,C])",true,17]]]},{"id":"35-deep-kill","title":"写六之前和之后，哪一份能交给 D","steps":[["一同进入 C","两边都拿到 2 和 3","C 先把 y 写成零。此时的 a 是二，跟进入分支前相同，b 一直为三。"],["先试左边的位置","先算和得到 5","二加三确实是五。如果后面没有改写，这份结果就能一直交到 D。右边先不动。"],["两边都执行赋值","a 都变成 6","旧和与新 a 就在这里失去了对应关系，左路仍然保管着五，右路还没计算。"],["再试右边的位置","现在算和得到 9","六加三得到九。这一份计算发生在改写之后，一直到 D 都不会再改动两个操作数。"],["交给 D 使用","应取 9，左边给了 5","两边的 y 都是零。把原程序的六加三写在旁边，检查先算的一边交不出要求的结果。"]],"frames":[[["line",200,12,200,327,false,true],["text",101,20,"改前算",16],["box",101,62,156,36,"a = 2, b = 3",true,17],["text",299,20,"改后算",16],["box",299,62,156,36,"a = 2, b = 3",true,17]],[["line",200,12,200,327,false,true],["text",101,20,"改前算",16],["box",101,62,156,36,"a = 2, b = 3",false,17],["arrow",101,82,101,103,true],["box",101,123,156,36,"u = 2 + 3",true,17],["text",299,20,"改后算",16],["box",299,62,156,36,"a = 2, b = 3",false,17]],[["line",200,12,200,327,false,true],["text",101,20,"改前算",16],["box",101,62,156,36,"a = 2, b = 3",false,17],["arrow",101,82,101,103,false],["box",101,123,156,36,"u = 2 + 3",false,17],["arrow",101,143,101,164,true],["box",101,184,156,36,"a = 6",true,17],["text",299,20,"改后算",16],["box",299,62,156,36,"a = 2, b = 3",false,17],["arrow",299,82,299,164,true],["box",299,184,156,36,"a = 6",true,17]],[["line",200,12,200,327,false,true],["text",101,20,"改前算",16],["box",101,62,156,36,"a = 2, b = 3",false,17],["arrow",101,82,101,103,false],["box",101,123,156,36,"u = 2 + 3",false,17],["arrow",101,143,101,164,false],["box",101,184,156,36,"a = 6",false,17],["text",299,20,"改后算",16],["box",299,62,156,36,"a = 2, b = 3",false,17],["arrow",299,82,299,164,false],["box",299,184,156,36,"a = 6",false,17],["arrow",299,204,299,225,true],["box",299,245,156,36,"u = 6 + 3",true,17]],[["line",200,12,200,327,false,true],["text",101,20,"改前算",16],["box",101,62,156,36,"a = 2, b = 3",false,17],["arrow",101,82,101,103,false],["box",101,123,156,36,"u = 2 + 3",false,17],["arrow",101,143,101,164,false],["box",101,184,156,36,"a = 6",false,17],["arrow",101,204,101,286,true],["box",101,306,156,36,"D 取 5",true,17],["text",299,20,"改后算",16],["box",299,62,156,36,"a = 2, b = 3",false,17],["arrow",299,82,299,164,false],["box",299,184,156,36,"a = 6",false,17],["arrow",299,204,299,225,false],["box",299,245,156,36,"u = 6 + 3",false,17],["arrow",299,265,299,286,true],["box",299,306,156,36,"D 取 9",true,17]]]},{"id":"35-deep-counts","title":"同样一百次调用，早退多了会怎样","steps":[["先算第一组的原版","60 次做两遍，共 130","六十次各做两次，另十次只做一次，三十次早退都跳过加法。"],["移到分支以前","所有调用共 100","真路各省一次，三十次早退各多做一次，合起来仍然比原来少三十次。"],["只给需要的边算","第一组降到 70","真路和正常假路各只做一次，提前退出者完全绕开这次计算。"],["增加提前退出的调用","第二组原来只需 30","这次真路十次，正常假路十次，剩下八十次都提前返回。原版只需二十加十次。"],["再比较两种位置","提前 100，按边 20","分支前统一算的代价没有随真路减少，变得比原来更高。分别安排在需要的边上只做二十次。"]],"frames":[[["text",48,46,"原版",16],["line",91,46,319.8,46,true],["box",352.8,46,53,33,130,true,16]],[["text",48,46,"原版",16],["line",91,46,319.8,46,false],["box",352.8,46,53,33,130,false,16],["text",48,95,"提前",16],["line",91,95,267,95,true],["box",300,95,53,33,100,true,16]],[["text",48,46,"原版",16],["line",91,46,319.8,46,false],["box",352.8,46,53,33,130,false,16],["text",48,95,"提前",16],["line",91,95,267,95,false],["box",300,95,53,33,100,false,16],["text",48,144,"按边",16],["line",91,144,214.2,144,true],["box",247.2,144,53,33,70,true,16]],[["text",48,46,"原版",16],["line",91,46,319.8,46,false],["box",352.8,46,53,33,130,false,16],["text",48,95,"提前",16],["line",91,95,267,95,false],["box",300,95,53,33,100,false,16],["text",48,144,"按边",16],["line",91,144,214.2,144,false],["box",247.2,144,53,33,70,false,16],["text",48,207,"原版",16],["line",91,207,143.8,207,true],["box",176.8,207,53,33,30,true,16],["line",14,175,386,175,false,true]],[["text",48,46,"原版",16],["line",91,46,319.8,46,false],["box",352.8,46,53,33,130,false,16],["text",48,95,"提前",16],["line",91,95,267,95,false],["box",300,95,53,33,100,false,16],["text",48,144,"按边",16],["line",91,144,214.2,144,false],["box",247.2,144,53,33,70,false,16],["text",48,207,"原版",16],["line",91,207,143.8,207,false],["box",176.8,207,53,33,30,false,16],["text",48,256,"提前",16],["line",91,256,267,256,true],["box",300,256,53,33,100,true,16],["text",48,305,"按边",16],["line",91,305,126.2,305,true],["box",159.2,305,53,33,20,true,16],["line",14,175,386,175,false,true]]]},{"id":"35-3","title":"块 C 不用这个和，为何还要补算","steps":[["把请求放在 A","A 的 Q = 1","两条路迟早都要计算 a 加 b，A 可以发出请求。它自己只做判断，尚未读取这个和，允许继续往后推。"],["真路在 B 停下","B 要用，送出 0","B 准备计算平方，必须先得到加法的结果。因此这份请求不能再推迟到 B 之后，出口写零。"],["假路可以再等","C 不用，送出 1","C 只给 y 赋零，整个块都没用到 a 加 b。只看这一条路，计算请求能一直推到 C 的出口。"],["看两路能否共同推迟","0 与 1 取交得到 0","要把请求统一推到 D，两边都得同意。B 已在前面使用过，取交之后 D 没有可一同接手的请求。"],["分别安排位置","B 和 C 各算，D 复用","B 计算一次供平方使用，C 在自己的路上补一次。各自把值交给 D，真路不必再加一次，假路也有了来源。"]],"frames":[[["box",200,38,186,52,"A  请求可推迟",true]],[["box",200,38,186,52,"A  请求可推迟",false],["arrow",156,65,98,109,true],["box",98,144,172,66,"B  要算平方\n不能再等",true],["text",78,212,"送出 0",16,"teal"]],[["box",200,38,186,52,"A  请求可推迟",false],["arrow",156,65,98,109,false],["box",98,144,172,66,"B  要算平方\n不能再等",false],["text",78,212,"送出 0",16,"teal"],["arrow",244,65,302,109,true],["box",302,144,172,66,"C  只写 y\n可再等",true],["text",322,212,"送出 1",16,"teal"]],[["box",200,38,186,52,"A  请求可推迟",false],["arrow",156,65,98,109,false],["box",98,144,172,66,"B  要算平方\n不能再等",false],["arrow",98,178,152,257,true],["text",78,212,"送出 0",16,"teal"],["arrow",244,65,302,109,false],["box",302,144,172,66,"C  只写 y\n可再等",false],["arrow",302,178,248,257,true],["text",322,212,"送出 1",16,"teal"],["box",200,293,232,68,"D  共同推迟？\n0 与 1 取交得 0",true]],[["box",200,38,186,52,"A  请求可推迟",false],["arrow",156,65,98,109,false],["box",98,144,172,66,"B  要算平方\n先算 a + b",true],["arrow",98,178,152,257,false],["text",78,212,"传和值",16,"teal"],["arrow",244,65,302,109,false],["box",302,144,172,66,"C  只写 y\n补算 a + b",true],["arrow",302,178,248,257,false],["text",322,212,"传和值",16,"teal"],["box",200,293,232,68,"D  复用两路交来的和",false]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-35-1"><i data-i="list" aria-hidden="true"></i>让一个值号沿着三次运算传下去</a><a href="#walk-35-deep-holders"><i data-i="list" aria-hidden="true"></i>号还在，谁还拿得出那份和</a><a href="#walk-35-deep-scope"><i data-i="list" aria-hidden="true"></i>支配树退回一层，撤销哪个代表</a><a href="#walk-35-deep-kill"><i data-i="list" aria-hidden="true"></i>写六之前和之后，哪一份能交给 D</a><a href="#walk-35-deep-counts"><i data-i="list" aria-hidden="true"></i>同样一百次调用，早退多了会怎样</a><a href="#walk-35-3"><i data-i="list" aria-hidden="true"></i>块 C 不用这个和，为何还要补算</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">35.1 把名字和它当前代表的值分开</a><a href="#s2" class="">35.2 跨块复用需要什么证明</a><a href="#s3" class="">35.3 只有一条路算过怎么办</a><a href="#partial" class="">试一试 · 把缺少的加法放在哪条边上？</a><a href="#s4" class="">35.4 从局部窥孔到机器指令</a><a href="#s5" class="">35.5 练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>观察一段按模运算的无符号整数计算。为简化书写，表中每个赋值的结果都取同一位宽，没有指针、易变访问或隐式副作用。</p>
@@ -107,7 +107,7 @@
 <div class="walk" id="walk-35-1">
 <h3>让一个值号沿着三次运算传下去</h3>
 <p>先给 a、b、常量 1 分配编号，再代入整数 2 和 3。方框上半写值号，下半写这次运行的数。留意第 4 行出现的新值和 b 一样大，它们能共用编号吗？</p>
-<p><button id="map-35-1" class="plate" type="button" data-zoom aria-label="放大插图 · 让一个值号沿着三次运算传下去"><img width="760" height="404" src="assets/images/35-walk-1.svg" alt="让一个值号沿着三次运算传下去"><span><b>图 250</b>让一个值号沿着三次运算传下去<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-35-1" class="plate" type="button" data-zoom aria-label="放大插图 · 让一个值号沿着三次运算传下去"><img width="760" height="404" src="assets/images/35-walk-1.svg" alt="让一个值号沿着三次运算传下去"><span><b>图 254</b>让一个值号沿着三次运算传下去<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="35-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-1">收起讲解</button></div><ol id="notes-35-1">
 <li><strong>登记三个来源</strong>　值号只用来标识计算结果。把输入 a 和 b 分开登记，常量一另外领到三号，编号和数值从这里就不同。</li>
 <li><strong>第一次做加法</strong>　读到 a 和 b 的编号一和二，建立一条加法记录，结果领到四号。在本次运行中，四号对应的是五。</li>
@@ -115,11 +115,153 @@
 <li><strong>把同一个值乘两次</strong>　乘法两个输入位置各读一次四号。它们在本次运行中都是五，结果二十五获得一个新值号五。</li>
 <li><strong>更新 a 后再求和</strong>　旧 a 加一也得到三，却不能保证总和 b 相等。新 a 领到六号，再加 b 得七号，这次对应整数六。</li>
 </ol>
-</div></section>
+</div>
+<h3>把能提供旧值的名字也填在表边</h3>
+<p>把第 1、2 行的结果想成两个贴在同一格上的标签 p 和 q。这格纸上写着「4 号」，本次运行里装的是 5。若第 3 行刚执行完，紧跟着有人把 p 改成 0，4 号还有谁能交出来？先拿 q 回答。若下一行又把 q 改成 1，再问一遍，查出的值号仍是 4，能拿给下一条指令的名字却一个也没有了。</p>
+<p>先把这个变化变成一段独立的 C 片段。a、b 为进入时已有的 unsigned，整段到最后都没变过，t、u 也是 unsigned。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">unsigned</span> p = a + b;
+<span class="hljs-type">unsigned</span> q = p;
+p = <span class="hljs-number">0</span>;
+<span class="hljs-type">unsigned</span> t = a + b;
+q = <span class="hljs-number">1</span>;
+t = <span class="hljs-number">2</span>;
+<span class="hljs-type">unsigned</span> u = a + b;</code></pre></div>
+<p>假定我们只把当前可读的源变量当作代表，没有额外分配存放结果的位置。先在行旁写下这份记录，再想每个候选能否复用。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>刚处理完的动作</th>
+<th>谁还能提供原来的和</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>建立 p</td>
+<td>p</td>
+<td>真的算过一次</td>
+</tr>
+<tr>
+<td>复制给 q</td>
+<td>p、q</td>
+<td>复制不改值号</td>
+</tr>
+<tr>
+<td>p 归零</td>
+<td>q</td>
+<td>从旧号的名单里删 p</td>
+</tr>
+<tr>
+<td>给 t 赋和</td>
+<td>q、t</td>
+<td>可以写成 t 取 q 的值</td>
+</tr>
+<tr>
+<td>q 取 1</td>
+<td>t</td>
+<td>只剩最后一个名字</td>
+</tr>
+<tr>
+<td>t 取 2</td>
+<td>空</td>
+<td>原来的三个标签全撤走</td>
+</tr>
+</tbody>
+</table></div>
+<p>现在才轮到计算 u。带着 a 为 2、b 为 3 逐个尝试。从 p 拿到 0，从 q 拿到 1，从 t 拿到 2，哪一个都不能交付要求的 5。若机器尚未决定存放位置，可以回过头来，让原表达式先定义临时值 h，以后凡是缺少代表之处都取 h。代价是 h 必须从开始一直活到最后。若这些赋值都没有别的用途，后续还可能删除其中许多。眼下这张表仅回答当前语句序列上的问题。</p>
+<p>这件事放到 SSA 上会怎样？p 的第一次定义和写零的定义已经有不同的名字，原来的结果仍然能由旧名引用。沿直线，该定义一定在使用前。过了分支就得另外检查从另一条路来有没有这个值。这也是为什么值号表里常常还要附上一个能在当前位置使用的代表。</p>
+<div class="walk" id="walk-35-deep-holders">
+<h3>号还在，谁还拿得出那份和</h3>
+<p>固定 a 为 2、b 为 3，按语句顺序登记各变量的当前整数。看见 5 才能在这次手算中继续当作代表，最下面另列已证明可用的名字。</p>
+<p><button id="map-35-deep-holders" class="plate" type="button" data-zoom aria-label="放大插图 · 号还在，谁还拿得出那份和"><img width="760" height="404" src="assets/images/35-walk-deep-holders.svg" alt="号还在，谁还拿得出那份和"><span><b>图 255</b>号还在，谁还拿得出那份和<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="35-deep-holders"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-deep-holders">收起讲解</button></div><ol id="notes-35-deep-holders">
+<li><strong>初次计算再复制</strong>　算出五交给 p，再复制给 q。两份五来自同一计算，往后可以从任意一处取。</li>
+<li><strong>给 p 写零</strong>　重新赋值后从原来那格撤掉 p 的标签。原来的和既没有变零，也没有从 q 那里消失。</li>
+<li><strong>想要同一份和</strong>　这时还有 q 能给出要求的数，t 无须重算。复制后 t 也成了一个合法来源。</li>
+<li><strong>再覆盖 q</strong>　把 q 改成一，检查代表名单是否也随之更新。现在最后一个能提供这份和的变量是 t。</li>
+<li><strong>最后覆盖 t</strong>　运算的键仍能查到，三个变量却各自装了别的整数。要交付五，得另存旧值或重新计算。</li>
+</ol>
+</div>
+<h3>让表中两列永远说同一件事</h3>
+<p>每读到一条两输入指令，先取出两个操作数此刻的值号，连同运算与类型等约束组成查询用的键。命中已有的键，就找可用代表。没找到代表，仍可照常生成这次计算，并把新名字登记到旧号下。遇到从未出现过的键，才需要另发号码。最后，无论怎样取得结果，都把左侧变量从旧号的名单移走，再登记到当前结果的名单。</p>
+<p>为什么最后才删旧名？拿 <code>a = a + 1</code> 检查。若 a 是旧号唯一的代表，先删它就连生成正常加法所需的第一个操作数也会丢。拿 <code>a = a</code> 再查，右侧与左侧查到的是同一个号，删后再添，名单应该恢复原样。这两个很短的例子可以检验名字表和代表名单有没有同步。</p>
+<p>这样的登记过程需要守住一句话。任意时刻，同一个号下列出的所有当前名字，在所有允许的输入上都应给出相同的值。最初给每个独立输入自己的号，保证成立。复制只多添一份同值的名字。两次查询键完全相同，依照先前的保证，每个操作数都相等。若是规范次序后的交换，还用到了这项运算允许交换。纯运算在相同参数与相同规则下产生相同的结果，可以添入同号。改写名字时及时从旧名单移去，保证也就推到了下一行。若两次读取之间外界可能写入，论证在「相同参数」这一步就不充分了。</p>
+<h3>给编号排序，不能把括号也排掉</h3>
+<p>把减法、加法、按位运算分开考察。四位无符号整数只保留从零到十五这十六种结果，加减后绕回这个范围。令 a 为 2，b 为 3，则 <code>a-b</code> 得 15，<code>b-a</code> 得 1。按编号排序若抹去了谁是被减数，两次会命中同一个键。即使在运算只有两个输入时，能否换位置也得由运算规则批准。</p>
+<p>再看 <code>(a+b)+c</code> 与 <code>a+(b+c)</code>。沿用四位无符号模型，令 a、b、c 的值号是 1、2、3。左边先登记 <code>add(1,2)</code> 为 4，外层查 <code>add(3,4)</code>。右边先登记 <code>add(2,3)</code> 为 5，外层查 <code>add(1,5)</code>。两次外层排序都做对了，仍然查到不同的键。实际上这两式相等。任意中间结果少算或多算一个 16 的整数倍，最后除以 16 留下的余数都不变。要充分利用这种相等，需要额外识别加法的结合律，把两棵树的加数展开，再按统一次序组合。</p>
+<p>不能把这个证明移给每步都会舍入的量。自己造一台只能保留两位十进制有效数字、每次运算后取最近可表示数的机器。先算 100 加 1，精确值 101，舍入成 100，再加负一百得到零。若先算 1 加负一百，得到能精确表示的负九十九，再加 100 就得到 1。差异从第一处舍入就已经出现。这是讲舍入用的十进制小机器，实际浮点指令还须按各自的格式和允许变换的约束判断。</p>
+<h3>查一次表要多长时间</h3>
+<p>假定块内 n 条语句，每条只有常数个操作数。最直截了当的办法是每来一条就把前面登记的所有键扫一遍。若 n 条都不同，第一次比零次，第二次比一次，最后一次比 n 减一次。把这个递增序列倒着再写一行，上下每一对都凑成 n 减一，共 n 对。原来一行的总数就是 <code>n(n−1)/2</code>。一千条时已经要比 499500 次。</p>
+<p>另一种办法是用散列表。把键算成桶号，查同一桶时仍逐项比较完整的键。拿一个故意很粗的分桶方法做实验，只用两个值号之和的末位，<code>add(1,4)</code> 与 <code>add(2,3)</code> 进同一桶，明显不能据此合并。若每桶平均只需检查固定数量的候选，查 n 次的平均工作量与 n 成正比。桶全挤到一处还可能退回上面的平方量级。还要给当前名字、运算键、可用代表留空间。用双向链表并从每个变量直接指到它的名单位置，移去旧标签不必逐个搜索，记录数与名字和语句总数同阶。</p>
+</section>
 <section id="s2" data-label="35.2 跨块复用需要什么证明"><h2>35.2 跨块复用需要什么证明</h2>
 <p>考虑入口先算 <code>u=a+b</code>，再按条件走向不同块。若一路都不改变 a 或 b，且 u 保持可用，受该定义支配的块里可直接复用 u。沿支配树递归维护一张带作用域的表达式表，离开某棵子树时撤销它加入的代表值，就不会把只在左分支执行的定义拿到右边使用。</p>
 <p>若两个分支都计算 a+b，分别得到 u1、u2，汇合处又计算一次，两个定义谁都不支配汇合点。但表达式在该处可用。建立 <code>u3=φ([u1,B],[u2,C])</code>，就能给各条来路的可用结果一个统一名字。第 27 章的可用性与第 32 章的表示在这里接上了。</p>
 <p>碰到读取要额外考虑内存。例如两条 <code>*p</code> 之间有 <code>*q=9</code>。即使指针值号完全没变，若 p 和 q 指向同一位置，结果已经可能变化。此时需要第 38 章的别名信息，或把依赖的内存版本也纳入键。</p>
+<h3>用一张能撤销的表走支配树</h3>
+<p>想象下列教学图。A 只分支，左路 B 计算 <code>u = a+b</code>，再到只有 B 一个前驱的 F。F 里有 <code>v = b+a</code>。右路 C 里写 <code>w = b+a</code>。F 与 C 最后都去 D，D 再用一次 <code>a+b</code>。a 和 b 从头到尾不变。走控制图时每次调用只会进一条支路，分析器却要把两条都看完。</p>
+<p>从 A 开始沿支配树检查，先去 B，再进 F。此时带着 B 留下的表项，v 能直接取 u。回到 B 再回 A，撤去 B 登记的代表。进入 C 时这个键就没有可以从 B 借的名字。C 要做自己的计算，写出 w。再回到 A，撤去 w。最后看 D，表里既没有 u 也没有 w。为什么在 D 没遇见第三处直接复用？</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>尝试拿来替换 D 的名字</th>
+<th>能推翻它的输入</th>
+<th>第一处失败</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>u</td>
+<td>使 A 走 C</td>
+<td>整段 B 都没执行</td>
+</tr>
+<tr>
+<td>v</td>
+<td>使 A 走 C</td>
+<td>同样没进 F</td>
+</tr>
+<tr>
+<td>w</td>
+<td>使 A 走 B</td>
+<td>没进 C</td>
+</tr>
+</tbody>
+</table></div>
+<p>把这张表和「每条路都算过这个和」连起来读。后一句仍然为真。F 出口有 u，C 出口有 w。只要在 D 用 <code>φ([u,F],[w,C])</code> 给它们统一命名，D 的使用就有了合法来源。注意第一项填 F，因为进入 D 的是 F→D。u 虽定义在 B，沿着从 B 到 F 的整段路都有效，所以能在 F 的出边使用。</p>
+<p>撤销可以这样做。每进入一个支配树结点，先记下修改记录的长度。每次覆盖表项时，把原来那一项压入记录，原本没有就记一个专用空标记。访问完所有孩子，再从末尾逐条恢复，退到先前记下的长度。同一个键若曾在两层都出现，退一层能恢复外层的代表，单纯删键就可能把外层的一起删了。每次登记至多配一次恢复，不必每去一个孩子就复制一整张大表。</p>
+<div class="walk" id="walk-35-deep-scope">
+<h3>支配树退回一层，撤销哪个代表</h3>
+<p>图中实线画支配树，虚线画出 F 和 C 进入 D 的控制边。跟随检查次序，底下写当前可直接引用的名字。</p>
+<p><button id="map-35-deep-scope" class="plate" type="button" data-zoom aria-label="放大插图 · 支配树退回一层，撤销哪个代表"><img width="760" height="404" src="assets/images/35-walk-deep-scope.svg" alt="支配树退回一层，撤销哪个代表"><span><b>图 256</b>支配树退回一层，撤销哪个代表<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="35-deep-scope"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-deep-scope">收起讲解</button></div><ol id="notes-35-deep-scope">
+<li><strong>从 A 开始</strong>　A 只决定走向，进入支配树任意一棵子树之前，都没有可供复用的和。</li>
+<li><strong>检查 B 及其孩子</strong>　去 B 时把 u 登记为代表，进入 F 时这条记录还在。交换加数顺序仍会查到它。</li>
+<li><strong>退到 A 去 C</strong>　右路到不了 B。检查 C 时先前的代表已撤销，只有做完自己的加法才得到 w。</li>
+<li><strong>退到 A 去 D</strong>　回到 A 撤去 w。D 是 A 的另一个孩子，无论引用 u 还是 w 都有一路无法提供它。</li>
+<li><strong>给边配对</strong>　用 φ 接收两份结果。左侧的值虽然产生于 B，其进入 D 所走的却是 F 的出边。</li>
+</ol>
+</div>
+<h3>在 LLVM 18.1.8 里核对两次加法</h3>
+<p>把章首例子写成临时文件 <code>calculate.c</code>。本次 arm64 macOS 实验的 unsigned 是 32 位。先让局部变量的读写变成 SSA 名字，接着做一次早期公共子表达式消除。先写下自己的预测，哪些 add 会消失，乘法的两个输入会是谁。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">unsigned</span> <span class="hljs-title function_">calculate</span><span class="hljs-params">(<span class="hljs-type">unsigned</span> a, <span class="hljs-type">unsigned</span> b)</span> {
+    <span class="hljs-type">unsigned</span> p = a + b, q = b + a;
+    <span class="hljs-type">unsigned</span> r = p * q;
+    a = a + <span class="hljs-number">1</span>;
+    <span class="hljs-type">unsigned</span> s = a + b;
+    <span class="hljs-keyword">return</span> r + s;
+}</code></pre></div>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang -O0 -Xclang -disable-O0-optnone -fno-discard-value-names \
+  -S -emit-llvm calculate.c -o calculate.ll
+opt -passes=<span class="hljs-string">&#x27;mem2reg,early-cse&#x27;</span> -S calculate.ll -o -</code></pre></div>
+<p>这次输出的入口块如下。没有写出函数属性。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-symbol">entry:</span>
+  <span class="hljs-variable">%add</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%a</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%b</span>
+  <span class="hljs-variable">%mul</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">mul</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%add</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%add</span>
+  <span class="hljs-variable">%add2</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%a</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span>
+  <span class="hljs-variable">%add3</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%add2</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%b</span>
+  <span class="hljs-variable">%add4</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%mul</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%add3</span>
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%add4</span></code></pre></div>
+<p>先从乘法的两个位置各往回找一次，都能找到同一条 <code>%add</code>。再从 <code>%add3</code> 的左输入往回，落在 <code>%add2</code>，由旧 a 加一得到。这正好验证了值号表中两次容易读错的地方。中间少了一个顺序号并不影响定义使用关系。看到这个输出，只能说该组变换找到了这里的机会。若换成另一串优化，可能连乘法附近的表达式结构也被重排，不能以临时名字的拼法作为等价判据。</p>
 </section>
 <section id="s3" data-label="35.3 只有一条路算过怎么办"><h2>35.3 只有一条路算过怎么办</h2>
 <p>考虑以下无符号 C 代码。假定变量都是普通局部量，y 在两个分支均被定义。</p>
@@ -156,7 +298,7 @@ z = (a + b) + y;</code></pre></div>
 </tbody>
 </table></div>
 <p>图中暂用相同名字 t 保存两条来路的结果。若采用 SSA，则应在 D 用 φ 读取各自的版本。试着分别沿真、假两条路线计算次数。</p>
-<p><button id="fig-50" class="plate" type="button" data-zoom aria-label="放大插图 · 改写之前真路径在 B 与 D 计算两次 a 加 b。改写后 B、C 分别准备临时值 t，D 只读取 t，两条路各算一次。"><img width="880" height="540" src="assets/images/35-pre.svg" alt="改写之前真路径在 B 与 D 计算两次 a 加 b。改写后 B、C 分别准备临时值 t，D 只读取 t，两条路各算一次。"><span><b>图 251</b>两条路都算过，汇合后就能直接复用<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-50" class="plate" type="button" data-zoom aria-label="放大插图 · 改写之前真路径在 B 与 D 计算两次 a 加 b。改写后 B、C 分别准备临时值 t，D 只读取 t，两条路各算一次。"><img width="880" height="540" src="assets/images/35-pre.svg" alt="改写之前真路径在 B 与 D 计算两次 a 加 b。改写后 B、C 分别准备临时值 t，D 只读取 t，两条路各算一次。"><span><b>图 257</b>两条路都算过，汇合后就能直接复用<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>也可以在分支前统一求值，这里的算术允许这样做。但若两条路都很长，早早定义的 u 可能占用寄存器很久。若假路另有早退路径，则在错误位置补算还会给早退增添工作。</p>
 <p><strong>懒惰代码移动</strong>要同时处理这些要求。先从使用向后计算「预期执行」的表达式，即每条后续路径都会在改写操作数前计算它。对有限无环区域，可以写成</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mi>N</mi><mi>T</mi><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><munder><mo>⋂</mo><mrow><mi>S</mi><mo>∈</mo><mi>s</mi><mi>u</mi><mi>c</mi><mi>c</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></munder><mi>A</mi><mi>N</mi><mi>T</mi><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>S</mi><mo stretchy="false">]</mo><mo separator="true">,</mo><mspace width="1em"/><mi>A</mi><mi>N</mi><mi>T</mi><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><mi>A</mi><mi>N</mi><mi>T</mi><mi>L</mi><mi>O</mi><mi>C</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>∪</mo><mo stretchy="false">(</mo><mi>A</mi><mi>N</mi><mi>T</mi><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>∖</mo><mi>K</mi><mi>I</mi><mi>L</mi><mi>L</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">ANTOUT[B]=\bigcap_{S\in succ(B)} ANTIN[S],
@@ -166,6 +308,115 @@ ANTIN[B]=ANTLOC[B]\cup(ANTOUT[B]\setminus KILL[B]).</annotation></semantics></ma
 <p>先在同一个位置做两次方向相反的提问。停在假块末尾，向前回想已经做过的工作，假块以及它之前的判断都没有算过 a+b，所以手里还没有可用结果。再顺着后继往下看，假块只能去计算 z 的地方，途中没有改写 a 或 b。因此从这里出发一定还会需要它。一个位置可以同时满足「还没算过」和「肯定会用」。这正是值得考虑补算的地方。</p>
 <p>再把假块末尾改成有两条出路，一条去算 z，另一条直接返回 0。按<a href="26.html">第 26 章区分任一路径与每条路径</a>的办法，预期执行现在要拿两条路的共同保证。后者并不需要这个和，原来的保证就没有了。若仍想照顾前一条路，可以只在通往 z 的那条边上补算，<a href="33.html">第 33 章拆开临界边</a>给出了安排这种动作的具体位置。</p>
 <p>下一步结合向前可用性，排除已经拥有结果的来路，找到可以消除冗余的最早插入位置。再沿不改操作数、暂时无需该值的路径，把请求尽量推迟到首次使用或不能再统一延后的分叉处。最后若某处引入临时量却只在原位置用一次，保留原表达式通常更好。涉及临界边时可先拆边。遇到循环、可能出错的表达式或无限路径，还必须另查安全性，不能仅依这两条方程作决定。</p>
+<h3>错把假路的加法向前挪了一行</h3>
+<p>让假块 C 在给 y 置零后再做一次 <code>a = 6;</code>。取 a 为 2，b 为 3。原程序走真路算出的和是 5，平方是 25，最终得 30。走假路时，D 入口的 a 已是 6，所需的和是 9，最终得 9。照刚才的做法，准备在 C 里补上一句 <code>u = a + b;</code>，试着把它分别夹到修改 a 之前和之后。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>假路上停笔的地方</th>
+<th>当前 a</th>
+<th>此刻算和</th>
+<th>这份和能供 D 使用吗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>刚写 y 为零</td>
+<td>2</td>
+<td>5</td>
+<td>不能，后面还会写 a</td>
+</tr>
+<tr>
+<td>刚写 a 为六</td>
+<td>6</td>
+<td>9</td>
+<td>能，直到 D 没再改两项</td>
+</tr>
+<tr>
+<td>D 的入口</td>
+<td>6</td>
+<td>9</td>
+<td>能，已到使用处</td>
+</tr>
+</tbody>
+</table></div>
+<p>错误方案在第一行算出 5 时没有算错任何加法，直到把它作为写入之后仍然有效的结果，才作出了错误承诺。沿时间正向追踪可用性，写 a 的动作会使此前用旧 a 算的和失效。沿时间反向追踪预期执行，从 D 倒退到 C 的出口，还知道会算它。再倒着越过 <code>a = 6</code>，关于原操作数的保证就断了。这两个方向恰好在同一条赋值处分出了界限。</p>
+<div class="walk" id="walk-35-deep-kill">
+<h3>写六之前和之后，哪一份能交给 D</h3>
+<p>把同一条假路并排走两遍。左边在改写前算，右边在改写后算。每边都只做一次加法，先别看最后一行，猜猜差别出在哪。</p>
+<p><button id="map-35-deep-kill" class="plate" type="button" data-zoom aria-label="放大插图 · 写六之前和之后，哪一份能交给 D"><img width="760" height="404" src="assets/images/35-walk-deep-kill.svg" alt="写六之前和之后，哪一份能交给 D"><span><b>图 258</b>写六之前和之后，哪一份能交给 D<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="35-deep-kill"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-deep-kill">收起讲解</button></div><ol id="notes-35-deep-kill">
+<li><strong>一同进入 C</strong>　C 先把 y 写成零。此时的 a 是二，跟进入分支前相同，b 一直为三。</li>
+<li><strong>先试左边的位置</strong>　二加三确实是五。如果后面没有改写，这份结果就能一直交到 D。右边先不动。</li>
+<li><strong>两边都执行赋值</strong>　旧和与新 a 就在这里失去了对应关系，左路仍然保管着五，右路还没计算。</li>
+<li><strong>再试右边的位置</strong>　六加三得到九。这一份计算发生在改写之后，一直到 D 都不会再改动两个操作数。</li>
+<li><strong>交给 D 使用</strong>　两边的 y 都是零。把原程序的六加三写在旁边，检查先算的一边交不出要求的结果。</li>
+</ol>
+</div>
+<h3>让一条赋值改变整行预期标记</h3>
+<p>先不要考虑已经插入的加法，回到只多了 <code>a = 6</code> 的原程序。把 e 定为「拿当前位置的 a 和 b 相加」。D 自己就读它，ANTIN 为一。C 只有 D 一个后继，ANTOUT 也为一。C 自己没先算 e，所以 ANTLOC 为零。KILL 为一，两者代回式子得到 <code>0 或 (1 且非 1)</code>，结果是零。B 里在任意改写前就做过这次计算，入口仍是一。A 对 B、C 的入口求共同保证，一与零相交得到零。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>块</th>
+<th>本地先算</th>
+<th>会改操作数</th>
+<th>出口预期</th>
+<th>入口预期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>C</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>B</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>A</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>若把 C 在写 a 之后切成两小段，前半负责改写，后半只跳向 D，后一段的入口标记又会变成一。这正给出了补算可以落脚的位置。若已经改成 SSA，D 所用的 a 应从 B 的旧 a、C 的 6 中选择。沿 B 这条边向回找表达式，要把选择换成旧 a。沿 C 则要查 <code>6+b</code>。若不把汇合处的名字换成对应来路提供的值，单凭式子里又出现字母 a，很容易在旧表里查到错误的代表。</p>
+<p>做完补算后，真路交来 5，假路交来 9。两条路的和明明不相等，为什么还可以在 D 用同一个临时名？这个名字要表示的是「在实际这次经过 D 时，用当时的两个操作数相加的结果」。对每条边，分别把新提供的值和原先在 D 计算的值比较，同一条边上的两者相等就够了。没有要求不同输入的两次调用在 D 取得同一个数。这正是 φ 有用的地方。</p>
+<h3>假路有时根本到不了 D</h3>
+<p>在改写 a 之后再加一个判断，成立时直接返回 0，否则去 D。原来的两份候选补算位置，一处用旧 a 已被否决，另一处虽用新 a，却在判断以前。现在给 C 的出口重新做一次交集。去 D 的方向预期标记是一，直接返回的方向是零，于是即使站在已经写好 6 的位置，也不能说往后一定会算这个和。</p>
+<p>把 C 指向 D 的那支箭头从中间剪开，插入一个只去 D 的小块 N。进入 N 时，提前返回的机会已经过去，新 a 也已经准备好了。这才是可以只替假路正常返回者做加法的地方。旧的 D 有 B、C 两个前驱，现在改成 B、N。若 D 的 y 由 φ 提供，别只给新产生的和填写 N 这个标签，还要把 y 的旧标签 C 改为 N。沿提前返回的路径核对，新加法一次也没做。沿 C 到 N 再到 D 核对，能拿到 6 加 b 的结果和零。沿 B 到 D 核对，拿到原来的和与平方。三次检查中，除了数值，还要数哪些新增动作被执行到了。</p>
+<h3>算术允许多做一次，费用是否也允许</h3>
+<p>暂时还原为没有改写的假路，但给假路增加一个提前返回的选择。在一百次调用中，六十次走真路到 D，十次走假路到 D，三十次从假路提前返回。只数 <code>a+b</code>，别把结果再加 y 的那一步混进来。原版做 <code>60×2+10</code>，共 130 次。分支前提早算，一百次全付费，省了三十次。只在 B 和从 C 通向 D 的边上算，共做七十次，节省六十次。若把补算塞在 C 的判断前，就又变成一百次。</p>
+<p>把各次的数量改成十次真路、十次假路到 D、八十次提前返回。原版只做三十次，统一提前算会做一百次。这给「少一行重复的指令总会快一点」找到了反例。旧程序里的两处加法各占一个静态位置，补算版本在 B、C 到 D 的边上也各占一个位置，执行次数却不同。让真路调用数为 t，正常假路数为 f，早退数为 r。统一提前算比原来少做的次数为 <code>(2t+f)−(t+f+r)=t−r</code>。t 与 r 相等时这一项正好持平。</p>
+<p>若一条边上的补算还意味着额外分支、机器复制或一次溢出到栈，上面的加法计数就不足以预测总收益。<a href="44.html">第 44 章</a>将说明，提早把一次结果存起来，有时会让它同更多别的值争用寄存器。可以先给合法改法筛掉错误路径，再用调用分布、指令代价和存活区间给剩余方案估价。</p>
+<div class="walk" id="walk-35-deep-counts">
+<h3>同样一百次调用，早退多了会怎样</h3>
+<p>每根横线的长度按实际加法次数画。第一组有六十次真路，第二组只有十次真路，两组都另有十次正常假路。</p>
+<p><button id="map-35-deep-counts" class="plate" type="button" data-zoom aria-label="放大插图 · 同样一百次调用，早退多了会怎样"><img width="760" height="404" src="assets/images/35-walk-deep-counts.svg" alt="同样一百次调用，早退多了会怎样"><span><b>图 259</b>同样一百次调用，早退多了会怎样<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="35-deep-counts"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-deep-counts">收起讲解</button></div><ol id="notes-35-deep-counts">
+<li><strong>先算第一组的原版</strong>　六十次各做两次，另十次只做一次，三十次早退都跳过加法。</li>
+<li><strong>移到分支以前</strong>　真路各省一次，三十次早退各多做一次，合起来仍然比原来少三十次。</li>
+<li><strong>只给需要的边算</strong>　真路和正常假路各只做一次，提前退出者完全绕开这次计算。</li>
+<li><strong>增加提前退出的调用</strong>　这次真路十次，正常假路十次，剩下八十次都提前返回。原版只需二十加十次。</li>
+<li><strong>再比较两种位置</strong>　分支前统一算的代价没有随真路减少，变得比原来更高。分别安排在需要的边上只做二十次。</li>
+</ol>
+</div>
 <h3>进阶手算　求出最晚放置的两行</h3>
 <p>把上例画成菱形，入口分支 A 通向真块 B 和假块 C，二者都到汇合块 D，之后退出。只追踪 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">e=a+b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span>，用 1 表示属于某集合，0 表示不属于。A 只做判断，B、D 计算 e，C 只写 y，四块都不修改 a、b。为看清步骤，把程序外的入口和出口各看成一个虚拟节点。</p>
 <p>下面用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">U_B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 表示块内需要 e 的位置标记，以 K 表示会改写其操作数的标记。在这个例子里 U 依次是 0、1、0、1，K 全为 0。通用算法若在同一个块内有多次交错的计算与改写，应先规范化到能分清这些位置，必要时拆边。我们只对这个单表达式、无环、没有改写的例子逐位推算。</p>
@@ -250,7 +501,7 @@ l0,-144c-2,-159.3,-10,-310.7,-24,-454c-53.3,-528,-210,-949.7,
 <div class="walk" id="walk-35-3">
 <h3>块 C 不用这个和，为何还要补算</h3>
 <p>跟着加法请求从 A 出发。让 B 立即用和来求平方，C 只给 y 写零，最后 D 两条路都用这个和。留意 C 自己可以推迟的请求为什么不能越过 D 的入口。</p>
-<p><button id="map-35-3" class="plate" type="button" data-zoom aria-label="放大插图 · 块 C 不用这个和，为何还要补算"><img width="760" height="404" src="assets/images/35-walk-3.svg" alt="块 C 不用这个和，为何还要补算"><span><b>图 252</b>块 C 不用这个和，为何还要补算<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-35-3" class="plate" type="button" data-zoom aria-label="放大插图 · 块 C 不用这个和，为何还要补算"><img width="760" height="404" src="assets/images/35-walk-3.svg" alt="块 C 不用这个和，为何还要补算"><span><b>图 260</b>块 C 不用这个和，为何还要补算<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="35-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-3">收起讲解</button></div><ol id="notes-35-3">
 <li><strong>把请求放在 A</strong>　两条路迟早都要计算 a 加 b，A 可以发出请求。它自己只做判断，尚未读取这个和，允许继续往后推。</li>
 <li><strong>真路在 B 停下</strong>　B 准备计算平方，必须先得到加法的结果。因此这份请求不能再推迟到 B 之后，出口写零。</li>
@@ -258,7 +509,45 @@ l0,-144c-2,-159.3,-10,-310.7,-24,-454c-53.3,-528,-210,-949.7,
 <li><strong>看两路能否共同推迟</strong>　要把请求统一推到 D，两边都得同意。B 已在前面使用过，取交之后 D 没有可一同接手的请求。</li>
 <li><strong>分别安排位置</strong>　B 计算一次供平方使用，C 在自己的路上补一次。各自把值交给 D，真路不必再加一次，假路也有了来源。</li>
 </ol>
-</div></section><div class="trial practice workbench" id="partial" role="group" aria-labelledby="partial-heading" hidden>
+</div>
+<h3>给每一列找一个可以独立检查的地方</h3>
+<p>把上表从左到右念一遍，几个 1 几乎没有差别。现在只盯住 C。把问题拆成三次问答，试着只按图回答，再回来比表里同一行的几列。</p>
+<p>第一问，按<strong>尚未改写的程序</strong>走到 C 的开头，谁已经算出了这份和？唯一的前驱 A 只做判断，从外部也没有带进这份和。答案是没有。若在 C 开头直接写一句「把刚才的结果复制给 t」，这条复制连来源都没有。上表却在 C 的入口可用性 V 那一列写了一。这里先假定在每一个预期位置都已能取得这份结果，向前检查哪些位置可以少放一次。依这种设想，A 自己已经准备了和，C 当然不必再次准备。若把这两种可用性抄进同一栏，最先出错的正是这个反直觉的一。</p>
+<p>第二问，A 的请求已经分别沿两条路走，挪过 C 自己那句给 y 置零的动作后，能否继续穿过 D 的入口？就这一条路而言，做到 D 开头再算仍来得及。困难在于 D 那里没有条件区分「已经算过」和「还没算过」。把一条普通加法挪到 D 开头，两种输入都会执行它。取真路的输入，B 已经算过一次供平方使用，D 再算就退回了原来的重复。C 的请求只能停在尚能区分来路的地方。因此表中 C 的「出口可以推迟」和「最晚放置」同时为一，前者只检查能否越过自己，后者还检查能否交给后继。</p>
+<p>第三问，为什么 B、C 的最新放置点还要回头向后查用途？把 D 临时改成只返回 y。此时 B 仍须为了平方计算一次和，并不会因为少了 D 的使用就连这一次也能删掉。可沿 C 到 D 已经没有任何人需要这个和。若仍保留旧表里的两个临时名，C 整段加法与提供给 D 的 φ 都成了额外工作。按新图重算，预期保证从 C 消失，A 的共同保证也消失，B 最后一次本地使用之后不再有人需要结果。保留原来 B 内的表达式就足够。</p>
+<h3>换成许多候选，四遍计算会不会太贵</h3>
+<p>若有一百个不同表达式，可以逐个重画这张表，也可以让同一个块的同一列占一百个位。C 不动任何操作数的例子容易产生错觉，仿佛写 a 就该把整列都擦掉。拿三项 e、f、g 做较小的试验。令 e 为 <code>a+b</code>，f 为 <code>b+c</code>，g 为 <code>a*c</code>。写 a 时，按 e、f、g 的顺序只勾第一和第三位，KILL 是 101。若出口预期三项全要、这块没有本地计算，先挡住 101 指明的两项，只放行 010。f 能穿过，依据是它的两个输入都没改。</p>
+<p>预先给每个变量列出依赖它的表达式，写 a 时查那张表即可。反过来，若拿每次写入都去逐个比一百个表达式的输入，构造本地集合本身就可能花很长时间。对已经整理好本地标记的无环图，按第 29 章的依赖次序求每一遍，设有 b 个块、m 条边，每个标记向量占 r 个机器字。每条边向接收者贡献一份向量，每块还做常数次整向量运算，一遍的字操作量与 <code>(b+m)r</code> 同阶。做四遍仍是同一数量级，实际动手时当然要付出四遍的工作量。候选越多，r 越大，所有块都存这些表项也越费空间。</p>
+<p>若一条边被拆开，新增块与边也得算进规模。若有回边，按依赖排出没有等待的单次顺序这一步就可能失败，必须回到迭代、工作表或区域的办法。更要紧的是，一条永不离开循环的路径怎样看待「将来一定会执行」，需要在定义里先说清楚。只凭出口为空这个边界，不能直接把这份针对无环图的代价和正确性证明照抄过去。</p>
+<h3>试着让工具在假块里补出一条指令</h3>
+<p>下面的手写 IR 可保存为 <code>part.ll</code>。先用没有改写的版本。C 块只有跳转，特意给补算留了一个不用拆边的位置。用 <code>opt -passes=gvn -S part.ll -o -</code> 做一轮全局值编号，检查新结果是沿哪个前驱拿到的。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">define</span> <span class="hljs-type">i32</span> <span class="hljs-title">@part</span>(<span class="hljs-type">i32</span> <span class="hljs-variable">%a</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%b</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%c</span>) {
+A:
+  <span class="hljs-keyword">br</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%c</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%B</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%C</span>
+B:
+  <span class="hljs-variable">%u</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%a</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%b</span>
+  <span class="hljs-variable">%sq</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">mul</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%u</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%u</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%D</span>
+C:
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%D</span>
+D:
+  <span class="hljs-variable">%y</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-variable">%sq</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%B</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%C</span> ]
+  <span class="hljs-variable">%again</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%a</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%b</span>
+  <span class="hljs-variable">%z</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%again</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%y</span>
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%z</span>
+}</code></pre></div>
+<p>在 LLVM 18.1.8 中这次看到下列片段。先从 <code>%z</code> 的左输入往上读到新 φ，再分别走两条边。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>C:
+  <span class="hljs-variable">%.pre</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%a</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%b</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%D</span>
+D:
+  <span class="hljs-variable">%again.pre-phi</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-variable">%.pre</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%C</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%u</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%B</span> ]
+  <span class="hljs-variable">%y</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-variable">%sq</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%B</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%C</span> ]
+  <span class="hljs-variable">%z</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%again.pre-phi</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%y</span>
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%z</span></code></pre></div>
+<p>从 B 来，两个 φ 分别取 u 与 sq，从 C 来取新补的和与零。两行里同一标签恰好不在同一个序号的位置，仍须按标签配对。这个输出可以用来核对最终放置，却不能证明命令内部逐行采用了上节那套手算表。</p>
+<p>现在从原来的文件另存一份，给 D 的开头添一行 <code>%now = phi i32 [ %a, %B ], [ 6, %C ]</code>，再把 <code>%again</code> 的第一个加数改成 <code>%now</code>。这就表达了假路把 a 改成 6。运行同一命令，这次 C 中仍只有跳转，D 中还保留 <code>%again = add i32 %now, %b</code>。前面已逐条验证在 C 里补 <code>6+b</code> 有合法的做法，命令在这个输入上没有实行它。自己写出一个变换的等价证明，与预测某个优化步骤会找到哪些机会，是两个需要分别核实的结论。</p>
+</section><div class="trial practice workbench" id="partial" role="group" aria-labelledby="partial-heading" hidden>
   <h3 id="partial-heading">把缺少的加法放在哪条边上？</h3>
   <div class="bench-setup"></div>
   <div class="bench-picture"></div>
@@ -276,12 +565,22 @@ l0,-144c-2,-159.3,-10,-310.7,-24,-454c-53.3,-528,-210,-949.7,
 
 <section id="s4" data-label="35.4 从局部窥孔到机器指令"><h2>35.4 从局部窥孔到机器指令</h2>
 <p>在机器层，一个很短的指令窗口也会暴露重复。若 <code>copy r2,r1</code> 后紧跟 <code>copy r1,r2</code>，在两者均为同宽纯复制、没有特殊寄存器效果时，第二条可以删掉。若写一个子寄存器会清除高位，或隐式改变条件码，就需重新检查。机器公共子表达式消除还必须判定指令隐含输入是否一致。算术相同只能消掉重复算术，不能据此消掉分别写到不同位置的存储。</p>
+<h3>只看低半格，怎么会把高半格清掉</h3>
+<p>约定教学机有两只八位寄存器 R、S，初值按十六进制分别为 A5、3C。先执行 <code>S ← R</code>，再执行 <code>R ← S</code>。按整格复制，两步后都是 A5，删去第二步也一样。把每步缩成只读来源的低四位、写目标的低四位并清空高四位，重新算一次。</p>
+<p>第一步拿到 5，S 成为 05，R 还是 A5。第二步又拿到 5，这次 R 也变成 05。删去第二步，随后若输出完整的 R，读到的就是 A5，与应有的 05 分开了。倘若往后只要 R 的低四位，或在下一次读高位之前必定覆盖整格，判断又会改变。需要和活跃性分析说清楚，后续到底观察哪些位。还有的机器指令在写结果时顺便改变某个条件，往后的跳转会读它。若删除的那条指令恰是最后一次确定条件的动作，单查数据寄存器也不足以证明安全。</p>
 </section>
 <section id="s5" data-label="35.5 练习"><h2>35.5 练习</h2>
 <ol>
 <li><strong>基础</strong>　若第 2 行改成 <code>q=b-a</code>，可以沿用对编号排序的方法吗？</li>
 <li><strong>手算</strong>　把第 4 行改成 <code>a=b</code>。第 5 行的键和值号如何变化？若 a=2、b=3，最后返回多少？</li>
 <li><strong>迁移</strong>　若部分冗余示例假分支直接返回 0，在哪里保留 a+b 最合理？</li>
+<li><strong>查表</strong>　在 p、q、t 的例子里，只去掉 <code>t = 2;</code>。给 u 赋值时尚有哪个代表？如果再让 b 在此之前加一呢？</li>
+<li><strong>找反例</strong>　四位无符号模型里取 a 为 15、b 为 2。按章首七行逐个算出 p、r、新 a、s、t。绕回会破坏第 2 行的复用吗？</li>
+<li><strong>支配</strong>　在 A、B、F、C、D 的例子里，把 D 的 φ 写成 <code>φ([u,B],[w,C])</code> 错在哪儿？给出保持 u 的修复方法。</li>
+<li><strong>预期</strong>　假块改成先算一次 <code>k=a+b</code>，再给 a 写 6，D 仍计算新和。C 的 ANTLOC、KILL、ANTIN 各是什么？能让 D 直接用 k 吗？</li>
+<li><strong>费用</strong>　一千次调用中 250 次走真路，450 次走假路正常返回，其余假路提前退出。求原版、分支前统一算、只在需要的边算这三种方案的加法次数。</li>
+<li><strong>表示</strong>　把带 now 的 IR 手动做部分冗余消除。给出 C 中增加的运算、D 中增加的 φ 和 z 的输入。指出哪条 φ 在新结果里已无用途。</li>
+<li><strong>迁移</strong>　若教学机低四位写入改成保留目标原高四位，再查 A5、3C 的两次复制。若第二条还会把条件位改成「写入的低四位是否为零」，哪些额外情况需要检查？</li>
 </ol>
 <details>
 <summary>核对答案</summary>
@@ -289,6 +588,13 @@ l0,-144c-2,-159.3,-10,-310.7,-24,-454c-53.3,-528,-210,-949.7,
 <li>减法没有交换律。排序会把 a−b 与 b−a 合到一起。键中还要保留减法这一操作码。</li>
 <li>复制只更新 a 的映射到 2，不产生新值号。第 5 行变为 add(2,2)，若顺序分配，新编号为 6。s 为 6，r 为 25，返回 31。这次恰与原样例同值，不代表两个程序一般等价。</li>
 <li>假路不再到汇合点。真路最初为平方计算的 u 已支配余下的 z 计算，直接复用，无需在早退路径引入任何加法。</li>
+<li>q 已改为 1，p 早已归零，t 仍带着原来那份和，所以可用 <code>u = t</code>。若 b 先加一，b 的当前值号已换，旧 t 虽仍可找到，却只提供旧键的结果。取 2 和 3 可见 t 为 5，新和为 6。</li>
+<li>15 加 2 得 17，只留低四位为 1，p、q 都得 1。r 是 1，a 加一绕回 0，s 为 2，返回 3。交换次序后两次精确整数和相同，取同一余数也相同。没有许可把第 5 行的 a 当成旧 a。</li>
+<li>D 的前驱是 F 和 C，B 并未直接跳到 D。沿 F 的出边可以合法使用 u，因为 B 支配 F，且没有中途改变所需的操作数。第一对改成 <code>[u,F]</code> 即可。把来源值定义在哪个块与从哪个块抵达 D 混在了一起。</li>
+<li>在第一次覆盖以前确实算了 e，ANTLOC 为 1。写 a 令 KILL 为 1，入口由本地计算保证，ANTIN 仍为 1。这个 1 回答的是旧操作数会不会被用来计算，绝不担保计算结果能穿过后续的覆盖。a 从 2 变 6、b 为 3 时，k 为 5，D 需要 9。</li>
+<li>早退数为 300。原版 <code>2×250+450=950</code>，统一计算做 1000 次，只给 B 和假路通往 D 的边各安排一次，共 <code>250+450=700</code>。统一计算多了 50 次，恰是早退比真路多出的次数。</li>
+<li>在 C 跳转前加 <code>%right = add i32 6, %b</code>。D 的 φ 组中加 <code>%sum = phi i32 [ %u, %B ], [ %right, %C ]</code>。把 z 改为加 sum 与 y，删掉 again。此时 now 没有剩余使用，可以删。y 还负责在平方与零之间选择，不能一起丢掉。</li>
+<li>第一步 S 保留高位 3，低位换成 5，得 35。第二步 R 仍为 A5，单看数值可以删除。若后面在条件位被重写前能读它，须比较省去第二条后实际留下的条件。比如原条件为真、第一条不改条件，第二条应因低位为 5 把条件清成假，删后下一次分支就会改道。</li>
 </ol>
 </details>
 <p><strong>对读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch8.md">龙书 8.5</a>和<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch9.md">9.5</a>涵盖 DAG 与部分冗余，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC17%E7%AB%A0-%E6%95%B0%E6%8D%AE%E6%B5%81%E5%88%86%E6%9E%90.md">虎书 17.3</a>讨论可用结果的保存，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch9.md">CodeGen 9.8–9.10</a>讲机器指令的实际约束。</p>

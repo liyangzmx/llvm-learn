@@ -74,7 +74,7 @@ figcaption{margin-top:.9rem}
 </select>
 <input id="query" type="search" placeholder="搜索章号、图名或读图提示" aria-label="搜索章号、图名或读图提示">
 <label><input id="gray" type="checkbox">灰度预览</label>
-<output id="count" aria-live="polite">337 幅</output>
+<output id="count" aria-live="polite">349 幅</output>
 <button type="button" id="print">打印选图</button>
 </form>
 <main>
@@ -1555,548 +1555,620 @@ figcaption{margin-top:.9rem}
   <a class="image" href="assets/33-walk-5.svg" title="打开原尺寸 SVG"><img src="assets/33-walk-5.svg" width="760" height="404" alt="把寄存器里的 3 和 8 对调"></a>
   <figcaption>摆好两个旧值，r1 = 3，r2 = 8。直接覆盖会怎样，先写 r1，得到 8、8。重来，先保存三，临时量 ← r1。把八交给 r1，r1 ← r2。把三交给 r2，r2 ← 临时量。</figcaption>
 </figure>
-<figure id="fig-34-walk-2" data-part="06" data-chapter="34">
+<figure id="fig-34-walk-deep-reads" data-part="06" data-chapter="34">
   <div class="meta"><a href="06-optimization/34.md">第 34 章　编译优化的基本原则与正确性</a><span>图 247</span></div>
+  <h2>同一格上的先写后读和先读后写</h2>
+  <a class="image" href="assets/34-walk-deep-reads.svg" title="打开原尺寸 SVG"><img src="assets/34-walk-deep-reads.svg" width="760" height="404" alt="同一格上的先写后读和先读后写"></a>
+  <figcaption>恢复初值，两次都从 4 开始。原版先写，甲改成 9。改版先读，乙保存 4。补齐双方动作，两边内存都是 9。交给调用者，甲返 9，乙返 4。</figcaption>
+</figure>
+<figure id="fig-34-walk-deep-denominator" data-part="06" data-chapter="34">
+  <div class="meta"><a href="06-optimization/34.md">第 34 章　编译优化的基本原则与正确性</a><span>图 248</span></div>
+  <h2>先换掉有危险的除数，再算商</h2>
+  <a class="image" href="assets/34-walk-deep-denominator.svg" title="打开原尺寸 SVG"><img src="assets/34-walk-deep-denominator.svg" width="760" height="404" alt="先换掉有危险的除数，再算商"></a>
+  <figcaption>检查输入，0 与 −4。选除数，1 与 −4。两边都除，100 与 −25。选择要交出的值，0 与 −25。</figcaption>
+</figure>
+<figure id="fig-34-walk-2" data-part="06" data-chapter="34">
+  <div class="meta"><a href="06-optimization/34.md">第 34 章　编译优化的基本原则与正确性</a><span>图 249</span></div>
   <h2>选中了零，能避开除法吗</h2>
   <a class="image" href="assets/34-walk-2.svg" title="打开原尺寸 SVG"><img src="assets/34-walk-2.svg" width="760" height="404" alt="选中了零，能避开除法吗"></a>
   <figcaption>选一个边界输入，d = 0。先看原来的判断，d 等于 0，走真路。确认原来的返回值，返回 0，除法做 0 次。试着提前除法，100 ÷ 0 无定义。检查新增的动作，原来跳过的除法被提前。</figcaption>
 </figure>
+<figure id="fig-34-walk-deep-limit" data-part="06" data-chapter="34">
+  <div class="meta"><a href="06-optimization/34.md">第 34 章　编译优化的基本原则与正确性</a><span>图 250</span></div>
+  <h2>用最大正数追踪未被选中的结果</h2>
+  <a class="image" href="assets/34-walk-deep-limit.svg" title="打开原尺寸 SVG"><img src="assets/34-walk-deep-limit.svg" width="760" height="404" alt="用最大正数追踪未被选中的结果"></a>
+  <figcaption>给正常输入，x 等于 M。先算判断，比较为真。再算加一，右路得到 poison。按真条件选择，只取常量 0。检查交出的值，本次结果为 0。</figcaption>
+</figure>
 <figure id="fig-34-walk-3" data-part="06" data-chapter="34">
-  <div class="meta"><a href="06-optimization/34.md">第 34 章　编译优化的基本原则与正确性</a><span>图 248</span></div>
+  <div class="meta"><a href="06-optimization/34.md">第 34 章　编译优化的基本原则与正确性</a><span>图 251</span></div>
   <h2>同样三个数，为什么一边少了 1</h2>
   <a class="image" href="assets/34-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/34-walk-3.svg" width="760" height="404" alt="同样三个数，为什么一边少了 1"></a>
   <figcaption>写下两种括号，A = 2⁵⁴。先让大数抵消，A + (−A) = 0。换成先加小数，−A + 1 落在正中。找出舍入结果，就近取偶得到 −A。完成另一次加法，A + (−A) = 0。</figcaption>
 </figure>
+<figure id="fig-34-walk-deep-predict" data-part="06" data-chapter="34">
+  <div class="meta"><a href="06-optimization/34.md">第 34 章　编译优化的基本原则与正确性</a><span>图 252</span></div>
+  <h2>同样四个正数，哪几次会猜错</h2>
+  <a class="image" href="assets/34-walk-deep-predict.svg" title="打开原尺寸 SVG"><img src="assets/34-walk-deep-predict.svg" width="760" height="404" alt="同样四个正数，哪几次会猜错"></a>
+  <figcaption>第一项都猜正，两边都猜中。翻开第二项，下面第一次失误。看到第四项，上面零错，下面三错。第一次遇到负段，上面一错，下面四错。走完八项，50 与 110 周期。</figcaption>
+</figure>
 <figure id="fig-34-cost" data-part="06" data-chapter="34">
-  <div class="meta"><a href="06-optimization/34.md">第 34 章　编译优化的基本原则与正确性</a><span>图 249</span></div>
+  <div class="meta"><a href="06-optimization/34.md">第 34 章　编译优化的基本原则与正确性</a><span>图 253</span></div>
   <h2>何时值得用更多算术换掉分支</h2>
   <a class="image" href="assets/34-cost.svg" title="打开原尺寸 SVG"><img src="assets/34-cost.svg" width="880" height="504" alt="按教学成本，保留分支的期望成本从 5 线性升至 15 周期，条件选择固定为 7 周期，两者在失误率 20% 时相遇。"></a>
   <figcaption>按教学成本，保留分支的期望成本从 5 线性升至 15 周期，条件选择固定为 7 周期，两者在失误率 20% 时相遇。</figcaption>
 </figure>
 <figure id="fig-35-walk-1" data-part="06" data-chapter="35">
-  <div class="meta"><a href="06-optimization/35.md">第 35 章　局部优化、值编号与公共子表达式消除</a><span>图 250</span></div>
+  <div class="meta"><a href="06-optimization/35.md">第 35 章　局部优化、值编号与公共子表达式消除</a><span>图 254</span></div>
   <h2>让一个值号沿着三次运算传下去</h2>
   <a class="image" href="assets/35-walk-1.svg" title="打开原尺寸 SVG"><img src="assets/35-walk-1.svg" width="760" height="404" alt="让一个值号沿着三次运算传下去"></a>
   <figcaption>登记三个来源，1 号是 2，2 号是 3。第一次做加法，add(1,2) 得 4 号。再看反向加法，p、q 都指向 4 号。把同一个值乘两次，mul(4,4) 得 5 号。更新 a 后再求和，新 a 是 6 号，和是 7 号。</figcaption>
 </figure>
+<figure id="fig-35-walk-deep-holders" data-part="06" data-chapter="35">
+  <div class="meta"><a href="06-optimization/35.md">第 35 章　局部优化、值编号与公共子表达式消除</a><span>图 255</span></div>
+  <h2>号还在，谁还拿得出那份和</h2>
+  <a class="image" href="assets/35-walk-deep-holders.svg" title="打开原尺寸 SVG"><img src="assets/35-walk-deep-holders.svg" width="760" height="404" alt="号还在，谁还拿得出那份和"></a>
+  <figcaption>初次计算再复制，p 和 q 都记在旧号下。给 p 写零，只剩 q。想要同一份和，从 q 复制到 t。再覆盖 q，只剩 t。最后覆盖 t，没有现成的代表。</figcaption>
+</figure>
+<figure id="fig-35-walk-deep-scope" data-part="06" data-chapter="35">
+  <div class="meta"><a href="06-optimization/35.md">第 35 章　局部优化、值编号与公共子表达式消除</a><span>图 256</span></div>
+  <h2>支配树退回一层，撤销哪个代表</h2>
+  <a class="image" href="assets/35-walk-deep-scope.svg" title="打开原尺寸 SVG"><img src="assets/35-walk-deep-scope.svg" width="760" height="404" alt="支配树退回一层，撤销哪个代表"></a>
+  <figcaption>从 A 开始，表里还没有和。检查 B 及其孩子，F 可以直接读 u。退到 A 去 C，撤去 u，登记 w。退到 A 去 D，两个代表都不在。给边配对，由 F 交 u，C 交 w。</figcaption>
+</figure>
 <figure id="fig-35-pre" data-part="06" data-chapter="35">
-  <div class="meta"><a href="06-optimization/35.md">第 35 章　局部优化、值编号与公共子表达式消除</a><span>图 251</span></div>
+  <div class="meta"><a href="06-optimization/35.md">第 35 章　局部优化、值编号与公共子表达式消除</a><span>图 257</span></div>
   <h2>两条路都算过，汇合后就能直接复用</h2>
   <a class="image" href="assets/35-pre.svg" title="打开原尺寸 SVG"><img src="assets/35-pre.svg" width="880" height="540" alt="改写之前真路径在 B 与 D 计算两次 a 加 b。改写后 B、C 分别准备临时值 t，D 只读取 t，两条路各算一次。"></a>
   <figcaption>改写之前真路径在 B 与 D 计算两次 a 加 b。改写后 B、C 分别准备临时值 t，D 只读取 t，两条路各算一次。</figcaption>
 </figure>
+<figure id="fig-35-walk-deep-kill" data-part="06" data-chapter="35">
+  <div class="meta"><a href="06-optimization/35.md">第 35 章　局部优化、值编号与公共子表达式消除</a><span>图 258</span></div>
+  <h2>写六之前和之后，哪一份能交给 D</h2>
+  <a class="image" href="assets/35-walk-deep-kill.svg" title="打开原尺寸 SVG"><img src="assets/35-walk-deep-kill.svg" width="760" height="404" alt="写六之前和之后，哪一份能交给 D"></a>
+  <figcaption>一同进入 C，两边都拿到 2 和 3。先试左边的位置，先算和得到 5。两边都执行赋值，a 都变成 6。再试右边的位置，现在算和得到 9。交给 D 使用，应取 9，左边给了 5。</figcaption>
+</figure>
+<figure id="fig-35-walk-deep-counts" data-part="06" data-chapter="35">
+  <div class="meta"><a href="06-optimization/35.md">第 35 章　局部优化、值编号与公共子表达式消除</a><span>图 259</span></div>
+  <h2>同样一百次调用，早退多了会怎样</h2>
+  <a class="image" href="assets/35-walk-deep-counts.svg" title="打开原尺寸 SVG"><img src="assets/35-walk-deep-counts.svg" width="760" height="404" alt="同样一百次调用，早退多了会怎样"></a>
+  <figcaption>先算第一组的原版，60 次做两遍，共 130。移到分支以前，所有调用共 100。只给需要的边算，第一组降到 70。增加提前退出的调用，第二组原来只需 30。再比较两种位置，提前 100，按边 20。</figcaption>
+</figure>
 <figure id="fig-35-walk-3" data-part="06" data-chapter="35">
-  <div class="meta"><a href="06-optimization/35.md">第 35 章　局部优化、值编号与公共子表达式消除</a><span>图 252</span></div>
+  <div class="meta"><a href="06-optimization/35.md">第 35 章　局部优化、值编号与公共子表达式消除</a><span>图 260</span></div>
   <h2>块 C 不用这个和，为何还要补算</h2>
   <a class="image" href="assets/35-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/35-walk-3.svg" width="760" height="404" alt="块 C 不用这个和，为何还要补算"></a>
   <figcaption>把请求放在 A，A 的 Q = 1。真路在 B 停下，B 要用，送出 0。假路可以再等，C 不用，送出 1。看两路能否共同推迟，0 与 1 取交得到 0。分别安排位置，B 和 C 各算，D 复用。</figcaption>
 </figure>
 <figure id="fig-36-walk-1" data-part="06" data-chapter="36">
-  <div class="meta"><a href="06-optimization/36.md">第 36 章　常量传播、复制传播与死代码消除</a><span>图 253</span></div>
+  <div class="meta"><a href="06-optimization/36.md">第 36 章　常量传播、复制传播与死代码消除</a><span>图 261</span></div>
   <h2>从五条指令走到返回 5</h2>
   <a class="image" href="assets/36-walk-1.svg" title="打开原尺寸 SVG"><img src="assets/36-walk-1.svg" width="760" height="404" alt="从五条指令走到返回 5"></a>
   <figcaption>写下原程序，a = 2，b = a。沿复制替换，c = a + 3。常量送到加法，c = 2 + 3。直接算出结果，c = 5，d = 20。删除无用的行，只剩 return 5。</figcaption>
 </figure>
+<figure id="fig-36-walk-deep-copy" data-part="06" data-chapter="36">
+  <div class="meta"><a href="06-optimization/36.md">第 36 章　常量传播、复制传播与死代码消除</a><span>图 262</span></div>
+  <h2>复制完以后，哪一步失去相等保证</h2>
+  <a class="image" href="assets/36-walk-deep-copy.svg" title="打开原尺寸 SVG"><img src="assets/36-walk-deep-copy.svg" width="760" height="404" alt="复制完以后，哪一步失去相等保证"></a>
+  <figcaption>复制一份，两格同为 2。先走假路，a 和 b 都保留 2。换走真路，a 变 10，b 仍是 2。照原式返回，两路都得 5。换用当前 a，真路误得 13。</figcaption>
+</figure>
 <figure id="fig-36-sccp" data-part="06" data-chapter="36">
-  <div class="meta"><a href="06-optimization/36.md">第 36 章　常量传播、复制传播与死代码消除</a><span>图 254</span></div>
+  <div class="meta"><a href="06-optimization/36.md">第 36 章　常量传播、复制传播与死代码消除</a><span>图 263</span></div>
   <h2>沿已证实可执行的边传播常量</h2>
   <a class="image" href="assets/36-sccp.svg" title="打开原尺寸 SVG"><img src="assets/36-sccp.svg" width="880" height="596" alt="k 等于 2，只走 A。J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。"></a>
   <figcaption>k 等于 2，只走 A；J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。</figcaption>
 </figure>
+<figure id="fig-36-walk-deep-late" data-part="06" data-chapter="36">
+  <div class="meta"><a href="06-optimization/36.md">第 36 章　常量传播、复制传播与死代码消除</a><span>图 264</span></div>
+  <h2>迟到的 9 会怎样改变两个分支</h2>
+  <a class="image" href="assets/36-walk-deep-late.svg" title="打开原尺寸 SVG"><img src="assets/36-walk-deep-late.svg" width="760" height="404" alt="迟到的 9 会怎样改变两个分支"></a>
+  <figcaption>先处理 A，J 只收到 7。先推到 R，暂记 q 真，返回 8。处理 B，再标一条 B 到 J。合并新值，t 从 7 升到多。检查比较，补上 J 到 S。</figcaption>
+</figure>
+<figure id="fig-36-walk-deep-pair" data-part="06" data-chapter="36">
+  <div class="meta"><a href="06-optimization/36.md">第 36 章　常量传播、复制传播与死代码消除</a><span>图 265</span></div>
+  <h2>同一条回边，三个名字各得到什么</h2>
+  <a class="image" href="assets/36-walk-deep-pair.svg" title="打开原尺寸 SVG"><img src="assets/36-walk-deep-pair.svg" width="760" height="404" alt="同一条回边，三个名字各得到什么"></a>
+  <figcaption>先收入口，a、b、i 为 6、6、0。处理步进，下一下标为 1。回边交值，旧 b 给 a，旧 a 给 b。逐列合并，6、6、多。再查一次，交换仍保持两个 6。</figcaption>
+</figure>
 <figure id="fig-36-walk-5" data-part="06" data-chapter="36">
-  <div class="meta"><a href="06-optimization/36.md">第 36 章　常量传播、复制传播与死代码消除</a><span>图 255</span></div>
+  <div class="meta"><a href="06-optimization/36.md">第 36 章　常量传播、复制传播与死代码消除</a><span>图 266</span></div>
   <h2>返回值没用到 x，可以删掉判断吗</h2>
   <a class="image" href="assets/36-walk-5.svg" title="打开原尺寸 SVG"><img src="assets/36-walk-5.svg" width="760" height="404" alt="返回值没用到 x，可以删掉判断吗"></a>
   <figcaption>从返回语句开始，返回只要常量 0。加上可见的输出，emit(x) 也要保留。找到数的来源，输出需要 x。还要找执行条件，只有 c 为真才输出。比较两种调用，都返回 0，输出不同。</figcaption>
 </figure>
+<figure id="fig-36-walk-deep-dead" data-part="06" data-chapter="36">
+  <div class="meta"><a href="06-optimization/36.md">第 36 章　常量传播、复制传播与死代码消除</a><span>图 267</span></div>
+  <h2>沿保留关系找不到的一圈</h2>
+  <a class="image" href="assets/36-walk-deep-dead.svg" title="打开原尺寸 SVG"><img src="assets/36-walk-deep-dead.svg" width="760" height="404" alt="沿保留关系找不到的一圈"></a>
+  <figcaption>检查各自的读者，a 和 b 彼此需要。从返回开始，交回常数 6。保留循环判断，还要比较 i 与 n。从 i 回查，步进和下标互相依赖。一并清除交换，留下右边的计数链。</figcaption>
+</figure>
 <figure id="fig-37-walk-1" data-part="06" data-chapter="37">
-  <div class="meta"><a href="06-optimization/37.md">第 37 章　循环不变量外提、归纳变量与强度削弱</a><span>图 256</span></div>
+  <div class="meta"><a href="06-optimization/37.md">第 37 章　循环不变量外提、归纳变量与强度削弱</a><span>图 268</span></div>
   <h2>只看数组非空，能提前求商吗</h2>
   <a class="image" href="assets/37-walk-1.svg" title="打开原尺寸 SVG"><img src="assets/37-walk-1.svg" width="760" height="404" alt="只看数组非空，能提前求商吗"></a>
   <figcaption>确认有元素，n = 1，d = 0。第一份先除，100 ÷ 0 无定义。第二份先比较，−2 &gt; 0 为假。走完安全的一路，第二份返回 0。试图越过判断，n &gt; 0 不能保证 d ≠ 0。</figcaption>
 </figure>
 <figure id="fig-37-stride" data-part="06" data-chapter="37">
-  <div class="meta"><a href="06-optimization/37.md">第 37 章　循环不变量外提、归纳变量与强度削弱</a><span>图 257</span></div>
+  <div class="meta"><a href="06-optimization/37.md">第 37 章　循环不变量外提、归纳变量与强度削弱</a><span>图 269</span></div>
   <h2>循环每走一步，两条数列如何同时前进</h2>
   <a class="image" href="assets/37-stride.svg" title="打开原尺寸 SVG"><img src="assets/37-stride.svg" width="880" height="480" alt="下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"></a>
   <figcaption>下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。</figcaption>
 </figure>
 <figure id="fig-37-walk-4" data-part="06" data-chapter="37">
-  <div class="meta"><a href="06-optimization/37.md">第 37 章　循环不变量外提、归纳变量与强度削弱</a><span>图 258</span></div>
+  <div class="meta"><a href="06-optimization/37.md">第 37 章　循环不变量外提、归纳变量与强度削弱</a><span>图 270</span></div>
   <h2>把五项工作两两成组</h2>
   <a class="image" href="assets/37-walk-4.svg" title="打开原尺寸 SVG"><img src="assets/37-walk-4.svg" width="760" height="404" alt="把五项工作两两成组"></a>
   <figcaption>先数剩余项，5 − 0 = 5。做第一对，处理 0、1，i = 2。做第二对，5 − 2 = 3，足够再做两项。还剩一个位置，5 − 4 = 1。单独处理末项，两对加一项，共 5 项。</figcaption>
 </figure>
 <figure id="fig-38-alias" data-part="06" data-chapter="38">
-  <div class="meta"><a href="06-optimization/38.md">第 38 章　指针、别名分析与内存依赖</a><span>图 259</span></div>
+  <div class="meta"><a href="06-optimization/38.md">第 38 章　指针、别名分析与内存依赖</a><span>图 271</span></div>
   <h2>两次读取之间，写入的是哪个对象</h2>
   <a class="image" href="assets/38-alias.svg" title="打开原尺寸 SVG"><img src="assets/38-alias.svg" width="880" height="484" alt="p 和 q 各指一个对象时，写 q 不会改变 p 所读的 3。两者都指向 x 时，第二次读 p 获得 9。"></a>
   <figcaption>p 和 q 各指一个对象时，写 q 不会改变 p 所读的 3。两者都指向 x 时，第二次读 p 获得 9。</figcaption>
 </figure>
 <figure id="fig-38-bytes" data-part="06" data-chapter="38">
-  <div class="meta"><a href="06-optimization/38.md">第 38 章　指针、别名分析与内存依赖</a><span>图 260</span></div>
+  <div class="meta"><a href="06-optimization/38.md">第 38 章　指针、别名分析与内存依赖</a><span>图 272</span></div>
   <h2>两个起点不同，仍可能覆盖同一字节</h2>
   <a class="image" href="assets/38-bytes.svg" title="打开原尺寸 SVG"><img src="assets/38-bytes.svg" width="880" height="520" alt="一个访问从偏移 0 读四字节，与从偏移 4 开始的四字节访问首尾相接。若后者改从偏移 2 开始，两者重叠字节 2、3。"></a>
   <figcaption>一个访问从偏移 0 读四字节，与从偏移 4 开始的四字节访问首尾相接。若后者改从偏移 2 开始，两者重叠字节 2、3。</figcaption>
 </figure>
 <figure id="fig-38-walk-2" data-part="06" data-chapter="38">
-  <div class="meta"><a href="06-optimization/38.md">第 38 章　指针、别名分析与内存依赖</a><span>图 261</span></div>
+  <div class="meta"><a href="06-optimization/38.md">第 38 章　指针、别名分析与内存依赖</a><span>图 273</span></div>
   <h2>一次写入，为什么要保留两个旧目标</h2>
   <a class="image" href="assets/38-walk-2.svg" title="打开原尺寸 SVG"><img src="assets/38-walk-2.svg" width="760" height="404" alt="一次写入，为什么要保留两个旧目标"></a>
   <figcaption>画出原来的箭头，u 指向 y，v 指向 z。假设 q 指向 u，写后 u 指 x，v 指 z。换成 q 指向 v，写后 u 指 y，v 指 x。把两种可能合并，u 可指 x 或 y。核对 v 的结果，v 可指 z 或 x。</figcaption>
 </figure>
 <figure id="fig-38-walk-4" data-part="06" data-chapter="38">
-  <div class="meta"><a href="06-optimization/38.md">第 38 章　指针、别名分析与内存依赖</a><span>图 262</span></div>
+  <div class="meta"><a href="06-optimization/38.md">第 38 章　指针、别名分析与内存依赖</a><span>图 274</span></div>
   <h2>移动一次写入，看哪次读数变了</h2>
   <a class="image" href="assets/38-walk-4.svg" title="打开原尺寸 SVG"><img src="assets/38-walk-4.svg" width="760" height="404" alt="移动一次写入，看哪次读数变了"></a>
   <figcaption>先读原值，first = 3。再写再读，3 ≠ 9，返回 1。让写入抢先，9 与 9 相等，返回 0。把写入拖到最后，3 与 3 相等，返回 0。同时核对两种结果，x 都是 9，只有原序返回 1。</figcaption>
 </figure>
 <figure id="fig-39-context" data-part="06" data-chapter="39">
-  <div class="meta"><a href="06-optimization/39.md">第 39 章　过程间分析与函数内联</a><span>图 263</span></div>
+  <div class="meta"><a href="06-optimization/39.md">第 39 章　过程间分析与函数内联</a><span>图 275</span></div>
   <h2>从哪个调用点来，就回到哪个继续点</h2>
   <a class="image" href="assets/39-context.svg" title="打开原尺寸 SVG"><img src="assets/39-context.svg" width="880" height="508" alt="调用点 A 传入 X，调用点 B 传入 Y。若不分上下文，两次返回均混入 X、Y。为同一函数分别绑定来路后，可保持两个返回值各自的对象。"></a>
   <figcaption>调用点 A 传入 X，调用点 B 传入 Y。若不分上下文，两次返回均混入 X、Y。为同一函数分别绑定来路后，可保持两个返回值各自的对象。</figcaption>
 </figure>
 <figure id="fig-39-walk-3" data-part="06" data-chapter="39">
-  <div class="meta"><a href="06-optimization/39.md">第 39 章　过程间分析与函数内联</a><span>图 264</span></div>
+  <div class="meta"><a href="06-optimization/39.md">第 39 章　过程间分析与函数内联</a><span>图 276</span></div>
   <h2>从四条语句事实推出 r 的目标</h2>
   <a class="image" href="assets/39-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/39-walk-3.svg" width="760" height="404" alt="从四条语句事实推出 r 的目标"></a>
   <figcaption>只看已知语句，pp 指向槽，q 指向 x。第 1 轮求指向，新增两条 pt。第 2 轮处理写入，新增 mem(slot,x)。第 3 轮处理读取，新增 pt(r,x)。第 4 轮复查，两张表都没有新增项。</figcaption>
 </figure>
 <figure id="fig-39-bdd" data-part="06" data-chapter="39">
-  <div class="meta"><a href="06-optimization/39.md">第 39 章　过程间分析与函数内联</a><span>图 265</span></div>
+  <div class="meta"><a href="06-optimization/39.md">第 39 章　过程间分析与函数内联</a><span>图 277</span></div>
   <h2>读两位就能判断它们是否相等</h2>
   <a class="image" href="assets/39-bdd.svg" title="打开原尺寸 SVG"><img src="assets/39-bdd.svg" width="880" height="558" alt="根节点先测试 v，选择节点 2 或 3 再测试 o。输入 0、0 和 1、1 到终端 1，另两种到终端 0。"></a>
   <figcaption>根节点先测试 v，选择节点 2 或 3 再测试 o。输入 0、0 和 1、1 到终端 1，另两种到终端 0。</figcaption>
 </figure>
 <figure id="fig-39-walk-5" data-part="06" data-chapter="39">
-  <div class="meta"><a href="06-optimization/39.md">第 39 章　过程间分析与函数内联</a><span>图 266</span></div>
+  <div class="meta"><a href="06-optimization/39.md">第 39 章　过程间分析与函数内联</a><span>图 278</span></div>
   <h2>内联后用两次 t，为什么只自增一次</h2>
   <a class="image" href="assets/39-walk-5.svg" title="打开原尺寸 SVG"><img src="assets/39-walk-5.svg" width="760" height="404" alt="内联后用两次 t，为什么只自增一次"></a>
   <figcaption>准备求实参，i = 3。留下旧数，t 取到旧值 3。完成自增，i = 4，t 仍为 3。展开一次加法，t + t = 3 + 3。核对调用效果，结果为 6，i 留下 4。</figcaption>
 </figure>
 <figure id="fig-40-address" data-part="07" data-chapter="40">
-  <div class="meta"><a href="07-code-generation/40.md">第 40 章　目标机器、指令集与代码生成</a><span>图 267</span></div>
+  <div class="meta"><a href="07-code-generation/40.md">第 40 章　目标机器、指令集与代码生成</a><span>图 279</span></div>
   <h2>四字节整数的地址和位型</h2>
   <a class="image" href="assets/40-address.svg" title="打开原尺寸 SVG"><img src="assets/40-address.svg" width="880" height="496" alt="从基址和下标定位第二个整数，再将其展开为小端存放的四字节"></a>
   <figcaption>数组从 4096 开始。下标 1 对应地址 4100，四个字节按小端合成的低 32 位代表有符号数负二。</figcaption>
 </figure>
 <figure id="fig-40-walk-3" data-part="07" data-chapter="40">
-  <div class="meta"><a href="07-code-generation/40.md">第 40 章　目标机器、指令集与代码生成</a><span>图 268</span></div>
+  <div class="meta"><a href="07-code-generation/40.md">第 40 章　目标机器、指令集与代码生成</a><span>图 280</span></div>
   <h2>寄存器改写后，去哪里找旧值</h2>
   <a class="image" href="assets/40-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/40-walk-3.svg" width="760" height="404" alt="寄存器改写后，去哪里找旧值"></a>
   <figcaption>先装入两个加数，R0 = x，R1 = y。先读两个旧值，u = x + y。再借一次 R0，z = u + y。让出口也能看见，内存和 R0 都有 z。</figcaption>
 </figure>
 <figure id="fig-40-walk-4" data-part="07" data-chapter="40">
-  <div class="meta"><a href="07-code-generation/40.md">第 40 章　目标机器、指令集与代码生成</a><span>图 269</span></div>
+  <div class="meta"><a href="07-code-generation/40.md">第 40 章　目标机器、指令集与代码生成</a><span>图 281</span></div>
   <h2>一条加载能省几条指令</h2>
   <a class="image" href="assets/40-walk-4.svg" title="打开原尺寸 SVG"><img src="assets/40-walk-4.svg" width="760" height="404" alt="一条加载能省几条指令"></a>
   <figcaption>把下标换成字节，3 × 4 = 12。形成地址再取数，4096 + 12 = 4108。让加载代算地址，每轮少 3 − 1 = 2 条。数完四次循环，12 − 4 = 8 条。</figcaption>
 </figure>
 <figure id="fig-41-cover" data-part="07" data-chapter="41">
-  <div class="meta"><a href="07-code-generation/41.md">第 41 章　树模式匹配与指令选择</a><span>图 270</span></div>
+  <div class="meta"><a href="07-code-generation/41.md">第 41 章　树模式匹配与指令选择</a><span>图 282</span></div>
   <h2>两种树覆盖的代价</h2>
   <a class="image" href="assets/41-cover.svg" title="打开原尺寸 SVG"><img src="assets/41-cover.svg" width="880" height="566" alt="规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"></a>
   <figcaption>左侧规则 X 覆盖四个运算，总代价五。右侧规则 I 覆盖加载、地址加法和左移，再由 P 完成最后的加法，总代价三。</figcaption>
 </figure>
 <figure id="fig-41-walk-2" data-part="07" data-chapter="41">
-  <div class="meta"><a href="07-code-generation/41.md">第 41 章　树模式匹配与指令选择</a><span>图 271</span></div>
+  <div class="meta"><a href="07-code-generation/41.md">第 41 章　树模式匹配与指令选择</a><span>图 283</span></div>
   <h2>从树叶算到根，别重复计算加载</h2>
   <a class="image" href="assets/41-walk-2.svg" title="打开原尺寸 SVG"><img src="assets/41-walk-2.svg" width="760" height="404" alt="从树叶算到根，别重复计算加载"></a>
   <figcaption>先得到地址，S + A = 1 + 1 = 2。比较两种读取，普通 4，索引 2。加上部分和，P 路线 3，M 路线 4。只改 I 的价格，P 路线 5，M 路线 4。</figcaption>
 </figure>
 <figure id="fig-41-walk-4" data-part="07" data-chapter="41">
-  <div class="meta"><a href="07-code-generation/41.md">第 41 章　树模式匹配与指令选择</a><span>图 272</span></div>
+  <div class="meta"><a href="07-code-generation/41.md">第 41 章　树模式匹配与指令选择</a><span>图 284</span></div>
   <h2>先算右边，怎样少用一只寄存器</h2>
   <a class="image" href="assets/41-walk-4.svg" title="打开原尺寸 SVG"><img src="assets/41-walk-4.svg" width="760" height="404" alt="先算右边，怎样少用一只寄存器"></a>
   <figcaption>叶子各占一只，a、b、c、d、e 各为 1。两次加法分别标号，1 + 1 = 2 只。在乘法处多留一只，1 + 2 = 3 只。在根上比较顺序，先左 4，先右 3。</figcaption>
 </figure>
 <figure id="fig-42-walk-2" data-part="07" data-chapter="42">
-  <div class="meta"><a href="07-code-generation/42.md">第 42 章　DAG、合法化与现代指令选择</a><span>图 273</span></div>
+  <div class="meta"><a href="07-code-generation/42.md">第 42 章　DAG、合法化与现代指令选择</a><span>图 285</span></div>
   <h2>同一个地址，先写还是先读</h2>
   <a class="image" href="assets/42-walk-2.svg" title="打开原尺寸 SVG"><img src="assets/42-walk-2.svg" width="760" height="404" alt="同一个地址，先写还是先读"></a>
   <figcaption>先标明两个名字，p 和 q 指向同一格。左右各做第一步，左写 7，右读 4。再完成第二步，两份内存都是 7。检查读数去向，左 x = 7，右 x = 4。</figcaption>
 </figure>
 <figure id="fig-42-truncate" data-part="07" data-chapter="42">
-  <div class="meta"><a href="07-code-generation/42.md">第 42 章　DAG、合法化与现代指令选择</a><span>图 274</span></div>
+  <div class="meta"><a href="07-code-generation/42.md">第 42 章　DAG、合法化与现代指令选择</a><span>图 286</span></div>
   <h2>截断时机改变了比较结果</h2>
   <a class="image" href="assets/42-truncate.svg" title="打开原尺寸 SVG"><img src="assets/42-truncate.svg" width="880" height="446" alt="和为 263 时，截取最低八位得到 7，直接比较则得到相反的判断"></a>
   <figcaption>把 250 与 13 相加得到 263。比较之前取低八位得到七，小于十。直接比较原和则得假。</figcaption>
 </figure>
 <figure id="fig-42-walk-5" data-part="07" data-chapter="42">
-  <div class="meta"><a href="07-code-generation/42.md">第 42 章　DAG、合法化与现代指令选择</a><span>图 275</span></div>
+  <div class="meta"><a href="07-code-generation/42.md">第 42 章　DAG、合法化与现代指令选择</a><span>图 287</span></div>
   <h2>常量 128 为什么要多走一步</h2>
   <a class="image" href="assets/42-walk-5.svg" title="打开原尺寸 SVG"><img src="assets/42-walk-5.svg" width="760" height="404" alt="常量 128 为什么要多走一步"></a>
   <figcaption>列出候选，add32(x, 128)。先查运算宽度，留下 ADD32rr、ADD32ri。再查立即数范围，128 超过上限 127。换成寄存器形式，装入 128，再加 x。</figcaption>
 </figure>
 <figure id="fig-43-walk-1" data-part="07" data-chapter="43">
-  <div class="meta"><a href="07-code-generation/43.md">第 43 章　指令流水线、数据依赖与指令调度</a><span>图 276</span></div>
+  <div class="meta"><a href="07-code-generation/43.md">第 43 章　指令流水线、数据依赖与指令调度</a><span>图 288</span></div>
   <h2>同一条流水线，三次请求怎样交错</h2>
   <a class="image" href="assets/43-walk-1.svg" title="打开原尺寸 SVG"><img src="assets/43-walk-1.svg" width="760" height="404" alt="同一条流水线，三次请求怎样交错"></a>
   <figcaption>发出 x，周期 0 开始。空下的位置接收 y，周期 1 开始。三段都在忙，周期 2 开始。先交出 x，刻度 3 可用 x。排空后数结果，在 3、4、5 依次交付。</figcaption>
 </figure>
 <figure id="fig-43-walk-2" data-part="07" data-chapter="43">
-  <div class="meta"><a href="07-code-generation/43.md">第 43 章　指令流水线、数据依赖与指令调度</a><span>图 277</span></div>
+  <div class="meta"><a href="07-code-generation/43.md">第 43 章　指令流水线、数据依赖与指令调度</a><span>图 289</span></div>
   <h2>把清零提到加法前会怎样</h2>
   <a class="image" href="assets/43-walk-2.svg" title="打开原尺寸 SVG"><img src="assets/43-walk-2.svg" width="760" height="404" alt="把清零提到加法前会怎样"></a>
   <figcaption>先看原来次序，3 + 10 = 13。把清零提前，3 + 0 = 3。让新值去别处，R4 = 0，R2 仍是 10。再核对一次出口，R3 又得到 13。</figcaption>
 </figure>
 <figure id="fig-43-dependence" data-part="07" data-chapter="43">
-  <div class="meta"><a href="07-code-generation/43.md">第 43 章　指令流水线、数据依赖与指令调度</a><span>图 278</span></div>
+  <div class="meta"><a href="07-code-generation/43.md">第 43 章　指令流水线、数据依赖与指令调度</a><span>图 290</span></div>
   <h2>五个调度节点与两条关键路径</h2>
   <a class="image" href="assets/43-dependence.svg" title="打开原尺寸 SVG"><img src="assets/43-dependence.svg" width="880" height="390" alt="五条指令的两条独立依赖链在最终加法处汇合"></a>
   <figcaption>两条互相独立的加载加一链在最后相加。两条链各需五周期，但受单发射限制最早六周期完成。</figcaption>
 </figure>
 <figure id="fig-43-schedule" data-part="07" data-chapter="43">
-  <div class="meta"><a href="07-code-generation/43.md">第 43 章　指令流水线、数据依赖与指令调度</a><span>图 279</span></div>
+  <div class="meta"><a href="07-code-generation/43.md">第 43 章　指令流水线、数据依赖与指令调度</a><span>图 291</span></div>
   <h2>两种发射顺序的空闲周期</h2>
   <a class="image" href="assets/43-schedule.svg" title="打开原尺寸 SVG"><img src="assets/43-schedule.svg" width="880" height="348" alt="原顺序与列表调度的发射周期比较"></a>
   <figcaption>每周期至多发射一条指令。提早发射第二条加载后，结果在第六周期边界就绪，原先需要九个周期。</figcaption>
 </figure>
 <figure id="fig-44-walk-1" data-part="07" data-chapter="44">
-  <div class="meta"><a href="07-code-generation/44.md">第 44 章　寄存器分配与冲突图</a><span>图 280</span></div>
+  <div class="meta"><a href="07-code-generation/44.md">第 44 章　寄存器分配与冲突图</a><span>图 292</span></div>
   <h2>倒着读三条指令，找出入口要带的值</h2>
   <a class="image" href="assets/44-walk-1.svg" title="打开原尺寸 SVG"><img src="assets/44-walk-1.svg" width="760" height="404" alt="倒着读三条指令，找出入口要带的值"></a>
   <figcaption>先看后面的要求，出口需要 t 和 q。退过地址更新，去掉 q，加回 p。退过复制，去掉 t，加回 u。退过加法，入口需要 s、v、p。</figcaption>
 </figure>
 <figure id="fig-44-interference" data-part="07" data-chapter="44">
-  <div class="meta"><a href="07-code-generation/44.md">第 44 章　寄存器分配与冲突图</a><span>图 281</span></div>
+  <div class="meta"><a href="07-code-generation/44.md">第 44 章　寄存器分配与冲突图</a><span>图 293</span></div>
   <h2>逆扫定义得到冲突边</h2>
   <a class="image" href="assets/44-interference.svg" title="打开原尺寸 SVG"><img src="assets/44-interference.svg" width="880" height="482" alt="四个程序位置的活跃值和对应的六点冲突图"></a>
   <figcaption>线性片段的三个独立活跃输入形成三角形。后续指令给 q 和 t、t 和 p、u 和 p 加边。</figcaption>
 </figure>
 <figure id="fig-44-walk-4" data-part="07" data-chapter="44">
-  <div class="meta"><a href="07-code-generation/44.md">第 44 章　寄存器分配与冲突图</a><span>图 282</span></div>
+  <div class="meta"><a href="07-code-generation/44.md">第 44 章　寄存器分配与冲突图</a><span>图 294</span></div>
   <h2>走哪一条边，带哪一份和</h2>
   <a class="image" href="assets/44-walk-4.svg" title="打开原尺寸 SVG"><img src="assets/44-walk-4.svg" width="760" height="404" alt="走哪一条边，带哪一份和"></a>
   <figcaption>从汇合以后开始，需要 t、p。跨回正数一边，取 u，带上 p。跨回其余一边，取 s，带上 p。并排核对两条边，每条边各带两个值。</figcaption>
 </figure>
 <figure id="fig-45-color" data-part="07" data-chapter="45">
-  <div class="meta"><a href="07-code-generation/45.md">第 45 章　图着色、合并与溢出</a><span>图 283</span></div>
+  <div class="meta"><a href="07-code-generation/45.md">第 45 章　图着色、合并与溢出</a><span>图 295</span></div>
   <h2>溢出并合并前后的冲突图</h2>
   <a class="image" href="assets/45-color.svg" title="打开原尺寸 SVG"><img src="assets/45-color.svg" width="880" height="384" alt="左图中 a、b、c 两两冲突，t 和 x 只与 c 冲突且希望同色。右图拆分 c 后仅剩两条独立冲突边。"></a>
   <figcaption>左图的 a、b、c 构成三角形。拆短 c 并合并复制后只剩两条冲突边和一个孤立点。</figcaption>
 </figure>
 <figure id="fig-45-pop" data-part="07" data-chapter="45">
-  <div class="meta"><a href="07-code-generation/45.md">第 45 章　图着色、合并与溢出</a><span>图 284</span></div>
+  <div class="meta"><a href="07-code-generation/45.md">第 45 章　图着色、合并与溢出</a><span>图 296</span></div>
   <h2>四环的乐观着色</h2>
   <a class="image" href="assets/45-pop.svg" title="打开原尺寸 SVG"><img src="assets/45-pop.svg" width="880" height="424" alt="临时移走 p 后给路径着色，再用剩余颜色恢复 p"></a>
   <figcaption>先临时移走 p，再依次拿走 q、r 和 s。倒序放回时 p 的两个邻居都用 R0，p 仍能选 R1。</figcaption>
 </figure>
 <figure id="fig-45-walk-3" data-part="07" data-chapter="45">
-  <div class="meta"><a href="07-code-generation/45.md">第 45 章　图着色、合并与溢出</a><span>图 285</span></div>
+  <div class="meta"><a href="07-code-generation/45.md">第 45 章　图着色、合并与溢出</a><span>图 297</span></div>
   <h2>省下一次复制为什么会用光颜色</h2>
   <a class="image" href="assets/45-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/45-walk-3.svg" width="760" height="404" alt="省下一次复制为什么会用光颜色"></a>
   <figcaption>先画冲突路径，u — v — w — z。沿路径分两种颜色，R0、R1、R0、R1。试着收起两端，把 u 和 z 合成一点。检查剩下的颜色，两色不够涂三角形。</figcaption>
 </figure>
 <figure id="fig-45-walk-5" data-part="07" data-chapter="45">
-  <div class="meta"><a href="07-code-generation/45.md">第 45 章　图着色、合并与溢出</a><span>图 286</span></div>
+  <div class="meta"><a href="07-code-generation/45.md">第 45 章　图着色、合并与溢出</a><span>图 298</span></div>
   <h2>把指令条数换成执行次数</h2>
   <a class="image" href="assets/45-walk-5.svg" title="打开原尺寸 SVG"><img src="assets/45-walk-5.svg" width="760" height="404" alt="把指令条数换成执行次数"></a>
   <figcaption>在入口存一次 v，写 v 一次。看一轮中的 w，每轮写一次、读一次。乘上循环次数，w 合计 2 × 100 = 200。按冲突度数折算，v 得 1，w 得 40。</figcaption>
 </figure>
 <figure id="fig-46-live" data-part="07" data-chapter="46">
-  <div class="meta"><a href="07-code-generation/46.md">第 46 章　活跃区间、线性扫描与现代寄存器分配</a><span>图 287</span></div>
+  <div class="meta"><a href="07-code-generation/46.md">第 46 章　活跃区间、线性扫描与现代寄存器分配</a><span>图 299</span></div>
   <h2>两只寄存器与五个活跃区间</h2>
   <a class="image" href="assets/46-live.svg" title="打开原尺寸 SVG"><img src="assets/46-live.svg" width="880" height="444" alt="半开区间的重叠和端点复用"></a>
   <figcaption>在位置二有三个值同时需要寄存器。位置四时 b 的区间已结束，d 正好接上。</figcaption>
 </figure>
 <figure id="fig-46-walk-3" data-part="07" data-chapter="46">
-  <div class="meta"><a href="07-code-generation/46.md">第 46 章　活跃区间、线性扫描与现代寄存器分配</a><span>图 288</span></div>
+  <div class="meta"><a href="07-code-generation/46.md">第 46 章　活跃区间、线性扫描与现代寄存器分配</a><span>图 300</span></div>
   <h2>暂时用不到的寄存器能借多久</h2>
   <a class="image" href="assets/46-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/46-walk-3.svg" width="760" height="404" alt="暂时用不到的寄存器能借多久"></a>
   <figcaption>先画粗略范围，x 从 0 跨到 10。标出不需要 x 的路，空段是 [2,7)。试放 y，y 在 [2,7) 恰好合适。换成 z 再试，在 [7,9) 重叠。</figcaption>
 </figure>
 <figure id="fig-46-pbqp" data-part="07" data-chapter="46">
-  <div class="meta"><a href="07-code-generation/46.md">第 46 章　活跃区间、线性扫描与现代寄存器分配</a><span>图 289</span></div>
+  <div class="meta"><a href="07-code-generation/46.md">第 46 章　活跃区间、线性扫描与现代寄存器分配</a><span>图 301</span></div>
   <h2>二度归约如何生成一格成本</h2>
   <a class="image" href="assets/46-pbqp.svg" title="打开原尺寸 SVG"><img src="assets/46-pbqp.svg" width="880" height="490" alt="固定 A 取零和 C 取一，比较两条经过 B 的选择路径"></a>
   <figcaption>固定 A 取 0、C 取 1。B 取 0 的合计为四，取 1 的合计为九，消去 B 后把四记入新边。</figcaption>
 </figure>
 <figure id="fig-46-walk-6" data-part="07" data-chapter="46">
-  <div class="meta"><a href="07-code-generation/46.md">第 46 章　活跃区间、线性扫描与现代寄存器分配</a><span>图 290</span></div>
+  <div class="meta"><a href="07-code-generation/46.md">第 46 章　活跃区间、线性扫描与现代寄存器分配</a><span>图 302</span></div>
   <h2>一次只改一个位置会错过什么</h2>
   <a class="image" href="assets/46-walk-6.svg" title="打开原尺寸 SVG"><img src="assets/46-walk-6.svg" width="760" height="404" alt="一次只改一个位置会错过什么"></a>
   <figcaption>两处都选栈，−3 + 1 + 1 = −1。只改第一处，3 − 1 + 1 = 3。从原点只改第二处，3 + 1 − 1 = 3。同时考虑两处改变，−3 − 1 − 1 = −5。</figcaption>
 </figure>
 <figure id="fig-47-walk-1" data-part="07" data-chapter="47">
-  <div class="meta"><a href="07-code-generation/47.md">第 47 章　栈帧布局、函数序言与尾声</a><span>图 291</span></div>
+  <div class="meta"><a href="07-code-generation/47.md">第 47 章　栈帧布局、函数序言与尾声</a><span>图 303</span></div>
   <h2>同一个偏移怎样找到两份局部变量</h2>
   <a class="image" href="assets/47-walk-1.svg" title="打开原尺寸 SVG"><img src="assets/47-walk-1.svg" width="760" height="404" alt="同一个偏移怎样找到两份局部变量"></a>
   <figcaption>给外层留位置，4096 − 32 = 4064。写入外层变量，4064 + 16 = 4080。内层也用相同偏移，4032 + 16 = 4048。返回时交还空间，SP 回到 4064。</figcaption>
 </figure>
 <figure id="fig-47-walk-2" data-part="07" data-chapter="47">
-  <div class="meta"><a href="07-code-generation/47.md">第 47 章　栈帧布局、函数序言与尾声</a><span>图 292</span></div>
+  <div class="meta"><a href="07-code-generation/47.md">第 47 章　栈帧布局、函数序言与尾声</a><span>图 304</span></div>
   <h2>谁负责把 73 还给调用者</h2>
   <a class="image" href="assets/47-walk-2.svg" title="打开原尺寸 SVG"><img src="assets/47-walk-2.svg" width="760" height="404" alt="谁负责把 73 还给调用者"></a>
   <figcaption>先保存原来的 R4，内存 4080 保存 73。求和结束后备份，R0 和 R4 都是 8。从 record 返回，R0 未知，R4 仍是 8。先交结果再归还，R0 = 8，R4 = 73。</figcaption>
 </figure>
 <figure id="fig-47-frame" data-part="07" data-chapter="47">
-  <div class="meta"><a href="07-code-generation/47.md">第 47 章　栈帧布局、函数序言与尾声</a><span>图 293</span></div>
+  <div class="meta"><a href="07-code-generation/47.md">第 47 章　栈帧布局、函数序言与尾声</a><span>图 305</span></div>
   <h2>按字节对齐的三十二字节栈帧</h2>
   <a class="image" href="assets/47-frame.svg" title="打开原尺寸 SVG"><img src="assets/47-frame.svg" width="880" height="488" alt="从调整后的栈指针向上量出保存区、临时槽、填充和数组"></a>
   <figcaption>从调整后的栈指针向高地址看，R4 与 LR 各占八字节，临时槽占四字节，四字节填充后数组才能按八字节对齐。</figcaption>
 </figure>
 <figure id="fig-48-walk-1" data-part="07" data-chapter="48">
-  <div class="meta"><a href="07-code-generation/48.md">第 48 章　后期优化、机器码与目标文件</a><span>图 294</span></div>
+  <div class="meta"><a href="07-code-generation/48.md">第 48 章　后期优化、机器码与目标文件</a><span>图 306</span></div>
   <h2>复制留下的是哪一次写入的值</h2>
   <a class="image" href="assets/48-walk-1.svg" title="打开原尺寸 SVG"><img src="assets/48-walk-1.svg" width="760" height="404" alt="复制留下的是哪一次写入的值"></a>
   <figcaption>把 5 复制给 R2，R0 = 5，R2 = 5。改写源寄存器，R0 = 6，R2 = 5。按原指令相加，R3 = 5 + 2 = 7。试着删掉副本，误读新值，6 + 2 = 8。</figcaption>
 </figure>
 <figure id="fig-48-walk-2" data-part="07" data-chapter="48">
-  <div class="meta"><a href="07-code-generation/48.md">第 48 章　后期优化、机器码与目标文件</a><span>图 295</span></div>
+  <div class="meta"><a href="07-code-generation/48.md">第 48 章　后期优化、机器码与目标文件</a><span>图 307</span></div>
   <h2>两段相同的结尾可以省多少空间</h2>
   <a class="image" href="assets/48-walk-2.svg" title="打开原尺寸 SVG"><img src="assets/48-walk-2.svg" width="760" height="404" alt="两段相同的结尾可以省多少空间"></a>
   <figcaption>数出两段尾部，2 × 4 × 4 = 32 字节。只保留一段，4 × 4 = 16 字节。接回冷路径，16 + 4 = 20 字节。扣掉新开销，32 − 20 = 12 字节。</figcaption>
 </figure>
 <figure id="fig-48-suffix" data-part="07" data-chapter="48">
-  <div class="meta"><a href="07-code-generation/48.md">第 48 章　后期优化、机器码与目标文件</a><span>图 296</span></div>
+  <div class="meta"><a href="07-code-generation/48.md">第 48 章　后期优化、机器码与目标文件</a><span>图 308</span></div>
   <h2>ABABA 后加结束符的压缩后缀树</h2>
   <a class="image" href="assets/48-suffix.svg" title="打开原尺寸 SVG"><img src="assets/48-suffix.svg" width="880" height="588" alt="六片叶子对应 ABABA 后加结束符的六个后缀"></a>
   <figcaption>圆内是从根到当前节点已读到的前缀，边旁是这一步接续的字符，方框是后缀起点。</figcaption>
 </figure>
 <figure id="fig-48-word" data-part="07" data-chapter="48">
-  <div class="meta"><a href="07-code-generation/48.md">第 48 章　后期优化、机器码与目标文件</a><span>图 297</span></div>
+  <div class="meta"><a href="07-code-generation/48.md">第 48 章　后期优化、机器码与目标文件</a><span>图 309</span></div>
   <h2>16 位加法的位域与字节序</h2>
   <a class="image" href="assets/48-word.svg" title="打开原尺寸 SVG"><img src="assets/48-word.svg" width="880" height="462" alt="十六位指令的字段拼接、十六进制分组和字节输出次序"></a>
   <figcaption>操作码 1、目的寄存器 1、左源 2、右源 3、保留六个零位。小端先写 c0，大端先写 16。</figcaption>
 </figure>
 <figure id="fig-49-walk-1" data-part="08" data-chapter="49">
-  <div class="meta"><a href="08-linking-and-loading/49.md">第 49 章　汇编、符号、重定位与链接</a><span>图 298</span></div>
+  <div class="meta"><a href="08-linking-and-loading/49.md">第 49 章　汇编、符号、重定位与链接</a><span>图 310</span></div>
   <h2>声明已经看见，调用目标为什么还空着</h2>
   <a class="image" href="assets/49-walk-1.svg" title="打开原尺寸 SVG"><img src="assets/49-walk-1.svg" width="760" height="404" alt="声明已经看见，调用目标为什么还空着"></a>
   <figcaption>查看调用处，数组首地址与整数 4。登记未定义引用，main.o 等待一个定义。从另一份文件找定义，sum.o 的节内偏移为 0。把引用接到定义，符号名匹配。</figcaption>
 </figure>
 <figure id="fig-49-displace" data-part="08" data-chapter="49">
-  <div class="meta"><a href="08-linking-and-loading/49.md">第 49 章　汇编、符号、重定位与链接</a><span>图 299</span></div>
+  <div class="meta"><a href="08-linking-and-loading/49.md">第 49 章　汇编、符号、重定位与链接</a><span>图 311</span></div>
   <h2>从被填字段和下一指令反算调用位移</h2>
   <a class="image" href="assets/49-displace.svg" title="打开原尺寸 SVG"><img src="assets/49-displace.svg" width="880" height="468" alt="位移字段在 0x100c，取指后的基准在 0x1010，目标在 0x1030"></a>
   <figcaption>P 是地址 0x100c 的四字节位移字段，处理器从 0x1010 加 0x20 到达 0x1030。</figcaption>
 </figure>
 <figure id="fig-49-walk-4" data-part="08" data-chapter="49">
-  <div class="meta"><a href="08-linking-and-loading/49.md">第 49 章　汇编、符号、重定位与链接</a><span>图 300</span></div>
+  <div class="meta"><a href="08-linking-and-loading/49.md">第 49 章　汇编、符号、重定位与链接</a><span>图 312</span></div>
   <h2>同一份静态库，为什么换个顺序就不同</h2>
   <a class="image" href="assets/49-walk-4.svg" title="打开原尺寸 SVG"><img src="assets/49-walk-4.svg" width="760" height="404" alt="同一份静态库，为什么换个顺序就不同"></a>
   <figcaption>先读 main.o，待解决 sumPositive。查库并抽取，只取 sum.o。交换读取次序，遇库时没有请求。请求来得太迟，还缺 sumPositive。</figcaption>
 </figure>
 <figure id="fig-50-load" data-part="08" data-chapter="50">
-  <div class="meta"><a href="08-linking-and-loading/50.md">第 50 章　装载、动态链接与程序启动</a><span>图 301</span></div>
+  <div class="meta"><a href="08-linking-and-loading/50.md">第 50 章　装载、动态链接与程序启动</a><span>图 313</span></div>
   <h2>从一个文件段映射到一段更长的内存</h2>
   <a class="image" href="assets/50-load.svg" title="打开原尺寸 SVG"><img src="assets/50-load.svg" width="880" height="442" alt="文件中的数据段映射到虚拟内存，后半段由装载过程补零"></a>
   <figcaption>384 字节的文件数据进入段的前半部分，另 384 字节由装载过程清零。相对段首 0x50 的位置保持不变。</figcaption>
 </figure>
 <figure id="fig-50-walk-3" data-part="08" data-chapter="50">
-  <div class="meta"><a href="08-linking-and-loading/50.md">第 50 章　装载、动态链接与程序启动</a><span>图 302</span></div>
+  <div class="meta"><a href="08-linking-and-loading/50.md">第 50 章　装载、动态链接与程序启动</a><span>图 314</span></div>
   <h2>第二次调用可以绕过谁</h2>
   <a class="image" href="assets/50-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/50-walk-3.svg" width="760" height="404" alt="第二次调用可以绕过谁"></a>
   <figcaption>第一次来到入口，表项指向解析路径。找到共享库里的定义，0x700000 + 0x1260。填回表项并转交，目标是 0x701260。再调用一次，从表中直接取目标。</figcaption>
 </figure>
 <figure id="fig-50-walk-4" data-part="08" data-chapter="50">
-  <div class="meta"><a href="08-linking-and-loading/50.md">第 50 章　装载、动态链接与程序启动</a><span>图 303</span></div>
+  <div class="meta"><a href="08-linking-and-loading/50.md">第 50 章　装载、动态链接与程序启动</a><span>图 315</span></div>
   <h2>从程序入口追到两次返回</h2>
   <a class="image" href="assets/50-walk-4.svg" title="打开原尺寸 SVG"><img src="assets/50-walk-4.svg" width="760" height="404" alt="从程序入口追到两次返回"></a>
   <figcaption>准备进程，先找 PT_INTERP。抵达主程序入口，_start 接手。从 main 发起求和，传入数组首地址和 4。把和交回调用者，求和返回 8。交出退出状态，main 返回 0。</figcaption>
 </figure>
 <figure id="fig-51-walk-1" data-part="09" data-chapter="51">
-  <div class="meta"><a href="09-advanced-languages/51.md">第 51 章　堆内存管理与垃圾回收</a><span>图 304</span></div>
+  <div class="meta"><a href="09-advanced-languages/51.md">第 51 章　堆内存管理与垃圾回收</a><span>图 316</span></div>
   <h2>空闲字节一样多，谁还放得下 24</h2>
   <a class="image" href="assets/51-walk-1.svg" title="打开原尺寸 SVG"><img src="assets/51-walk-1.svg" width="760" height="404" alt="空闲字节一样多，谁还放得下 24"></a>
   <figcaption>先数空闲块，24 + 40 + 16 = 80。先申请 16，首次取左块，最佳取右块。再申请 32，两种策略都还剩 32。最后申请 24，只有下排能满足。</figcaption>
 </figure>
 <figure id="fig-51-heap" data-part="09" data-chapter="51">
-  <div class="meta"><a href="09-advanced-languages/51.md">第 51 章　堆内存管理与垃圾回收</a><span>图 305</span></div>
+  <div class="meta"><a href="09-advanced-languages/51.md">第 51 章　堆内存管理与垃圾回收</a><span>图 317</span></div>
   <h2>引用计数与根可达性</h2>
   <a class="image" href="assets/51-heap.svg" title="打开原尺寸 SVG"><img src="assets/51-heap.svg" width="880" height="356" alt="根可达的菱形与断开的双节点环"></a>
   <figcaption>根 r 能沿 A 访问 B、C、D。U 和 V 互相引用，却没有来自根的路径。</figcaption>
 </figure>
 <figure id="fig-51-walk-2" data-part="09" data-chapter="51">
-  <div class="meta"><a href="09-advanced-languages/51.md">第 51 章　堆内存管理与垃圾回收</a><span>图 306</span></div>
+  <div class="meta"><a href="09-advanced-languages/51.md">第 51 章　堆内存管理与垃圾回收</a><span>图 318</span></div>
   <h2>引用数不为零，一定能从根找到吗</h2>
   <a class="image" href="assets/51-walk-2.svg" title="打开原尺寸 SVG"><img src="assets/51-walk-2.svg" width="760" height="404" alt="引用数不为零，一定能从根找到吗"></a>
   <figcaption>先数所有入边，D 有 2，U 和 V 各有 1。删掉 A 到 B 的边，B 从 1 降到 0。随 B 撤掉出边，D 从 2 降到 1。沿根重新追踪，剩余可达 A、C、D。</figcaption>
 </figure>
 <figure id="fig-51-copy" data-part="09" data-chapter="51">
-  <div class="meta"><a href="09-advanced-languages/51.md">第 51 章　堆内存管理与垃圾回收</a><span>图 307</span></div>
+  <div class="meta"><a href="09-advanced-languages/51.md">第 51 章　堆内存管理与垃圾回收</a><span>图 319</span></div>
   <h2>复制收集器的两个游标</h2>
   <a class="image" href="assets/51-copy.svg" title="打开原尺寸 SVG"><img src="assets/51-copy.svg" width="880" height="520" alt="扫描区、已复制待扫描区和空闲区在五次操作中的变化"></a>
   <figcaption>从复制根到队列耗尽，待扫描部分先长后短，扫描 C 时复用 D 的新位置，空闲边界不再推进。</figcaption>
 </figure>
 <figure id="fig-51-barrier" data-part="09" data-chapter="51">
-  <div class="meta"><a href="09-advanced-languages/51.md">第 51 章　堆内存管理与垃圾回收</a><span>图 308</span></div>
+  <div class="meta"><a href="09-advanced-languages/51.md">第 51 章　堆内存管理与垃圾回收</a><span>图 320</span></div>
   <h2>为何黑对象的新引用不能悄悄写入</h2>
   <a class="image" href="assets/51-barrier.svg" title="打开原尺寸 SVG"><img src="assets/51-barrier.svg" width="880" height="356" alt="A 已扫描，C 尚未扫描。若把 D 的唯一引用从 C 移给 A，就要让追踪器知道这次变化"></a>
   <figcaption>A 已经扫描过。当它接手 C 指向 D 的唯一引用后，若不补登记，尚未扫描的 D 将被漏掉。</figcaption>
 </figure>
 <figure id="fig-52-dispatch" data-part="09" data-chapter="52">
-  <div class="meta"><a href="09-advanced-languages/52.md">第 52 章　面向对象语言的实现</a><span>图 309</span></div>
+  <div class="meta"><a href="09-advanced-languages/52.md">第 52 章　面向对象语言的实现</a><span>图 321</span></div>
   <h2>一处动态调用，两个方法实现</h2>
   <a class="image" href="assets/52-dispatch.svg" title="打开原尺寸 SVG"><img src="assets/52-dispatch.svg" width="880" height="436" alt="调用点相同，沿各自的 ops 第零槽选择入口，再传入对应对象"></a>
   <figcaption>两个接收者都从第零槽得到函数地址。方法使用接收者自己的字段，分别给出三和十五。</figcaption>
 </figure>
 <figure id="fig-52-walk-3" data-part="09" data-chapter="52">
-  <div class="meta"><a href="09-advanced-languages/52.md">第 52 章　面向对象语言的实现</a><span>图 310</span></div>
+  <div class="meta"><a href="09-advanced-languages/52.md">第 52 章　面向对象语言的实现</a><span>图 322</span></div>
   <h2>调用前为什么要把指针减去 24</h2>
   <a class="image" href="assets/52-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/52-walk-3.svg" width="760" height="404" alt="调用前为什么要把指针减去 24"></a>
   <figcaption>标出完整对象，起点 1000。把右侧交给调用者，1000 + 24 = 1024。先到调整入口，接收者仍是 1024。把起点调回来，1024 − 24 = 1000。</figcaption>
 </figure>
 <figure id="fig-52-walk-4" data-part="09" data-chapter="52">
-  <div class="meta"><a href="09-advanced-languages/52.md">第 52 章　面向对象语言的实现</a><span>图 311</span></div>
+  <div class="meta"><a href="09-advanced-languages/52.md">第 52 章　面向对象语言的实现</a><span>图 323</span></div>
   <h2>一次遍历怎样把类家族变成区间</h2>
   <a class="image" href="assets/52-walk-4.svg" title="打开原尺寸 SVG"><img src="assets/52-walk-4.svg" width="760" height="404" alt="一次遍历怎样把类家族变成区间"></a>
   <figcaption>给根编号，Shape 得到 0。进入 Disk，左端点为 1。先走完后代，Ring 得到 2。再回到根走另一支，Disk 家族是 [1,2]。</figcaption>
 </figure>
 <figure id="fig-53-env" data-part="09" data-chapter="53">
-  <div class="meta"><a href="09-advanced-languages/53.md">第 53 章　函数式语言的实现</a><span>图 312</span></div>
+  <div class="meta"><a href="09-advanced-languages/53.md">第 53 章　函数式语言的实现</a><span>图 324</span></div>
   <h2>代码共享与环境分离</h2>
   <a class="image" href="assets/53-env.svg" title="打开原尺寸 SVG"><img src="assets/53-env.svg" width="880" height="380" alt="同一段乘加代码配上两个不同环境，计算出 23 和 38"></a>
   <figcaption>两个闭包指向同一段乘加代码，各自保存 x 和 k，传入相同的 y 会得到不同结果。</figcaption>
 </figure>
 <figure id="fig-53-walk-1" data-part="09" data-chapter="53">
-  <div class="meta"><a href="09-advanced-languages/53.md">第 53 章　函数式语言的实现</a><span>图 313</span></div>
+  <div class="meta"><a href="09-advanced-languages/53.md">第 53 章　函数式语言的实现</a><span>图 325</span></div>
   <h2>函数体搬出去，哪些名字要一起带走</h2>
   <a class="image" href="assets/53-walk-1.svg" title="打开原尺寸 SVG"><img src="assets/53-walk-1.svg" width="760" height="404" alt="函数体搬出去，哪些名字要一起带走"></a>
   <figcaption>圈出所有用到的名字，x、y、k。越过内层参数 y，内层自由变量是 x、k。再越过外层参数 x，外层还需要 k。按来源给数值归位，4 × 5 + 3 = 23。</figcaption>
 </figure>
 <figure id="fig-53-walk-2" data-part="09" data-chapter="53">
-  <div class="meta"><a href="09-advanced-languages/53.md">第 53 章　函数式语言的实现</a><span>图 314</span></div>
+  <div class="meta"><a href="09-advanced-languages/53.md">第 53 章　函数式语言的实现</a><span>图 326</span></div>
   <h2>三次待办加法能否提前做完</h2>
   <a class="image" href="assets/53-walk-2.svg" title="打开原尺寸 SVG"><img src="assets/53-walk-2.svg" width="760" height="404" alt="三次待办加法能否提前做完"></a>
   <figcaption>输入相同，n = 3，acc = 0。拿走第一个 3，n = 2，acc = 3。再拿走 2，n = 1，acc = 5。到达最小问题，n = 0，acc = 6。沿返回方向核对，两边都返回 6。</figcaption>
 </figure>
 <figure id="fig-53-lazy" data-part="09" data-chapter="53">
-  <div class="meta"><a href="09-advanced-languages/53.md">第 53 章　函数式语言的实现</a><span>图 315</span></div>
+  <div class="meta"><a href="09-advanced-languages/53.md">第 53 章　函数式语言的实现</a><span>图 327</span></div>
   <h2>按需计算的求值与复用</h2>
   <a class="image" href="assets/53-lazy.svg" title="打开原尺寸 SVG"><img src="assets/53-lazy.svg" width="880" height="416" alt="从第一次访问到第二次复用，只有一次请求进入 expensive"></a>
   <figcaption>第一次访问延迟单元时执行计算并记下结果，第二次只读已经保存的结果。</figcaption>
 </figure>
 <figure id="fig-54-unify" data-part="09" data-chapter="54">
-  <div class="meta"><a href="09-advanced-languages/54.md">第 54 章　多态类型与类型推导</a><span>图 316</span></div>
+  <div class="meta"><a href="09-advanced-languages/54.md">第 54 章　多态类型与类型推导</a><span>图 328</span></div>
   <h2>两次应用要求同一个 f 同时满足两个箭头类型</h2>
   <a class="image" href="assets/54-unify.svg" title="打开原尺寸 SVG"><img src="assets/54-unify.svg" width="880" height="412" alt="并排写出两次应用的约束，按位置合一"></a>
   <figcaption>内层函数的输出类型与外层输入相同。由于函数 f 两次使用相同的类型，四个位置最终都取同一类型。</figcaption>
 </figure>
 <figure id="fig-54-walk-3" data-part="09" data-chapter="54">
-  <div class="meta"><a href="09-advanced-languages/54.md">第 54 章　多态类型与类型推导</a><span>图 317</span></div>
+  <div class="meta"><a href="09-advanced-languages/54.md">第 54 章　多态类型与类型推导</a><span>图 329</span></div>
   <h2>为什么不能给 x x 填出有限类型</h2>
   <a class="image" href="assets/54-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/54-walk-3.svg" width="760" height="404" alt="为什么不能给 x x 填出有限类型"></a>
   <figcaption>同一个参数出现两次，两个 x 的类型都是 α。按调用的要求连线，α = α → β。再展开最里面的 α，α = (α → β) → β。检查大小是否可能，有限类型下无解。</figcaption>
 </figure>
 <figure id="fig-54-walk-4" data-part="09" data-chapter="54">
-  <div class="meta"><a href="09-advanced-languages/54.md">第 54 章　多态类型与类型推导</a><span>图 318</span></div>
+  <div class="meta"><a href="09-advanced-languages/54.md">第 54 章　多态类型与类型推导</a><span>图 330</span></div>
   <h2>哪些类型可以在每次调用时重新选择</h2>
   <a class="image" href="assets/54-walk-4.svg" title="打开原尺寸 SVG"><img src="assets/54-walk-4.svg" width="760" height="404" alt="哪些类型可以在每次调用时重新选择"></a>
   <figcaption>圈出外层的 x，x 的类型为 α。读出 keep 的箭头，keep 接收 β，交回 α。扣掉环境里的变量，去掉 α，只剩 β。各试一种参数，Int → α，Bool → α。</figcaption>
 </figure>
 <figure id="fig-55-sets" data-part="10" data-chapter="55">
-  <div class="meta"><a href="10-advanced-optimization/55.md">第 55 章　存储层次与数据局部性</a><span>图 319</span></div>
+  <div class="meta"><a href="10-advanced-optimization/55.md">第 55 章　存储层次与数据局部性</a><span>图 331</span></div>
   <h2>缓存的组冲突</h2>
   <a class="image" href="assets/55-sets.svg" title="打开原尺寸 SVG"><img src="assets/55-sets.svg" width="880" height="472" alt="第零组的两路缓存如何替换块 8"></a>
   <figcaption>块 0、8、16 都映射到第 0 组。读块 16 前块 0 最近被访问，所以块 8 被替换。</figcaption>
 </figure>
 <figure id="fig-55-stride" data-part="10" data-chapter="55">
-  <div class="meta"><a href="10-advanced-optimization/55.md">第 55 章　存储层次与数据局部性</a><span>图 320</span></div>
+  <div class="meta"><a href="10-advanced-optimization/55.md">第 55 章　存储层次与数据局部性</a><span>图 332</span></div>
   <h2>同一矩阵的两种扫描方向</h2>
   <a class="image" href="assets/55-stride.svg" title="打开原尺寸 SVG"><img src="assets/55-stride.svg" width="880" height="520" alt="同一矩阵逐行与逐列扫描时的前八个地址及其块号"></a>
   <figcaption>浅色与描边框出前八次读取，行内数字为缓存块号。逐行先遇两个不同块，逐列先遇八个。</figcaption>
 </figure>
 <figure id="fig-55-walk-3" data-part="10" data-chapter="55">
-  <div class="meta"><a href="10-advanced-optimization/55.md">第 55 章　存储层次与数据局部性</a><span>图 321</span></div>
+  <div class="meta"><a href="10-advanced-optimization/55.md">第 55 章　存储层次与数据局部性</a><span>图 333</span></div>
   <h2>为什么第二列还要重新取第一列的块</h2>
   <a class="image" href="assets/55-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/55-walk-3.svg" width="760" height="404" alt="为什么第二列还要重新取第一列的块"></a>
   <figcaption>前四次装满，读块 0、2、4、6。完成第一列，留下 14、12、10、8。开始第二列，块 0 挤掉块 8。走到第二列中间，8、10、12、14 全被换掉。算完第二列，16 次全缺失。从两列推到八列，逐列 64，逐行 16。</figcaption>
 </figure>
 <figure id="fig-55-walk-4" data-part="10" data-chapter="55">
-  <div class="meta"><a href="10-advanced-optimization/55.md">第 55 章　存储层次与数据局部性</a><span>图 322</span></div>
+  <div class="meta"><a href="10-advanced-optimization/55.md">第 55 章　存储层次与数据局部性</a><span>图 334</span></div>
   <h2>一千次访问，哪一步花了两千周期</h2>
   <a class="image" href="assets/55-walk-4.svg" title="打开原尺寸 SVG"><img src="assets/55-walk-4.svg" width="760" height="404" alt="一千次访问，哪一步花了两千周期"></a>
   <figcaption>先收一级的费用，1000 × 1 = 1000。把缺失交到二级，100 × 8 = 800。找出继续向下的请求，25 × 80 = 2000。除以最初的请求数，3800 ÷ 1000 = 3.8。</figcaption>
 </figure>
 <figure id="fig-56-walk-2" data-part="10" data-chapter="56">
-  <div class="meta"><a href="10-advanced-optimization/56.md">第 56 章　指令级并行与软件流水</a><span>图 323</span></div>
+  <div class="meta"><a href="10-advanced-optimization/56.md">第 56 章　指令级并行与软件流水</a><span>图 335</span></div>
   <h2>为什么每隔一周期启动一轮会太早</h2>
   <a class="image" href="assets/56-walk-2.svg" title="打开原尺寸 SVG"><img src="assets/56-walk-2.svg" width="760" height="404" alt="为什么每隔一周期启动一轮会太早"></a>
   <figcaption>圈出第一次相加，4 + 2 = 6。试着每周期启动，下一次在 5，差一周期。把间隔放宽到二，下一次在 6，恰好赶上。再看算术端口，每轮要两个发射位置。</figcaption>
 </figure>
 <figure id="fig-56-kernel" data-part="10" data-chapter="56">
-  <div class="meta"><a href="10-advanced-optimization/56.md">第 56 章　指令级并行与软件流水</a><span>图 324</span></div>
+  <div class="meta"><a href="10-advanced-optimization/56.md">第 56 章　指令级并行与软件流水</a><span>图 336</span></div>
   <h2>四轮求和的软件流水</h2>
   <a class="image" href="assets/56-kernel.svg" title="打开原尺寸 SVG"><img src="assets/56-kernel.svg" width="880" height="494" alt="四轮循环按两周期间隔启动，累加结果依次传到下一轮"></a>
   <figcaption>每行一轮，横向为周期。第 4 周期同时启动第 2 轮的读和第 0 轮的累加，第 12 周期最终结果可用。</figcaption>
 </figure>
 <figure id="fig-56-walk-4" data-part="10" data-chapter="56">
-  <div class="meta"><a href="10-advanced-optimization/56.md">第 56 章　指令级并行与软件流水</a><span>图 325</span></div>
+  <div class="meta"><a href="10-advanced-optimization/56.md">第 56 章　指令级并行与软件流水</a><span>图 337</span></div>
   <h2>让两只寄存器轮流接住四次加载</h2>
   <a class="image" href="assets/56-walk-4.svg" title="打开原尺寸 SVG"><img src="assets/56-walk-4.svg" width="760" height="404" alt="让两只寄存器轮流接住四次加载"></a>
   <figcaption>先给第零轮留位置，占周期 0 至 3。第二次加载提前进来，周期 2 和 3 有重叠。再次使用 X0，周期 4 已能复用。继续交替，偶数轮 X0，奇数轮 X1。</figcaption>
 </figure>
 <figure id="fig-57-order" data-part="10" data-chapter="57">
-  <div class="meta"><a href="10-advanced-optimization/57.md">第 57 章　循环交换、分块与仿射变换</a><span>图 326</span></div>
+  <div class="meta"><a href="10-advanced-optimization/57.md">第 57 章　循环交换、分块与仿射变换</a><span>图 338</span></div>
   <h2>交换循环前后的读写顺序</h2>
   <a class="image" href="assets/57-order.svg" title="打开原尺寸 SVG"><img src="assets/57-order.svg" width="880" height="376" alt="迭代域中的访问次序，生产者与消费者在两种循环中的相对顺序颠倒"></a>
   <figcaption>逐行时第 2 步写入 a[1][1]，第 4 步读出 4。交换后第 2 步读到旧值 0，第 3 步才写入 4。</figcaption>
 </figure>
 <figure id="fig-57-skew" data-part="10" data-chapter="57">
-  <div class="meta"><a href="10-advanced-optimization/57.md">第 57 章　循环交换、分块与仿射变换</a><span>图 327</span></div>
+  <div class="meta"><a href="10-advanced-optimization/57.md">第 57 章　循环交换、分块与仿射变换</a><span>图 339</span></div>
   <h2>用斜线编号重新排列六个点</h2>
   <a class="image" href="assets/57-skew.svg" title="打开原尺寸 SVG"><img src="assets/57-skew.svg" width="880" height="482" alt="原本斜向的两条依赖在新坐标中变成同一列内的向下箭头"></a>
   <figcaption>从左到右，原坐标 (i,j) 被排成四组 v=i+j。每组内按 i 递增，依赖箭头均指向更晚执行的点。</figcaption>
 </figure>
 <figure id="fig-57-walk-3" data-part="10" data-chapter="57">
-  <div class="meta"><a href="10-advanced-optimization/57.md">第 57 章　循环交换、分块与仿射变换</a><span>图 328</span></div>
+  <div class="meta"><a href="10-advanced-optimization/57.md">第 57 章　循环交换、分块与仿射变换</a><span>图 340</span></div>
   <h2>不用试完下标，也能排除一次冲突</h2>
   <a class="image" href="assets/57-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/57-walk-3.svg" width="760" height="404" alt="不用试完下标，也能排除一次冲突"></a>
   <figcaption>先列写入位置，4i + 1 得 1、5、9、13。再列读取位置，6j + 2 得 2、8、14。假设两项指向同格，4i − 6j = 1。按奇偶性排除，偶数不可能等于 1。</figcaption>
 </figure>
 <figure id="fig-57-walk-4" data-part="10" data-chapter="57">
-  <div class="meta"><a href="10-advanced-optimization/57.md">第 57 章　循环交换、分块与仿射变换</a><span>图 329</span></div>
+  <div class="meta"><a href="10-advanced-optimization/57.md">第 57 章　循环交换、分块与仿射变换</a><span>图 341</span></div>
   <h2>五阶矩阵最后一块怎么切</h2>
   <a class="image" href="assets/57-walk-4.svg" title="打开原尺寸 SVG"><img src="assets/57-walk-4.svg" width="760" height="404" alt="五阶矩阵最后一块怎么切"></a>
   <figcaption>先分五行，起点是 0、2、4。再分五列，3 × 3 = 9 个输出块。单看右下角，C[4,4] 仍要五次乘加。逐段接回求和次序，k 分成 2、2、1 项。</figcaption>
 </figure>
 <figure id="fig-58-walk-1" data-part="10" data-chapter="58">
-  <div class="meta"><a href="10-advanced-optimization/58.md">第 58 章　向量化与并行化</a><span>图 330</span></div>
+  <div class="meta"><a href="10-advanced-optimization/58.md">第 58 章　向量化与并行化</a><span>图 342</span></div>
   <h2>四个数各自决定要不要留下</h2>
   <a class="image" href="assets/58-walk-1.svg" title="打开原尺寸 SVG"><img src="assets/58-walk-1.svg" width="760" height="404" alt="四个数各自决定要不要留下"></a>
   <figcaption>对齐地址和通道，四项共 4 × 4 = 16 字节。读入有符号整数，3、−2、0、5。每列各比较一次，真、假、假、真。用条件选数据，3、0、0、5。</figcaption>
 </figure>
 <figure id="fig-58-lanes" data-part="10" data-chapter="58">
-  <div class="meta"><a href="10-advanced-optimization/58.md">第 58 章　向量化与并行化</a><span>图 331</span></div>
+  <div class="meta"><a href="10-advanced-optimization/58.md">第 58 章　向量化与并行化</a><span>图 343</span></div>
   <h2>四路累加再做水平归约</h2>
   <a class="image" href="assets/58-lanes.svg" title="打开原尺寸 SVG"><img src="assets/58-lanes.svg" width="880" height="526" alt="前八个元素分四路归约为 25，再加尾部两项的贡献得到 27"></a>
   <figcaption>前八项分两轮取正数，四路得到 7、7、0、11，合并为 25，最后两个标量补入 2 得到 27。</figcaption>
 </figure>
 <figure id="fig-58-walk-3" data-part="10" data-chapter="58">
-  <div class="meta"><a href="10-advanced-optimization/58.md">第 58 章　向量化与并行化</a><span>图 332</span></div>
+  <div class="meta"><a href="10-advanced-optimization/58.md">第 58 章　向量化与并行化</a><span>图 344</span></div>
   <h2>提前读四个数，错在第几次写入</h2>
   <a class="image" href="assets/58-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/58-walk-3.svg" width="760" height="404" alt="提前读四个数，错在第几次写入"></a>
   <figcaption>先抄下四个输入，1、10、20、30。写入下标 1，1 + 1 = 2。写入下标 2，上排 3，下排 11。写入下标 3，上排 4，下排 21。完成剩余一项，上排 5，下排 31。</figcaption>
 </figure>
 <figure id="fig-58-wave" data-part="10" data-chapter="58">
-  <div class="meta"><a href="10-advanced-optimization/58.md">第 58 章　向量化与并行化</a><span>图 333</span></div>
+  <div class="meta"><a href="10-advanced-optimization/58.md">第 58 章　向量化与并行化</a><span>图 345</span></div>
   <h2>按对角线启动并行波前</h2>
   <a class="image" href="assets/58-wave.svg" title="打开原尺寸 SVG"><img src="assets/58-wave.svg" width="880" height="516" alt="四乘四网格的七个波前和每一波可并行处理的点数"></a>
   <figcaption>四乘四网格，每点依赖左邻和上邻。坐标和为三的四个点彼此没有依赖，可在上一波完成之后同时计算。</figcaption>
 </figure>
 <figure id="fig-59-invalidate" data-part="10" data-chapter="59">
-  <div class="meta"><a href="10-advanced-optimization/59.md">第 59 章　现代编译器的架构与演进</a><span>图 334</span></div>
+  <div class="meta"><a href="10-advanced-optimization/59.md">第 59 章　现代编译器的架构与演进</a><span>图 346</span></div>
   <h2>删除一条分支后刷新支配信息</h2>
   <a class="image" href="assets/59-invalidate.svg" title="打开原尺寸 SVG"><img src="assets/59-invalidate.svg" width="880" height="460" alt="删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"></a>
   <figcaption>删去不可达分支 B 后，原有两条到 J 的路径只剩经 A 的一条，直接支配者从 E 改为 A。</figcaption>
 </figure>
 <figure id="fig-59-walk-3" data-part="10" data-chapter="59">
-  <div class="meta"><a href="10-advanced-optimization/59.md">第 59 章　现代编译器的架构与演进</a><span>图 335</span></div>
+  <div class="meta"><a href="10-advanced-optimization/59.md">第 59 章　现代编译器的架构与演进</a><span>图 347</span></div>
   <h2>一处调用怎样一步步化成常量</h2>
   <a class="image" href="assets/59-walk-3.svg" title="打开原尺寸 SVG"><img src="assets/59-walk-3.svg" width="760" height="404" alt="一处调用怎样一步步化成常量"></a>
   <figcaption>先挡住函数体，调用结果未知。看见定义并内联，上界固定为 4。展开并核对读取，正、非正、非正、正。沿路径传播，3 → 3 → 3 → 8。把结果交回调用点，8 等于 8，返回 0。</figcaption>
 </figure>
 <figure id="fig-59-walk-4" data-part="10" data-chapter="59">
-  <div class="meta"><a href="10-advanced-optimization/59.md">第 59 章　现代编译器的架构与演进</a><span>图 336</span></div>
+  <div class="meta"><a href="10-advanced-optimization/59.md">第 59 章　现代编译器的架构与演进</a><span>图 348</span></div>
   <h2>多少次调用能抵回编译成本</h2>
   <a class="image" href="assets/59-walk-4.svg" title="打开原尺寸 SVG"><img src="assets/59-walk-4.svg" width="760" height="404" alt="多少次调用能抵回编译成本"></a>
   <figcaption>先换单位，2 毫秒 = 200 万纳秒。先跑两万次，省 1 毫秒，仍多花 1。找到持平的位置，4 万次正好持平。再算十万次，5 − 2 = 3 毫秒。只让两万次适用，净收益回到 −1 毫秒。</figcaption>
 </figure>
 <figure id="fig-lab-mask" data-part="ex" data-chapter="实验">
-  <div class="meta"><a href="examples/README.md">从 C 的一个 if 追到 AArch64 的一条 bic</a><span>图 337</span></div>
+  <div class="meta"><a href="examples/README.md">从 C 的一个 if 追到 AArch64 的一条 bic</a><span>图 349</span></div>
   <h2>用算术右移生成符号掩码</h2>
   <a class="image" href="assets/lab-mask.svg" title="打开原尺寸 SVG"><img src="assets/lab-mask.svg" width="880" height="336" alt="正负两个输入如何经过移位、取反和与运算"></a>
   <figcaption>正数右移三十一位成为全零，负数成为全一。取反再按位与得到原非负数或零。</figcaption>

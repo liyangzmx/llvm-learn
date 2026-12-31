@@ -11,6 +11,9 @@
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
 <script defer src="assets/draw.js"></script>
+<script defer src="assets/steps.js"></script>
+<script defer src="assets/labs/paper.js"></script>
+<script defer src="assets/labs/frame.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -27,7 +30,7 @@
     <h1><span>第 47 章</span>栈帧布局、函数序言与尾声</h1>
     <p>栈上的每个偏移是怎样定下来的？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
     <script id="walk-data" type="application/json">[{"id":"47-1","title":"同一个偏移怎样找到两份局部变量","steps":[["给外层留位置","4096 − 32 = 4064","栈向低地址增长，预留后 SP 停在外层空间的低端。高端最后一个字节是 4095。"],["写入外层变量","4064 + 16 = 4080","地址 4080 是四字节整数的开头。写入 7 以后，把它和外层 SP 的距离记作 16。"],["内层也用相同偏移","4032 + 16 = 4048","内层再申请 32 字节，自己的 SP 已经变成 4032。它写进去的 99 与外层变量隔着整整 32 字节。"],["返回时交还空间","SP 回到 4064","交还内层空间后，原来的偏移又指向 4080。外层读回 7，无须假设内层用过的字节被清零。"]],"frames":[[["text",199,17,"高地址",15,"muted"],["text",49,35,"4096",16,"muted"],["text",49,150.2,"4064",16,"muted"],["text",49,265.4,"4032",16,"muted"],["rect",94,37.19999999999999,191,111,true],["text",190,63.19999999999999,"外层 32 字节",16],["text",365,150.2,"SP",17,"accent"],["arrow",340,150.2,290,150.2,true],["text",200,313,"先减去整份空间",16,"teal"]],[["text",199,17,"高地址",15,"muted"],["text",49,35,"4096",16,"muted"],["text",49,150.2,"4064",16,"muted"],["text",49,265.4,"4032",16,"muted"],["rect",94,37.19999999999999,191,111,true],["text",190,63.19999999999999,"外层 32 字节",16],["box",190,100.19999999999999,156,35,"4080 处存 7",true],["text",365,150.2,"SP",17,"accent"],["arrow",340,150.2,290,150.2,true],["text",200,313,"外层的 7 在高处",16,"teal"]],[["text",199,17,"高地址",15,"muted"],["text",49,35,"4096",16,"muted"],["text",49,150.2,"4064",16,"muted"],["text",49,265.4,"4032",16,"muted"],["rect",94,37.19999999999999,191,111,false],["text",190,63.19999999999999,"外层 32 字节",16],["box",190,100.19999999999999,156,35,"4080 处存 7",false],["rect",94,152.39999999999998,191,111,true],["text",190,178.39999999999998,"内层 32 字节",16],["box",190,215.39999999999998,156,35,"4048 处存 99",true],["text",365,265.4,"SP",17,"accent"],["arrow",340,265.4,290,265.4,true],["text",200,313,"同一偏移，落在两个地址",16,"teal"]],[["text",199,17,"高地址",15,"muted"],["text",49,35,"4096",16,"muted"],["text",49,150.2,"4064",16,"muted"],["text",49,265.4,"4032",16,"muted"],["rect",94,37.19999999999999,191,111,true],["text",190,63.19999999999999,"外层 32 字节",16],["box",190,100.19999999999999,156,35,"4080 处存 7",true],["rect",94,152.39999999999998,191,111,false],["text",190,178.39999999999998,"已交还",16],["text",365,150.2,"SP",17,"accent"],["arrow",340,150.2,290,150.2,true],["text",200,313,"交还空间后，外层的 7 仍在",16,"teal"]]]},{"id":"47-2","title":"谁负责把 73 还给调用者","steps":[["先保存原来的 R4","内存 4080 保存 73","进入 report 时 R4 中的 73 属于调用者。栈里先留好副本，才有把这只寄存器借来用的余地。"],["求和结束后备份","R0 和 R4 都是 8","求和结果先在 R0。调用 record 时仍得用它传参，同时把另一份放在约定会保留的 R4。"],["从 record 返回","R0 未知，R4 仍是 8","调用者不能再相信 R0 里的旧内容。按本章约定，record 应交还进入它时的 R4，也就是 8。"],["先交结果再归还","R0 = 8，R4 = 73","先把 8 从 R4 交回 R0，再从自己的栈槽恢复 73。若颠倒这两步，就会误把 73 当成结果。"]],"frames":[[["text",72,23,"R0",16,"muted"],["text",200,23,"R4",16,"muted"],["text",328,23,"栈 4080",16,"muted"],["box",72,63,108,38,"数组地址",false,17],["box",200,63,108,38,"73",false,17],["box",328,63,108,38,"73",true,17],["text",200,319,"栈中替调用者保留 73",16,"teal"]],[["text",72,23,"R0",16,"muted"],["text",200,23,"R4",16,"muted"],["text",328,23,"栈 4080",16,"muted"],["box",72,63,108,38,"数组地址",false,17],["box",200,63,108,38,"73",false,17],["box",328,63,108,38,"73",false,17],["box",72,132,108,38,"8",false,17],["box",200,132,108,38,"8",true,17],["box",328,132,108,38,"73",false,17],["arrow",328,85,328,110],["text",200,319,"R4 保护本次结果 8",16,"teal"]],[["text",72,23,"R0",16,"muted"],["text",200,23,"R4",16,"muted"],["text",328,23,"栈 4080",16,"muted"],["box",72,63,108,38,"数组地址",false,17],["box",200,63,108,38,"73",false,17],["box",328,63,108,38,"73",false,17],["box",72,132,108,38,"8",false,17],["box",200,132,108,38,"8",false,17],["box",328,132,108,38,"73",false,17],["arrow",328,85,328,110],["box",72,201,108,38,"未知",false,17],["box",200,201,108,38,"8",true,17],["box",328,201,108,38,"73",false,17],["arrow",200,154,200,179],["arrow",328,154,328,179],["text",200,319,"不能依靠 R0 保管旧值",16,"teal"]],[["text",72,23,"R0",16,"muted"],["text",200,23,"R4",16,"muted"],["text",328,23,"栈 4080",16,"muted"],["box",72,63,108,38,"数组地址",false,17],["box",200,63,108,38,"73",false,17],["box",328,63,108,38,"73",false,17],["box",72,132,108,38,"8",false,17],["box",200,132,108,38,"8",false,17],["box",328,132,108,38,"73",false,17],["arrow",328,85,328,110],["box",72,201,108,38,"未知",false,17],["box",200,201,108,38,"8",false,17],["box",328,201,108,38,"73",false,17],["arrow",200,154,200,179],["arrow",328,154,328,179],["box",72,270,108,38,"8",true,17],["box",200,270,108,38,"73",false,17],["box",328,270,108,38,"已归还",false,17],["arrow",200,222,72,249,true],["arrow",328,222,200,249,true],["text",200,319,"交回 8，归还 73",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-47-1"><i data-i="list" aria-hidden="true"></i>同一个偏移怎样找到两份局部变量</a><a href="#walk-47-2"><i data-i="list" aria-hidden="true"></i>谁负责把 73 还给调用者</a></details>
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">47.1 同一段函数代码为什么能递归调用</a><a href="#s2" class="">47.2 一个确实要跨过调用的值</a><a href="#s3" class="">47.3 逐字节排出一个较大的栈帧</a><a href="#s4" class="">47.4 稳定的基址从哪里来</a><a href="#s5" class="">47.5 让常走的路径少做几件事</a><a href="#s6" class="">47.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">47.1 同一段函数代码为什么能递归调用</a><a href="#s2" class="">47.2 一个确实要跨过调用的值</a><a href="#s3" class="">47.3 逐字节排出一个较大的栈帧</a><a href="#frame" class="">试一试 · 对齐留下的空位都去了哪里？</a><a href="#s4" class="">47.4 稳定的基址从哪里来</a><a href="#s5" class="">47.5 让常走的路径少做几件事</a><a href="#s6" class="">47.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p>一个函数里有 8 字节局部数组、4 字节临时槽和一只必须保存的 8 字节寄存器。它的栈帧是 20 字节吗？如果还要调用别的函数，要把返回地址放在哪里？这次从一次调用前后的寄存器和地址出发，算出每个偏移。</p>
 </section>
@@ -42,7 +45,7 @@
 <div class="walk" id="walk-47-1">
 <h3>同一个偏移怎样找到两份局部变量</h3>
 <p>只画两次调用各自的三十二个字节。先把外层变量 7 放好，再沿低地址方向给内层留空间。两次都从当时的 SP 加 16 开始找。</p>
-<p><button id="map-47-1" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个偏移怎样找到两份局部变量"><img width="760" height="404" src="assets/images/47-walk-1.svg" alt="同一个偏移怎样找到两份局部变量"><span><b>图 291</b>同一个偏移怎样找到两份局部变量<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-47-1" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个偏移怎样找到两份局部变量"><img width="760" height="404" src="assets/images/47-walk-1.svg" alt="同一个偏移怎样找到两份局部变量"><span><b>图 303</b>同一个偏移怎样找到两份局部变量<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="47-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-47-1">收起讲解</button></div><ol id="notes-47-1">
 <li><strong>给外层留位置</strong>　栈向低地址增长，预留后 SP 停在外层空间的低端。高端最后一个字节是 4095。</li>
 <li><strong>写入外层变量</strong>　地址 4080 是四字节整数的开头。写入 7 以后，把它和外层 SP 的距离记作 16。</li>
@@ -122,7 +125,7 @@
 <div class="walk" id="walk-47-2">
 <h3>谁负责把 73 还给调用者</h3>
 <p>只跟着 report 里的两只寄存器走，看看部分和 8 怎样躲过 record 的调用。把栈上那份 73 和稍后返回的 8 分开追踪。</p>
-<p><button id="map-47-2" class="plate" type="button" data-zoom aria-label="放大插图 · 谁负责把 73 还给调用者"><img width="760" height="404" src="assets/images/47-walk-2.svg" alt="谁负责把 73 还给调用者"><span><b>图 292</b>谁负责把 73 还给调用者<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-47-2" class="plate" type="button" data-zoom aria-label="放大插图 · 谁负责把 73 还给调用者"><img width="760" height="404" src="assets/images/47-walk-2.svg" alt="谁负责把 73 还给调用者"><span><b>图 304</b>谁负责把 73 还给调用者<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="47-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-47-2">收起讲解</button></div><ol id="notes-47-2">
 <li><strong>先保存原来的 R4</strong>　进入 report 时 R4 中的 73 属于调用者。栈里先留好副本，才有把这只寄存器借来用的余地。</li>
 <li><strong>求和结束后备份</strong>　求和结果先在 R0。调用 record 时仍得用它传参，同时把另一份放在约定会保留的 R4。</li>
@@ -175,10 +178,25 @@
 </tbody>
 </table></div>
 <p>沿用入口 SP 为 4096 的假设。这次预留 32 字节，新 SP 在 4064。先在图左找到偏移 20，再向高地址移动到下一条 8 字节对齐边界。</p>
-<p><button id="fig-67" class="plate" type="button" data-zoom aria-label="放大插图 · 从调整后的栈指针向上量出保存区、临时槽、填充和数组"><img width="880" height="488" src="assets/images/47-frame.svg" alt="从调整后的栈指针向上量出保存区、临时槽、填充和数组"><span><b>图 293</b>按字节对齐的三十二字节栈帧<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-67" class="plate" type="button" data-zoom aria-label="放大插图 · 从调整后的栈指针向上量出保存区、临时槽、填充和数组"><img width="880" height="488" src="assets/images/47-frame.svg" alt="从调整后的栈指针向上量出保存区、临时槽、填充和数组"><span><b>图 305</b>按字节对齐的三十二字节栈帧<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>20 除以 8 是 2.5，向上取整得 3，数组要从 24 开始。空出的 20–23 是填充。最后把总尺寸再向上取到调用对齐 16 的倍数，仍为 32。若先排数组，溢出槽紧跟在 24，总末尾为 28，尾部仍要补 4 字节。局部空隙变少未必改变总帧长。</p>
 <p>开始选择指令时，最终要保存哪些寄存器、多少临时量会溢出往往还未确定。可以先写“读帧对象 2”，等分配结束再换成具体基址和偏移。若该偏移超出指令编码范围，可能还要临时借寄存器计算地址。预留临时位置与在需要时找空位各有成本。</p>
-</section>
+</section><div class="trial practice workbench" id="frame" role="group" aria-labelledby="frame-heading" hidden>
+  <h3 id="frame-heading">对齐留下的空位都去了哪里？</h3>
+  <div class="bench-setup"></div>
+  <div class="bench-picture"></div>
+  <div class="bench-question" aria-live="polite" aria-atomic="true">
+    <span class="bench-index"></span><span class="practice-task"></span>
+  </div>
+  <div class="practice-choices"></div>
+  <div class="practice-note" role="status"></div>
+  <div class="order-actions">
+    <button type="button" data-trial="reset">重来</button>
+    <button type="button" data-trial="prev">上一步</button>
+    <button type="button" data-trial="hint">提示</button>
+  </div>
+</div>
+
 <section id="s4" data-label="47.4 稳定的基址从哪里来"><h2>47.4 稳定的基址从哪里来</h2>
 <p>若 SP 全程固定，参数和局部对象都可相对它访问。若还要临时申请 n 个 4 字节元素，又要求 SP 保持 16 字节对齐，n=5 时须再减去 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">alignUp</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>20</mn><mo separator="true">,</mo><mn>16</mn><mo stretchy="false">)</mo><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">\operatorname{alignUp}(20,16)=32</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">alignUp</span></span><span class="mopen">(</span><span class="mord">20</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">16</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">32</span></span></span></span>。刚才相对 SP 的偏移全部变了。办法之一是把固定区基址放入帧指针 FP，用 FP 定位旧对象，以 SP 访问动态区。使用 FP 会少一只可自由分配的寄存器，某些约定还要求保存原 FP。</p>
 <p>若两个局部数组的有效生命周期确实互斥，且没有逃逸指针还能观察前一个对象，允许它们共享相同偏移，空间按两者的最大大小和对齐要求安排。溢出值也可按活跃片段复用栈槽。这两种优化的证明对象不同，不能据一条 C 变量的最后一次直接读取就断定指针再也访问不到其存储。</p>
@@ -207,7 +225,7 @@
 </section></article>
     <nav class="pager"><a href="46.html"><small>上一章 · 第 46 章</small><strong>活跃区间、线性扫描与现代寄存器分配</strong></a><a href="48.html"><small>下一章 · 第 48 章</small><strong>后期优化、机器码与目标文件</strong></a></nav>
     </div>
-    <aside><b>本章目录</b><nav><a href="#s1" class="">47.1 同一段函数代码为什么能递归调用</a><a href="#s2" class="">47.2 一个确实要跨过调用的值</a><a href="#s3" class="">47.3 逐字节排出一个较大的栈帧</a><a href="#s4" class="">47.4 稳定的基址从哪里来</a><a href="#s5" class="">47.5 让常走的路径少做几件事</a><a href="#s6" class="">47.6 练习</a><a href="#s7" class="">延伸阅读</a></nav>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">47.1 同一段函数代码为什么能递归调用</a><a href="#s2" class="">47.2 一个确实要跨过调用的值</a><a href="#s3" class="">47.3 逐字节排出一个较大的栈帧</a><a href="#frame" class="">试一试 · 对齐留下的空位都去了哪里？</a><a href="#s4" class="">47.4 稳定的基址从哪里来</a><a href="#s5" class="">47.5 让常走的路径少做几件事</a><a href="#s6" class="">47.6 练习</a><a href="#s7" class="">延伸阅读</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/07-code-generation/47.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>

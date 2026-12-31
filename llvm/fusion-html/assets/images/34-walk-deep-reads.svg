@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v34-deep-readsp-title v34-deep-readsp-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v34-deep-readsp-title">同一格上的先写后读和先读后写</title>
+<desc id="v34-deep-readsp-desc">恢复初值，两次都从 4 开始。原版先写，甲改成 9。改版先读，乙保存 4。补齐双方动作，两边内存都是 9。交给调用者，甲返 9，乙返 4。</desc>
+<defs><marker id="v34-deep-readsp-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v34-deep-readsp-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="600">同一格上的先写后读和先读后写</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><path d="M200 13L200 320" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="102" y="20" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">甲  原次序</text>
+<rect x="25.5" y="42.5" width="153" height="43" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="102" y="64" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">p、q 同指 4</text>
+<path d="M102 88L102 118" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v34-deep-readsp-0)"/>
+<rect x="25.5" y="120.5" width="153" height="43" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="102" y="142" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">写后内存 9</text>
+<path d="M102 166L102 196" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v34-deep-readsp-0)"/>
+<rect x="25.5" y="198.5" width="153" height="43" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="102" y="220" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">读出 9</text>
+<path d="M102 244L102 274" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v34-deep-readsp-1)"/>
+<rect x="25.5" y="276.5" width="153" height="43" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="102" y="298" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">返回 9</text>
+<text x="298" y="20" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">乙  提前读</text>
+<rect x="221.5" y="42.5" width="153" height="43" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="298" y="64" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">p、q 同指 4</text>
+<path d="M298 88L298 118" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v34-deep-readsp-0)"/>
+<rect x="221.5" y="120.5" width="153" height="43" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="298" y="142" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">读 4 存入 t</text>
+<path d="M298 166L298 196" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v34-deep-readsp-0)"/>
+<rect x="221.5" y="198.5" width="153" height="43" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="298" y="220" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">写后内存 9</text>
+<path d="M298 244L298 274" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v34-deep-readsp-1)"/>
+<rect x="221.5" y="276.5" width="153" height="43" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="298" y="298" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">返回 4</text>
+</g>
+<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">恢复初值</text>
+<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">两次都从 4 开始</text>
+<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">原版先写</text>
+<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">甲改成 9</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">改版先读</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">乙保存 4</text>
+<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">补齐双方动作</text>
+<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">两边内存都是 9</text>
+<rect x="443" y="325.6" width="303" height="62.400000000000006" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">5</text>
+<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">交给调用者</text>
+<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">甲返 9，乙返 4</text>
+</svg>
