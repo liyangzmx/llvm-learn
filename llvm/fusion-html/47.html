@@ -48,7 +48,7 @@
 <div class="walk" id="walk-47-1">
 <h3>同一个偏移怎样找到两份局部变量</h3>
 <p>只画两次调用各自的三十二个字节。先把外层变量 7 放好，再沿低地址方向给内层留空间。两次都从当时的 SP 加 16 开始找。</p>
-<p><button id="map-47-1" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个偏移怎样找到两份局部变量"><img width="760" height="404" src="assets/images/47-walk-1.svg" alt="同一个偏移怎样找到两份局部变量"><span><b>图 343</b>同一个偏移怎样找到两份局部变量<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-47-1" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个偏移怎样找到两份局部变量"><img width="760" height="404" src="assets/images/47-walk-1.svg" alt="同一个偏移怎样找到两份局部变量"><span><b>图 352</b>同一个偏移怎样找到两份局部变量<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="47-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-47-1">收起讲解</button></div><ol id="notes-47-1">
 <li><strong>给外层留位置</strong>　栈向低地址增长，预留后 SP 停在外层空间的低端。高端最后一个字节是 4095。</li>
 <li><strong>写入外层变量</strong>　地址 4080 是四字节整数的开头。写入 7 以后，把它和外层 SP 的距离记作 16。</li>
@@ -97,7 +97,7 @@
 <div class="walk" id="walk-47-deep-lr">
 <h3>两次回到 640，怎样知道轮到哪一层</h3>
 <p>按层画出保存的地址和内容。每次退回一层，右侧写出恢复的 SP 和下一条指令地址。</p>
-<p><button id="map-47-deep-lr" class="plate" type="button" data-zoom aria-label="放大插图 · 两次回到 640，怎样知道轮到哪一层"><img width="760" height="404" src="assets/images/47-walk-deep-lr.svg" alt="两次回到 640，怎样知道轮到哪一层"><span><b>图 344</b>两次回到 640，怎样知道轮到哪一层<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-47-deep-lr" class="plate" type="button" data-zoom aria-label="放大插图 · 两次回到 640，怎样知道轮到哪一层"><img width="760" height="404" src="assets/images/47-walk-deep-lr.svg" alt="两次回到 640，怎样知道轮到哪一层"><span><b>图 353</b>两次回到 640，怎样知道轮到哪一层<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="47-deep-lr"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-47-deep-lr">收起讲解</button></div><ol id="notes-47-deep-lr">
 <li><strong>先进入外层</strong>　最外层要回到递归函数以外，先记住原来的九百。建好帧后当前 SP 为四千零六十四。</li>
 <li><strong>中层进入</strong>　调用来自固定的一处递归调用点，回来以后要执行那条紧跟调用的指令。</li>
@@ -183,7 +183,7 @@
 <div class="walk" id="walk-47-2">
 <h3>谁负责把 73 还给调用者</h3>
 <p>只跟着 report 里的两只寄存器走，看看部分和 8 怎样躲过 record 的调用。把栈上那份 73 和稍后返回的 8 分开追踪。</p>
-<p><button id="map-47-2" class="plate" type="button" data-zoom aria-label="放大插图 · 谁负责把 73 还给调用者"><img width="760" height="404" src="assets/images/47-walk-2.svg" alt="谁负责把 73 还给调用者"><span><b>图 345</b>谁负责把 73 还给调用者<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-47-2" class="plate" type="button" data-zoom aria-label="放大插图 · 谁负责把 73 还给调用者"><img width="760" height="404" src="assets/images/47-walk-2.svg" alt="谁负责把 73 还给调用者"><span><b>图 354</b>谁负责把 73 还给调用者<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="47-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-47-2">收起讲解</button></div><ol id="notes-47-2">
 <li><strong>先保存原来的 R4</strong>　进入 report 时 R4 中的 73 属于调用者。栈里先留好副本，才有把这只寄存器借来用的余地。</li>
 <li><strong>求和结束后备份</strong>　求和结果先在 R0。调用 record 时仍得用它传参，同时把另一份放在约定会保留的 R4。</li>
@@ -276,7 +276,7 @@
 </tbody>
 </table></div>
 <p>沿用入口 SP 为 4096 的假设。这次预留 32 字节，新 SP 在 4064。先在图左找到偏移 20，再向高地址移动到下一条 8 字节对齐边界。</p>
-<p><button id="fig-67" class="plate" type="button" data-zoom aria-label="放大插图 · 从调整后的栈指针向上量出保存区、临时槽、填充和数组"><img width="880" height="488" src="assets/images/47-frame.svg" alt="从调整后的栈指针向上量出保存区、临时槽、填充和数组"><span><b>图 346</b>按字节对齐的三十二字节栈帧<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-67" class="plate" type="button" data-zoom aria-label="放大插图 · 从调整后的栈指针向上量出保存区、临时槽、填充和数组"><img width="880" height="488" src="assets/images/47-frame.svg" alt="从调整后的栈指针向上量出保存区、临时槽、填充和数组"><span><b>图 355</b>按字节对齐的三十二字节栈帧<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>20 除以 8 是 2.5，向上取整得 3，数组要从 24 开始。空出的 20–23 是填充。最后把总尺寸再向上取到调用对齐 16 的倍数，仍为 32。若先排数组，溢出槽紧跟在 24，总末尾为 28，尾部仍要补 4 字节。局部空隙变少未必改变总帧长。</p>
 <p>开始选择指令时，最终要保存哪些寄存器、多少临时量会溢出往往还未确定。可以先写“读帧对象 2”，等分配结束再换成具体基址和偏移。若该偏移超出指令编码范围，可能还要临时借寄存器计算地址。预留临时位置与在需要时找空位各有成本。</p>
 <h3>先保证放得下，再问能否少补几格</h3>
@@ -326,7 +326,7 @@
 <div class="walk" id="walk-47-deep-pack">
 <h3>把两个小对象放到一起，能省多少填充</h3>
 <p>每大格表示十六字节，向右是更大的偏移。短竖线标出一字节对象，两个宽框各代表十六字节。比较下方重排后的帧尾。</p>
-<p><button id="map-47-deep-pack" class="plate" type="button" data-zoom aria-label="放大插图 · 把两个小对象放到一起，能省多少填充"><img width="760" height="404" src="assets/images/47-walk-deep-pack.svg" alt="把两个小对象放到一起，能省多少填充"><span><b>图 347</b>把两个小对象放到一起，能省多少填充<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-47-deep-pack" class="plate" type="button" data-zoom aria-label="放大插图 · 把两个小对象放到一起，能省多少填充"><img width="760" height="404" src="assets/images/47-walk-deep-pack.svg" alt="把两个小对象放到一起，能省多少填充"><span><b>图 356</b>把两个小对象放到一起，能省多少填充<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="47-deep-pack"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-47-deep-pack">收起讲解</button></div><ol id="notes-47-deep-pack">
 <li><strong>先放甲</strong>　上方按原来次序填写。甲只占第一字节，但紧接的乙要等到下一个十六字节边界。</li>
 <li><strong>再放乙</strong>　乙按要求对齐，放完后游标到三十二。它前面留下了十五个没用上的字节。</li>
@@ -400,7 +400,7 @@
 <div class="walk" id="walk-47-deep-rebase">
 <h3>移动 SP，钉住地址 4080</h3>
 <p>左侧是逐渐向低地址延伸的栈，右侧比较基址到旧槽的距离。每次只改基址的位置，存放七的地方从未搬动。</p>
-<p><button id="map-47-deep-rebase" class="plate" type="button" data-zoom aria-label="放大插图 · 移动 SP，钉住地址 4080"><img width="760" height="404" src="assets/images/47-walk-deep-rebase.svg" alt="移动 SP，钉住地址 4080"><span><b>图 348</b>移动 SP，钉住地址 4080<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-47-deep-rebase" class="plate" type="button" data-zoom aria-label="放大插图 · 移动 SP，钉住地址 4080"><img width="760" height="404" src="assets/images/47-walk-deep-rebase.svg" alt="移动 SP，钉住地址 4080"><span><b>图 357</b>移动 SP，钉住地址 4080<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="47-deep-rebase"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-47-deep-rebase">收起讲解</button></div><ol id="notes-47-deep-rebase">
 <li><strong>先放固定区</strong>　固定区占三十二字节，SP 与 FP 暂时都在低端。旧槽从四千零八十开始。</li>
 <li><strong>申请九项</strong>　九个四字节整数共三十六字节，若要 SP 继续十六对齐，还得再多留十二字节。</li>
@@ -501,7 +501,7 @@ llc -verify-machineinstrs -stop-after=prologepilog frames.ll -o frames.mir</code
 <div class="walk" id="walk-47-deep-round">
 <h3>从九个元素推到汇编里的减法</h3>
 <p>沿 first 的机器指令，跟踪 x8 算请求大小、x19 保存数组起点以及 x29 如何帮忙恢复。假定进入时 SP 为 4096。</p>
-<p><button id="map-47-deep-round" class="plate" type="button" data-zoom aria-label="放大插图 · 从九个元素推到汇编里的减法"><img width="760" height="404" src="assets/images/47-walk-deep-round.svg" alt="从九个元素推到汇编里的减法"><span><b>图 349</b>从九个元素推到汇编里的减法<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-47-deep-round" class="plate" type="button" data-zoom aria-label="放大插图 · 从九个元素推到汇编里的减法"><img width="760" height="404" src="assets/images/47-walk-deep-round.svg" alt="从九个元素推到汇编里的减法"><span><b>图 358</b>从九个元素推到汇编里的减法<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="47-deep-round"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-47-deep-round">收起讲解</button></div><ol id="notes-47-deep-round">
 <li><strong>固定区先建立</strong>　先用掉固定的三十二字节，x29 保留这个基准。下面的减法也需要一份当前 SP。</li>
 <li><strong>四倍的项数</strong>　把九项按四字节一步换算成字节数。还没算上补到十六边界的额外空间。</li>

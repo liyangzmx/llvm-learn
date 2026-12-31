@@ -111,7 +111,7 @@ sum += v &gt; <span class="hljs-number">0</span> ? v : <span class="hljs-number"
 <div class="walk" id="walk-34-deep-reads">
 <h3>同一格上的先写后读和先读后写</h3>
 <p>让 p 和 q 都指向起初存四的整数。竖着读各自的事件，横着对比同一时刻的内存。试着只看最后内存，再把返回值也纳入检查。</p>
-<p><button id="map-34-deep-reads" class="plate" type="button" data-zoom aria-label="放大插图 · 同一格上的先写后读和先读后写"><img width="760" height="404" src="assets/images/34-walk-deep-reads.svg" alt="同一格上的先写后读和先读后写"><span><b>图 247</b>同一格上的先写后读和先读后写<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-34-deep-reads" class="plate" type="button" data-zoom aria-label="放大插图 · 同一格上的先写后读和先读后写"><img width="760" height="404" src="assets/images/34-walk-deep-reads.svg" alt="同一格上的先写后读和先读后写"><span><b>图 248</b>同一格上的先写后读和先读后写<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="34-deep-reads"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-34-deep-reads">收起讲解</button></div><ol id="notes-34-deep-reads">
 <li><strong>恢复初值</strong>　先分开画两遍试验，给每一遍都写一格整数。两个参数在每一遍里都指这同一格。</li>
 <li><strong>原版先写</strong>　写 p 同时就改变了以后通过 q 可以看到的值。此时甲还没有读出返回值。</li>
@@ -191,7 +191,7 @@ sum += v &gt; <span class="hljs-number">0</span> ? v : <span class="hljs-number"
 <div class="walk" id="walk-34-deep-denominator">
 <h3>先换掉有危险的除数，再算商</h3>
 <p>两条竖线分别尝试零和负四。每到一次选择，只沿选定的值继续往下写。注意在零输入的一列，商与最后答案并不相同。</p>
-<p><button id="map-34-deep-denominator" class="plate" type="button" data-zoom aria-label="放大插图 · 先换掉有危险的除数，再算商"><img width="760" height="404" src="assets/images/34-walk-deep-denominator.svg" alt="先换掉有危险的除数，再算商"><span><b>图 248</b>先换掉有危险的除数，再算商<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-34-deep-denominator" class="plate" type="button" data-zoom aria-label="放大插图 · 先换掉有危险的除数，再算商"><img width="760" height="404" src="assets/images/34-walk-deep-denominator.svg" alt="先换掉有危险的除数，再算商"><span><b>图 249</b>先换掉有危险的除数，再算商<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="34-deep-denominator"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-34-deep-denominator">收起讲解</button></div><ol id="notes-34-deep-denominator">
 <li><strong>检查输入</strong>　并排放一组需要保护的输入和一组普通输入。先问分母是否为零，两边都还没有执行除法。</li>
 <li><strong>选除数</strong>　左边原来的分母为零，先换成一。右边本来就非零，保留原数。</li>
@@ -217,7 +217,7 @@ sum += v &gt; <span class="hljs-number">0</span> ? v : <span class="hljs-number"
 <div class="walk" id="walk-34-2">
 <h3>选中了零，能避开除法吗</h3>
 <p>把 d 设为零，从同一输入分别走两份 C 程序。左边先判断，右边试着把商算好再选择。手指每经过一格，就要检查这一格的动作本身有没有定义。</p>
-<p><button id="map-34-2" class="plate" type="button" data-zoom aria-label="放大插图 · 选中了零，能避开除法吗"><img width="760" height="404" src="assets/images/34-walk-2.svg" alt="选中了零，能避开除法吗"><span><b>图 249</b>选中了零，能避开除法吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-34-2" class="plate" type="button" data-zoom aria-label="放大插图 · 选中了零，能避开除法吗"><img width="760" height="404" src="assets/images/34-walk-2.svg" alt="选中了零，能避开除法吗"><span><b>图 250</b>选中了零，能避开除法吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="34-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-34-2">收起讲解</button></div><ol id="notes-34-2">
 <li><strong>选一个边界输入</strong>　原函数要在分母为零时返回常数零。比较两种写法时要保留这个输入，因为原函数处理它完全合法。</li>
 <li><strong>先看原来的判断</strong>　判断只比较两个整数，本身不需要计算商。真路已经能确定答案，除法被留在另一条没有走的路上。</li>
@@ -273,7 +273,7 @@ clang --target=aarch64-linux-gnu -O1 -fwrapv -fno-discard-value-names -S -emit-l
 <div class="walk" id="walk-34-deep-limit">
 <h3>用最大正数追踪未被选中的结果</h3>
 <p>令 M 表示三十二位有符号最大值。先用原操作数比较，再看加法产生的特殊值有没有流到选中的一边。</p>
-<p><button id="map-34-deep-limit" class="plate" type="button" data-zoom aria-label="放大插图 · 用最大正数追踪未被选中的结果"><img width="760" height="404" src="assets/images/34-walk-deep-limit.svg" alt="用最大正数追踪未被选中的结果"><span><b>图 250</b>用最大正数追踪未被选中的结果<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-34-deep-limit" class="plate" type="button" data-zoom aria-label="放大插图 · 用最大正数追踪未被选中的结果"><img width="760" height="404" src="assets/images/34-walk-deep-limit.svg" alt="用最大正数追踪未被选中的结果"><span><b>图 251</b>用最大正数追踪未被选中的结果<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="34-deep-limit"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-34-deep-limit">收起讲解</button></div><ol id="notes-34-deep-limit">
 <li><strong>给正常输入</strong>　这次用最大正数检验边界。它本身是能表示的 i32 输入，下面两项运算都读这份数。</li>
 <li><strong>先算判断</strong>　左路只问 x 是否为 M，条件由正常整数产生，可以可靠地拿来选择。</li>
@@ -288,7 +288,7 @@ clang --target=aarch64-linux-gnu -O1 -fwrapv -fno-discard-value-names -S -emit-l
 <div class="walk" id="walk-34-3">
 <h3>同样三个数，为什么一边少了 1</h3>
 <p>设 A 等于二的五十四次方。按双精度、就近取偶、每步都舍入的约定，分别先算 A 加负 A 和负 A 加一。看数轴中间的那个整数能不能被精确存下。</p>
-<p><button id="map-34-3" class="plate" type="button" data-zoom aria-label="放大插图 · 同样三个数，为什么一边少了 1"><img width="760" height="404" src="assets/images/34-walk-3.svg" alt="同样三个数，为什么一边少了 1"><span><b>图 251</b>同样三个数，为什么一边少了 1<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-34-3" class="plate" type="button" data-zoom aria-label="放大插图 · 同样三个数，为什么一边少了 1"><img width="760" height="404" src="assets/images/34-walk-3.svg" alt="同样三个数，为什么一边少了 1"><span><b>图 252</b>同样三个数，为什么一边少了 1<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="34-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-34-3">收起讲解</button></div><ol id="notes-34-3">
 <li><strong>写下两种括号</strong>　两个大数互为相反数，第三个数是一。这里每做一次加法都要把结果存成双精度数，再进行下一步。</li>
 <li><strong>先让大数抵消</strong>　先把两个大小相同、符号相反的数相加，结果恰好是零。再加一得到一，两步都能精确表示。</li>
@@ -396,7 +396,7 @@ clang --target=aarch64-linux-gnu -O1 -fwrapv -fno-discard-value-names -S -emit-l
 <div class="walk" id="walk-34-deep-predict">
 <h3>同样四个正数，哪几次会猜错</h3>
 <p>每列是一项。上、下两组的初猜均为正，随后一律照上一项猜。竖线标记预测失误，读下一项之前先给出自己的预测。</p>
-<p><button id="map-34-deep-predict" class="plate" type="button" data-zoom aria-label="放大插图 · 同样四个正数，哪几次会猜错"><img width="760" height="404" src="assets/images/34-walk-deep-predict.svg" alt="同样四个正数，哪几次会猜错"><span><b>图 252</b>同样四个正数，哪几次会猜错<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-34-deep-predict" class="plate" type="button" data-zoom aria-label="放大插图 · 同样四个正数，哪几次会猜错"><img width="760" height="404" src="assets/images/34-walk-deep-predict.svg" alt="同样四个正数，哪几次会猜错"><span><b>图 253</b>同样四个正数，哪几次会猜错<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="34-deep-predict"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-34-deep-predict">收起讲解</button></div><ol id="notes-34-deep-predict">
 <li><strong>第一项都猜正</strong>　第一项的符号与初始猜测一致，两组各付五个周期，都不用加罚。</li>
 <li><strong>翻开第二项</strong>　上一项为正，两边都猜正。成段输入仍是正，交替输入已经变成负。</li>
@@ -409,7 +409,7 @@ clang --target=aarch64-linux-gnu -O1 -fwrapv -fno-discard-value-names -S -emit-l
 <p>假定每次调用仍重新猜正，一百次中有九十次成段、十次交替，长度均为八。先算总费用，成段花四千五百，交替花一千一百，合计五千六百。固定选择同样是五千六百。也可数错误，九十加七十得一百六十次，除以八百个判断，正好是五分之一。这个例子把交替输入只增加一次，保留分支的总成本就多六十，固定选择不变。</p>
 <p>若一类数组特别长，先按调用次数平均两类失误率就会偏。举一个极小的例子，第一次调用只有一个负数，错一次。第二次调用有九个正数，错零次。两次调用的失误率分别为百分之百和零，简单平均得到一半，实际却只在十个判断中错了一个。成本公式中每次付费的单位是一次判断，所以分母应是判断总数。若另有每次调用都付的准备费，再按调用次数单独计入。</p>
 <p>横轴每向右走一格，预测失误率提高 20 个百分点。先在图上读出两条线的交点，再用代数验算。</p>
-<p><button id="fig-49" class="plate" type="button" data-zoom aria-label="放大插图 · 按教学成本，保留分支的期望成本从 5 线性升至 15 周期，条件选择固定为 7 周期，两者在失误率 20% 时相遇。"><img width="880" height="504" src="assets/images/34-cost.svg" alt="按教学成本，保留分支的期望成本从 5 线性升至 15 周期，条件选择固定为 7 周期，两者在失误率 20% 时相遇。"><span><b>图 253</b>何时值得用更多算术换掉分支<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-49" class="plate" type="button" data-zoom aria-label="放大插图 · 按教学成本，保留分支的期望成本从 5 线性升至 15 周期，条件选择固定为 7 周期，两者在失误率 20% 时相遇。"><img width="880" height="504" src="assets/images/34-cost.svg" alt="按教学成本，保留分支的期望成本从 5 线性升至 15 周期，条件选择固定为 7 周期，两者在失误率 20% 时相遇。"><span><b>图 254</b>何时值得用更多算术换掉分支<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>失误率超过 20% 时第二种方案在这个模型里胜出。若数组几乎全为正，失误率可能很低。若无分支版本延长值的寿命并迫使寄存器溢出，7 也不再成立。这些数字是教学假设，真实判断应固定输入分布、目标、优化参数，比较输出并重复测量。</p>
 <p>另一个常见选择是<strong>尾代码重复</strong>。若两个前驱都跳到同一小尾块，把尾块复制到前驱，可能省去跳转并暴露常量。但代码体积增加，且新的定义需要在后续汇合处修复 SSA。反方向的尾合并节省空间，又可能增加跳转。做哪一种取决于当前目标是时间、体积，还是某段热点的时延。</p>
 <h3>转移少一条，真的能省下一条指令吗</h3>

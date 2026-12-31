@@ -108,7 +108,7 @@
 <p>这里沿用了<a href="22.html">第 22 章从基址加偏移找元素</a>的方法，只是换了两次基址。即使是同一个字节，也要先减去所在段的内存起点，得到段内偏移，再加上这个段的文件起点。要是只拿代码段练习，两列碰巧相同，很容易把这一步省错。</p>
 <p>现在看数据段的尾巴。前 <code>0x180</code> 字节来自文件，对应区间 <code>[0x403000,0x403180)</code>。整个段延伸到 <code>0x403300</code> 之前，因此 <code>[0x403180,0x403300)</code> 必须初始化为零，总共 <code>0x180</code> 即 384 字节。这样就能为未写明初值的静态数组提供空间。局部自动变量没有因此获得统一的零初值。</p>
 <p>把图中标记的两个窄条对齐来看。相对于各自段首，它们的位置一样。沿内存一行继续向右，超过文件提供的长度以后才进入补零区。</p>
-<p><button id="fig-71" class="plate" type="button" data-zoom aria-label="放大插图 · 文件中的数据段映射到虚拟内存，后半段由装载过程补零"><img width="880" height="442" src="assets/images/50-load.svg" alt="文件中的数据段映射到虚拟内存，后半段由装载过程补零"><span><b>图 365</b>从一个文件段映射到一段更长的内存<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-71" class="plate" type="button" data-zoom aria-label="放大插图 · 文件中的数据段映射到虚拟内存，后半段由装载过程补零"><img width="880" height="442" src="assets/images/50-load.svg" alt="文件中的数据段映射到虚拟内存，后半段由装载过程补零"><span><b>图 377</b>从一个文件段映射到一段更长的内存<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若页面大小为 <code>0x1000</code>，两个段的虚拟地址与文件偏移在各自页面中的偏移相符。系统通常按页建立映射，实际页内容可以等访问时才进入物理内存。段描述的是程序应看到的内容和权限，不能由表中长度推断启动时已把每个字节读到内存。</p>
 <h3>最后两个文件字节后面紧接什么</h3>
 <p>给文件查看器和调试器各一个任务。前者从文件偏移 <code>0x217e</code> 起读四字节，依次显示 <code>34 12 aa bb</code>，四个数都按十六进制写。后者在这个段刚获得初始内容、尚未发生会改动这些字节的其他写入时，从虚拟地址 <code>0x40317e</code> 起也读四字节。先把自己的预测写成四格，再查表。这里做字节观察，不需要把一根未必按四对齐的地址转换为 C 的 int 指针。</p>
@@ -153,7 +153,7 @@
 <div class="walk" id="walk-50-deep-tail">
 <h3>文件中那两个字节为何没有进来</h3>
 <p>上面一行按文件位置连续看，下面一行按虚拟地址连续看。图内偏移和字节用十六进制写，虚线是本段文件内容的右边界。</p>
-<p><button id="map-50-deep-tail" class="plate" type="button" data-zoom aria-label="放大插图 · 文件中那两个字节为何没有进来"><img width="760" height="404" src="assets/images/50-walk-deep-tail.svg" alt="文件中那两个字节为何没有进来"><span><b>图 366</b>文件中那两个字节为何没有进来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-50-deep-tail" class="plate" type="button" data-zoom aria-label="放大插图 · 文件中那两个字节为何没有进来"><img width="760" height="404" src="assets/images/50-walk-deep-tail.svg" alt="文件中那两个字节为何没有进来"><span><b>图 378</b>文件中那两个字节为何没有进来<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="50-deep-tail"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-50-deep-tail">收起讲解</button></div><ol id="notes-50-deep-tail">
 <li><strong>先读文件</strong>　从文件位置 217e 起，顺着文件本身读，不必查任何程序头。先把这里看到的四格原样保留。</li>
 <li><strong>再读段的末尾</strong>　所查地址比内存段首多 17e，离文件提供的那部分终点只剩两个字节，照抄到下一行。</li>
@@ -198,7 +198,7 @@
 <div class="walk" id="walk-50-deep-distance">
 <h3>两处一起平移，减法能消去哪一项</h3>
 <p>各行左格放引用的位置，右格放要去的目标。先比较模块内部的距离，再让目标改到单独摆放的库中。数字都按十六进制读。</p>
-<p><button id="map-50-deep-distance" class="plate" type="button" data-zoom aria-label="放大插图 · 两处一起平移，减法能消去哪一项"><img width="760" height="404" src="assets/images/50-walk-deep-distance.svg" alt="两处一起平移，减法能消去哪一项"><span><b>图 367</b>两处一起平移，减法能消去哪一项<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-50-deep-distance" class="plate" type="button" data-zoom aria-label="放大插图 · 两处一起平移，减法能消去哪一项"><img width="760" height="404" src="assets/images/50-walk-deep-distance.svg" alt="两处一起平移，减法能消去哪一项"><span><b>图 379</b>两处一起平移，减法能消去哪一项<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="50-deep-distance"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-50-deep-distance">收起讲解</button></div><ol id="notes-50-deep-distance">
 <li><strong>先算链接时的差</strong>　先在主程序内部选定两个位置。本图只求两个位置的差，暂时把附加的常量取成零。</li>
 <li><strong>同加 400000</strong>　同一份平移量进入被减数也进入减数，抵消以后只剩原先的距离。</li>
@@ -290,7 +290,7 @@ llvm-objdump -dr image.o</code></pre></div>
 <div class="walk" id="walk-50-3">
 <h3>第二次调用可以绕过谁</h3>
 <p>让同一条调用连续执行两次。按这里的延迟绑定约定，先从跳转入口查表，表项第一次会把人引向解析过程。沿线看谁改写了这格。</p>
-<p><button id="map-50-3" class="plate" type="button" data-zoom aria-label="放大插图 · 第二次调用可以绕过谁"><img width="760" height="404" src="assets/images/50-walk-3.svg" alt="第二次调用可以绕过谁"><span><b>图 368</b>第二次调用可以绕过谁<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-50-3" class="plate" type="button" data-zoom aria-label="放大插图 · 第二次调用可以绕过谁"><img width="760" height="404" src="assets/images/50-walk-3.svg" alt="第二次调用可以绕过谁"><span><b>图 380</b>第二次调用可以绕过谁<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="50-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-50-3">收起讲解</button></div><ol id="notes-50-3">
 <li><strong>第一次来到入口</strong>　求和函数在另一个模块里。第一次调用带着数组地址和长度 4，经过本模块的跳转入口去查表。</li>
 <li><strong>找到共享库里的定义</strong>　动态链接器找到相应的定义。把这个库自己的装载偏移加到库内地址上，得到实际的入口。</li>
@@ -332,7 +332,7 @@ llvm-objdump -dr image.o</code></pre></div>
 <div class="walk" id="walk-50-deep-args">
 <h3>同一格地址，两次交付不同的数组</h3>
 <p>把地址表放在上方。左、右两次调用有各自的实参和返回值，只有中间那一份入口信息可以反复使用。地址按十六进制写。</p>
-<p><button id="map-50-deep-args" class="plate" type="button" data-zoom aria-label="放大插图 · 同一格地址，两次交付不同的数组"><img width="760" height="404" src="assets/images/50-walk-deep-args.svg" alt="同一格地址，两次交付不同的数组"><span><b>图 369</b>同一格地址，两次交付不同的数组<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-50-deep-args" class="plate" type="button" data-zoom aria-label="放大插图 · 同一格地址，两次交付不同的数组"><img width="760" height="404" src="assets/images/50-walk-deep-args.svg" alt="同一格地址，两次交付不同的数组"><span><b>图 381</b>同一格地址，两次交付不同的数组<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="50-deep-args"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-50-deep-args">收起讲解</button></div><ol id="notes-50-deep-args">
 <li><strong>第一次准备实参</strong>　从数组起点准备第一份调用。此时目标表项还要经过解析路径，不能丢掉本次传入的长度。</li>
 <li><strong>完成解析</strong>　手里的两项参数仍要交给刚刚找到的函数。填入表项的是函数地址。</li>
@@ -359,7 +359,7 @@ llvm-objdump -dr image.o</code></pre></div>
 <div class="walk" id="walk-50-deep-got">
 <h3>一份表访问后还要读几次</h3>
 <p>沿反汇编里的 x8 与 x9 分开往下读。每根向下的箭头代表沿现有地址再读一次。最后把求和函数已经返回的八也算进去。</p>
-<p><button id="map-50-deep-got" class="plate" type="button" data-zoom aria-label="放大插图 · 一份表访问后还要读几次"><img width="760" height="404" src="assets/images/50-walk-deep-got.svg" alt="一份表访问后还要读几次"><span><b>图 370</b>一份表访问后还要读几次<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-50-deep-got" class="plate" type="button" data-zoom aria-label="放大插图 · 一份表访问后还要读几次"><img width="760" height="404" src="assets/images/50-walk-deep-got.svg" alt="一份表访问后还要读几次"><span><b>图 382</b>一份表访问后还要读几次<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="50-deep-got"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-50-deep-got">收起讲解</button></div><ol id="notes-50-deep-got">
 <li><strong>先找到两处表项</strong>　先按各自的重定位找到表里对应的格子，注意两列指向的全局对象类型不同。</li>
 <li><strong>从表里取地址</strong>　左边拿到存放指针的槽的位置，右边拿到数组的起点。到这里还没有读出最终的两个整数。</li>
@@ -387,7 +387,7 @@ llvm-objdump -dr image.o</code></pre></div>
 <div class="walk" id="walk-50-4">
 <h3>从程序入口追到两次返回</h3>
 <p>从操作系统交出控制权开始走。每抵达一个新位置，就问谁把什么交给了谁。尤其注意求和函数交出的 8 与系统最后收到的 0。</p>
-<p><button id="map-50-4" class="plate" type="button" data-zoom aria-label="放大插图 · 从程序入口追到两次返回"><img width="760" height="404" src="assets/images/50-walk-4.svg" alt="从程序入口追到两次返回"><span><b>图 371</b>从程序入口追到两次返回<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-50-4" class="plate" type="button" data-zoom aria-label="放大插图 · 从程序入口追到两次返回"><img width="760" height="404" src="assets/images/50-walk-4.svg" alt="从程序入口追到两次返回"><span><b>图 383</b>从程序入口追到两次返回<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="50-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-50-4">收起讲解</button></div><ol id="notes-50-4">
 <li><strong>准备进程</strong>　本例的可执行文件指定了解释器。系统安排初始状态，先让动态链接器接手准备工作。</li>
 <li><strong>抵达主程序入口</strong>　动态链接器找到共享对象，完成当前必需的修正。来到主程序入口后，还要由启动代码和运行时作准备。</li>

@@ -131,7 +131,7 @@
 <div class="walk" id="walk-56-deep-move">
 <h3>第二次读取提前，累加能跟到哪一拍</h3>
 <p>横向是周期刻度。左边的一项最先发出，下一项先试着只动加载，再顺着结果就绪的时间把其余两个动作补上。</p>
-<p><button id="map-56-deep-move" class="plate" type="button" data-zoom aria-label="放大插图 · 第二次读取提前，累加能跟到哪一拍"><img width="760" height="404" src="assets/images/56-walk-deep-move.svg" alt="第二次读取提前，累加能跟到哪一拍"><span><b>图 411</b>第二次读取提前，累加能跟到哪一拍<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-56-deep-move" class="plate" type="button" data-zoom aria-label="放大插图 · 第二次读取提前，累加能跟到哪一拍"><img width="760" height="404" src="assets/images/56-walk-deep-move.svg" alt="第二次读取提前，累加能跟到哪一拍"><span><b>图 425</b>第二次读取提前，累加能跟到哪一拍<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="56-deep-move"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-56-deep-move">收起讲解</button></div><ol id="notes-56-deep-move">
 <li><strong>先排第一项</strong>　读取以后等满三拍才取正，再过一拍做加法。累加结果还要到六的开头才可用。</li>
 <li><strong>先动下一次加载</strong>　下一项的地址已经准备好。加载端口可以继续工作，并不需要前一项的累加结果。</li>
@@ -184,7 +184,7 @@
 <div class="walk" id="walk-56-2">
 <h3>为什么每隔一周期启动一轮会太早</h3>
 <p>先只盯住跨轮传递的部分和。把第一次加法发在周期 4，在轴上找到它交出结果的时刻。再数每轮的算术操作，看看另一项限制在哪里。</p>
-<p><button id="map-56-2" class="plate" type="button" data-zoom aria-label="放大插图 · 为什么每隔一周期启动一轮会太早"><img width="760" height="404" src="assets/images/56-walk-2.svg" alt="为什么每隔一周期启动一轮会太早"><span><b>图 412</b>为什么每隔一周期启动一轮会太早<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-56-2" class="plate" type="button" data-zoom aria-label="放大插图 · 为什么每隔一周期启动一轮会太早"><img width="760" height="404" src="assets/images/56-walk-2.svg" alt="为什么每隔一周期启动一轮会太早"><span><b>图 426</b>为什么每隔一周期启动一轮会太早<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="56-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-56-2">收起讲解</button></div><ol id="notes-56-2">
 <li><strong>圈出第一次相加</strong>　加法发射以后还要两个周期才能给出结果。在周期 4 和 5 的开头，下一轮都不能使用这份新和。</li>
 <li><strong>试着每周期启动</strong>　如果把每轮原封不动向后挪一个周期，第二次加法就要在 5 读取新和。此时还差一个周期。</li>
@@ -262,7 +262,7 @@
 <div class="walk" id="walk-56-deep-force">
 <h3>两拍必撞，三拍就能错开</h3>
 <p>先画出间隔二时前两次 P 的发射和被迫落入同一拍的 Q，再把间隔放宽到三。虚线向右找到的都是后两轮 P。</p>
-<p><button id="map-56-deep-force" class="plate" type="button" data-zoom aria-label="放大插图 · 两拍必撞，三拍就能错开"><img width="760" height="404" src="assets/images/56-walk-deep-force.svg" alt="两拍必撞，三拍就能错开"><span><b>图 413</b>两拍必撞，三拍就能错开<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-56-deep-force" class="plate" type="button" data-zoom aria-label="放大插图 · 两拍必撞，三拍就能错开"><img width="760" height="404" src="assets/images/56-walk-deep-force.svg" alt="两拍必撞，三拍就能错开"><span><b>图 427</b>两拍必撞，三拍就能错开<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="56-deep-force"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-56-deep-force">收起讲解</button></div><ol id="notes-56-deep-force">
 <li><strong>先放三次 P</strong>　间隔二时每两拍发一次，整体平移不会改变它们之间的相对距离。</li>
 <li><strong>从两侧夹住 Q</strong>　同轮 P 到 Q 至少等两拍，Q 到后两轮 P 也至少等两拍。两项一起只给出一个整数时刻。</li>
@@ -382,7 +382,7 @@
 </tbody>
 </table></div>
 <p>把上表改画成每轮一行，空白处就容易解释了。横线跨过的周期包括等待时间，竖箭头则把一次加法交给下一轮的结果标出来。</p>
-<p><button id="fig-81" class="plate" type="button" data-zoom aria-label="放大插图 · 四轮循环按两周期间隔启动，累加结果依次传到下一轮"><img width="880" height="494" src="assets/images/56-kernel.svg" alt="四轮循环按两周期间隔启动，累加结果依次传到下一轮"><span><b>图 414</b>四轮求和的软件流水<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-81" class="plate" type="button" data-zoom aria-label="放大插图 · 四轮循环按两周期间隔启动，累加结果依次传到下一轮"><img width="880" height="494" src="assets/images/56-kernel.svg" alt="四轮循环按两周期间隔启动，累加结果依次传到下一轮"><span><b>图 428</b>四轮求和的软件流水<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>第 4 周期就说明了“跨轮”二字。正在读取第 2 项时，第 0 项才开始加。若连续启动 N 轮，最后一轮的加载在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">2(N-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span>，再等 6 周期完成，故 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>+</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">T(N)=2(N-1)+6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span>，适用于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N\gt 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>。四轮要 12 周期，离稳态每项 2 周期还有差距。零轮直接返回，不能把 0 代入这个公式。</p>
 <p>生成真实控制流时，开头负责把已有工作送进流水的部分称为前导段，稳定重复的部分叫内核，停止发新任务后完成剩下动作的部分叫收尾段。这三段属于循环，和第 47 章为整个函数保存寄存器的序言尾声是不同概念。短数组可能连稳定重复部分都进不去，必须专门验证长度 0、1、2。</p>
 <h3>从周期号反求正在处理的数组下标</h3>
@@ -422,7 +422,7 @@
 <div class="walk" id="walk-56-deep-bound">
 <h3>到周期八，必须停掉的是哪一条</h3>
 <p>沿偶数拍检查四项数组的加载和累加。每格单独求下标，右列比左列晚两轮，最后还要等两拍才能交还结果。</p>
-<p><button id="map-56-deep-bound" class="plate" type="button" data-zoom aria-label="放大插图 · 到周期八，必须停掉的是哪一条"><img width="760" height="404" src="assets/images/56-walk-deep-bound.svg" alt="到周期八，必须停掉的是哪一条"><span><b>图 415</b>到周期八，必须停掉的是哪一条<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-56-deep-bound" class="plate" type="button" data-zoom aria-label="放大插图 · 到周期八，必须停掉的是哪一条"><img width="760" height="404" src="assets/images/56-walk-deep-bound.svg" alt="到周期八，必须停掉的是哪一条"><span><b>图 429</b>到周期八，必须停掉的是哪一条<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="56-deep-bound"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-56-deep-bound">收起讲解</button></div><ol id="notes-56-deep-bound">
 <li><strong>周期 4</strong>　读到的是第零轮的已备贡献，加载端口同时为将来的第二轮工作。两个轮号不能混用。</li>
 <li><strong>周期 6</strong>　这是最后一个合法的加载下标。第一轮的贡献却才刚要加到部分和中。</li>
@@ -462,7 +462,7 @@
 <div class="walk" id="walk-56-4">
 <h3>让两只寄存器轮流接住四次加载</h3>
 <p>约定加载一发出就占用目的寄存器，一直占到消费者读完的那个周期。把每一轮的四格涂出来，再竖着看看同一周期究竟要几只。</p>
-<p><button id="map-56-4" class="plate" type="button" data-zoom aria-label="放大插图 · 让两只寄存器轮流接住四次加载"><img width="760" height="404" src="assets/images/56-walk-4.svg" alt="让两只寄存器轮流接住四次加载"><span><b>图 416</b>让两只寄存器轮流接住四次加载<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-56-4" class="plate" type="button" data-zoom aria-label="放大插图 · 让两只寄存器轮流接住四次加载"><img width="760" height="404" src="assets/images/56-walk-4.svg" alt="让两只寄存器轮流接住四次加载"><span><b>图 430</b>让两只寄存器轮流接住四次加载<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="56-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-56-4">收起讲解</button></div><ol id="notes-56-4">
 <li><strong>先给第零轮留位置</strong>　第零轮从周期 0 发射，到周期 3 才读出这份值。按题设连读的那个周期也算在占用时间里。</li>
 <li><strong>第二次加载提前进来</strong>　第一轮从周期 2 就得保留位置，可 X0 还不能让出来。给这次加载换用另一只 X1。</li>
@@ -477,7 +477,7 @@
 <div class="walk" id="walk-56-deep-five">
 <h3>保留期多一拍，为什么多要一只</h3>
 <p>在同一根周期轴上依次摆好长度为五的占用区间。点在周期四的虚线同时经过三行，因此两只轮换已经不够。</p>
-<p><button id="map-56-deep-five" class="plate" type="button" data-zoom aria-label="放大插图 · 保留期多一拍，为什么多要一只"><img width="760" height="404" src="assets/images/56-walk-deep-five.svg" alt="保留期多一拍，为什么多要一只"><span><b>图 417</b>保留期多一拍，为什么多要一只<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-56-deep-five" class="plate" type="button" data-zoom aria-label="放大插图 · 保留期多一拍，为什么多要一只"><img width="760" height="404" src="assets/images/56-walk-deep-five.svg" alt="保留期多一拍，为什么多要一只"><span><b>图 431</b>保留期多一拍，为什么多要一只<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="56-deep-five"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-56-deep-five">收起讲解</button></div><ol id="notes-56-deep-five">
 <li><strong>第一份占五拍</strong>　按半开区间读端点，零、一、二、三、四都要保留位置，到五才交出。</li>
 <li><strong>第二份隔两拍</strong>　第一份这时没有到期。让第二只寄存器接手，暂时保住两份。</li>

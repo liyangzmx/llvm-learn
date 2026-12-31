@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v43-atlas-c0816p-title v43-atlas-c0816p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v43-atlas-c0816p-title">改一条边后，下一步谁能倒着排</title>
+<desc id="v43-atlas-c0816p-desc">先列后继，D 还有 A，D′ 还有 B。先固定 B，D′ 余数归零。再固定 D′，K 才变成候选。依次补 K、A、D，正向是 D A K D′ B。</desc>
+<defs><marker id="v43-atlas-c0816p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v43-atlas-c0816p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="400">改一条边后，下一步谁能倒着排</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="200" y="28" dy=".34em" style="fill:#4f6372" font-size="17" text-anchor="middle" font-weight="400">依赖方向　从左到右</text>
+<path d="M64 90L96 90" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v43-atlas-c0816p-0)"/>
+<rect x="16" y="70" width="48" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="40" y="90" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">D</text>
+<circle cx="40" cy="148" r="17" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="40" y="148" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">✓</text>
+<path d="M144 90L176 90" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#v43-atlas-c0816p-0)"/>
+<rect x="96" y="70" width="48" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="120" y="90" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">A</text>
+<circle cx="120" cy="148" r="17" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="120" y="148" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">✓</text>
+<path d="M224 90L256 90" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#v43-atlas-c0816p-0)"/>
+<rect x="176" y="70" width="48" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="200" y="90" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">K</text>
+<circle cx="200" cy="148" r="17" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="200" y="148" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">✓</text>
+<path d="M304 90L336 90" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v43-atlas-c0816p-0)"/>
+<rect x="256" y="70" width="48" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="280" y="90" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">D′</text>
+<circle cx="280" cy="148" r="17" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="280" y="148" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">✓</text>
+<rect x="336" y="70" width="48" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="360" y="90" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">B</text>
+<circle cx="360" cy="148" r="17" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="360" y="148" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">✓</text>
+<text x="200" y="188" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">圆内为未排后继数　✓ 已落位</text>
+<path d="M380 232L20 232" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#v43-atlas-c0816p-0)"/>
+<rect x="12" y="254" width="56" height="40" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="40" y="274" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">D</text>
+<rect x="92" y="254" width="56" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="120" y="274" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">A</text>
+<rect x="172" y="254" width="56" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="200" y="274" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">K</text>
+<rect x="252" y="254" width="56" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="280" y="274" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">D′</text>
+<rect x="332" y="254" width="56" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="360" y="274" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">B</text>
+<text x="200" y="318" dy=".34em" style="fill:#146d66" font-size="17" text-anchor="middle" font-weight="400">填空方向　从右到左</text>
+</g>
+<path d="M466 107v234" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="107" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="107" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="96" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">先列后继</text>
+<text x="495" y="118" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">D 还有 A，D′ 还有 B</text>
+<circle cx="466" cy="185" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="185" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="174" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">先固定 B</text>
+<text x="495" y="196" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">D′ 余数归零</text>
+<circle cx="466" cy="263" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="263" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="252" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">再固定 D′</text>
+<text x="495" y="274" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">K 才变成候选</text>
+<rect x="443" y="304" width="303" height="74" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="341" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="341" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="330" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">依次补 K、A、D</text>
+<text x="495" y="352" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">正向是 D A K D′ B</text>
+</svg>

@@ -51,7 +51,7 @@ return c</code></pre></div>
 <div class="walk" id="walk-36-1">
 <h3>从五条指令走到返回 5</h3>
 <p>给 a、b、c、d 各留一行。先沿着等号把能确定的整数往下送，再从返回值反过来查哪一行需要保留。计算出一个数和必须保留这次计算，是两个问题。</p>
-<p><button id="map-36-1" class="plate" type="button" data-zoom aria-label="放大插图 · 从五条指令走到返回 5"><img width="760" height="404" src="assets/images/36-walk-1.svg" alt="从五条指令走到返回 5"><span><b>图 261</b>从五条指令走到返回 5<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-36-1" class="plate" type="button" data-zoom aria-label="放大插图 · 从五条指令走到返回 5"><img width="760" height="404" src="assets/images/36-walk-1.svg" alt="从五条指令走到返回 5"><span><b>图 262</b>从五条指令走到返回 5<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="36-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-36-1">收起讲解</button></div><ol id="notes-36-1">
 <li><strong>写下原程序</strong>　第二行只把第一行的值交给 b。暂时保持后面三条指令原样，等找清每个名字的来源再改写。</li>
 <li><strong>沿复制替换</strong>　在 b 得到 a 以后，a 没有重新赋值。把 c 右边的 b 换成 a，去掉中间的一次转手。</li>
@@ -73,7 +73,7 @@ return c</code></pre></div>
 <div class="walk" id="walk-36-deep-copy">
 <h3>复制完以后，哪一步失去相等保证</h3>
 <p>取入口的 a 为 2。列出两条路径上的 a、b，临近返回时才试用 a 代替 b。结果不等的那条路可以精确定位替换失效的时刻。</p>
-<p><button id="map-36-deep-copy" class="plate" type="button" data-zoom aria-label="放大插图 · 复制完以后，哪一步失去相等保证"><img width="760" height="404" src="assets/images/36-walk-deep-copy.svg" alt="复制完以后，哪一步失去相等保证"><span><b>图 262</b>复制完以后，哪一步失去相等保证<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-36-deep-copy" class="plate" type="button" data-zoom aria-label="放大插图 · 复制完以后，哪一步失去相等保证"><img width="760" height="404" src="assets/images/36-walk-deep-copy.svg" alt="复制完以后，哪一步失去相等保证"><span><b>图 263</b>复制完以后，哪一步失去相等保证<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="36-deep-copy"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-36-deep-copy">收起讲解</button></div><ol id="notes-36-deep-copy">
 <li><strong>复制一份</strong>　复制刚结束，读当前的任一格都会拿到二。接下来检查是否有操作改动其中一端。</li>
 <li><strong>先走假路</strong>　条件为零，跳过赋值。即使改用 a 加三也能得到五。</li>
@@ -229,7 +229,7 @@ S: return 0</code></pre></div>
 </tbody>
 </table></div>
 <p>图上左侧是这一次推导留下的路线。沿着实线向下走，留意两个分支是怎样先后确定的。</p>
-<p><button id="fig-51" class="plate" type="button" data-zoom aria-label="放大插图 · k 等于 2，只走 A。J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。"><img width="880" height="596" src="assets/images/36-sccp.svg" alt="k 等于 2，只走 A。J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。"><span><b>图 263</b>沿已证实可执行的边传播常量<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-51" class="plate" type="button" data-zoom aria-label="放大插图 · k 等于 2，只走 A。J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。"><img width="880" height="596" src="assets/images/36-sccp.svg" alt="k 等于 2，只走 A。J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。"><span><b>图 264</b>沿已证实可执行的边传播常量<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若只把基本块标为可达，两个块各自可达不代表连接它们的每条边都可达。φ 必须按边选取证据。这里 B 的 y 从未参与运算。如果一开始把它的 9 加进来，t 会立刻升到顶，第二次分支的答案也丢了。</p>
 <p>这种方法叫<strong>稀疏条件常量传播</strong>（SCCP）。稀疏来自只沿定义到使用的关系通知受影响的指令。条件来自同时更新可执行的控制边。可以维护两个工作表，一个装新出现的边，一个装值变化后要重算的用户。条件为已知真或假时只标记对应边，为顶时两条都标，为底时先等待证据。未知外部实参应按可能变化的值处理，不能因工作表暂空就把合法路径当作死路。</p>
 <p>若一条新来路使某个值从常量变成顶，需要通知所有以前利用它的分支和运算，补上先前没有考虑的边。等求解稳定后再永久改写代码，避免拿中间状态当结论。</p>
@@ -299,7 +299,7 @@ S: return 0</code></pre></div>
 <div class="walk" id="walk-36-deep-late">
 <h3>迟到的 9 会怎样改变两个分支</h3>
 <p>先沿 A 走完可以推导的部分。B 的条件稍后才收到通知，虚线表示还没标出的边。凡是依赖旧 7 的地方都要重新检查。</p>
-<p><button id="map-36-deep-late" class="plate" type="button" data-zoom aria-label="放大插图 · 迟到的 9 会怎样改变两个分支"><img width="760" height="404" src="assets/images/36-walk-deep-late.svg" alt="迟到的 9 会怎样改变两个分支"><span><b>图 264</b>迟到的 9 会怎样改变两个分支<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-36-deep-late" class="plate" type="button" data-zoom aria-label="放大插图 · 迟到的 9 会怎样改变两个分支"><img width="760" height="404" src="assets/images/36-walk-deep-late.svg" alt="迟到的 9 会怎样改变两个分支"><span><b>图 265</b>迟到的 9 会怎样改变两个分支<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="36-deep-late"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-36-deep-late">收起讲解</button></div><ol id="notes-36-deep-late">
 <li><strong>先处理 A</strong>　入口允许两条路，这时刚处理完左边。对右边的判断还不能作永久决定。</li>
 <li><strong>先推到 R</strong>　七小于八，只标出左边。这里仍只是草稿，S 那条边还不能从图中擦掉。</li>
@@ -398,7 +398,7 @@ S: return 0</code></pre></div>
 <div class="walk" id="walk-36-deep-pair">
 <h3>同一条回边，三个名字各得到什么</h3>
 <p>左边给 a 和 b，右边给下标。回边上的两个读数取自交换以前，先抄好两数再一起送回。比较哪些列能保留入口的常量。</p>
-<p><button id="map-36-deep-pair" class="plate" type="button" data-zoom aria-label="放大插图 · 同一条回边，三个名字各得到什么"><img width="760" height="404" src="assets/images/36-walk-deep-pair.svg" alt="同一条回边，三个名字各得到什么"><span><b>图 265</b>同一条回边，三个名字各得到什么<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-36-deep-pair" class="plate" type="button" data-zoom aria-label="放大插图 · 同一条回边，三个名字各得到什么"><img width="760" height="404" src="assets/images/36-walk-deep-pair.svg" alt="同一条回边，三个名字各得到什么"><span><b>图 266</b>同一条回边，三个名字各得到什么<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="36-deep-pair"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-36-deep-pair">收起讲解</button></div><ol id="notes-36-deep-pair">
 <li><strong>先收入口</strong>　两个互相引用的名字都能先靠入口取得第一份证据，暂时没有任何回边输入。</li>
 <li><strong>处理步进</strong>　下标增加一，两只交换用的数则没有参加加法。分别列出即将走上回边的来源。</li>
@@ -449,7 +449,7 @@ X:
 <div class="walk" id="walk-36-5">
 <h3>返回值没用到 x，可以删掉判断吗</h3>
 <p>考虑条件为真时输出 x、最后总是返回零的函数。先从返回语句往回查，再把输出也当作必须保留的动作。每多保留一个动作，就追问它需要什么数、由谁决定执行。</p>
-<p><button id="map-36-5" class="plate" type="button" data-zoom aria-label="放大插图 · 返回值没用到 x，可以删掉判断吗"><img width="760" height="404" src="assets/images/36-walk-5.svg" alt="返回值没用到 x，可以删掉判断吗"><span><b>图 266</b>返回值没用到 x，可以删掉判断吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-36-5" class="plate" type="button" data-zoom aria-label="放大插图 · 返回值没用到 x，可以删掉判断吗"><img width="760" height="404" src="assets/images/36-walk-5.svg" alt="返回值没用到 x，可以删掉判断吗"><span><b>图 267</b>返回值没用到 x，可以删掉判断吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="36-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-36-5">收起讲解</button></div><ol id="notes-36-5">
 <li><strong>从返回语句开始</strong>　若只从返回值找来源，根本看不到条件 c 和参数 x。试着想一想，调用者还能通过什么发现程序变了。</li>
 <li><strong>加上可见的输出</strong>　函数除了交回零，还可能输出一行文字。只要有人能看到输出，就要单独从这条语句开始追查。</li>
@@ -467,7 +467,7 @@ opt -S -passes=adce unused.ll -o marked.ll</code></pre></div>
 <div class="walk" id="walk-36-deep-dead">
 <h3>沿保留关系找不到的一圈</h3>
 <p>把箭头从读者指向提供数据的定义。图中只画循环条件、常数返回和两条交换输入之间的关系。试着从每个需要保留的动作出发追查。</p>
-<p><button id="map-36-deep-dead" class="plate" type="button" data-zoom aria-label="放大插图 · 沿保留关系找不到的一圈"><img width="760" height="404" src="assets/images/36-walk-deep-dead.svg" alt="沿保留关系找不到的一圈"><span><b>图 267</b>沿保留关系找不到的一圈<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-36-deep-dead" class="plate" type="button" data-zoom aria-label="放大插图 · 沿保留关系找不到的一圈"><img width="760" height="404" src="assets/images/36-walk-deep-dead.svg" alt="沿保留关系找不到的一圈"><span><b>图 268</b>沿保留关系找不到的一圈<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="36-deep-dead"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-36-deep-dead">收起讲解</button></div><ol id="notes-36-deep-dead">
 <li><strong>检查各自的读者</strong>　每条交换指令都有一个读者。只找没人读的指令，两条都找不出来。</li>
 <li><strong>从返回开始</strong>　这里用直接返回六的变体。把返回当成必须保留的动作，它已经没有要继续查的数值名字。</li>

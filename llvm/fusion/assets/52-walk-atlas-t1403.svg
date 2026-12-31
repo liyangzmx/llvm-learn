@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v52-atlas-t1403p-title v52-atlas-t1403p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v52-atlas-t1403p-title">给每个字段固定一个槽，空洞从哪里来</title>
+<desc id="v52-atlas-t1403p-desc">先排 A、B，a 在 0，b、c 在 1、2。把 C 也放进来，a 在 0，d 在 3。让五个字段相遇，D 需要五个槽。验一次固定偏移，d 始终在起点加 12。数一数代价，三个空槽共 12 字节。</desc>
+<defs><marker id="v52-atlas-t1403p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v52-atlas-t1403p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="400">给每个字段固定一个槽，空洞从哪里来</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="200" y="18" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">字段槽号　从数据区起点算</text>
+<text x="92" y="53" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">0</text>
+<text x="158" y="53" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">1</text>
+<text x="224" y="53" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">2</text>
+<text x="290" y="53" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">3</text>
+<text x="356" y="53" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">4</text>
+<text x="26" y="91" dy=".34em" style="fill:#213748" font-size="19" text-anchor="middle" font-weight="400">A</text>
+<rect x="63" y="70" width="58" height="42" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="92" y="91" dy=".34em" style="fill:#213748" font-size="20" text-anchor="middle" font-weight="400">a</text>
+<text x="26" y="144" dy=".34em" style="fill:#213748" font-size="19" text-anchor="middle" font-weight="400">B</text>
+<path d="M63 123h58v42h-58Z" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<path d="M82 144L102 144" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="129" y="123" width="58" height="42" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="158" y="144" dy=".34em" style="fill:#213748" font-size="20" text-anchor="middle" font-weight="400">b</text>
+<rect x="195" y="123" width="58" height="42" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="224" y="144" dy=".34em" style="fill:#213748" font-size="20" text-anchor="middle" font-weight="400">c</text>
+<text x="26" y="197" dy=".34em" style="fill:#213748" font-size="19" text-anchor="middle" font-weight="400">C</text>
+<rect x="63" y="176" width="58" height="42" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="92" y="197" dy=".34em" style="fill:#213748" font-size="20" text-anchor="middle" font-weight="400">a</text>
+<path d="M129 176h58v42h-58Z" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<path d="M148 197L168 197" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M195 176h58v42h-58Z" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<path d="M214 197L234 197" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="261" y="176" width="58" height="42" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="290" y="197" dy=".34em" style="fill:#213748" font-size="20" text-anchor="middle" font-weight="400">d</text>
+<text x="26" y="250" dy=".34em" style="fill:#213748" font-size="19" text-anchor="middle" font-weight="400">D</text>
+<rect x="63" y="229" width="58" height="42" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="92" y="250" dy=".34em" style="fill:#213748" font-size="20" text-anchor="middle" font-weight="400">a</text>
+<rect x="129" y="229" width="58" height="42" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="158" y="250" dy=".34em" style="fill:#213748" font-size="20" text-anchor="middle" font-weight="400">b</text>
+<rect x="195" y="229" width="58" height="42" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="224" y="250" dy=".34em" style="fill:#213748" font-size="20" text-anchor="middle" font-weight="400">c</text>
+<rect x="261" y="229" width="58" height="42" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="290" y="250" dy=".34em" style="fill:#213748" font-size="20" text-anchor="middle" font-weight="400">d</text>
+<rect x="327" y="229" width="58" height="42" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="356" y="250" dy=".34em" style="fill:#213748" font-size="20" text-anchor="middle" font-weight="400">e</text>
+<path d="M8 280L392 280" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="200" y="307" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">B 空 1 格，C 空 2 格</text>
+</g>
+<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">先排 A、B</text>
+<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">a 在 0，b、c 在 1、2</text>
+<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">把 C 也放进来</text>
+<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">a 在 0，d 在 3</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">让五个字段相遇</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">D 需要五个槽</text>
+<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">验一次固定偏移</text>
+<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">d 始终在起点加 12</text>
+<rect x="443" y="325.6" width="303" height="62.400000000000006" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">5</text>
+<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">数一数代价</text>
+<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">三个空槽共 12 字节</text>
+</svg>

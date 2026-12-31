@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v58-atlas-d1156p-title v58-atlas-d1156p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v58-atlas-d1156p-title">三个语句，为什么只能拆成两组</title>
+<desc id="v58-atlas-d1156p-desc">只画本轮的箭头，S₁ 和 S₂ 都指向 S₃。加上下一轮的读取，S₃ 还要给下一轮 S₁ 供数。把互相可达的点合拢，S₂ → {S₁, S₃}。按组重排两轮，先得 6、8，再得 8、17。</desc>
+<defs><marker id="v58-atlas-d1156p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v58-atlas-d1156p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="400">三个语句，为什么只能拆成两组</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><path d="M240 62L148 62" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v58-atlas-d1156p-0)"/>
+<circle cx="270" cy="62" r="30" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="270" y="62" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">S₁</text>
+<circle cx="118" cy="62" r="30" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="118" y="62" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">S₃</text>
+<circle cx="30" cy="62" r="26" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="30" y="62" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">S₂</text>
+<path d="M56 62L88 62" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v58-atlas-d1156p-0)"/>
+<path d="M118 92V116Q118 124 126 124H262Q270 124 270 116V92" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#v58-atlas-d1156p-1)"/>
+<text x="194" y="147" dy=".34em" style="fill:#213748" font-size="15" text-anchor="middle" font-weight="400">跨到下一轮</text>
+<rect x="24" y="177" width="112" height="42" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="80" y="198" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">S₂</text>
+<path d="M136 198L224 198" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v58-atlas-d1156p-0)"/>
+<rect x="224" y="177" width="152" height="42" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="300" y="198" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">S₁、S₃</text>
+<text x="80" y="245" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">并行得 b</text>
+<text x="300" y="245" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">依次得 z</text>
+<path d="M180 228L180 321" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<rect x="22" y="274" width="52" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="48" y="292" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">6</text>
+<rect x="86" y="274" width="52" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="112" y="292" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">8</text>
+<rect x="218" y="274" width="60" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="248" y="292" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">8</text>
+<rect x="322" y="274" width="60" height="36" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="352" y="292" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">17</text>
+<path d="M278 292L322 292" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v58-atlas-d1156p-1)"/>
+</g>
+<path d="M466 107v234" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="107" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="107" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="96" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">只画本轮的箭头</text>
+<text x="495" y="118" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">S₁ 和 S₂ 都指向 S₃</text>
+<circle cx="466" cy="185" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="185" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="174" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">加上下一轮的读取</text>
+<text x="495" y="196" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">S₃ 还要给下一轮 S₁ 供数</text>
+<circle cx="466" cy="263" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="263" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="252" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">把互相可达的点合拢</text>
+<text x="495" y="274" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">S₂ → {S₁, S₃}</text>
+<rect x="443" y="304" width="303" height="74" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="341" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="341" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="330" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">按组重排两轮</text>
+<text x="495" y="352" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">先得 6、8，再得 8、17</text>
+</svg>

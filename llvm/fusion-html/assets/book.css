@@ -809,6 +809,10 @@ mark{background:var(--tint);color:var(--accent)}
 #stage .walk-player .demo-config{justify-content:flex-end;padding-block:1px}
 #stage .walk-player .demo-config:before{content:'逐步图解';margin-right:auto;color:var(--teal);font-size:14px;font-weight:660}
 @media print{
+ /* Keep the printed atlas on one text weight. Hundreds of per-page fallback
+    font subsets can exhaust Chromium's PDF renderer on macOS. */
+ .gallery,.gallery *{font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif!important;font-weight:400!important;font-optical-sizing:none}
+
  .walk-bar,.walk-index{display:none}
  .walk ol[hidden]{display:block!important}
  .trial,[data-solve],.one-answer{display:none}

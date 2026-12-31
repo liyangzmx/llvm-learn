@@ -111,7 +111,7 @@ z = v &gt; k</code></pre></div>
 <div class="walk" id="walk-37-1">
 <h3>只看数组非空，能提前求商吗</h3>
 <p>拿只含负二的一项数组，把分母 d 设为零。比较两份程序，第一份每轮先做除法，第二份只在元素为正时才做。沿控制边查看每一份程序本来是否需要算商。</p>
-<p><button id="map-37-1" class="plate" type="button" data-zoom aria-label="放大插图 · 只看数组非空，能提前求商吗"><img width="760" height="404" src="assets/images/37-walk-1.svg" alt="只看数组非空，能提前求商吗"><span><b>图 268</b>只看数组非空，能提前求商吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-37-1" class="plate" type="button" data-zoom aria-label="放大插图 · 只看数组非空，能提前求商吗"><img width="760" height="404" src="assets/images/37-walk-1.svg" alt="只看数组非空，能提前求商吗"><span><b>图 269</b>只看数组非空，能提前求商吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="37-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-37-1">收起讲解</button></div><ol id="notes-37-1">
 <li><strong>确认有元素</strong>　长度大于零，两份程序都要进入循环体。问题在于进入之后还有没有另一道条件能让程序绕开除法。</li>
 <li><strong>第一份先除</strong>　第一份把除法放在循环体的开头。即使数组里没有正数，第一轮也得先除，这个输入本来就会出错。</li>
@@ -141,7 +141,7 @@ z = v &gt; k</code></pre></div>
 <div class="walk" id="walk-37-deep-need">
 <h3>从第一次真用起保存那个商</h3>
 <p>把数组放在上排，下方每读一项就添一行记录。分母取二十五。看见阈值那一格是零时，先查 ready 再决定能不能拿它作比较。</p>
-<p><button id="map-37-deep-need" class="plate" type="button" data-zoom aria-label="放大插图 · 从第一次真用起保存那个商"><img width="760" height="404" src="assets/images/37-walk-deep-need.svg" alt="从第一次真用起保存那个商"><span><b>图 269</b>从第一次真用起保存那个商<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-37-deep-need" class="plate" type="button" data-zoom aria-label="放大插图 · 从第一次真用起保存那个商"><img width="760" height="404" src="assets/images/37-walk-deep-need.svg" alt="从第一次真用起保存那个商"><span><b>图 270</b>从第一次真用起保存那个商<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="37-deep-need"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-37-deep-need">收起讲解</button></div><ol id="notes-37-deep-need">
 <li><strong>读到负二</strong>　没有进入正数一支，标记与和都保持零。此时阈值那一格虽有初值，却没有比较的资格。</li>
 <li><strong>读到三</strong>　三为正，检查标记得知还未计算。用一百除以二十五，保存商再置位。三没有大于四。</li>
@@ -222,7 +222,7 @@ land.lhs.<span class="hljs-keyword">true</span>:
 </tbody>
 </table></div>
 <p>先假定循环条件是 i 小于 12。图中每一列是一轮测试，最右边专门留给不执行循环体的那一次。读完一行，再从上到下抽查一列。</p>
-<p><button id="fig-52" class="plate" type="button" data-zoom aria-label="放大插图 · 下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><img width="880" height="480" src="assets/images/37-stride.svg" alt="下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><span><b>图 270</b>循环每走一步，两条数列如何同时前进<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-52" class="plate" type="button" data-zoom aria-label="放大插图 · 下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><img width="880" height="480" src="assets/images/37-stride.svg" alt="下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><span><b>图 271</b>循环每走一步，两条数列如何同时前进<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>证明转换正确还要核对更新发生在读取之前还是之后。若第一轮先加 12 再使用，就会漏掉偏移 16。若存在 continue，所有回到循环头的路径都要恰好更新一次。</p>
 <h3>写出循环头的两条等式</h3>
 <p>让旧版仍按下标直接算偏移，新版单独维护 j。我们希望走到每次测试前，总能在两边的状态之间画出下面的对应关系。两边的 i 相等，新版的 j 等于这个 i 的四倍再加八。开始 i 为二，j 为十六，检查相等。若条件不成立，双方都不再访问。若条件成立，双方用同一个偏移完成相同的本轮操作。步进后 i 增三，四倍的新 i 比四倍的旧 i 多十二，j 恰好也增十二，对应关系恢复。由此不仅知道某几次取数相同，还知道退出时哪两个量应当配对。</p>
@@ -261,7 +261,7 @@ land.lhs.<span class="hljs-keyword">true</span>:
 <div class="walk" id="walk-37-deep-skip">
 <h3>一次跳过累加，两个偏移从此错开</h3>
 <p>故意让右列的更新跟随累加，左列每次步进都更新。比较同一个 i 所需的字节偏移，先看哪次更新漏掉，再看哪次使用出错。</p>
-<p><button id="map-37-deep-skip" class="plate" type="button" data-zoom aria-label="放大插图 · 一次跳过累加，两个偏移从此错开"><img width="760" height="404" src="assets/images/37-walk-deep-skip.svg" alt="一次跳过累加，两个偏移从此错开"><span><b>图 271</b>一次跳过累加，两个偏移从此错开<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-37-deep-skip" class="plate" type="button" data-zoom aria-label="放大插图 · 一次跳过累加，两个偏移从此错开"><img width="760" height="404" src="assets/images/37-walk-deep-skip.svg" alt="一次跳过累加，两个偏移从此错开"><span><b>图 272</b>一次跳过累加，两个偏移从此错开<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="37-deep-skip"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-37-deep-skip">收起讲解</button></div><ol id="notes-37-deep-skip">
 <li><strong>从二起步</strong>　以四乘二再加八作为初值。第一轮两边都把十六加到和里，都能正常步进。</li>
 <li><strong>遇到五</strong>　这次不做累加。左边继续按下标的步幅更新，右边放在累加之后的更新被一起跳过。</li>
@@ -341,7 +341,7 @@ land.lhs.<span class="hljs-keyword">true</span>:
 <div class="walk" id="walk-37-deep-reverse">
 <h3>上面向右走，下面向左走</h3>
 <p>上方数轴跟踪 i，下方数轴跟踪 j。两条数轴都从左向右增大。先看边界七对应六，再按同一轮的两个落点检查方向。</p>
-<p><button id="map-37-deep-reverse" class="plate" type="button" data-zoom aria-label="放大插图 · 上面向右走，下面向左走"><img width="760" height="404" src="assets/images/37-walk-deep-reverse.svg" alt="上面向右走，下面向左走"><span><b>图 272</b>上面向右走，下面向左走<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-37-deep-reverse" class="plate" type="button" data-zoom aria-label="放大插图 · 上面向右走，下面向左走"><img width="760" height="404" src="assets/images/37-walk-deep-reverse.svg" alt="上面向右走，下面向左走"><span><b>图 273</b>上面向右走，下面向左走<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="37-deep-reverse"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-37-deep-reverse">收起讲解</button></div><ol id="notes-37-deep-reverse">
 <li><strong>标出两个终点</strong>　七代入二十减去两倍下标得到六。这两个等号位置都不该进入循环体。</li>
 <li><strong>代入第一项</strong>　一在七的左侧，对应的十八却在六的右侧。这已经足以决定比较的方向。</li>
@@ -408,7 +408,7 @@ opt -passes=<span class="hljs-string">&#x27;mem2reg,print&lt;scalar-evolution&gt
 <div class="walk" id="walk-37-deep-past">
 <h3>把末次推进放到数组边界上</h3>
 <p>只放大最后一段。从偏移四十八开始，每一格代表四字节。实线框是对象中的字节，虚线一侧是越过对象的地方。</p>
-<p><button id="map-37-deep-past" class="plate" type="button" data-zoom aria-label="放大插图 · 把末次推进放到数组边界上"><img width="760" height="404" src="assets/images/37-walk-deep-past.svg" alt="把末次推进放到数组边界上"><span><b>图 273</b>把末次推进放到数组边界上<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-37-deep-past" class="plate" type="button" data-zoom aria-label="放大插图 · 把末次推进放到数组边界上"><img width="760" height="404" src="assets/images/37-walk-deep-past.svg" alt="把末次推进放到数组边界上"><span><b>图 274</b>把末次推进放到数组边界上<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="37-deep-past"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-37-deep-past">收起讲解</button></div><ol id="notes-37-deep-past">
 <li><strong>标出有效区域</strong>　对象有五十六字节，最后四字节从五十二开始。右侧的数只是偏移刻度。</li>
 <li><strong>做末次访问</strong>　一次四字节读取恰好用完剩余的四个位置，尚未碰到右边区域。</li>
@@ -457,7 +457,7 @@ if i &lt; n
 <div class="walk" id="walk-37-4">
 <h3>把五项工作两两成组</h3>
 <p>数组下标从零开始，长度是五。用一对相邻格子表示本轮要处理的两项，每次先检查还剩几项。最后剩下单独的一格时，看看为什么不能照常做满两项。</p>
-<p><button id="map-37-4" class="plate" type="button" data-zoom aria-label="放大插图 · 把五项工作两两成组"><img width="760" height="404" src="assets/images/37-walk-4.svg" alt="把五项工作两两成组"><span><b>图 274</b>把五项工作两两成组<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-37-4" class="plate" type="button" data-zoom aria-label="放大插图 · 把五项工作两两成组"><img width="760" height="404" src="assets/images/37-walk-4.svg" alt="把五项工作两两成组"><span><b>图 275</b>把五项工作两两成组<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="37-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-37-4">收起讲解</button></div><ol id="notes-37-4">
 <li><strong>先数剩余项</strong>　起初五个位置都没处理。剩余项数至少为二，本轮能安全地把下标零和一安排在同一轮里。</li>
 <li><strong>做第一对</strong>　仍然先做下标较小的那一项。两项都完成以后，下标加二，所以现在指着第三个位置。</li>

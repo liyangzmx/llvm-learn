@@ -21,10 +21,10 @@
     const frame=(x,y,w,h,r,bg,border='rule',stroke=1.4)=>{
       out+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c(bg)}" stroke="${c(border)}" stroke-width="${stroke}"/>\n`
     }
-    // Keep the static atlas to two font weights. Numerous embedded variable
+    // Keep the static atlas to a single weight. Numerous embedded variable
     // font instances can make Chromium fail to print the full collection.
     function text(x,y,value,size=16,color='ink',anchor='middle',weight=540,limit=0){
-      if(print)weight=value===title?600:400
+      if(print)weight=400
       const lines=String(value).split('\n')
       for(const [j,s] of lines.entries()){
         if(!s)continue

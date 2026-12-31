@@ -18,12 +18,13 @@ for(const group of chosen){
     const block=new RegExp('<!-- walk:'+group+':[^ ]+ -->\\n[\\s\\S]*?<!-- /walk -->\\n\\n','g')
     const original=source.replace(block,'')
     // Subsequent additions may follow an existing illustration in the same
-    // section. Preserve its position unless the lesson explicitly moves it.
+    // section. Use an anchor only on insertion. Later lessons can sit
+    // between the original anchor and this illustration.
     const slot=id=>'<!-- keep-walk:'+id+' -->\n'
     let md=source.replace(block,blockText=>{
       const id=blockText.split(' ')[1].split(':').pop()
       const item=lessons.find(l=>l.id===id)
-      return item&&!item.anchor?slot(id):''
+      return item?slot(id):''
     })
     for(const item of lessons.filter(f=>f.ch===ch)){
       const {id,title,lead,steps,sec,anchor}=item
@@ -32,7 +33,7 @@ for(const group of chosen){
       assert.ok(start>=0,'Missing section '+id)
       const next=md.indexOf('\n## ',start)+1
       const previous=md.indexOf(slot(id))
-      const at=anchor?md.indexOf(anchor,start):previous<0?next:previous
+      const at=previous>=0?previous:anchor?md.indexOf(anchor,start):next
       assert.ok(at>start&&at<=next&&md[at-1]==='\n','Missing insertion point '+id)
       const lines=steps.map(([label,value,note],i)=>(i+1)+'. **'+plain(label)+'**　'+plain(note)).join('\n')
       const addition='<!-- walk:'+group+':'+id+' -->\n\n### '+plain(title)+'\n\n'+plain(lead)+'\n\n!['+title+'](../assets/'+name+')\n\n'+lines+'\n\n<!-- /walk -->\n\n'
