@@ -30,6 +30,11 @@ async function main(){
           raw:document.querySelector('article')?.innerText.includes('$`'),
           images:all('article .plate img').length,answers:all('article details summary').length,
           demo:!!document.querySelector('#demo'),errors:all('.katex-error').length,
+          practices:all('.actions .lab-link').filter(a=>{
+            const target=document.getElementById(a.hash.slice(1))
+            return target&&!target.hidden&&target.getBoundingClientRect().height>0
+          }).length,
+          library:all('.practice-index .practice-links a').map(a=>a.getAttribute('href').split('#')[0]),
           walks:all('[data-watch]').length,
           related:all('article a[href]').filter(e=>/^\d\d\.html/.test(e.getAttribute('href'))).length,
           overflow:document.documentElement.scrollWidth-innerWidth
@@ -40,7 +45,9 @@ async function main(){
       if(result.ids.length!==ids.size)failures.push(f+' duplicate id')
       anchors.set(f,ids);links.push(...result.links)
       totals.math+=result.math.length;totals.figures+=result.images
+      if(f==='demos.html')assert.deepEqual(result.library.sort(),chapterFiles)
       if(chapterFiles.includes(f)){
+        assert.equal(result.practices,1,f+' practice')
         assert.equal(result.answers,1,f)
         assert.ok(result.related>=2,f+' cross-chapter links')
         const dir=fs.readdirSync(path.join(root,'../fusion')).find(x=>/^\d\d-/.test(x)

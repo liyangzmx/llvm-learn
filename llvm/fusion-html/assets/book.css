@@ -148,6 +148,7 @@ footer a:first-child{font-weight:650;margin-right:auto}
 .actions{gap:12px;margin-top:23px;flex-wrap:wrap}
 .actions>*{font-size:14px;min-height:40px}
 .demo-link{color:var(--accent)}
+.actions .lab-link{color:var(--teal);background:var(--panel)}
 .actions .demo-link{background:var(--tint);border:1px solid transparent}
 .local-mobile{padding:10px 16px}
 aside{padding:12px 6px}
@@ -646,6 +647,7 @@ mark{background:var(--tint);color:var(--accent)}
  .gallery-tools button,.actions>*{padding:6px 10px;font-size:14px}
  .reading{margin-top:16px}
  .actions{gap:7px}
+ .actions:has(.demo-link){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .chapter-head p{font-size:17px}
  .chapter-head h1{font-size:clamp(28px,6vw,33px)}
  .chapter-head h1 span{font-size:15px}
@@ -712,6 +714,7 @@ mark{background:var(--tint);color:var(--accent)}
 @media(max-width:374px){
  .tools [data-jump] span{display:none}
  .actions>*{padding:5px 7px;gap:4px}
+ .actions:not(:has(.demo-link))>*{flex:auto}
  .actions i{display:none}
  .demo-ctrl .buttons button,#stage .demo-ctrl .buttons button,.buttons select{padding-inline:5px}
  .dialog-head [data-fit]{padding-inline:6px}

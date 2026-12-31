@@ -202,7 +202,8 @@ function article(item){
   }).join('\n')
   if(demo)assert.ok(blocks.includes('id="demo"'),file)
   const crumb=chapter?`<a href="index.html#p${part.id}">${icon('back')}${part.num}　${part.title}</a>`:'<a href="index.html">← 阅读首页</a>'
-  const controls=chapter?`<div class="actions"><button data-deck>${icon('screen')}逐页放映</button>${demo?`<a href="#demo" class="demo-link">${icon('play')}交互演示</a>`:''}<button data-size aria-label="调节字号">字号 <b>A</b></button></div>`:''
+  if(chapter)assert.ok(lab,file+' needs a practice exercise')
+  const controls=chapter?`<div class="actions"><button data-deck>${icon('screen')}逐页放映</button><a class="lab-link" href="#${lab.id}">${icon('list')}动手练习</a>${demo?`<a href="#demo" class="demo-link">${icon('play')}交互演示</a>`:''}<button data-size aria-label="调节字号">字号 <b>A</b></button></div>`:''
   const side=meta.map(([key,label])=>`<a href="#${key}" class="${key==='demo'?'demo-link':''}">${esc(label)}</a>`).join('')
   const local=illustrations.filter(f=>f.walk&&f.chapter===id).map(f=>f.walk)
   const data=JSON.stringify(local.map(({id,title,steps,frames})=>({id,title,steps,frames}))).replaceAll('<','\\u003c')
@@ -288,7 +289,7 @@ const practiceLinks=parts.map(part=>{
   }).join('')
   return `<details><summary>${part.num}　${part.title}<span>${active.length} 项</span></summary><nav class="practice-links" aria-label="${part.num}">${items}</nav></details>`
 }).join('')
-const practices=`<section class="practice-index" id="practice"><h2>动手练习</h2><p>按篇选题，试着自己填一步。想看完整推演，可从<a href="guide.html#visit">递归计数器</a>开始。</p>${practiceLinks}</section>`
+const practices=`<section class="practice-index" id="practice"><h2>动手练习</h2><p>每章一题。选好输入后逐步作答，可以退回上一步。想把几章串起来，可从<a href="guide.html#visit">递归计数器</a>或<a href="guide.html#s8">拆边计数</a>开始。</p>${practiceLinks}</section>`
 write('demos.html',frame('互动演示',`<div class="wrap">${lead('互动演示','左右滑动或按方向键逐步推演，空格键控制播放，Esc 返回正文。也可以直接看<a href="#cases">多案例演示</a>或按篇查找<a href="#walks">逐步图解</a>。')}${practices}<h2 id="cases">多案例演示</h2><div class="tiles">${demoCards}</div>${library}</div>`,'demos'))
 const gallery=illustrations.map(i=>`<figure data-ch="${i.chapter}"><button type="button" data-zoom aria-label="放大 · ${i.title}"><img loading="lazy" src="${i.url}" alt="${esc(i.alt)}"></button><figcaption><a href="${specials[i.file]}#${i.anchor}">${i.chapter==='lab'?'实验':'第 '+Number(i.chapter)+' 章'}　${i.title} ${icon('next')}</a></figcaption></figure>`).join('\n')
 write('figures.html',frame('插图册',`<div class="wrap">${lead('插图册','点图放大查看，点图名回到对应段落。')}
