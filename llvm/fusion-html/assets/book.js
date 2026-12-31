@@ -230,11 +230,11 @@ search.onkeydown=e=>{
 
 
 // The projector has two tracks: the selected algorithm case or a full chapter.
-let presentation=null,player=null,lesson=null,restore=null,ownsFullscreen=false
+let presentation=null,player=null,lesson=null,restore=null,ownsFullscreen=false,stageRoute=''
 const button=(name,title,glyph,primary=false)=>`<button type="button" data-${name}${primary?' class="primary"':''}>${glyph?ic(glyph):''}${title}</button>`
 function project(title,controller,restoreView){
   player?.stop()
-  presentation=controller;restore=restoreView
+  presentation=controller;restore=restoreView;stageRoute=location.hash
   stage.innerHTML=`<div class="stage-top"><span>${esc(title)}</span><div class="stage-tools">${button('full','全屏','expand')}${button('quit','退出','x')}</div></div>`
   const full=$('[data-full]',stage)
   full.setAttribute('aria-label','全屏')
@@ -264,7 +264,7 @@ stage.addEventListener('close',()=>{
   if(ownsFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})
   player?.stop()
   restore?.();restore=null;presentation=null;stage.replaceChildren()
-  if(location.hash==='#play'){
+  if(stageRoute==='#play'&&location.hash==='#play'){
     location.replace('#demo')
     $('#demo')?.scrollIntoView({block:'start'})
   }
@@ -272,8 +272,10 @@ stage.addEventListener('close',()=>{
 const clamp=(x,n)=>Math.max(0,Math.min(x,n-1))
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const portrait=matchMedia('(max-width:600px) and (orientation:portrait)')
+// Use the taller plot on portrait tablets as well as phones.
+const tallPlot=matchMedia('(orientation:portrait) and (max-aspect-ratio: 4/5)')
 function drawing(step){
-  if(step.walk)return [window.drawSequence(step.walk,step.index,portrait.matches),step.note]
+  if(step.walk)return [window.drawSequence(step.walk,step.index,portrait.matches||tallPlot.matches),step.note]
   return portrait.matches&&step.portrait
     ? [step.portrait,step.portraitNote||step.note] : [step.html,step.note]
 }
@@ -291,7 +293,7 @@ document.addEventListener('click',e=>{
   if(control)sizeControl(control.closest('.demo'),control.getAttribute('aria-pressed')!=='true')
 })
 // Rotation changes only the drawing. Do not replay the algorithm or reset its case.
-portrait.addEventListener('change',()=>{
+for(const query of [portrait,tallPlot])query.addEventListener('change',()=>{
   player?.redraw()
   if(presentation!==player)presentation?.redraw()
 })
@@ -425,8 +427,7 @@ function mount(data,host,opener){
   show(0,false)
   if(opener){launch();return}
   player=controls
-  if(location.hash==='#play')launch()
-  window.addEventListener('hashchange',()=>{if(location.hash==='#play'&&!stage.open)launch()})
+
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){player?.stop();presentation?.stop?.()}
@@ -453,13 +454,24 @@ if($('#walk-data')){
       mount({title:w.title,intro:'',cases:[{label:'逐步图解',steps}]},host,start)
     }
   }
-  function openSequence(){
-    const id=location.hash.slice(6)
-    if(location.hash.startsWith('#play-')&&sequences.has(id))$('#walk-'+id+' [data-watch]').click()
-  }
-  window.addEventListener('hashchange',openSequence)
-  window.addEventListener('DOMContentLoaded',openSequence)
 }
+// A new deep link can point into the same chapter. Restore any previous
+// projector first, including the inline demo it might have borrowed.
+function followLink(){
+  const hash=location.hash
+  if(stage.open){
+    if(hash===stageRoute)return
+    stage.addEventListener('close',followLink,{once:true})
+    stage.close()
+    return
+  }
+  if(hash==='#play')$('#demo .present')?.click()
+  if(hash.startsWith('#play-')&&sequences.has(hash.slice(6))){
+    $('#walk-'+hash.slice(6)+' [data-watch]').click()
+  }
+}
+window.addEventListener('hashchange',followLink)
+window.addEventListener('DOMContentLoaded',followLink)
 function openDeck(){
   const slides=[], title=$('.chapter-head h1').innerText.replace('\n','　')
   let section=title,buf=[],length=0

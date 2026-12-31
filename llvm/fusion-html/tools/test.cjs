@@ -65,12 +65,15 @@ async function main(){
         })
         assert.ok(summary.works&&summary.total>3,f)
         totals.slides+=summary.total
+        assert.ok(result.walks>=2,f+' needs at least two illustrated sequences')
         totals.walks+=result.walks
         if(result.walks){
           for(let i=0;i<result.walks;i++){
             const n=await p.evaluate(i=>{
               const walk=document.querySelectorAll('article .walk')[i]
               const toggle=walk.querySelector('[data-notes]'),notes=walk.querySelector('ol')
+              const data=JSON.parse(document.querySelector('#walk-data').textContent).find(w=>'walk-'+w.id===walk.id)
+              if(walk.querySelector('img').alt!==data.title)throw Error(walk.id+' text alternative')
               toggle.click()
               if(!notes.offsetHeight)throw Error('Missing explanation')
               toggle.click()
@@ -80,6 +83,7 @@ async function main(){
               if(count!==notes.children.length)throw Error('Printed step count')
               for(let j=1;j<=count;j++){
                 if(!root.querySelector('svg [data-plot]')||+root.querySelector('input').value!==j)throw Error('Diagram step '+j)
+                if(root.querySelector('.step-caption>span').textContent!==data.steps[j-1][2])throw Error(walk.id+' wrong note')
                 if(j<count)root.querySelector('[data-next]').click()
               }
               root.querySelector('[data-prev]').click()
