@@ -29,7 +29,7 @@
     <div class="chapter-head"><a href="index.html#p6"><i data-i="back" aria-hidden="true"></i>第六篇　让程序运行得更快</a>
     <h1><span>第 38 章</span>指针、别名分析与内存依赖</h1>
     <p>两次访问会不会碰到同一片字节？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"38-2","title":"一次写入，为什么要保留两个旧目标","steps":[["画出原来的箭头","u 指向 y，v 指向 z","先区分存放指针的两个格子和整数本身。给 u 或 v 写入一个新地址，只会改变从这个格子出发的箭头。"],["假设 q 指向 u","写后 u 指 x，v 指 z","执行间接赋值时，沿 q 找到 u，把 x 的地址写进去。这一次没有碰 v，它必须仍能找到 z。"],["换成 q 指向 v","写后 u 指 y，v 指 x","从原图重新开始。这次沿 q 找到另一格 v，改的是第二支箭头。指向 y 的那支箭头现在不能擦掉。"],["把两种可能合并","u 可指 x 或 y","只看 u 这一列。第一种情况已经写进 x 的地址，第二种情况却还保留 y 的地址，两者都要记下。"],["核对 v 的结果","v 可指 z 或 x","v 也要保留没有被写到的那一种。不管实际走哪条路，只有一格改成指向 x，不能据此断言两格同时指向 x。"]],"frames":[[["text",173,23,"槽 u",17],["text",314,23,"槽 v",17],["text",60,65,"写入前",16],["box",142,65,44,37,"u",false],["arrow",165,65,186,65,false],["dot",208,65,20,"y",false],["box",283,65,44,37,"v",false],["arrow",306,65,327,65,false],["dot",349,65,20,"z",false]],[["text",173,23,"槽 u",17],["text",314,23,"槽 v",17],["text",60,65,"写入前",16],["box",142,65,44,37,"u",false],["arrow",165,65,186,65,false],["dot",208,65,20,"y",false],["box",283,65,44,37,"v",false],["arrow",306,65,327,65,false],["dot",349,65,20,"z",false],["text",60,126,"q 指向 u",16],["box",142,126,44,37,"u",true],["arrow",165,126,186,126,true],["dot",208,126,20,"x",true],["box",283,126,44,37,"v",false],["arrow",306,126,327,126,false],["dot",349,126,20,"z",false]],[["text",173,23,"槽 u",17],["text",314,23,"槽 v",17],["text",60,65,"写入前",16],["box",142,65,44,37,"u",false],["arrow",165,65,186,65,false],["dot",208,65,20,"y",false],["box",283,65,44,37,"v",false],["arrow",306,65,327,65,false],["dot",349,65,20,"z",false],["text",60,126,"q 指向 u",16],["box",142,126,44,37,"u",true],["arrow",165,126,186,126,true],["dot",208,126,20,"x",true],["box",283,126,44,37,"v",false],["arrow",306,126,327,126,false],["dot",349,126,20,"z",false],["text",60,187,"q 指向 v",16],["box",142,187,44,37,"u",false],["arrow",165,187,186,187,false],["dot",208,187,20,"y",false],["box",283,187,44,37,"v",true],["arrow",306,187,327,187,true],["dot",349,187,20,"x",true]],[["text",173,23,"槽 u",17],["text",314,23,"槽 v",17],["text",60,65,"写入前",16],["box",142,65,44,37,"u",false],["arrow",165,65,186,65,false],["dot",208,65,20,"y",false],["box",283,65,44,37,"v",false],["arrow",306,65,327,65,false],["dot",349,65,20,"z",false],["text",60,126,"q 指向 u",16],["box",142,126,44,37,"u",true],["arrow",165,126,186,126,true],["dot",208,126,20,"x",true],["box",283,126,44,37,"v",false],["arrow",306,126,327,126,false],["dot",349,126,20,"z",false],["text",60,187,"q 指向 v",16],["box",142,187,44,37,"u",false],["arrow",165,187,186,187,false],["dot",208,187,20,"y",false],["box",283,187,44,37,"v",true],["arrow",306,187,327,187,true],["dot",349,187,20,"x",true],["line",14,228,386,228,false,true],["text",60,275,"按列合并",16],["box",173,275,121,53,"x 或 y",true]],[["text",173,23,"槽 u",17],["text",314,23,"槽 v",17],["text",60,65,"写入前",16],["box",142,65,44,37,"u",false],["arrow",165,65,186,65,false],["dot",208,65,20,"y",false],["box",283,65,44,37,"v",false],["arrow",306,65,327,65,false],["dot",349,65,20,"z",false],["text",60,126,"q 指向 u",16],["box",142,126,44,37,"u",true],["arrow",165,126,186,126,true],["dot",208,126,20,"x",true],["box",283,126,44,37,"v",false],["arrow",306,126,327,126,false],["dot",349,126,20,"z",false],["text",60,187,"q 指向 v",16],["box",142,187,44,37,"u",false],["arrow",165,187,186,187,false],["dot",208,187,20,"y",false],["box",283,187,44,37,"v",true],["arrow",306,187,327,187,true],["dot",349,187,20,"x",true],["line",14,228,386,228,false,true],["text",60,275,"按列合并",16],["box",173,275,121,53,"x 或 y",false],["box",314,275,121,53,"z 或 x",true]]]},{"id":"38-4","title":"移动一次写入，看哪次读数变了","steps":[["先读原值","first = 3","沿 p 把三读出来，保存在 first 里。后来即使 x 再变化，这个已经抄出来的旧数也不会跟着改变。"],["再写再读","3 ≠ 9，返回 1","沿 q 把九写进同一个位置，第二次从 p 读就只能得到九。原来两次读数不同，所以比较返回一。"],["让写入抢先","9 与 9 相等，返回 0","重新令 x 为三，把写入挪到两次读取之前。第一次读取也拿到新值，失去了写入前的旧数。"],["把写入拖到最后","3 与 3 相等，返回 0","再从三开始，这次让第二次读抢在写入之前，两份读数都是旧值。虽然最后写进了九，比较结果仍然错了。"],["同时核对两种结果","x 都是 9，只有原序返回 1","正确的写入必须留在两次读取之间。只检查最终内存会让两种错误都过关，返回值才能揭示这两处依赖。"]],"frames":[[["text",200,21,"每一行重新令 x = 3",16,"muted"],["text",17,51,"原来的顺序",15,"teal","start"],["box",56,85,81,41,"读 3",false]],[["text",200,21,"每一行重新令 x = 3",16,"muted"],["text",17,51,"原来的顺序",15,"teal","start"],["box",56,85,81,41,"读 3",false],["arrow",98,85,118,85],["box",160,85,81,41,"写 9",true],["arrow",202,85,222,85],["box",264,85,81,41,"读 9",false],["text",350,85,"返回 1",16,"teal"]],[["text",200,21,"每一行重新令 x = 3",16,"muted"],["text",17,51,"原来的顺序",15,"teal","start"],["box",56,85,81,41,"读 3",false],["arrow",98,85,118,85],["box",160,85,81,41,"写 9",true],["arrow",202,85,222,85],["box",264,85,81,41,"读 9",false],["text",350,85,"返回 1",16,"teal"],["text",17,136,"写入提前",15,"accent","start"],["box",56,170,81,41,"写 9",true],["arrow",98,170,118,170],["box",160,170,81,41,"读 9",false],["arrow",202,170,222,170],["box",264,170,81,41,"读 9",false],["text",350,170,"返回 0",16,"accent"]],[["text",200,21,"每一行重新令 x = 3",16,"muted"],["text",17,51,"原来的顺序",15,"teal","start"],["box",56,85,81,41,"读 3",false],["arrow",98,85,118,85],["box",160,85,81,41,"写 9",true],["arrow",202,85,222,85],["box",264,85,81,41,"读 9",false],["text",350,85,"返回 1",16,"teal"],["text",17,136,"写入提前",15,"accent","start"],["box",56,170,81,41,"写 9",true],["arrow",98,170,118,170],["box",160,170,81,41,"读 9",false],["arrow",202,170,222,170],["box",264,170,81,41,"读 9",false],["text",350,170,"返回 0",16,"accent"],["text",17,221,"写入推后",15,"accent","start"],["box",56,255,81,41,"读 3",false],["arrow",98,255,118,255],["box",160,255,81,41,"读 3",false],["arrow",202,255,222,255],["box",264,255,81,41,"写 9",true],["text",350,255,"返回 0",16,"accent"]],[["text",200,21,"每一行重新令 x = 3",16,"muted"],["text",17,51,"原来的顺序",15,"teal","start"],["box",56,85,81,41,"读 3",false],["arrow",98,85,118,85],["box",160,85,81,41,"写 9",true],["arrow",202,85,222,85],["box",264,85,81,41,"读 9",false],["text",350,85,"返回 1",16,"teal"],["text",17,136,"写入提前",15,"accent","start"],["box",56,170,81,41,"写 9",true],["arrow",98,170,118,170],["box",160,170,81,41,"读 9",false],["arrow",202,170,222,170],["box",264,170,81,41,"读 9",false],["text",350,170,"返回 0",16,"accent"],["text",17,221,"写入推后",15,"accent","start"],["box",56,255,81,41,"读 3",false],["arrow",98,255,118,255],["box",160,255,81,41,"读 3",false],["arrow",202,255,222,255],["box",264,255,81,41,"写 9",true],["text",350,255,"返回 0",16,"accent"],["text",200,311,"三种顺序最后都留下 x = 9",17,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-38-2"><i data-i="list" aria-hidden="true"></i>一次写入，为什么要保留两个旧目标</a><a href="#walk-38-4"><i data-i="list" aria-hidden="true"></i>移动一次写入，看哪次读数变了</a></details>
+    <script id="walk-data" type="application/json">[{"id":"38-deep-byte","title":"四字节的答案由哪两次写入提供","steps":[["给每格编号","原来开头是 10 到 40","零到七标的是数组下标，第二行才是字节里的数。先把前四格记在 old 中。"],["落下四次写","改动下标 2 到 5","从原先的三十开始覆盖。九十和九十一写进本次读取会用的格子，后两项在读取范围以外。"],["先抄下标 0 和 1","沿用 10 和 20","写入从第二号格才开始。前两个字节能从旧状态直接得到，数值仍是十、二十。"],["再抄下标 2 和 3","取新数 90 和 91","这两个位置的来源已经换成最近的写。沿同一列查，不能把旧数三十和四十直接抄下来。"],["合成所需四项","结果 10、20、90、91","读取到下标三就结束。照搬旧的四项、或照搬最近写的四项，都无法得到这一行。"]],"frames":[[["text",32,20,0,16,"muted"],["box",32,63,42,40,10,true,17],["text",80,20,1,16,"muted"],["box",80,63,42,40,20,true,17],["text",128,20,2,16,"muted"],["box",128,63,42,40,30,true,17],["text",176,20,3,16,"muted"],["box",176,63,42,40,40,true,17],["text",224,20,4,16,"muted"],["box",224,63,42,40,50,false,17],["text",272,20,5,16,"muted"],["box",272,63,42,40,60,false,17],["text",320,20,6,16,"muted"],["box",320,63,42,40,70,false,17],["text",368,20,7,16,"muted"],["box",368,63,42,40,80,false,17],["line",201,186,201,254,false,true],["box",200,298,320,44,"记下前四项",true,17]],[["text",32,20,0,16,"muted"],["box",32,63,42,40,10,false,17],["text",80,20,1,16,"muted"],["box",80,63,42,40,20,false,17],["text",128,20,2,16,"muted"],["box",128,63,42,40,30,false,17],["box",128,136,42,40,90,true,17],["text",176,20,3,16,"muted"],["box",176,63,42,40,40,false,17],["box",176,136,42,40,91,true,17],["text",224,20,4,16,"muted"],["box",224,63,42,40,50,false,17],["box",224,136,42,40,92,true,17],["text",272,20,5,16,"muted"],["box",272,63,42,40,60,false,17],["box",272,136,42,40,93,true,17],["text",320,20,6,16,"muted"],["box",320,63,42,40,70,false,17],["text",368,20,7,16,"muted"],["box",368,63,42,40,80,false,17],["line",201,186,201,254,false,true],["box",200,298,320,44,"从下标二开始覆盖",true,17]],[["text",32,20,0,16,"muted"],["box",32,63,42,40,10,false,17],["arrow",32,85,32,204,true],["box",32,227,42,40,10,true,17],["text",80,20,1,16,"muted"],["box",80,63,42,40,20,false,17],["arrow",80,85,80,204,true],["box",80,227,42,40,20,true,17],["text",128,20,2,16,"muted"],["box",128,63,42,40,30,false,17],["box",128,136,42,40,90,false,17],["text",176,20,3,16,"muted"],["box",176,63,42,40,40,false,17],["box",176,136,42,40,91,false,17],["text",224,20,4,16,"muted"],["box",224,63,42,40,50,false,17],["box",224,136,42,40,92,false,17],["text",272,20,5,16,"muted"],["box",272,63,42,40,60,false,17],["box",272,136,42,40,93,false,17],["text",320,20,6,16,"muted"],["box",320,63,42,40,70,false,17],["text",368,20,7,16,"muted"],["box",368,63,42,40,80,false,17],["line",201,186,201,254,false,true],["text",286,227,"这边不读",16,"muted"],["box",200,298,320,44,"前两项来自最初的内容",true,17]],[["text",32,20,0,16,"muted"],["box",32,63,42,40,10,false,17],["arrow",32,85,32,204,false],["box",32,227,42,40,10,false,17],["text",80,20,1,16,"muted"],["box",80,63,42,40,20,false,17],["arrow",80,85,80,204,false],["box",80,227,42,40,20,false,17],["text",128,20,2,16,"muted"],["box",128,63,42,40,30,false,17],["box",128,136,42,40,90,false,17],["arrow",128,158,128,204,true],["box",128,227,42,40,90,true,17],["text",176,20,3,16,"muted"],["box",176,63,42,40,40,false,17],["box",176,136,42,40,91,false,17],["arrow",176,158,176,204,true],["box",176,227,42,40,91,true,17],["text",224,20,4,16,"muted"],["box",224,63,42,40,50,false,17],["box",224,136,42,40,92,false,17],["text",272,20,5,16,"muted"],["box",272,63,42,40,60,false,17],["box",272,136,42,40,93,false,17],["text",320,20,6,16,"muted"],["box",320,63,42,40,70,false,17],["text",368,20,7,16,"muted"],["box",368,63,42,40,80,false,17],["line",201,186,201,254,false,true],["text",286,227,"这边不读",16,"muted"],["box",200,298,320,44,"后两项来自新写入",true,17]],[["text",32,20,0,16,"muted"],["box",32,63,42,40,10,false,17],["arrow",32,85,32,204,false],["box",32,227,42,40,10,true,17],["text",80,20,1,16,"muted"],["box",80,63,42,40,20,false,17],["arrow",80,85,80,204,false],["box",80,227,42,40,20,true,17],["text",128,20,2,16,"muted"],["box",128,63,42,40,30,false,17],["box",128,136,42,40,90,false,17],["arrow",128,158,128,204,false],["box",128,227,42,40,90,true,17],["text",176,20,3,16,"muted"],["box",176,63,42,40,40,false,17],["box",176,136,42,40,91,false,17],["arrow",176,158,176,204,false],["box",176,227,42,40,91,true,17],["text",224,20,4,16,"muted"],["box",224,63,42,40,50,false,17],["box",224,136,42,40,92,false,17],["text",272,20,5,16,"muted"],["box",272,63,42,40,60,false,17],["box",272,136,42,40,93,false,17],["text",320,20,6,16,"muted"],["box",320,63,42,40,70,false,17],["text",368,20,7,16,"muted"],["box",368,63,42,40,80,false,17],["line",201,186,201,254,false,true],["text",286,227,"这边不读",16,"muted"],["box",200,298,320,44,"10，20，90，91",true,17]]]},{"id":"38-2","title":"一次写入，为什么要保留两个旧目标","steps":[["画出原来的箭头","u 指向 y，v 指向 z","先区分存放指针的两个格子和整数本身。给 u 或 v 写入一个新地址，只会改变从这个格子出发的箭头。"],["假设 q 指向 u","写后 u 指 x，v 指 z","执行间接赋值时，沿 q 找到 u，把 x 的地址写进去。这一次没有碰 v，它必须仍能找到 z。"],["换成 q 指向 v","写后 u 指 y，v 指 x","从原图重新开始。这次沿 q 找到另一格 v，改的是第二支箭头。指向 y 的那支箭头现在不能擦掉。"],["把两种可能合并","u 可指 x 或 y","只看 u 这一列。第一种情况已经写进 x 的地址，第二种情况却还保留 y 的地址，两者都要记下。"],["核对 v 的结果","v 可指 z 或 x","v 也要保留没有被写到的那一种。不管实际走哪条路，只有一格改成指向 x，不能据此断言两格同时指向 x。"]],"frames":[[["text",173,23,"槽 u",17],["text",314,23,"槽 v",17],["text",60,65,"写入前",16],["box",142,65,44,37,"u",false],["arrow",165,65,186,65,false],["dot",208,65,20,"y",false],["box",283,65,44,37,"v",false],["arrow",306,65,327,65,false],["dot",349,65,20,"z",false]],[["text",173,23,"槽 u",17],["text",314,23,"槽 v",17],["text",60,65,"写入前",16],["box",142,65,44,37,"u",false],["arrow",165,65,186,65,false],["dot",208,65,20,"y",false],["box",283,65,44,37,"v",false],["arrow",306,65,327,65,false],["dot",349,65,20,"z",false],["text",60,126,"q 指向 u",16],["box",142,126,44,37,"u",true],["arrow",165,126,186,126,true],["dot",208,126,20,"x",true],["box",283,126,44,37,"v",false],["arrow",306,126,327,126,false],["dot",349,126,20,"z",false]],[["text",173,23,"槽 u",17],["text",314,23,"槽 v",17],["text",60,65,"写入前",16],["box",142,65,44,37,"u",false],["arrow",165,65,186,65,false],["dot",208,65,20,"y",false],["box",283,65,44,37,"v",false],["arrow",306,65,327,65,false],["dot",349,65,20,"z",false],["text",60,126,"q 指向 u",16],["box",142,126,44,37,"u",true],["arrow",165,126,186,126,true],["dot",208,126,20,"x",true],["box",283,126,44,37,"v",false],["arrow",306,126,327,126,false],["dot",349,126,20,"z",false],["text",60,187,"q 指向 v",16],["box",142,187,44,37,"u",false],["arrow",165,187,186,187,false],["dot",208,187,20,"y",false],["box",283,187,44,37,"v",true],["arrow",306,187,327,187,true],["dot",349,187,20,"x",true]],[["text",173,23,"槽 u",17],["text",314,23,"槽 v",17],["text",60,65,"写入前",16],["box",142,65,44,37,"u",false],["arrow",165,65,186,65,false],["dot",208,65,20,"y",false],["box",283,65,44,37,"v",false],["arrow",306,65,327,65,false],["dot",349,65,20,"z",false],["text",60,126,"q 指向 u",16],["box",142,126,44,37,"u",true],["arrow",165,126,186,126,true],["dot",208,126,20,"x",true],["box",283,126,44,37,"v",false],["arrow",306,126,327,126,false],["dot",349,126,20,"z",false],["text",60,187,"q 指向 v",16],["box",142,187,44,37,"u",false],["arrow",165,187,186,187,false],["dot",208,187,20,"y",false],["box",283,187,44,37,"v",true],["arrow",306,187,327,187,true],["dot",349,187,20,"x",true],["line",14,228,386,228,false,true],["text",60,275,"按列合并",16],["box",173,275,121,53,"x 或 y",true]],[["text",173,23,"槽 u",17],["text",314,23,"槽 v",17],["text",60,65,"写入前",16],["box",142,65,44,37,"u",false],["arrow",165,65,186,65,false],["dot",208,65,20,"y",false],["box",283,65,44,37,"v",false],["arrow",306,65,327,65,false],["dot",349,65,20,"z",false],["text",60,126,"q 指向 u",16],["box",142,126,44,37,"u",true],["arrow",165,126,186,126,true],["dot",208,126,20,"x",true],["box",283,126,44,37,"v",false],["arrow",306,126,327,126,false],["dot",349,126,20,"z",false],["text",60,187,"q 指向 v",16],["box",142,187,44,37,"u",false],["arrow",165,187,186,187,false],["dot",208,187,20,"y",false],["box",283,187,44,37,"v",true],["arrow",306,187,327,187,true],["dot",349,187,20,"x",true],["line",14,228,386,228,false,true],["text",60,275,"按列合并",16],["box",173,275,121,53,"x 或 y",false],["box",314,275,121,53,"z 或 x",true]]]},{"id":"38-deep-slots","title":"把两个槽合成一格，会忘掉什么","steps":[["分别初始化","第零项 Y，第一项 Z","两个槽各自保存一个指针。初始的第一项指向 Z，记住它是后面要核对的答案。"],["省掉下标","S 收齐 Y 和 Z","右侧只剩一个槽编号，里头两种目标的原有位置已经分不出来。"],["给第零项写 X","左边只覆盖 S0","左边可以确定这次完整覆盖 S0。右边也知道写到了 S，却不能说 S 代表的所有槽都写过。"],["右边保留旧目标","S 现在有 X、Y、Z","加入这次确定写入的新地址 X。若同时擦掉 Y、Z，还是指向 Z 的第一项就无处登记了。"],["读第一项","确切答案 Z 仍在内","左边沿 S1 取出 Z。右边也有 Z，代价是还会多报两个候选。"]],"frames":[[["line",180,15,180,325,false,true],["text",89,28,"逐项记录",16],["text",288,28,"合并记录",16],["box",89,94,137,48,"S0   Y",true,18],["box",89,178,137,48,"S1   Z",true,18]],[["line",180,15,180,325,false,true],["text",89,28,"逐项记录",16],["text",288,28,"合并记录",16],["box",89,94,137,48,"S0   Y",false,18],["box",89,178,137,48,"S1   Z",false,18],["box",289,137,180,63,"S   { Y, Z }",true,17]],[["line",180,15,180,325,false,true],["text",89,28,"逐项记录",16],["text",288,28,"合并记录",16],["box",89,94,137,48,"S0   X",true,18],["box",89,178,137,48,"S1   Z",false,18],["box",289,137,180,63,"S   { Y, Z }",false,17],["text",287,75,"待写入 X",17,"accent"]],[["line",180,15,180,325,false,true],["text",89,28,"逐项记录",16],["text",288,28,"合并记录",16],["box",89,94,137,48,"S0   X",false,18],["box",89,178,137,48,"S1   Z",false,18],["box",289,137,180,63,"S   { X, Y, Z }",true,17]],[["line",180,15,180,325,false,true],["text",89,28,"逐项记录",16],["text",288,28,"合并记录",16],["box",89,94,137,48,"S0   X",false,18],["box",89,178,137,48,"S1   Z",true,18],["box",289,137,180,63,"S   { X, Y, Z }",false,17],["arrow",89,204,89,256,true],["arrow",289,171,289,256,true],["box",89,281,137,45,"读到 Z",true],["box",289,281,177,45,"含 Z，多 X、Y",true]]]},{"id":"38-deep-watch","title":"q 的名单没变，r 为何还会增加","steps":[["先看最后的读","没有可以去查的槽","目前只知道 r 将从 q 指向的地方读取。分析尚未收到目标，要等 q 的消息。"],["发现 V","开始等 V 的内容","发现 q 可以指向 V 时，先查 V 已有的内容，同时记住未来 V 有新目标也要交给 r。"],["经 p 再发现 U","现在要等两个槽","p 把 U 交给 q，读规则要再接一条从 U 到 r 的边。先前接好的 V 仍然有用。"],["V 装入 Y","r 先收到 Y","q 指向的槽没有变。V 自己的内容更新了，沿着刚建立的关系，把 Y 添给 r。"],["U 装入 X","r 收齐 X 和 Y","再从另一个槽收到 X。即使 q 从第三步起一直没有增加目标，最后两次通知仍必不可少。"]],"frames":[[["box",200,42,196,49,"q   ∅",true,18],["box",200,289,195,48,"r   ∅",true,18]],[["box",200,42,196,49,"q   { V }",true,18],["arrow",238,69,310,142,true,true],["box",310,169,135,50,"V   ∅",true,18],["arrow",310,196,238,262,false],["box",200,289,195,48,"r   ∅",false,18]],[["box",200,42,196,49,"q   { U, V }",true,18],["arrow",238,69,310,142,false,true],["box",310,169,135,50,"V   ∅",false,18],["arrow",310,196,238,262,false],["arrow",162,69,90,142,true,true],["box",90,169,135,50,"U   ∅",true,18],["arrow",90,196,162,262,false],["box",200,289,195,48,"r   ∅",false,18]],[["box",200,42,196,49,"q   { U, V }",false,18],["arrow",238,69,310,142,false,true],["box",310,169,135,50,"V   Y",true,18],["arrow",310,196,238,262,true],["arrow",162,69,90,142,false,true],["box",90,169,135,50,"U   ∅",false,18],["arrow",90,196,162,262,false],["box",200,289,195,48,"r   { Y }",true,18]],[["box",200,42,196,49,"q   { U, V }",false,18],["arrow",238,69,310,142,false,true],["box",310,169,135,50,"V   Y",false,18],["arrow",310,196,238,262,false],["arrow",162,69,90,142,false,true],["box",90,169,135,50,"U   X",true,18],["arrow",90,196,162,262,true],["box",200,289,195,48,"r   { X, Y }",true,18]]]},{"id":"38-deep-memory","title":"从汇合点找回 x 的最近写入","steps":[["共同的起点","M1 把 3 写进 x","进入分支以前，x 已经有可靠来源。左右两份后继内存都以这个版本为起点。"],["分别写入","左改 y，右改 x","在两条边上各走一次，给两次写编号 M2 和 M3。没有一条执行会先后经过两处。"],["汇合后读 x","先看 M4 的两个输入","M4 代表沿不同路径带来的状态。先固定查询对象 x，不能一见最近的数就拿走。"],["从左路回查","跳过 M2，回到 M1","M2 改动的 y 与 x 独立，查 x 时可以继续往前，到 M1 才找到值三。"],["从右路回查","M3 直接提供 9","这次遇到对 x 的完整写入，不可再穿过去拿三。按实际来路选左三、右九。"]],"frames":[[["box",200,33,166,44,"M1   x = 3",true,18]],[["box",200,33,166,44,"M1   x = 3",false,18],["arrow",166,58,109,104,true],["box",109,128,145,43,"M2   y = 8",true,17],["arrow",234,58,291,104,true],["box",291,128,145,43,"M3   x = 9",true,17]],[["box",200,33,166,44,"M1   x = 3",false,18],["arrow",166,58,109,104,false],["box",109,128,145,43,"M2   y = 8",false,17],["arrow",109,152,166,199,true],["arrow",234,58,291,104,false],["box",291,128,145,43,"M3   x = 9",false,17],["arrow",291,152,234,199,true],["box",200,223,163,44,"M4  后读 x",true,18]],[["box",200,33,166,44,"M1   x = 3",true,18],["arrow",166,58,109,104,false],["box",109,128,145,43,"M2   y = 8",false,17],["arrow",109,152,166,199,false],["arrow",234,58,291,104,false],["box",291,128,145,43,"M3   x = 9",false,17],["arrow",291,152,234,199,false],["box",200,223,163,44,"M4  后读 x",false,18],["path","M114 223H16V33H114",true,true],["box",107,297,153,45,"左路取 3",true,17]],[["box",200,33,166,44,"M1   x = 3",false,18],["arrow",166,58,109,104,false],["box",109,128,145,43,"M2   y = 8",0,17],["arrow",109,152,166,199,false],["arrow",234,58,291,104,false],["box",291,128,145,43,"M3   x = 9",1,17],["arrow",291,152,234,199,false],["box",200,223,163,44,"M4  后读 x",false,18],["path","M114 223H16V33H114",false,true],["box",107,297,153,45,"左路取 3",false,17],["path","M286 223H385V128H367",true,true],["box",293,297,153,45,"右路取 9",true,17]]]},{"id":"38-4","title":"移动一次写入，看哪次读数变了","steps":[["先读原值","first = 3","沿 p 把三读出来，保存在 first 里。后来即使 x 再变化，这个已经抄出来的旧数也不会跟着改变。"],["再写再读","3 ≠ 9，返回 1","沿 q 把九写进同一个位置，第二次从 p 读就只能得到九。原来两次读数不同，所以比较返回一。"],["让写入抢先","9 与 9 相等，返回 0","重新令 x 为三，把写入挪到两次读取之前。第一次读取也拿到新值，失去了写入前的旧数。"],["把写入拖到最后","3 与 3 相等，返回 0","再从三开始，这次让第二次读抢在写入之前，两份读数都是旧值。虽然最后写进了九，比较结果仍然错了。"],["同时核对两种结果","x 都是 9，只有原序返回 1","正确的写入必须留在两次读取之间。只检查最终内存会让两种错误都过关，返回值才能揭示这两处依赖。"]],"frames":[[["text",200,21,"每一行重新令 x = 3",16,"muted"],["text",17,51,"原来的顺序",15,"teal","start"],["box",56,85,81,41,"读 3",false]],[["text",200,21,"每一行重新令 x = 3",16,"muted"],["text",17,51,"原来的顺序",15,"teal","start"],["box",56,85,81,41,"读 3",false],["arrow",98,85,118,85],["box",160,85,81,41,"写 9",true],["arrow",202,85,222,85],["box",264,85,81,41,"读 9",false],["text",350,85,"返回 1",16,"teal"]],[["text",200,21,"每一行重新令 x = 3",16,"muted"],["text",17,51,"原来的顺序",15,"teal","start"],["box",56,85,81,41,"读 3",false],["arrow",98,85,118,85],["box",160,85,81,41,"写 9",true],["arrow",202,85,222,85],["box",264,85,81,41,"读 9",false],["text",350,85,"返回 1",16,"teal"],["text",17,136,"写入提前",15,"accent","start"],["box",56,170,81,41,"写 9",true],["arrow",98,170,118,170],["box",160,170,81,41,"读 9",false],["arrow",202,170,222,170],["box",264,170,81,41,"读 9",false],["text",350,170,"返回 0",16,"accent"]],[["text",200,21,"每一行重新令 x = 3",16,"muted"],["text",17,51,"原来的顺序",15,"teal","start"],["box",56,85,81,41,"读 3",false],["arrow",98,85,118,85],["box",160,85,81,41,"写 9",true],["arrow",202,85,222,85],["box",264,85,81,41,"读 9",false],["text",350,85,"返回 1",16,"teal"],["text",17,136,"写入提前",15,"accent","start"],["box",56,170,81,41,"写 9",true],["arrow",98,170,118,170],["box",160,170,81,41,"读 9",false],["arrow",202,170,222,170],["box",264,170,81,41,"读 9",false],["text",350,170,"返回 0",16,"accent"],["text",17,221,"写入推后",15,"accent","start"],["box",56,255,81,41,"读 3",false],["arrow",98,255,118,255],["box",160,255,81,41,"读 3",false],["arrow",202,255,222,255],["box",264,255,81,41,"写 9",true],["text",350,255,"返回 0",16,"accent"]],[["text",200,21,"每一行重新令 x = 3",16,"muted"],["text",17,51,"原来的顺序",15,"teal","start"],["box",56,85,81,41,"读 3",false],["arrow",98,85,118,85],["box",160,85,81,41,"写 9",true],["arrow",202,85,222,85],["box",264,85,81,41,"读 9",false],["text",350,85,"返回 1",16,"teal"],["text",17,136,"写入提前",15,"accent","start"],["box",56,170,81,41,"写 9",true],["arrow",98,170,118,170],["box",160,170,81,41,"读 9",false],["arrow",202,170,222,170],["box",264,170,81,41,"读 9",false],["text",350,170,"返回 0",16,"accent"],["text",17,221,"写入推后",15,"accent","start"],["box",56,255,81,41,"读 3",false],["arrow",98,255,118,255],["box",160,255,81,41,"读 3",false],["arrow",202,255,222,255],["box",264,255,81,41,"写 9",true],["text",350,255,"返回 0",16,"accent"],["text",200,311,"三种顺序最后都留下 x = 9",17,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-38-deep-byte"><i data-i="list" aria-hidden="true"></i>四字节的答案由哪两次写入提供</a><a href="#walk-38-2"><i data-i="list" aria-hidden="true"></i>一次写入，为什么要保留两个旧目标</a><a href="#walk-38-deep-slots"><i data-i="list" aria-hidden="true"></i>把两个槽合成一格，会忘掉什么</a><a href="#walk-38-deep-watch"><i data-i="list" aria-hidden="true"></i>q 的名单没变，r 为何还会增加</a><a href="#walk-38-deep-memory"><i data-i="list" aria-hidden="true"></i>从汇合点找回 x 的最近写入</a><a href="#walk-38-4"><i data-i="list" aria-hidden="true"></i>移动一次写入，看哪次读数变了</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">38.1 先画字节范围</a><a href="#overlap" class="">试一试 · 圈出被写入覆盖的字节</a><a href="#s2" class="">38.2 从赋值推算可能指向哪里</a><a href="#s3" class="">38.3 把指针再往下解一层</a><a href="#s4" class="">38.4 把别名结果变成指令顺序</a><a href="#s5" class="">38.5 练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>把下面的 C 函数放在纸上，先不要运行。假定 p、q 都是有效的普通 int 指针，没有并发修改。</p>
@@ -71,7 +71,7 @@
 </tbody>
 </table></div>
 <p>图里画的是写入刚刚完成时的状态。现在顺着 p 的箭头再读一次，把结果和写入前的 3 比一比。</p>
-<p><button id="fig-53" class="plate" type="button" data-zoom aria-label="放大插图 · p 和 q 各指一个对象时，写 q 不会改变 p 所读的 3。两者都指向 x 时，第二次读 p 获得 9。"><img width="880" height="484" src="assets/images/38-alias.svg" alt="p 和 q 各指一个对象时，写 q 不会改变 p 所读的 3。两者都指向 x 时，第二次读 p 获得 9。"><span><b>图 271</b>两次读取之间，写入的是哪个对象<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-53" class="plate" type="button" data-zoom aria-label="放大插图 · p 和 q 各指一个对象时，写 q 不会改变 p 所读的 3。两者都指向 x 时，第二次读 p 获得 9。"><img width="880" height="484" src="assets/images/38-alias.svg" alt="p 和 q 各指一个对象时，写 q 不会改变 p 所读的 3。两者都指向 x 时，第二次读 p 获得 9。"><span><b>图 275</b>两次读取之间，写入的是哪个对象<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>指针值可以不变，指向位置的<strong>内容版本</strong>却发生变化。若我们不能证明两次访问互不影响，就要让这次写保留在第二次读的依赖关系中。</p>
 </section>
 <section id="s1" data-label="38.1 先画字节范围"><h2>38.1 先画字节范围</h2>
@@ -111,8 +111,87 @@
 </tbody>
 </table></div>
 <p>把区间的左右端点先落到刻度上，再涂满它们之间的方格。这样能区分接触同一个边界和读写同一个字节。</p>
-<p><button id="fig-54" class="plate" type="button" data-zoom aria-label="放大插图 · 一个访问从偏移 0 读四字节，与从偏移 4 开始的四字节访问首尾相接。若后者改从偏移 2 开始，两者重叠字节 2、3。"><img width="880" height="520" src="assets/images/38-bytes.svg" alt="一个访问从偏移 0 读四字节，与从偏移 4 开始的四字节访问首尾相接。若后者改从偏移 2 开始，两者重叠字节 2、3。"><span><b>图 272</b>两个起点不同，仍可能覆盖同一字节<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-54" class="plate" type="button" data-zoom aria-label="放大插图 · 一个访问从偏移 0 读四字节，与从偏移 4 开始的四字节访问首尾相接。若后者改从偏移 2 开始，两者重叠字节 2、3。"><img width="880" height="520" src="assets/images/38-bytes.svg" alt="一个访问从偏移 0 读四字节，与从偏移 4 开始的四字节访问首尾相接。若后者改从偏移 2 开始，两者重叠字节 2、3。"><span><b>图 276</b>两个起点不同，仍可能覆盖同一字节<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>在 LLVM 的别名查询语境里，NoAlias 可用来排除相关重叠，MayAlias 表示尚不能排除，PartialAlias 表明已知重叠但起点不同，MustAlias 表明起址一致。即使是最后一种情况，要直接复用整次加载，仍须核对访问大小、类型解释、对齐及中间效果。</p>
+<h3>让两个字节重叠，看看读数差在哪里</h3>
+<p>不碰对齐和整数的表示，先把内存看成一个 unsigned char 数组。约定一字节八位，暂用十进制给每个字节填数。先问一个很具体的问题。若已经抄过前四项，在第三项起连续写四个字节后，能不能把刚才那四项交给下一次读取？</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">unsigned</span> <span class="hljs-type">char</span> b[<span class="hljs-number">8</span>] = {<span class="hljs-number">10</span>, <span class="hljs-number">20</span>, <span class="hljs-number">30</span>, <span class="hljs-number">40</span>, <span class="hljs-number">50</span>, <span class="hljs-number">60</span>, <span class="hljs-number">70</span>, <span class="hljs-number">80</span>};
+<span class="hljs-type">unsigned</span> <span class="hljs-type">char</span> old[<span class="hljs-number">4</span>], now[<span class="hljs-number">4</span>];
+<span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">4</span>; ++i) old[i] = b[i];
+<span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">4</span>; ++i) b[<span class="hljs-number">2</span>+i] = <span class="hljs-number">90</span>+i;
+<span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">4</span>; ++i) now[i] = b[i];</code></pre></div>
+<p>把三条循环当成一次读四字节、一次写四字节、再一次读四字节。第二个循环依次写 90、91、92、93，它们落在下标 2、3、4、5。第三次抄写碰上的第一个新数就在下标 2。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>字节下标</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>写以前</td>
+<td>10</td>
+<td>20</td>
+<td>30</td>
+<td>40</td>
+<td>50</td>
+<td>60</td>
+<td>70</td>
+<td>80</td>
+</tr>
+<tr>
+<td>写以后</td>
+<td>10</td>
+<td>20</td>
+<td>90</td>
+<td>91</td>
+<td>92</td>
+<td>93</td>
+<td>70</td>
+<td>80</td>
+</tr>
+<tr>
+<td>供给 now 的来源</td>
+<td>旧</td>
+<td>旧</td>
+<td>新</td>
+<td>新</td>
+<td>不读</td>
+<td>不读</td>
+<td>不读</td>
+<td>不读</td>
+</tr>
+</tbody>
+</table></div>
+<p>若把 now 全部换成 old，末两项错。若直接交付最近一次写的四个数，连第一项也错。只有把这次读取按字节分开追溯，才能从较早的状态取得 10、20，再从最近的写取得 90、91。真实优化器也可以选择保留整次读取，省去切分与拼接的麻烦。这里每个下标都在数组内，整个推演没有把字符数组强行当成一个可能没对齐的 int 来读。</p>
+<div class="walk" id="walk-38-deep-byte">
+<h3>四字节的答案由哪两次写入提供</h3>
+<p>沿列读同一偏移。上方先抄一份旧数，在下标二开始写四项，下面只填最后一次读取真正用到的格子。</p>
+<p><button id="map-38-deep-byte" class="plate" type="button" data-zoom aria-label="放大插图 · 四字节的答案由哪两次写入提供"><img width="760" height="404" src="assets/images/38-walk-deep-byte.svg" alt="四字节的答案由哪两次写入提供"><span><b>图 277</b>四字节的答案由哪两次写入提供<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="38-deep-byte"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-38-deep-byte">收起讲解</button></div><ol id="notes-38-deep-byte">
+<li><strong>给每格编号</strong>　零到七标的是数组下标，第二行才是字节里的数。先把前四格记在 old 中。</li>
+<li><strong>落下四次写</strong>　从原先的三十开始覆盖。九十和九十一写进本次读取会用的格子，后两项在读取范围以外。</li>
+<li><strong>先抄下标 0 和 1</strong>　写入从第二号格才开始。前两个字节能从旧状态直接得到，数值仍是十、二十。</li>
+<li><strong>再抄下标 2 和 3</strong>　这两个位置的来源已经换成最近的写。沿同一列查，不能把旧数三十和四十直接抄下来。</li>
+<li><strong>合成所需四项</strong>　读取到下标三就结束。照搬旧的四项、或照搬最近写的四项，都无法得到这一行。</li>
+</ol>
+</div>
+<h3>从两个端点直接数出共同字节</h3>
+<p>若在图上只涂双方都碰到的格子，从哪一格开始涂？必须同时越过两个起点，所以取两个起点中较大的一个。涂到哪里必须停？任何一方先结束都得停，取两个终点中较小的一个。把后一位置减去前一位置，若为负就改写成零。这个算式可以在不画八格纸的情况下计算重叠长度。</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>h</mi><mo>=</mo><mi>max</mi><mo>⁡</mo><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mn>0</mn><mo separator="true">,</mo><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>p</mi><mo>+</mo><mi>m</mi><mo separator="true">,</mo><mi>q</mi><mo>+</mo><mi>n</mi><mo stretchy="false">)</mo><mo>−</mo><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>p</mi><mo separator="true">,</mo><mi>q</mi><mo stretchy="false">)</mo><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">h=\max\bigl(0,\min(p+m,q+n)-\max(p,q)\bigr).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mop">max</span><span class="mopen"><span class="delimsizing size1">(</span></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">m</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mclose">)</span><span class="mclose"><span class="delimsizing size1">)</span></span><span class="mord">.</span></span></span></span></span></div>
+<p>代入上面的 0、4、2、4，终点取 4，起点取 2，差为 2。若第二次写改从 4 开始，差为零。若它从 5 开始且只写三字节，差为负一，取零才得到正确的字节数。若两次都从 0 开始，后一次只改两个字节，仍有两字节沿用较早内容。同起点和覆盖整个读取范围是两个命题。</p>
+<p>这个计算把端点当成可精确表示的数学整数。若程序用固定宽度的无符号数存字节数，先算 <code>p+m</code> 可能绕回小数。已知对象共 len 字节时，可以先查 <code>p &lt;= len</code>，通过后再查 <code>m &lt;= len-p</code>，通过以后才算终点。若测试的次序反过来，p 已经大于 len，第一步减法就可能绕回。比较是在同一对象内部用非负偏移做的，也没有假定任意两个无关对象的 C 指针都能直接按大小排序。</p>
+<h3>已知下标范围，有时就够了</h3>
+<p>设数组有一百个四字节元素，第一次读 <code>a[i]</code>，第二次写 <code>a[j]</code>。已知 i 在 0 到 9，j 在 10 到 99。哪怕没有精确下标，第一批访问的右端至多 40，第二批的左端至少 40，两批不交叠。把 j 的下限放宽到 9，第一次可能越过公共边界的证据就是 i 和 j 都取 9。只放宽了一个整数，答案就从「可以排除」变为「仍有可能」。</p>
+<p>若能再证明 <code>j = i+1</code> 呢？i 和 j 各自的取值区间可以有公共整数，结合同一次调用中两者的关系，却能知道读区间的终点正好是写区间的起点。在下标均合法、元素互不重叠的前提下，又排除了这次冲突。把不同时间的访问也放进来，答案就会变。第 i 轮写下的下一项，恰是下一轮要读的当前项。<a href="57.html">第 57 章</a>会专门追踪相隔多轮的这种关系。</p>
 </section><div class="trial practice workbench" id="overlap" role="group" aria-labelledby="overlap-heading" hidden>
   <h3 id="overlap-heading">圈出被写入覆盖的字节</h3>
   <div class="bench-setup"></div>
@@ -206,7 +285,7 @@
 <div class="walk" id="walk-38-2">
 <h3>一次写入，为什么要保留两个旧目标</h3>
 <p>让指针槽 u 和 v 起初各有一个目标。q 可能指向其中任意一格，间接赋值只会改动它找到的格子。分别画出两种写入结果，再把同一列中的候选目标合并起来。</p>
-<p><button id="map-38-2" class="plate" type="button" data-zoom aria-label="放大插图 · 一次写入，为什么要保留两个旧目标"><img width="760" height="404" src="assets/images/38-walk-2.svg" alt="一次写入，为什么要保留两个旧目标"><span><b>图 273</b>一次写入，为什么要保留两个旧目标<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-38-2" class="plate" type="button" data-zoom aria-label="放大插图 · 一次写入，为什么要保留两个旧目标"><img width="760" height="404" src="assets/images/38-walk-2.svg" alt="一次写入，为什么要保留两个旧目标"><span><b>图 278</b>一次写入，为什么要保留两个旧目标<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="38-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-38-2">收起讲解</button></div><ol id="notes-38-2">
 <li><strong>画出原来的箭头</strong>　先区分存放指针的两个格子和整数本身。给 u 或 v 写入一个新地址，只会改变从这个格子出发的箭头。</li>
 <li><strong>假设 q 指向 u</strong>　执行间接赋值时，沿 q 找到 u，把 x 的地址写进去。这一次没有碰 v，它必须仍能找到 z。</li>
@@ -214,7 +293,61 @@
 <li><strong>把两种可能合并</strong>　只看 u 这一列。第一种情况已经写进 x 的地址，第二种情况却还保留 y 的地址，两者都要记下。</li>
 <li><strong>核对 v 的结果</strong>　v 也要保留没有被写到的那一种。不管实际走哪条路，只有一格改成指向 x，不能据此断言两格同时指向 x。</li>
 </ol>
-</div></section>
+</div>
+<h3>即使目标集合只有一项，也得看它代表几格</h3>
+<p>画一列存放 int 指针的数组，把两个元素的指针都画出来。下面按正常 C 语句顺序在纸上运行，x、y、z 是三个不同的 int。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> *slot[<span class="hljs-number">2</span>] = { &amp;y, &amp;z };
+<span class="hljs-type">int</span> **q = &amp;slot[<span class="hljs-number">0</span>];
+*q = &amp;x;
+<span class="hljs-type">int</span> *r = slot[<span class="hljs-number">1</span>];</code></pre></div>
+<p>先逐格记录，<code>slot[0]</code> 有自己的位置 S0，<code>slot[1]</code> 有另一个位置 S1。q 的目标是 S0，可以把这个槽的旧目标 Y 擦掉，填 X。S1 没动，r 只会指向 z。现在换一幅更省纸的图，约定所有数组项都用 S 这一个抽象位置表示。初始时 M(S) 至少包含 Y、Z。q 的指向名单确实只剩一个 S。若只看名单长度，直接把 M(S) 换成 {X}，从第二项读取时就会宣称 r 指向 x。这次连真正的 z 也漏掉了。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>记录方法</th>
+<th>写以前</th>
+<th>写以后</th>
+<th>对 r 的回答</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每项分开</td>
+<td>S0 有 Y，S1 有 Z</td>
+<td>S0 有 X，S1 有 Z</td>
+<td>Z</td>
+</tr>
+<tr>
+<td>合作一项，保留旧值</td>
+<td>S 有 Y、Z</td>
+<td>S 有 X、Y、Z</td>
+<td>X、Y、Z</td>
+</tr>
+<tr>
+<td>合作一项，擦去旧值</td>
+<td>S 有 Y、Z</td>
+<td>S 有 X</td>
+<td>X，漏掉 Z</td>
+</tr>
+</tbody>
+</table></div>
+<p>合起来还保留 Y 也许显得过分。代码明明已经覆盖了存 Y 的那一格。问题在于粗表已经抹去了 Y 属于哪一格这条信息。若只交给分析器旧集合 {Y,Z}，把初始两项换个次序，它就有可能真的需要保留 Y。在没有别的证据时，只好两者都留。也可只给已知的第零项单开一格，其余项共用一个位置。要付多少表格空间，常取决于程序究竟频繁单独访问哪几项。</p>
+<div class="walk" id="walk-38-deep-slots">
+<h3>把两个槽合成一格，会忘掉什么</h3>
+<p>左边始终记住下标，右边只给整个数组一格。给第零项装入 X，再读第一项，把左边的确切结果当作检查标准。</p>
+<p><button id="map-38-deep-slots" class="plate" type="button" data-zoom aria-label="放大插图 · 把两个槽合成一格，会忘掉什么"><img width="760" height="404" src="assets/images/38-walk-deep-slots.svg" alt="把两个槽合成一格，会忘掉什么"><span><b>图 279</b>把两个槽合成一格，会忘掉什么<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="38-deep-slots"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-38-deep-slots">收起讲解</button></div><ol id="notes-38-deep-slots">
+<li><strong>分别初始化</strong>　两个槽各自保存一个指针。初始的第一项指向 Z，记住它是后面要核对的答案。</li>
+<li><strong>省掉下标</strong>　右侧只剩一个槽编号，里头两种目标的原有位置已经分不出来。</li>
+<li><strong>给第零项写 X</strong>　左边可以确定这次完整覆盖 S0。右边也知道写到了 S，却不能说 S 代表的所有槽都写过。</li>
+<li><strong>右边保留旧目标</strong>　加入这次确定写入的新地址 X。若同时擦掉 Y、Z，还是指向 Z 的第一项就无处登记了。</li>
+<li><strong>读第一项</strong>　左边沿 S1 取出 Z。右边也有 Z，代价是还会多报两个候选。</li>
+</ol>
+</div>
+<h3>一次弱更新的依据是什么</h3>
+<p>给一项具体运行与一张抽象表建立联系。把运行中每个可读指针的目标翻译成相应的位置编号，这个编号应在表中的候选集合里。给 <code>*q</code> 写入 x 的地址时，任何一个具体槽只会有两种命运。它被选到，就得能在更新后的表里找到 X。它没被选到，就得还能找到原来的目标。把 X 添到所有可能被选的槽里能够同时满足这两项。对于肯定选不到的槽，之前的保证原样成立。</p>
+<p>要删掉某项旧目标，得能另证没有一次允许的执行还会留下它。一个足够的条件是这次写肯定执行、完整覆盖所代表的唯一具体槽。若只在条件真时走进写语句，可以在真路上强更新，再和未走的假路按列合并。不能把真路的覆盖效果擅自延续到绕开它的路上。若所有路径都会覆盖同一个槽，只是写入的目标不同，则可在各路分别擦掉旧值，最后取两个新集合的并。这时即使汇合点的候选有多个，也没有理由把真正已消失的旧目标加回来。</p>
+</section>
 <section id="s3" data-label="38.3 把指针再往下解一层"><h2>38.3 把指针再往下解一层</h2>
 <p>分析不必无限展开每个对象的内容。假设位置集合有限，指针变量与指针槽都用节点表示。记 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><mi>o</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M(o)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal">o</span><span class="mclose">)</span></span></span></span> 为位置 o 中存储的指针可能指向的集合。最基本的流不敏感约束如下。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -245,6 +378,73 @@
 </table></div>
 <p>例如令 <code>slot</code> 是一个指针变量，<code>pp=&amp;slot</code>，<code>q=&amp;x</code>，<code>*pp=q</code>，最后 <code>r=*pp</code>。先有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>p</mi><mi>p</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>S</mi><mi>l</mi><mi>o</mi><mi>t</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">Pt(pp)=\{Slot\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal">pp</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.01968em;">Sl</span><span class="mord mathnormal">o</span><span class="mord mathnormal">t</span><span class="mclose">}</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>X</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">Pt(q)=\{X\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mclose">}</span></span></span></span>。通过写约束，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false">(</mo><mi>S</mi><mi>l</mi><mi>o</mi><mi>t</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M(Slot)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.01968em;">Sl</span><span class="mord mathnormal">o</span><span class="mord mathnormal">t</span><span class="mclose">)</span></span></span></span> 加入 X。通过读约束，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Pt(r)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mclose">)</span></span></span></span> 加入 X。如果先处理读取，第一遍什么也得不到，后来槽变化时必须重新唤醒读取规则。这再次用到了第 29 章的工作表。</p>
 <p>每一步只有添加，不会撤回。若共有 n 个节点、m 个位置，最多只能使 nm 个节点位置对从未知变为已知，因而会稳定。稳定保证所有给定约束都满足，不保证抽象已经细到能区分每对指针。未知外部对象或调用还必须有保守模型，不能用空集假装不接触任何位置。</p>
+<h3>一条读约束什么时候才知道该听谁的</h3>
+<p>换一组数字很少却要转两次弯的语句。为了区分赋值发生的次序和约束求解器查看规则的次序，先按普通 C 写出能运行的顺序。下面 u、v 是指针槽，p 和 q 指向指针槽，r 是读出的普通指针。假设 x、y 是不同对象，c 是函数参数。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> *u = &amp;x, *v = &amp;y;
+<span class="hljs-type">int</span> **p = &amp;u;
+<span class="hljs-type">int</span> **q = p;
+<span class="hljs-keyword">if</span> (c) q = &amp;v;
+<span class="hljs-type">int</span> *r = *q;</code></pre></div>
+<p>沿实际执行，q 初次得到 u 的地址，条件为真时才改指 v。因此 r 可以拿到 x 或 y 的地址。现在把语句翻译成流不敏感的集合约束，在求解时故意从最后一句往回看。最初所有表格都是空的，先看到读 <code>*q</code>，不知道 q 能到哪儿，就连应该去抄 u 还是 v 的内容都答不上来。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>处理的规则或新消息</th>
+<th>这一步可确知什么</th>
+<th>谁需要再看一次</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先看 r 读 q 所指</td>
+<td>暂时没有可查对象</td>
+<td>等 q 的候选变多</td>
+</tr>
+<tr>
+<td>q 可取 v 的地址</td>
+<td>q 含 V</td>
+<td>建立从 V 的内容到 r 的联系</td>
+</tr>
+<tr>
+<td>q 也可复制 p</td>
+<td>此时 p 还空</td>
+<td>等 p 收到地址</td>
+</tr>
+<tr>
+<td>p 得到 u 的地址</td>
+<td>p 含 U，转交给 q</td>
+<td>q 新增 U，要把 U 接到 r</td>
+</tr>
+<tr>
+<td>v 初值为 y 的地址</td>
+<td>V 的内容含 Y</td>
+<td>r 收到 Y</td>
+</tr>
+<tr>
+<td>u 初值为 x 的地址</td>
+<td>U 的内容含 X</td>
+<td>r 再收到 X</td>
+</tr>
+</tbody>
+</table></div>
+<p>看最后两行，q 的候选一个也没再增加，r 却要得到两个消息。这是指针求解比简单复制容易漏算的地方。读规则除了关心「指向哪里」还得关心「那些地方装了什么」。若 u 的初值早已登记，后来 q 才新增 U，建立联系时就要立即转交 U 里已有的内容，不能只等今后的变化。写规则也一样，若发现一处新的写目标，先前已经知道的所有右侧候选都要能送到那里。</p>
+<div class="walk" id="walk-38-deep-watch">
+<h3>q 的名单没变，r 为何还会增加</h3>
+<p>先看 r 的读取，再逐个发现 q 的目标。虚线表示查询哪一格，实线把槽内的指针交给 r。</p>
+<p><button id="map-38-deep-watch" class="plate" type="button" data-zoom aria-label="放大插图 · q 的名单没变，r 为何还会增加"><img width="760" height="404" src="assets/images/38-walk-deep-watch.svg" alt="q 的名单没变，r 为何还会增加"><span><b>图 280</b>q 的名单没变，r 为何还会增加<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="38-deep-watch"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-38-deep-watch">收起讲解</button></div><ol id="notes-38-deep-watch">
+<li><strong>先看最后的读</strong>　目前只知道 r 将从 q 指向的地方读取。分析尚未收到目标，要等 q 的消息。</li>
+<li><strong>发现 V</strong>　发现 q 可以指向 V 时，先查 V 已有的内容，同时记住未来 V 有新目标也要交给 r。</li>
+<li><strong>经 p 再发现 U</strong>　p 把 U 交给 q，读规则要再接一条从 U 到 r 的边。先前接好的 V 仍然有用。</li>
+<li><strong>V 装入 Y</strong>　q 指向的槽没有变。V 自己的内容更新了，沿着刚建立的关系，把 Y 添给 r。</li>
+<li><strong>U 装入 X</strong>　再从另一个槽收到 X。即使 q 从第三步起一直没有增加目标，最后两次通知仍必不可少。</li>
+</ol>
+</div>
+<h3>为什么反复追指针仍能停下来</h3>
+<p>假定我们已给每个指针变量、每个可存指针的抽象槽编号，合计 n 行，横向给可能的目标分 m 列。某行某列的勾表示该目标已经纳入考虑。拿刚才那张表举例，q 的一行在 U、V 两列有勾，r 的一行则在 X、Y 两列有勾。每条包含约束都只要求补勾。哪怕程序里有 <code>p=q</code> 和 <code>q=p</code>，一个勾绕回来时已经在表上，不会再当作新消息。</p>
+<p>可以先设计一个很慢但容易核对的算法。每遍都把每条规则从头查一遍，读写规则最多要枚举 m 个间接目标，对每个目标最多再检查 m 列。若一共 k 条规则，在按单格逐一检查的稠密模型中，一遍至多用与 <code>k(m²+1)</code> 成正比的格子操作。只要一整遍还有新勾，就消耗了至多 nm 次新增机会中的至少一次。再加上最后一遍确认，得到一个故意放宽的代价上界。它衡量的是这种简单实现，不能把 nm 个勾直接当成 nm 条机器指令。</p>
+<p>改用工作表，新增一个候选只通知相关的规则。还可以专门登记新接通的复制关系。若两个节点间的同一条复制关系已经建立，不必每次重新添加。空间从一张候选表扩展到还要保管这些关系。特别长的指针链也可能令很多规则都需要重新检查，所以收益要看真实的关系有多稀疏。</p>
+<p>怎样证明停下时的集合足够？初始地址规则把真实的直接来源加入有关行。复制、读、写的每一个实际动作都对应一条已经满足的包含关系。假定某步以前实际可取得的目标均已记录，复制能把它送给新的变量，读能从当前目标槽取得它，写能把右侧指针送进实际写到的那个槽。对执行步数作归纳，有限执行中的真实目标就不会漏掉。这个证明依赖外部输入、可达对象及未知调用都有正确的起始信息或保守效果。把某个函数的指针形参当成空集，连第一步都不能保证。</p>
 </section>
 <section id="s4" data-label="38.4 把别名结果变成指令顺序"><h2>38.4 把别名结果变成指令顺序</h2>
 <p>当两次访问可能触及共同字节时，还要看读写方向。</p>
@@ -281,6 +481,101 @@
 </table></div>
 <p>在开头的例子中，第一读和写之间存在可能的 WAR，写和第二读之间存在可能的 RAW。若把入口内存看作版本 M0，写产生 M1，两次读分别依赖 M0、M1。使用内存 SSA 的思路，可将可能写入的操作连成定义链，在控制流汇合处合并内存版本。查询第二读时，若别名证据足以排除对 p 的改写，就可以越过这次写寻找更早的来源。实际运行时不必复制整份内存。</p>
 <p>把例子里的 q 确定为与 p 同指向 x，令 x 初值为 3。若让第二次读抢到写之前，它也会拿到 3。若让第一次读拖到写之后，两次读又都会拿到 9。两种情况下比较得到的都是相同的读数，函数会把应当返回的 1 错写成 0。两种错误排列最后都能让 x 变成 9，单查最后的内存内容发现不了错误。<a href="43.html">第 43 章给指令重新排次序</a>时，必须同时保护第一次读取旧值和第二次读取新值这两种要求。</p>
+<h3>画一张有两个前驱的内存版本图</h3>
+<p>把开头那次间接写拆开。现在明确知道两个对象相互独立，初始 x 为 3，y 不必先读。真路只给 y 写 8，假路只给 x 写 9。先把下面的 C 函数的返回值按条件写在两张纸上。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">which</span><span class="hljs-params">(<span class="hljs-type">int</span> c)</span> {
+    <span class="hljs-type">int</span> x = <span class="hljs-number">3</span>, y;
+    <span class="hljs-keyword">if</span> (c) y = <span class="hljs-number">8</span>;
+    <span class="hljs-keyword">else</span> x = <span class="hljs-number">9</span>;
+    <span class="hljs-keyword">return</span> x;
+}</code></pre></div>
+<p>真路走完，两个格子都有数，x 是 3，y 是 8。假路走完，x 是 9，y 没赋过值，但没有人要读它。第一次动笔的人常在两条路旁边分别写 8 和 9，以为那就是最后返回值的来源。现在给每一次可能改变内存的动作编一个版本号，先不管它改了哪个对象。进入函数带来的状态记为 M0，给 x 写 3 得 M1。从 M1 分两路，左边写 y 得 M2，右边写 x 得 M3。两份状态来自同一个 M1，沿右路绝不需要先经过 M2。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>版本</th>
+<th>由哪个版本产生</th>
+<th>x 状态</th>
+<th>y 状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>M0</td>
+<td>3</td>
+<td>尚未写</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>M1</td>
+<td>3</td>
+<td>8</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>M1</td>
+<td>9</td>
+<td>尚未写</td>
+</tr>
+<tr>
+<td>汇合 M4</td>
+<td>左取 M2，右取 M3</td>
+<td>左 3，右 9</td>
+<td>不用读</td>
+</tr>
+</tbody>
+</table></div>
+<p>现在从最后一次读取逆着走。先写下查询的目标是 x 的全部四个字节。碰到 M4，要按两条来路分别查。沿左路，M2 最近的一次写所涉及的是独立的 y，与 x 没有公共字节，越过它去查 M1。那里有一次完整写，得到 3。沿右路，在第一处 M3 就要停下，写的正是 x，得到 9。若想在汇合处给整个读数起一个标量名，应该写 <code>φ([3,L],[9,R])</code>。</p>
+<p>这张图还有一个很好的自检办法。把查询目标换成 y，再从 M4 沿两路往回找。左路立刻在 M2 收到 8，右路越过 M3 再越过 M1，却找不到一条给 y 初始化的写。若真把源程序的返回改为 y，就须处理假路的未初始化读取，不能拿左路的 8 填两份。<strong>同一个内存版本，查询的字节不同，最近相关的写就可能不同。</strong></p>
+<div class="walk" id="walk-38-deep-memory">
+<h3>从汇合点找回 x 的最近写入</h3>
+<p>先沿实线从上往下分清版本，再从底下的读取分头回查。左侧虚线表示为了找 x 越过了一次无关的写。</p>
+<p><button id="map-38-deep-memory" class="plate" type="button" data-zoom aria-label="放大插图 · 从汇合点找回 x 的最近写入"><img width="760" height="404" src="assets/images/38-walk-deep-memory.svg" alt="从汇合点找回 x 的最近写入"><span><b>图 281</b>从汇合点找回 x 的最近写入<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="38-deep-memory"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-38-deep-memory">收起讲解</button></div><ol id="notes-38-deep-memory">
+<li><strong>共同的起点</strong>　进入分支以前，x 已经有可靠来源。左右两份后继内存都以这个版本为起点。</li>
+<li><strong>分别写入</strong>　在两条边上各走一次，给两次写编号 M2 和 M3。没有一条执行会先后经过两处。</li>
+<li><strong>汇合后读 x</strong>　M4 代表沿不同路径带来的状态。先固定查询对象 x，不能一见最近的数就拿走。</li>
+<li><strong>从左路回查</strong>　M2 改动的 y 与 x 独立，查 x 时可以继续往前，到 M1 才找到值三。</li>
+<li><strong>从右路回查</strong>　这次遇到对 x 的完整写入，不可再穿过去拿三。按实际来路选左三、右九。</li>
+</ol>
+</div>
+<h3>在 LLVM 18.1.8 中追到一个具体编号</h3>
+<p>为免局部槽一开始就被提升成标量，直接手写以下 IR，存入临时文件 <code>which.ll</code>。参数改成条件比较的结果。只取 i32 与四字节对齐的普通对象。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">define</span> <span class="hljs-type">i32</span> <span class="hljs-title">@which</span>(<span class="hljs-type">i1</span> <span class="hljs-variable">%c</span>) {
+E:
+  <span class="hljs-variable">%x</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">alloca</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+  <span class="hljs-variable">%y</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">alloca</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+  <span class="hljs-keyword">store</span> <span class="hljs-type">i32</span> <span class="hljs-number">3</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%x</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%c</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%L</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%R</span>
+L:
+  <span class="hljs-keyword">store</span> <span class="hljs-type">i32</span> <span class="hljs-number">8</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%y</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%J</span>
+R:
+  <span class="hljs-keyword">store</span> <span class="hljs-type">i32</span> <span class="hljs-number">9</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%x</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%J</span>
+J:
+  <span class="hljs-variable">%v</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">load</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%x</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%v</span>
+}</code></pre></div>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>opt -passes=<span class="hljs-string">&#x27;verify,print&lt;memoryssa&gt;&#x27;</span> -disable-output which.ll
+opt -passes=gvn -S which.ll -o -</code></pre></div>
+<p>先只看第一条命令。输出在三条 store 前分别标出下面前三份定义，在 J 的开头还有合并和使用。这里摘出注释，顺序照旧。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-comment">; 1 = MemoryDef(liveOnEntry)</span>
+<span class="hljs-comment">; 2 = MemoryDef(1)</span>
+<span class="hljs-comment">; 3 = MemoryDef(1)</span>
+<span class="hljs-comment">; 4 = MemoryPhi({L,2},{R,3})</span>
+<span class="hljs-comment">; MemoryUse(4)</span></code></pre></div>
+<p>第一处括号里的 liveOnEntry 指向进入函数时可见的内存状态。接下来的 2、3 都用 1 作前一版本。MemoryPhi 的两项先写块名再写内存编号，和 IR 里普通 φ 输入的书写次序不同。最后那次 load 在这个结果里用 4。不能把 4 当成载入的整数，也不能解释成四字节的大小。第二条命令单独从原件出发做全局值编号，这次在 J 看到了下面两行。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%v</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-number">9</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%R</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-number">3</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%L</span> ]
+<span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%v</span></code></pre></div>
+<p>两个操作数的次序跟手算时相反，标签与取值仍完全一致。查 <code>%R</code> 这一项，它只负责传来 9。查 <code>%L</code> 这一项，写的是 3，正好跳过写向别处的 8。这两份输出分别展示一种分析和一种程序改写，不能由它们先后打印的顺序推断第二个命令使用了第一个命令保存的表。</p>
+<h3>只改一个地址，哪个编号会先变</h3>
+<p>从原件复制一份，把 R 中的 <code>ptr %x</code> 改为 <code>ptr %y</code>，保留存入的整数 9。先遮住输出，预计三条写还有几条？左右分支都写 y，这次仍有三条写，只是 x 从 M1 起就没有再动过。重新运行第一条命令，这次仍有 <code>4 = MemoryPhi({L,2},{R,3})</code>，最后的注释却是 <code>MemoryUse(1)</code>。第二条命令给出 <code>ret i32 3</code>。这说明即使内存整体要合并，针对这次读取也有可能直接回到分支前的共同来源。</p>
+<p>若把左边的写换成一次未知函数调用，并允许把 x 的地址传给它，分析器还能一路退到 1 吗？只说函数返回类型是 void 并没有回答它会不会写参数指向的对象。可以给出两个同样签名的函数，一个不做任何事，另一个把传进来的位置改成 20。前者下左路仍然返回 3，后者却应当返回 20。缺少进一步描述时，这次调用必须留在可能影响读取的动作中。若已知调用只读内存，它便不能充当改写 x 的来源，但它自己读到了什么仍可能约束别的写入能否移动到它前面。</p>
+<h3>沿版本向前找时，什么时候可以停止</h3>
+<p>从一次普通读取出发往旧版本查，有三种特别值得单独处理的情形。一是证明不交，整条写都可跳过。二是证明最后一次写把所需范围完整覆盖，大小、表示、相应位的取法都清楚，可以由它提供结果。三是只知道可能相交，或只改了一部分字节。不能越过它就宣称旧读数仍然有效，也不能只取它的值。保留原读取，或继续对各部分和可能的来路分别查，是两种常用选择。</p>
+<p>在前面这个无环例子里，只要对每条路径沿反方向查到第一条完整的相关写，并且沿途所有被跳过的写都不交，就能证明答案正确。因为从找到它以后到读取以前，没有一条语句能改变需要的字节。分叉后每一路有这个保证，按实际来路选到的值就保持保证。若反向查找遇到一个循环，不能把「曾见过这个版本」当成「这一圈里绝无影响」。要把询问的范围也记下来，必要时先给出保守答案，再让新增的证据沿依赖关系传播。仅在无环图里，同一范围的查询若能缓存每个版本的答案，每个版本最多展开一次，每条输入关系至多检查一次。换一个对象或范围又是新的问题。</p>
 <p>还有两条常见误解。<code>const int *p</code> 只约束通过这个接口的写入，另一个指针仍可能修改相同对象。C 的 <code>restrict</code> 则是关于一个执行范围内如何访问被修改对象的契约，不能在没有调用方保证时擅自补上。基于类型的判断也要遵守语言的访问规则，字符类型访问对象表示等情形不能漏掉。</p>
 <h3>类型、流和调用上下文各提供一条线索</h3>
 <p>「类型不同所以不会重叠」经常说得太快。假定某种语言让记录类型 A 与 B 的实例永远独立分配，没有重解释、继承或切片视图，类型系统就能直接排除一批不可能的组合。C 中的字符类型可以查看对象表示，结构体本身又与它的字段占据一部分共同存储，不能把这条简单推理平移过来。即使类型相同，也可以由对象来源证明两个独立的局部数组不重叠。</p>
@@ -331,7 +626,7 @@
 <div class="walk" id="walk-38-4">
 <h3>移动一次写入，看哪次读数变了</h3>
 <p>让 p 和 q 都指向初值为 3 的 x。横着读一行就是一种指令次序。每读一次便把数记在框内，写入只改 x。执行完后同时核对两次读数和内存里的最终值。</p>
-<p><button id="map-38-4" class="plate" type="button" data-zoom aria-label="放大插图 · 移动一次写入，看哪次读数变了"><img width="760" height="404" src="assets/images/38-walk-4.svg" alt="移动一次写入，看哪次读数变了"><span><b>图 274</b>移动一次写入，看哪次读数变了<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-38-4" class="plate" type="button" data-zoom aria-label="放大插图 · 移动一次写入，看哪次读数变了"><img width="760" height="404" src="assets/images/38-walk-4.svg" alt="移动一次写入，看哪次读数变了"><span><b>图 282</b>移动一次写入，看哪次读数变了<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="38-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-38-4">收起讲解</button></div><ol id="notes-38-4">
 <li><strong>先读原值</strong>　沿 p 把三读出来，保存在 first 里。后来即使 x 再变化，这个已经抄出来的旧数也不会跟着改变。</li>
 <li><strong>再写再读</strong>　沿 q 把九写进同一个位置，第二次从 p 读就只能得到九。原来两次读数不同，所以比较返回一。</li>
@@ -339,12 +634,38 @@
 <li><strong>把写入拖到最后</strong>　再从三开始，这次让第二次读抢在写入之前，两份读数都是旧值。虽然最后写进了九，比较结果仍然错了。</li>
 <li><strong>同时核对两种结果</strong>　正确的写入必须留在两次读取之间。只检查最终内存会让两种错误都过关，返回值才能揭示这两处依赖。</li>
 </ol>
-</div></section>
+</div>
+<h3>若只能在运行时分清两根指针</h3>
+<p>沿用 普通 int 的条件，两个形参都指向各自完整且还活着的 int 对象，进一步限定它们要么完全相同，要么占用互不相交的存储。排除部分重叠的布局后，运行到这里，比较 p 和 q 是否相等就能分成两种情形。先写一个专为这种调用约定准备的版本。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">changed_split</span><span class="hljs-params">(<span class="hljs-type">int</span> *p, <span class="hljs-type">int</span> *q)</span> {
+    <span class="hljs-keyword">if</span> (p != q) {
+        *q = <span class="hljs-number">9</span>;
+        <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+    }
+    <span class="hljs-type">int</span> old = *p;
+    *q = <span class="hljs-number">9</span>;
+    <span class="hljs-keyword">return</span> old != <span class="hljs-number">9</span>;
+}</code></pre></div>
+<p>逐路核对。指针不同时，两次普通读的结果一定相同。第一条路省下两次读，写向 q 的动作仍照做。指针相同时，前一次读不能直接消掉，得在写入以前先保存旧数。后一次读必然看见刚写的 9，故拿旧数和 9 比较即可。读写都合法、没有其他观察者在中途修改对象、读取本身没有需要保留的作用，这几项条件都用到了。若把第一次读换成对易变对象的读取，即使结果没有影响最后的整数，也不能只凭上面的读数表省掉这次访问。</p>
+<p>动手估一次收益。粗略地把每次普通读记一份工作量，不计两边共有的一次写。做一百次调用，旧程序共读两百次。若同址的有四十次，新程序只读四十次，另外多做一百次指针比较和相应的控制选择。设这组比较和选择每次合计花相当于两次普通读的代价，新版本就是二百四十份，反倒更贵。若每次只花相当于半次读，就是九十份。这个人为设定的成本模型不能代替实测，但能解释为什么对很短的代码，先分路也未必值。</p>
+<p>现在试把同样的办法挪回本章开头那两个字节区间。开始地址一个是 0，一个是 2，比较起点一定不同，实际仍共享字节 2、3。若要把上一段的证明推广过去，必须把运行时判断也换成针对访问范围的检查，并保留处理重叠的原有路径。第 58 章安排成组取数时，还会遇到一次判断能不能让整批访问都安全的问题。</p>
+<h3>把两次调用的结果放回调用者</h3>
+<p>回到最开头的 changed。若调用者只愿意保证 p 可读，q 可写，两个位置有可能相同，就可以把 x 初值也当作变量，重新列一遍结果。它们不同时，函数返回零。它们相同时，返回的是「旧 x 是否不等于 9」。因此取 x 初值为 9 做测试，即使两个指针相同也会返回零。这是一个很容易让错误代码侥幸通过的输入。更换成 3 才能检出那次被错误删除的读取。</p>
+<p>把第一个形参写成 <code>const int *p</code>，调用者仍可以把同一个可写的 int 同时交给 p、q。函数没有通过 p 修改它，却仍会通过 q 改它。相反，若在这段程序中给两根指针都加上适用的 restrict 承诺，拿同一对象既经第一根读又经第二根写就不再是遵守这个接口的调用。不能把先改接口再删读的做法当成对原函数的等价优化。作证时务必保留原来允许的那组输入。</p>
+<p>还有一种从调用点获益的途径。若只在一处看到调用者给的是两个独立的局部对象，可以专为这一处利用独立性，返回值在这里简化成 0。但原来的 <code>*q = 9</code> 可能仍得留下。让调用者紧接着返回 y 的值，就能观察到写入。若另一处把同一对象传两次，也不能把第一处得出的结论带过去。下一章会讨论如何越过函数边界利用这些信息。</p>
+</section>
 <section id="s5" data-label="38.5 练习"><h2>38.5 练习</h2>
 <ol>
 <li><strong>基础</strong>　[8,16) 与 [15,19) 交了几个字节？若改为 [16,20) 呢？</li>
 <li><strong>手算</strong>　第 38.2 节末尾追加 <code>*r=11</code>，之后读 <code>*q</code>。能否排除这次写的影响？改成 <code>*p=11</code> 呢？</li>
 <li><strong>推理</strong>　若只有 <code>p=&amp;x; q=&amp;y</code> 或 <code>p=&amp;y; q=&amp;x</code> 两种分支结果，单独保存两份指向集合有什么精度损失？</li>
+<li><strong>字节</strong>　十六字节数组上先读 [3,10)，再写 [6,9)，最后仍读 [3,10)。哪些字节可以沿用？若把写改为 [3,5)，同起点够不够？</li>
+<li><strong>下标</strong>　四字节数组元素，读 <code>a[2*i]</code>，写 <code>a[2*j+1]</code>。下标都在界内，能否因两个范围共用同一数组就断言重叠？</li>
+<li><strong>抽象</strong>　把 <code>slot[0]</code> 和 <code>slot[1]</code> 合成同一个位置，先分别装 X、Y，再给第零项写 Z。只读第零项时，按这种不再额外记索引的表能报告哪些目标？若逐项分开呢？</li>
+<li><strong>求解</strong>　若 M(U) 已知为 {X}，之后才发现 q 可能指向 U，最后再给 M(U) 增加 Y，读规则 <code>r=*q</code> 至少得收到几种消息？</li>
+<li><strong>版本</strong>　保留 which 的两路写，再在 J 起始、读 x 前加 <code>x=6</code>。最后读取沿哪个版本取数？能从返回值看出走了哪一边吗？</li>
+<li><strong>顺序</strong>　假设 p、q 同指 x，顺次做 <code>*p=4; *q=7; return *p;</code>。交换两次写，返回值与最终内存各如何变化？若保证不同呢？</li>
+<li><strong>迁移</strong>　有人提出，只要 changed 返回 0，就说明 p、q 不可能相同。给反例。若已经证明两者不重叠，是否可以把函数体整个换成 <code>return 0;</code>？</li>
 </ol>
 <details>
 <summary>参考答案</summary>
@@ -352,6 +673,13 @@
 <li>第一种只交字节 15，第二种接界而不相交。</li>
 <li>r 可能指向 Y，与 q 相同，因此不能排除。第 5 行已使 p 确定指向 X。假设 x、y 是两个独立且存活的普通 int 对象，写 X 就不影响 Y。</li>
 <li>两个集合都为 X、Y，看起来可能重叠。实际成对组合只有 (X,Y) 和 (Y,X)，从没有相同对象。分别取并丢掉了相关性，可以按路径或关系保存组合来改善，代价是状态更多。</li>
+<li>[6,9) 只改 6、7、8，可以沿用 3、4、5、9。若写 [3,5)，只改 3、4，后面 5 到 9 仍出自较早状态。即使起点相同，两个字节也供不出整段七个字节。</li>
+<li>若两个元素相同，须有 <code>2*i = 2*j+1</code>，左边是偶数，右边是奇数，无整数解。这里按下标计算无溢出的数学整数分析。不同元素占用相邻或隔开的四字节范围，不会共享字节。若写的范围扩大到相邻两项，就要另算。</li>
+<li>粗表中 X、Y 无法按下标拆开，弱更新再加 Z，读任何一项都只好报告 {X,Y,Z}。逐项记录则可覆盖第零项，得 S0 为 {Z}，S1 为 {Y}。读第零项只取 Z。精度差别来自表示了几个具体槽。</li>
+<li>发现 U 时要把已有的 X 传给 r，并建立从 U 内容到 r 的后续通知。之后 U 新增 Y，再传给 r。只在 q 变化时查内容会漏 Y，只监听今后变化又会漏 X。若再没有其他来源，最后是 {X,Y}。</li>
+<li>这次在汇合版本之后又产生一条完整写 x 的定义，逆查第一步就能得到 6。两路返回值相同，单看返回值分不出先前的选择。若其他位置还观察 y，仍要单独检查那次观察的来源。</li>
+<li>同址时原顺序在结尾留下 7，返回 7。换序后留下 4，返回 4，两次写有输出依赖。若是独立对象的普通写，写完 p 指向处为 4，q 指向处为 7，交换也保持这两个结果，读取 p 仍得 4。</li>
+<li>令 x 初值为 9，传 <code>&amp;x,&amp;x</code>。两次读都是 9，函数返回 0，却确实同址。若已证无重叠，可以把比较结果换成 0，不能据此删掉写。令 y 初值为 4，调用 <code>changed(&amp;x,&amp;y)</code> 后读 y，原来应见 9，只返回常数却会留下 4。</li>
 </ol>
 </details>
 <p><strong>对读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC17%E7%AB%A0-%E6%95%B0%E6%8D%AE%E6%B5%81%E5%88%86%E6%9E%90.md">虎书 17.5</a>与<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC19%E7%AB%A0-%E9%9D%99%E6%80%81%E5%8D%95%E8%B5%8B%E5%80%BC%E5%BD%A2%E5%BC%8F.md">19.4</a>从存储相关性出发，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch12.md">龙书 12.4</a>给出指向关系，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch9.md">CodeGen 9.7–9.9</a>讨论加载复用和移动的限制。</p>

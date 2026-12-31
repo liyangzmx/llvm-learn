@@ -29,7 +29,7 @@
     <div class="chapter-head"><a href="index.html#p6"><i data-i="back" aria-hidden="true"></i>第六篇　让程序运行得更快</a>
     <h1><span>第 39 章</span>过程间分析与函数内联</h1>
     <p>怎样概括一次调用对其他位置的影响？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"39-3","title":"从四条语句事实推出 r 的目标","steps":[["只看已知语句","pp 指向槽，q 指向 x","先记下两次取地址，再记下写入 store(pp,q) 和读取 load(r,pp)。只有地址还不能说明指针真的被写进了槽。"],["第 1 轮求指向","新增两条 pt","从两条地址记录各推出一条指向记录。pp 解决写入位置的问题，q 则提供待写入的指针所指的对象。"],["第 2 轮处理写入","新增 mem(slot,x)","用 store(pp,q) 把两条记录连起来。沿 pp 找到 slot，再把 q 所指的 x 记到槽内，这一轮变化的是内存表。"],["第 3 轮处理读取","新增 pt(r,x)","用 load(r,pp) 再次沿 pp 找到同一个槽。现在槽里已有关于 x 的记录，读出的指针 r 因此也能指向 x。"],["第 4 轮复查","两张表都没有新增项","没有其他规则能利用 r 得到新的记录。直到指针表和内存表都不再增加，才算把这几条约束全部处理完。"]],"frames":[[["box",104,33,172,42,"addr(pp,slot)",true],["box",296,33,172,42,"addr(q,x)",true],["box",332,151,115,35,"store(pp,q)",true,15],["box",337,234,106,35,"load(r,pp)",true,15]],[["box",104,33,172,42,"addr(pp,slot)",false],["arrow",104,55,104,80,true],["box",104,104,172,46,"pt(pp,slot)",true],["box",296,33,172,42,"addr(q,x)",false],["arrow",296,55,296,80,true],["box",296,104,172,46,"pt(q,x)",true],["box",332,151,115,35,"store(pp,q)",false,15],["box",337,234,106,35,"load(r,pp)",false,15]],[["box",104,33,172,42,"addr(pp,slot)",false],["arrow",104,55,104,80,false],["box",104,104,172,46,"pt(pp,slot)",false],["box",296,33,172,42,"addr(q,x)",false],["arrow",296,55,296,80,false],["box",296,104,172,46,"pt(q,x)",false],["arrow",119,128,161,172,true],["arrow",248,128,221,172,true],["box",184,197,158,48,"mem(slot,x)",true],["box",332,151,115,35,"store(pp,q)",true,15],["box",337,234,106,35,"load(r,pp)",false,15],["arrow",333,169,264,192,true]],[["box",104,33,172,42,"addr(pp,slot)",false],["arrow",104,55,104,80,false],["box",104,104,172,46,"pt(pp,slot)",false],["box",296,33,172,42,"addr(q,x)",false],["arrow",296,55,296,80,false],["box",296,104,172,46,"pt(q,x)",false],["arrow",119,128,161,172,false],["arrow",248,128,221,172,false],["box",184,197,158,48,"mem(slot,x)",false],["path","M41 128 V268 H113",true],["arrow",184,222,184,243,true],["box",190,268,152,48,"pt(r,x)",true],["box",332,151,115,35,"store(pp,q)",false,15],["box",337,234,106,35,"load(r,pp)",true,15],["arrow",333,169,264,192,false],["arrow",337,253,267,268,true]],[["box",104,33,172,42,"addr(pp,slot)",false],["arrow",104,55,104,80,false],["box",104,104,172,46,"pt(pp,slot)",false],["box",296,33,172,42,"addr(q,x)",false],["arrow",296,55,296,80,false],["box",296,104,172,46,"pt(q,x)",false],["arrow",119,128,161,172,false],["arrow",248,128,221,172,false],["box",184,197,158,48,"mem(slot,x)",false],["path","M41 128 V268 H113",false],["arrow",184,222,184,243,false],["box",190,268,152,48,"pt(r,x)",false],["box",332,151,115,35,"store(pp,q)",false,15],["box",337,234,106,35,"load(r,pp)",false,15],["arrow",333,169,264,192,false],["arrow",337,253,267,268,false],["text",200,318,"复查无新增，r 可指向 x",16,"teal"]]]},{"id":"39-5","title":"内联后用两次 t，为什么只自增一次","steps":[["准备求实参","i = 3","函数要返回形参加它自己。调用时给出的是带自增的表达式，先把这一次求值完成，才能展开加法。"],["留下旧数","t 取到旧值 3","后缀自增表达式交出的值是自增前的整数。把它暂存为 t，就有了进入原函数时形参应当得到的数。"],["完成自增","i = 4，t 仍为 3","让 i 加一。这个动作只属于实参求值，必须在进入函数体之前完成，已经记下的 t 仍然保留旧数。"],["展开一次加法","t + t = 3 + 3","从同一个临时量向两个输入位置各引一条线。两个位置都需要整数三，谁也不应该再执行一次自增。"],["核对调用效果","结果为 6，i 留下 4","同时检查返回值和 i 的新值。若把自增表达式直接抄到两个加数里，在 C 中还会引入没有先后顺序的重复修改。"]],"frames":[[["text",106,20,"源变量",16,"muted"],["text",294,20,"给形参的值",16,"muted"],["box",106,67,143,51,"i = 3",true]],[["text",106,20,"源变量",16,"muted"],["text",294,20,"给形参的值",16,"muted"],["box",106,67,143,51,"i = 3",false],["arrow",179,67,221,67,true],["box",294,67,143,51,"t = 3",true]],[["text",106,20,"源变量",16,"muted"],["text",294,20,"给形参的值",16,"muted"],["box",106,67,143,51,"i = 3",false],["arrow",179,67,221,67,false],["box",294,67,143,51,"t = 3",false],["arrow",106,94,106,185,true],["text",149,138,"加 1",16,"teal"],["box",106,212,143,51,"i = 4",true]],[["text",106,20,"源变量",16,"muted"],["text",294,20,"给形参的值",16,"muted"],["box",106,67,143,51,"i = 3",false],["arrow",179,67,221,67,false],["box",294,67,143,51,"t = 3",false],["arrow",106,94,106,185,false],["text",149,138,"加 1",16,"teal"],["box",106,212,143,51,"i = 4",false],["path","M259 94 V123 H235 V154",true],["dot",235,176,21,"3",true],["arrow",235,198,277,223,false],["path","M329 94 V123 H353 V154",true],["dot",353,176,21,"3",true],["arrow",353,198,311,223,false],["dot",294,244,25,"+",false,false,21]],[["text",106,20,"源变量",16,"muted"],["text",294,20,"给形参的值",16,"muted"],["box",106,67,143,51,"i = 3",false],["arrow",179,67,221,67,false],["box",294,67,143,51,"t = 3",false],["arrow",106,94,106,185,false],["text",149,138,"加 1",16,"teal"],["box",106,212,143,51,"i = 4",false],["path","M259 94 V123 H235 V154",false],["dot",235,176,21,"3",false],["arrow",235,198,277,223,true],["path","M329 94 V123 H353 V154",false],["dot",353,176,21,"3",false],["arrow",353,198,311,223,true],["dot",294,244,25,"6",true,false,21],["box",200,306,312,44,"i 只增加一次，返回 6",true]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-39-3"><i data-i="list" aria-hidden="true"></i>从四条语句事实推出 r 的目标</a><a href="#walk-39-5"><i data-i="list" aria-hidden="true"></i>内联后用两次 t，为什么只自增一次</a></details>
+    <script id="walk-data" type="application/json">[{"id":"39-deep-return","title":"从里面返回，栈顶是哪一个继续位置","steps":[["从 A 进入","压入 retA","调用 wrapper 时先记好交回 a 的位置。最下面一格对应这次尚未完成的外层调用。"],["在 W 再调一次","顶上是 retW","进入 identity 时又多一层。此刻虽然 retA 也在栈里，最先应该接收结果的却是 wrapper。"],["内层交回","回到 retW","沿栈顶位置把 X 的地址交回。弹掉顶层以后，才能看见外面一层的返回位置。"],["外层交回","a 收到 X 的地址","再按 retA 返回。两次退栈都完成，A 才真正拿到自己的结果。"],["再从 B 经 W 进入","下方改成 retB","这次传的是 Y 的地址，顶层仍然要先交回 retW。再往下才轮到 retB，不能把结果送给 a。"]],"frames":[[["line",192,19,192,320,false,true],["text",293,32,"尚待返回",16],["box",96,59,155,49,"A 调外层",true],["line",220,274,220,81,false],["line",367,274,367,81,false],["line",220,274,367,274,false],["box",293,232,120,53,"retA",true,18],["text",293,305,"下方先压入",15,"muted"]],[["line",192,19,192,320,false,true],["text",293,32,"尚待返回",16],["box",96,59,155,49,"A 调外层",false],["arrow",96,86,96,122,true],["box",96,150,155,49,"W 传入 X",true],["line",220,274,220,81,false],["line",367,274,367,81,false],["line",220,274,367,274,false],["box",293,232,120,53,"retA",false,18],["box",293,158,120,53,"retW",true,18],["text",293,305,"下方先压入",15,"muted"]],[["line",192,19,192,320,false,true],["text",293,32,"尚待返回",16],["box",96,59,155,49,"A 调外层",false],["arrow",96,86,96,122,false],["box",96,150,155,49,"W 传入 X",false],["arrow",96,179,96,216,true],["box",96,244,155,49,"内层交回 X",true],["line",220,274,220,81,false],["line",367,274,367,81,false],["line",220,274,367,274,false],["box",293,232,120,53,"retA",false,18],["text",293,130,"弹出 retW",17,"accent"],["text",293,305,"下方先压入",15,"muted"]],[["line",192,19,192,320,false,true],["text",293,32,"尚待返回",16],["box",96,59,155,49,"A 调外层",false],["arrow",96,86,96,122,false],["box",96,150,155,49,"W 传入 X",false],["arrow",96,179,96,216,false],["box",96,244,155,49,"a 收到 X",true],["line",220,274,220,81,false],["line",367,274,367,81,false],["line",220,274,367,274,false],["text",293,130,"弹出 retA",17,"accent"],["text",293,305,"空栈",15,"muted"]],[["line",192,19,192,320,false,true],["text",293,32,"尚待返回",16],["box",96,59,155,49,"B 调外层",true],["arrow",96,86,96,122,true],["box",96,150,155,49,"W 传入 Y",true],["line",220,274,220,81,false],["line",367,274,367,81,false],["line",220,274,367,274,false],["box",293,232,120,53,"retB",true,18],["box",293,158,120,53,"retW",true,18],["text",293,305,"下方先压入",15,"muted"]]]},{"id":"39-deep-target","title":"发现 g 以后，写集还要等几轮","steps":[["收函数地址","fp 先找到 f","同时得知 other 指向 g。复制规则要到下一轮才能用到这一项。"],["用上复制","fp 增加 g，K 连 f","fp 已经可能被改成 g。边表使用上一轮的目标，目前只给 f 画出一条边。"],["给 g 补边","写集还只有 X","边表现在已齐，写集依据上一轮的边只收到 f 对 X 的写入。此时就断言 Y 不变会出错。"],["传递新效果","Y 加入写集","g 的写入沿新边回到 K，调用后的 Y 可能为九。先前写入的二不能供所有路径使用。"],["两边都不再变","候选 f、g，写 X、Y","再查复制、调用边和效果，三列都没变。对比两个输入下实际发生的写，确认都已包括在内。"]],"frames":[[["text",38,25,"轮次",15],["text",117,25,"fp 目标",16],["text",228,25,"K 连到",16],["text",339,25,"K 写入",16],["text",38,72,1,17,"accent"],["box",117,72,87,36,"f",true,17],["box",228,72,87,36,"空",true,17],["box",339,72,87,36,"空",true,17]],[["text",38,25,"轮次",15],["text",117,25,"fp 目标",16],["text",228,25,"K 连到",16],["text",339,25,"K 写入",16],["text",38,72,1,17,"ink"],["box",117,72,87,36,"f",false,17],["box",228,72,87,36,"空",false,17],["box",339,72,87,36,"空",false,17],["text",38,129,2,17,"accent"],["box",117,129,87,36,"f、g",true,17],["box",228,129,87,36,"f",true,17],["box",339,129,87,36,"空",false,17],["arrow",117,92,117,109,true]],[["text",38,25,"轮次",15],["text",117,25,"fp 目标",16],["text",228,25,"K 连到",16],["text",339,25,"K 写入",16],["text",38,72,1,17,"ink"],["box",117,72,87,36,"f",false,17],["box",228,72,87,36,"空",false,17],["box",339,72,87,36,"空",false,17],["text",38,129,2,17,"ink"],["box",117,129,87,36,"f、g",false,17],["box",228,129,87,36,"f",false,17],["box",339,129,87,36,"空",false,17],["arrow",117,92,117,109,false],["text",38,186,3,17,"accent"],["box",117,186,87,36,"f、g",false,17],["box",228,186,87,36,"f、g",true,17],["box",339,186,87,36,"X",true,17],["arrow",117,149,228,166,true]],[["text",38,25,"轮次",15],["text",117,25,"fp 目标",16],["text",228,25,"K 连到",16],["text",339,25,"K 写入",16],["text",38,72,1,17,"ink"],["box",117,72,87,36,"f",false,17],["box",228,72,87,36,"空",false,17],["box",339,72,87,36,"空",false,17],["text",38,129,2,17,"ink"],["box",117,129,87,36,"f、g",false,17],["box",228,129,87,36,"f",false,17],["box",339,129,87,36,"空",false,17],["arrow",117,92,117,109,false],["text",38,186,3,17,"ink"],["box",117,186,87,36,"f、g",false,17],["box",228,186,87,36,"f、g",false,17],["box",339,186,87,36,"X",false,17],["arrow",117,149,228,166,false],["text",38,243,4,17,"accent"],["box",117,243,87,36,"f、g",false,17],["box",228,243,87,36,"f、g",false,17],["box",339,243,87,36,"X、Y",true,17],["arrow",228,206,339,223,true]],[["text",38,25,"轮次",15],["text",117,25,"fp 目标",16],["text",228,25,"K 连到",16],["text",339,25,"K 写入",16],["text",38,72,1,17,"ink"],["box",117,72,87,36,"f",false,17],["box",228,72,87,36,"空",false,17],["box",339,72,87,36,"空",false,17],["text",38,129,2,17,"ink"],["box",117,129,87,36,"f、g",false,17],["box",228,129,87,36,"f",false,17],["box",339,129,87,36,"空",false,17],["arrow",117,92,117,109,false],["text",38,186,3,17,"ink"],["box",117,186,87,36,"f、g",false,17],["box",228,186,87,36,"f、g",false,17],["box",339,186,87,36,"X",false,17],["arrow",117,149,228,166,false],["text",38,243,4,17,"ink"],["box",117,243,87,36,"f、g",false,17],["box",228,243,87,36,"f、g",false,17],["box",339,243,87,36,"X、Y",false,17],["arrow",228,206,339,223,false],["text",38,300,5,17,"accent"],["box",117,300,87,36,"f、g",true,17],["box",228,300,87,36,"f、g",true,17],["box",339,300,87,36,"X、Y",true,17]]]},{"id":"39-deep-cycle","title":"把写入从 r 送回递归的两端","steps":[["把环单独圈出","p 与 q 能互相调用","r 没有出去的依赖，先得 Y。p、q 的摘要从空开始，不能预先放入无人直接写的 Z。"],["加入本地证据","p 得 X，q 得 Y","p 自己会写 X。q 可以调用 r，由这一条边得到来自外部的 Y。两者仍未读到对方的新记录。"],["沿环传回","双方都得 X 和 Y","p 经 q 能间接调到 r，q 也能通过 p 碰到 X。各从另一方上一行的摘要中收到一项。"],["完整核对","第三轮没有新增","重复收到已知对象时不再增加新行。摘要现在可以提供给上层调用者，仍不能用来证明递归会返回。"]],"frames":[[["box",65,65,85,45,"p",true,18],["box",204,65,85,45,"q",true,18],["box",339,65,85,45,"r",true,18],["arrow",110,54,159,54,false],["arrow",159,76,110,76,false],["arrow",249,65,294,65,false],["text",65,112,"直接写 X",15],["text",339,112,"直接写 Y",15],["line",12,137,388,137,false,true],["text",45,170,"第 0 轮",15,"accent"],["box",159,170,136,35,"p   空",true,16],["box",316,170,136,35,"q   空",true,16]],[["box",65,65,85,45,"p",false,18],["box",204,65,85,45,"q",false,18],["box",339,65,85,45,"r",false,18],["arrow",110,54,159,54,false],["arrow",159,76,110,76,false],["arrow",249,65,294,65,true],["text",65,112,"直接写 X",15],["text",339,112,"直接写 Y",15],["line",12,137,388,137,false,true],["text",45,170,"第 0 轮",15,"ink"],["box",159,170,136,35,"p   空",false,16],["box",316,170,136,35,"q   空",false,16],["text",45,215,"第 1 轮",15,"accent"],["box",159,215,136,35,"p   X",true,16],["box",316,215,136,35,"q   Y",true,16]],[["box",65,65,85,45,"p",false,18],["box",204,65,85,45,"q",false,18],["box",339,65,85,45,"r",false,18],["arrow",110,54,159,54,true],["arrow",159,76,110,76,true],["arrow",249,65,294,65,false],["text",65,112,"直接写 X",15],["text",339,112,"直接写 Y",15],["line",12,137,388,137,false,true],["text",45,170,"第 0 轮",15,"ink"],["box",159,170,136,35,"p   空",false,16],["box",316,170,136,35,"q   空",false,16],["text",45,215,"第 1 轮",15,"ink"],["box",159,215,136,35,"p   X",false,16],["box",316,215,136,35,"q   Y",false,16],["text",45,260,"第 2 轮",15,"accent"],["box",159,260,136,35,"p   X、Y",true,16],["box",316,260,136,35,"q   X、Y",true,16]],[["box",65,65,85,45,"p",false,18],["box",204,65,85,45,"q",false,18],["box",339,65,85,45,"r",false,18],["arrow",110,54,159,54,false],["arrow",159,76,110,76,false],["arrow",249,65,294,65,false],["text",65,112,"直接写 X",15],["text",339,112,"直接写 Y",15],["line",12,137,388,137,false,true],["text",45,170,"第 0 轮",15,"ink"],["box",159,170,136,35,"p   空",false,16],["box",316,170,136,35,"q   空",false,16],["text",45,215,"第 1 轮",15,"ink"],["box",159,215,136,35,"p   X",false,16],["box",316,215,136,35,"q   Y",false,16],["text",45,260,"第 2 轮",15,"ink"],["box",159,260,136,35,"p   X、Y",false,16],["box",316,260,136,35,"q   X、Y",false,16],["text",45,305,"第 3 轮",15,"accent"],["box",159,305,136,35,"p   X、Y",true,16],["box",316,305,136,35,"q   X、Y",true,16]]]},{"id":"39-3","title":"从四条语句事实推出 r 的目标","steps":[["只看已知语句","pp 指向槽，q 指向 x","先记下两次取地址，再记下写入 store(pp,q) 和读取 load(r,pp)。只有地址还不能说明指针真的被写进了槽。"],["第 1 轮求指向","新增两条 pt","从两条地址记录各推出一条指向记录。pp 解决写入位置的问题，q 则提供待写入的指针所指的对象。"],["第 2 轮处理写入","新增 mem(slot,x)","用 store(pp,q) 把两条记录连起来。沿 pp 找到 slot，再把 q 所指的 x 记到槽内，这一轮变化的是内存表。"],["第 3 轮处理读取","新增 pt(r,x)","用 load(r,pp) 再次沿 pp 找到同一个槽。现在槽里已有关于 x 的记录，读出的指针 r 因此也能指向 x。"],["第 4 轮复查","两张表都没有新增项","没有其他规则能利用 r 得到新的记录。直到指针表和内存表都不再增加，才算把这几条约束全部处理完。"]],"frames":[[["box",104,33,172,42,"addr(pp,slot)",true],["box",296,33,172,42,"addr(q,x)",true],["box",332,151,115,35,"store(pp,q)",true,15],["box",337,234,106,35,"load(r,pp)",true,15]],[["box",104,33,172,42,"addr(pp,slot)",false],["arrow",104,55,104,80,true],["box",104,104,172,46,"pt(pp,slot)",true],["box",296,33,172,42,"addr(q,x)",false],["arrow",296,55,296,80,true],["box",296,104,172,46,"pt(q,x)",true],["box",332,151,115,35,"store(pp,q)",false,15],["box",337,234,106,35,"load(r,pp)",false,15]],[["box",104,33,172,42,"addr(pp,slot)",false],["arrow",104,55,104,80,false],["box",104,104,172,46,"pt(pp,slot)",false],["box",296,33,172,42,"addr(q,x)",false],["arrow",296,55,296,80,false],["box",296,104,172,46,"pt(q,x)",false],["arrow",119,128,161,172,true],["arrow",248,128,221,172,true],["box",184,197,158,48,"mem(slot,x)",true],["box",332,151,115,35,"store(pp,q)",true,15],["box",337,234,106,35,"load(r,pp)",false,15],["arrow",333,169,264,192,true]],[["box",104,33,172,42,"addr(pp,slot)",false],["arrow",104,55,104,80,false],["box",104,104,172,46,"pt(pp,slot)",false],["box",296,33,172,42,"addr(q,x)",false],["arrow",296,55,296,80,false],["box",296,104,172,46,"pt(q,x)",false],["arrow",119,128,161,172,false],["arrow",248,128,221,172,false],["box",184,197,158,48,"mem(slot,x)",false],["path","M41 128 V268 H113",true],["arrow",184,222,184,243,true],["box",190,268,152,48,"pt(r,x)",true],["box",332,151,115,35,"store(pp,q)",false,15],["box",337,234,106,35,"load(r,pp)",true,15],["arrow",333,169,264,192,false],["arrow",337,253,267,268,true]],[["box",104,33,172,42,"addr(pp,slot)",false],["arrow",104,55,104,80,false],["box",104,104,172,46,"pt(pp,slot)",false],["box",296,33,172,42,"addr(q,x)",false],["arrow",296,55,296,80,false],["box",296,104,172,46,"pt(q,x)",false],["arrow",119,128,161,172,false],["arrow",248,128,221,172,false],["box",184,197,158,48,"mem(slot,x)",false],["path","M41 128 V268 H113",false],["arrow",184,222,184,243,false],["box",190,268,152,48,"pt(r,x)",false],["box",332,151,115,35,"store(pp,q)",false,15],["box",337,234,106,35,"load(r,pp)",false,15],["arrow",333,169,264,192,false],["arrow",337,253,267,268,false],["text",200,318,"复查无新增，r 可指向 x",16,"teal"]]]},{"id":"39-deep-order","title":"同样四位，换次序以后少了几次判断","steps":[["问变量高位","两种都从一个根开始","还没有任何先前读到的位，起点只要记住正在问哪一位即可。"],["问第二位","各有两种后续要求","左边要记住先前的变量高位。右边马上核对对象高位，也要区分它应该为零还是一。"],["问第三位","左边四个，右边一个","左边已经读完变量编号，要区分四种完整模式。右边只要高位对上，就都来问同一件低位的事。"],["问最后一位","两边都需要两个","已经失败的路线提前结束。还能接受的路线只需区分低位应该为零还是一。"],["加总","九个与六个","交错读取省下第三层的三个判断节点。单条接受路径仍要检查四位，不能把全图的节省当作每次都少读三位。"]],"frames":[[["line",200,12,200,323,false,true],["text",100,24,"先读完变量",16],["text",100,65,"变量高",15,"accent"],["dot",100,90,10,"",true],["text",300,24,"高位先配对",16],["text",300,65,"变量高",15,"accent"],["dot",300,90,10,"",true]],[["line",200,12,200,323,false,true],["text",100,24,"先读完变量",16],["text",100,65,"变量高",15,"ink"],["dot",100,90,10,"",false],["text",100,125,"变量低",15,"accent"],["dot",82.5,150,10,"",true],["dot",117.5,150,10,"",true],["text",300,24,"高位先配对",16],["text",300,65,"变量高",15,"ink"],["dot",300,90,10,"",false],["text",300,125,"对象高",15,"accent"],["dot",282.5,150,10,"",true],["dot",317.5,150,10,"",true]],[["line",200,12,200,323,false,true],["text",100,24,"先读完变量",16],["text",100,65,"变量高",15,"ink"],["dot",100,90,10,"",false],["text",100,125,"变量低",15,"ink"],["dot",82.5,150,10,"",false],["dot",117.5,150,10,"",false],["text",100,185,"对象高",15,"accent"],["dot",47.5,210,10,"",true],["dot",82.5,210,10,"",true],["dot",117.5,210,10,"",true],["dot",152.5,210,10,"",true],["text",300,24,"高位先配对",16],["text",300,65,"变量高",15,"ink"],["dot",300,90,10,"",false],["text",300,125,"对象高",15,"ink"],["dot",282.5,150,10,"",false],["dot",317.5,150,10,"",false],["text",300,185,"变量低",15,"accent"],["dot",300,210,10,"",true]],[["line",200,12,200,323,false,true],["text",100,24,"先读完变量",16],["text",100,65,"变量高",15,"ink"],["dot",100,90,10,"",false],["text",100,125,"变量低",15,"ink"],["dot",82.5,150,10,"",false],["dot",117.5,150,10,"",false],["text",100,185,"对象高",15,"ink"],["dot",47.5,210,10,"",false],["dot",82.5,210,10,"",false],["dot",117.5,210,10,"",false],["dot",152.5,210,10,"",false],["text",100,245,"对象低",15,"accent"],["dot",82.5,270,10,"",true],["dot",117.5,270,10,"",true],["text",300,24,"高位先配对",16],["text",300,65,"变量高",15,"ink"],["dot",300,90,10,"",false],["text",300,125,"对象高",15,"ink"],["dot",282.5,150,10,"",false],["dot",317.5,150,10,"",false],["text",300,185,"变量低",15,"ink"],["dot",300,210,10,"",false],["text",300,245,"对象低",15,"accent"],["dot",282.5,270,10,"",true],["dot",317.5,270,10,"",true]],[["line",200,12,200,323,false,true],["text",100,24,"先读完变量",16],["text",100,65,"变量高",15,"ink"],["dot",100,90,10,"",false],["text",100,125,"变量低",15,"ink"],["dot",82.5,150,10,"",false],["dot",117.5,150,10,"",false],["text",100,185,"对象高",15,"ink"],["dot",47.5,210,10,"",false],["dot",82.5,210,10,"",false],["dot",117.5,210,10,"",false],["dot",152.5,210,10,"",false],["text",100,245,"对象低",15,"ink"],["dot",82.5,270,10,"",false],["dot",117.5,270,10,"",false],["box",100,310,156,37,"合计 9",true,17],["text",300,24,"高位先配对",16],["text",300,65,"变量高",15,"ink"],["dot",300,90,10,"",false],["text",300,125,"对象高",15,"ink"],["dot",282.5,150,10,"",false],["dot",317.5,150,10,"",false],["text",300,185,"变量低",15,"ink"],["dot",300,210,10,"",false],["text",300,245,"对象低",15,"ink"],["dot",282.5,270,10,"",false],["dot",317.5,270,10,"",false],["box",300,310,156,37,"合计 6",true,17]]]},{"id":"39-5","title":"内联后用两次 t，为什么只自增一次","steps":[["准备求实参","i = 3","函数要返回形参加它自己。调用时给出的是带自增的表达式，先把这一次求值完成，才能展开加法。"],["留下旧数","t 取到旧值 3","后缀自增表达式交出的值是自增前的整数。把它暂存为 t，就有了进入原函数时形参应当得到的数。"],["完成自增","i = 4，t 仍为 3","让 i 加一。这个动作只属于实参求值，必须在进入函数体之前完成，已经记下的 t 仍然保留旧数。"],["展开一次加法","t + t = 3 + 3","从同一个临时量向两个输入位置各引一条线。两个位置都需要整数三，谁也不应该再执行一次自增。"],["核对调用效果","结果为 6，i 留下 4","同时检查返回值和 i 的新值。若把自增表达式直接抄到两个加数里，在 C 中还会引入没有先后顺序的重复修改。"]],"frames":[[["text",106,20,"源变量",16,"muted"],["text",294,20,"给形参的值",16,"muted"],["box",106,67,143,51,"i = 3",true]],[["text",106,20,"源变量",16,"muted"],["text",294,20,"给形参的值",16,"muted"],["box",106,67,143,51,"i = 3",false],["arrow",179,67,221,67,true],["box",294,67,143,51,"t = 3",true]],[["text",106,20,"源变量",16,"muted"],["text",294,20,"给形参的值",16,"muted"],["box",106,67,143,51,"i = 3",false],["arrow",179,67,221,67,false],["box",294,67,143,51,"t = 3",false],["arrow",106,94,106,185,true],["text",149,138,"加 1",16,"teal"],["box",106,212,143,51,"i = 4",true]],[["text",106,20,"源变量",16,"muted"],["text",294,20,"给形参的值",16,"muted"],["box",106,67,143,51,"i = 3",false],["arrow",179,67,221,67,false],["box",294,67,143,51,"t = 3",false],["arrow",106,94,106,185,false],["text",149,138,"加 1",16,"teal"],["box",106,212,143,51,"i = 4",false],["path","M259 94 V123 H235 V154",true],["dot",235,176,21,"3",true],["arrow",235,198,277,223,false],["path","M329 94 V123 H353 V154",true],["dot",353,176,21,"3",true],["arrow",353,198,311,223,false],["dot",294,244,25,"+",false,false,21]],[["text",106,20,"源变量",16,"muted"],["text",294,20,"给形参的值",16,"muted"],["box",106,67,143,51,"i = 3",false],["arrow",179,67,221,67,false],["box",294,67,143,51,"t = 3",false],["arrow",106,94,106,185,false],["text",149,138,"加 1",16,"teal"],["box",106,212,143,51,"i = 4",false],["path","M259 94 V123 H235 V154",false],["dot",235,176,21,"3",false],["arrow",235,198,277,223,true],["path","M329 94 V123 H353 V154",false],["dot",353,176,21,"3",false],["arrow",353,198,311,223,true],["dot",294,244,25,"6",true,false,21],["box",200,306,312,44,"i 只增加一次，返回 6",true]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-39-deep-return"><i data-i="list" aria-hidden="true"></i>从里面返回，栈顶是哪一个继续位置</a><a href="#walk-39-deep-target"><i data-i="list" aria-hidden="true"></i>发现 g 以后，写集还要等几轮</a><a href="#walk-39-deep-cycle"><i data-i="list" aria-hidden="true"></i>把写入从 r 送回递归的两端</a><a href="#walk-39-3"><i data-i="list" aria-hidden="true"></i>从四条语句事实推出 r 的目标</a><a href="#walk-39-deep-order"><i data-i="list" aria-hidden="true"></i>同样四位，换次序以后少了几次判断</a><a href="#walk-39-5"><i data-i="list" aria-hidden="true"></i>内联后用两次 t，为什么只自增一次</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">39.1 从控制流图扩展到调用图</a><a href="#s2" class="">39.2 三种保留信息的办法</a><a href="#context" class="">试一试 · 同一个 identity 会把谁的地址送回来？</a><a href="#s3" class="">39.3 进阶　把分析写成关系规则</a><a href="#s4" class="">39.4 进阶　一大张关系表怎样用布尔函数保存</a><a href="#s5" class="">39.5 内联何时更直接</a><a href="#s6" class="">39.6 练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>一个函数只有一句 <code>return p;</code>，两个地方各调用一次。人眼几乎不用想就知道下面两次写互不影响，为什么编译器里可能要花一整套分析才能知道？</p>
@@ -48,10 +48,205 @@
 <section id="s1" data-label="39.1 从控制流图扩展到调用图"><h2>39.1 从控制流图扩展到调用图</h2>
 <p>控制流图的顶点是块。<strong>调用图</strong>的顶点通常是函数，边表示一个调用点可能进入某个函数。上例两个站点都通向 identity。只保留函数间的一条边可用于回答可达性，但要分析参数和返回，还要记住边来自哪个站点。</p>
 <p>把各函数的 CFG 连起来时，可以让调用点跳到被调函数入口，让被调函数出口通向调用后的继续点。若简单枚举这张大图上的路径，就会多出从 A 进入却直接返回 B 后面的路径。实际返回地址必须与最近一次尚未返回的调用匹配。调用嵌套像括号一样配对，这是过程间分析的一个核心约束。</p>
+<h3>从一次具体的写入认识三种图</h3>
+<p>把 x 和 y 放在两格分开的纸盒里，外面各贴一张大写 X、Y 的标签。盒里装整数，传给 identity 的是指向盒子的地址。用一张表记录指针的目标，用另一张表记盒里的数。函数把地址交回，并没有再造一个装整数的盒子。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>刚完成</th>
+<th>a 指向</th>
+<th>b 指向</th>
+<th>X 中的数</th>
+<th>Y 中的数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初始化</td>
+<td>尚未赋值</td>
+<td>尚未赋值</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>A 返回</td>
+<td>X</td>
+<td>尚未赋值</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>B 返回</td>
+<td>X</td>
+<td>Y</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>经 a 写</td>
+<td>X</td>
+<td>Y</td>
+<td>7</td>
+<td>2</td>
+</tr>
+<tr>
+<td>经 b 写</td>
+<td>X</td>
+<td>Y</td>
+<td>7</td>
+<td>9</td>
+</tr>
+</tbody>
+</table></div>
+<p>现在重做一遍，不许看表的前两列，只告诉你每根指针的候选都为 X、Y。<a href="38.html">第 38 章</a>的弱更新会怎样处理？第一笔 7 可能写到 X，也可能写到 Y，于是 X 暂留 1 或 7，Y 暂留 2 或 7。第二笔 9 又为两处各增加一种可能，最终读 X 时会看到 1、7、9 三个候选。这里的 1 从何而来？把两次写都猜在 Y，就谁也没覆盖 X。真实程序并没有这种执行，但合并后的表里也没有留下足够的材料去排除它。</p>
+<p>可以分别画三种箭头。函数之间画 example 指向 identity，回答代码可能转去哪里。指针与抽象对象之间画 a 指向 X，回答经过这个地址写可能碰谁。要跟踪每次调用结束后先执行哪一句，还要回到每个函数的块图，把站点和继续点接上。函数之间只有一对端点，并不表示只发生一次调用。指向图里有 X，也不表示在该调用中真的写过 X。把这几个问题混成一种箭头，会让一份本来完全正确的局部答案被用到它答不了的地方。</p>
 <h3>拿返回地址检查一条看似通畅的路</h3>
 <p>把 A 后面接收结果的位置记为 retA，把 B 后面接收结果的位置记为 retB。照<a href="23.html">第 23 章的调用约定</a>，真正执行 A 时先记下 retA。identity 把收到的指针交回，沿 retA 回来，a 才拿到 x 的地址。随后执行 B，这次保存的是 retB，返回结果交给 b。即使函数体的指令一个字也没变，第二次调用仍要重新设置返回位置。</p>
 <p>现在故意拼一条错误路径。先从 A 进入，收到 x 的地址，离开时却连到 retB。如此一来，本该接收第二次返回值的 b 就可能拿到 x 的地址。对着两端各看一次，A 确实调用 identity，identity 也确实能返回 retB。把它们接在一起却说不通，因为这次进入时保存的是 retA。分析器只记录「有这样一条边」而没有保留调用与返回的配对时，就可能多报这种来路。</p>
 <p>间接调用会再带来一层循环。若 <code>fp</code> 可能指向 f 或 g，就要纳入两条候选调用边。新的边带来实参和形参的新约束，而这些约束可能发现更多函数指针目标。可以一起迭代到两边都不再增加。看不到完整定义的外部调用须依接口契约保守处理，不能因调用图暂缺一条边便宣称它无副作用。</p>
+<h3>两次嵌套，把继续位置叠放起来</h3>
+<p>让 A 和 B 现在都调 wrapper，wrapper 在 W 调 identity，然后原样返回。把返回位置按后来者放在上面的规则列出来。只看第一次调用，从底向顶变化如下。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>尚未完成的返回位置</th>
+<th>此刻要交回的东西</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>经 A 进入 wrapper</td>
+<td>retA</td>
+<td>还没到返回时刻</td>
+</tr>
+<tr>
+<td>经 W 进入 identity</td>
+<td>retA、retW</td>
+<td>收到 X 的地址</td>
+</tr>
+<tr>
+<td>离开 identity</td>
+<td>retA</td>
+<td>X 的地址交给 retW</td>
+</tr>
+<tr>
+<td>离开 wrapper</td>
+<td>空</td>
+<td>X 的地址交给 retA</td>
+</tr>
+</tbody>
+</table></div>
+<p>若第二次经 B 进入，把 retA 换成 retB 即可，内层依旧写 retW。试在第二行直接跳到 retA。哪怕地址的数值碰巧正确，也会跳过 wrapper 在 retW 之后本应做的工作。给 wrapper 末尾加一句计数器递增，就能立刻看出次数少了一次。调用与返回的配对约束同时保护着控制次序和数据的准确去向。</p>
+<p>判断一条给定的有限轨迹能否匹配，只需遇到调用压一项，遇到返回核对栈顶再弹出。遇到不符的标记或空栈上返回就拒绝，若还要求整段调用都已完成，结束时再检查栈空。每个事件只处理一次，记录的最大高度等于最深的未返回层数。静态分析难在要覆盖所有可能轨迹。递归可以让这个高度随输入增加，不能预先给每个函数只留一个全局的返回位置。</p>
+<div class="walk" id="walk-39-deep-return">
+<h3>从里面返回，栈顶是哪一个继续位置</h3>
+<p>右侧画尚未完成的返回位置，往上叠加。先完成 A 的整次调用，再换 B。两次内层返回位置相同，外层却不能接错。</p>
+<p><button id="map-39-deep-return" class="plate" type="button" data-zoom aria-label="放大插图 · 从里面返回，栈顶是哪一个继续位置"><img width="760" height="404" src="assets/images/39-walk-deep-return.svg" alt="从里面返回，栈顶是哪一个继续位置"><span><b>图 283</b>从里面返回，栈顶是哪一个继续位置<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="39-deep-return"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-39-deep-return">收起讲解</button></div><ol id="notes-39-deep-return">
+<li><strong>从 A 进入</strong>　调用 wrapper 时先记好交回 a 的位置。最下面一格对应这次尚未完成的外层调用。</li>
+<li><strong>在 W 再调一次</strong>　进入 identity 时又多一层。此刻虽然 retA 也在栈里，最先应该接收结果的却是 wrapper。</li>
+<li><strong>内层交回</strong>　沿栈顶位置把 X 的地址交回。弹掉顶层以后，才能看见外面一层的返回位置。</li>
+<li><strong>外层交回</strong>　再按 retA 返回。两次退栈都完成，A 才真正拿到自己的结果。</li>
+<li><strong>再从 B 经 W 进入</strong>　这次传的是 Y 的地址，顶层仍然要先交回 retW。再往下才轮到 retB，不能把结果送给 a。</li>
+</ol>
+</div>
+<h3>当一行复制使 Y 也有可能被写</h3>
+<p>下面用完整的 C 例子看间接调用。只考虑单线程，没有外部动作在中途改写这两个普通的文件内对象。两个函数类型一致，均无参数、无返回值。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">static</span> <span class="hljs-type">int</span> X, Y;
+<span class="hljs-type">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">f</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> { X = <span class="hljs-number">7</span>; }
+<span class="hljs-type">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">g</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> { Y = <span class="hljs-number">9</span>; }
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">test</span><span class="hljs-params">(<span class="hljs-type">int</span> c)</span> {
+    <span class="hljs-type">void</span> (*other)(<span class="hljs-type">void</span>) = g;
+    <span class="hljs-type">void</span> (*fp)(<span class="hljs-type">void</span>) = f;
+    <span class="hljs-keyword">if</span> (c) fp = other;
+    Y = <span class="hljs-number">2</span>;
+    fp();
+    <span class="hljs-keyword">return</span> Y;
+}</code></pre></div>
+<p>先读指针声明。括号把星号与 fp 绑在一起，fp 里保存能这样调用的函数地址。执行 <code>fp=other</code> 时只是复制地址，不执行 g。执行 <code>fp()</code> 时才会转进去。分别取 c 为零和非零，前者把 7 写进 X，Y 保持 2，后者把 9 写进 Y，返回 9。两条路径都先确实做过 <code>Y=2</code>。</p>
+<p>给这一处 <code>fp()</code> 起名 K。分析时暂不分支，求 K 所有可能的目标。设先取到直接的函数地址，下一轮才通过复制补指向，再由已经知道的目标连边，最后沿调用边收集被调函数可能写的全局对象。每轮只读上一轮的表。已知 f 自己写 X，g 自己写 Y，表末列只记 K <strong>这次调用</strong>的效果，不含调用者亲手写入的那个 2。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>fp 的候选</th>
+<th>other 的候选</th>
+<th>K 的调用边</th>
+<th>K 可能写</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>空</td>
+<td>空</td>
+<td>空</td>
+<td>空</td>
+</tr>
+<tr>
+<td>1</td>
+<td>f</td>
+<td>g</td>
+<td>空</td>
+<td>空</td>
+</tr>
+<tr>
+<td>2</td>
+<td>f、g</td>
+<td>g</td>
+<td>f</td>
+<td>空</td>
+</tr>
+<tr>
+<td>3</td>
+<td>f、g</td>
+<td>g</td>
+<td>f、g</td>
+<td>X</td>
+</tr>
+<tr>
+<td>4</td>
+<td>f、g</td>
+<td>g</td>
+<td>f、g</td>
+<td>X、Y</td>
+</tr>
+<tr>
+<td>5</td>
+<td>f、g</td>
+<td>g</td>
+<td>f、g</td>
+<td>X、Y</td>
+</tr>
+</tbody>
+</table></div>
+<p>第 3 轮把两张表盖住一张来读。只看末列，似乎能在调用后沿用 2。揭开前一列，g 刚刚接进图里，它的写还来不及传过来。若当场替换返回值，c 为非零就构成反例。另一个陷阱是拿整个 test 的写集来回答 K 的问题。整个函数早就自己写过 Y，从头到尾只查这一整份摘要，连「K 是否单独影响 Y」都分不出来。</p>
+<p>若调用点有额外证明 c 必为零，可以把那次复制排除在当前可执行路径之外，K 只剩 f。若不知道传入的函数指针从哪里来，不能把暂时为空当成永远没有目标。应按可调用的接口、地址可能流向和外部契约给出保守范围。把调用目标列表扩充到包含真实的那一个，才有资格沿这些边讨论可能效果。</p>
+<div class="walk" id="walk-39-deep-target">
+<h3>发现 g 以后，写集还要等几轮</h3>
+<p>每行只取前一行的证据。第一列列指针目标，第二列列调用边，第三列只记 K 这次调用可能写的对象。留意同一项经过几次传递才能到右边。</p>
+<p><button id="map-39-deep-target" class="plate" type="button" data-zoom aria-label="放大插图 · 发现 g 以后，写集还要等几轮"><img width="760" height="404" src="assets/images/39-walk-deep-target.svg" alt="发现 g 以后，写集还要等几轮"><span><b>图 284</b>发现 g 以后，写集还要等几轮<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="39-deep-target"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-39-deep-target">收起讲解</button></div><ol id="notes-39-deep-target">
+<li><strong>收函数地址</strong>　同时得知 other 指向 g。复制规则要到下一轮才能用到这一项。</li>
+<li><strong>用上复制</strong>　fp 已经可能被改成 g。边表使用上一轮的目标，目前只给 f 画出一条边。</li>
+<li><strong>给 g 补边</strong>　边表现在已齐，写集依据上一轮的边只收到 f 对 X 的写入。此时就断言 Y 不变会出错。</li>
+<li><strong>传递新效果</strong>　g 的写入沿新边回到 K，调用后的 Y 可能为九。先前写入的二不能供所有路径使用。</li>
+<li><strong>两边都不再变</strong>　再查复制、调用边和效果，三列都没变。对比两个输入下实际发生的写，确认都已包括在内。</li>
+</ol>
+</div>
+<h3>从 LLVM 看出这里的选择发生在调用之前</h3>
+<p>把上面的程序存为 <code>targets.c</code>。使用 LLVM 18.1.8 提升局部槽并试做值编号。为了让形参和局部变量的名字易认，请前端保留值名。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang -O0 -fno-discard-value-names -Xclang -disable-O0-optnone -S -emit-llvm targets.c -o targets.ll
+opt -S -passes=mem2reg,gvn targets.ll -o joined.ll</code></pre></div>
+<p>本次从 test 的末块摘出以下 IR。先遮住最后两个操作数，自己找出前一条写入能否供应返回值。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>  <span class="hljs-variable">%fp.0</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">ptr</span> [ <span class="hljs-title">@g</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%if.then</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-title">@f</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%entry</span> ]
+  <span class="hljs-keyword">store</span> <span class="hljs-type">i32</span> <span class="hljs-number">2</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-title">@Y</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+  <span class="hljs-keyword">call</span> <span class="hljs-type">void</span> <span class="hljs-variable">%fp.0</span>()
+  <span class="hljs-variable">%0</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">load</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-title">@Y</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%0</span></code></pre></div>
+<p>第一行在两根函数地址之间选择，来自条件为真的块时取 g，从入口直接过来时取 f。调用行以前没有一行执行了这两个函数。最后仍然加载 Y，正好符合非零输入可以改变它的推理。这里能说明不能在所有输入上改成直接返回 2。也可能存在另一种正确实现，把两个返回数按 c 选出，同时保留必需的写，连加载也不要。不能从某次看到一条加载就推断出其他优化方式必然保留它。</p>
 </section>
 <section id="s2" data-label="39.2 三种保留信息的办法"><h2>39.2 三种保留信息的办法</h2>
 <div class="table-wrap" tabindex="0"><table>
@@ -85,11 +280,76 @@
 </tbody>
 </table></div>
 <p>先从图上方的 A、B 出发，把实际对象 X 和 Y 分别送入函数。沿虚线回到调用者后，左图丢掉了哪项对应关系？</p>
-<p><button id="fig-55" class="plate" type="button" data-zoom aria-label="放大插图 · 调用点 A 传入 X，调用点 B 传入 Y。若不分上下文，两次返回均混入 X、Y。为同一函数分别绑定来路后，可保持两个返回值各自的对象。"><img width="880" height="508" src="assets/images/39-context.svg" alt="调用点 A 传入 X，调用点 B 传入 Y。若不分上下文，两次返回均混入 X、Y。为同一函数分别绑定来路后，可保持两个返回值各自的对象。"><span><b>图 275</b>从哪个调用点来，就回到哪个继续点<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-55" class="plate" type="button" data-zoom aria-label="放大插图 · 调用点 A 传入 X，调用点 B 传入 Y。若不分上下文，两次返回均混入 X、Y。为同一函数分别绑定来路后，可保持两个返回值各自的对象。"><img width="880" height="508" src="assets/images/39-context.svg" alt="调用点 A 传入 X，调用点 B 传入 Y。若不分上下文，两次返回均混入 X、Y。为同一函数分别绑定来路后，可保持两个返回值各自的对象。"><span><b>图 285</b>从哪个调用点来，就回到哪个继续点<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p><strong>调用串</strong>把最近若干个调用点作为上下文标签。长度取 1 就足以处理此例。若 A 和 B 都先调用同一层 wrapper，再由 wrapper 的站点 W 调用 identity，最近一项都成了 W。长度 2 才能区分 (A,W) 与 (B,W)。标签越长，复制的分析状态越多。递归尤其需要限制长度或合并等价状态。</p>
 <p><strong>函数摘要</strong>保存输入输出间的关系。identity 的摘要是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mi>e</mi><mi>t</mi><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo>=</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">Ret(S)=S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mord mathnormal">e</span><span class="mord mathnormal">t</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span></span></span></span>，写集合为空。对 <code>void put(int *p){ *p=7; }</code>，摘要至少要记住它可能写入 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Pt(p)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mclose">)</span></span></span></span> 指向的对象。某调用点若有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>t</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>X</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">Pt(p)=\{X\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">Pt</span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mclose">}</span></span></span></span>，且 X 是唯一位置，就可以专门更新 X。区分「可能读」和「可能写」还允许把只读调用与某些读取一起处理。</p>
 <p>互相递归的函数不能总由叶到根各算一遍。把调用图分成强连通分量，先求被依赖分量的摘要，再在一个递归分量里反复合并新增的可能效果，直至稳定。若分析依赖「一定写入」之类的保证，合并和初始化方向又要重新选择。</p>
-</section><div class="trial practice workbench" id="context" role="group" aria-labelledby="context-heading" hidden>
+<h3>一位调用标签到底花掉多少空间</h3>
+<p>把调用点串都写成从外向内的顺序。A 进 wrapper 时记 A，经过 W 后在末尾添 W。若长度上限是一，添完就把最左边的 A 划掉，最后只剩 W。B 走同样过程也只剩 W。现在 identity 分析时收到的仍是 X、Y 两个候选。并没有把实际调用栈截断，截短的是用来区别两次分析的标签。</p>
+<p>若全程序有 m 个可选站点，只记最后 k 项，即使允许任意连接，恰有 k 项的不同串也至多是把 m 连乘 k 次。长度不满 k 的要另算。例如三个站点、最多两项，零项有一个空串，一项至多三个，两项至多九个，共十三个。这只是枚举上限。在刚才的程序里，A 之后可以进 W，却不能从 A 直接递归到 A。把所有十三项预先给每个函数各复制一份，许多格子永远用不到。实际可以遇到一条确有来路的标签才创建记录。</p>
+<p>递归和调用层数并不是决定该选多长的唯一因素。若两次都传同一个 X，标签再长也不能得出两个返回地址指向不同对象。若摘要能精确写成把传入的集合交回，哪怕隔三层同样的转交，依次代入三次仍得到原集合。固定长度的标签与参数化关系保留的是不同的信息。</p>
+<h3>先给摘要填实参，再判断两次写谁能覆盖谁</h3>
+<p>考虑下面的 C 函数，要求两个地址都有效，允许它们相同。把对外可见的内存也列为输入和输出。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">put_read</span><span class="hljs-params">(<span class="hljs-type">int</span> *p, <span class="hljs-type">int</span> *q)</span> {
+    *p = <span class="hljs-number">7</span>;
+    <span class="hljs-keyword">return</span> *q;
+}</code></pre></div>
+<p>只记录可能写 p 所指的对象、可能读 q 所指的对象，已经足以回答它会不会破坏另一个无关对象 Z。要预测返回数，还需补上语句顺序。设原来的 X 中为 1、Y 中为 2。第一种调用 p 指 X、q 也指 X，写后再读应为 7。第二种 p 指 X、q 指 Y，写完 X 仍从 Y 取到 2。把「返回 q 所指内容」理解成进入函数时就读取，第一种会错误地猜成 1。</p>
+<p>可执行的纸面摘要这样写。先复制一份入口内存，把 p 指向的唯一具体位置更新到 7，再从更新后的内存按 q 取数。若 p 有 X、Y 两种候选，q 固定为 X，按两种可能分别计算后再合并，返回候选为 7、1。若更知道 p 与 q 必定相同，即使两者各自都可能指 X 或 Y，仍可推出唯一结果 7。把两个实参分别拆成独立的候选集，会额外配出 X、Y 交叉的组合。它与<a href="36.html">第 36 章</a>两个变量各自取值后失去配对关系的问题相同。</p>
+<h3>「可能写」和「一定写」在哪条边上分手</h3>
+<p>拿 test 的调用 K 重算一次。只看正常返回的执行，f 总写 X，g 总写 Y。问某个对象可能挨一次写，给出一个可选目标就够，答案为 X、Y。问哪个固定对象每次调用都一定会被写，要把 f 与 g 各自保证的对象取交，这次为空。每次都写了点什么，仍然找不到一个固定的、每次都被写的位置。</p>
+<p>若在 K 以前写 Y 为 2，想删去这次写，知道 K 可能写 Y 远远不够。沿 f 的路径旧值就会在返回时被读到。即使两个候选都保证最终写 Y，还得看看其中有没有先读后写的动作。假设 f 改为先输出 Y 再写 Y 为 7，删除前面的 2 会改变输出。若目标是判断调用前保存的数能否跨调用复用，则要排除中途对它的破坏。判断能否删旧写和能否复用旧读，所需证据各有方向。</p>
+<h3>把递归拆成几个可以分别算完的小组</h3>
+<p>设 main 调 p，p 调 q，q 既可能再调 p 又可能调 r，r 不再调用别人。直接写方面，p 只写 X，q 不直接写，r 只写 Y。若把调用边方向画成调用者指向被调者，p 和 q 互相走得到，归为一组。r 只有自己一组，先求出它的摘要。随后将 r 作为给定的 Y，求 p、q 的组内表。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>同步更新</th>
+<th>p 可能写</th>
+<th>q 可能写</th>
+<th>新得到的证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初始</td>
+<td>空</td>
+<td>空</td>
+<td>r 已给出 Y</td>
+</tr>
+<tr>
+<td>一轮</td>
+<td>X</td>
+<td>Y</td>
+<td>p 自己会写，q 可调 r</td>
+</tr>
+<tr>
+<td>二轮</td>
+<td>X、Y</td>
+<td>X、Y</td>
+<td>双方各从对方得到一项</td>
+</tr>
+<tr>
+<td>三轮</td>
+<td>X、Y</td>
+<td>X、Y</td>
+<td>都不再增加</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个新增项都能指出一个直接写或一条通向直接写的有限调用链。反过来，任何这样一条链沿被调用者向上传递，总会在有限轮后通知到起点。若组内只问某个写是否可能出现，在图上忽略不相容的条件，这就是所求的最小闭合结果。若给两张表预先都放入一个没有任何人直接写的 Z，它也能靠双方相互转交一直留下。方程成立还不够，初始空表阻止了这种没有来源的写。</p>
+<p>若组里有 h 个函数、d 个可区分对象，最多增加 h 乘 d 份函数与对象的配对。假设组内有 e 条固定调用边，每个新配对沿对应的每条入边各通知一次，总共至多 e 乘 d 次组内传送，另算直接写和组外摘要。若边在求解中也会增加，新增边要先把早已知道的效果补传一遍。单给下一轮新出现的写发通知会漏掉旧效果与新目标的组合。</p>
+<div class="walk" id="walk-39-deep-cycle">
+<h3>把写入从 r 送回递归的两端</h3>
+<p>箭头从调用者指向被调者。下排从右边已算好的 r 开始，让效果逆着调用方向逐轮传回。只有看到直接的写，才给表中添一个新的来源。</p>
+<p><button id="map-39-deep-cycle" class="plate" type="button" data-zoom aria-label="放大插图 · 把写入从 r 送回递归的两端"><img width="760" height="404" src="assets/images/39-walk-deep-cycle.svg" alt="把写入从 r 送回递归的两端"><span><b>图 286</b>把写入从 r 送回递归的两端<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="39-deep-cycle"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-39-deep-cycle">收起讲解</button></div><ol id="notes-39-deep-cycle">
+<li><strong>把环单独圈出</strong>　r 没有出去的依赖，先得 Y。p、q 的摘要从空开始，不能预先放入无人直接写的 Z。</li>
+<li><strong>加入本地证据</strong>　p 自己会写 X。q 可以调用 r，由这一条边得到来自外部的 Y。两者仍未读到对方的新记录。</li>
+<li><strong>沿环传回</strong>　p 经 q 能间接调到 r，q 也能通过 p 碰到 X。各从另一方上一行的摘要中收到一项。</li>
+<li><strong>完整核对</strong>　重复收到已知对象时不再增加新行。摘要现在可以提供给上层调用者，仍不能用来证明递归会返回。</li>
+</ol>
+</div></section><div class="trial practice workbench" id="context" role="group" aria-labelledby="context-heading" hidden>
   <h3 id="context-heading">同一个 identity 会把谁的地址送回来？</h3>
   <div class="bench-setup"></div>
   <div class="bench-picture"></div>
@@ -161,7 +421,7 @@ pt(R,V)  &lt;- load(R,P), pt(P,O), mem(O,V)</code></pre></div>
 <div class="walk" id="walk-39-3">
 <h3>从四条语句事实推出 r 的目标</h3>
 <p>把每轮新得到的事实画到下一层。检查同一列的名字能否对上，先确定写到哪个槽，再确定写入的指针指向谁。即使第二轮没有新增指针目标，也别急着停。</p>
-<p><button id="map-39-3" class="plate" type="button" data-zoom aria-label="放大插图 · 从四条语句事实推出 r 的目标"><img width="760" height="404" src="assets/images/39-walk-3.svg" alt="从四条语句事实推出 r 的目标"><span><b>图 276</b>从四条语句事实推出 r 的目标<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-39-3" class="plate" type="button" data-zoom aria-label="放大插图 · 从四条语句事实推出 r 的目标"><img width="760" height="404" src="assets/images/39-walk-3.svg" alt="从四条语句事实推出 r 的目标"><span><b>图 287</b>从四条语句事实推出 r 的目标<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="39-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-39-3">收起讲解</button></div><ol id="notes-39-3">
 <li><strong>只看已知语句</strong>　先记下两次取地址，再记下写入 store(pp,q) 和读取 load(r,pp)。只有地址还不能说明指针真的被写进了槽。</li>
 <li><strong>第 1 轮求指向</strong>　从两条地址记录各推出一条指向记录。pp 解决写入位置的问题，q 则提供待写入的指针所指的对象。</li>
@@ -169,7 +429,20 @@ pt(R,V)  &lt;- load(R,P), pt(P,O), mem(O,V)</code></pre></div>
 <li><strong>第 3 轮处理读取</strong>　用 load(r,pp) 再次沿 pp 找到同一个槽。现在槽里已有关于 x 的记录，读出的指针 r 因此也能指向 x。</li>
 <li><strong>第 4 轮复查</strong>　没有其他规则能利用 r 得到新的记录。直到指针表和内存表都不再增加，才算把这几条约束全部处理完。</li>
 </ol>
-</div></section>
+</div>
+<h3>把间接调用的补边也写进规则里</h3>
+<p>用 target 记录函数指针的可能目标，用 site 记录站点 K 使用哪一个函数指针，用 owner 记录哪个函数里有这个站点。为避开命名混淆，下面的 F、G 表示可代入的函数，P、Q 表示指针变量，O 表示对象。direct 是函数体自己直接写入的对象，effect 只汇总关注的全局对象。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>target(P,F) &lt;- fcopy(P,Q), target(Q,F)
+edge(K,F)   &lt;- site(K,P), target(P,F)
+effect(F,O) &lt;- direct(F,O)
+at(K,O)     &lt;- edge(K,F), effect(F,O)
+effect(G,O) &lt;- owner(G,K), at(K,O)</code></pre></div>
+<p>给出 <code>target(fp,f)</code>、<code>target(other,g)</code>、<code>fcopy(fp,other)</code>、<code>site(K,fp)</code> 等初始事实，第二行先把 K 接到 f。第一行使 fp 增加 g 后，第二行需要再匹配一次。把新增的 <code>edge(K,g)</code> 和已经有的 <code>effect(g,Y)</code> 拼接，得到 <code>at(K,Y)</code>。若次序反过来，边先有，稍后才发现 g 能写 Y，同样要触发这次匹配。只在边表变化时触发第四行，在递归分析里尤其容易漏掉后一种情况。</p>
+<p>最后一行未必产生新的 effect 行。test 自己已经有 <code>direct(test,Y)</code>，所以 <code>effect(test,Y)</code> 可能早就入表。投影到整个函数的效果时，两个不同理由得到同样的键，只留一项即可。若还需要问站点 K 本身做了什么，就得保留 at。这是汇总时丢弃一列以后不能总把它推回来的一个例子。</p>
+<h3>从一条边带出的新实参再发现一条边</h3>
+<p>设函数 run 收一根可调用的指针 h，函数体只执行 <code>h()</code>。外层间接调用 <code>dispatcher(g)</code>，其中 dispatcher 经若干复制才知道可能是 run。两个站点的类型要分别匹配。外面是一种接收函数指针的函数，里面才是无参函数。发现外层目标 run，便要把实参 g 的信息送给该次调用的形参 h。h 现在有了目标 g，才能给内层站点添上通向 g 的边，之后 g 可能写 Y 的事实又能一路返回。</p>
+<p>这四步中，头两步让信息从调用者走向被调用者，后两步让写摘要反向走回来。若只做一遍自底向上汇总，第一次看到 run 时还不知道 h 是谁。若只做一次自顶向下的实参分配，外层的目标又可能尚未由复制发现。求解时把新边、新实参、新写都当作能触发后续工作的事件，可以在同一个有限记录空间里追到稳定。为了使这个空间真的有限，仍然要给抽象对象和调用标签选好有限的表示。</p>
+</section>
 <section id="s4" data-label="39.4 进阶　一大张关系表怎样用布尔函数保存"><h2>39.4 进阶　一大张关系表怎样用布尔函数保存</h2>
 <p>设两个变量 a、b 的编号是一位 v，两个对象 X、Y 的编号是一位 o。若只有 (a,X)、(b,Y) 两个事实，按 0、1 顺序编码，关系 R 的特征函数为</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>R</mi><mo stretchy="false">(</mo><mi>v</mi><mo separator="true">,</mo><mi>o</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mi mathvariant="normal">¬</mi><mi>v</mi><mo>∧</mo><mi mathvariant="normal">¬</mi><mi>o</mi><mo stretchy="false">)</mo><mo>∨</mo><mo stretchy="false">(</mo><mi>v</mi><mo>∧</mo><mi>o</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">R(v,o)=(\neg v\land\neg o)\lor(v\land o).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">o</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">¬</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">¬</span><span class="mord mathnormal">o</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∨</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∧</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">o</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
@@ -261,11 +534,30 @@ pt(R,V)  &lt;- load(R,P), pt(P,O), mem(O,V)</code></pre></div>
 </tbody>
 </table></div>
 <p>图中每个判断都有两条出边。在相交处不要换线。先盖住右边的提示，沿输入 (1,0) 自己走一遍。</p>
-<p><button id="fig-56" class="plate" type="button" data-zoom aria-label="放大插图 · 根节点先测试 v，选择节点 2 或 3 再测试 o。输入 0、0 和 1、1 到终端 1，另两种到终端 0。"><img width="880" height="558" src="assets/images/39-bdd.svg" alt="根节点先测试 v，选择节点 2 或 3 再测试 o。输入 0、0 和 1、1 到终端 1，另两种到终端 0。"><span><b>图 277</b>读两位就能判断它们是否相等<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-56" class="plate" type="button" data-zoom aria-label="放大插图 · 根节点先测试 v，选择节点 2 或 3 再测试 o。输入 0、0 和 1、1 到终端 1，另两种到终端 0。"><img width="880" height="558" src="assets/images/39-bdd.svg" alt="根节点先测试 v，选择节点 2 或 3 再测试 o。输入 0、0 和 1、1 到终端 1，另两种到终端 0。"><span><b>图 288</b>读两位就能判断它们是否相等<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>试走输入 (1,0)。在 4 读 v 取高边到 3，在 3 读 o 取低边到 0，表示这对关系不成立。若新增加 (1,0)，节点 3 的两条边现在都到 1，所以新的根可直接把高边连到 1。旧节点若仍被其他关系共享就不能原地改写，它还代表旧函数。实现中常把三元组「变量、低边、高边」作为查重键，只有两条边不同且表中没有同样节点时才真正分配。</p>
 <p>为何这个键足够？对一个固定的变量顺序和同一个布尔函数，当前变量取 0 和 1 所得到的两个限制函数是确定的。对剩余变量数做归纳。没有剩余变量时只有 0、1 两种终端。若两个限制函数分别已有唯一的约简表示，当它们相同时，本层测试无用，直接沿用子图。不同时，当前变量和两个唯一子图决定唯一的三元组。于是同一顺序下，共享同构子图并删除冗余判断后，表示在忽略编号差异的意义下唯一。</p>
 <p>这个证明也提示了排序为什么重要。若要判定两个 k 位编号相等，按相应位交错检查，一对不等便可提前拒绝。若先读完第一个编号再读第二个，读到中间时必须区分 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">2^k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span></span></span></span></span></span></span></span> 个可能的前半串。任取两个不同前半串，用第一个本身作后半串就能让两次判断得到不同结果，因而不能共享这一状态。相同的关系仅仅改变测试顺序，就可能从线性规模变成指数规模。</p>
-</section>
+<h3>先挑出共同的一列，再把那列藏起来</h3>
+<p>关系合成里的存在量词，第一次接触时容易看成「随便挑一个对象」。拿 a 这个变量固定左端，试着求它能接到的两个右端。中间对象若选 X，第一关 a 能到 X，第二关 X 能到编号 1，所以右端 1 通过。右端 0 在第二关失败。中间对象若选 Y，第一关已经失败，哪怕 Y 确实连到 0，也不能借这条线把 a 和 0 接起来。</p>
+<p>若在 R 中再添一行 a 指向 Y，后一种失败现在消失。要保留原来经 X 的右端 1，还要添上经 Y 的右端 0。一共尝试两种中间对象，对每个右端只要有一种尝试通过就接受。若不小心把最后一步做成「两个都要通过」，这次恰好会把两个合法终点一起赶走。若先把两张表各自的对象列删掉，只要 a 在左表出现、右端在右表出现就配在一起，又会在新增这条事实以前就误收 0。</p>
+<p>这和上一节写入规则中两次查找同一个位置的道理相通。中间编号可以在完成匹配之后省去，做匹配时却必须由同一个对象贯穿。换用位来表示关系，先用同一组对象位分别测试两个条件，两个条件同时成立才允许一条路径通过，最后再对这组中间位的不同选择取并。关系换了存法，匹配规则本身没有变。</p>
+<h3>给两位编号各算一次节点数</h3>
+<p>取四个变量和四个对象，编号都写成两位，仍然只认相同编号。暂把共同的两个终端另算。若先检查变量的高位、低位，再检查对象的高位、低位，第一层只有一个根。第二层要分清先前的高位为零还是一，有两个判断。第三层要分清已经见到的四个完整变量编号，有四个判断。第四层一旦高位不匹配就早已拒绝，剩下只需要问对象低位应该为零还是一，两种判断。非终端一共九个。</p>
+<p>换成交错顺序。先读变量高位，有一个判断。再读对象高位，需要按刚才那一位分成两个判断。不匹配的立刻退出，匹配的无论先前是 00 还是 11，都只剩下「两者低位是否相同」这一件事，因此第三层重新合为一个判断，第四层再分两个。合计六个。把编号长度从二加到三，交错顺序只需再添一组同样的三个判断，分开读取却要在读完变量的地方区分八份不同的后续要求。</p>
+<p>这里统计图中存了几个判断，跟一次查询需要走几步有区别。无论哪个顺序，一次接受的查询都要看完四位。换顺序主要减少的是所有查询共享的表示大小，也可能让某些拒绝得更早。若关系变为所有变量都可能指向所有对象，连第一位也没必要看，直接返回真。由此可见，关系表里记录更多，约简图有时反而更小。</p>
+<div class="walk" id="walk-39-deep-order">
+<h3>同样四位，换次序以后少了几次判断</h3>
+<p>一排小圆点表示同一深度下必须分开保存的判断节点，不计共享的两个终端。先分别算每层，再加起来比较两种顺序。</p>
+<p><button id="map-39-deep-order" class="plate" type="button" data-zoom aria-label="放大插图 · 同样四位，换次序以后少了几次判断"><img width="760" height="404" src="assets/images/39-walk-deep-order.svg" alt="同样四位，换次序以后少了几次判断"><span><b>图 289</b>同样四位，换次序以后少了几次判断<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="39-deep-order"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-39-deep-order">收起讲解</button></div><ol id="notes-39-deep-order">
+<li><strong>问变量高位</strong>　还没有任何先前读到的位，起点只要记住正在问哪一位即可。</li>
+<li><strong>问第二位</strong>　左边要记住先前的变量高位。右边马上核对对象高位，也要区分它应该为零还是一。</li>
+<li><strong>问第三位</strong>　左边已经读完变量编号，要区分四种完整模式。右边只要高位对上，就都来问同一件低位的事。</li>
+<li><strong>问最后一位</strong>　已经失败的路线提前结束。还能接受的路线只需区分低位应该为零还是一。</li>
+<li><strong>加总</strong>　交错读取省下第三层的三个判断节点。单条接受路径仍要检查四位，不能把全图的节省当作每次都少读三位。</li>
+</ol>
+</div></section>
 <section id="s5" data-label="39.5 内联何时更直接"><h2>39.5 内联何时更直接</h2>
 <p>把函数体带到调用点，就能让原来的局部优化看见调用的具体输入。主例内联后，a、b 分别等于 &amp;x、&amp;y，第二次写不会改变 x，两次写均只影响局部对象，最终可化成 <code>return 7;</code>。</p>
 <p>内联要先安排实参求值，再把形参绑定为各自的新名字。设 <code>twice(t)</code> 返回 <code>t+t</code>，调用是 <code>twice(i++)</code>。在不溢出的条件下，先记下旧 i，再自增一次，再把旧值相加。机械替换成 <code>i++ + i++</code> 既多做了副作用，在 C 中还会引入未排序的同一对象修改。多处 return 需要接回调用后的正确继续点，必要时用 φ 合并返回值。被调函数的静态局部对象也不能随代码复制而变成多份独立状态。</p>
@@ -274,7 +566,7 @@ pt(R,V)  &lt;- load(R,P), pt(P,O), mem(O,V)</code></pre></div>
 <div class="walk" id="walk-39-5">
 <h3>内联后用两次 t，为什么只自增一次</h3>
 <p>给 twice 传入 i 的后缀自增表达式，先让 i 为 3。把保存的旧值和变量的新值分两列记下来。函数体需要两份相同的参数，想想该复制的是哪个结果。</p>
-<p><button id="map-39-5" class="plate" type="button" data-zoom aria-label="放大插图 · 内联后用两次 t，为什么只自增一次"><img width="760" height="404" src="assets/images/39-walk-5.svg" alt="内联后用两次 t，为什么只自增一次"><span><b>图 278</b>内联后用两次 t，为什么只自增一次<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-39-5" class="plate" type="button" data-zoom aria-label="放大插图 · 内联后用两次 t，为什么只自增一次"><img width="760" height="404" src="assets/images/39-walk-5.svg" alt="内联后用两次 t，为什么只自增一次"><span><b>图 290</b>内联后用两次 t，为什么只自增一次<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="39-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-39-5">收起讲解</button></div><ol id="notes-39-5">
 <li><strong>准备求实参</strong>　函数要返回形参加它自己。调用时给出的是带自增的表达式，先把这一次求值完成，才能展开加法。</li>
 <li><strong>留下旧数</strong>　后缀自增表达式交出的值是自增前的整数。把它暂存为 t，就有了进入原函数时形参应当得到的数。</li>
@@ -282,12 +574,40 @@ pt(R,V)  &lt;- load(R,P), pt(P,O), mem(O,V)</code></pre></div>
 <li><strong>展开一次加法</strong>　从同一个临时量向两个输入位置各引一条线。两个位置都需要整数三，谁也不应该再执行一次自增。</li>
 <li><strong>核对调用效果</strong>　同时检查返回值和 i 的新值。若把自增表达式直接抄到两个加数里，在 C 中还会引入没有先后顺序的重复修改。</li>
 </ol>
-</div></section>
+</div>
+<h3>让同一份 IR 停在内联前后</h3>
+<p>把章首的 identity 和 example 原样存为 <code>identity.c</code>。在 LLVM 18.1.8 下面让前端按一级优化准备 IR，暂时关闭随后自动运行的 LLVM 优化，手工选择三处停下。三条 opt 都从同一个文件出发，命令中的 <code>function(...)</code> 表示让括号里的处理作用到函数。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang -O1 -Xclang -disable-llvm-passes -fno-discard-value-names -S -emit-llvm identity.c -o base.ll
+opt -S -passes=mem2reg base.ll -o slots.ll
+opt -S -passes=<span class="hljs-string">&#x27;function(mem2reg),inline&#x27;</span> base.ll -o expanded.ll
+opt -S -passes=<span class="hljs-string">&#x27;function(mem2reg),inline,function(mem2reg)&#x27;</span> base.ll -o result.ll</code></pre></div>
+<p>本次在 slots.ll 里看到了下面两次调用。只提升了好处理的局部槽，x 和 y 的地址都还是调用的实参。紧接着的两条存储分别以 <code>%call</code> 和 <code>%call1</code> 为目的地址。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>  <span class="hljs-variable">%call</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">call</span> <span class="hljs-type">ptr</span> <span class="hljs-title">@identity</span>(<span class="hljs-type">ptr</span> noundef <span class="hljs-variable">%x</span>)
+  <span class="hljs-variable">%call1</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">call</span> <span class="hljs-type">ptr</span> <span class="hljs-title">@identity</span>(<span class="hljs-type">ptr</span> noundef <span class="hljs-variable">%y</span>)</code></pre></div>
+<p>再看 expanded.ll，两处调用不见了。摘出紧邻的三个内存动作，略去行末附加的元数据。即使不知道前端给那两个临时调用起过什么名字，沿着目的地址也能直接检查最后一次读。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>  <span class="hljs-keyword">store</span> <span class="hljs-type">i32</span> <span class="hljs-number">7</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%x</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+  <span class="hljs-keyword">store</span> <span class="hljs-type">i32</span> <span class="hljs-number">9</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%y</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+  <span class="hljs-variable">%0</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">load</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%x</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span></code></pre></div>
+<p>这时还没有把第一条写的 7 填进返回。再做一次提升，result.ll 里 example 的入口只剩 <code>ret i32 7</code>。第一次提升面对的是间接的地址去向，第二次面对的已是普通的局部读写。重复同样一个处理之所以有收获，是中途换了它所能看到的程序。实验能隔开几个关键时刻，不能由最后的 7 倒推出每一种得到 7 的优化都必经内联。</p>
+<h3>多次返回时应在哪里接回调用者</h3>
+<p>设 <code>choose(k,t)</code> 在 k 为真时提前返回 t，否则返回 t 加一。调用点是 <code>u=choose(k,4); return u*2;</code>。把函数体放进来，先固定两份形参，真假两路各自算好交回的数，再都跳到原来调用之后的继续块。继续块用 φ 从真路取 4、假路取 5，最后乘二，应得 8 或 10。若照搬被调函数的 return 指令，就会从整个调用者提前返回 4 或 5，一次乘法也没做。</p>
+<p>若输入 k 在该站点已知为假，展开之后只剩加一的路径，继续块的选择也能化简。若函数内另有 <code>static unsigned count;</code> 并在每次入口加一，两处展开的代码仍须访问同一个 count。假设开始为零，分别执行一次，第二处应看到计数变为二。给每个展开点偷偷分一份初始为零的计数，第二次就只能看到一。形参和自动局部对象随调用各自绑定，静态对象的身份却要跨站点保留。</p>
+<h3>估一笔有冷热之分的展开成本</h3>
+<p>假定只量机器代码字节和一个教学周期估计。被调函数原有 40 字节，保留对外入口，不能删原体。两个调用点各占 4 字节，热处传常量，展开和化简后只占 10 字节。冷处没有这种常量，展开后占 36 字节。只展开热处使总长度增加 6 字节，两处都展则多 38 字节。别把原体的 40 字节重复扣掉，它始终留在文件里。</p>
+<p>若热处执行一万次，每次估计省 5 周期，冷处只执行十次，每次省 3 周期。前者估省五万周期，后者只多省三十周期。在代码只能增加 16 字节的约束下可以只选前者。若原函数只在这两处使用、地址也没有流到别处，全部展开以后才可能把原体删掉，那时两处一起做反而能净少 2 字节。两个决定就此相互影响。真实目标还有对齐、寄存器压力和缓存等因素，以上数字只用来检查同一笔开销到底算了几次。</p>
+</section>
 <section id="s6" data-label="39.6 练习"><h2>39.6 练习</h2>
 <ol>
 <li><strong>基础</strong>　若两个站点都传 &amp;x，区分上下文能否证明返回指针不别名？</li>
 <li><strong>手算</strong>　在示例外再加一层共同站点 Z，调用链分别是 A→W→Z 和 B→W→Z。调用串至少需要多长才能在最里层区分两条来路？</li>
 <li><strong>迁移</strong>　若函数 f 只写 X 又调用 g，g 只直接写 Y 又调用 f，忽略其他调用，求两者可能写集合的最小解。</li>
+<li>主例只将第二次调用改成传 <code>&amp;x</code>。分别写出两次写后 X、Y 中的数，返回多少？能否仍沿用原来的不别名证据？</li>
+<li>两个站点 A、B 都经 W 调 identity。给定事件为进入 A、进入 W、回到 retA、回到 retW。第一次不匹配在哪一步？怎样改成合法记录？</li>
+<li>test 中先发现 f，后来经复制又发现 g。若 g 只读 Y、不写任何对象，K 的可能写如何变化？Y 的返回值能否直接认作 2？假定 g 正常返回且没有其他修改。</li>
+<li>put_read 的 p、q 各自可能取 X 或 Y，另知两者永远不同。X、Y 初值分别为 1、2。求可能返回值，丢掉「不同」以后会多报哪个数？</li>
+<li>K 的边表旧有 f，新增 g。效果表旧有 f 写 X、g 写 Y，新增 f 写 Z、g 写 T。只列本轮新增连接，指出新旧、旧新、新新各是哪一项。</li>
+<li>两位变量编号与两位对象编号相等的关系，先查变量两位时，读完变量 01 和读完 11 后的状态为何不能共享？给出一段区分它们的后续输入。</li>
+<li>另有一只函数体占 24 字节，只在三个各占 4 字节的站点调用。展开化简后每处占 10 字节。只展两处和全展三处净变化各多少？若保留外部入口呢？</li>
 </ol>
 <details>
 <summary>参考答案</summary>
@@ -295,6 +615,13 @@ pt(R,V)  &lt;- load(R,P), pt(P,O), mem(O,V)</code></pre></div>
 <li>不能。此时两次返回确实是同一个位置。更精细的分析只应消除虚假的可能性。</li>
 <li>至少 3。长度 1 只有 Z，长度 2 都是 W、Z。长度 3 才把分叉点保留在标签中。</li>
 <li>记 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mo stretchy="false">{</mo><mi>X</mi><mo stretchy="false">}</mo><mo>∪</mo><mi>G</mi></mrow><annotation encoding="application/x-tex">F=\{X\}\cup G</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mclose">}</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span></span></span></span>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mo stretchy="false">{</mo><mi>Y</mi><mo stretchy="false">}</mo><mo>∪</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">G=\{Y\}\cup F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">G</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.22222em;">Y</span><span class="mclose">}</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span></span></span></span>。从两个空集同步更新，第一轮分别得 X 和 Y，第二轮都得 X、Y，第三轮不变。这里刻画的是可能发生的写，不能据此证明递归一定返回。</li>
+<li>两个返回都指向 X。第一笔写使 X、Y 变为 7、2，第二笔改成 9、2，返回 9。站点标签仍有两种，但代入的实参相同。不能把两个不同的调用动作直接推成两个不同对象。</li>
+<li>前两步栈从空变成 retA，再变成 retA、retW。第三步要回 retA 时，栈顶却是 retW。应先让内层函数回到 retW，弹掉它，再由外层回到 retA。两个返回各自都可以出现在图上，顺序仍须受栈约束。</li>
+<li>增加目标 g 时仍要补边，但 g 的写集为空，与 f 的 X 合并后仍只有 X。两种目标都不破坏先前写入 Y 的 2，可以把正常返回的数确定为 2。是否保留调用还要看 X 的写以及 g 的读取等有无需要保留的效果。</li>
+<li>p 取 X、q 取 Y 时写 X 读 Y，得 2。p 取 Y、q 取 X 时写 Y 读 X，得 1。丢掉不等关系会多出两者都为 X 或都为 Y，两种都会读到刚写的 7。这正是保留实参间关系的价值。</li>
+<li>新边 g 接旧效果 Y，新增 K 写 Y。旧边 f 接新效果 Z，新增 K 写 Z。新边 g 还要接新效果 T，新增 K 写 T。旧边 f 接旧效果 X 已经处理过，不再列入增量。只查一侧的新事实会漏掉至少一项。</li>
+<li>给第二个编号输入 01，前面为 01 就接受，为 11 就拒绝。相同后续输入必须由同一状态给出同一答案，这里答案不同，所以两个状态不能合并。换用 11 也能区分，只是接受的一侧倒过来。</li>
+<li>每展开一处增加 10 减 4 等于 6 字节。只展两处还要留下函数体，净增 12。全展三处先多 18，若确实没有其他用途可去掉原来的 24，净少 6。若必须保留外部入口和原体，前一种仍多 12，后一种多 18，不能再扣 24。</li>
 </ol>
 </details>
 <p><strong>对读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch12.md">龙书第 12 章</a>介绍调用串、关系求解与 BDD，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC15%E7%AB%A0-%E5%87%BD%E6%95%B0%E5%BC%8F%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E8%AF%AD%E8%A8%80.md">虎书 15.4</a>讨论内联，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch9.md">CodeGen 9.7–9.9</a>可用于思考未知调用怎样阻碍过程内移动。至此已有一套判断变换是否合法的方法，下一篇把注意力转向具体机器怎样执行这些运算。</p>

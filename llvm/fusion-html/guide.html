@@ -28,7 +28,7 @@
     <h1>学习路线</h1>
     </div>
 
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a><a href="#s8" class="">数一数没有进入加法块的元素</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a><a href="#s8" class="">数一数没有进入加法块的元素</a><a href="#s9" class="">好不容易拆出一条边，为什么又能整个删掉</a></details>
     <article><section id="s0" data-label="第一次来，先做一次不用装工具的实验"><h2>第一次来，先做一次不用装工具的实验</h2>
 <p>打开 <a href="examples/sum.c">C 函数</a>，把 3、−2、0、5 抄在纸上。按 <a href="01.html">第 1 章</a> 记录每次读数组之前的 i 和 sum。再读 <a href="03.html">第 3 章</a>，把 x=−2 这一轮走到返回，指出为什么没有执行加法。最后翻到<a href="lab.html">真实汇编的逐条解释</a>，看负数怎样变成零。</p>
 <p>能分别说清楚“为什么没有越界”“为什么负数没有被加入”“为什么汇编中仍有跳转”，就已经走完了从程序约束到机器表示的一小圈。</p>
@@ -691,10 +691,108 @@ clang -O2 -Wno-override-module check_split.c split.ll -o check-split
 opt -passes=<span class="hljs-string">&#x27;verify,print&lt;domtree&gt;,print&lt;loops&gt;&#x27;</span> -disable-output split.ll</code></pre></div>
 <p>最后一条在 LLVM 18.1.8 下列出 T 的三个孩子 P、L、N，循环信息含 <code>%H&lt;header&gt;&lt;exiting&gt;</code> 和 <code>%L&lt;latch&gt;</code>。把树上同一层的先后顺序换掉，父子关系仍然相同。</p>
 <p>先猜哪一次改动会被拒绝。只在临时副本中将 carry 的 <code>[ %s, %N ]</code> 改回 <code>[ %s, %T ]</code>，验证器会指出 φ 的来路与前驱不符。若改的是 N 中加的常量，把 1 写成 0，来路、类型、定义关系全都成立。拿只含零的数组试一下，程序该写回 1，却写回了 0。后一种错误得靠题意和输入找出来。带着这两个例子进入<a href="34.html">第 34 章</a>，分清「是一份合法的 IR」和「实现了这道题」。</p>
+</section>
+<section id="s9" data-label="好不容易拆出一条边，为什么又能整个删掉"><h2>好不容易拆出一条边，为什么又能整个删掉</h2>
+<p>上一题的解法把 N 单独画出来。现在有人说，编译器会把 N、P 和 L 一起删掉。既然只剩一条路，难道每轮都要算一次跳过？把纸对折，左边放刚才的答案，右边空出来准备检查。我们比较的有两个数，交给调用者的和与写到内存的计数，少看一个就可能放过错误。</p>
+<h3>在两次变换之间停下来</h3>
+<p>终端仍停在 <code>examples/analysis</code>。把两步分开做，第一句只要求简化控制流，第二句接着整理表达式。这两份输出都是完整的 IR，可以独立交给下一件工具。以下记录来自 LLVM 18.1.8。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>opt -S -passes=<span class="hljs-string">&#x27;simplifycfg,verify&#x27;</span> split.ll -o choose.ll
+opt -S -passes=<span class="hljs-string">&#x27;instcombine,verify&#x27;</span> choose.ll -o flat.ll</code></pre></div>
+<p>在 <code>choose.ll</code> 里找 <code>%v = load</code>，把它下面的几行读成两次提问。每轮都可以准备两个草稿。第一张是 s 加 v，第二张是 c 加一。v 为正，收下第一张，计数仍写 c。否则收下第二张，和仍写 s。<code>select</code> 的条件为真时取前一个选项，假时取后一个。两张纸上<strong>算过</strong>的数和下一轮<strong>拿到</strong>的数要分栏。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">v</th>
+<th>开头的 s、c</th>
+<th style="text-align:right">草稿 s 加 v</th>
+<th style="text-align:right">草稿 c 加一</th>
+<th>交给下一轮的 s、c</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">3</td>
+<td>0、0</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">1</td>
+<td>3、0</td>
+</tr>
+<tr>
+<td style="text-align:right">−2</td>
+<td>3、0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>3、1</td>
+</tr>
+<tr>
+<td style="text-align:right">0</td>
+<td>3、1</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">2</td>
+<td>3、2</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>3、2</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">3</td>
+<td>8、2</td>
+</tr>
+</tbody>
+</table></div>
+<p>拿手遮住第三、四列，再和上题左边的表逐行对。第二行确实算过 1，作为和的那个 1 被放弃了，作为项数的那个 1 才留下。若把计数改成每轮都向外部设备写一次，再用选择指令丢弃写入的结果，设备还是收到了四次通知。这就跨过了<a href="34.html">第 34 章</a>划出的界限。这里提前做的只是无额外溢出承诺的普通整数加法。读数组的动作依然留在通过边界检查之后。</p>
+<h3>把两张草稿改成两份增量</h3>
+<p><code>flat.ll</code> 里再找 <code>%pos</code>。一个很诱人的错误是看见名字就念「正数」。读它右边的 <code>icmp slt i32 %v, 1</code>，按有符号整数问 v 是否小于 1。这一次，<strong>非正数才使它为真</strong>。把真写成一位 1，<code>zext</code> 在左边补零，得到整数 1。假则得到 0。别用符号扩展代替，一位有符号数的 1 扩展后全是 1，按有符号解释就成了 −1。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">唯一一次读取</th>
+<th style="text-align:right">和的增量 <code>smax(v,0)</code></th>
+<th style="text-align:right">项数的增量 <code>zext(v &lt; 1)</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td style="text-align:right">−2</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>现在可以不用试完所有整数来说明这次改写。若 v 为正，左列增 v，右列增零。若 v 为零或负，左列增零，右列增一。两种情况恰好覆盖所有输入。两版都从同一对零开始，若某轮开始两个累积量一样，这一轮结束也一样。再核对下标的初值、步长和退出条件都没改，才可断言返回值和最终写入都一样。两版需要的迭代次数都与 n 成正比，额外累积量的个数都不随 n 增长。少一处分支能否省时间，还得看选出的机器指令。</p>
+<h3>让一次小改动推翻一个理由</h3>
+<p>试着逐项回答下面的问题。每次只改变题目的一处条件。</p>
+<ol>
+<li>两份增量都要 v，能共用刚读的值吗？这里两次使用指向同一条加载。若分别调用两次读取函数，函数每次还会把游标向前移，把两次调用合成一次就改变了第二个数。回看<a href="35.html">第 35 章</a>和<a href="39.html">第 39 章</a>，先问函数还改变了什么，再谈相同参数。</li>
+<li>测试时只喂正数，能把右列固定为零吗？试一下单元素数组 <code>{0}</code>。一条测试路径上成立的事实要推广到所有可执行边才够用。把<a href="36.html">第 36 章</a>的合流规则放在这里，计数器一般无法化成单个常量。</li>
+<li>可不可以把第一次读提前到循环前？拿 <code>n=0</code> 和空指针反驳。即使给足了可读空间，下标随迭代变化也不能把其余各轮都换成第一次。见<a href="37.html">第 37 章</a>。</li>
+<li>若让计数位置与输入重叠呢？这已经改了前题的接口约定。在放宽约定、允许可写数组的版本里，设输出指向第二个元素，数组为 <code>{0,5}</code>。只在最后写，先得到和 5 再把 5 改为 1。若每轮写，第一轮结束就把 5 改成 1，最后得到的和只有 1。<a href="38.html">第 38 章</a>要求检查的正是这两个访问会不会碰到同一位置。</li>
+</ol>
+<p>最后一题可以手算。前三份实现还可以用同一个调用者复核。在上面的目录运行，每遍都应看到 8 和 2，再看到枚举通过。若样例里没有零，把 <code>v &lt; 1</code> 误写成 <code>v &lt; 0</code> 就能蒙混过关。这里特意保留了零。再单独喂一个零，能把差异缩小到一次比较。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">for</span> file <span class="hljs-keyword">in</span> split.ll choose.ll flat.ll
+<span class="hljs-keyword">do</span>
+  clang -O0 -Wno-override-module check_split.c <span class="hljs-string">&quot;<span class="hljs-variable">$file</span>&quot;</span> -o check-split
+  ./check-split
+<span class="hljs-keyword">done</span></code></pre></div>
 </section></article>
 
     </div>
-    <aside><b>本页目录</b><nav><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a><a href="#s8" class="">数一数没有进入加法块的元素</a></nav>
+    <aside><b>本页目录</b><nav><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a><a href="#s8" class="">数一数没有进入加法块的元素</a><a href="#s9" class="">好不容易拆出一条边，为什么又能整个删掉</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/LEARNING-PATH.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>

@@ -29,7 +29,7 @@
     <div class="chapter-head"><a href="index.html#p6"><i data-i="back" aria-hidden="true"></i>第六篇　让程序运行得更快</a>
     <h1><span>第 37 章</span>循环不变量外提、归纳变量与强度削弱</h1>
     <p>循环一次都不执行时还能提前算吗？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"37-1","title":"只看数组非空，能提前求商吗","steps":[["确认有元素","n = 1，d = 0","长度大于零，两份程序都要进入循环体。问题在于进入之后还有没有另一道条件能让程序绕开除法。"],["第一份先除","100 ÷ 0 无定义","第一份把除法放在循环体的开头。即使数组里没有正数，第一轮也得先除，这个输入本来就会出错。"],["第二份先比较","−2 > 0 为假","第二份先看当前元素是不是正数。负二已经让条件失败，右边的商根本没有机会计算。"],["走完安全的一路","第二份返回 0","只有一个元素，跳过它就到了循环末尾。第二份程序从头到尾没有做过除法，在这个输入上可以正常返回。"],["试图越过判断","n > 0 不能保证 d ≠ 0","若把第二份的除法挪到只检查长度的位置，这份原先安全的调用就会出错。必须保住正数判断提供的保护。"]],"frames":[[["box",200,35,292,46,"数组 [−2]，n = 1，d = 0"],["text",102,100,"每轮先算商",16],["text",298,100,"先看元素正负",16]],[["box",200,35,292,46,"数组 [−2]，n = 1，d = 0"],["text",102,100,"每轮先算商",16],["text",298,100,"先看元素正负",16],["path","M147 59 V75 H24 V131",true],["box",102,157,178,50,"100 ÷ 0",true],["text",102,210,"原本就无定义",16,"accent"]],[["box",200,35,292,46,"数组 [−2]，n = 1，d = 0"],["text",102,100,"每轮先算商",16],["text",298,100,"先看元素正负",16],["path","M147 59 V75 H24 V131",false],["box",102,157,178,50,"100 ÷ 0",true],["text",102,210,"原本就无定义",16,"accent"],["path","M253 59 V75 H376 V131",true],["box",298,157,178,50,"−2 > 0 为假",true]],[["box",200,35,292,46,"数组 [−2]，n = 1，d = 0"],["text",102,100,"每轮先算商",16],["text",298,100,"先看元素正负",16],["path","M147 59 V75 H24 V131",false],["box",102,157,178,50,"100 ÷ 0",true],["text",102,210,"原本就无定义",16,"accent"],["path","M253 59 V75 H376 V131",false],["box",298,157,178,50,"−2 > 0 为假",false],["arrow",298,183,298,238,true],["box",298,266,178,52,"跳过除法\n返回 0",true]],[["box",200,35,292,46,"数组 [−2]，n = 1，d = 0"],["text",102,100,"每轮先算商",16],["text",298,100,"先看元素正负",16],["path","M147 59 V75 H24 V131",false],["box",102,157,178,50,"100 ÷ 0",true],["text",102,210,"原本就无定义",16,"accent"],["path","M253 59 V75 H376 V131",false],["box",298,157,178,50,"−2 > 0 为假",false],["arrow",298,183,298,238,false],["box",298,266,178,52,"跳过除法\n返回 0",false],["box",102,266,178,52,"若把右路的商提前\n也会除零",true,15],["text",200,319,"把右侧除法提前会新增一次除零",16,"accent"]]]},{"id":"37-4","title":"把五项工作两两成组","steps":[["先数剩余项","5 − 0 = 5","起初五个位置都没处理。剩余项数至少为二，本轮能安全地把下标零和一安排在同一轮里。"],["做第一对","处理 0、1，i = 2","仍然先做下标较小的那一项。两项都完成以后，下标加二，所以现在指着第三个位置。"],["做第二对","5 − 2 = 3，足够再做两项","还剩三个位置，可以依次处理二和三。再把下标加二得到四，此时不能直接开始处理下一对。"],["还剩一个位置","5 − 4 = 1","下标四本身有效，可与它配对的下标五已经越界。成对循环到此停止，单独检查最后一项是否存在。"],["单独处理末项","两对加一项，共 5 项","四仍小于五，收尾语句只处理下标四。展开减少了重复跳转，没有改变原先五次工作的顺序。"]],"frames":[[["text",200,23,"当前位置用 i 标出，下标从 0 开始",16],["text",54,57,"i",18,"accent"],["arrow",54,69,54,89,true],["box",54,115,64,49,"0",false,19],["box",127,115,64,49,"1",false,19],["box",200,115,64,49,"2",false,19],["box",273,115,64,49,"3",false,19],["box",346,115,64,49,"4",false,19],["text",200,241,"实际执行次序",16,"muted"],["box",200,288,311,52,"待处理",false,18]],[["text",200,23,"当前位置用 i 标出，下标从 0 开始",16],["text",200,57,"i",18,"accent"],["arrow",200,69,200,89,true],["box",54,115,64,49,"0",true,19],["box",127,115,64,49,"1",true,19],["box",200,115,64,49,"2",false,19],["box",273,115,64,49,"3",false,19],["box",346,115,64,49,"4",false,19],["path","M54 144 V164 H127 V144",true,false,false],["text",90.5,191,"第 1 对",16,"teal"],["text",200,241,"实际执行次序",16,"muted"],["box",200,288,311,52,"0 → 1",false,18]],[["text",200,23,"当前位置用 i 标出，下标从 0 开始",16],["text",346,57,"i",18,"accent"],["arrow",346,69,346,89,true],["box",54,115,64,49,"0",true,19],["box",127,115,64,49,"1",true,19],["box",200,115,64,49,"2",true,19],["box",273,115,64,49,"3",true,19],["box",346,115,64,49,"4",false,19],["path","M54 144 V164 H127 V144",true,false,false],["text",90.5,191,"第 1 对",16,"teal"],["path","M200 144 V164 H273 V144",true,false,false],["text",236.5,191,"第 2 对",16,"teal"],["text",200,241,"实际执行次序",16,"muted"],["box",200,288,311,52,"0 → 1 → 2 → 3",false,18]],[["text",200,23,"当前位置用 i 标出，下标从 0 开始",16],["text",346,57,"i",18,"accent"],["arrow",346,69,346,89,true],["box",54,115,64,49,"0",true,19],["box",127,115,64,49,"1",true,19],["box",200,115,64,49,"2",true,19],["box",273,115,64,49,"3",true,19],["box",346,115,64,49,"4",false,19],["path","M54 144 V164 H127 V144",true,false,false],["text",90.5,191,"第 1 对",16,"teal"],["path","M200 144 V164 H273 V144",true,false,false],["text",236.5,191,"第 2 对",16,"teal"],["arrow",346,144,346,171,true],["text",346,191,"余 1 项",16,"accent"],["text",200,241,"实际执行次序",16,"muted"],["box",200,288,311,52,"0 → 1 → 2 → 3",false,18]],[["text",200,23,"当前位置用 i 标出，下标从 0 开始",16],["text",346,57,"i",18,"accent"],["arrow",346,69,346,89,true],["box",54,115,64,49,"0",true,19],["box",127,115,64,49,"1",true,19],["box",200,115,64,49,"2",true,19],["box",273,115,64,49,"3",true,19],["box",346,115,64,49,"4",true,19],["path","M54 144 V164 H127 V144",true,false,false],["text",90.5,191,"第 1 对",16,"teal"],["path","M200 144 V164 H273 V144",true,false,false],["text",236.5,191,"第 2 对",16,"teal"],["arrow",346,144,346,171,true],["text",346,191,"收尾",16,"accent"],["text",200,241,"实际执行次序",16,"muted"],["box",200,288,311,52,"0 → 1 → 2 → 3 → 4",true,18]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-37-1"><i data-i="list" aria-hidden="true"></i>只看数组非空，能提前求商吗</a><a href="#walk-37-4"><i data-i="list" aria-hidden="true"></i>把五项工作两两成组</a></details>
+    <script id="walk-data" type="application/json">[{"id":"37-1","title":"只看数组非空，能提前求商吗","steps":[["确认有元素","n = 1，d = 0","长度大于零，两份程序都要进入循环体。问题在于进入之后还有没有另一道条件能让程序绕开除法。"],["第一份先除","100 ÷ 0 无定义","第一份把除法放在循环体的开头。即使数组里没有正数，第一轮也得先除，这个输入本来就会出错。"],["第二份先比较","−2 > 0 为假","第二份先看当前元素是不是正数。负二已经让条件失败，右边的商根本没有机会计算。"],["走完安全的一路","第二份返回 0","只有一个元素，跳过它就到了循环末尾。第二份程序从头到尾没有做过除法，在这个输入上可以正常返回。"],["试图越过判断","n > 0 不能保证 d ≠ 0","若把第二份的除法挪到只检查长度的位置，这份原先安全的调用就会出错。必须保住正数判断提供的保护。"]],"frames":[[["box",200,35,292,46,"数组 [−2]，n = 1，d = 0"],["text",102,100,"每轮先算商",16],["text",298,100,"先看元素正负",16]],[["box",200,35,292,46,"数组 [−2]，n = 1，d = 0"],["text",102,100,"每轮先算商",16],["text",298,100,"先看元素正负",16],["path","M147 59 V75 H24 V131",true],["box",102,157,178,50,"100 ÷ 0",true],["text",102,210,"原本就无定义",16,"accent"]],[["box",200,35,292,46,"数组 [−2]，n = 1，d = 0"],["text",102,100,"每轮先算商",16],["text",298,100,"先看元素正负",16],["path","M147 59 V75 H24 V131",false],["box",102,157,178,50,"100 ÷ 0",true],["text",102,210,"原本就无定义",16,"accent"],["path","M253 59 V75 H376 V131",true],["box",298,157,178,50,"−2 > 0 为假",true]],[["box",200,35,292,46,"数组 [−2]，n = 1，d = 0"],["text",102,100,"每轮先算商",16],["text",298,100,"先看元素正负",16],["path","M147 59 V75 H24 V131",false],["box",102,157,178,50,"100 ÷ 0",true],["text",102,210,"原本就无定义",16,"accent"],["path","M253 59 V75 H376 V131",false],["box",298,157,178,50,"−2 > 0 为假",false],["arrow",298,183,298,238,true],["box",298,266,178,52,"跳过除法\n返回 0",true]],[["box",200,35,292,46,"数组 [−2]，n = 1，d = 0"],["text",102,100,"每轮先算商",16],["text",298,100,"先看元素正负",16],["path","M147 59 V75 H24 V131",false],["box",102,157,178,50,"100 ÷ 0",true],["text",102,210,"原本就无定义",16,"accent"],["path","M253 59 V75 H376 V131",false],["box",298,157,178,50,"−2 > 0 为假",false],["arrow",298,183,298,238,false],["box",298,266,178,52,"跳过除法\n返回 0",false],["box",102,266,178,52,"若把右路的商提前\n也会除零",true,15],["text",200,319,"把右侧除法提前会新增一次除零",16,"accent"]]]},{"id":"37-deep-need","title":"从第一次真用起保存那个商","steps":[["读到负二","尚未计算","没有进入正数一支，标记与和都保持零。此时阈值那一格虽有初值，却没有比较的资格。"],["读到三","第一次算出 4","三为正，检查标记得知还未计算。用一百除以二十五，保存商再置位。三没有大于四。"],["读到五","复用并累加","标记已经是一，从保存的格子里取四去比较，五通过了筛选。这里不用再做除法。"],["读到零","直接跳回","零没有进入比较阈值的分支，所有记录保留。两个正数只触发了一次除法。"]],"frames":[[["box",59,36,69,41,"−2",true,18],["text",59,106,"读后",16],["box",153,36,69,41,"3",false,18],["text",153,106,"ready",16],["box",247,36,69,41,"5",false,18],["text",247,106,"阈值",16],["box",341,36,69,41,"0",false,18],["text",341,106,"和",16],["arrow",59,59,59,83,true],["line",18,127,382,127,false,true],["text",59,156,"第 1 项",15],["box",153,156,69,35,0,true,16],["box",247,156,69,35,"未算",true,16],["box",341,156,69,35,0,true,16]],[["box",59,36,69,41,"−2",false,18],["text",59,106,"读后",16],["box",153,36,69,41,"3",true,18],["text",153,106,"ready",16],["box",247,36,69,41,"5",false,18],["text",247,106,"阈值",16],["box",341,36,69,41,"0",false,18],["text",341,106,"和",16],["arrow",153,59,153,83,true],["line",18,127,382,127,false,true],["text",59,156,"第 1 项",15],["box",153,156,69,35,0,false,16],["box",247,156,69,35,"未算",false,16],["box",341,156,69,35,0,false,16],["text",59,206,"第 2 项",15],["box",153,206,69,35,1,true,16],["box",247,206,69,35,4,true,16],["box",341,206,69,35,0,true,16]],[["box",59,36,69,41,"−2",false,18],["text",59,106,"读后",16],["box",153,36,69,41,"3",false,18],["text",153,106,"ready",16],["box",247,36,69,41,"5",true,18],["text",247,106,"阈值",16],["box",341,36,69,41,"0",false,18],["text",341,106,"和",16],["arrow",247,59,247,83,true],["line",18,127,382,127,false,true],["text",59,156,"第 1 项",15],["box",153,156,69,35,0,false,16],["box",247,156,69,35,"未算",false,16],["box",341,156,69,35,0,false,16],["text",59,206,"第 2 项",15],["box",153,206,69,35,1,false,16],["box",247,206,69,35,4,false,16],["box",341,206,69,35,0,false,16],["text",59,256,"第 3 项",15],["box",153,256,69,35,1,true,16],["box",247,256,69,35,4,true,16],["box",341,256,69,35,5,true,16]],[["box",59,36,69,41,"−2",false,18],["text",59,106,"读后",16],["box",153,36,69,41,"3",false,18],["text",153,106,"ready",16],["box",247,36,69,41,"5",false,18],["text",247,106,"阈值",16],["box",341,36,69,41,"0",true,18],["text",341,106,"和",16],["arrow",341,59,341,83,true],["line",18,127,382,127,false,true],["text",59,156,"第 1 项",15],["box",153,156,69,35,0,false,16],["box",247,156,69,35,"未算",false,16],["box",341,156,69,35,0,false,16],["text",59,206,"第 2 项",15],["box",153,206,69,35,1,false,16],["box",247,206,69,35,4,false,16],["box",341,206,69,35,0,false,16],["text",59,256,"第 3 项",15],["box",153,256,69,35,1,false,16],["box",247,256,69,35,4,false,16],["box",341,256,69,35,5,false,16],["text",59,306,"第 4 项",15],["box",153,306,69,35,1,true,16],["box",247,306,69,35,4,true,16],["box",341,306,69,35,5,true,16]]]},{"id":"37-deep-skip","title":"一次跳过累加，两个偏移从此错开","steps":[["从二起步","两边都是 16","以四乘二再加八作为初值。第一轮两边都把十六加到和里，都能正常步进。"],["遇到五","两边都跳过 28","这次不做累加。左边继续按下标的步幅更新，右边放在累加之后的更新被一起跳过。"],["轮到八","左 40，右 28","两边的下标同时到了八，但右边仍拿着上一轮用过的偏移，第一次加错数。"],["轮到十一","左 52，右 40","两边都恢复每轮加十二的动作，先前留下的差距却不会因此自动消失。"],["退出核对","108 与 84","把三次实际累加的数分别相加。跳过的一次更新使后面两项各少十二。"]],"frames":[[["text",39,20,"i",18],["text",142,20,"每轮更新",16],["text",310,20,"跟随累加",16],["text",39,62,2,17],["box",142,62,106,35,16,true,16],["box",310,62,106,35,16,true,16]],[["text",39,20,"i",18],["text",142,20,"每轮更新",16],["text",310,20,"跟随累加",16],["text",39,62,2,17],["box",142,62,106,35,16,false,16],["box",310,62,106,35,16,false,16],["text",39,123,5,17],["arrow",142,82,142,103,true,false],["box",142,123,106,35,"跳过 28",true,16],["arrow",310,82,310,103,true,false],["box",310,123,106,35,"跳过 28",true,16]],[["text",39,20,"i",18],["text",142,20,"每轮更新",16],["text",310,20,"跟随累加",16],["text",39,62,2,17],["box",142,62,106,35,16,false,16],["box",310,62,106,35,16,false,16],["text",39,123,5,17],["arrow",142,82,142,103,false,false],["box",142,123,106,35,"跳过 28",false,16],["arrow",310,82,310,103,false,false],["box",310,123,106,35,"跳过 28",false,16],["text",39,184,8,17],["arrow",142,143,142,164,true,false],["box",142,184,106,35,40,true,16],["arrow",310,143,310,164,true,true],["box",310,184,106,35,28,true,16]],[["text",39,20,"i",18],["text",142,20,"每轮更新",16],["text",310,20,"跟随累加",16],["text",39,62,2,17],["box",142,62,106,35,16,false,16],["box",310,62,106,35,16,false,16],["text",39,123,5,17],["arrow",142,82,142,103,false,false],["box",142,123,106,35,"跳过 28",false,16],["arrow",310,82,310,103,false,false],["box",310,123,106,35,"跳过 28",false,16],["text",39,184,8,17],["arrow",142,143,142,164,false,false],["box",142,184,106,35,40,false,16],["arrow",310,143,310,164,false,true],["box",310,184,106,35,28,false,16],["text",39,245,11,17],["arrow",142,204,142,225,true,false],["box",142,245,106,35,52,true,16],["arrow",310,204,310,225,true,false],["box",310,245,106,35,40,true,16]],[["text",39,20,"i",18],["text",142,20,"每轮更新",16],["text",310,20,"跟随累加",16],["text",39,62,2,17],["box",142,62,106,35,16,false,16],["box",310,62,106,35,16,false,16],["text",39,123,5,17],["arrow",142,82,142,103,false,false],["box",142,123,106,35,"跳过 28",false,16],["arrow",310,82,310,103,false,false],["box",310,123,106,35,"跳过 28",false,16],["text",39,184,8,17],["arrow",142,143,142,164,false,false],["box",142,184,106,35,40,false,16],["arrow",310,143,310,164,false,true],["box",310,184,106,35,28,false,16],["text",39,245,11,17],["arrow",142,204,142,225,false,false],["box",142,245,106,35,52,false,16],["arrow",310,204,310,225,false,false],["box",310,245,106,35,40,false,16],["line",15,275,384,275,false,true],["text",39,306,"和",17],["box",142,306,106,35,"108",true,17],["box",310,306,106,35,"84",true,17]]]},{"id":"37-deep-reverse","title":"上面向右走，下面向左走","steps":[["标出两个终点","7 对应 6","七代入二十减去两倍下标得到六。这两个等号位置都不该进入循环体。"],["代入第一项","1 与 18","一在七的左侧，对应的十八却在六的右侧。这已经足以决定比较的方向。"],["下一轮","3 与 14","上排右移二，下排左移四。两项分别通过小于七与大于六的检查。"],["第三轮","5 与 10","五和十依然各在允许的一侧。三次取用下方的数相加已有四十二。"],["最后一次测试","7 与 6 同时停","两个落点同时到达自己的边界。若下方允许等号，原本应当停下的这次就会再加六。"]],"frames":[[["text",22,73,"i",17],["arrow",44,73,375,73,false],["line",69,66,69,80,false],["text",69,100,1,17,"ink"],["line",156,66,156,80,false],["text",156,100,3,17,"ink"],["line",243,66,243,80,false],["text",243,100,5,17,"ink"],["line",330,66,330,80,true],["text",330,100,7,17,"teal"],["text",200,35,"i \u003c 7",17,"teal"],["text",22,209,"j",17],["arrow",44,209,375,209,false],["line",69,202,69,216,true],["text",69,236,6,17,"teal"],["line",156,202,156,216,false],["text",156,236,10,17,"ink"],["line",243,202,243,216,false],["text",243,236,14,17,"ink"],["line",330,202,330,216,false],["text",330,236,18,17,"ink"],["text",200,171,"j > 6",17,"teal"],["box",200,300,300,44,"检查严格不等号",true,17]],[["text",22,73,"i",17],["arrow",44,73,375,73,false],["line",69,66,69,80,false],["text",69,100,1,17,"ink"],["line",156,66,156,80,false],["text",156,100,3,17,"ink"],["line",243,66,243,80,false],["text",243,100,5,17,"ink"],["line",330,66,330,80,false],["text",330,100,7,17,"teal"],["dot",69,73,9,"",true],["text",200,35,"i \u003c 7",17,"teal"],["text",22,209,"j",17],["arrow",44,209,375,209,false],["line",69,202,69,216,false],["text",69,236,6,17,"teal"],["line",156,202,156,216,false],["text",156,236,10,17,"ink"],["line",243,202,243,216,false],["text",243,236,14,17,"ink"],["line",330,202,330,216,false],["text",330,236,18,17,"ink"],["dot",330,209,9,"",true],["text",200,171,"j > 6",17,"teal"],["box",200,300,300,44,"取用 18",true,17]],[["text",22,73,"i",17],["arrow",44,73,375,73,false],["line",69,66,69,80,false],["text",69,100,1,17,"ink"],["line",156,66,156,80,false],["text",156,100,3,17,"ink"],["line",243,66,243,80,false],["text",243,100,5,17,"ink"],["line",330,66,330,80,false],["text",330,100,7,17,"teal"],["dot",156,73,9,"",true],["arrow",69,40,156,40,true],["text",22,209,"j",17],["arrow",44,209,375,209,false],["line",69,202,69,216,false],["text",69,236,6,17,"teal"],["line",156,202,156,216,false],["text",156,236,10,17,"ink"],["line",243,202,243,216,false],["text",243,236,14,17,"ink"],["line",330,202,330,216,false],["text",330,236,18,17,"ink"],["dot",243,209,9,"",true],["arrow",330,176,243,176,true],["box",200,300,300,44,"再加 14，和为 32",true,17]],[["text",22,73,"i",17],["arrow",44,73,375,73,false],["line",69,66,69,80,false],["text",69,100,1,17,"ink"],["line",156,66,156,80,false],["text",156,100,3,17,"ink"],["line",243,66,243,80,false],["text",243,100,5,17,"ink"],["line",330,66,330,80,false],["text",330,100,7,17,"teal"],["dot",243,73,9,"",true],["arrow",69,40,243,40,true],["text",22,209,"j",17],["arrow",44,209,375,209,false],["line",69,202,69,216,false],["text",69,236,6,17,"teal"],["line",156,202,156,216,false],["text",156,236,10,17,"ink"],["line",243,202,243,216,false],["text",243,236,14,17,"ink"],["line",330,202,330,216,false],["text",330,236,18,17,"ink"],["dot",156,209,9,"",true],["arrow",330,176,156,176,true],["box",200,300,300,44,"再加 10，和为 42",true,17]],[["text",22,73,"i",17],["arrow",44,73,375,73,false],["line",69,66,69,80,false],["text",69,100,1,17,"ink"],["line",156,66,156,80,false],["text",156,100,3,17,"ink"],["line",243,66,243,80,false],["text",243,100,5,17,"ink"],["line",330,66,330,80,false],["text",330,100,7,17,"teal"],["dot",330,73,9,"",true],["arrow",69,40,330,40,true],["text",22,209,"j",17],["arrow",44,209,375,209,false],["line",69,202,69,216,false],["text",69,236,6,17,"teal"],["line",156,202,156,216,false],["text",156,236,10,17,"ink"],["line",243,202,243,216,false],["text",243,236,14,17,"ink"],["line",330,202,330,216,false],["text",330,236,18,17,"ink"],["dot",69,209,9,"",true],["arrow",330,176,69,176,true],["box",200,300,300,44,"六不能再加",true,17]]]},{"id":"37-deep-past","title":"把末次推进放到数组边界上","steps":[["标出有效区域","最后的编号是 55","对象有五十六字节，最后四字节从五十二开始。右侧的数只是偏移刻度。"],["做末次访问","读取 52 至 55","一次四字节读取恰好用完剩余的四个位置，尚未碰到右边区域。"],["看指针的界","尾后只能到 56","允许形成尾后指针，但它不能提供一项新的读数。最后一次使用的位置与尾后位置相距四。"],["整数多加十二","偏移可算到 64","只要整数表示范围足够，五十二加十二仍有定义，拿六十四与五十六作测试即可退出。"],["改用指针会怎样","64 比尾后还远 8","从原位置直接向前推进十二字节会越出允许形成指针的范围。可在知道还有下一组时才推进。"]],"frames":[[["text",41,41,48,16],["line",41,60,41,75,false],["text",119,41,52,16],["line",119,60,119,75,false],["text",197,41,56,16],["line",197,60,197,75,false],["text",275,41,60,16],["line",275,60,275,75,false],["text",353,41,64,16],["line",353,60,353,75,false],["line",41,75,197,75,false],["line",197,75,353,75,false,true],["box",80,110,73,43,"48–51",true,15],["box",158,110,73,43,"52–55",false,15],["line",197,83,197,255,false,true],["text",281,111,"对象之外",16,"muted"],["box",200,296,335,41,"最后一个字节在 55",true,16]],[["text",41,41,48,16],["line",41,60,41,75,false],["text",119,41,52,16],["line",119,60,119,75,false],["text",197,41,56,16],["line",197,60,197,75,false],["text",275,41,60,16],["line",275,60,275,75,false],["text",353,41,64,16],["line",353,60,353,75,false],["line",41,75,197,75,false],["line",197,75,353,75,false,true],["box",80,110,73,43,"48–51",false,15],["box",158,110,73,43,"52–55",true,15],["line",197,83,197,255,false,true],["text",281,111,"对象之外",16,"muted"],["box",200,296,335,41,"从 52 读满四字节",true,16]],[["text",41,41,48,16],["line",41,60,41,75,false],["text",119,41,52,16],["line",119,60,119,75,false],["text",197,41,56,16],["line",197,60,197,75,false],["text",275,41,60,16],["line",275,60,275,75,false],["text",353,41,64,16],["line",353,60,353,75,false],["line",41,75,197,75,false],["line",197,75,353,75,false,true],["box",80,110,73,43,"48–51",false,15],["box",158,110,73,43,"52–55",false,15],["line",197,83,197,255,true,true],["text",281,111,"对象之外",16,"muted"],["text",263,160,"56 为尾后",16,"accent"],["box",200,296,335,41,"到 56 不能再读",true,16]],[["text",41,41,48,16],["line",41,60,41,75,false],["text",119,41,52,16],["line",119,60,119,75,false],["text",197,41,56,16],["line",197,60,197,75,false],["text",275,41,60,16],["line",275,60,275,75,false],["text",353,41,64,16],["line",353,60,353,75,false],["line",41,75,197,75,false],["line",197,75,353,75,false,true],["box",80,110,73,43,"48–51",false,15],["box",158,110,73,43,"52–55",false,15],["line",197,83,197,255,false,true],["text",281,111,"对象之外",16,"muted"],["text",263,160,"56 为尾后",16,"ink"],["arrow",119,207,353,207,true,false],["text",276,238,"整数 +12",17,"accent"],["box",200,296,335,41,"64 不小于 56，退出",true,16]],[["text",41,41,48,16],["line",41,60,41,75,false],["text",119,41,52,16],["line",119,60,119,75,false],["text",197,41,56,16],["line",197,60,197,75,false],["text",275,41,60,16],["line",275,60,275,75,false],["text",353,41,64,16],["line",353,60,353,75,false],["line",41,75,197,75,false],["line",197,75,353,75,false,true],["box",80,110,73,43,"48–51",false,15],["box",158,110,73,43,"52–55",false,15],["line",197,83,197,255,false,true],["text",281,111,"对象之外",16,"muted"],["text",263,160,"56 为尾后",16,"ink"],["arrow",119,207,353,207,true,true],["text",276,238,"指针越界",17,"accent"],["box",200,296,335,41,"只在还有下一组时推进",true,16]]]},{"id":"37-4","title":"把五项工作两两成组","steps":[["先数剩余项","5 − 0 = 5","起初五个位置都没处理。剩余项数至少为二，本轮能安全地把下标零和一安排在同一轮里。"],["做第一对","处理 0、1，i = 2","仍然先做下标较小的那一项。两项都完成以后，下标加二，所以现在指着第三个位置。"],["做第二对","5 − 2 = 3，足够再做两项","还剩三个位置，可以依次处理二和三。再把下标加二得到四，此时不能直接开始处理下一对。"],["还剩一个位置","5 − 4 = 1","下标四本身有效，可与它配对的下标五已经越界。成对循环到此停止，单独检查最后一项是否存在。"],["单独处理末项","两对加一项，共 5 项","四仍小于五，收尾语句只处理下标四。展开减少了重复跳转，没有改变原先五次工作的顺序。"]],"frames":[[["text",200,23,"当前位置用 i 标出，下标从 0 开始",16],["text",54,57,"i",18,"accent"],["arrow",54,69,54,89,true],["box",54,115,64,49,"0",false,19],["box",127,115,64,49,"1",false,19],["box",200,115,64,49,"2",false,19],["box",273,115,64,49,"3",false,19],["box",346,115,64,49,"4",false,19],["text",200,241,"实际执行次序",16,"muted"],["box",200,288,311,52,"待处理",false,18]],[["text",200,23,"当前位置用 i 标出，下标从 0 开始",16],["text",200,57,"i",18,"accent"],["arrow",200,69,200,89,true],["box",54,115,64,49,"0",true,19],["box",127,115,64,49,"1",true,19],["box",200,115,64,49,"2",false,19],["box",273,115,64,49,"3",false,19],["box",346,115,64,49,"4",false,19],["path","M54 144 V164 H127 V144",true,false,false],["text",90.5,191,"第 1 对",16,"teal"],["text",200,241,"实际执行次序",16,"muted"],["box",200,288,311,52,"0 → 1",false,18]],[["text",200,23,"当前位置用 i 标出，下标从 0 开始",16],["text",346,57,"i",18,"accent"],["arrow",346,69,346,89,true],["box",54,115,64,49,"0",true,19],["box",127,115,64,49,"1",true,19],["box",200,115,64,49,"2",true,19],["box",273,115,64,49,"3",true,19],["box",346,115,64,49,"4",false,19],["path","M54 144 V164 H127 V144",true,false,false],["text",90.5,191,"第 1 对",16,"teal"],["path","M200 144 V164 H273 V144",true,false,false],["text",236.5,191,"第 2 对",16,"teal"],["text",200,241,"实际执行次序",16,"muted"],["box",200,288,311,52,"0 → 1 → 2 → 3",false,18]],[["text",200,23,"当前位置用 i 标出，下标从 0 开始",16],["text",346,57,"i",18,"accent"],["arrow",346,69,346,89,true],["box",54,115,64,49,"0",true,19],["box",127,115,64,49,"1",true,19],["box",200,115,64,49,"2",true,19],["box",273,115,64,49,"3",true,19],["box",346,115,64,49,"4",false,19],["path","M54 144 V164 H127 V144",true,false,false],["text",90.5,191,"第 1 对",16,"teal"],["path","M200 144 V164 H273 V144",true,false,false],["text",236.5,191,"第 2 对",16,"teal"],["arrow",346,144,346,171,true],["text",346,191,"余 1 项",16,"accent"],["text",200,241,"实际执行次序",16,"muted"],["box",200,288,311,52,"0 → 1 → 2 → 3",false,18]],[["text",200,23,"当前位置用 i 标出，下标从 0 开始",16],["text",346,57,"i",18,"accent"],["arrow",346,69,346,89,true],["box",54,115,64,49,"0",true,19],["box",127,115,64,49,"1",true,19],["box",200,115,64,49,"2",true,19],["box",273,115,64,49,"3",true,19],["box",346,115,64,49,"4",true,19],["path","M54 144 V164 H127 V144",true,false,false],["text",90.5,191,"第 1 对",16,"teal"],["path","M200 144 V164 H273 V144",true,false,false],["text",236.5,191,"第 2 对",16,"teal"],["arrow",346,144,346,171,true],["text",346,191,"收尾",16,"accent"],["text",200,241,"实际执行次序",16,"muted"],["box",200,288,311,52,"0 → 1 → 2 → 3 → 4",true,18]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-37-1"><i data-i="list" aria-hidden="true"></i>只看数组非空，能提前求商吗</a><a href="#walk-37-deep-need"><i data-i="list" aria-hidden="true"></i>从第一次真用起保存那个商</a><a href="#walk-37-deep-skip"><i data-i="list" aria-hidden="true"></i>一次跳过累加，两个偏移从此错开</a><a href="#walk-37-deep-reverse"><i data-i="list" aria-hidden="true"></i>上面向右走，下面向左走</a><a href="#walk-37-deep-past"><i data-i="list" aria-hidden="true"></i>把末次推进放到数组边界上</a><a href="#walk-37-4"><i data-i="list" aria-hidden="true"></i>把五项工作两两成组</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">37.1 先找不变，再找安全位置</a><a href="#hoist" class="">试一试 · 零轮和全负数会走到除法吗？</a><a href="#s2" class="">37.2 从反复变化中找到规律</a><a href="#s3" class="">37.3 进阶　从符号摘要推到边界条件</a><a href="#s4" class="">37.4 展开两次，收益来自哪里</a><a href="#s5" class="">37.5 练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>给<a href="examples/sum.c">正数求和</a>增加一个过滤条件。只累加大于阈值的正数。阈值由参数计算，两个参数都是普通 int 值。约定 n 非负，数组有效，正数和不会溢出。</p>
@@ -57,6 +57,30 @@
 <span class="hljs-type">int</span> cutoff = <span class="hljs-number">100</span> / d;
 <span class="hljs-comment">/* 下面保留原来的正数检查与累加循环，去掉循环内除法。 */</span></code></pre></div>
 <p>对 n 为正且原程序有定义的调用，第一次进入循环体时必先求这个商，d 必非零。保护分支使额外计算的问题消失。若除法原本还在 <code>if (a[i]&gt;0)</code> 内，n 为正并不能保证遇到正数，这份证明也就失效了。</p>
+<h3>把「不动」说到某一层循环上</h3>
+<p>想象把 a 分成若干行。外层每行给一个新分母，内层才逐项过滤。设每行恰有三项，所有指针在使用处有效，外层行数非负，各分母非零，计算出的正数和能用 int 表示。只看这段 C 循环，先用铅笔把你认为能移出去的东西划出来。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> r = <span class="hljs-number">0</span>; r &lt; rows; ++r) {
+    <span class="hljs-type">int</span> d = den[r];
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> c = <span class="hljs-number">0</span>; c &lt; <span class="hljs-number">3</span>; ++c) {
+        <span class="hljs-type">int</span> cutoff = <span class="hljs-number">100</span> / d;
+        <span class="hljs-type">int</span> v = a[r][c];
+        <span class="hljs-keyword">if</span> (v &gt; <span class="hljs-number">0</span> &amp;&amp; v &gt; cutoff)
+            s += v;
+    }
+}</code></pre></div>
+<p>先给 r 为零的一行分母二十五，三项都是三。每次除得四，均不过滤条件。换到下一行，分母五十，三项仍是三，每次除得二，三项都通过。若两行共用第一个阈值，第二行本来应加九就会被漏掉。能移到内层之外，是因为一次进入内层后 r 和已经读出的 d 都保持原值。再次进入内层可以换一批不变量。第 31 章里一行一次的 Q，正好给这种「每行只算一次」留了位置。若移到外层之前，连要读哪一行都还没有确定。</p>
+<p>从数学上说，循环不变量也可以是每次到测试处都成立的一句话。例如「s 等于已经处理过的正项之和」。这句话一直为真，其中的 s 可以一直变。这里寻找能提走的计算，问的是给定一次进入，它反复产生的<strong>值</strong>有没有变化。用前一种证明循环正确，用后一种选优化候选，两种用途要分清楚。</p>
+<h3>沿着操作数把下一项找出来</h3>
+<p>在纸上另开一栏，把每条候选还缺几个不变输入写下来。考虑下面这份循环体内的教学计算，d、b 在进入循环之前已经取得，i 每轮增加，a 只读，所有算术对考虑的输入均有定义。这里关心哪些量能保持不变，稍后才决定移动位置。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>q = 100 / d
+u = b + 1
+h = q + u
+k = 2 * h
+v = a[i]
+z = v &gt; k</code></pre></div>
+<p>把常数、d、b 先打勾。初始时 q、u 各缺零项，h 缺 q、u 两项，k 缺 h，v 至少缺 i，z 缺 v、k。拿出 q 打勾，h 的计数降为一。拿出 u，h 降为零，进入名单。再取 h、k，z 的计数也只能从二降到一。到此名单为空。若把这些行按相反顺序写在纸上，反复整页扫描也能得到同一个答案，只是第一遍可能直到页尾才看到需要的直接证据。</p>
+<p>做这件事只需给每个结果挂一份「谁拿我当操作数」的清单，相同输入用两次时要与初始计数口径一致。若数的是操作数位置，就在清单中也登记两次。假定共有 V 个候选、U 个引用位置，建清单读一遍位置，每个候选最多进一次名单，处理它时再读一遍属于它的位置，耗时为 <code>O(V+U)</code>，记录所需的格数同阶。这里不包含证明指针安全和调用无影响的代价。</p>
+<p>这个方法有意宁可漏掉一些候选。用无符号数写 <code>w = i - i</code>，两边取同一次迭代的同一个值，差显然总为零。机械地等待 i 先被标成不变，就永远轮不到 w。第 35 章的化简若先把差换成零，名单立刻能向下走。又如只因某个值在一轮里赋了一次，就说它每轮不变，也会误收 i 本身。判定依据在两次执行间，不在一张代码纸上出现了几次。</p>
 <h3>除法前面还有一道判断会怎样</h3>
 <p>先取数组 {3,−2,0,5}，令 d=25。第一次进循环体，100 除以 25 得到 4。3 没过阈值，−2 和 0 连正数测试都没过，只有 5 加进了 s。原程序每轮都先算商，做了四次除法。先检查 n 再把商算一次，后面每轮拿同一个 4 来比较，返回值仍是 5。</p>
 <p>现在换成只有 −2 的数组，把 d 改成 0。仔细分清正在审查哪份程序。</p>
@@ -93,7 +117,49 @@
 <li><strong>走完安全的一路</strong>　只有一个元素，跳过它就到了循环末尾。第二份程序从头到尾没有做过除法，在这个输入上可以正常返回。</li>
 <li><strong>试图越过判断</strong>　若把第二份的除法挪到只检查长度的位置，这份原先安全的调用就会出错。必须保住正数判断提供的保护。</li>
 </ol>
-</div></section><div class="trial practice workbench" id="hoist" role="group" aria-labelledby="hoist-heading" hidden>
+</div>
+<h3>什么时候值得等到第一次真用才算</h3>
+<p>若原来的除法藏在正数检查之后，可以直接把「还没算过」也作为循环的状态。下面是这份短路版本的 C 改写。与章首的 <code>filtered</code> 区分开来，原判断约为 <code>v &gt; 0 &amp;&amp; v &gt; 100 / d</code>，数组内容稳定且只取普通整数。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">lazy_filter</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">int</span> *a, <span class="hljs-type">int</span> n, <span class="hljs-type">int</span> d)</span> {
+    <span class="hljs-type">int</span> s = <span class="hljs-number">0</span>;
+    <span class="hljs-type">int</span> ready = <span class="hljs-number">0</span>, cutoff = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; ++i) {
+        <span class="hljs-type">int</span> v = a[i];
+        <span class="hljs-keyword">if</span> (v &lt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">continue</span>;
+        <span class="hljs-keyword">if</span> (!ready) {
+            cutoff = <span class="hljs-number">100</span> / d;
+            ready = <span class="hljs-number">1</span>;
+        }
+        <span class="hljs-keyword">if</span> (v &gt; cutoff) s += v;
+    }
+    <span class="hljs-keyword">return</span> s;
+}</code></pre></div>
+<p>取 <code>{-2,3,5,0}</code>，d 为二十五。第一次回到循环头，ready 仍是零，cutoff 的初值也没有被当成阈值用。遇到三才算出四、置 ready 为一。三没过筛，五过筛，零被跳过。若直到结束都没有正数，即便 d 是零也没有做除法。这里多存一个标记，原因是商本身有可能合法地等于零。例如 d 为二百时，整数除法的结果就是零。若拿零认作「没算过」，就可能每次都重算。</p>
+<p>正确性可以用一句带条件的话保持住。每回到循环头，若 ready 为一，cutoff 一定等于按当前 d 第一次真正需要时求得的商。开始 ready 为零，这句话无从被推翻。非正项不动这两个量，首个正项先有正确的商再置位，后续正项也不再修改。再加上 s 和原程序前缀一致，就完成了逐轮证明。设正项有 p 个，原来有 p 次除法。现在 p 为零时没有除法，其余时候只有一次，但每个正项要多做一次标记测试。若每次调用最多遇到一个正项，除法一次也没省下。</p>
+<div class="walk" id="walk-37-deep-need">
+<h3>从第一次真用起保存那个商</h3>
+<p>把数组放在上排，下方每读一项就添一行记录。分母取二十五。看见阈值那一格是零时，先查 ready 再决定能不能拿它作比较。</p>
+<p><button id="map-37-deep-need" class="plate" type="button" data-zoom aria-label="放大插图 · 从第一次真用起保存那个商"><img width="760" height="404" src="assets/images/37-walk-deep-need.svg" alt="从第一次真用起保存那个商"><span><b>图 269</b>从第一次真用起保存那个商<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="37-deep-need"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-37-deep-need">收起讲解</button></div><ol id="notes-37-deep-need">
+<li><strong>读到负二</strong>　没有进入正数一支，标记与和都保持零。此时阈值那一格虽有初值，却没有比较的资格。</li>
+<li><strong>读到三</strong>　三为正，检查标记得知还未计算。用一百除以二十五，保存商再置位。三没有大于四。</li>
+<li><strong>读到五</strong>　标记已经是一，从保存的格子里取四去比较，五通过了筛选。这里不用再做除法。</li>
+<li><strong>读到零</strong>　零没有进入比较阈值的分支，所有记录保留。两个正数只触发了一次除法。</li>
+</ol>
+</div>
+<h3>实际编译会把除法摆到哪里</h3>
+<p>把章首的 <code>filtered</code> 原样存成 <code>filtered.c</code>，在 Clang 18.1.8 上运行下面的命令。先找 <code>sdiv</code>，再从它所在的块逆着跟踪能到达它的分支。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang --target=aarch64-linux-gnu -O1 -fno-discard-value-names -S -emit-llvm filtered.c -o -</code></pre></div>
+<p>这一次的输出相当有意思。入口检查长度，正时去 <code>for.body.preheader</code>，然而这个块只准备计数并跳去循环体。商出现在正数判断的真路。下面仅摘录有关指令，中间省去了循环头的值和地址计算。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>  <span class="hljs-variable">%cmp1</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">sgt</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%cmp1</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%land.lhs.true</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%if.end</span>
+
+land.lhs.<span class="hljs-keyword">true</span>:
+  <span class="hljs-variable">%div</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">sdiv</span> <span class="hljs-type">i32</span> <span class="hljs-number">100</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%d</span>
+  <span class="hljs-variable">%cmp4</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">sgt</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%0</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%div</span></code></pre></div>
+<p>若正长度且 d 非零，这个移动让非正项跳过本来要算的商。商的结果并无其他可观察用途，跳过后仍得到同一前缀和。正长度而 d 为零时，章首原程序一进循环就已有除零问题。因此不能把这份输出倒过来当作 C 调用者的安全约定，断言以后只要给负数就可以放心传零。另一方向同样重要，若源程序本来就把商放在真路，往外移到没有保护的地方会引入新的错误。由一个方向可行，推不出逆方向也可行。</p>
+<p>这次所选的编译选项没有把算商次数降到至多一次。若正项有两个，照这份 IR 的直接控制关系，它仍会经过两次。这里观察的是这一级的输出，不能仅凭某个块已经名叫前置块，就断定所有能外提的计算都已移入其中。</p>
+</section><div class="trial practice workbench" id="hoist" role="group" aria-labelledby="hoist-heading" hidden>
   <h3 id="hoist-heading">零轮和全负数会走到除法吗？</h3>
   <div class="bench-setup"></div>
   <div class="bench-picture"></div>
@@ -154,15 +220,215 @@
 </tbody>
 </table></div>
 <p>先假定循环条件是 i 小于 12。图中每一列是一轮测试，最右边专门留给不执行循环体的那一次。读完一行，再从上到下抽查一列。</p>
-<p><button id="fig-52" class="plate" type="button" data-zoom aria-label="放大插图 · 下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><img width="880" height="480" src="assets/images/37-stride.svg" alt="下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><span><b>图 269</b>循环每走一步，两条数列如何同时前进<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-52" class="plate" type="button" data-zoom aria-label="放大插图 · 下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><img width="880" height="480" src="assets/images/37-stride.svg" alt="下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><span><b>图 270</b>循环每走一步，两条数列如何同时前进<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>证明转换正确还要核对更新发生在读取之前还是之后。若第一轮先加 12 再使用，就会漏掉偏移 16。若存在 continue，所有回到循环头的路径都要恰好更新一次。</p>
+<h3>写出循环头的两条等式</h3>
+<p>让旧版仍按下标直接算偏移，新版单独维护 j。我们希望走到每次测试前，总能在两边的状态之间画出下面的对应关系。两边的 i 相等，新版的 j 等于这个 i 的四倍再加八。开始 i 为二，j 为十六，检查相等。若条件不成立，双方都不再访问。若条件成立，双方用同一个偏移完成相同的本轮操作。步进后 i 增三，四倍的新 i 比四倍的旧 i 多十二，j 恰好也增十二，对应关系恢复。由此不仅知道某几次取数相同，还知道退出时哪两个量应当配对。</p>
+<p>只看数的变化容易错过<strong>使用位置</strong>。把下面两列停在刚读完偏移十六之后。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>发生的动作</th>
+<th style="text-align:right">i</th>
+<th style="text-align:right">j</th>
+<th>j 与当前 i 的关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>刚做完读取</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">16</td>
+<td>对应</td>
+</tr>
+<tr>
+<td>只更新了 i</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">16</td>
+<td>仍对应旧 i</td>
+</tr>
+<tr>
+<td>再更新 j</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">28</td>
+<td>对应已恢复</td>
+</tr>
+</tbody>
+</table></div>
+<p>中间一行未必错误。若下一步只更新 j，回到测试前关系已经恢复，证明足够。若在两次更新之间插一条使用新 i 对应地址的读取，直接用 j 就读成旧地址。循环不变式总是说「来到某个指定地点时」满足条件，不能无条件套给同一段内每条指令。</p>
+<div class="walk" id="walk-37-deep-skip">
+<h3>一次跳过累加，两个偏移从此错开</h3>
+<p>故意让右列的更新跟随累加，左列每次步进都更新。比较同一个 i 所需的字节偏移，先看哪次更新漏掉，再看哪次使用出错。</p>
+<p><button id="map-37-deep-skip" class="plate" type="button" data-zoom aria-label="放大插图 · 一次跳过累加，两个偏移从此错开"><img width="760" height="404" src="assets/images/37-walk-deep-skip.svg" alt="一次跳过累加，两个偏移从此错开"><span><b>图 271</b>一次跳过累加，两个偏移从此错开<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="37-deep-skip"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-37-deep-skip">收起讲解</button></div><ol id="notes-37-deep-skip">
+<li><strong>从二起步</strong>　以四乘二再加八作为初值。第一轮两边都把十六加到和里，都能正常步进。</li>
+<li><strong>遇到五</strong>　这次不做累加。左边继续按下标的步幅更新，右边放在累加之后的更新被一起跳过。</li>
+<li><strong>轮到八</strong>　两边的下标同时到了八，但右边仍拿着上一轮用过的偏移，第一次加错数。</li>
+<li><strong>轮到十一</strong>　两边都恢复每轮加十二的动作，先前留下的差距却不会因此自动消失。</li>
+<li><strong>退出核对</strong>　把三次实际累加的数分别相加。跳过的一次更新使后面两项各少十二。</li>
+</ol>
+</div>
+<h3>让一次 continue 暴露遗漏的步进</h3>
+<p>下面只算偏移的数值，把它们相加，不访问内存。早退的这一轮故意不加，让读者在纸上检查下次是否用对了位置。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">offsets</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> {
+    <span class="hljs-type">int</span> total = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">2</span>, j = <span class="hljs-number">16</span>; i &lt; <span class="hljs-number">12</span>; i += <span class="hljs-number">3</span>, j += <span class="hljs-number">12</span>) {
+        <span class="hljs-keyword">if</span> (i == <span class="hljs-number">5</span>) <span class="hljs-keyword">continue</span>;
+        total += j;
+    }
+    <span class="hljs-keyword">return</span> total;
+}</code></pre></div>
+<p>四次通过测试时的 j 依次为十六、二十八、四十、五十二。i 为五时虽然不加到 total，<code>for</code> 末尾的两个更新都要执行。正确和为十六加四十加五十二，即一百零八。若把 <code>j += 12</code> 从步进栏移到 <code>total += j</code> 后面，第二次遇到 <code>continue</code> 就跳过了它。下一轮 i 已到八，j 却还在二十八。结果变成十六加二十八加四十，等于八十四。两次程序都正常结束，找错只看终止性是不够的。</p>
+<p>解决办法有两种。要么像上面那样把更新放在所有回到头的路共同经过的位置，要么为各条回去的边分别补全更新。后一种做法要核对没有哪条路多做两次。若还有 <code>break</code>，那条路不回头，是否需要更新取决于退出处还要观察哪些值。把原 i 从循环中删掉时，尤其要看循环之外是否还有使用它的语句。</p>
 </section>
 <section id="s3" data-label="37.3 进阶　从符号摘要推到边界条件"><h2>37.3 进阶　从符号摘要推到边界条件</h2>
 <p>用 k 表示已完成迭代次数，则可以把当前下标记录成仿射式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>3</mn><mi>k</mi></mrow><annotation encoding="application/x-tex">2+3k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">3</span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span>，把偏移记录成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>+</mo><mn>12</mn><mi>k</mi></mrow><annotation encoding="application/x-tex">16+12k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">12</span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span>。给定条件 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&lt;</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">i\lt 12</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6986em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span></span></span></span>，代入得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>k</mi><mo>&lt;</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">3k\lt 10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord">3</span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span>，非负整数解是 0、1、2、3，所以恰有四次访问。若每次读取 4 字节，末次访问覆盖字节 52 至 55，至少需要从基址算起 56 字节的有效区域。</p>
 <p>这样的<strong>符号分析</strong>保留了变量之间的关系。若只知道 i 的范围是 2 到 11，虽也有助于边界检查，却丢失步幅，无法直接看出只访问四个位置。沿直线赋值可以把已有的仿射式代入新式。遇到两个分支分别令 i 加 1 或加 3，汇合后单个仿射式通常不再够用，可改用范围或按条件分情况表示。</p>
 <p>能否干脆删除 i，把判断改成 <code>j&lt;56</code>？在数学整数上，这是把不等式两边乘 4 再加 8，严格保持次序。若系数为负则要反转方向，系数为零就丢失比较信息。机器上还必须证明计算新界、初值及最后一次<strong>未被使用的更新</strong>时也没有不允许的溢出，或证明所用的模运算恰好仍保持原判断。</p>
+<h3>把方向反过来，等号该留在哪一边</h3>
+<p>来看一个乘负数的条件改写。i 从一开始，每次加二，只要 i 小于七就继续。每轮实际需要的是 <code>j=20−2i</code>。先不急着消去 i，拿一张纸横着写两行。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">已做轮数</th>
+<th style="text-align:right">测试时 i</th>
+<th style="text-align:right">对应 j</th>
+<th>原条件是否通过</th>
+<th>本轮是否把 j 加入和</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">18</td>
+<td>通过</td>
+<td>加十八</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">14</td>
+<td>通过</td>
+<td>加十四</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">10</td>
+<td>通过</td>
+<td>加十</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">6</td>
+<td>失败</td>
+<td>不加</td>
+</tr>
+</tbody>
+</table></div>
+<p>每次 i 增二，<code>2i</code> 增四，二十减去的数大了四，所以 j 反倒每次少四。边界七代入得到六。但仅知道这个数字还没得到条件，得看原来允许的是哪一侧。把 i 和七同时加倍，较小的一边仍较小。接着都从二十里面扣掉，扣得较少的一边剩得较多，方向翻转。等于七的那一点原来就不通过，所以等于六也不能通过。新条件是 <code>j &gt; 6</code>。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">unsigned</span> <span class="hljs-title function_">by_step</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> {
+    <span class="hljs-type">unsigned</span> s = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> j = <span class="hljs-number">18</span>; j &gt; <span class="hljs-number">6</span>; j -= <span class="hljs-number">4</span>)
+        s += j;
+    <span class="hljs-keyword">return</span> s;
+}</code></pre></div>
+<p>确认第一次失败时 j 为六，至此可断定只加十八、十四、十，交回四十二。若写成 <code>j &gt;= 6</code>，第四次会多加六，得到四十八。再走一步到二才停。若写成 <code>j &lt; 6</code>，入口就失败，一次也没做。看错方向通常在第一轮就暴露，漏查等号往往要等最后一次。设输入改成使步幅跨过边界而从来碰不到六，后一个错误还可能躲过去，因此设计反例时要特意让最后一次测试落在等号上。</p>
+<div class="walk" id="walk-37-deep-reverse">
+<h3>上面向右走，下面向左走</h3>
+<p>上方数轴跟踪 i，下方数轴跟踪 j。两条数轴都从左向右增大。先看边界七对应六，再按同一轮的两个落点检查方向。</p>
+<p><button id="map-37-deep-reverse" class="plate" type="button" data-zoom aria-label="放大插图 · 上面向右走，下面向左走"><img width="760" height="404" src="assets/images/37-walk-deep-reverse.svg" alt="上面向右走，下面向左走"><span><b>图 272</b>上面向右走，下面向左走<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="37-deep-reverse"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-37-deep-reverse">收起讲解</button></div><ol id="notes-37-deep-reverse">
+<li><strong>标出两个终点</strong>　七代入二十减去两倍下标得到六。这两个等号位置都不该进入循环体。</li>
+<li><strong>代入第一项</strong>　一在七的左侧，对应的十八却在六的右侧。这已经足以决定比较的方向。</li>
+<li><strong>下一轮</strong>　上排右移二，下排左移四。两项分别通过小于七与大于六的检查。</li>
+<li><strong>第三轮</strong>　五和十依然各在允许的一侧。三次取用下方的数相加已有四十二。</li>
+<li><strong>最后一次测试</strong>　两个落点同时到达自己的边界。若下方允许等号，原本应当停下的这次就会再加六。</li>
+</ol>
+</div>
+<h3>为什么不能一律改成不等于终点</h3>
+<p>把原条件换成 i 小于八，步幅仍是二。测试时 i 经过一、三、五、七、九，合法四轮，退出时越过八到九。把「小于八」写成「不等于八」，就永远碰不到要求的偶数；在有符号 C 中继续加还会越界。新 j 的边界是四，测试值却是十八、十四、十、六、二，仍碰不到四。只有在证明能恰好到达所选终点、而且此前不会因回绕误到达终点时，才能只用等号控制退出。</p>
+<p>可以改选<strong>第一次失败时的实际值</strong>。从一到八的距离是七，每步走二。三步只走六，还没到。四步走八，首次达到或跨过。于是退出的 i 是九，j 是二。若起点与步幅固定且全程可表示，就能改成「j 不等于二」。一般地从 b 开始以正步幅 c 走到不小于界限 L 的第一个位置，若 b 已不小于 L，步数为零。否则把正距离 L−b 除以 c，能整除时取商，不能整除时取商再加一。先判断是否已经到界，可免把负数除法的舍入规则也带进来。实现这个算式时还要为求差和求积留够范围。</p>
+<h3>在 LLVM 的递推报告里找六与四十二</h3>
+<p>把最初从 i 计算 j 的版本存成 <code>backwards.c</code>。用无符号 s 是为了让和的位宽行为明确，所列小数值实际都不会回绕。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">unsigned</span> <span class="hljs-title function_">backwards</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> {
+    <span class="hljs-type">unsigned</span> s = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">1</span>; i &lt; <span class="hljs-number">7</span>; i += <span class="hljs-number">2</span>) {
+        <span class="hljs-type">int</span> j = <span class="hljs-number">20</span> - <span class="hljs-number">2</span>*i;
+        s += j;
+    }
+    <span class="hljs-keyword">return</span> s;
+}</code></pre></div>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang --target=aarch64-linux-gnu -O0 -Xclang -disable-O0-optnone -fno-discard-value-names -S -emit-llvm backwards.c -o backwards.ll
+opt -passes=<span class="hljs-string">&#x27;mem2reg,print&lt;scalar-evolution&gt;&#x27;</span> -disable-output backwards.ll</code></pre></div>
+<p>在 LLVM 18.1.8 的标量演化分析（Scalar Evolution）报告中，先找 <code>%i.0</code>，再找乘二的 <code>%mul</code>、相减的 <code>%sub</code> 和表示循环头和的 <code>%s.0</code>。下表只抄递推部分和 <code>Exits</code> 栏，略去循环名、范围和其他标记。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>分析对象</th>
+<th>递推部分</th>
+<th style="text-align:right">Exits 所列数字</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>%i.0</td>
+<td><code>{1,+,2}</code></td>
+<td style="text-align:right">7</td>
+</tr>
+<tr>
+<td>%mul</td>
+<td><code>{2,+,4}</code></td>
+<td style="text-align:right">14</td>
+</tr>
+<tr>
+<td>%sub</td>
+<td><code>{18,+,-4}</code></td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td>%s.0</td>
+<td><code>{0,+,18,+,-4}</code></td>
+<td style="text-align:right">42</td>
+</tr>
+</tbody>
+</table></div>
+<p>前面三行可以直接念成「从几开始，每回加几」。最后一行多一项，表示<strong>差本身还在走</strong>。和从零开始，第一次加十八得十八。下一次要加的数先由十八减四成为十四，和达到三十二。再一次加十，达到四十二。到第四次测试时，下一份增量会是六，但不能再把它加进去。报告也给出 <code>backedge-taken count is 3</code>，指这份带头部测试的图中回跳了三次。它与测试次数四要分开。</p>
+<p>报告里 <code>%sub</code> 出口列出的六，是把表达式按退出时的迭代编号求值。原程序在 i 为七时没有进入循环体，没有再动态执行一次局部变量 j 的初始化。若另看体内相加得到的 <code>%add</code>，按同样外推会在这一列读到四十八。真正送出函数的是循环头的和四十二。读分析报告不能略掉「究竟是哪一个值在哪个位置被用到」。换成 <code>-O1</code> 直接生成这份 C 的 IR，本次甚至只剩返回常量四十二，递推便应到前面的阶段去找。</p>
 <p>原主例中可从 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>i</mi><mo>&lt;</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">0\le i\lt n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6986em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 得出读取下标在合法范围内，前提是数组确有 n 项。C 编译器通常无法从裸指针本身推导出这一点。对带运行时边界检查的语言，若数组长度另有证据等于或大于 n，才可考虑删去循环内每轮重复的检查。</p>
 <p>还可以从纸面上检查最后一次无用更新。在上面的 56 字节区域里，最后一次从偏移 52 起读四字节，最后一个字节编号为 55。再把整数偏移加 12 得到 64，只要整数范围够大，拿它和 56 比较没有问题。若把更新直接改成 C 指针前进，且整个数组恰好只有 56 字节，指针最多能到尾后一位，即偏移 56。推进到偏移 64 本身就会越界。两种写法都能列出相同的四次读取，却可能在最后一次测试之前就已有差别。</p>
+<h3>原来的下标出了循环还要交给谁</h3>
+<p>把 <code>backwards</code> 稍改，循环外先定义 i，结束时除了和还要向调用者的有效输出位置写入最终 i。按刚才的手算，正确答案是七。若改写者只记住最后取用的 j 等于十，再由 <code>(20−10)/2</code> 反推，会把五写出去。五是最后一次<strong>执行循环体</strong>用的 i，七才是第一次<strong>没有通过测试</strong>的 i。应留到 j 等于六时，算 <code>(20−6)/2</code> 得到七。</p>
+<p>这个复原法靠三项条件。首先系数不能是零，否则不同的 i 会挤成同一个 j。其次要知道在哪一条退出路上，两个量之间的等式仍适用于那个位置。若遇五就从循环体中间直接跳出，可能还没做步进，这时应该交回五。最后，新加的复原运算本身也须安全。原式里 j 与二十各自能表示，未必保证二十减 j 还能装进同一种机器整数。若无法保证，可以选用经过检查的更宽类型，或干脆保留原变量。</p>
+<p>对一种变换的审查往往在这最后一步见分晓。强度削弱只承诺用更便宜的递推得到同一串所需的值。再把 i 整个删掉是后续决定，它要求每一处用途都有替代物。拿到一个新退出条件，只处理了用途中的一处。</p>
+<div class="walk" id="walk-37-deep-past">
+<h3>把末次推进放到数组边界上</h3>
+<p>只放大最后一段。从偏移四十八开始，每一格代表四字节。实线框是对象中的字节，虚线一侧是越过对象的地方。</p>
+<p><button id="map-37-deep-past" class="plate" type="button" data-zoom aria-label="放大插图 · 把末次推进放到数组边界上"><img width="760" height="404" src="assets/images/37-walk-deep-past.svg" alt="把末次推进放到数组边界上"><span><b>图 273</b>把末次推进放到数组边界上<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="37-deep-past"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-37-deep-past">收起讲解</button></div><ol id="notes-37-deep-past">
+<li><strong>标出有效区域</strong>　对象有五十六字节，最后四字节从五十二开始。右侧的数只是偏移刻度。</li>
+<li><strong>做末次访问</strong>　一次四字节读取恰好用完剩余的四个位置，尚未碰到右边区域。</li>
+<li><strong>看指针的界</strong>　允许形成尾后指针，但它不能提供一项新的读数。最后一次使用的位置与尾后位置相距四。</li>
+<li><strong>整数多加十二</strong>　只要整数表示范围足够，五十二加十二仍有定义，拿六十四与五十六作测试即可退出。</li>
+<li><strong>改用指针会怎样</strong>　从原位置直接向前推进十二字节会越出允许形成指针的范围。可在知道还有下一组时才推进。</li>
+</ol>
+</div>
+<h3>把最后一格画成一个真的 C 数组</h3>
+<p>令 <code>unsigned char buf[56]</code> 已经初始化，只把四个待访问位置各看成四个字节的组，不对齐转换成别的指针类型。采用整数 k 记录偏移，先判断 k 小于五十六，再读 <code>buf[k]</code> 到 <code>buf[k+3]</code>，随后加十二。一般光凭 k 小于五十六还不能保证最后一个字节合法，k 等于五十四就是反例。本例能读满四字节是因为 k 只会取十六、二十八、四十、五十二。末次加到六十四，用整数比较失败，不用计算 <code>buf + 64</code>。</p>
+<p>若坚持用指针推进，可以另外保存剩余的组数，避免末次更新。下面只把各组第一个字节加到和里作演示。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">unsigned</span> <span class="hljs-title function_">group_heads</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">unsigned</span> <span class="hljs-type">char</span> buf[<span class="hljs-number">56</span>])</span> {
+    <span class="hljs-type">const</span> <span class="hljs-type">unsigned</span> <span class="hljs-type">char</span> *p = buf + <span class="hljs-number">16</span>;
+    <span class="hljs-type">unsigned</span> total = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> left = <span class="hljs-number">4</span>; left &gt; <span class="hljs-number">0</span>; --left) {
+        total += *p;
+        <span class="hljs-keyword">if</span> (left &gt; <span class="hljs-number">1</span>) p += <span class="hljs-number">12</span>;
+    }
+    <span class="hljs-keyword">return</span> total;
+}</code></pre></div>
+<p>从 left 为四到一，指针相对起点依次处在十六、二十八、四十、五十二。只推进三次。最后留在五十二不会影响返回，因为传出去的只有和。若外面还需要观察「下一组在什么位置」，就得另定合法的表示，不能把不允许形成的指针交给调用者。这也是为什么消除一个归纳变量之前，要逐一列出它在循环内外的用途。</p>
+<p>对照<a href="examples/sum_cursor.c">书中逐项前进的版本</a>，它在每次读取之后都对 p 加一。若恰有 n 个 int，最后一次只从末项移动到尾后，允许形成这个指针。下一轮 left 为零，便不再读取它。n 为零时连加一都不做，起点可以是空指针。两段程序都给了末次指针一个交代，步幅却让证明完全不同。</p>
 </section>
 <section id="s4" data-label="37.4 展开两次，收益来自哪里"><h2>37.4 展开两次，收益来自哪里</h2>
 <p>假定 n 为非负 int，i 从零开始，以下教学伪代码将两次循环合并。process 代表原来按顺序执行的一次工作。</p>
@@ -175,6 +441,13 @@ if i &lt; n
     process(i)</code></pre></div>
 <p>n=5 时成对处理 0、1 与 2、3，余下 4。使用 n−i 是为了在保持 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>i</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">0\le i\le n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7955em;vertical-align:-0.136em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 时避免测试 <code>i+1&lt;n</code> 在极端边界发生有符号溢出。展开减少了回跳次数，增加了代码体积。若 process 总依赖上轮结果，展开也没有消除这种依赖。</p>
 <p>同样，强度削弱未必更快。某些目标能在读取时直接把基址与按比例放大的下标相加。新增一个每轮更新的值会多占寄存器，还可能引入跨轮依赖。是否值得变换，应当和第 41 章的寻址模式、第 44 章的寄存器压力放在一起看。</p>
+<h3>怎样证明两两分组不会漏掉最后一项</h3>
+<p>先规定 <code>process</code> 返回时不会改动手中的下标、长度或循环控制，照调用顺序执行即可。每到成对测试处，保持这样一句话，「下标小于 i 的各项已经按原次序处理且各一次，余下恰有 n−i 项」。开始 i 为零，没有处理过任何项。若剩余至少二，当前的 i 和 i＋1 都在范围内，且紧接在已处理部分之后。依次处理它们再令 i 加二，还有非负的剩余项，前一句话恢复。每次剩余减二，迟早到零或一。退出后为一时只补 i，为零时什么都不做，于是没有漏掉、重复或颠倒任何一项。</p>
+<p>把非负 n 写成两倍 q 加 r，r 只取零或一，也就是把 n 除以二所得的商和余数。原来主测试 n＋1 次，展开后成对测试 q＋1 次，末尾还有一次单项判断，共 q＋2 次。n 为五时从六次变四次。n 为零时反从一次变成两次。若原循环有提前返回，处理第一项时就可能退出，要在第二项之前保留这个出口，不能把两次返回判断一起推迟到两项都处理过以后。</p>
+<p>展开也不等于允许交换。假设 <code>process(i)</code> 更新同一个无符号数 <code>s = 10*s + a[i]</code>，初值零，前两项为三、五。按原次序得到三十五，交换后得到五十三。两项写在同一个循环体中仍得让第二项看到第一项的新 s。若只关心无符号的和，能否分成两条分开的累加链，可以利用模加法的结合律另证。若是浮点数，先回到第 34 章的舍入例子，再决定能否重排。</p>
+<h3>单算替换乘法的一笔账</h3>
+<p>假设某台教学机器乘法要三份费用，加法一份，比较与内存访问两边完全相同，暂时不算重叠。每轮直接算 <code>m*i+t</code> 要四份。若 m、步幅、初值、t 都到运行时才知道，递推版先算一次起点花四份，另算一次步幅乘积花三份，以后每轮末尾加一次。做 N 轮时两边分别是四倍 N 与七加 N。两轮时八比九，多做了准备反而吃亏。三轮时十二比十，才开始省。若初值与步幅能在编译时算好，七份准备费又该扣掉。</p>
+<p>这个小模型还假定递推中的末次更新合法，且原 i 仍用于别处，两边都要付它的更新费。若已经用 j 控制退出，原 i 的更新可省，另一方面建立新边界又可能需要乘法。若选指令时原来的乘四能直接并入寻址，纸上的四份费用也不再成立。算账前应把真正多出和真正消失的动作逐项配对。</p>
 <h3>反方向的移动　把计算放到真正需要它的地方</h3>
 <p>假设无符号输入 u 和 v 已经确定。某一块先算 <code>t=u*v</code> 再按 c 分支，真路使用 t，假路直接返回。把乘法挪进真路称为<strong>代码下沉</strong>。若真路只占 10%，原本每次执行的乘法平均每十次只做一次。这里有两个支配关系需要同时核对。新位置仍应当被 u、v 的定义支配，而且新位置本身应当支配所有使用 t 的位置。只满足其中一条不够。</p>
 <p>若真路在使用 t 之前先改写 u，下沉时必须保留原 u 的版本。在 SSA 中，选择原来的名字往往能说明这一点。若 t 是一次加载，即使指针名字未变，中间也可能有修改内存的调用，必须像下一章那样检查。对于机器表示，还要考虑固定寄存器或条件码被覆盖。</p>
@@ -182,7 +455,7 @@ if i &lt; n
 <div class="walk" id="walk-37-4">
 <h3>把五项工作两两成组</h3>
 <p>数组下标从零开始，长度是五。用一对相邻格子表示本轮要处理的两项，每次先检查还剩几项。最后剩下单独的一格时，看看为什么不能照常做满两项。</p>
-<p><button id="map-37-4" class="plate" type="button" data-zoom aria-label="放大插图 · 把五项工作两两成组"><img width="760" height="404" src="assets/images/37-walk-4.svg" alt="把五项工作两两成组"><span><b>图 270</b>把五项工作两两成组<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-37-4" class="plate" type="button" data-zoom aria-label="放大插图 · 把五项工作两两成组"><img width="760" height="404" src="assets/images/37-walk-4.svg" alt="把五项工作两两成组"><span><b>图 274</b>把五项工作两两成组<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="37-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-37-4">收起讲解</button></div><ol id="notes-37-4">
 <li><strong>先数剩余项</strong>　起初五个位置都没处理。剩余项数至少为二，本轮能安全地把下标零和一安排在同一轮里。</li>
 <li><strong>做第一对</strong>　仍然先做下标较小的那一项。两项都完成以后，下标加二，所以现在指着第三个位置。</li>
@@ -190,12 +463,23 @@ if i &lt; n
 <li><strong>还剩一个位置</strong>　下标四本身有效，可与它配对的下标五已经越界。成对循环到此停止，单独检查最后一项是否存在。</li>
 <li><strong>单独处理末项</strong>　四仍小于五，收尾语句只处理下标四。展开减少了重复跳转，没有改变原先五次工作的顺序。</li>
 </ol>
-</div></section>
+</div>
+<h3>把一次外提和一次下沉放在同一批调用上</h3>
+<p>设收到一千次调用，九百九十次循环长度为零。其余十次各有一百轮，每次恰好十轮需要 t。入口无条件计算要做一千次，移到每个需要它的分支要做一百次，移到非空测试后的前置块只做十次。如果把十次非空调用改成每次只有一轮，且只有四次需要 t，分支里只做四次，比前置块还少六次。先排除会引入错误的地点，剩下的地点谁更省要看真实的次数。</p>
+<p>下沉还可能缩短值从产生到最后使用之间的距离。假设算 t 后还要依次装入许多临时值，寄存器数量有限，提前算好 t 也许迫使另一个值暂存到内存。但若为了晚算 t 又得让 u、v 一直都活着，节省一个位置却延长两份输入的寿命，方向可能倒转。第 44 章将沿使用点反向数这些同时需要保留的东西。只比较乘法次数还没有算完后端的账。</p>
+</section>
 <section id="s5" data-label="37.5 练习"><h2>37.5 练习</h2>
 <ol>
 <li><strong>基础</strong>　把分母从 d 改成 <code>*p</code>，指针 p 不变，循环里有 <code>*q=1</code>。还可按前面的办法直接外提吗？</li>
 <li><strong>演算</strong>　若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>i</mi><mn>0</mn></msub><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">i_0=9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8095em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">i</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9</span></span></span></span>，每轮减 2，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mn>5</mn><mi>i</mi><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">j=5i-3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7429em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span>，列出 j 的前三项并把 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">i\gt 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6986em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> 改成关于 j 的条件。</li>
 <li><strong>分析</strong>　有一数组恰含 n 个元素。步幅为 3 的指针在最后一次访问后又前进 3，即使再也不解引用，C 中是否总安全？</li>
+<li><strong>按需计算</strong>　短路版本取 <code>{-3,2,1}</code>，d 为二百。分别写每轮后 ready、cutoff 与 s。若用 cutoff 为零判定未算过，会多做几次除法？</li>
+<li><strong>找错位</strong>　<code>offsets</code> 中把两个更新都移到 <code>total += j</code> 之后，<code>for</code> 步进栏留空。第一次遇到 i 为五以后会发生什么？</li>
+<li><strong>反方向</strong>　i 从一开始，每轮加二，条件改为 i 小于九，仍用 <code>j=20−2i</code>。求新界、步幅、取用值与退出值。</li>
+<li><strong>跨过界限</strong>　i 从二开始加三，条件 i 小于十三。若用 <code>j=4i+8</code>，写出可用的严格大小判断和经证明可用的不等判断。能否用 <code>j!=60</code>？</li>
+<li><strong>机器范围</strong>　用四位无符号纸上运算，i 从零开始加一，条件 i 小于五，取 j 为 i 的四倍。能把原条件换成同位宽的 <code>j &lt; 4*5</code> 吗？</li>
+<li><strong>展开</strong>　改为每次做三项，剩余部分用小循环逐一处理。n 为八时列成组与收尾下标。若第二项会提前返回，能先做第三项吗？</li>
+<li><strong>估算</strong>　仍用乘三加一的教学费用，起点和步幅都要运行时求。若保证至少一次并能省掉末次递推更新，做几轮时两种费用恰好相同？什么时候才严格节省？</li>
 </ol>
 <details>
 <summary>参考推导</summary>
@@ -203,6 +487,13 @@ if i &lt; n
 <li>还要证明 q 的写不会覆盖 p 读出的字节，p 在新位置有效，读取没有必须保持的副作用，且除法允许在新位置执行。仅凭地址不变无法保证。</li>
 <li>初始 j 为 42，步幅是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo stretchy="false">(</mo><mo>−</mo><mn>2</mn><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">5(-2)=-10</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5</span><span class="mopen">(</span><span class="mord">−</span><span class="mord">2</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">10</span></span></span></span>，随后是 32 和 22。乘正数 5 并减 3 后得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>&gt;</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">j\gt 7</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span></span></span></span>。这里假设中间量均可表示。</li>
 <li>不总安全。若最后读的已是末元素，合法的数组尾后一位仅比它多 1。再加 3 可能在构造指针时就越界。可以在确认存在下一轮后才更新指针，或使用经证明安全的整数下标。</li>
+<li><strong>标记与数值分开。</strong> 第一轮跳过，三项状态依次为零、零、零。第二轮算整数商零，再置 ready 为一，二大于零，状态为一、零、二。第三轮复用零，状态为一、零、三。若凭商为零判断，第三轮会再求一次商，多一次。</li>
+<li><strong>回到测试前检查状态。</strong> 第一轮加十六后变成 i 为五、j 为二十八。下一轮直接 <code>continue</code>，没有步进，测试仍见五小于十二。下次还是同一状况。按逐句追踪会一直卡在这一轮，原先保证前进的推理已经失效。</li>
+<li><strong>先算边界再看哪侧有效。</strong> 九代入得二，系数负二使小于变为大于。j 从十八起每轮减四，依次取十八、十四、十、六。下一次为二，严格大于不成立，恰对应 i 到九。若把等号算进去，会多用二。</li>
+<li><strong>分清边界和实际落点。</strong> 正系数下新判断 <code>j &lt; 60</code>。i 的测试值为二、五、八、十一、十四，j 为十六、二十八、四十、五十二、六十四。在这些值和步幅都能表示的前提下，<code>j != 64</code> 也能及时退出。六十没在序列中，<code>j != 60</code> 会错过应有的出口。</li>
+<li><strong>把乘法结果截到四位。</strong> 新界二十只剩四。i 为一时 j 已到四，新条件立即失败，旧条件仍为真。继续按原程序看，i 为四时 j 又回到零。这个映射连严格次序都不能保持，数学整数的证明不能照抄。</li>
+<li><strong>每次先检查至少剩三项。</strong> 八项先做零、一、二，再做三、四、五，剩六、七逐一处理。若处理一时会返回，原程序不做二，展开版必须在一后保住出口。能否把二的某个无副作用且安全的子计算提前，是另一个需要证明的问题。</li>
+<li><strong>先写实际更新次数。</strong> N 轮只需 N−1 次更新，新费用七加 N−1，即六加 N，旧费用四倍 N。相等要求三倍 N 为六，故两轮持平，三轮起节省。此处只算算术费用，若还要专设一个分支防止末次更新，必须另算判断与跳转。</li>
 </ol>
 </details>
 <p><strong>对读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC18%E7%AB%A0-%E5%BE%AA%E7%8E%AF%E4%BC%98%E5%8C%96.md">虎书 18.2–18.5</a>涵盖外提、归纳变量和展开，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch9.md">龙书 9.6–9.8</a>补充区域与符号分析，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch9.md">CodeGen 9.7</a>解释机器层移动约束。</p>
