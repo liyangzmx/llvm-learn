@@ -273,7 +273,7 @@ def check_optimization():
 
 def chapter_ir():
     src = (PART / "32.md").read_text()
-    (ir,) = re.findall(r"^```llvm\n(define [\s\S]+?^})\n```", src, re.M)
+    (ir,) = re.findall(r"^```llvm\n(define i32 @sumPositiveSSA\([\s\S]+?^})\n```", src, re.M)
     return ir + "\n"
 
 

@@ -7,12 +7,24 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 
-def snippet(n, index=0):
-    chapter=next(ROOT.glob(f'[0-9]*-*/{n:02d}.md'))
-    return re.findall(r'^\x60{3}c\n(.*?)^\x60{3}', chapter.read_text(),re.M|re.S)[index]
+def snippet(n, marker):
+    # New teaching examples may precede the one under test.
+    chapter = next(ROOT.glob(f'[0-9]*-*/{n:02d}.md'))
+    blocks = re.findall(r'^\x60{3}c\n(.*?)^\x60{3}', chapter.read_text(), re.M | re.S)
+    matches = [body for body in blocks if marker in body]
+    if len(matches) != 1:
+        raise ValueError(f'{chapter.name}: expected one C block containing {marker!r}')
+    return matches[0]
+
 
 def try_c(cc):
-    parts=[snippet(n) for n in (22,23,24,52,53)]
+    parts = [
+        snippet(22, 'struct Item { char tag;'),
+        snippet(23, 'int triangular(int n) {'),
+        snippet(24, 'static Adder make_adder('),
+        snippet(52, 'static int call_score('),
+        snippet(53, 'static int apply1('),
+    ]
     parts.append(r'''
 #include <assert.h>
 #include <stddef.h>
