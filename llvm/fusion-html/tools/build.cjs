@@ -160,7 +160,10 @@ const labs={
   '22':{section:'s3',id:'layout',short:'摆放结构体字段',label:'把字段放进字节格',template:'steps'},
   '23':{section:'s2',id:'frames',short:'递归拆栈',label:'搭好栈帧，再逐层返回',template:'steps'},
   '24':{section:'s3',id:'closures',short:'闭包和共享环境',label:'谁在使用同一份计数器？',template:'steps'},
-  guide:{section:'s7',id:'visit',label:'去程存入，回程相加',template:'steps'},
+  guide:[
+    {section:'s7',id:'visit',label:'去程存入，回程相加',template:'steps'},
+    {section:'s10',id:'trace-count',label:'对照汇编，填完寄存器和内存',template:'steps',interactive:true}
+  ],
   '44':{section:'s0',id:'assign',short:'分配寄存器',label:'自己分配寄存器',template:'register'}
 }
 for(const [number,sec,id,short,label] of require('./labs.cjs')){
@@ -170,7 +173,7 @@ for(const [number,sec,id,short,label] of require('./labs.cjs')){
 }
 function article(item){
   const {file,id,part,title,href,demo}=item, chapter=!!part
-  const source=read(file),lab=labs[id]
+  const source=read(file),pageLabs=[].concat(labs[id]||[])
   const content=chapter?source.split('\n').slice(4).join('\n').split(/\n---\s*\n\[/)[0]:source.replace(/^# .+\n+/,'').replace(/^\[.*?\n\n/,'')
   if(chapter)assert.ok(source.split('\n')[2].includes('[全书目录]') && content && !content.includes('[全书目录]'),file+' navigation')
   const env={file,id}, meta=[], blocks=content.split(/(?=^## )/m).map((raw,i)=>{
@@ -188,7 +191,8 @@ function article(item){
       return `<div class="walk" id="walk-${key}">${inside.replace('<ol>',control+'<ol id="notes-'+key+'">')}</div>`
     })
     let trial=''
-    if(lab&&key===lab.section){
+    const lab=pageLabs.find(l=>l.section===key)
+    if(lab){
       trial=fs.readFileSync(path.join(__dirname,(lab.template||lab.id)+'.html'),'utf8')
       if(lab.template==='steps')trial=trial.replaceAll('{{id}}',lab.id).replace('{{title}}',esc(lab.label))
       meta.push([lab.id,'试一试 · '+lab.label])
@@ -202,8 +206,8 @@ function article(item){
   }).join('\n')
   if(demo)assert.ok(blocks.includes('id="demo"'),file)
   const crumb=chapter?`<a href="index.html#p${part.id}">${icon('back')}${part.num}　${part.title}</a>`:'<a href="index.html">← 阅读首页</a>'
-  if(chapter)assert.ok(lab,file+' needs a practice exercise')
-  const controls=chapter?`<div class="actions"><button data-deck>${icon('screen')}逐页放映</button><a class="lab-link" href="#${lab.id}">${icon('list')}动手练习</a>${demo?`<a href="#demo" class="demo-link">${icon('play')}交互演示</a>`:''}<button data-size aria-label="调节字号">字号 <b>A</b></button></div>`:''
+  if(chapter)assert.equal(pageLabs.length,1,file+' needs a practice exercise')
+  const controls=chapter?`<div class="actions"><button data-deck>${icon('screen')}逐页放映</button><a class="lab-link" href="#${pageLabs[0].id}">${icon('list')}动手练习</a>${demo?`<a href="#demo" class="demo-link">${icon('play')}交互演示</a>`:''}<button data-size aria-label="调节字号">字号 <b>A</b></button></div>`:''
   const side=meta.map(([key,label])=>`<a href="#${key}" class="${key==='demo'?'demo-link':''}">${esc(label)}</a>`).join('')
   const local=illustrations.filter(f=>f.walk&&f.chapter===id).map(f=>f.walk)
   const data=JSON.stringify(local.map(({id,title,steps,frames})=>({id,title,steps,frames}))).replaceAll('<','\\u003c')
@@ -221,9 +225,9 @@ function article(item){
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="${github+file}">原稿 ↗</a></div></aside>
     </div>`
   const scripts=local.length?['assets/draw.js']:[]
-  if(lab){
+  for(const lab of pageLabs){
     assert.ok(blocks.includes('id="'+lab.id+'"'),file+' lab')
-    if(lab.template==='steps')scripts.push('assets/steps.js')
+    if(lab.template==='steps'&&!scripts.includes('assets/steps.js'))scripts.push('assets/steps.js')
     if(lab.interactive)scripts.push('assets/labs/paper.js','assets/labs/'+lab.id+'.js')
     else if(!lab.template||lab.template==='steps')scripts.push('assets/'+lab.id+'.js')
   }
@@ -289,7 +293,7 @@ const practiceLinks=parts.map(part=>{
   }).join('')
   return `<details><summary>${part.num}　${part.title}<span>${active.length} 项</span></summary><nav class="practice-links" aria-label="${part.num}">${items}</nav></details>`
 }).join('')
-const practices=`<section class="practice-index" id="practice"><h2>动手练习</h2><p>每章一题。选好输入后逐步作答，可以退回上一步。想把几章串起来，可从<a href="guide.html#visit">递归计数器</a>或<a href="guide.html#s8">拆边计数</a>开始。</p>${practiceLinks}</section>`
+const practices=`<section class="practice-index" id="practice"><h2>动手练习</h2><p>每章一题。选好输入后逐步作答，可以退回上一步。想把几章串起来，可从<a href="guide.html#visit">递归计数器</a>、<a href="guide.html#s8">拆边计数</a>或<a href="guide.html#trace-count">读写寄存器</a>开始。</p>${practiceLinks}</section>`
 write('demos.html',frame('互动演示',`<div class="wrap">${lead('互动演示','左右滑动或按方向键逐步推演，空格键控制播放，Esc 返回正文。也可以直接看<a href="#cases">多案例演示</a>或按篇查找<a href="#walks">逐步图解</a>。')}${practices}<h2 id="cases">多案例演示</h2><div class="tiles">${demoCards}</div>${library}</div>`,'demos'))
 const gallery=illustrations.map(i=>`<figure data-ch="${i.chapter}"><button type="button" data-zoom aria-label="放大 · ${i.title}"><img loading="lazy" src="${i.url}" alt="${esc(i.alt)}"></button><figcaption><a href="${specials[i.file]}#${i.anchor}">${i.chapter==='lab'?'实验':'第 '+Number(i.chapter)+' 章'}　${i.title} ${icon('next')}</a></figcaption></figure>`).join('\n')
 write('figures.html',frame('插图册',`<div class="wrap">${lead('插图册','点图放大查看，点图名回到对应段落。')}

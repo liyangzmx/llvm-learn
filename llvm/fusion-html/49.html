@@ -30,7 +30,7 @@
     <div class="chapter-head"><a href="index.html#p8"><i data-i="back" aria-hidden="true"></i>第八篇　从目标文件到运行中的程序</a>
     <h1><span>第 49 章</span>汇编、符号、重定位与链接</h1>
     <p>两个目标文件如何确定一次跨文件调用？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a class="lab-link" href="#relocate"><i data-i="list" aria-hidden="true"></i>动手练习</a><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"49-1","title":"声明已经看见，调用目标为什么还空着","steps":[["查看调用处","数组首地址与整数 4","声明给出参数类型。编译 main.c 时就能检查数组首地址与长度 4，检查通过仍不知道函数入口在哪。"],["登记未定义引用","main.o 等待一个定义","目标文件有 main 自己的代码，也记下对 sumPositive 的需求。只靠一个声明无法给这个调用填上目标。"],["从另一份文件找定义","sum.o 的节内偏移为 0","在 sum.o 的代码节开头找到函数。这里的零是相对这份节起点的偏移，程序运行时的地址还没排好。"],["把引用接到定义","符号名匹配","链接器把这个全局引用接到对应定义。若拿走 sum.o 且没有别处提供定义，编译可以通过，这一步却做不完。"]],"frames":[[["box",98,47,169,69,"main.c\n声明并调用",true],["text",200,313,"参数检查已具备条件",16,"teal"]],[["box",98,47,169,69,"main.c\n声明并调用",false],["arrow",98,85,98,120],["box",98,161,169,77,"main.o\n定义 main",true],["box",98,242,169,58,"sumPositive\n等待定义",true],["text",200,313,"函数入口仍然未知",16,"teal"]],[["box",98,47,169,69,"main.c\n声明并调用",false],["arrow",98,85,98,120],["box",98,161,169,77,"main.o\n定义 main",false],["box",98,242,169,58,"sumPositive\n等待定义",false],["box",302,47,169,69,"sum.c\n提供函数体",true],["arrow",302,85,302,120],["box",302,161,169,77,"sum.o\n代码节内偏移 0",true],["box",302,242,169,58,"sumPositive\n全局定义",false],["text",200,313,"定义已有，尚待配对",16,"teal"]],[["box",98,47,169,69,"main.c\n声明并调用",false],["arrow",98,85,98,120],["box",98,161,169,77,"main.o\n定义 main",false],["box",98,242,169,58,"sumPositive\n等待定义",false],["box",302,47,169,69,"sum.c\n提供函数体",false],["arrow",302,85,302,120],["box",302,161,169,77,"sum.o\n代码节内偏移 0",false],["box",302,242,169,58,"sumPositive\n全局定义",true],["arrow",185,242,215,242,true],["text",200,313,"下一步才能按布局计算地址",16,"teal"]]]},{"id":"49-4","title":"同一份静态库，为什么换个顺序就不同","steps":[["先读 main.o","待解决 sumPositive","先从调用者产生需求。只记下尚未找到定义的符号，不会因为随后遇到一个库就拿走全部成员。"],["查库并抽取","只取 sum.o","库的索引说 sum.o 能满足当前请求，于是取出该成员。spare.o 和这笔请求没有关系，留在库中。"],["交换读取次序","遇库时没有请求","重新开始一次独立的链接。这次先到库，手中尚无待解决的引用，按这条规则不会抽取任何成员。"],["请求来得太迟","还缺 sumPositive","接下来才读到调用者，又没有机会回头查库。两份输入相同，查库时的请求清单却不同。"]],"frames":[[["text",200,22,"第一次 · 调用者在前",16,"muted"],["box",98,61,166,42,"main.o",true],["text",98,103,"提出请求",16],["line",12,132,388,132,false,true],["text",200,305,"要找 sumPositive",16,"teal"]],[["text",200,22,"第一次 · 调用者在前",16,"muted"],["box",98,61,166,42,"main.o",false],["text",98,103,"提出请求",16],["arrow",184,61,216,61,true],["box",302,61,166,42,"静态库",true],["text",302,103,"取出 sum.o",16,"teal"],["line",12,132,388,132,false,true],["text",200,305,"需求已满足，spare.o 留在库里",16,"teal"]],[["text",200,22,"第一次 · 调用者在前",16,"muted"],["box",98,61,166,42,"main.o",false],["text",98,103,"提出请求",16],["arrow",184,61,216,61,true],["box",302,61,166,42,"静态库",false],["text",302,103,"取出 sum.o",16,"teal"],["text",200,159,"第二次 · 库在前",16,"muted"],["box",98,198,166,42,"静态库",true],["text",98,240,"暂时不取",16],["line",12,132,388,132,false,true],["text",200,305,"重新开始，此刻还没有请求",16,"teal"]],[["text",200,22,"第一次 · 调用者在前",16,"muted"],["box",98,61,166,42,"main.o",false],["text",98,103,"提出请求",16],["arrow",184,61,216,61,true],["box",302,61,166,42,"静态库",false],["text",302,103,"取出 sum.o",16,"teal"],["text",200,159,"第二次 · 库在前",16,"muted"],["box",98,198,166,42,"静态库",false],["text",98,240,"暂时不取",16],["arrow",184,198,216,198,true],["box",302,198,166,42,"main.o",true],["text",302,240,"才提出请求",16,"accent"],["line",12,132,388,132,false,true],["text",200,305,"若不回头，引用仍未解决",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-49-1"><i data-i="list" aria-hidden="true"></i>声明已经看见，调用目标为什么还空着</a><a href="#walk-49-4"><i data-i="list" aria-hidden="true"></i>同一份静态库，为什么换个顺序就不同</a></details>
+    <script id="walk-data" type="application/json">[{"id":"49-1","title":"声明已经看见，调用目标为什么还空着","steps":[["查看调用处","数组首地址与整数 4","声明给出参数类型。编译 main.c 时就能检查数组首地址与长度 4，检查通过仍不知道函数入口在哪。"],["登记未定义引用","main.o 等待一个定义","目标文件有 main 自己的代码，也记下对 sumPositive 的需求。只靠一个声明无法给这个调用填上目标。"],["从另一份文件找定义","sum.o 的节内偏移为 0","在 sum.o 的代码节开头找到函数。这里的零是相对这份节起点的偏移，程序运行时的地址还没排好。"],["把引用接到定义","符号名匹配","链接器把这个全局引用接到对应定义。若拿走 sum.o 且没有别处提供定义，编译可以通过，这一步却做不完。"]],"frames":[[["box",98,47,169,69,"main.c\n声明并调用",true],["text",200,313,"参数检查已具备条件",16,"teal"]],[["box",98,47,169,69,"main.c\n声明并调用",false],["arrow",98,85,98,120],["box",98,161,169,77,"main.o\n定义 main",true],["box",98,242,169,58,"sumPositive\n等待定义",true],["text",200,313,"函数入口仍然未知",16,"teal"]],[["box",98,47,169,69,"main.c\n声明并调用",false],["arrow",98,85,98,120],["box",98,161,169,77,"main.o\n定义 main",false],["box",98,242,169,58,"sumPositive\n等待定义",false],["box",302,47,169,69,"sum.c\n提供函数体",true],["arrow",302,85,302,120],["box",302,161,169,77,"sum.o\n代码节内偏移 0",true],["box",302,242,169,58,"sumPositive\n全局定义",false],["text",200,313,"定义已有，尚待配对",16,"teal"]],[["box",98,47,169,69,"main.c\n声明并调用",false],["arrow",98,85,98,120],["box",98,161,169,77,"main.o\n定义 main",false],["box",98,242,169,58,"sumPositive\n等待定义",false],["box",302,47,169,69,"sum.c\n提供函数体",false],["arrow",302,85,302,120],["box",302,161,169,77,"sum.o\n代码节内偏移 0",false],["box",302,242,169,58,"sumPositive\n全局定义",true],["arrow",185,242,215,242,true],["text",200,313,"下一步才能按布局计算地址",16,"teal"]]]},{"id":"49-deep-align","title":"把最后一字节挤过对齐线","steps":[["从三十六起步","补十二到四十八","第一个空位落在三十二到四十八这组的中间，必须等到四十八才可放第二段。"],["再长十一字节","补一仍到四十八","原来十二格的填充被代码占去十一格，目标和调用基准都不动。"],["最后的填充也用上","四十八恰能对齐","四十八字节占零到四十七，下一格正合要求。这一次不用留任何空白。"],["再增加一个字节","目标挪到六十四","第一个空位在四十九，须再补十五。目标一次移动十六，调用的距离变成四十八。"]],"frames":[[["text",40,23,0,16],["line",40,45,40,250,false,true],["text",120,23,16,16],["line",120,45,120,250,false,true],["text",200,23,32,16],["line",200,45,200,250,false,true],["text",280,23,48,16],["line",280,45,280,250,false,true],["text",360,23,64,16],["line",360,45,360,250,false,true],["line",40,73,220,73,true],["line",220,73,280,73,true,true],["dot",280,73,6,"",true],["text",106,58,"36 字节",15,"accent"],["box",200,297,331,42,"48 − 16 = 32",true,18]],[["text",40,23,0,16],["line",40,45,40,250,false,true],["text",120,23,16,16],["line",120,45,120,250,false,true],["text",200,23,32,16],["line",200,45,200,250,false,true],["text",280,23,48,16],["line",280,45,280,250,false,true],["text",360,23,64,16],["line",360,45,360,250,false,true],["line",40,73,220,73,false],["line",220,73,280,73,false,true],["dot",280,73,6,"",false],["text",106,58,"36 字节",15,"ink"],["line",40,126,275,126,true],["line",275,126,280,126,true,true],["dot",280,126,6,"",true],["text",106,111,"47 字节",15,"accent"],["box",200,297,331,42,"48 − 16 = 32",true,18]],[["text",40,23,0,16],["line",40,45,40,250,false,true],["text",120,23,16,16],["line",120,45,120,250,false,true],["text",200,23,32,16],["line",200,45,200,250,false,true],["text",280,23,48,16],["line",280,45,280,250,false,true],["text",360,23,64,16],["line",360,45,360,250,false,true],["line",40,73,220,73,false],["line",220,73,280,73,false,true],["dot",280,73,6,"",false],["text",106,58,"36 字节",15,"ink"],["line",40,126,275,126,false],["line",275,126,280,126,false,true],["dot",280,126,6,"",false],["text",106,111,"47 字节",15,"ink"],["line",40,179,280,179,true],["dot",280,179,6,"",true],["text",106,164,"48 字节",15,"accent"],["box",200,297,331,42,"48 − 16 = 32",true,18]],[["text",40,23,0,16],["line",40,45,40,250,false,true],["text",120,23,16,16],["line",120,45,120,250,false,true],["text",200,23,32,16],["line",200,45,200,250,false,true],["text",280,23,48,16],["line",280,45,280,250,false,true],["text",360,23,64,16],["line",360,45,360,250,false,true],["line",40,73,220,73,false],["line",220,73,280,73,false,true],["dot",280,73,6,"",false],["text",106,58,"36 字节",15,"ink"],["line",40,126,275,126,false],["line",275,126,280,126,false,true],["dot",280,126,6,"",false],["text",106,111,"47 字节",15,"ink"],["line",40,179,280,179,false],["dot",280,179,6,"",false],["text",106,164,"48 字节",15,"ink"],["line",40,232,285,232,true],["line",285,232,360,232,true,true],["dot",360,232,6,"",true],["text",106,217,"49 字节",15,"accent"],["box",200,297,331,42,"64 − 16 = 48",true,18]]]},{"id":"49-deep-basis","title":"同样多出一字节，插在哪一边","steps":[["先把原调用铺开","第十一格开始","一格操作码和四格位移恰好到第十五格。下一格十六才是机器的起算点。"],["插在调用之前","基准随之变成十七","所有调用字节都向右挪了一格，新操作码在十二，修正字段从十三起。"],["插在调用之后","仍从十六算","把原布局再拿来，新增字节安排在调用之后。调用本身没有移动。"],["比较两次相减","47 与 48","目标都到六十四，基准却差一。写出的字段首字节分别是十六进制的 2f 与 30。"]],"frames":[[["text",88,23,11,15],["text",133,23,12,15],["text",178,23,13,15],["text",223,23,14,15],["text",268,23,15,15],["text",313,23,16,15],["text",358,23,17,15],["text",34,69,"原来",15],["box",88,69,37,37,"码",true,15],["box",133,69,37,37,"位",true,15],["box",178,69,37,37,"位",true,15],["box",223,69,37,37,"位",true,15],["box",268,69,37,37,"位",true,15],["box",313,69,37,37,"基",true,15],["line",22,235,378,235,false,true],["text",200,283,"基准紧跟四个位移字节",17,"accent"]],[["text",88,23,11,15],["text",133,23,12,15],["text",178,23,13,15],["text",223,23,14,15],["text",268,23,15,15],["text",313,23,16,15],["text",358,23,17,15],["text",34,69,"原来",15],["box",88,69,37,37,"码",false,15],["box",133,69,37,37,"位",false,15],["box",178,69,37,37,"位",false,15],["box",223,69,37,37,"位",false,15],["box",268,69,37,37,"位",false,15],["box",313,69,37,37,"基",false,15],["text",34,134,"插前",15],["box",133,134,37,37,"码",true,15],["box",178,134,37,37,"位",true,15],["box",223,134,37,37,"位",true,15],["box",268,134,37,37,"位",true,15],["box",313,134,37,37,"位",true,15],["box",358,134,37,37,"基",true,15],["line",22,235,378,235,false,true],["text",200,283,"修正字段从第 13 格起",17,"accent"]],[["text",88,23,11,15],["text",133,23,12,15],["text",178,23,13,15],["text",223,23,14,15],["text",268,23,15,15],["text",313,23,16,15],["text",358,23,17,15],["text",34,69,"原来",15],["box",88,69,37,37,"码",false,15],["box",133,69,37,37,"位",false,15],["box",178,69,37,37,"位",false,15],["box",223,69,37,37,"位",false,15],["box",268,69,37,37,"位",false,15],["box",313,69,37,37,"基",false,15],["text",34,134,"插前",15],["box",133,134,37,37,"码",false,15],["box",178,134,37,37,"位",false,15],["box",223,134,37,37,"位",false,15],["box",268,134,37,37,"位",false,15],["box",313,134,37,37,"位",false,15],["box",358,134,37,37,"基",false,15],["text",34,199,"插后",15],["box",88,199,37,37,"码",true,15],["box",133,199,37,37,"位",true,15],["box",178,199,37,37,"位",true,15],["box",223,199,37,37,"位",true,15],["box",268,199,37,37,"位",true,15],["box",313,199,37,37,"基",true,15],["line",22,235,378,235,false,true],["text",200,283,"字段仍从第 12 格起",17,"accent"]],[["text",88,23,11,15],["text",133,23,12,15],["text",178,23,13,15],["text",223,23,14,15],["text",268,23,15,15],["text",313,23,16,15],["text",358,23,17,15],["text",34,69,"原来",15],["box",88,69,37,37,"码",false,15],["box",133,69,37,37,"位",false,15],["box",178,69,37,37,"位",false,15],["box",223,69,37,37,"位",false,15],["box",268,69,37,37,"位",false,15],["box",313,69,37,37,"基",true,15],["text",34,134,"插前",15],["box",133,134,37,37,"码",false,15],["box",178,134,37,37,"位",false,15],["box",223,134,37,37,"位",false,15],["box",268,134,37,37,"位",false,15],["box",313,134,37,37,"位",false,15],["box",358,134,37,37,"基",true,15],["text",34,199,"插后",15],["box",88,199,37,37,"码",false,15],["box",133,199,37,37,"位",false,15],["box",178,199,37,37,"位",false,15],["box",223,199,37,37,"位",false,15],["box",268,199,37,37,"位",false,15],["box",313,199,37,37,"基",true,15],["line",22,235,378,235,false,true],["text",200,266,"插前  64 − 17 = 47",17,"accent"],["text",200,306,"插后  64 − 16 = 48",17,"accent"]]]},{"id":"49-deep-file","title":"手指该放到文件的哪一处","steps":[["先找两节","40 与 158","代码内容和重定位记录各有一个文件起点，分别从节表读出。"],["去找四个零","40 加 18 得 58","调用的修正字段在代码节内偏移十八，换成文件位置为五十八，均为十六进制。"],["去找记录","158 加 18 得 170","第二条记录要越过第一条的二十四字节。这里的十八指一条记录的长度。"],["另算输出地址","1000 加 18 得 1018","在假设布局下，计算位移时用的字段位置来自输出节地址加节内位置，前面两个文件位置都不能代替它。"]],"frames":[[["text",102,20,"代码所在节",16],["box",102,61,135,40,"0x40",true,17],["text",298,20,"记录所在节",16],["box",298,61,135,40,"0x158",true,17],["line",20,243,380,243,false,true]],[["text",102,20,"代码所在节",16],["box",102,61,135,40,"0x40",false,17],["arrow",102,83,102,149,true],["text",149,115,"+18",15,"teal"],["box",102,172,138,40,"0x58",true,17],["text",102,216,"待修的字段",15],["text",298,20,"记录所在节",16],["box",298,61,135,40,"0x158",false,17],["line",20,243,380,243,false,true]],[["text",102,20,"代码所在节",16],["box",102,61,135,40,"0x40",false,17],["arrow",102,83,102,149,false],["text",149,115,"+18",15,"teal"],["box",102,172,138,40,"0x58",false,17],["text",102,216,"待修的字段",15],["text",298,20,"记录所在节",16],["box",298,61,135,40,"0x158",false,17],["arrow",298,83,298,149,true],["text",345,115,"+18",15,"teal"],["box",298,172,138,40,"0x170",true,17],["text",298,216,"第二条记录",15],["line",20,243,380,243,false,true]],[["text",102,20,"代码所在节",16],["box",102,61,135,40,"0x40",false,17],["arrow",102,83,102,149,false],["text",149,115,"+18",15,"teal"],["box",102,172,138,40,"0x58",false,17],["text",102,216,"待修的字段",15],["text",298,20,"记录所在节",16],["box",298,61,135,40,"0x158",false,17],["arrow",298,83,298,149,false],["text",345,115,"+18",15,"teal"],["box",298,172,138,40,"0x170",false,17],["text",298,216,"第二条记录",15],["line",20,243,380,243,false,true],["box",200,288,334,43,"输出   0x1000 + 0x18 = 0x1018",true,16]]]},{"id":"49-4","title":"同一份静态库，为什么换个顺序就不同","steps":[["先读 main.o","待解决 sumPositive","先从调用者产生需求。只记下尚未找到定义的符号，不会因为随后遇到一个库就拿走全部成员。"],["查库并抽取","只取 sum.o","库的索引说 sum.o 能满足当前请求，于是取出该成员。spare.o 和这笔请求没有关系，留在库中。"],["交换读取次序","遇库时没有请求","重新开始一次独立的链接。这次先到库，手中尚无待解决的引用，按这条规则不会抽取任何成员。"],["请求来得太迟","还缺 sumPositive","接下来才读到调用者，又没有机会回头查库。两份输入相同，查库时的请求清单却不同。"]],"frames":[[["text",200,22,"第一次 · 调用者在前",16,"muted"],["box",98,61,166,42,"main.o",true],["text",98,103,"提出请求",16],["line",12,132,388,132,false,true],["text",200,305,"要找 sumPositive",16,"teal"]],[["text",200,22,"第一次 · 调用者在前",16,"muted"],["box",98,61,166,42,"main.o",false],["text",98,103,"提出请求",16],["arrow",184,61,216,61,true],["box",302,61,166,42,"静态库",true],["text",302,103,"取出 sum.o",16,"teal"],["line",12,132,388,132,false,true],["text",200,305,"需求已满足，spare.o 留在库里",16,"teal"]],[["text",200,22,"第一次 · 调用者在前",16,"muted"],["box",98,61,166,42,"main.o",false],["text",98,103,"提出请求",16],["arrow",184,61,216,61,true],["box",302,61,166,42,"静态库",false],["text",302,103,"取出 sum.o",16,"teal"],["text",200,159,"第二次 · 库在前",16,"muted"],["box",98,198,166,42,"静态库",true],["text",98,240,"暂时不取",16],["line",12,132,388,132,false,true],["text",200,305,"重新开始，此刻还没有请求",16,"teal"]],[["text",200,22,"第一次 · 调用者在前",16,"muted"],["box",98,61,166,42,"main.o",false],["text",98,103,"提出请求",16],["arrow",184,61,216,61,true],["box",302,61,166,42,"静态库",false],["text",302,103,"取出 sum.o",16,"teal"],["text",200,159,"第二次 · 库在前",16,"muted"],["box",98,198,166,42,"静态库",false],["text",98,240,"暂时不取",16],["arrow",184,198,216,198,true],["box",302,198,166,42,"main.o",true],["text",302,240,"才提出请求",16,"accent"],["line",12,132,388,132,false,true],["text",200,305,"若不回头，引用仍未解决",16,"teal"]]]},{"id":"49-deep-archives","title":"从 f 出发，为什么要回头再看甲","steps":[["主程序索取 f","待解决 f","入口对象带来对 f 的真实调用，目前尚无库成员被取出。"],["第一次到甲","F 提供 f 又要 g","甲中找到 F，f 已满足，改为等待 g。甲的另一个成员 H 只提供 h。"],["留在甲再看一次","仍然缺 g","既然当前没有人需要 h，这次不能指望把 H 先取走。转向乙寻找 g。"],["从乙取 G","又需要 h","现在才有 h 的需求。若只从左往右各经过一次，这个请求就错过了甲。"],["再回到甲","H 补齐最后一项","得到 H 的定义之后，没有新的请求。三份成员现在都已纳入，每一个名字都有提供者。"]],"frames":[[["text",69,21,"进度",16],["text",198,21,"这次抽取",16],["text",335,21,"仍缺",16],["line",270,8,270,323,false,true],["text",69,60,"主程序",16,"accent"],["box",198,60,94,37,"无",true,17],["box",335,60,78,37,"f",true,17]],[["text",69,21,"进度",16],["text",198,21,"这次抽取",16],["text",335,21,"仍缺",16],["line",270,8,270,323,false,true],["text",69,60,"主程序",16,"ink"],["box",198,60,94,37,"无",false,17],["box",335,60,78,37,"f",false,17],["text",69,121,"查甲",16,"accent"],["box",198,121,94,37,"F",true,17],["box",335,121,78,37,"g",true,17],["arrow",335,81,335,100,true]],[["text",69,21,"进度",16],["text",198,21,"这次抽取",16],["text",335,21,"仍缺",16],["line",270,8,270,323,false,true],["text",69,60,"主程序",16,"ink"],["box",198,60,94,37,"无",false,17],["box",335,60,78,37,"f",false,17],["text",69,121,"查甲",16,"ink"],["box",198,121,94,37,"F",false,17],["box",335,121,78,37,"g",false,17],["arrow",335,81,335,100,false],["text",69,182,"甲内再查",16,"accent"],["box",198,182,94,37,"无",true,17],["box",335,182,78,37,"g",true,17],["arrow",335,142,335,161,true]],[["text",69,21,"进度",16],["text",198,21,"这次抽取",16],["text",335,21,"仍缺",16],["line",270,8,270,323,false,true],["text",69,60,"主程序",16,"ink"],["box",198,60,94,37,"无",false,17],["box",335,60,78,37,"f",false,17],["text",69,121,"查甲",16,"ink"],["box",198,121,94,37,"F",false,17],["box",335,121,78,37,"g",false,17],["arrow",335,81,335,100,false],["text",69,182,"甲内再查",16,"ink"],["box",198,182,94,37,"无",false,17],["box",335,182,78,37,"g",false,17],["arrow",335,142,335,161,false],["text",69,243,"查乙",16,"accent"],["box",198,243,94,37,"G",true,17],["box",335,243,78,37,"h",true,17],["arrow",335,203,335,222,true]],[["text",69,21,"进度",16],["text",198,21,"这次抽取",16],["text",335,21,"仍缺",16],["line",270,8,270,323,false,true],["text",69,60,"主程序",16,"ink"],["box",198,60,94,37,"无",false,17],["box",335,60,78,37,"f",false,17],["text",69,121,"查甲",16,"ink"],["box",198,121,94,37,"F",false,17],["box",335,121,78,37,"g",false,17],["arrow",335,81,335,100,false],["text",69,182,"甲内再查",16,"ink"],["box",198,182,94,37,"无",false,17],["box",335,182,78,37,"g",false,17],["arrow",335,142,335,161,false],["text",69,243,"查乙",16,"ink"],["box",198,243,94,37,"G",false,17],["box",335,243,78,37,"h",false,17],["arrow",335,203,335,222,false],["text",69,304,"重查甲",16,"accent"],["box",198,304,94,37,"H",true,17],["box",335,304,78,37,"空",true,17],["arrow",335,264,335,283,true]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-49-1"><i data-i="list" aria-hidden="true"></i>声明已经看见，调用目标为什么还空着</a><a href="#walk-49-deep-align"><i data-i="list" aria-hidden="true"></i>把最后一字节挤过对齐线</a><a href="#walk-49-deep-basis"><i data-i="list" aria-hidden="true"></i>同样多出一字节，插在哪一边</a><a href="#walk-49-deep-file"><i data-i="list" aria-hidden="true"></i>手指该放到文件的哪一处</a><a href="#walk-49-4"><i data-i="list" aria-hidden="true"></i>同一份静态库，为什么换个顺序就不同</a><a href="#walk-49-deep-archives"><i data-i="list" aria-hidden="true"></i>从 f 出发，为什么要回头再看甲</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">49.1 从两份翻译单元看问题</a><a href="#s2" class="">49.2 从符号定义算到调用位移</a><a href="#relocate" class="">试一试 · 从对齐空隙算到调用位移</a><a href="#demo" class="demo-link">演示 · 链接器怎样填好一次调用</a><a href="#s3" class="">49.3 把机器需要的信息装进一条记录</a><a href="#s4" class="">49.4 为什么库里有定义还会链接失败</a><a href="#s5" class="">49.5 练习</a><a href="#s6" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p>假设你把 <code>sumPositive</code> 交给同学，只给他一个编译好的目标文件和函数声明。同学在自己的文件中写了调用。两份程序各自编译时都不知道最后的排列顺序。一条跳到未知地址的调用，究竟怎样才能先变成字节，又在将来跳对地方？</p>
@@ -91,6 +91,18 @@
 </tbody>
 </table></div>
 <p>两个文件都能有一个名为 helper 的局部符号，不要因同名就合并它们。普通全局强定义若在同一次静态链接中出现两份，通常要报告重复定义。强定义与弱定义相遇，强者优先。在普通静态链接的模型中，非弱外部引用最终仍无人提供，也会失败。动态库、可见性与符号版本会增加其他规则。</p>
+<h3>一份目标文件里可以有多少个零</h3>
+<p>试把输入表的「所属节」一列遮住。main 的值为零，sumPositive 的定义也为零，难道两个函数挤在同一个字节？先在两张纸上各画一把从零开始的尺，第一张题头写 main.o 的代码节，第二张写 sum.o 的代码节。两个零分别在两把尺的起点。把第一把尺摆在书桌最左边，再从它的右侧找空处放第二把，两个零就在桌面上分开了。节名相同也不能免去这个区别，引用一个输入节要同时指出来自哪份文件。</p>
+<p>假设 sum.o 内还定义了一个有初值的全局计数，恰在本文件的可写数据节开头。这回连文件名都相同，但计数的零要从数据节起点算，函数的零要从代码节算。若再看 main.o 的未定义引用，某些工具也显示一串零。它连可供相加的输入节都没有指定，零自然也不能拿来当入口地址。读符号表先看节索引是不是未定义，再看是哪一个节，最后才解释值。</p>
+<p>可以先手写一个只处理本节普通情况的符号解析过程。给全局名字开表，每个名字旁边放目前选中的定义和等待使用它的地方。先读 main.o，登记 main 的定义，在 sumPositive 旁挂上调用现场。再读 sum.o，遇到它给出的强定义，就让那个全局名字指向这份定义。局部的 helper 只在自己的文件范围内查。若改按相反次序读这两个<strong>直接给出的普通对象</strong>，先登记定义，看到引用时也能找到它。等读完所有直接输入仍没有定义，才在这里的静态模型中报告缺少定义。至于遇到归档成员是否要把它也当作输入，第四节再单独算。</p>
+<h3>汇编里的标签是怎样被记住的</h3>
+<p>先用只有四行的教学汇编说明前向引用。这次设第一条短跳一共两字节，跳过它的下一字节才是位移基准。两条数据指令各固定占三字节，返回占一字节。所有指令都在同一节，不会伸长，跳转位移足够表示本例距离。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>start: jump end
+       op1
+       op2
+end:   return</code></pre></div>
+<p>开始位置计数器是零。遇到 start，记它在零。遇到 jump，虽不知 end 在哪儿，仍知道要占两个字节，计数器走到二。op1 使它到五，op2 使它到八，见 end 记八。返回后节长为九。回头填第一条，下一指令的位置为二，目标在八，故位移为六。从二加六到八，刚好越过两条三字节操作。</p>
+<p>若整节从文件中的某处搬到另一个地址，两个标签都增加相同的数，这个差不变。若 end 改为另一个文件提供的外部名字，仅靠在当前文件里再读十遍，也查不到另一把尺将被放到哪儿。汇编器可以把还缺的信息连同要修补的位置交出去。第 21 章回填跳转表时先记下待填处，手法很接近，区别在于现在要交给下一个工具，记录必须连计算规则一起说清。</p>
 <div class="walk" id="walk-49-1">
 <h3>声明已经看见，调用目标为什么还空着</h3>
 <p>先遮住 sum.c，看看只拿 main.c 能处理哪些问题。再把两个文件分别变成目标文件，连起同名的全局引用与定义。这里还不用计算地址。</p>
@@ -146,6 +158,93 @@
 <p>代入得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>48</mn><mo>−</mo><mn>16</mn><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">D=48-16=32</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">48</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">32</span></span></span></span>，小端四字节写成 <code>20 00 00 00</code>。正向验算时，机器执行完取指，用下一条的 <code>0x1010</code> 加 32，正好抵达 <code>0x1030</code>。若单用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>−</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">S-P</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span></span></span></span> 会多跳四字节。若把上一章 BPF 的槽偏移规则拿来，又会错一个单位。</p>
 <p>再用 <a href="48.html">第 48 章拆指令字段的办法</a>核对一次。指令开头是第 11 格，四个待填字节按地址升序占第 12、13、14、15 格。第 16 格才是取完这条指令后的位置。第 48 格是要去的地方，所以写进去的 32 表示需要再向前走多少格。若误把目标地址的低字节 <code>0x30</code> 写进这个字段的第一格，其余三格清零，机器会从第 16 格再走 48 格，落到第 64 格。填入的确实是目标地址的一部分，错在把距离当成地址来填。</p>
 <p><strong>为什么有的重定位加数是 −4，有的却是 0？</strong> 这里 P 对应四字节字段的起点，机器以该字段之后为基准，才需要这项修正。某个绝对指针若直接指向全局数组的下标为 3 的四字节元素，使用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>+</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">S+A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> 时 A 可以是 12。加数的意义取决于引用与编码。重定位类型规定计算方法、字段宽度和可能的检查，不能只凭一个字母套用同一公式。</p>
+<h3>多出来一个字节，调用竟然要多走十六</h3>
+<p>仍保持上述调用指令在原处，只在 main.o 的代码尾部增减内容。画一把十六字节一格的大尺，把节长从三十六改到四十七，再到四十八、四十九。这里各行是独立的重新布局，调用位置和其他对齐条件不变。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">main.o 代码字节数</th>
+<th>第一个空位</th>
+<th style="text-align:right">填充字节</th>
+<th>sumPositive 起点</th>
+<th>调用所写位移</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">36</td>
+<td><code>0x1024</code></td>
+<td style="text-align:right">12</td>
+<td><code>0x1030</code></td>
+<td><code>0x20</code></td>
+</tr>
+<tr>
+<td style="text-align:right">47</td>
+<td><code>0x102f</code></td>
+<td style="text-align:right">1</td>
+<td><code>0x1030</code></td>
+<td><code>0x20</code></td>
+</tr>
+<tr>
+<td style="text-align:right">48</td>
+<td><code>0x1030</code></td>
+<td style="text-align:right">0</td>
+<td><code>0x1030</code></td>
+<td><code>0x20</code></td>
+</tr>
+<tr>
+<td style="text-align:right">49</td>
+<td><code>0x1031</code></td>
+<td style="text-align:right">15</td>
+<td><code>0x1040</code></td>
+<td><code>0x30</code></td>
+</tr>
+<tr>
+<td style="text-align:right">64</td>
+<td><code>0x1040</code></td>
+<td style="text-align:right">0</td>
+<td><code>0x1040</code></td>
+<td><code>0x30</code></td>
+</tr>
+<tr>
+<td style="text-align:right">65</td>
+<td><code>0x1041</code></td>
+<td style="text-align:right">15</td>
+<td><code>0x1050</code></td>
+<td><code>0x40</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>第四十八个字节占第 47 格，下一格正好空着，可以交给新节。第四十九个字节占掉第 48 格，新节就不能从第 49 格随意开始。下一个十六的倍数是六十四，中间还得补十五个字节。用取指后的第十六格一减，距离由三十二变成四十八。若仍保留旧的 <code>20 00 00 00</code>，机器会落到第 48 格，那里现在是调用者自己的最后一个字节。</p>
+<p>这个现象可用一次除法概括。设当前第一个空地址为 u，要求按正数 b 对齐。用 u 除以 b 得余数 r，余数为零就直接用 u，否则再走 b−r 格。为什么到那里就够？当前所在的一组已有 r 格越过组首，再走剩下的 b−r 格恰到下一组首，中间没有新的组首。这也证明填充最少为零、最多为 b−1。若输出起点自己不在对齐线上，应当拿完整地址去算余数，光拿前一节的长度来除可能会错。</p>
+<div class="walk" id="walk-49-deep-align">
+<h3>把最后一字节挤过对齐线</h3>
+<p>横轴从输出代码开头数到六十四，长线每段代表十六字节。实线标出 main 的内容，虚线留给填充。底下按同一个调用基准重新算距离。</p>
+<p><button id="map-49-deep-align" class="plate" type="button" data-zoom aria-label="放大插图 · 把最后一字节挤过对齐线"><img width="760" height="404" src="assets/images/49-walk-deep-align.svg" alt="把最后一字节挤过对齐线"><span><b>图 360</b>把最后一字节挤过对齐线<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="49-deep-align"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-49-deep-align">收起讲解</button></div><ol id="notes-49-deep-align">
+<li><strong>从三十六起步</strong>　第一个空位落在三十二到四十八这组的中间，必须等到四十八才可放第二段。</li>
+<li><strong>再长十一字节</strong>　原来十二格的填充被代码占去十一格，目标和调用基准都不动。</li>
+<li><strong>最后的填充也用上</strong>　四十八字节占零到四十七，下一格正合要求。这一次不用留任何空白。</li>
+<li><strong>再增加一个字节</strong>　第一个空位在四十九，须再补十五。目标一次移动十六，调用的距离变成四十八。</li>
+</ol>
+</div>
+<h3>把新增字节放到调用之前</h3>
+<p>现在从长度四十八出发，仍然增一字节，但把它插到调用之前，假定其余指令的位置依次向后挪一字节，指令大小不变。这一次目标依旧要挪到第六十四格，调用指令却从第十一格挪到第十二格。字段起点变成十三，取完之后变成十七，新的距离是六十四减十七，即四十七。换成十六进制是 <code>0x2f</code>，应写 <code>2f 00 00 00</code>，不同于刚才在末尾增一字节时算出的 <code>30 00 00 00</code>。</p>
+<p>把这两笔变化各自写在纸上，公式更容易记。新距离减旧距离，等于目标移动量减去起算点移动量。只要两端同向同量平移，中间距离就会保持原样。若两端分属不同节，即使两节相对顺序不变，中间的对齐填充也能让它们移动不同的量。第 48 章延长指令后要求重新检查越过该处的分支，这里又多了一种影响后续排列的因素。</p>
+<div class="walk" id="walk-49-deep-basis">
+<h3>同样多出一字节，插在哪一边</h3>
+<p>两份新布局的目标都对齐到第六十四格。上半部放大调用附近编号，下半部从各自基准出发计算距离。</p>
+<p><button id="map-49-deep-basis" class="plate" type="button" data-zoom aria-label="放大插图 · 同样多出一字节，插在哪一边"><img width="760" height="404" src="assets/images/49-walk-deep-basis.svg" alt="同样多出一字节，插在哪一边"><span><b>图 361</b>同样多出一字节，插在哪一边<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="49-deep-basis"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-49-deep-basis">收起讲解</button></div><ol id="notes-49-deep-basis">
+<li><strong>先把原调用铺开</strong>　一格操作码和四格位移恰好到第十五格。下一格十六才是机器的起算点。</li>
+<li><strong>插在调用之前</strong>　所有调用字节都向右挪了一格，新操作码在十二，修正字段从十三起。</li>
+<li><strong>插在调用之后</strong>　把原布局再拿来，新增字节安排在调用之后。调用本身没有移动。</li>
+<li><strong>比较两次相减</strong>　目标都到六十四，基准却差一。写出的字段首字节分别是十六进制的 2f 与 30。</li>
+</ol>
+</div>
+<h3>正数距离和负数距离共用四个字节</h3>
+<p>用一个反方向的小例子先练手。把目标设在 <code>0x1008</code>，起算点仍在 <code>0x1010</code>，相减得负八。四字节提供三十二位。若想知道负八在其中长什么样，可先写出零的前一个位模式，也就是全一，它表示负一。再向下减七，最后一个字节从 <code>ff</code> 变成 <code>f8</code>，高位都仍为 <code>ff</code>。小端按地址递增写下 <code>f8 ff ff ff</code>。</p>
+<p>验算时从内存取这四字节拼回 <code>0xfffffff8</code>，最高位为一，按三十二位有符号数解释成负八。用它加取完指令后的地址，向前面的低地址退八格。若把它当成无符号大正数再零扩展到六十四位，目的地会偏掉二的三十二次方字节。第 40 章加载负二时遇到的扩展问题，也会发生在机器解释位移时。写入前还得先证明距离在字段能表达的有符号范围内，不能拿一个已经被截断的低字节反证原来距离可表示。</p>
 <div id="demo" class="demo"></div></section><div class="trial practice workbench" id="relocate" role="group" aria-labelledby="relocate-heading" hidden>
   <h3 id="relocate-heading">从对齐空隙算到调用位移</h3>
   <div class="bench-setup"></div>
@@ -165,6 +264,92 @@
 <section id="s3" data-label="49.3 把机器需要的信息装进一条记录"><h2>49.3 把机器需要的信息装进一条记录</h2>
 <p>对于上例，输入 main.o 的重定位位置是相对其 <code>.text</code> 起点的 <code>0x0c</code>。链接器先由输出布局得到 P，再由符号索引查到 S，还需要知道这是一个按特定规则写四字节的引用。ELF 的 RELA 记录显式带加数，REL 形式则由原位置的内容提供隐含加数。若读到一个零字段，不应直接断言加数为零，先看是哪种格式。</p>
 <p>若位移只有 8 位有符号范围，算出 200 就不能直接丢掉高位。低八位按补码解释会变成 −56。目标可能支持更长的分支、附近的跳板，或只能报溢出。换长指令又可能移动后面的节内地址，这便接上了上一章的重新布局问题。</p>
+<h3>用 LLVM 18.1.8 找到一处真正的调用</h3>
+<p>将章首代码存为 <code>main.c</code>，把书中的 <code>sum.c</code> 同放在一个练习目录。这里采用 x86-64 Linux 的 ELF 目标，两份都只编成可重定位文件，不需要启动文件或系统头文件。选这个目标是为了在五个连续字节里直接看到操作码和紧随的四字节字段。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang --target=x86_64-linux-gnu -O1 -fno-pic -c main.c -o main.o
+clang --target=x86_64-linux-gnu -O1 -fno-pic -c sum.c -o sum.o
+llvm-readelf -S -s -r main.o
+llvm-readelf -S -s sum.o
+llvm-objdump -dr main.o</code></pre></div>
+<p>请先把上节的数字盖住。教学文件是三十六字节，这次的实际输出有另一套长度。以下按这次输出摘录必要字段，十六进制的节内位置另写 <code>0x</code> 便于核对。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>文件和项目</th>
+<th>实际观察</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>main.o 的第 2 节</td>
+<td><code>.text</code>，文件偏移 <code>0x40</code>，长度 <code>0x2b</code>，对齐 16</td>
+</tr>
+<tr>
+<td>main.o 的第 3 节</td>
+<td><code>.rela.text</code>，文件偏移 <code>0x158</code>，长度 <code>0x30</code>，每项 <code>0x18</code></td>
+</tr>
+<tr>
+<td>main.o 符号 4</td>
+<td>main，节索引 2，值零，大小 43</td>
+</tr>
+<tr>
+<td>main.o 符号 5</td>
+<td>sumPositive，节索引 <code>UND</code></td>
+</tr>
+<tr>
+<td>sum.o 符号 3</td>
+<td>sumPositive，节索引 2，值零，大小 42</td>
+</tr>
+</tbody>
+</table></div>
+<p>先把十六进制 <code>2b</code> 拆成二乘十六加十一，得到四十三，与 main 的大小对得上。再看两个 sumPositive 的编号，一个五，一个三。编号只在各自的符号表中使用，链接器并不要求它们的行号相同。反过来，两个文件都写第 2 节，同样不表示已经知道它们在输出中共用哪个地址。接下来从 main.o 的反汇编里抄出调用和它下面的记录。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>17: e8 00 00 00 00      callq 0x1c &lt;main+0x1c&gt;
+     0000000000000018:  R_X86_64_PLT32  sumPositive-0x4
+1c: 31 c9               xorl %ecx, %ecx</code></pre></div>
+<p>数字 17、18、1c 在这个输出里全按十六进制读。<code>e8</code> 在 <code>0x17</code>，四个零在 <code>0x18</code> 至 <code>0x1b</code>。把未修的零直接加到下一条的 <code>0x1c</code>，自然得到反汇编暂时印出的 <code>main+0x1c</code>。它说明此刻的位长什么样，不能据此认定程序最终调用了自己的下一行。紧接着的重定位说明目标名字是 sumPositive，显式加数是负四。</p>
+<p>这里的类型是 <code>R_X86_64_PLT32</code>，与上节直接指向定义的教学式要先对准一件事。若这次调用经过程链接表（PLT）中的入口转交，实际要填的相对距离就是到那一项的距离。若链接器能将它直接绑定到本地定义，才可按函数本身的入口去算。未链接的字节还没有替我们做这个决定。第 50 章将跟踪经由这一层转交的调用。</p>
+<h3>目标文件上有三处容易混的偏移</h3>
+<p>先问「要修的四个零在这份文件的第几个字节」。代码节在文件偏移 <code>0x40</code>，字段相对代码节是 <code>0x18</code>，相加得 <code>0x58</code>。因此直接看文件内容，要从 <code>0x58</code> 到 <code>0x5b</code> 找。若改问「说明该修这四个零的记录在哪里」，就要转向 <code>.rela.text</code>。它从 <code>0x158</code> 开始，每条 <code>0x18</code> 字节，调用是第二条，故这条记录在 <code>0x170</code> 开始。若问「输出布局中计算位移用的 P 是多少」，两个文件偏移都不能直接拿来用。</p>
+<p>仍以教学布局模拟这次实测的输入，假定 main.o 的输出代码从 <code>0x1000</code> 开始，sum.o 紧随并作十六字节对齐，采用直达定义的调用，不改写其他代码。四十三字节之后要再填五字节，函数入口在 <code>0x1030</code>。P 是 <code>0x1018</code>，取指后基准为 <code>0x101c</code>。两者相减应取目标减去基准，得到 <code>0x14</code>，按小端填 <code>14 00 00 00</code>。这里假设的是一个明确指定的链接布局，前面几条实验命令只展示输入目标文件，并未生成采用这份布局的可执行程序。</p>
+<p>现在故意把 P 误填成 <code>0x58</code>，再把 <code>0x1030</code> 与它相减，会得到一个很大的数字。原因是一个量仍从文件开头算，另一个量已经从输出地址空间算。类似错误往往能通过单位检查更早发现。虽然两者都按字节计，所用的零点却完全不同。</p>
+<div class="walk" id="walk-49-deep-file">
+<h3>手指该放到文件的哪一处</h3>
+<p>把所有数字按十六进制读。左栏查代码节里待修的字节，右栏查负责解释这次修正的表项。最后一行才换到假定的输出地址。</p>
+<p><button id="map-49-deep-file" class="plate" type="button" data-zoom aria-label="放大插图 · 手指该放到文件的哪一处"><img width="760" height="404" src="assets/images/49-walk-deep-file.svg" alt="手指该放到文件的哪一处"><span><b>图 362</b>手指该放到文件的哪一处<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="49-deep-file"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-49-deep-file">收起讲解</button></div><ol id="notes-49-deep-file">
+<li><strong>先找两节</strong>　代码内容和重定位记录各有一个文件起点，分别从节表读出。</li>
+<li><strong>去找四个零</strong>　调用的修正字段在代码节内偏移十八，换成文件位置为五十八，均为十六进制。</li>
+<li><strong>去找记录</strong>　第二条记录要越过第一条的二十四字节。这里的十八指一条记录的长度。</li>
+<li><strong>另算输出地址</strong>　在假设布局下，计算位移时用的字段位置来自输出节地址加节内位置，前面两个文件位置都不能代替它。</li>
+</ol>
+</div>
+<h3>逐字节认出第二条 RELA 记录</h3>
+<p>在同一个练习目录运行下面两行。第一行把记录本身当成普通字节印出，第二行看看另一处引用所指的常量。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>llvm-readelf -x .rela.text main.o
+llvm-readelf -x .rodata.cst16 main.o</code></pre></div>
+<p>先把第二条记录的二十四字节按八字节分组。每组内仍按低地址到高地址抄下。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>18 00 00 00 00 00 00 00
+04 00 00 00 05 00 00 00
+fc ff ff ff ff ff ff ff</code></pre></div>
+<p>第一组给 <code>0x18</code>，是代码节内的待修位置。中间组在这份 ELF64 记录中分为两半，低三十二位给类型号四，高三十二位给符号表编号五。把它和带名字的 <code>-r</code>、<code>-s</code> 输出对照，就能读出本次的调用类型和那个未定义的函数名。最后一组全一再减三，按有符号数解释成负四。明明代码字段是四个零，加数却仍能是负四，原因现在已经在两块不同的文件位置上看得见了。</p>
+<p>再看同一重定位节的第一条。它修的是代码节偏移七，目标为局部符号 <code>.L__const.main.a</code>，类型为 <code>R_X86_64_PC32</code>，加数也是负四。这个局部符号明明定义在同一个文件，为什么还要重定位？它在第 4 节 <code>.rodata.cst16</code>，相对于代码的最后距离仍由输出布局决定。原始数据为 <code>03000000 feffffff 00000000 05000000</code>。每四个字节按小端拼起来，就是三、负二、零、五。反汇编里先从这份常量取十六个字节，再把它们复制到栈上。常量样本在只读节中，实际交给函数的局部数组却在栈里，两者可以同时存在。</p>
+<h3>假装列标题被雨水冲掉了一半</h3>
+<p>若只剩下一串 <code>18 00 00 00</code>，怎么确定这个十八究竟是长度、修正位置，还是机器将要使用的位移？先从节表找它落在哪里。重定位节在文件偏移 <code>0x158</code> 起，长 <code>0x30</code>，所以覆盖 <code>[0x158,0x188)</code>。文件偏移 <code>0x170</code> 落在里面，离起点 <code>0x18</code>。再看每项长 <code>0x18</code>，说明这串数在第二项最开头。查的是这份文件的 ELF64 显式加数格式，开头八字节表示待修位置。于是这里的 <code>0x18</code> 应拿去查被修正的节。记录长度和待修位置碰巧同为二十四，推理过程却各不相同。</p>
+<p>还有一个简单的越界检查。若某条规则要修四个连续字节，起点 r 落在长度为 m 的节内，并不自动保证整条字段能放下。要检查从 r 起至少还剩四个字节。先检查 r 不大于 m，再检查 m−r 不小于四。实测代码节 m 为四十三，r 为二十四，余十九，放得下。若 r 是四十一，起点仍在节内，余下只有两格。这个检查回答「能否在这段内容中完成修正」。四字节中放不放得下算出的<strong>数值</strong>，又要按有符号或无符号的字段定义另查。两处越界不能互相替代。</p>
+<h3>给全局指针填入加十二的地址</h3>
+<p>另存一份 <code>view.c</code>，这里只声明外部数组，定义一个已经有初始化式的指针。注意这个 a 与 main 内的局部数组无关，后者不能为外部名字提供定义。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">extern</span> <span class="hljs-type">int</span> a[<span class="hljs-number">4</span>];
+<span class="hljs-type">int</span> *last = &amp;a[<span class="hljs-number">3</span>];</code></pre></div>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang --target=x86_64-linux-gnu -O1 -fno-pic -c view.c -o view.o
+llvm-readelf -r -s view.o
+llvm-objdump -s -j .data view.o</code></pre></div>
+<p>这次 <code>.data</code> 的内容先是八个零，<code>.rela.data</code> 却有一条在节内零处的 <code>R_X86_64_64</code>，后面印着 <code>a + c</code>。最后的 c 是十六进制的十二。四字节整数的第三号元素相对首项向后十二字节，整个初始化值应当是 a 的地址加十二。设输出中 a 从 <code>0x402000</code> 开始，直接写成八字节的绝对地址就是 <code>0c 20 40 00 00 00 00 00</code>。这里不减存放指针的位置，不取下一条指令为基准，也没有把第四个元素的内容抄进来。调用位移和数据指针同样靠重定位记录解决，读表时仍得从类型出发。</p>
+<h3>换回 AArch64 再认一次调用</h3>
+<p>前两篇常用的 AArch64 也是小端目标。保持同一个 main.c，再执行两行。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang --target=aarch64-linux-gnu -O1 -c main.c -o a-main.o
+llvm-objdump -dr a-main.o</code></pre></div>
+<p>在这份输出中，偏移 <code>0x24</code> 是 <code>94000000</code>，反汇编为跳到当前这一行的 <code>bl</code>，同一偏移还有 <code>R_AARCH64_CALL26 sumPositive</code>。这回记录直接指到含调用编码的那条指令，不能把偏移加一去找所谓的「操作码后四字节」。紧接着 <code>0x28</code> 已经是比较返回值与八的指令。若按刚才 x86 的版式去填，甚至会覆盖下条指令的开头。</p>
+<p>想不查其他表也能先做的检查是，把所有要写的位对应到当前指令的实际范围，再问比例单位、相对基准、可表示范围和应保留的操作码位分别是什么。凡是需要处理器专用规则的地方，不能从「同样是 ELF、同样叫外部调用」推出同一个公式。第 48 章的 BPF 槽位、第 49 章的两种调用现场是三套不同的量尺。</p>
 </section>
 <section id="s4" data-label="49.4 为什么库里有定义还会链接失败"><h2>49.4 为什么库里有定义还会链接失败</h2>
 <p>静态库可以看作带索引的一组对象文件。用传统从左到右的按需抽取模型，准备一个包含 sum.o 和 spare.o 的库，后者与求和无关。</p>
@@ -200,19 +385,91 @@
 <div class="walk" id="walk-49-4">
 <h3>同一份静态库，为什么换个顺序就不同</h3>
 <p>只用传统从左向右、经过库时按需取成员的规则。库里有 sum.o 和 spare.o 两个成员。沿两行各走一遍，查库那一刻究竟缺什么？</p>
-<p><button id="map-49-4" class="plate" type="button" data-zoom aria-label="放大插图 · 同一份静态库，为什么换个顺序就不同"><img width="760" height="404" src="assets/images/49-walk-4.svg" alt="同一份静态库，为什么换个顺序就不同"><span><b>图 360</b>同一份静态库，为什么换个顺序就不同<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-49-4" class="plate" type="button" data-zoom aria-label="放大插图 · 同一份静态库，为什么换个顺序就不同"><img width="760" height="404" src="assets/images/49-walk-4.svg" alt="同一份静态库，为什么换个顺序就不同"><span><b>图 363</b>同一份静态库，为什么换个顺序就不同<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="49-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-49-4">收起讲解</button></div><ol id="notes-49-4">
 <li><strong>先读 main.o</strong>　先从调用者产生需求。只记下尚未找到定义的符号，不会因为随后遇到一个库就拿走全部成员。</li>
 <li><strong>查库并抽取</strong>　库的索引说 sum.o 能满足当前请求，于是取出该成员。spare.o 和这笔请求没有关系，留在库中。</li>
 <li><strong>交换读取次序</strong>　重新开始一次独立的链接。这次先到库，手中尚无待解决的引用，按这条规则不会抽取任何成员。</li>
 <li><strong>请求来得太迟</strong>　接下来才读到调用者，又没有机会回头查库。两份输入相同，查库时的请求清单却不同。</li>
 </ol>
-</div></section>
+</div>
+<h3>把库的索引也打开看一遍</h3>
+<p>利用第三节已经编好的 sum.o 与 view.o，另建一份练习库。命令在尚无同名归档的练习目录中执行，免得把旧成员误算进去。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>llvm-ar rcs libsum.a sum.o view.o
+llvm-nm --print-armap libsum.a</code></pre></div>
+<p>输出的索引中有 <code>sumPositive in sum.o</code> 和 <code>last in view.o</code>。继续向下还可看到 sum.o 的 <code>T sumPositive</code>，以及 view.o 中的 <code>U a</code> 与 <code>D last</code>。可把这里的 T 理解为代码节定义，D 为已初始化的数据定义，U 为尚未定义的需求。索引告诉我们哪个成员能提供某个名字，不能因为库中有一条 <code>U a</code> 就断定每个使用这份库的程序都要自己定义 a。</p>
+<p>沿传统抽取模型，若主程序只请求 sumPositive，取出 sum.o 就够。view.o 没被选进来，也就没有从它带进来对外部 a 的需要。把主程序改成还要读取 last，就要再取 view.o。此刻 last 解决了，新需求 a 才浮现。若没有提供这个外部数组的输入，链接仍会失败。按需取的是<strong>整个对象成员</strong>，一次选择会带来它内部其他定义和未解决引用。成员进入以后，能否进一步按节剔除无用内容，是后续另一个决定。</p>
+<h3>只用库中的一个名字，为什么别的定义也可能起冲突</h3>
+<p>仍限前面的传统静态模型，假设一个库里有成员 M，里面同时给出了两个普通的全局强定义 f 和 h。程序本身已经直接提供 h。第一种调用者完全用不到 f，遇到库时也没有别的缺项。M 不会抽出，因而它持有的 h 没有参与这次强定义比较。第二种调用者只多了一处确实保留到链接时的 f 引用。遇到库就得抽 M，这时连第二份 h 也跟着进来，触发重复定义。调用者从没打算使用库里的 h，问题依旧产生。</p>
+<p>把 M 拆成一个只给 f 和一个只给 h 的成员，重做第二种试验。f 的请求只抽第一个成员，直接输入里的 h 仍独立存在。若 h 原本只是在 M 内帮助实现 f 的私有函数，还可考虑从源代码的链接属性上说明它只供本翻译单元使用。这样做前应确认外界确实不需要它。这个小实验把两个尺度分开了，索引按名字指路，实际纳入输入时却以成员为单位。</p>
+<h3>两份库相互依赖，重查哪一次才有用</h3>
+<p>设手里有 main.o、库甲、库乙三份输入。为专注于顺序，假定只有下表中的普通强定义和普通未定义请求，不做别的删除。main.o 想调用 f。甲的第一个成员 F 定义 f 又需要 g，第二个成员 H 定义 h。乙只有一个成员 G，定义 g 又需要 h。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>已处理的输入或动作</th>
+<th>已纳入的库成员</th>
+<th>仍缺的名字</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接加入 main.o</td>
+<td>无</td>
+<td>f</td>
+</tr>
+<tr>
+<td>查甲，抽 F</td>
+<td>F</td>
+<td>g</td>
+</tr>
+<tr>
+<td>甲内部再查</td>
+<td>F</td>
+<td>g</td>
+</tr>
+<tr>
+<td>查乙，抽 G</td>
+<td>F、G</td>
+<td>h</td>
+</tr>
+<tr>
+<td>回头再查甲，抽 H</td>
+<td>F、G、H</td>
+<td>无</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一次在甲里不取 H，是因为缺 g，H 给的是 h。把乙换到甲前面也未必有效，最初缺 f 时乙根本帮不上忙。按传统模型在甲、乙之后再列一次甲，恰好能补上最后一行。把甲乙作为一个反复搜索的组也行。组内一旦有新成员被取出，它新提出的需求就可能由前面已经看过的库满足。持续到整轮没有成员可加入，再看是否仍有缺项。</p>
+<p>只在这个有限的教学模型下可以给停止证明。若组内共有 m 个成员，每个至多首次加入一次，每个有进展的整轮至少带来一个新成员，因此至多 m 轮有进展，外加一轮确认。若很笨地每轮把所有成员都看一次，即便检查某个成员是否合格只用固定工作，最坏也要看二次量级的成员次数。索引能把问题改成从缺的名字直接找可能提供它的成员。不同工具是否把已经遇过的归档继续当作候选，会影响哪些命令需要显式重扫，不能把这张手算表当作所有链接器的运行记录。</p>
+<div class="walk" id="walk-49-deep-archives">
+<h3>从 f 出发，为什么要回头再看甲</h3>
+<p>竖着读待解决的名字。若本次库中没有能提供该名字的成员，名字原样交到下一行，不要把库里的其他成员一起打包进来。</p>
+<p><button id="map-49-deep-archives" class="plate" type="button" data-zoom aria-label="放大插图 · 从 f 出发，为什么要回头再看甲"><img width="760" height="404" src="assets/images/49-walk-deep-archives.svg" alt="从 f 出发，为什么要回头再看甲"><span><b>图 364</b>从 f 出发，为什么要回头再看甲<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="49-deep-archives"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-49-deep-archives">收起讲解</button></div><ol id="notes-49-deep-archives">
+<li><strong>主程序索取 f</strong>　入口对象带来对 f 的真实调用，目前尚无库成员被取出。</li>
+<li><strong>第一次到甲</strong>　甲中找到 F，f 已满足，改为等待 g。甲的另一个成员 H 只提供 h。</li>
+<li><strong>留在甲再看一次</strong>　既然当前没有人需要 h，这次不能指望把 H 先取走。转向乙寻找 g。</li>
+<li><strong>从乙取 G</strong>　现在才有 h 的需求。若只从左往右各经过一次，这个请求就错过了甲。</li>
+<li><strong>再回到甲</strong>　得到 H 的定义之后，没有新的请求。三份成员现在都已纳入，每一个名字都有提供者。</li>
+</ol>
+</div>
+<h3>看似同名的两个函数凭什么能合作</h3>
+<p>把 main.c 中的声明想象成改成了返回 double，另一文件仍然定义返回 int。两个翻译单元各自看见的名字都叫 sumPositive，于是只靠符号名字的匹配可能成功。但调用者要到约定的浮点位置取数，被调者却在整数返回位置交付。即便机器跳到了正确的入口、算出正确的八、又返回到正确的下一条指令，也没有保证调用者能接住八。这个假设违反跨文件函数类型必须相容的要求，不能拿某次碰巧得到的位推导 C 语言的保证。</p>
+<p>实际工程中让定义和调用共同包含同一份声明，可以使许多错误在翻译单元内部就显露。若是面向不同处理器生成的两份对象，前面实验中的 ELF 容器和函数名都可能相似，指令编码和接口却已完全不同。把实验中 <code>a-main.o</code> 与 x86-64 的 sum.o 混为普通的一组直连输入，并不能组成约定一致的程序。读到链接问题时，先分辨缺定义、重定义、字段放不下、目标或接口不合四种原因，会少在无关的地方改动代码。</p>
+</section>
 <section id="s5" data-label="49.5 练习"><h2>49.5 练习</h2>
 <ol>
 <li><strong>分辨。</strong> 输入文件的 <code>0x0c</code>、输出布局的 <code>0x100c</code>、最后写入的 <code>0x20</code> 各回答什么问题？</li>
 <li><strong>手算。</strong> 若把 sum.o 放在 <code>0x0ff0</code>，调用位置不变，求新位移与小端字节。</li>
 <li><strong>迁移。</strong> 把两个输入的最终地址整体提高 <code>0x8000</code>。相对位移是否要改？指向求和函数的绝对指针呢？</li>
+<li><strong>对齐</strong>　教学布局中保持调用不动，main.o 代码改成 63、64、65 字节，分别求填充量与位移。</li>
+<li><strong>两端移动</strong>　长度从 48 改到 49，新字节加在原调用之前。给出 P、机器起算点和小端字段。若放到原调用之后，三者各是多少？</li>
+<li><strong>换坐标</strong>　实际 main.o 中代码节文件偏移 <code>0x40</code>，输出起点假定为 <code>0x2000</code>。调用字段在节内 <code>0x18</code>，文件中在哪里？若直达 <code>0x2040</code>，应填多少？</li>
+<li><strong>同一文件</strong>　明明 main 和 <code>.L__const.main.a</code> 在同一对象中，为什么 <code>.text</code> 偏移七处还要留下重定位？</li>
+<li><strong>绝对地址</strong>　view.o 的外部数组若移到 <code>0x405ff8</code>，last 应保存什么？给出八字节小端顺序。</li>
+<li><strong>成员</strong>　主程序只用 last，不用 sumPositive。按实验库中的两个成员推演需求，若额外给一个只定义外部数组 a 的对象，哪些库成员真正需要？</li>
+<li><strong>判范围</strong>　一字节带符号位移相对 <code>0x1080</code> 起算。目标 <code>0x1000</code>、<code>0x10ff</code>、<code>0x1100</code> 哪些能够表达？把最后一个硬截断会落到哪里？</li>
 </ol>
 <details>
 <summary>从取指后的地址反算</summary>
@@ -220,6 +477,13 @@
 <li>第一项定位输入节中的修正位置，第二项给出布局后该字段的地址，第三项才是处理器要加到下一条地址上的距离。</li>
 <li><code>0x0ff0−0x1010</code> 为 −32。32 位补码是 <code>0xffffffe0</code>，写成 <code>e0 ff ff ff</code>。从 <code>0x1010</code> 后退 32 正好到目标。</li>
 <li>两端同时提高相同数量，差值抵消。绝对指针要从 <code>0x1030</code> 改成 <code>0x9030</code>。若目标属于另一个独立移动的模块，差值便未必保持。</li>
+<li><strong>按下一空位计算。</strong> 六十三字节后在 <code>0x103f</code>，补一格到 <code>0x1040</code>。六十四字节后正好到 <code>0x1040</code>，不补。六十五字节后在 <code>0x1041</code>，补十五格到 <code>0x1050</code>。减去不动的 <code>0x1010</code>，三个位移分别是 <code>0x30</code>、<code>0x30</code>、<code>0x40</code>。</li>
+<li><strong>让调用一起移动一次。</strong> 加在之前时 P 从 <code>0x100c</code> 到 <code>0x100d</code>，基准到 <code>0x1011</code>，目标 <code>0x1040</code>，字段为 <code>2f 00 00 00</code>。加在之后则 P 仍是 <code>0x100c</code>，基准 <code>0x1010</code>，同一个新目标要写 <code>30 00 00 00</code>。两个方案只差一个字节的距离。</li>
+<li><strong>两把尺各加一次。</strong> 文件中在 <code>0x40+0x18=0x58</code>。输出中 P 为 <code>0x2018</code>，指令之后为 <code>0x201c</code>，故位移 <code>0x2040−0x201c=0x24</code>，字段 <code>24 00 00 00</code>。文件偏移不参加最后相减。</li>
+<li><strong>看两处节索引。</strong> 指令在第 2 节，常量在第 4 节，各节在输出中的相对位置还可以改变。局部绑定只保证在这份对象里找定义，没把两节之间的距离固定。布局完成后才能按 PC 相对规则求距离。</li>
+<li><strong>计算的是元素地址。</strong> 从 <code>0x405ff8</code> 起加十二个字节，先加八到 <code>0x406000</code>，再加四到 <code>0x406004</code>。八字节小端写 <code>04 60 40 00 00 00 00 00</code>。这里没有解引用，所以不需要知道第四项中存了什么数。</li>
+<li><strong>只从已有请求出发。</strong> last 让索引选中 view.o，该对象带来 a 的需求。额外对象提供 a 后便已满足，没有任何地方要求 sumPositive，故 sum.o 留在库中。若额外对象先作为直接输入出现，a 的定义可先登记，结论相同。</li>
+<li><strong>先减再查两头。</strong> 三个位移为负一百二十八、正一百二十七、正一百二十八。前两项正好是带符号八位的两端，分别写 <code>80</code> 与 <code>7f</code>。最后一项超界，截成 <code>80</code> 反而解释成负一百二十八，从 <code>0x1080</code> 退回 <code>0x1000</code>，与所需目标相差二百五十六。</li>
 </ol>
 </details></section>
 <section id="s6" data-label="延伸阅读"><h2>延伸阅读</h2>

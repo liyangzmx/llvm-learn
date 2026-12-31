@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v49-deep-alignp-title v49-deep-alignp-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v49-deep-alignp-title">把最后一字节挤过对齐线</title>
+<desc id="v49-deep-alignp-desc">从三十六起步，补十二到四十八。再长十一字节，补一仍到四十八。最后的填充也用上，四十八恰能对齐。再增加一个字节，目标挪到六十四。</desc>
+<defs><marker id="v49-deep-alignp-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v49-deep-alignp-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="600">把最后一字节挤过对齐线</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="40" y="23" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">0</text>
+<path d="M40 45L40 250" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="120" y="23" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">16</text>
+<path d="M120 45L120 250" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="200" y="23" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">32</text>
+<path d="M200 45L200 250" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="280" y="23" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">48</text>
+<path d="M280 45L280 250" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="360" y="23" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">64</text>
+<path d="M360 45L360 250" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<path d="M40 73L220 73" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M220 73L280 73" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<circle cx="280" cy="73" r="6" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="106" y="58" dy=".34em" style="fill:#213748" font-size="15" text-anchor="middle" font-weight="400">36 字节</text>
+<path d="M40 126L275 126" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M275 126L280 126" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<circle cx="280" cy="126" r="6" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="106" y="111" dy=".34em" style="fill:#213748" font-size="15" text-anchor="middle" font-weight="400">47 字节</text>
+<path d="M40 179L280 179" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="280" cy="179" r="6" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="106" y="164" dy=".34em" style="fill:#213748" font-size="15" text-anchor="middle" font-weight="400">48 字节</text>
+<path d="M40 232L285 232" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M285 232L360 232" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<circle cx="360" cy="232" r="6" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><text x="106" y="217" dy=".34em" style="fill:#b84314" font-size="15" text-anchor="middle" font-weight="400">49 字节</text>
+<rect x="34.5" y="276" width="331" height="42" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="200" y="297" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="middle" font-weight="400">64 − 16 = 48</text>
+</g>
+<path d="M466 107v234" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="107" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="107" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="96" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">从三十六起步</text>
+<text x="495" y="118" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">补十二到四十八</text>
+<circle cx="466" cy="185" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="185" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="174" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">再长十一字节</text>
+<text x="495" y="196" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">补一仍到四十八</text>
+<circle cx="466" cy="263" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="263" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="252" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">最后的填充也用上</text>
+<text x="495" y="274" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">四十八恰能对齐</text>
+<rect x="443" y="304" width="303" height="74" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="341" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="341" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="330" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">再增加一个字节</text>
+<text x="495" y="352" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">目标挪到六十四</text>
+</svg>

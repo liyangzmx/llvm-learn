@@ -12,6 +12,8 @@
 <script defer src="assets/book.js"></script>
 <script defer src="assets/steps.js"></script>
 <script defer src="assets/visit.js"></script>
+<script defer src="assets/labs/paper.js"></script>
+<script defer src="assets/labs/trace-count.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -28,7 +30,7 @@
     <h1>学习路线</h1>
     </div>
 
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a><a href="#s8" class="">数一数没有进入加法块的元素</a><a href="#s9" class="">好不容易拆出一条边，为什么又能整个删掉</a><a href="#s10" class="">那个 −2 从哪只寄存器里消失</a><a href="#s11" class="">顺着一次调用找到地址和文件字节</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a><a href="#s8" class="">数一数没有进入加法块的元素</a><a href="#s9" class="">好不容易拆出一条边，为什么又能整个删掉</a><a href="#s10" class="">那个 −2 从哪只寄存器里消失</a><a href="#trace-count" class="">试一试 · 对照汇编，填完寄存器和内存</a><a href="#s11" class="">顺着一次调用找到地址和文件字节</a><a href="#s12" class="">两个筛选器共用一张纸，谁改了门槛</a><a href="#s13" class="">同一段循环，哪里长出了两组四个数</a></details>
     <article><section id="s0" data-label="第一次来，先做一次不用装工具的实验"><h2>第一次来，先做一次不用装工具的实验</h2>
 <p>打开 <a href="examples/sum.c">C 函数</a>，把 3、−2、0、5 抄在纸上。按 <a href="01.html">第 1 章</a> 记录每次读数组之前的 i 和 sum。再读 <a href="03.html">第 3 章</a>，把 x=−2 这一轮走到返回，指出为什么没有执行加法。最后翻到<a href="lab.html">真实汇编的逐条解释</a>，看负数怎样变成零。</p>
 <p>能分别说清楚“为什么没有越界”“为什么负数没有被加入”“为什么汇编中仍有跳转”，就已经走完了从程序约束到机器表示的一小圈。</p>
@@ -875,7 +877,22 @@ llc -mtriple=aarch64-unknown-linux-gnu flat.ll -o count.s</code></pre></div>
 <p>回到加法，为何左边和右边却都能写 w8？这条加法取走旧和之后，旧和在这条路径上已经完成使命。把 <code>ADDWrr</code> 附近的 <code>killed</code> 和下一轮的读放在一起看。结束的是旧值的活跃期，寄存器本身马上可以容纳新值。<a href="45.html">第 45 章</a>可以从图上找冲突，<a href="46.html">第 46 章</a>可以在时间线上找重叠。两种画法都要先区分同一个名字在前后的两份内容。</p>
 <h3>先读哪个数，才能动返回寄存器</h3>
 <p>退出时 <code>mov w0, w8</code> 把和作为函数结果，<code>str w9, [x2]</code> 把计数写给调用者。写 w0 会改变同一只物理寄存器的 x0 视图。它开头还保存着数组地址，现在可以覆盖，因为最后一次读数组已经结束。去找函数入口的减 SP、出口的加 SP，这一份输出中都没有。没有为这个叶函数专门开栈帧，并不意味着两个结果都只能挤在返回寄存器里。第二个结果有调用者提供的地址。接下来看看<a href="47.html">第 47 章</a>的保存动作出现在了谁身上。</p>
-</section>
+</section><div class="trial practice workbench" id="trace-count" role="group" aria-labelledby="trace-count-heading" hidden>
+  <h3 id="trace-count-heading">对照汇编，填完寄存器和内存</h3>
+  <div class="bench-setup"></div>
+  <div class="bench-picture"></div>
+  <div class="bench-question" aria-live="polite" aria-atomic="true">
+    <span class="bench-index"></span><span class="practice-task"></span>
+  </div>
+  <div class="practice-choices"></div>
+  <div class="practice-note" role="status"></div>
+  <div class="order-actions">
+    <button type="button" data-trial="reset">重来</button>
+    <button type="button" data-trial="prev">上一步</button>
+    <button type="button" data-trial="hint">提示</button>
+  </div>
+</div>
+
 <section id="s11" data-label="顺着一次调用找到地址和文件字节"><h2>顺着一次调用找到地址和文件字节</h2>
 <p>给前面的函数加一个短小的<a href="examples/analysis/report.c">调用者 report</a>。它把和与跳过的项数相加。仍取 3、−2、0、5，预期得到 10。本题的和、计数及两者相加都在 int 范围内。先记下这个 10，稍后我们会发现结果恰好相同也可能走错了路。</p>
 <h3>还没链接，调用点怎么会指向自己</h3>
@@ -934,10 +951,169 @@ llvm-objdump -s -j .data sample.elf</code></pre></div>
 </table></div>
 <p>初学时很容易在文件的 <code>0x2004</code> 继续读。即使那个位置恰好有零，也不能用它解释 record。换个角度，从段长相减，20 减 4 正好容纳四个 int。<code>0x20014</code> 已经越过段尾。回到<a href="50.html">第 50 章</a>的两张表，符号表能把名字和位置接上，程序头表能说明那 16 字节为什么起初全是零。</p>
 <p>最后回收开头的 10。把数组换成 <code>{10}</code>，这次是 10 加 0，刚才是 8 加 2。若只检查 report 的返回值，就分不清这两种过程。替底层例程写测试时，仍要分开核对寄存器和存储位置里的两个结果。</p>
+</section>
+<section id="s12" data-label="两个筛选器共用一张纸，谁改了门槛"><h2>两个筛选器共用一张纸，谁改了门槛</h2>
+<p>回到开头的四个数。有一次要收下大于 3 的数，有一次要收下大于等于 3 的数，还想知道做了几次判断。把遍历和判断分开以后，遍历者只需要知道怎样提问。它手里的小卡片有两栏，一栏写要跳到哪段代码，另一栏写读写哪张纸。打开<a href="examples/rules/rule.h">声明</a>和<a href="examples/rules/rule.c">实现</a>，先读这几个字段。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span>
+    <span class="hljs-type">int</span> threshold;
+    <span class="hljs-type">unsigned</span> calls;
+} Env;
+
+<span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> {</span>
+    <span class="hljs-type">int</span> (*test)(Env *, <span class="hljs-type">int</span>);
+    Env *env;
+} Rule;</code></pre></div>
+<h3>分两次读懂那行带括号的声明</h3>
+<p>先从 test 往外读。<code>*test</code> 说明拿到的是指针。<code>(*test)(Env *, int)</code> 说明指向的函数要收两个参数，一个指向环境，一个交给它正在看的整数。最左边的 int 是返回类型，零表示拒绝，非零表示收下。若把括号去掉，<code>int *test(Env *, int)</code> 会变成一个返回整数指针的函数声明。在结构体里需要的是能存放的指针字段。回到<a href="52.html">第 52 章</a>，这里把一次分派简化成了直接从卡片取函数指针，没有另建一整张方法表。</p>
+<p>再看 <code>rule.test(rule.env, v)</code>。它先按卡片找到函数，调用时把同一张卡片里的地址交给那个函数。函数体里的门槛和次数就都有了来处。<a href="53.html">第 53 章</a>说的环境在这里是一份用 C 写出来的记录。为了让共享可以被观测，每做一次比较都让记录中的 calls 增加一。本题只测试短数组，不碰计数回绕。</p>
+<h3>先换入口，再换环境</h3>
+<p>准备两张纸 shared 和 copy，起初都写门槛 3、次数 0。第一张卡 gt 写 <code>above</code> 和 <code>&amp;shared</code>，第二张卡 ge 写 <code>at_least</code> 和 <code>&amp;shared</code>，第三张卡 separate 写 <code>above</code> 和 <code>&amp;copy</code>。每次遍历都从和为零开始，次数记在纸上，不随遍历清空。</p>
+<p>先只看第一轮输入 3。gt 看见 <code>3 &gt; 3</code> 为假，纸上次数加一，和仍为零。ge 看见 <code>3 &gt;= 3</code> 为真，也记一次，和从零变成 3。另两个非正数都不满足条件，最后的 5 两边都收下。现在按下表的次序，一次完整调用做完才开始下一次。下表从两张次数均为零的纸重新开始。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th style="text-align:right">比较用的门槛</th>
+<th>保留的数</th>
+<th style="text-align:right">返回的和</th>
+<th style="text-align:right">shared.calls</th>
+<th style="text-align:right">copy.calls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>调用 gt</td>
+<td style="text-align:right">3</td>
+<td>5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>调用 ge</td>
+<td style="text-align:right">3</td>
+<td>3、5</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>将 shared.threshold 改为 0</td>
+<td style="text-align:right">—</td>
+<td>—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>再调用 gt</td>
+<td style="text-align:right">0</td>
+<td>3、5</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>调用 separate</td>
+<td style="text-align:right">3</td>
+<td>5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>把表中的「返回的和」一列折起来。能不能只看次数说出每次收下了几个数？不能。次数记录的是被问了几次。再把次数折起来。中间两个 8 一个来自放宽比较，一个来自降低门槛。只给返回值也不能恢复当时的规则。</p>
+<p>做个最小改动。若把 <code>Rule separate = {above, &amp;copy};</code> 改成 <code>Rule separate = gt;</code>，复制的是卡片，里面的地址也照抄。最后一次就会去读 shared 上的 0，交回 8，两份次数变成 16、0。若只是想让门槛相同又互不影响，就要像原例一样先复制两项整数，再把地址指到新的记录上。若记录里还有指针，复制记录也未必复制了指针后面的对象。</p>
+<h3>让一张卡比那张纸活得更久会怎样</h3>
+<p><a href="examples/rules/check.c">测试程序</a>把每张纸都放在调用者里。遍历期间那次调用一直没结束。试想改成在工厂函数里创建局部 Env，随后把含有它地址的卡片返回。函数一返回，这份自动对象的生存期已经结束。即使地址还能打印出来，也不能再使用那个地址取门槛。一个合适的修正是由调用者持有环境，或者让环境拥有足够长的独立生存期并明确由谁释放。</p>
+<p>若把同样的对象关系放到<a href="51.html">第 51 章</a>的移动式回收器里，假设 gt 与 ge 都是活的根，shared 是堆对象。第一次碰到它要复制一份并留下转发地址，第二次只改写引用。若复制两份，第一行更新过的 4 到第二行就会丢失。这与前面主动要求 copy 独立的情况正好能互相检验。这里的 C 程序没有启动回收器，画图时才引入这个假设。</p>
+<p><a href="54.html">第 54 章</a>还会追问，为什么任意函数不能都塞进 test 这个空位？本例约定第一项一定能接收 Env 指针，第二项一定能接收 int，结果也得符合约定。传给一次遍历的具体函数可以更换，调用的类型契约没有随之更换。单靠函数类型仍看不出它会不会把 calls 加一，也不能替我们证明地址仍有效。</p>
+<p>在书稿或交互版根目录运行。第一行应为 <code>sums 5 8 8 5, calls 12 4</code>。程序还把每份短数组从尾向头重新求和，对照两种比较规则和八个门槛。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-built_in">cd</span> examples/rules
+cc -std=c11 -O2 rule.c check.c -o check-rules
+./check-rules</code></pre></div>
+</section>
+<section id="s13" data-label="同一段循环，哪里长出了两组四个数"><h2>同一段循环，哪里长出了两组四个数</h2>
+<p>继续打开 <code>rule.c</code> 的最后一个函数 positive。它先做门槛为 0 的私有环境，固定选 above，再调用 collect。返回后只有和被送出去。请先在纸上圈出你认为可以消失的东西。若还没有把握，给环境增加一个观察者，让遍历结束后连同次数一起返回，看看哪条推理就要重做。</p>
+<h3>在两个函数之间找不同</h3>
+<p>在上一题的 <code>examples/rules</code> 里，取同一个目标和同一份 C，分别留下两份 IR。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang -target aarch64-unknown-linux-gnu -O1 -S -emit-llvm rule.c -o one.ll
+clang -target aarch64-unknown-linux-gnu -O2 -S -emit-llvm rule.c -o two.ll</code></pre></div>
+<p>先打开 one.ll。每次从 <code>define</code> 那行的函数名看到本函数的右花括号。若在整个文件里搜索一次就下结论，很容易把另一个函数做的事也算进来。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>在哪里找</th>
+<th>LLVM 18.1.8 这次留下的证据</th>
+<th>可以下的结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@collect</code></td>
+<td><code>call i32 %5(</code></td>
+<td>要从传入的值取得函数入口，仍有一次间接调用</td>
+</tr>
+<tr>
+<td><code>@positive</code></td>
+<td><code>@llvm.smax.i32</code>，没有调用 collect 或 above</td>
+<td>固定条件已经化成逐项取正，私有记录的更新不必实际写回</td>
+</tr>
+<tr>
+<td>two.ll 的 <code>@positive</code></td>
+<td>两次 <code>load &lt;4 x i32&gt;</code>，另有一次 <code>load i32</code></td>
+<td>文件同时保留了成组读取和单项读取，需继续查看谁走哪一段</td>
+</tr>
+</tbody>
+</table></div>
+<p>把<a href="39.html">第 39 章</a>接到<a href="59.html">第 59 章</a>。当调用者把函数入口和门槛都固定下来，能够再次简化循环里的比较。把私有对象传给始终不知行为的外部函数，就得重新考虑它是否还会被看见。这几行输出能证明最终有哪些指令，不能凭它们倒推出优化过程中每一步的精确顺序。</p>
+<h3>八个位置怎样变成两个四元组</h3>
+<p>把第 58 章的数组抄成三段。第一段 <code>3, −2, 0, 5</code>，第二段 <code>4, 7, −1, 6</code>，剩下 <code>2, −9</code>。先看 two.ll 的 <code>icmp ult i32 %1, 8</code>。入口已经排除了非正长度，现在要问够不够八项。在这次生成的版本里，宽度为 4，却要够 8 项才进那段循环。第一条向量加载从本组第一项开始，第二条从再偏移 4 项的位置开始。回边把下标加 8。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>动作</th>
+<th style="text-align:right">通道 0</th>
+<th style="text-align:right">通道 1</th>
+<th style="text-align:right">通道 2</th>
+<th style="text-align:right">通道 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一组遇负数取零</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td>第二组遇负数取零</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td>两份部分和逐列相加</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">11</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>llvm.vector.reduce.add.v4i32</code> 把第三行四个数收成 25。回到标量段，下标从 8 开始，累积量从 25 开始。2 加进去得到 27，−9 贡献零。把长度改成 7，根本不进向量段，逐项得到 15。长度恰好 8，归约后直接得到 25，不能再偷读第九项。长度为零的情况更早就返回了。若想看第二趟向量循环，拿两份完全相同的前八项拼起来。每组累积量会分别翻倍，合起来是 50。</p>
+<p>在纸上只画四个小格，每轮把下一组四个数直接加进去，最后也会得到同一个四元组。编译器在这里让两套小格各自积累，到退出主循环才合到一起。<a href="56.html">第 56 章</a>可以解释为什么拆开等待前一次结果的长链有机会重叠工作。<a href="55.html">第 55 章</a>提醒我们，八个元素一共 32 字节，若起点距离一条 64 字节缓存行的末尾只剩 16 字节，这两次读取就要涉及两条行。仅凭向量宽度算不出命中率。</p>
+<h3>最后把优化的前提逐条撤掉</h3>
+<p>为什么这里可以把原来的加法换序？输入稳定，每项的贡献只取决于它自己，取正之后全都非负。若最终数学和在 int 范围内，每个部分和也不会超过最终和。把<a href="57.html">第 57 章</a>那个读取右上方新值的例子搬来就不同了，交换两次迭代可能直接改变读出的数。若给本题也加上「每收下一项就打印当前和」，次序还会留在输出里。只比较最后的 27 无法检查打印次序。</p>
+<p>再想想<a href="58.html">第 58 章</a>的尾部。设 n 非负，除以 8 的商为 q、余数为 r。第一段恰好做 q 轮，每轮处理互不相交的八个下标。第二段从第 8q 项起再做 r 次，共覆盖 n 项，不缺也不重。时间仍随 n 线性增长，通道数固定，额外空间也固定。这里没有测量运行时间，不能把八项一轮直接读成八倍提速。</p>
+<p>合上书，拿 <code>{3,−2,0,5}</code> 再问最后一个问题。它第一次出现在本书时答案是 8。最后这份程序仍会得到 8，却没有一次向量加载。若你能指出是哪一条判断挡住了它，能解释为什么大数组仍有一段单项循环，再能说出换掉哪项前提会让改写失效，就已经把最初那行 C 和最后一份 IR 接在了一起。</p>
 </section></article>
 
     </div>
-    <aside><b>本页目录</b><nav><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a><a href="#s8" class="">数一数没有进入加法块的元素</a><a href="#s9" class="">好不容易拆出一条边，为什么又能整个删掉</a><a href="#s10" class="">那个 −2 从哪只寄存器里消失</a><a href="#s11" class="">顺着一次调用找到地址和文件字节</a></nav>
+    <aside><b>本页目录</b><nav><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a><a href="#s8" class="">数一数没有进入加法块的元素</a><a href="#s9" class="">好不容易拆出一条边，为什么又能整个删掉</a><a href="#s10" class="">那个 −2 从哪只寄存器里消失</a><a href="#trace-count" class="">试一试 · 对照汇编，填完寄存器和内存</a><a href="#s11" class="">顺着一次调用找到地址和文件字节</a><a href="#s12" class="">两个筛选器共用一张纸，谁改了门槛</a><a href="#s13" class="">同一段循环，哪里长出了两组四个数</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/LEARNING-PATH.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>

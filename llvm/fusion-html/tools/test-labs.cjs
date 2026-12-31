@@ -4,10 +4,11 @@
 const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs'),{join}=require('node:path')
 const {pathToFileURL}=require('node:url'),vm=require('node:vm')
-const registry=require('./labs.cjs')
+const registry=[...require('./labs.cjs'),['guide',10,'trace-count']]
 const root=join(__dirname,'..')
 const read=id=>readFileSync(join(root,'assets/labs',id+'.js'),'utf8')
 const checks={
+  'trace-count':[['second','和为 8，跳过 2 项','read'],['all','和为 8，跳过 2 项','read'],['zero','和为 0，跳过 1 项','read'],['empty','和为 0，跳过 0 项','exit']],
   blocks:[['L','6 块，7 条边','134679'],['X','5 块，6 条边','13469']],
   facts:[['3/both','5、8','d1d2'],['6/both','可能数值','d1d2']],
   liveness:[['xz/x','{a, b, c}','abx'],['z/b','{a, b, c}','ab']],
