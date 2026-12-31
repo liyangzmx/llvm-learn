@@ -75,7 +75,7 @@
 </table></div>
 <p>此时报告“第 1 行第 12 列的右圆括号前，仍需与第 6 列左方括号配对的右方括号”有明确的语法证据。若把修改建议说成“你一定想在 0 后面加 <code>]</code>”，就超出了证据。取原数组 <code>{3,-2,0,5}</code>、i 为 2，原程序先查 <code>a[2]</code>，条件 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">0\gt 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 为假。若改为 <code>a[i &gt; 0]</code>，比较 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2\gt 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 得到 1，再取 <code>a[1]</code> 为 −2，作为条件反而为真。两种候选修复都只插入一个字符，语义却截然不同。</p>
 <p>下图保留原来读到的全部字符，仅移动补入的方括号。沿两条路线各算一次，特别注意比较的对象分别是元素和下标。</p>
-<p><button id="fig-20" class="plate" type="button" data-zoom aria-label="放大插图 · 将右方括号补在 i 后得到假条件，补在 0 后得到真条件。两种修复都只需插入一项。"><img width="880" height="506" src="assets/images/14-recovery.svg" alt="将右方括号补在 i 后得到假条件，补在 0 后得到真条件。两种修复都只需插入一项。"><span><b>图 51</b>所缺的右方括号能插在哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-20" class="plate" type="button" data-zoom aria-label="放大插图 · 将右方括号补在 i 后得到假条件，补在 0 后得到真条件。两种修复都只需插入一项。"><img width="880" height="506" src="assets/images/14-recovery.svg" alt="将右方括号补在 i 后得到假条件，补在 0 后得到真条件。两种修复都只需插入一项。"><span><b>图 62</b>所缺的右方括号能插在哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>一个诊断最好分开呈现实际遇到的项、当前缺少的结构和可能的修改。指出左括号的来源常比列出几十种“允许出现的终结符”更有帮助。内部若为继续分析而插入一个虚拟项，要保留它的来源标记，后续不能把这种猜测当成经用户确认的程序执行。</p>
 <p>若编辑器要用波浪线标出错误，可以把第 12 列的 <code>)</code> 下方画上主标记，再在第 6 列补一条“这个方括号仍未闭合”的提示。假设分析器内部临时补入 <code>]</code>，它在原文件中占了几个字符？一个也没占。用半开区间记成 <code>[11,11)</code>，就能表示它在原有右圆括号之前，同时保留原来右圆括号的区间 <code>[11,12)</code>。此处用的是从零开始的偏移，下次报错也不必给后面的原文集体加一。</p>
 </section>
@@ -124,7 +124,7 @@
 <div class="walk" id="walk-14-2">
 <h3>乘号出错后，怎样保住下一个词</h3>
 <p>把预测栈停在 v 减号之后。上排是栈，下排是输入，箭头指着眼下要看的词。对照允许的开头和后继，分清哪一步跳过了错误，哪一步才重新开始匹配。</p>
-<p><button id="map-14-2" class="plate" type="button" data-zoom aria-label="放大插图 · 乘号出错后，怎样保住下一个词"><img width="760" height="404" src="assets/images/14-walk-2.svg" alt="乘号出错后，怎样保住下一个词"><span><b>图 52</b>乘号出错后，怎样保住下一个词<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-14-2" class="plate" type="button" data-zoom aria-label="放大插图 · 乘号出错后，怎样保住下一个词"><img width="760" height="404" src="assets/images/14-walk-2.svg" alt="乘号出错后，怎样保住下一个词"><span><b>图 63</b>乘号出错后，怎样保住下一个词<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="14-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-14-2">收起讲解</button></div><ol id="notes-14-2">
 <li><strong>在乘号前停下</strong>　减号已经匹配，现在需要一个完整的项 T。可是下一项是乘号，这一格没有可用的产生式。</li>
 <li><strong>检查两个集合</strong>　乘号既不能开始一个项，也不能直接留给外层当作项的后继。先报告错误，再尝试向前找一个重试点。</li>
@@ -144,7 +144,7 @@ E    → E + v | v</code></pre></div>
 <div class="walk" id="walk-14-3">
 <h3>退回语句开头，保住下一条赋值</h3>
 <p>这里只画 LR 栈中的符号，把每个符号后面的状态号暂时藏起来。输入停在分号上时，先看栈撤回到哪里，再看分号，以及后面那个 y，分别在什么时候被读走。</p>
-<p><button id="map-14-3" class="plate" type="button" data-zoom aria-label="放大插图 · 退回语句开头，保住下一条赋值"><img width="760" height="404" src="assets/images/14-walk-3.svg" alt="退回语句开头，保住下一条赋值"><span><b>图 53</b>退回语句开头，保住下一条赋值<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-14-3" class="plate" type="button" data-zoom aria-label="放大插图 · 退回语句开头，保住下一条赋值"><img width="760" height="404" src="assets/images/14-walk-3.svg" alt="退回语句开头，保住下一条赋值"><span><b>图 64</b>退回语句开头，保住下一条赋值<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="14-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-14-3">收起讲解</button></div><ol id="notes-14-3">
 <li><strong>遇到少了一项的加法</strong>　加号后还欠一个操作数，眼前却是分号。当前状态既不能把分号当操作数，也没有能完成加法的归约。</li>
 <li><strong>撤回未完成的语句</strong>　从栈顶开始撤回加号、表达式、等号和名字，同时弹掉对应状态。输入没动，分号仍然在最前面。</li>

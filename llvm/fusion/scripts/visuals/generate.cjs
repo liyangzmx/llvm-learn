@@ -27,7 +27,7 @@ for(const group of chosen){
       const at=anchor?md.indexOf(anchor,start):next
       assert.ok(at>start&&at<=next&&md[at-1]==='\n','Missing insertion point '+id)
       const lines=steps.map(([label,value,note],i)=>(i+1)+'. **'+plain(label)+'**　'+plain(note)).join('\n')
-      const addition='<!-- walk:'+group+':'+id+' -->\n\n### '+plain(title)+'\n\n'+plain(lead)+'\n\n!['+plain(title)+'](../assets/'+name+')\n\n'+lines+'\n\n<!-- /walk -->\n\n'
+      const addition='<!-- walk:'+group+':'+id+' -->\n\n### '+plain(title)+'\n\n'+plain(lead)+'\n\n!['+title+'](../assets/'+name+')\n\n'+lines+'\n\n<!-- /walk -->\n\n'
       md=md.slice(0,at)+addition+md.slice(at)
       save(path.join(root,'assets',name),render(item,steps.length-1,false,true)+'\n')
     }

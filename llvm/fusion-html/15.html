@@ -74,7 +74,7 @@
 <p>两个 <code>Name(&quot;sum&quot;)</code> 有不同的源区间。赋值外层另包 ExprStmt，使 <code>x = y = 1;</code> 可以表示成一条语句，其中嵌了两次赋值。若把所有赋值都建成只能出现在语句列表里的节点，处理嵌套赋值时就会碰壁。</p>
 <p>把<a href="05.html">第 5 章记录的两个区间</a>写回这棵树。左边那个 sum 占 <code>[14,17)</code>，加法里的占 <code>[20,23)</code>。现在假设编辑器在第二次使用上请求“跳转到声明”。它可以先按区间选中这一个 Name，再沿<a href="17.html">第 17 章的绑定关系</a>找到声明。若编辑器只想给赋值目标加下划线，则要从 Assign 走向它的目标孩子。一个问题沿名字指向声明的关系走，另一个沿父子关系走，两条路的终点不同。</p>
 <p>从 Assign 往下走到两次 sum，左边只需走一条边，右边会先经过 Add。虚线补充的是两处使用与同一声明的关系，不计入树的孩子数。</p>
-<p><button id="fig-21" class="plate" type="button" data-zoom aria-label="放大插图 · 赋值的目标是 sum。右侧是加法，左输入为另一次 sum，右输入为数组 a 与下标 i 构成的 Index。"><img width="880" height="535" src="assets/images/15-assignment.svg" alt="赋值的目标是 sum。右侧是加法，左输入为另一次 sum，右输入为数组 a 与下标 i 构成的 Index。"><span><b>图 54</b>sum 等于 sum 加 a[i] 的抽象语法树<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-21" class="plate" type="button" data-zoom aria-label="放大插图 · 赋值的目标是 sum。右侧是加法，左输入为另一次 sum，右输入为数组 a 与下标 i 构成的 Index。"><img width="880" height="535" src="assets/images/15-assignment.svg" alt="赋值的目标是 sum。右侧是加法，左输入为另一次 sum，右输入为数组 a 与下标 i 构成的 Index。"><span><b>图 65</b>sum 等于 sum 加 a[i] 的抽象语法树<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>括号可以消去到什么程度？<code>(a+b)*c</code> 的树为 <code>Mul(Add(a,b),c)</code>，<code>a+b*c</code> 的树为 <code>Add(a,Mul(b,c))</code>。分组已经保存在边的连接方式上，因而这里可以省去独立的圆括号节点。若目标还包括源码格式化、精确诊断或自动改写，就有理由另存标点范围，甚至保留显式括号节点。抽象程度取决于这棵树还要回答哪些问题。</p>
 </section>
 <section id="s2" data-label="15.2 把主例按整棵树读一遍"><h2>15.2 把主例按整棵树读一遍</h2>
@@ -175,7 +175,7 @@
 <div class="walk" id="walk-15-4">
 <h3>两棵相同的下标树能省一次读取吗</h3>
 <p>给同一轮的数组元素一个初值 3。先检查条件，然后让一路保留原值、另一路写入 1。最后两路都读同一地址，看看哪一路还能沿用第一次的数。</p>
-<p><button id="map-15-4" class="plate" type="button" data-zoom aria-label="放大插图 · 两棵相同的下标树能省一次读取吗"><img width="760" height="404" src="assets/images/15-walk-4.svg" alt="两棵相同的下标树能省一次读取吗"><span><b>图 55</b>两棵相同的下标树能省一次读取吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-15-4" class="plate" type="button" data-zoom aria-label="放大插图 · 两棵相同的下标树能省一次读取吗"><img width="760" height="404" src="assets/images/15-walk-4.svg" alt="两棵相同的下标树能省一次读取吗"><span><b>图 66</b>两棵相同的下标树能省一次读取吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="15-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-15-4">收起讲解</button></div><ol id="notes-15-4">
 <li><strong>确认两个下标</strong>　先把两处下标访问画出来。名字绑定相同，下标也没有改变，所以这一轮的两处访问指向同一个元素。</li>
 <li><strong>第一次读得三</strong>　假定数组是普通数组，进入判断时该元素的值为 3。条件成立，接下来才会执行累加。</li>
@@ -191,7 +191,7 @@
 <div class="walk" id="walk-15-5">
 <h3>逗号两边读到的是同一个 x 吗</h3>
 <p>先看左边的赋值，再用手挡住乘法部分，更新纸上记录的 x。等左边做完才放开右边。这次需要把更新过的值带过去，才能算出 y。</p>
-<p><button id="map-15-5" class="plate" type="button" data-zoom aria-label="放大插图 · 逗号两边读到的是同一个 x 吗"><img width="760" height="404" src="assets/images/15-walk-5.svg" alt="逗号两边读到的是同一个 x 吗"><span><b>图 56</b>逗号两边读到的是同一个 x 吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-15-5" class="plate" type="button" data-zoom aria-label="放大插图 · 逗号两边读到的是同一个 x 吗"><img width="760" height="404" src="assets/images/15-walk-5.svg" alt="逗号两边读到的是同一个 x 吗"><span><b>图 67</b>逗号两边读到的是同一个 x 吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="15-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-15-5">收起讲解</button></div><ol id="notes-15-5">
 <li><strong>写下最初的值</strong>　这里的逗号把两个表达式连成有顺序的整体。左边的任务还没完成时，不能先给乘法里的 x 填上 3。</li>
 <li><strong>先算左边</strong>　赋值右侧先读 x，加一得到 4。接下来要把这个计算结果写回 x 指定的对象。</li>

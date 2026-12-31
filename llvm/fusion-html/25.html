@@ -86,7 +86,7 @@
 <div class="walk" id="walk-25-1">
 <h3>从第 5 行走回第 3 行</h3>
 <p>把指令编号当作下一步要翻到的页码。先走数组首项为 3 的那一路，再看第二项为负时能跳过哪条指令。留意第 8 行后面紧挨着第 9 行，执行却要转弯。</p>
-<p><button id="map-25-1" class="plate" type="button" data-zoom aria-label="放大插图 · 从第 5 行走回第 3 行"><img width="760" height="404" src="assets/images/25-walk-1.svg" alt="从第 5 行走回第 3 行"><span><b>图 88</b>从第 5 行走回第 3 行<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-25-1" class="plate" type="button" data-zoom aria-label="放大插图 · 从第 5 行走回第 3 行"><img width="760" height="404" src="assets/images/25-walk-1.svg" alt="从第 5 行走回第 3 行"><span><b>图 99</b>从第 5 行走回第 3 行<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="25-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-25-1">收起讲解</button></div><ol id="notes-25-1">
 <li><strong>找出两个去处</strong>　这一行可以向前走，也可以跳到 L。要决定该去哪儿，先拿到第 4 行读出的元素，然后和零比较。</li>
 <li><strong>第一项是正数</strong>　三大于零，所以第 5 行写的跳转条件不成立。顺序执行第 6 行，把三加进原来为零的和里。</li>
@@ -98,7 +98,7 @@
 <section id="s2" data-label="25.2 不用猜哪些行该放在一起"><h2>25.2 不用猜哪些行该放在一起</h2>
 <p>先圈出块首指令（leader）。第一条是入口，应圈出 1。所有跳转目标必须能从块首先执行，圈出 3、7、9。每条转移指令之后若还有指令，即使那段代码可能不可达，也从新块开始，因而再圈出 4、6、9。去重排序得到 1、3、4、6、7、9。从每个圈一直取到下个圈前一行。</p>
 <p>在图上沿每一列往下读。圆圈标记满足的规则，每一列无论命中几次，下面都只切开一次。</p>
-<p><button id="fig-35" class="plate" type="button" data-zoom aria-label="放大插图 · 指令 1 是入口，3、7、9 是跳转目标，4、6、9 在转移指令之后。去重后九行代码划成六个基本块。"><img width="880" height="456" src="assets/images/25-leaders.svg" alt="指令 1 是入口，3、7、9 是跳转目标，4、6、9 在转移指令之后。去重后九行代码划成六个基本块。"><span><b>图 89</b>同一行可因为两条规则成为块首<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-35" class="plate" type="button" data-zoom aria-label="放大插图 · 指令 1 是入口，3、7、9 是跳转目标，4、6、9 在转移指令之后。去重后九行代码划成六个基本块。"><img width="880" height="456" src="assets/images/25-leaders.svg" alt="指令 1 是入口，3、7、9 是跳转目标，4、6、9 在转移指令之后。去重后九行代码划成六个基本块。"><span><b>图 100</b>同一行可因为两条规则成为块首<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
@@ -154,7 +154,7 @@
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-36" class="plate" type="button" data-zoom aria-label="放大插图 · 正数求和的六个基本块及七条控制边"><img width="880" height="540" src="assets/images/25-sum.svg" alt="正数求和的六个基本块及七条控制边"><span><b>图 90</b>正数求和的控制流图<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-36" class="plate" type="button" data-zoom aria-label="放大插图 · 正数求和的六个基本块及七条控制边"><img width="880" height="540" src="assets/images/25-sum.svg" alt="正数求和的六个基本块及七条控制边"><span><b>图 101</b>正数求和的控制流图<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>每块作为一个顶点，每种可能的下一步作为一条有向边，就得到<strong>控制流图</strong>（control-flow graph，CFG）。顺序落到下一块也要画边。无条件跳转只有目标边，不能因为 X 紧跟在 L 后面就添一条 L→X。每条边应同时出现在起点的后继列和终点的前驱列。两列的元素总数在此都为 7。</p>
 <h3>反过来填前驱列</h3>
 <p>拿一张只有六行的空表，每行写一个块名。先看 E 末尾，能接 H，就在 H 行填 E。再看 H，能接 T 或 X，就在 T 行和 X 行各填一次 H。T 能接 P 或 L，便给 P 行和 L 行各填一次 T。处理到 P 时，要往 L 行添 P，不能把那里先前记下的 T 擦掉。我们求的是所有可能来源。这样得到的就是上表的前驱列。做算法时常把每行的名字依次存起来，叫作邻接表。按后继存一份、按前驱再存一份，顺查和倒查都可以直接取一行。</p>
@@ -210,7 +210,7 @@
 <div class="walk" id="walk-25-3">
 <h3>把五次长度检查铺成五行</h3>
 <p>每回到 H 就另起一行。图里多个 H 是同一段指令的多次执行，顺着回折线向下读。请先猜哪一行不再出现取数块 T，再用下标和长度核对。</p>
-<p><button id="map-25-3" class="plate" type="button" data-zoom aria-label="放大插图 · 把五次长度检查铺成五行"><img width="760" height="404" src="assets/images/25-walk-3.svg" alt="把五次长度检查铺成五行"><span><b>图 91</b>把五次长度检查铺成五行<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-25-3" class="plate" type="button" data-zoom aria-label="放大插图 · 把五次长度检查铺成五行"><img width="760" height="404" src="assets/images/25-walk-3.svg" alt="把五次长度检查铺成五行"><span><b>图 102</b>把五次长度检查铺成五行<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="25-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-25-3">收起讲解</button></div><ol id="notes-25-3">
 <li><strong>第 0 项</strong>　第一次来到 H，下标为零，小于四。T 读出三，P 累加，L 步进，沿回边去下一行的 H。</li>
 <li><strong>第 1 项</strong>　负数没有进入 P。轨迹少了一个块，步进却不能省掉，否则下一轮还会读取同一个负数。</li>
