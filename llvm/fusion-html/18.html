@@ -26,10 +26,12 @@
     <div class="chapter-head"><a href="index.html#p3"><i data-i="back" aria-hidden="true"></i>第三篇　理解程序的含义</a>
     <h1><span>第 18 章</span>类型系统与类型检查</h1>
     <p>运算前要转换什么，哪些组合应拒绝？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"18-5","title":"方括号圈住的是谁","steps":[["从名字向外读","int *p[3] 和 int (*q)[3]","两个声明都有星号和长度三。先从名字往外走，p 先遇到方括号，q 先在圆括号内与星号结合。"],["画出 p 的三个槽","p 占 3 × 8 = 24 字节","p 是数组，每个元素都是指向整数的指针。这里算数组自身占用的空间，无须把指针可能指向的整数也算进去。"],["画出 q 指向的一行","q 本身只占 8 字节","q 只存一份指针。设它指向某个二维数组中的一行，那一行另有三个整数，共十二字节。"],["按元素宽度前进","p 加一走 8，q 加一走 12","在有效范围内，p 转换成指向第一个指针元素的指针，q 则指向一整行。加一要按各自所指的单位移动。"]],"frames":[[["text",99,24,"int *p[3]",18],["text",297,24,"int (*q)[3]",18],["line",198,52,198,317,false,true],["dot",98,85,24,"p"],["arrow",98,111,98,149,true],["box",98,176,127,49,"p[3]",true,19],["arrow",98,203,98,247,true],["text",98,270,"三个元素的数组",17,"teal"],["dot",299,85,24,"q"],["arrow",299,111,299,149,true],["box",299,176,127,49,"(*q)",true,19],["arrow",299,203,299,247,true],["text",299,270,"一个指针",17,"teal"]],[["text",99,24,"int *p[3]",18],["text",297,24,"int (*q)[3]",18],["line",198,52,198,317,false,true],["box",98,85,158,45,"指针  8 字节",true],["box",98,145,158,45,"指针  8 字节",true],["box",98,205,158,45,"指针  8 字节",true],["text",98,255,"数组共 24 字节",16]],[["text",99,24,"int *p[3]",18],["text",297,24,"int (*q)[3]",18],["line",198,52,198,317,false,true],["box",98,85,158,45,"指针  8 字节",false],["box",98,145,158,45,"指针  8 字节",false],["box",98,205,158,45,"指针  8 字节",false],["text",98,255,"数组共 24 字节",16],["box",299,85,157,45,"指针  8 字节",true],["arrow",299,110,299,160,true],["text",319,134,"指向",15,"teal","start"],["box",243,185,52,44,"int",false,16],["box",299,185,52,44,"int",false,16],["box",355,185,52,44,"int",false,16],["text",299,255,"一行共 12 字节",16]],[["text",99,24,"int *p[3]",18],["text",297,24,"int (*q)[3]",18],["line",198,52,198,317,false,true],["box",98,85,158,45,"指针  8 字节",false],["box",98,145,158,45,"指针  8 字节",true],["box",98,205,158,45,"指针  8 字节",false],["text",98,255,"数组共 24 字节",16],["box",299,85,157,45,"指针  8 字节",false],["arrow",299,110,299,160,false],["text",319,134,"指向",15,"teal","start"],["box",243,185,52,44,"int",true,16],["box",299,185,52,44,"int",true,16],["box",355,185,52,44,"int",true,16],["text",299,255,"一行共 12 字节",16],["box",98,300,158,43,"p + 1 走 8 字节",true],["box",299,300,173,43,"q + 1 走 12 字节",true]]]},{"id":"18-6","title":"类型配对以后还要核查长度","steps":[["读函数签名","第一个参数要求 int *","数组形式的形参在这个位置调整成指针。第二个参数是整数，告诉函数准备处理多少个元素。"],["传入数组名","data 和 4 都符合","这里的 data 会转换为指向首元素的指针。长度 4 与可供访问的四个整数相符，正常下标是零到三。"],["换成整个数组的地址","&data 的类型不匹配","这次拿到的是指向四整数数组的指针。即使地址数值看起来相同，它所指的单位也和形参要求的不同。"],["只把四改成四十","类型符合，范围不足","40 仍是一个 int，两个参数的类型都能对上。数组却只有四项，若继续扫描，到下标 4 就已超出范围。"]],"frames":[[["text",200,19,"sumPositive 的两个形参",17],["box",105,58,176,43,"指向 int 的指针",true],["box",296,58,169,43,"长度 int",true]],[["text",200,19,"sumPositive 的两个形参",17],["box",105,58,176,43,"指向 int 的指针",false],["box",296,58,169,43,"长度 int",false],["box",105,112,176,37,"data",true,18],["box",296,112,169,37,"4",true,18],["text",200,151,"可访问 a[0] 至 a[3]",16,"accent"]],[["text",200,19,"sumPositive 的两个形参",17],["box",105,58,176,43,"指向 int 的指针",false],["box",296,58,169,43,"长度 int",false],["box",105,112,176,37,"data",false,18],["box",296,112,169,37,"4",false,18],["text",200,151,"可访问 a[0] 至 a[3]",16,"muted"],["box",105,191,176,37,"&data",true,18],["box",296,191,169,37,"4",false,18],["text",200,230,"第一个实参的类型不符",16,"accent"]],[["text",200,19,"sumPositive 的两个形参",17],["box",105,58,176,43,"指向 int 的指针",false],["box",296,58,169,43,"长度 int",false],["box",105,112,176,37,"data",false,18],["box",296,112,169,37,"4",false,18],["text",200,151,"可访问 a[0] 至 a[3]",16,"muted"],["box",105,191,176,37,"&data",false,18],["box",296,191,169,37,"4",false,18],["text",200,230,"第一个实参的类型不符",16,"muted"],["box",105,270,176,37,"data",false,18],["box",296,270,169,37,"40",true,18],["text",200,309,"类型符合，长度太大",16,"accent"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-18-5"><i data-i="list" aria-hidden="true"></i>方括号圈住的是谁</a><a href="#walk-18-6"><i data-i="list" aria-hidden="true"></i>类型配对以后还要核查长度</a></details>
+    <script id="walk-data" type="application/json">[{"id":"18-deep-bump","title":"下标加一，写回的还是原来那一格吗","steps":[["摆好两处存储","下标对象存 1","上面的小格保存下标，下面四格才属于数组。先把每一格的地址按四个字节递增写好。"],["留下旧值","本次用 1","后缀自增会提供旧整数。把 1 抄到另一张纸上，这一份将用来计算元素位置。"],["更新下标对象","下次用 2","取一种便于手算的顺序，把新下标 2 存回去。前一步抄下来的 1 没有变化。"],["从旧下标算地址","4096 + 4 × 1 = 4100","用留下的 1 走到第二格。把地址单独记好，读出这一格的负二。新下标 2 还没有参加本次地址计算。"],["加二写回","4100 存 0，下标为 2","加法得到零。虚线回到刚才选中的同一格，没有第二次求下标。原本第三格也存着零，光看最后读数很容易指错位置。"]],"frames":[[["text",90,18,"下标对象",16],["text",293,18,"留下的旧下标",16],["box",90,55,124,40,"1",true,22],["box",62,207,80,42,"3",false,20],["text",62,247,4096,15,"muted"],["box",154,207,80,42,"−2",false,20],["text",154,247,4100,15,"muted"],["box",246,207,80,42,"0",false,20],["text",246,247,4104,15,"muted"],["box",338,207,80,42,"5",false,20],["text",338,247,4108,15,"muted"]],[["text",90,18,"下标对象",16],["text",293,18,"留下的旧下标",16],["box",90,55,124,40,"1",false,22],["arrow",155,55,227,55,true,false],["box",293,55,126,40,"1",true,22],["box",62,207,80,42,"3",false,20],["text",62,247,4096,15,"muted"],["box",154,207,80,42,"−2",false,20],["text",154,247,4100,15,"muted"],["box",246,207,80,42,"0",false,20],["text",246,247,4104,15,"muted"],["box",338,207,80,42,"5",false,20],["text",338,247,4108,15,"muted"]],[["text",90,18,"下标对象",16],["text",293,18,"留下的旧下标",16],["box",90,55,124,40,"2",true,22],["arrow",155,55,227,55,false,true],["box",293,55,126,40,"1",false,22],["box",62,207,80,42,"3",false,20],["text",62,247,4096,15,"muted"],["box",154,207,80,42,"−2",false,20],["text",154,247,4100,15,"muted"],["box",246,207,80,42,"0",false,20],["text",246,247,4104,15,"muted"],["box",338,207,80,42,"5",false,20],["text",338,247,4108,15,"muted"]],[["text",90,18,"下标对象",16],["text",293,18,"留下的旧下标",16],["box",90,55,124,40,"2",false,22],["arrow",155,55,227,55,false,true],["box",293,55,126,40,"1",false,22],["path","M293 77V89Q293 97 285 97H161Q153 97 153 105V119",true],["text",92,97,"用旧值",15,"teal"],["box",154,140,248,40,"4096 + 4 × 1 = 4100",true,17],["arrow",154,162,154,184,true],["box",62,207,80,42,"3",false,20],["text",62,247,4096,15,"muted"],["box",154,207,80,42,"−2",true,20],["text",154,247,4100,15,"accent"],["box",246,207,80,42,"0",false,20],["text",246,247,4104,15,"muted"],["box",338,207,80,42,"5",false,20],["text",338,247,4108,15,"muted"],["box",269,300,185,42,"从 4100 读 −2",false,17]],[["text",90,18,"下标对象",16],["text",293,18,"留下的旧下标",16],["box",90,55,124,40,"2",false,22],["arrow",155,55,227,55,false,true],["box",293,55,126,40,"1",false,22],["path","M293 77V89Q293 97 285 97H161Q153 97 153 105V119",true],["text",92,97,"用旧值",15,"teal"],["box",154,140,248,40,"4096 + 4 × 1 = 4100",false,17],["arrow",154,162,154,184,true],["box",62,207,80,42,"3",false,20],["text",62,247,4096,15,"muted"],["box",154,207,80,42,"0",true,20],["text",154,247,4100,15,"accent"],["box",246,207,80,42,"0",false,20],["text",246,247,4104,15,"muted"],["box",338,207,80,42,"5",false,20],["text",338,247,4108,15,"muted"],["box",269,300,185,42,"−2 + 2 = 0",true,17],["path","M175 300H130Q122 300 122 292V230",true,true]]]},{"id":"18-deep-convert","title":"先做除法，还是先把整数转成浮点数","steps":[["只给两个整数","输入均为 5 和 2","左边将转换放在整个商的外层。右边把转换放在第一个操作数上。先把两边的输入写成一样。"],["左边先除","整数商为 2","左边两个操作数都是整数。使用有符号整数除法，商向零截断，余下的半个单位没有进入结果。"],["左边再转","得到 2.0","转换收到的只是整数 2，不能从里面恢复一个已经失去的小数部分。"],["右边先统一类型","先得到 5.0 与 2.0","右边显式转换第一个形参。第二个形参也要配合浮点除法，两个操作数各有一次转换。"],["右边再除","两边相差 0.5","右边除法收到两个浮点数。相同的返回类型不能说明内部做了相同的运算。"]],"frames":[[["line",200,8,200,269,false,true],["text",100,19,"after",18],["box",100,57,164,38,"5  和  2",true,18],["text",300,19,"before",18],["box",300,57,164,38,"5  和  2",true,18]],[["line",200,8,200,269,false,true],["text",100,19,"after",18],["box",100,57,164,38,"5  和  2",false,18],["arrow",100,78,100,109,true],["box",100,142,164,60,"sdiv\n整数商 2",true,17],["text",300,19,"before",18],["box",300,57,164,38,"5  和  2",false,18]],[["line",200,8,200,269,false,true],["text",100,19,"after",18],["box",100,57,164,38,"5  和  2",false,18],["arrow",100,78,100,109,false],["box",100,142,164,60,"sdiv\n整数商 2",false,17],["arrow",100,174,100,205,true],["box",100,238,164,60,"sitofp\n2.0",true,17],["text",300,19,"before",18],["box",300,57,164,38,"5  和  2",false,18]],[["line",200,8,200,269,false,true],["text",100,19,"after",18],["box",100,57,164,38,"5  和  2",false,18],["arrow",100,78,100,109,false],["box",100,142,164,60,"sdiv\n整数商 2",false,17],["arrow",100,174,100,205,false],["box",100,238,164,60,"sitofp\n2.0",false,17],["text",300,19,"before",18],["box",300,57,164,38,"5  和  2",false,18],["arrow",300,78,300,109,true],["box",300,142,164,60,"两次 sitofp\n5.0 和 2.0",true,17]],[["line",200,8,200,269,false,true],["text",100,19,"after",18],["box",100,57,164,38,"5  和  2",false,18],["arrow",100,78,100,109,false],["box",100,142,164,60,"sdiv\n整数商 2",false,17],["arrow",100,174,100,205,false],["box",100,238,164,60,"sitofp\n2.0",false,17],["text",300,19,"before",18],["box",300,57,164,38,"5  和  2",false,18],["arrow",300,78,300,109,false],["box",300,142,164,60,"两次 sitofp\n5.0 和 2.0",false,17],["arrow",300,174,300,205,true],["box",300,238,164,60,"fdiv\n2.5",true,17],["box",200,307,315,44,"2.5 − 2.0 = 0.5",true,18]]]},{"id":"18-5","title":"方括号圈住的是谁","steps":[["从名字向外读","int *p[3] 和 int (*q)[3]","两个声明都有星号和长度三。先从名字往外走，p 先遇到方括号，q 先在圆括号内与星号结合。"],["画出 p 的三个槽","p 占 3 × 8 = 24 字节","p 是数组，每个元素都是指向整数的指针。这里算数组自身占用的空间，无须把指针可能指向的整数也算进去。"],["画出 q 指向的一行","q 本身只占 8 字节","q 只存一份指针。设它指向某个二维数组中的一行，那一行另有三个整数，共十二字节。"],["按元素宽度前进","p 加一走 8，q 加一走 12","在有效范围内，p 转换成指向第一个指针元素的指针，q 则指向一整行。加一要按各自所指的单位移动。"]],"frames":[[["text",99,24,"int *p[3]",18],["text",297,24,"int (*q)[3]",18],["line",198,52,198,317,false,true],["dot",98,85,24,"p"],["arrow",98,111,98,149,true],["box",98,176,127,49,"p[3]",true,19],["arrow",98,203,98,247,true],["text",98,270,"三个元素的数组",17,"teal"],["dot",299,85,24,"q"],["arrow",299,111,299,149,true],["box",299,176,127,49,"(*q)",true,19],["arrow",299,203,299,247,true],["text",299,270,"一个指针",17,"teal"]],[["text",99,24,"int *p[3]",18],["text",297,24,"int (*q)[3]",18],["line",198,52,198,317,false,true],["box",98,85,158,45,"指针  8 字节",true],["box",98,145,158,45,"指针  8 字节",true],["box",98,205,158,45,"指针  8 字节",true],["text",98,255,"数组共 24 字节",16]],[["text",99,24,"int *p[3]",18],["text",297,24,"int (*q)[3]",18],["line",198,52,198,317,false,true],["box",98,85,158,45,"指针  8 字节",false],["box",98,145,158,45,"指针  8 字节",false],["box",98,205,158,45,"指针  8 字节",false],["text",98,255,"数组共 24 字节",16],["box",299,85,157,45,"指针  8 字节",true],["arrow",299,110,299,160,true],["text",319,134,"指向",15,"teal","start"],["box",243,185,52,44,"int",false,16],["box",299,185,52,44,"int",false,16],["box",355,185,52,44,"int",false,16],["text",299,255,"一行共 12 字节",16]],[["text",99,24,"int *p[3]",18],["text",297,24,"int (*q)[3]",18],["line",198,52,198,317,false,true],["box",98,85,158,45,"指针  8 字节",false],["box",98,145,158,45,"指针  8 字节",true],["box",98,205,158,45,"指针  8 字节",false],["text",98,255,"数组共 24 字节",16],["box",299,85,157,45,"指针  8 字节",false],["arrow",299,110,299,160,false],["text",319,134,"指向",15,"teal","start"],["box",243,185,52,44,"int",true,16],["box",299,185,52,44,"int",true,16],["box",355,185,52,44,"int",true,16],["text",299,255,"一行共 12 字节",16],["box",98,300,158,43,"p + 1 走 8 字节",true],["box",299,300,173,43,"q + 1 走 12 字节",true]]]},{"id":"18-deep-rows","title":"读第二行第二列，为什么得到两个数","steps":[["从两处起步","4096 和 8192","两个对象分开摆放。为了比较下标的作用，先分别标明它们的起点和一个元素的宽度。"],["先走一项","4108 和 8200","左边跨过三个整数，来到第二行。右边跨过一根八字节的指针，来到第二个表项。"],["右侧打开表项","读出 4096","右边还没有到实际的数字行。从表项里取出的指针指向原数组第零行。左侧不需要做这次额外读取。"],["各跨一个整数","4112 和 4100","列下标都是一，因此都加四。右边把四加在读出的 4096 上。若加在 8200 上，就仍然停留在指针表里。"],["读数核对","21 和 11","到各自算出的地址读取一个整数。调换表里的指针能改变右边的结果，即使原数组一个字节也没有改动。"]],"frames":[[["line",200,10,200,329,false,true],["text",100,18,"连续数组",17],["box",100,58,168,45,"4096，每行 12",true],["text",300,18,"行指针表",17],["box",300,58,168,45,"8192，每项 8",true]],[["line",200,10,200,329,false,true],["text",100,18,"连续数组",17],["box",100,58,168,45,"4096，每行 12",false],["arrow",100,82,100,99,true],["box",100,119,168,36,"4096 + 12 = 4108",true],["text",300,18,"行指针表",17],["box",300,58,168,45,"8192，每项 8",false],["arrow",300,82,300,99,true],["box",300,119,168,36,"8192 + 8 = 8200",true]],[["line",200,10,200,329,false,true],["text",100,18,"连续数组",17],["box",100,58,168,45,"4096，每行 12",false],["arrow",100,82,100,99,false],["box",100,119,168,36,"4096 + 12 = 4108",false],["arrow",100,139,100,156,false,true],["box",100,179,168,42,"行首仍为 4108",false],["text",300,18,"行指针表",17],["box",300,58,168,45,"8192，每项 8",false],["arrow",300,82,300,99,false],["box",300,119,168,36,"8192 + 8 = 8200",false],["arrow",300,139,300,156,true,false],["box",300,179,168,42,"读指针得 4096",true]],[["line",200,10,200,329,false,true],["text",100,18,"连续数组",17],["box",100,58,168,45,"4096，每行 12",false],["arrow",100,82,100,99,false],["box",100,119,168,36,"4096 + 12 = 4108",false],["arrow",100,139,100,156,false,true],["box",100,179,168,42,"行首仍为 4108",false],["arrow",100,202,100,219,true],["box",100,240,168,37,"4108 + 4 = 4112",true],["text",300,18,"行指针表",17],["box",300,58,168,45,"8192，每项 8",false],["arrow",300,82,300,99,false],["box",300,119,168,36,"8192 + 8 = 8200",false],["arrow",300,139,300,156,false,false],["box",300,179,168,42,"读指针得 4096",false],["arrow",300,202,300,219,true],["box",300,240,168,37,"4096 + 4 = 4100",true]],[["line",200,10,200,329,false,true],["text",100,18,"连续数组",17],["box",100,58,168,45,"4096，每行 12",false],["arrow",100,82,100,99,false],["box",100,119,168,36,"4096 + 12 = 4108",false],["arrow",100,139,100,156,false,true],["box",100,179,168,42,"行首仍为 4108",false],["arrow",100,202,100,219,false],["box",100,240,168,37,"4108 + 4 = 4112",false],["arrow",100,260,100,278,true],["box",100,301,110,41,"读得 21",true,18],["text",300,18,"行指针表",17],["box",300,58,168,45,"8192，每项 8",false],["arrow",300,82,300,99,false],["box",300,119,168,36,"8192 + 8 = 8200",false],["arrow",300,139,300,156,false,false],["box",300,179,168,42,"读指针得 4096",false],["arrow",300,202,300,219,false],["box",300,240,168,37,"4096 + 4 = 4100",false],["arrow",300,260,300,278,true],["box",300,301,110,41,"读得 11",true,18]]]},{"id":"18-deep-fill","title":"同一条记录，为什么一边能填完，另一边会绕回来","steps":[["同一个起点","α = P(β)","两边都要求 α 是指针，指向什么还没有确定。先把这一条记在两张纸的顶上。"],["第二式分开","左边给 I，右边给 α","左边直接规定 β 是整数。右边让 β 与 α 相等。只看单独这一条，尚未见到矛盾。"],["替换现有的 α","右边得到 β = P(β)","把记录中的 P(β) 填入所有待处理的 α。左边第二式没有 α，所以保持原样。右边却让一个类型出现在它自己的内部。"],["回填旧记录","左边得到 α = P(I)","左边登记 β 为 I 后，回头把旧记录里的 β 也换掉。右边先别登记新替换，数数候选树有多少个节点。"],["分别核对","左边满足两式，右边无有限解","左边代回原式，两边能够对齐。右边若给 β 填一棵有 k 个节点的树，P 还要再包一层，永远会多一个节点。"]],"frames":[[["box",200,28,204,40,"α ↦ P(β)",true,20]],[["box",200,28,204,40,"α ↦ P(β)",false,20],["path","M156 50V58q0 8 -8 8H108q-8 0 -8 8V81",true],["box",100,104,170,42,"β = I",true,19],["path","M244 50V58q0 8 8 8H292q8 0 8 8V81",true],["box",300,104,170,42,"β = α",true,19],["line",200,85,200,316,false,true]],[["box",200,28,204,40,"α ↦ P(β)",false,20],["path","M156 50V58q0 8 -8 8H108q-8 0 -8 8V81",false],["box",100,104,170,42,"β = I",false,19],["arrow",100,127,100,151,true],["box",100,174,170,42,"β = I",false,19],["path","M244 50V58q0 8 8 8H292q8 0 8 8V81",false],["box",300,104,170,42,"β = α",false,19],["arrow",300,127,300,151,true],["box",300,174,170,42,"β = P(β)",true,19],["line",200,85,200,316,false,true]],[["box",200,28,204,40,"α ↦ P(β)",false,20],["path","M156 50V58q0 8 -8 8H108q-8 0 -8 8V81",false],["box",100,104,170,42,"β = I",false,19],["arrow",100,127,100,151,false],["box",100,174,170,42,"β = I",false,19],["arrow",100,197,100,219,true,false],["box",100,241,170,40,"α ↦ P(I)",true,18],["path","M244 50V58q0 8 8 8H292q8 0 8 8V81",false],["box",300,104,170,42,"β = α",false,19],["arrow",300,127,300,151,false],["box",300,174,170,42,"β = P(β)",false,19],["arrow",300,197,300,219,true,true],["box",300,241,170,40,"k 与 k + 1",false,18],["line",200,85,200,316,false,true]],[["box",200,28,204,40,"α ↦ P(β)",false,20],["path","M156 50V58q0 8 -8 8H108q-8 0 -8 8V81",false],["box",100,104,170,42,"β = I",false,19],["arrow",100,127,100,151,false],["box",100,174,170,42,"β = I",false,19],["arrow",100,197,100,219,false,false],["box",100,241,170,40,"α ↦ P(I)",false,18],["text",100,302,"满足两条等式",18,"teal"],["path","M244 50V58q0 8 8 8H292q8 0 8 8V81",false],["box",300,104,170,42,"β = α",false,19],["arrow",300,127,300,151,false],["box",300,174,170,42,"β = P(β)",false,19],["arrow",300,197,300,219,false,true],["box",300,241,170,40,"k 与 k + 1",false,18],["text",300,302,"无有限解",18,"accent"],["line",200,85,200,316,false,true]]]},{"id":"18-6","title":"类型配对以后还要核查长度","steps":[["读函数签名","第一个参数要求 int *","数组形式的形参在这个位置调整成指针。第二个参数是整数，告诉函数准备处理多少个元素。"],["传入数组名","data 和 4 都符合","这里的 data 会转换为指向首元素的指针。长度 4 与可供访问的四个整数相符，正常下标是零到三。"],["换成整个数组的地址","&data 的类型不匹配","这次拿到的是指向四整数数组的指针。即使地址数值看起来相同，它所指的单位也和形参要求的不同。"],["只把四改成四十","类型符合，范围不足","40 仍是一个 int，两个参数的类型都能对上。数组却只有四项，若继续扫描，到下标 4 就已超出范围。"]],"frames":[[["text",200,19,"sumPositive 的两个形参",17],["box",105,58,176,43,"指向 int 的指针",true],["box",296,58,169,43,"长度 int",true]],[["text",200,19,"sumPositive 的两个形参",17],["box",105,58,176,43,"指向 int 的指针",false],["box",296,58,169,43,"长度 int",false],["box",105,112,176,37,"data",true,18],["box",296,112,169,37,"4",true,18],["text",200,151,"可访问 a[0] 至 a[3]",16,"accent"]],[["text",200,19,"sumPositive 的两个形参",17],["box",105,58,176,43,"指向 int 的指针",false],["box",296,58,169,43,"长度 int",false],["box",105,112,176,37,"data",false,18],["box",296,112,169,37,"4",false,18],["text",200,151,"可访问 a[0] 至 a[3]",16,"muted"],["box",105,191,176,37,"&data",true,18],["box",296,191,169,37,"4",false,18],["text",200,230,"第一个实参的类型不符",16,"accent"]],[["text",200,19,"sumPositive 的两个形参",17],["box",105,58,176,43,"指向 int 的指针",false],["box",296,58,169,43,"长度 int",false],["box",105,112,176,37,"data",false,18],["box",296,112,169,37,"4",false,18],["text",200,151,"可访问 a[0] 至 a[3]",16,"muted"],["box",105,191,176,37,"&data",false,18],["box",296,191,169,37,"4",false,18],["text",200,230,"第一个实参的类型不符",16,"muted"],["box",105,270,176,37,"data",false,18],["box",296,270,169,37,"40",true,18],["text",200,309,"类型符合，长度太大",16,"accent"]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-18-deep-bump"><i data-i="list" aria-hidden="true"></i>下标加一，写回的还是原来那一格吗</a><a href="#walk-18-deep-convert"><i data-i="list" aria-hidden="true"></i>先做除法，还是先把整数转成浮点数</a><a href="#walk-18-5"><i data-i="list" aria-hidden="true"></i>方括号圈住的是谁</a><a href="#walk-18-deep-rows"><i data-i="list" aria-hidden="true"></i>读第二行第二列，为什么得到两个数</a><a href="#walk-18-deep-fill"><i data-i="list" aria-hidden="true"></i>同一条记录，为什么一边能填完，另一边会绕回来</a><a href="#walk-18-6"><i data-i="list" aria-hidden="true"></i>类型配对以后还要核查长度</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">18.1 一个表达式需要回答的两个问题</a><a href="#s2" class="">18.2 把主例沿树检查到底</a><a href="#s3" class="">18.3 类型合法与运行条件</a><a href="#s4" class="">18.4 转换会改变哪种计算</a><a href="#s5" class="">18.5 组合类型、名字与推断</a><a href="#s6" class="">18.6 检查一次调用</a><a href="#s7" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>把主例里的一行改成 <code>a[i] = sum;</code>，仍是一条可以通过类型检查的 C 语句，作用却从累加变成了写数组。再改成 <code>a[i] + 1 = sum;</code>，左边虽然也能算出一个整数，却没有一个可写回的整数对象。只给每个表达式贴上“int”或“指针”的标签，为什么还不够？</p>
+<p>沿着<a href="15.html">第 15 章的树</a>做一个小实验。手边摆一个装着 3 的抽屉，在它上面贴 <code>sum</code>。有人说“把 8 放进 sum”，你会去找抽屉。有人说“把 sum 加 5”，你会把里面的数拿出来算。现在递给你一张写着“3 加 5 等于 8”的纸，要求把 6 写回“3 加 5”。原来的抽屉还在，算式本身却没有给出另一个可以拉开的抽屉。</p>
+<p>在<a href="17.html">第 17 章</a>我们已经能找对声明。这一章再追问一次使用究竟需要什么。初读可以先做两个动作。在每个名字下面写“对象”或“取值”，在每个运算旁边写出操作数最终按什么类型参加计算。遇到读不下去的规则，就拿数值 3 和地址 4100 分别代进去。能说出哪一个数应该送给哪条指令，符号就有了着落。</p>
 </section>
 <section id="s1" data-label="18.1 一个表达式需要回答的两个问题"><h2>18.1 一个表达式需要回答的两个问题</h2>
 <p>先限制在普通非 volatile 的 C 整数和指针上。前端要知道表达式有什么<strong>类型</strong>，还要知道这次使用提供的是对象的位置，还是计算出来的值。可以用两种判断分别记录。</p>
@@ -39,6 +41,99 @@
 <p>可以把这两个判断当成有待补全的两句话。先翻<a href="17.html">第 17 章的符号表</a>，把“当前环境”换成“在 sum 已经声明为 int 的这一小段程序里”。再把 e 换成 sum，把类型换成 int。第一句说我们已经找到了存放这个整数的对象。若调用者还要问里面有几，才须按第二句提供一个实际的整数值。</p>
 <p>假定这个对象目前保存 3。写 <code>sum = 8;</code> 时，即使事先不知道 3，也能完成写入。写 <code>sum = sum + 5;</code> 时，只找到对象仍然差一步，加法用的是读出的 3。两行最后都能留下 8，右侧对旧值的要求却不同。<a href="27.html">第 27 章判断一个旧值是否仍有用</a>时，就要分辨它在被覆盖之前到底有没有被读过。</p>
 <p><code>sum</code> 单独出现时可以指定它自己的对象。在 <code>sum + 1</code> 中必须读出旧值，再构造新的整数结果。把这次计算的结果放在赋值左边，已经没有哪个对象可供写回。另一个有用的对照是 <code>&amp;sum</code>。取地址需要的是对象位置，若在看见名字时就无条件读值，也会丢掉运算所需的信息。</p>
+<h3>一行类型判断怎样从左读到右</h3>
+<p>把纸分成两栏。左栏放静态环境，写 <code>sum → 局部声明 d，类型 int</code>。右栏画运行时的对象，在 d 对应的格子里写 3。执行一次赋值把 3 擦成 8，左栏需要动笔吗？不用。再把内层同名声明放进左栏，右栏外层的那个 8 会因此消失吗？也不会。分清这两栏，就能避免把“查到声明”误解为“编译时已经知道读数”。</p>
+<p>把 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi><mo>⊢</mo><mi>e</mi><mo>:</mo><mi mathvariant="normal">Loc</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Gamma\vdash e:\operatorname{Loc}(\tau)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">Γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊢</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">Loc</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="mclose">)</span></span></span></span> 按从左到右的次序拆开。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>写法</th>
+<th>在解释什么</th>
+<th>代入 <code>sum</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Γ</mi></mrow><annotation encoding="application/x-tex">\Gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Γ</span></span></span></span>，读 gamma</td>
+<td>当前位置可用的声明与类型信息</td>
+<td>这次使用绑定到 d，d 的类型为 int</td>
+</tr>
+<tr>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>⊢</mo></mrow><annotation encoding="application/x-tex">\vdash</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mrel">⊢</span></span></span></span></td>
+<td>根据左边的信息和本章的规则，可以推出右边的判断</td>
+<td>此处不执行程序</td>
+</tr>
+<tr>
+<td>e</td>
+<td>要检查的那一小棵表达式树</td>
+<td>一个变量名</td>
+</tr>
+<tr>
+<td>冒号右边的 Loc</td>
+<td>能指明一处对象</td>
+<td>可以继续问它能否写入</td>
+</tr>
+<tr>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi></mrow><annotation encoding="application/x-tex">\tau</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span></span></span></span>，读 tau</td>
+<td>等待填入的对象类型</td>
+<td>这里填 int</td>
+</tr>
+</tbody>
+</table></div>
+<p>为了限定规则的适用范围，下面先只处理已声明的普通变量、整型常量、整数相加和简单赋值。对象都已初始化，讨论到取地址时假定对象确实可以取地址。先给对象类型 int 起个短名 I。把只在使用处补上的取值动作叫 <code>Read</code>。</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">Γ</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><mi>I</mi></mrow><mrow><mi mathvariant="normal">Γ</mi><mo>⊢</mo><mi mathvariant="normal">Name</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo>:</mo><mi mathvariant="normal">Loc</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>I</mi><mo stretchy="false">)</mo></mrow></mfrac><mspace width="2em"/><mfrac><mrow><mi mathvariant="normal">Γ</mi><mo>⊢</mo><mi>e</mi><mo>:</mo><mi mathvariant="normal">Loc</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>I</mi><mo stretchy="false">)</mo></mrow><mrow><mi mathvariant="normal">Γ</mi><mo>⊢</mo><mi mathvariant="normal">Read</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>e</mi><mo stretchy="false">)</mo><mo>:</mo><mi mathvariant="normal">Val</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>I</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{\Gamma(d)=I}{\Gamma\vdash\operatorname{Name}(d):\operatorname{Loc}(I)}
+\qquad
+\frac{\Gamma\vdash e:\operatorname{Loc}(I)}
+{\Gamma\vdash\operatorname{Read}(e):\operatorname{Val}(I)}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">Γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊢</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mop"><span class="mord mathrm">Name</span></span><span class="mopen">(</span><span class="mord mathnormal">d</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mop"><span class="mord mathrm">Loc</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">Γ</span><span class="mopen">(</span><span class="mord mathnormal">d</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">Γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊢</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mop"><span class="mord mathrm">Read</span></span><span class="mopen">(</span><span class="mord mathnormal">e</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mop"><span class="mord mathrm">Val</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">Γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊢</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mop"><span class="mord mathrm">Loc</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+<p>第一条读成“查到 d 是一个 int 变量，名字便指定了一个 int 对象”。第二条的前提恰好是第一条的结论。两条接起来，才能得到参与加法的那个整数。若父节点需要写入目标，就停在第一条后面。横线读作“上面条件都满足，便能在下面写出结论”。看不见横线以上的证据，就回到树的孩子中去找。</p>
+<h3>三道门，分别在哪里关上</h3>
+<p>设有 <code>int x = 3; const int c = 4;</code>。试给下表前三个左侧都附上 <code>= 8</code>。检查时先找声明，再问能否指定对象，最后看能否经这条途径修改对象。为便于比较，把检查右侧的步骤暂时放到一边。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>左侧</th>
+<th>名字找到了吗</th>
+<th>指定对象吗</th>
+<th>可经此处修改吗</th>
+<th>最早可以解释的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x</code></td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+<td>可以写入</td>
+</tr>
+<tr>
+<td><code>c</code></td>
+<td>是</td>
+<td>是</td>
+<td>否</td>
+<td>经 const 限定的左值不能写</td>
+</tr>
+<tr>
+<td><code>x + 0</code></td>
+<td>是</td>
+<td>否</td>
+<td>无须再问</td>
+<td>加法提供了计算结果</td>
+</tr>
+<tr>
+<td><code>y</code>，未声明</td>
+<td>否</td>
+<td>未能判定</td>
+<td>未能判定</td>
+<td>先处理找不到名字的问题</td>
+</tr>
+</tbody>
+</table></div>
+<p>第三行很能迷惑人。<code>x + 0</code> 的整数值与 x 相等，编译器甚至可能消去这次加法。若先把它随手改成 x，再做赋值检查，原先缺少写入位置的表达式就被错误地放行了。又如 <code>(x)</code> 外面只加了括号，在本例仍能指定原来的对象。这是<a href="15.html">第 15 章</a>问“哪一层可以省去”时多出来的一项判据。</p>
+<p>第二行还有一个容易颠倒的细节。<code>const int *p</code> 限制经 p 改写所指元素。若 p 指向普通变量 x，别处仍能通过 x 合法改变它。反过来，<code>int *const p = &amp;x</code> 限制的是 p 这一个指针对象。它不能改指向 c 或其他对象，<code>*p = 8</code> 却仍能把 8 放进 x。想核对第一种情况，可以把下面这行单独交给 Clang。</p>
+<div class="listing"><div><span>示例</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;%s\n&#x27;</span> <span class="hljs-string">&#x27;void put(const int *p) { *p = 7; }&#x27;</span> |
+  clang -std=c11 -fsyntax-only -x c -</code></pre></div>
+<p>Clang 18.1.8 把主标记放在第 1 行第 29 列的等号，并给出 <code>read-only variable is not assignable</code>。顺着提示回到等号左子树，查到 <code>*p</code> 指定的对象带有 const 限定。单看下面那一串 7 的类型解释不了诊断。</p>
 </section>
 <section id="s2" data-label="18.2 把主例沿树检查到底"><h2>18.2 把主例沿树检查到底</h2>
 <p>函数原型 <code>int sumPositive(int a[], int n)</code> 在参数位置把 a 调整为指向 int 的指针。它并不在每次调用时复制一整个数组。下面用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi></mrow><annotation encoding="application/x-tex">I</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span></span></span></span> 表示 int，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>I</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(I)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mclose">)</span></span></span></span> 表示指向 int 的指针。由第 17 章的绑定得到</p>
@@ -113,10 +208,102 @@
 <p>现在把 <code>a[i]</code> 移到赋值左边。基址 a 和 i 依旧要读，最外层那次读取元素的 Read 却应去掉。这个局部变化就是先做类型和使用方式分析的收益。对于 <code>++i</code>，既要取得可修改对象，又要读旧值并写回加一后的值。若把更复杂的左值表达式机械地复制两遍，可能重复执行其中的副作用。</p>
 <p>把两种语境放到一起看。沿上半图先把下标算到元素位置，再根据下面的分支检查，哪一种用途还需要这个位置里原先保存的整数？</p>
 <p><button id="fig-25" class="plate" type="button" data-zoom aria-label="放大插图 · 读取 a 与 i 得到数组元素的位置。用它作赋值目标可直接写入，用它做加法还要取出旧值。"><img width="880" height="476" src="assets/images/18-location.svg" alt="读取 a 与 i 得到数组元素的位置。用它作赋值目标可直接写入，用它做加法还要取出旧值。"><span><b>图 127</b>下标表达式作目标与作操作数的区别<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<h3>用两次提问补全一棵赋值树</h3>
+<p>回到 <code>sum = sum + a[i];</code>。先从根往下，给每个孩子发一张纸条，写明它的父亲需要什么。回程时再从叶子往上交答案。这就是<a href="16.html">第 16 章</a>的两种方向。向下传的是用途，向上交的是类型和已经补好转换的子树。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>走到的节点</th>
+<th>从父亲领到什么任务</th>
+<th>又发出什么任务</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Assign</code></td>
+<td>完成这条语句</td>
+<td>左边指定可写位置，右边提供可转换的值</td>
+</tr>
+<tr>
+<td>左侧 <code>sum</code></td>
+<td>指定位置</td>
+<td>找声明，保留对象</td>
+</tr>
+<tr>
+<td><code>Add</code></td>
+<td>提供结果值</td>
+<td>两个孩子都要给出参与运算的值</td>
+</tr>
+<tr>
+<td>右侧 <code>sum</code></td>
+<td>提供值</td>
+<td>找到对象，再取出原值</td>
+</tr>
+<tr>
+<td><code>Index</code></td>
+<td>提供值</td>
+<td>先要基址和下标的值，得到位置后还要读一次</td>
+</tr>
+<tr>
+<td><code>a</code>、<code>i</code></td>
+<td>各自提供值</td>
+<td>各自查声明，再读取</td>
+</tr>
+</tbody>
+</table></div>
+<p>从最后一行往回走。a 给出指针，i 给出整数，<code>Index</code> 的规则得到 <code>Loc(I)</code>。它的纸条说要值，于是补成 <code>Read(Index(...))</code>。另一个加数也给了 <code>Val(I)</code>，两者相加依旧是 <code>Val(I)</code>。根的左边交来 <code>Loc(I)</code>，限定和类型都允许，写回才成立。C 的简单赋值表达式有值，却不能把赋值本身再当作可修改左值。因此在这个例子里可以写 <code>x = (sum = 8)</code>，不能写 <code>(sum = 8) = x</code>。</p>
+<p>现在只改一个父节点。取 <code>&amp;a[i]</code>，沿同一条路径仍须读出基址和下标。算出元素位置时，父亲要的是地址，可以停下来。取 <code>sizeof a[i]</code> 时还要再分一次情况。这里元素是普通 int，类型固定，整个操作数都不求值。在作用域内已经正确声明变量的前提下，<code>sizeof a[i++]</code> 可以回答大小，i 的运行值保持不变。变长数组类型会引出额外规则，不在这次练习里。这个例子也说明，类型检查访问一棵子树，并不保证程序运行时也会访问相应的内存。</p>
+<h3>为什么复合赋值要记住一次地址</h3>
+<p>把<a href="examples/types.c">随书实验</a>里的 <code>bump</code> 抄下来。a 指向四个整数 <code>{3,-2,0,5}</code>，slot 指向一处独立的 int 对象，其中保存 1。这里没有别的表达式同时改动这些对象。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">void</span> <span class="hljs-title function_">bump</span><span class="hljs-params">(<span class="hljs-type">int</span> *a, <span class="hljs-type">int</span> *slot)</span> {
+    a[(*slot)++] += <span class="hljs-number">2</span>;
+}</code></pre></div>
+<p>先看最里面。<code>*slot</code> 指定一个保存下标的对象。圆括号让后缀 <code>++</code> 作用在这个对象上。它产生旧值 1，同时那一格要更新成 2。若漏掉圆括号，<code>*slot++</code> 会先按后缀结合成 <code>*(slot++)</code>，改动的就是局部指针 slot。把两棵树画出来，检查自增节点的唯一孩子，差别一眼就能看见。</p>
+<p>再看外面。按纸上机器每项四字节，数组首地址为 4096。旧值 1 用作下标，选中的位置为 4096 加 4，得到 4100。记住这个位置。先从它读出 −2，再加 2 得 0，最后把 0 放回同一个位置。整句结束时，下标对象为 2，数组是 <code>{3,0,0,5}</code>。这里为了手算列出一种次序，要求核对的是使用旧下标、更新一次、读写同一元素这三件事。</p>
+<p>如果把 <code>L += 2</code> 一律改写成 <code>L = L + 2</code>，再把 L 原样复制成带有自增的下标，两个子表达式都会改同一个下标对象。这个 C 表达式缺少两次改动间要求的定序，行为未定义。不能列两种先后次序再选一个当作错误程序的固定输出。若只想演示“多求一次位置错在哪里”，可以另写几条彼此分开的语句，给它们明确的次序。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> old = a[(*slot)++];
+<span class="hljs-type">int</span> *dst = &amp;a[(*slot)++];
+*dst = old + <span class="hljs-number">2</span>;</code></pre></div>
+<p>从相同初值重新开始。第一行读下标 1，old 为 −2，随后下标变 2。第二行得到下标 2 的地址，随后下标变 3。第三行把 0 写进原本就是 0 的第三格。数组表面看去完全没动，第二格仍为 −2。检查下标对象还能多找到一条证据，它已经前进两次。</p>
+<div class="walk" id="walk-18-deep-bump">
+<h3>下标加一，写回的还是原来那一格吗</h3>
+<p>把数组首地址写成 4096，让下标对象单独占一格。先用手指压住旧下标，再去改下标对象。两只手最终应该指在不同的地方。</p>
+<p><button id="map-18-deep-bump" class="plate" type="button" data-zoom aria-label="放大插图 · 下标加一，写回的还是原来那一格吗"><img width="760" height="404" src="assets/images/18-walk-deep-bump.svg" alt="下标加一，写回的还是原来那一格吗"><span><b>图 128</b>下标加一，写回的还是原来那一格吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="18-deep-bump"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-18-deep-bump">收起讲解</button></div><ol id="notes-18-deep-bump">
+<li><strong>摆好两处存储</strong>　上面的小格保存下标，下面四格才属于数组。先把每一格的地址按四个字节递增写好。</li>
+<li><strong>留下旧值</strong>　后缀自增会提供旧整数。把 1 抄到另一张纸上，这一份将用来计算元素位置。</li>
+<li><strong>更新下标对象</strong>　取一种便于手算的顺序，把新下标 2 存回去。前一步抄下来的 1 没有变化。</li>
+<li><strong>从旧下标算地址</strong>　用留下的 1 走到第二格。把地址单独记好，读出这一格的负二。新下标 2 还没有参加本次地址计算。</li>
+<li><strong>加二写回</strong>　加法得到零。虚线回到刚才选中的同一格，没有第二次求下标。原本第三格也存着零，光看最后读数很容易指错位置。</li>
+</ol>
+</div>
+<h3>在真正的树上找找那次读取</h3>
+<p>在含有 <code>examples</code> 的目录运行下面的命令。查找 <code>read_at</code> 和 <code>write_at</code> 两个函数，只比较里面各自的 <code>ArraySubscriptExpr</code>。第一次看时可以完全忽略行首的十六进制内部编号。</p>
+<div class="listing"><div><span>示例</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang -std=c11 -Xclang -ast-dump -fsyntax-only examples/types.c</code></pre></div>
+<p>在 Clang 18.1.8 的输出中，读函数的下标节点标为 <code>'const int' lvalue</code>。它的父节点是 <code>ImplicitCastExpr</code>，带有 <code>LValueToRValue</code>，再往上才到返回语句。写函数的下标节点标为 <code>'int' lvalue</code>，上面直接接赋值运算。分别往下看，两个下标节点里面都能找到 a 和 i 各自的 <code>LValueToRValue</code>。若只搜索全文里有没有这个英文串，连读写之分都看不出来。需要问它包住的是基址、下标，还是整次元素访问。</p>
+<p>为使后面的对照容易复查，把七个短函数一起编译成 IR。选定 AArch64 Linux，关闭默认的 <code>optnone</code> 标记，便能只请 <code>mem2reg</code> 把符合条件的本地栈槽提升成值，减少形参反复存回再取出的干扰。<code>verify</code> 检查 IR 的结构。尚未学到提升算法的读者可以直接打开<a href="examples/aarch64/types.ll">保存的完整输出</a>。实验采用 LLVM 18.1.8，重建时让同版的 <code>clang</code> 和 <code>opt</code> 出现在命令搜索路径中。</p>
+<div class="listing"><div><span>示例</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang -target aarch64-unknown-linux-gnu -ffreestanding -std=c11 \
+  -O0 -Xclang -disable-O0-optnone -S -emit-llvm examples/types.c -o raw.ll
+opt -S -passes=mem2reg,verify &lt; raw.ll &gt; types.ll</code></pre></div>
+<p>先在 <code>read_at</code> 里用铅笔把 <code>%0</code> 换成 a，把 <code>%1</code> 换成 i。<code>sext</code> 把有符号下标扩展到目标的索引位宽。<code>getelementptr</code> 根据基址和元素类型算出目标元素的地址。最后一行才去该处读。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%3</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">sext</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%1</span> <span class="hljs-keyword">to</span> <span class="hljs-type">i64</span>
+<span class="hljs-variable">%4</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">getelementptr</span> <span class="hljs-keyword">inbounds</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%0</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i64</span> <span class="hljs-variable">%3</span>
+<span class="hljs-variable">%5</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">load</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%4</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span></code></pre></div>
+<p>翻到 <code>write_at</code>，它额外接收值 <code>%2</code>。本地编号重新分配，不能把两个函数的 <code>%4</code> 看作同一份东西。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%4</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">sext</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%1</span> <span class="hljs-keyword">to</span> <span class="hljs-type">i64</span>
+<span class="hljs-variable">%5</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">getelementptr</span> <span class="hljs-keyword">inbounds</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%0</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i64</span> <span class="hljs-variable">%4</span>
+<span class="hljs-keyword">store</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%2</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%5</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span></code></pre></div>
+<p>再自己查一次 <code>bump</code>。第一条 <code>load</code> 读出的 <code>%3</code> 有两个去处，一路加一，随后存回 <code>%1</code> 所指的下标对象。另一路未经加一就交给 <code>sext</code>。由后一路算出的 <code>%6</code> 同时出现在取旧元素的 <code>load</code> 和写新元素的 <code>store</code> 中。只要对上这两个使用点，就能看出编译器怎样保留了“位置只求一次”的约束。</p>
 </section>
 <section id="s3" data-label="18.3 类型合法与运行条件"><h2>18.3 类型合法与运行条件</h2>
 <p>取 <code>n=4</code>、i 为 4，<code>a[i]</code> 照样能推导出元素类型为 int。但主例只有 4 个元素，合法下标到 3 为止。类型规则没有证明边界。可以结合循环得到更强的结论。初始化给 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">i=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>，条件成功给 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&lt;</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">i\lt n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6986em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>，循环体不改 i，每轮结束只加一。若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">T</mi><mi mathvariant="normal">_</mi><mi mathvariant="normal">M</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">X</mi></mrow></mrow><annotation encoding="application/x-tex">0\le n\le\mathrm{INT\_MAX}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9933em;vertical-align:-0.31em;"></span><span class="mord"><span class="mord mathrm">INT_MAX</span></span></span></span></span>，最后一次进入时 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>≤</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i\le n-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7955em;vertical-align:-0.136em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>，因此加一后的值仍能表示。条件失败时不做数组读取。再用调用方提供的数组长度及有效性前提，才足以支撑这段访问。</p>
 <p>同样，两个 int 相加仍是 int，不保证数学和可表示。主例约定所有正数之和至多为 INT_MAX，每一步只是增加某个正数，任何部分和都介于零和最终结果之间，所以每次加法都不溢出。这两个证明一条来自控制路径，另一条来自数值单调性。它们没有自动包含在“类型检查通过”里。</p>
+<h3>在纸上跑一次检查器，能保证多少</h3>
+<p>现在可以把前两节连成一个小算法。只看没有共享的表达式树，叶子只含已绑定的普通变量和小整数字面量。运算只取整数加法、下标与简单赋值。先把孩子按照父亲要求的用途检查完，再检查本层前提。某个前提失败时，把这一层需要的条件和孩子交来的实际结果一起留下。例如“加法的结果只提供值，赋值左侧需要可修改对象”。这样错误消息才知道该标哪一段。</p>
+<p>不妨用树的高度来检验算法。叶子没有孩子，变量从绑定读到声明类型，字面量直接给值。现在假定所有更矮的子树都能给出合法的判断或指出缺少的前提。处理下标时，两个孩子已经交出判断。若一个能提供合适的指针值、另一个能提供所需的整数，按规则恰好能组成元素的位置。用作值时再补一次读取。处理加法和赋值时同样逐条核对本章小语言的要求。父节点接受的每一步都有规则可以解释。反方向看，在这里列出的形状和固定用途下，凡能用这些规则推出的判断，算法也有相应分支可以走。这个结论只针对刚才列出的子集。</p>
+<p>把“有类型判断”换成“运行一定成功”，归纳在哪一步断掉？走到下标时，两个孩子的判断里都没有实际数组长度。<code>i = 4</code> 时每条类型前提仍可能满足，拿它们推不出下标一定小于 4。到加法那一步，同样缺少取值范围。若要证明循环体有定义，须另把上面的控制流和数值证据交进来。</p>
+<p>设树上有 N 个节点，从根到最深叶子共有 H 个节点。声明已经绑定，基本类型可用固定编号比较，每个节点只访问一次，每条边至多要求插入常数个转换。这样检查用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(N)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mclose">)</span></span></span></span> 时间，递归中同时保留的调用记录至多 H 份，额外栈空间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>H</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(H)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="mclose">)</span></span></span></span>。若另存全部判断和新树，仍要预留 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(N)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mclose">)</span></span></span></span> 空间。把一串加法的树画得一直向左倾斜，就能让 H 接近 N。</p>
+<p>回看<a href="15.html">第 15 章的共享节点</a>。两处 <code>sum</code> 可以指向同一个结构，但一次是写入目标，一次要读旧值。若给共享节点只留一个“已经读成值”的标记，再处理赋值左边，会错误地抹掉对象位置。可以在共享节点记录它原来能提供的类型，把根据用途插入的转换放在每一处使用的边上。若要缓存带上下文的检查结果，还须把用途和有关的环境信息计入缓存条件。</p>
 </section>
 <section id="s4" data-label="18.4 转换会改变哪种计算"><h2>18.4 转换会改变哪种计算</h2>
 <p>看三段独立的 C 表达式，先假定操作数符合相应取值条件。</p>
@@ -126,13 +313,119 @@
 <p>第一行除法的两个操作数都是 int，先在整数域得到 2，赋给 double 时才变成 2.0。第二行一个操作数为 double，另一个先转成 double，得到 2.5。最终目标相同，内部运算的类型却不同。生成中间表示前，最好把这种隐式转换落在正确的子树边上。</p>
 <p>用显式转换给这个差异做一次定位。写 <code>(double)(5 / 2)</code>，括号里面先求出了整数商，变成浮点数时，余下的半个单位已经丢失。写 <code>(double)5 / 2</code>，转换先作用在 5 上，另一个操作数也会在除法前转换。这次才保留了小数部分。检查一棵带类型的树时，除了看根部写着什么类型，还要看转换节点夹在运算的上面还是下面。</p>
 <p>把赋值语句拆成两层，分别找出发生浮点转换的那一步。左边真正被转换的已经是商，右边被转换的仍是被除数。</p>
-<p><button id="fig-26" class="plate" type="button" data-zoom aria-label="放大插图 · 5 除以 2 先做整数除法再转换得到 2.0，5 除以 2.0 先转换再做浮点除法得到 2.5。"><img width="880" height="438" src="assets/images/18-division.svg" alt="5 除以 2 先做整数除法再转换得到 2.0，5 除以 2.0 先转换再做浮点除法得到 2.5。"><span><b>图 128</b>类型转换发生在除法之前还是之后<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-26" class="plate" type="button" data-zoom aria-label="放大插图 · 5 除以 2 先做整数除法再转换得到 2.0，5 除以 2.0 先转换再做浮点除法得到 2.5。"><img width="880" height="438" src="assets/images/18-division.svg" alt="5 除以 2 先做整数除法再转换得到 2.0，5 除以 2.0 先转换再做浮点除法得到 2.5。"><span><b>图 129</b>类型转换发生在除法之前还是之后<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>第三行更隐蔽。这里的有符号 int 与 unsigned int 同等级，通常算术转换将左边转成 unsigned int。若该类型为 32 位，−1 转成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>32</mn></msup><mo>−</mo><mn>1</mn><mo>=</mo><mn>4294967295</mn></mrow><annotation encoding="application/x-tex">2^{32}-1=4294967295</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">32</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4294967295</span></span></span></span>，同 1 作无符号比较，结果是 0。把转换挪到比较之后，结果就会改变。更宽的目标类型也未必保留所有值，例如按常用 IEEE 754 二进制单精度、舍入到最近且同距取偶时，整数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>24</mn></msup><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^{24}+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 变成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>24</mn></msup></mrow><annotation encoding="application/x-tex">2^{24}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">24</span></span></span></span></span></span></span></span></span></span></span></span>。在这段数值范围，相邻可表示浮点数的距离已是 2。判断保真要看精度和取值，不能只比类型名称。</p>
 <p>在 LLVM IR 中，普通整数类型如 <code>i32</code> 本身不带有符号或无符号标签。假定 C 的 int 为 32 位，主例的有符号大于可以写成下面的手写 IR 片段，约定 <code>%x</code> 已是读取到的 <code>i32</code> 值。</p>
 <div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%positive</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">sgt</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%x</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span>
 <span class="hljs-variable">%as_int</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">zext</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%positive</span> <span class="hljs-keyword">to</span> <span class="hljs-type">i32</span></code></pre></div>
 <p>比较先产生一位条件值。若紧接条件分支，可直接使用 <code>%positive</code>。若要把比较结果作为 C 的 int 返回，零扩展得到 0 或 1。对一位真值作符号扩展会把最高位的 1 复制到所有位，在这个用法下会得到错误的 −1。若比较语义是无符号大于，应相应选择 <code>ugt</code>。这类决定必须由前端保留到下层，单看两个操作数都是 <code>i32</code> 已经无法逆推出原选择。</p>
 <p>想看清为什么多出来的位要补零，可以先在纸上把一位真值扩到四位。向左补三个零，得到 <code>0001</code>。若把原来唯一的那一位复制三遍，就得到 <code>1111</code>。按四位补码解释，前者是 1，后者是 −1。位数换成 32，道理相同。两者拿来测试“是否非零”都会通过，若要把比较结果当整数加到计数器里，一个会让计数器上升，另一个却让它下降。</p>
+<h3>三个相同的结果能掩盖什么</h3>
+<p>挑几个输入来判断两种转换位置是否等价。若只试 0、2、6 作被除数，除数一律是 2，先做整数除法也恰好没有余数。现在补一个 5，再补一个 −5。先在纸上填第三列，特别注意 C 的有符号整数除法在商能表示时向零截断。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">x</th>
+<th style="text-align:right">数学商</th>
+<th style="text-align:right"><code>x / 2</code> 的整数商</th>
+<th style="text-align:right"><code>(double)(x / 2)</code></th>
+<th style="text-align:right"><code>(double)x / 2</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.0</td>
+<td style="text-align:right">0.0</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1.0</td>
+<td style="text-align:right">1.0</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3.0</td>
+<td style="text-align:right">3.0</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td style="text-align:right">2.5</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2.0</td>
+<td style="text-align:right">2.5</td>
+</tr>
+<tr>
+<td style="text-align:right">−5</td>
+<td style="text-align:right">−2.5</td>
+<td style="text-align:right">−2</td>
+<td style="text-align:right">−2.0</td>
+<td style="text-align:right">−2.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>为什么特地选 2 作除数？这几个小整数的整倍数和半整数在实验所用的二进制双精度中都能精确表示。观察到的半个单位差异，可以直接追到整数除法。换成十分之一时，还要额外解释二进制舍入，容易把两个原因混为一谈。</p>
+<p>在 <code>types.ll</code> 搜索 <code>@after</code> 和 <code>@before</code>。前者的两行是</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%3</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">sdiv</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%0</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%1</span>
+<span class="hljs-variable">%4</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">sitofp</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%3</span> <span class="hljs-keyword">to</span> <span class="hljs-type">double</span></code></pre></div>
+<p>把 5 和 2 代入形参。<code>sdiv</code> 先做有符号整数除法，<code>%3</code> 已经是 2。<code>sitofp</code> 把这个有符号整数变成浮点数 2.0。后者写成三行。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%3</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">sitofp</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%0</span> <span class="hljs-keyword">to</span> <span class="hljs-type">double</span>
+<span class="hljs-variable">%4</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">sitofp</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%1</span> <span class="hljs-keyword">to</span> <span class="hljs-type">double</span>
+<span class="hljs-variable">%5</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">fdiv</span> <span class="hljs-type">double</span> <span class="hljs-variable">%3</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%4</span></code></pre></div>
+<p>C 里明明只写了一次 <code>(double)</code>，为什么这里有两条 <code>sitofp</code>？显式转换只指定了左操作数。为了在相同的浮点类型上做除法，右边那个整数参数也得先变成 double。取两只形参可以让这个动作显露出来。若把 2 直接写进程序，编译器很可能直接给出浮点常量，纸上应有的那一步就没有单独的指令了。</p>
+<div class="walk" id="walk-18-deep-convert">
+<h3>先做除法，还是先把整数转成浮点数</h3>
+<p>给两个函数传入同一对形参。分别在发生除法的那一层写下操作数的类型。试试能否在两个函数返回之前，就找到半个单位在哪一步消失了。</p>
+<p><button id="map-18-deep-convert" class="plate" type="button" data-zoom aria-label="放大插图 · 先做除法，还是先把整数转成浮点数"><img width="760" height="404" src="assets/images/18-walk-deep-convert.svg" alt="先做除法，还是先把整数转成浮点数"><span><b>图 130</b>先做除法，还是先把整数转成浮点数<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="18-deep-convert"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-18-deep-convert">收起讲解</button></div><ol id="notes-18-deep-convert">
+<li><strong>只给两个整数</strong>　左边将转换放在整个商的外层。右边把转换放在第一个操作数上。先把两边的输入写成一样。</li>
+<li><strong>左边先除</strong>　左边两个操作数都是整数。使用有符号整数除法，商向零截断，余下的半个单位没有进入结果。</li>
+<li><strong>左边再转</strong>　转换收到的只是整数 2，不能从里面恢复一个已经失去的小数部分。</li>
+<li><strong>右边先统一类型</strong>　右边显式转换第一个形参。第二个形参也要配合浮点除法，两个操作数各有一次转换。</li>
+<li><strong>右边再除</strong>　右边除法收到两个浮点数。相同的返回类型不能说明内部做了相同的运算。</li>
+</ol>
+</div>
+<h3>先升级，再看能否容纳另一边</h3>
+<p>再看一次 <code>-1 &lt; 1u</code>。如果因此背下“看见 unsigned 就把另一边转成 unsigned”，下一个例子便会出错。假定实验机器上 <code>unsigned char</code> 为 8 位，int 为 32 位。写下 <code>unsigned char c = 1;</code>，再比较 <code>-1 &lt; c</code>。先做整数提升。c 的类型能表示 0 到 255，这整个区间都能放进 int，所以它提升为 int。接下来就是整数 −1 与整数 1 比较，结果为真。</p>
+<p>再假定有 64 位的 <code>long long</code> 和 32 位的 <code>unsigned int</code>。写 <code>-1LL &lt; 1u</code>。此时有符号一侧的等级更高，且能容纳另一侧从 0 到 4294967295 的全部值，公共类型可以取 <code>long long</code>。因此结果仍为真。回到最初同为 int 等级的情形，才会把 −1 转为无符号值。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>两边已经完成整数提升</th>
+<th>接下来查什么</th>
+<th>这一步的归宿</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>类型相同</td>
+<td>无须再换</td>
+<td>直接用这个类型</td>
+</tr>
+<tr>
+<td>同为有符号或同为无符号</td>
+<td>谁的转换等级更高</td>
+<td>取高等级一方</td>
+</tr>
+<tr>
+<td>一边无符号，且它的等级不低于有符号一方</td>
+<td>看等级已足够</td>
+<td>转到无符号一方</td>
+</tr>
+<tr>
+<td>有符号一方等级更高</td>
+<td>能否表示无符号一方的全部值</td>
+<td>能就用该有符号类型，否则用与它对应的无符号类型</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里讨论对普通整数操作数应用通常算术转换的比较和算术运算。不要把表套在移位、指针加法或赋值上。表中询问的是一种类型的<strong>全部可能值</strong>，不能因为这次恰好拿到一个 1，就断言两条路径可以随时互换。这也解释了<a href="02.html">第 2 章</a>为什么同样的一串位会走向不同的比较指令。</p>
 </section>
 <section id="s5" data-label="18.5 组合类型、名字与推断"><h2>18.5 组合类型、名字与推断</h2>
 <p>数组、指针、函数都能把已有类型组合成新类型。看两个很像的声明。</p>
@@ -144,14 +437,132 @@
 <div class="walk" id="walk-18-5">
 <h3>方括号圈住的是谁</h3>
 <p>从名字 p 和 q 往外读。一个声明先构成数组，另一个先构成指针。假定指针八字节、整数四字节，分别检查对象本身多大和向前走一步有多远。</p>
-<p><button id="map-18-5" class="plate" type="button" data-zoom aria-label="放大插图 · 方括号圈住的是谁"><img width="760" height="404" src="assets/images/18-walk-5.svg" alt="方括号圈住的是谁"><span><b>图 129</b>方括号圈住的是谁<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-18-5" class="plate" type="button" data-zoom aria-label="放大插图 · 方括号圈住的是谁"><img width="760" height="404" src="assets/images/18-walk-5.svg" alt="方括号圈住的是谁"><span><b>图 131</b>方括号圈住的是谁<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="18-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-18-5">收起讲解</button></div><ol id="notes-18-5">
 <li><strong>从名字向外读</strong>　两个声明都有星号和长度三。先从名字往外走，p 先遇到方括号，q 先在圆括号内与星号结合。</li>
 <li><strong>画出 p 的三个槽</strong>　p 是数组，每个元素都是指向整数的指针。这里算数组自身占用的空间，无须把指针可能指向的整数也算进去。</li>
 <li><strong>画出 q 指向的一行</strong>　q 只存一份指针。设它指向某个二维数组中的一行，那一行另有三个整数，共十二字节。</li>
 <li><strong>按元素宽度前进</strong>　在有效范围内，p 转换成指向第一个指针元素的指针，q 则指向一整行。加一要按各自所指的单位移动。</li>
 </ol>
-</div></section>
+</div>
+<h3>指向一行和从表里取一行</h3>
+<p>把三个长度为 3 的整数行排在一起，写一个表再记录三根指针。故意把表里行的次序调换一下。下面这几行来自<a href="examples/check_types.c">核对程序</a>。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">const</span> <span class="hljs-type">int</span> matrix[][<span class="hljs-number">3</span>] = {{<span class="hljs-number">10</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>}, {<span class="hljs-number">20</span>, <span class="hljs-number">21</span>, <span class="hljs-number">22</span>}, {<span class="hljs-number">30</span>, <span class="hljs-number">31</span>, <span class="hljs-number">32</span>}};
+<span class="hljs-type">const</span> <span class="hljs-type">int</span> *rows[<span class="hljs-number">3</span>] = {matrix[<span class="hljs-number">2</span>], matrix[<span class="hljs-number">0</span>], matrix[<span class="hljs-number">1</span>]};</code></pre></div>
+<p>同时求 <code>matrix[1][1]</code> 和 <code>rows[1][1]</code>。把 matrix 的首地址设为 4096，把 rows 的首地址另设为 8192。两块存储分开，整数四字节，指针八字节。第一行的名字在这里指下标 0 那一行。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>动作</th>
+<th>连续存放的二维数组</th>
+<th>另设一张行指针表</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>跨过下标 0 的那一项</td>
+<td>跨一整行，4096 + 12 = 4108</td>
+<td>跨一根指针，8192 + 8 = 8200</td>
+</tr>
+<tr>
+<td>找到本行起点</td>
+<td>4108 就是本行起点</td>
+<td>从 8200 的表格里读到指针 4096</td>
+</tr>
+<tr>
+<td>在行内走到下标 1</td>
+<td>4108 + 4 = 4112</td>
+<td>4096 + 4 = 4100</td>
+</tr>
+<tr>
+<td>从该处读整数</td>
+<td>21</td>
+<td>11</td>
+</tr>
+</tbody>
+</table></div>
+<p>到 <code>types.ll</code> 分别圈出 <code>row_item</code> 和 <code>indirect_item</code>。两个函数的第一个形参都显示为 <code>ptr</code>。前者的第一次地址计算明确写着 <code>getelementptr inbounds [3 x i32]</code>，索引走的是一整行。后者相应位置写着 <code>getelementptr inbounds ptr</code>，走到一根指针所在的位置。随后出现的 <code>load ptr</code> 正好就是表格第二行的那次额外读取。只有读出这根指针，才能向行内走一步。到了<a href="22.html">第 22 章</a>，看到两次地址计算之间夹着一次读取，先想到的就应该是“下一段地址依赖刚才从内存取来的什么”。</p>
+<div class="walk" id="walk-18-deep-rows">
+<h3>读第二行第二列，为什么得到两个数</h3>
+<p>两边都取下标一和一。左边是连续的三整数行，右边是记录行地址的表。看清中途哪个数是位置，哪个数是从位置里取出来的。</p>
+<p><button id="map-18-deep-rows" class="plate" type="button" data-zoom aria-label="放大插图 · 读第二行第二列，为什么得到两个数"><img width="760" height="404" src="assets/images/18-walk-deep-rows.svg" alt="读第二行第二列，为什么得到两个数"><span><b>图 132</b>读第二行第二列，为什么得到两个数<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="18-deep-rows"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-18-deep-rows">收起讲解</button></div><ol id="notes-18-deep-rows">
+<li><strong>从两处起步</strong>　两个对象分开摆放。为了比较下标的作用，先分别标明它们的起点和一个元素的宽度。</li>
+<li><strong>先走一项</strong>　左边跨过三个整数，来到第二行。右边跨过一根八字节的指针，来到第二个表项。</li>
+<li><strong>右侧打开表项</strong>　右边还没有到实际的数字行。从表项里取出的指针指向原数组第零行。左侧不需要做这次额外读取。</li>
+<li><strong>各跨一个整数</strong>　列下标都是一，因此都加四。右边把四加在读出的 4096 上。若加在 8200 上，就仍然停留在指针表里。</li>
+<li><strong>读数核对</strong>　到各自算出的地址读取一个整数。调换表里的指针能改变右边的结果，即使原数组一个字节也没有改动。</li>
+</ol>
+</div>
+<h3>暂时遮住声明，从使用处找回它</h3>
+<p>以下是小型教学语言的推断练习。保留整数 I、布尔 B、指针构造 P 和待定类型。I、B 和 P 的种类互不相同，所有类型都是有限树，不提供隐式转换。它允许写 <code>let y = *x</code> 并稍后使用 <code>y + 1</code>，其中加法只接受两个整数。C 的加法还允许某些指针运算，这里刻意缩小规则，避免把两种系统混在一起。</p>
+<p>用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> 代替 x 的类型，用 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> 代替 y 的类型。先不解题，试着只写等式。</p>
+<ol>
+<li><code>*x</code> 要求 x 是指向某类对象的指针，所得对象的类型就是 y 要接收的类型。两件事合写为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>β</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\alpha=P(\beta)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mclose">)</span></span></span></span>。这里 P 是类型的外壳，和取地址获得的实际数值无关。</li>
+<li>y 与整数 1 相加，左边必须提供一个整数，得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">\beta=I</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span></span></span></span>。</li>
+<li>两处 y 指向同一份绑定，只能用同一个 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span>。若每次遇到 y 都另起一个未知量，就把这两个条件割断了。</li>
+</ol>
+<p>把一组“见到某个变量就换成哪棵类型树”的约定叫<strong>替换</strong>。写 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>β</mi><mo>↦</mo><mi>I</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[\beta\mapsto I]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">↦</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mclose">]</span></span></span></span> 表示对每个旧的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> 都换上 I。作用在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>β</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(\beta)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mclose">)</span></span></span></span> 时，先保留外层 P，深入一层，发现 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span>，换成 I，再把外壳合回去，得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>I</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(I)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mclose">)</span></span></span></span>。于是第一条记录也要改成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>I</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\alpha=P(I)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mclose">)</span></span></span></span>。不要只在草稿末尾写一行 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">\beta=I</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span></span></span></span>，就把旧的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>β</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(\beta)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mclose">)</span></span></span></span> 当成已经完全展开的答案。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>还没处理的等式</th>
+<th>目前的记录</th>
+<th>回看原式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>α = P(β)</code>，<code>β = I</code></td>
+<td>空</td>
+<td>解引用要求一层 P</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>β = I</code></td>
+<td><code>α ↦ P(β)</code></td>
+<td>α 的内部还有待定量</td>
+</tr>
+<tr>
+<td>2</td>
+<td>空</td>
+<td><code>α ↦ P(I)</code>，<code>β ↦ I</code></td>
+<td>第一式两边都是 P(I)，第二式两边都是 I</td>
+</tr>
+</tbody>
+</table></div>
+<p>若先做第二条，也要更新仍在排队的第一条。先把 <code>β ↦ I</code> 写入记录，把队里 <code>α = P(β)</code> 改成 <code>α = P(I)</code>，再处理它。最后两份记录只是排列不同。实现也可以留一条从 α 到含 β 的结构、再从 β 到 I 的链，但每次读取类型时都必须跟到末端。纸上直接代回的好处是任何时刻翻到旧记录都不会读到过期答案。</p>
+<h3>为什么有时该停笔</h3>
+<p>只换第二个条件。仍然有 <code>α = P(β)</code>，这次有人要求 <code>β = α</code>。拿第一行替换第二行里的 α，第二行变成 <code>β = P(β)</code>。试给 β 填 I，右边便是 P(I)。改填 P(I)，右边又成 P(P(I))。无论加多少层，右边都多一层。</p>
+<p>可以一次排除所有试填。设某个候选有限类型共有 k 个节点。加一个 P 后就有 k+1 个节点。两棵相同的树节点数应当相等，这却要求 k=k+1。矛盾。检查未知量是否出现在即将给它的类型树内部，叫<strong>出现检查</strong>。检查之前先应用已有的替换，否则 <code>β = α</code> 里面看不见 P，就会漏掉这条绕路回来的依赖。还有一个边界，<code>β = β</code> 已经成立，应该直接划掉。不能因为右边出现了 β 就把恒等式也判错。</p>
+<div class="walk" id="walk-18-deep-fill">
+<h3>同一条记录，为什么一边能填完，另一边会绕回来</h3>
+<p>左右各抄一遍第一条等式。第二条只改右边那个符号。每写下一项替换，就把它用到剩下的纸条上，绝不能在旧式子还没更新时就宣布成功。</p>
+<p><button id="map-18-deep-fill" class="plate" type="button" data-zoom aria-label="放大插图 · 同一条记录，为什么一边能填完，另一边会绕回来"><img width="760" height="404" src="assets/images/18-walk-deep-fill.svg" alt="同一条记录，为什么一边能填完，另一边会绕回来"><span><b>图 133</b>同一条记录，为什么一边能填完，另一边会绕回来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="18-deep-fill"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-18-deep-fill">收起讲解</button></div><ol id="notes-18-deep-fill">
+<li><strong>同一个起点</strong>　两边都要求 α 是指针，指向什么还没有确定。先把这一条记在两张纸的顶上。</li>
+<li><strong>第二式分开</strong>　左边直接规定 β 是整数。右边让 β 与 α 相等。只看单独这一条，尚未见到矛盾。</li>
+<li><strong>替换现有的 α</strong>　把记录中的 P(β) 填入所有待处理的 α。左边第二式没有 α，所以保持原样。右边却让一个类型出现在它自己的内部。</li>
+<li><strong>回填旧记录</strong>　左边登记 β 为 I 后，回头把旧记录里的 β 也换掉。右边先别登记新替换，数数候选树有多少个节点。</li>
+<li><strong>分别核对</strong>　左边代回原式，两边能够对齐。右边若给 β 填一棵有 k 个节点的树，P 还要再包一层，永远会多一个节点。</li>
+</ol>
+</div>
+<h3>桌面上只留一叠等式和一张记录表</h3>
+<p>把刚才几次动作缩成一套可重复的步骤。想象有人随后又添加一个新的二元类型构造 Pair。它把两个类型按左右顺序排在一起，左右角色互不替代。先拿 <code>Pair(α,P(β)) = Pair(P(I),P(I))</code> 来试。</p>
+<ol>
+<li>两边已完全相同时，划去这条等式，回到这一步。否则若有一边是变量，把它放到左边，准备写入记录。</li>
+<li>对 <code>α = T</code>，先做出现检查。若 α 出现在 T 的内部，报告没有有限解。若没有，就用 T 代换其余等式和旧记录里所有的 α，并登记本次替换。</li>
+<li>若两边都由构造组成，核对最外层的名字和参数个数。不同就报告冲突。相同就按位置拆开，把孩子间的等式放回待办区。</li>
+<li>每处理一条就从第一步重新判断。没有待办等式时，再用记录检查原来的两边。没有被要求取具体类型的变量，允许保持未知。</li>
+</ol>
+<p>现在实际拆一遍。Pair 对 Pair，左半交出 <code>α = P(I)</code>，右半交出 <code>P(β) = P(I)</code>。左半直接登记。右半同名构造 P 对 P，拆出 <code>β = I</code>，也能登记。把两个答案代回，两边都变成 <code>Pair(P(I),P(I))</code>。若把右边的第二个 P(I) 改成 I，左半依然成功，右半却需让一个指针类型等于整数类型，应在最外层立即报告冲突。这里没有循环，失败原因和出现检查不同。</p>
+<h3>选读　哪些解会留下，纸张够不够</h3>
+<p>分解同名构造，依据是两棵这样的树相等，当且仅当每对对应孩子相等。代换 <code>α = T</code> 时，任何可能的解本来就必须使两边相同。因此把剩余等式里的 α 都换成 T，不会排掉原来可行的解。反过来，只要剩余等式有解，用这个解算出 T 的类型，再把它给 α，便能满足被拿走的这一条。若 T 里还需要 α，这个回填过程就不能按上述有限树的说法进行。最后，<code>α = β</code> 可以只记录 <code>α ↦ β</code>。若擅自把二者都指定成 I，就丢掉了二者同为 B 的解。<a href="54.html">第 54 章</a>会把“能保留多少选择”写成最一般合一的条件。</p>
+<p>每次代换都消去一个仍出现在待办等式里的不同变量，并保证它不会再出现。两次代换之间，分解去掉最外层构造，划掉恒等式也使待办中的节点总数变小。把变量挪到左侧和登记视作同一次处理，就没有反复换边的机会。先数不同变量，再数节点，前一项减少时允许后一项暂时变大。两个计数都不会一直下降，所以过程会停止。</p>
+<p>终止并不说明抄写很便宜。只看一次出现检查，给定已经展开的 k 节点树，走访每个节点至多一次，最坏花 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(k)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mclose">)</span></span></span></span> 时间。若每轮都重抄剩下的等式和旧记录，费用还要把每一轮实际抄出的大小相加。取 <code>T₀ = I</code>，令 <code>T₁ = Pair(T₀,T₀)</code>，再令 <code>T₂ = Pair(T₁,T₁)</code>。把相同的部分全部铺开，节点数依次为 1、3、7、15，每次是旧数乘二再加一。给两边都加 1 就得到不断翻倍的 2、4、8、16。因此第 n 层完全展开有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^{n+1}-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 个节点。只用 n 条构造记录就能描述，打印全部结果却可能需要指数长度。换成<a href="15.html">第 15 章</a>的共享图，每层只加一个 Pair 节点和两条指向上一层的边。是否共享和是否反复遍历仍须分开核算。</p>
+</section>
 <section id="s6" data-label="18.6 检查一次调用"><h2>18.6 检查一次调用</h2>
 <p>把签名记作 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Fun</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo stretchy="false">[</mo><mi>P</mi><mo stretchy="false">(</mo><mi>I</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mi>I</mi><mo stretchy="false">]</mo><mo separator="true">,</mo><mi>I</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Fun}([P(I),I],I)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">Fun</span></span><span class="mopen">([</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mclose">]</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mclose">)</span></span></span></span>，中间的列表规定两个形参的先后。调用点写成下面的 C 片段，假定已经看见函数原型。</p>
 <div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> data[<span class="hljs-number">4</span>] = {<span class="hljs-number">3</span>, <span class="hljs-number">-2</span>, <span class="hljs-number">0</span>, <span class="hljs-number">5</span>};
@@ -161,26 +572,124 @@
 <div class="walk" id="walk-18-6">
 <h3>类型配对以后还要核查长度</h3>
 <p>保留同一个四元素数组，只改调用时的一项。先沿着两列分别比较形参和实参，再用数组实际的元素个数检查访问范围。哪一个错误光靠类型就能发现？</p>
-<p><button id="map-18-6" class="plate" type="button" data-zoom aria-label="放大插图 · 类型配对以后还要核查长度"><img width="760" height="404" src="assets/images/18-walk-6.svg" alt="类型配对以后还要核查长度"><span><b>图 130</b>类型配对以后还要核查长度<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-18-6" class="plate" type="button" data-zoom aria-label="放大插图 · 类型配对以后还要核查长度"><img width="760" height="404" src="assets/images/18-walk-6.svg" alt="类型配对以后还要核查长度"><span><b>图 134</b>类型配对以后还要核查长度<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="18-6"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-18-6">收起讲解</button></div><ol id="notes-18-6">
 <li><strong>读函数签名</strong>　数组形式的形参在这个位置调整成指针。第二个参数是整数，告诉函数准备处理多少个元素。</li>
 <li><strong>传入数组名</strong>　这里的 data 会转换为指向首元素的指针。长度 4 与可供访问的四个整数相符，正常下标是零到三。</li>
 <li><strong>换成整个数组的地址</strong>　这次拿到的是指向四整数数组的指针。即使地址数值看起来相同，它所指的单位也和形参要求的不同。</li>
 <li><strong>只把四改成四十</strong>　40 仍是一个 int，两个参数的类型都能对上。数组却只有四项，若继续扫描，到下标 4 就已超出范围。</li>
 </ol>
-</div></section>
+</div>
+<h3>在调用点把三次检查分开</h3>
+<p>给 <code>sumPositive</code> 各准备一张形参卡和一张实参卡。用一根线连第一个位置，再用一根线连第二个位置。若少了一个实参，第二根线根本没有起点。若两个位置都有东西，才轮到逐个检查允许的转换。若类型都通过，还得再看对象有多大、能用多久，以及函数会怎样使用参数。把同一条调用改四次，先用手挡住最后一列。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>调用</th>
+<th>个数与参数类型</th>
+<th>运行前还要知道什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sumPositive(data)</code></td>
+<td>少一项</td>
+<td>先补齐调用，不能靠数组类型自动补长度</td>
+</tr>
+<tr>
+<td><code>sumPositive(&amp;data, 4)</code></td>
+<td>第一个参数的指针类型不兼容</td>
+<td>指针强制转换也无法替你证明访问范围</td>
+</tr>
+<tr>
+<td><code>sumPositive(data + 1, 3)</code></td>
+<td>类型相符</td>
+<td>从下标 1 开始还有三项，读 −2、0、5，返回 5</td>
+</tr>
+<tr>
+<td><code>sumPositive(data + 1, 4)</code></td>
+<td>类型相符</td>
+<td>剩余只有三项，第四次将试图读取尾后位置</td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一行即使把 4 换成一个运行时才读入的 int，类型判断的过程也一样。能否访问的证据却要等实际值或额外的范围分析。回到<a href="01.html">第 1 章</a>列出起始地址 4100 和最后一次合法读取的地址 4108，就能验算这件事。不要真的运行最后一行来猜结果。</p>
+<p>再把重载例子的两张代价卡放在桌面上。逐列读 <code>(0,1)</code> 与 <code>(1,0)</code>，左列偏向第一张，右列偏向第二张，因而无法选出优者。现在增加 <code>f(int,int)</code>，新卡 <code>(0,0)</code> 与第一张左列打平、右列严格较好，与第二张左列严格较好、右列打平。它能胜过其余每一张。若把两个代价简单相加，又在同分时任选一个，旧例中的歧义就会被错误地藏起来。</p>
+<h3>合起书来复查三份结果</h3>
+<p>在 <code>llvm/fusion</code> 或 <code>llvm/fusion-html</code> 的目录下，使用本机 C 编译器运行下面的命令。前面为阅读 IR 选了 AArch64，这次不需要把本机程序交叉编译。</p>
+<div class="listing"><div><span>示例</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>cc -std=c11 -Wall -Wextra -pedantic examples/types.c examples/check_types.c -o check-types
+./check-types</code></pre></div>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>slot=1: -2 -&gt; 0, slot=2
+5/2: 2.0 2.5 | row=1: 21 11</code></pre></div>
+<p>第一行验证原下标负责选位置，自增后的 2 留给后续语句。第二行左半验证转换放在除法上方还是下方，右半验证取行时是否还须读一根指针。即使读数都对，也不意味着任意实参都安全。测试先固定了可写对象、有效下标、非零除数和可表示的结果。</p>
+<p>现在可以给<a href="19.html">第 19 章</a>留一个问题。原来的条件 <code>i &lt; n &amp;&amp; a[i] &gt; 0</code> 和后面的 <code>sum += a[i]</code> 都能通过本章检查，两个下标也都给出同一种元素类型。在一张只写类型的纸上，哪一处标出了“仅当 i 小于 n 才允许执行读取”？若找不到，就还需要一种表示把先后次序和走哪条路也记下来。</p>
+</section>
 <section id="s7" data-label="练习"><h2>练习</h2>
 <ol>
-<li><strong>定位。</strong> 对 <code>a[i] = a[i] + 1;</code>，两次下标形成之前读哪些对象？哪一次还要读取元素？</li>
-<li><strong>推演。</strong> 若将主例的 <code>a</code> 改为 <code>const int a[]</code>，比较、累加、<code>a[i] = sum</code> 三件事分别还能否通过？若改成 <code>int *const a</code> 呢？</li>
-<li><strong>迁移。</strong> 在 int 为 32 位的模型中，若 <code>%x</code> 表示全 1 的位串，比较 <code>icmp sgt i32 %x, 0</code> 与 <code>icmp ugt i32 %x, 0</code> 的结果。能否只根据 i32 决定选择哪条？</li>
+<li>
+<p><strong>定位。</strong> 对 <code>a[i] = a[i] + 1;</code>，两次下标形成之前读哪些对象？哪一次还要读取元素？</p>
+</li>
+<li>
+<p><strong>推演。</strong> 若将主例的 <code>a</code> 改为 <code>const int a[]</code>，比较、累加、<code>a[i] = sum</code> 三件事分别还能否通过？若改成 <code>int *const a</code> 呢？</p>
+</li>
+<li>
+<p><strong>迁移。</strong> 在 int 为 32 位的模型中，若 <code>%x</code> 表示全 1 的位串，比较 <code>icmp sgt i32 %x, 0</code> 与 <code>icmp ugt i32 %x, 0</code> 的结果。能否只根据 i32 决定选择哪条？</p>
+</li>
+<li>
+<p><strong>找最早失败处。</strong> 已知 <code>int x = 3; int *const p = &amp;x;</code>，另有 <code>const int *q = p;</code>。每次都从这个初态出发。<code>*p = 6;</code>、<code>p = &amp;x;</code>、<code>*q = 6;</code>、<code>q = &amp;x;</code> 哪些合法？写出受限的是哪一个对象或访问途径。</p>
+</li>
+<li>
+<p><strong>沿树补动作。</strong> 数组、下标对象互不重叠，<code>a</code> 指向 <code>{3,-2,0,5}</code>，i 初值为 1。分别从相同初态执行 <code>a[i++] += 3;</code> 和 <code>a[++i] += 3;</code>，指出计算地址时该用哪个 i、最终数组和 i。两段程序若只检查 i，能发现差异吗？</p>
+</li>
+<li>
+<p><strong>把转换放到正确的一层。</strong> 比较 <code>(double)(-7 / 2)</code>、<code>(double)-7 / 2</code> 和 <code>-7 / (int)2.9</code>。写出每次除法的两个操作数类型和除法结果。哪一式在得到整数商以后还做了浮点转换？</p>
+</li>
+<li>
+<p><strong>找一组能分开的输入。</strong> 在本章 8 位 <code>unsigned char</code>、32 位 int 模型下，判断 <code>-1 &lt; (unsigned char)0</code> 和 <code>-1 &lt; 0u</code>。若把 −1 改为 1，这组测试还有区分能力吗？</p>
+</li>
+<li>
+<p><strong>画出指针表。</strong> 保持 18.5 的 matrix 和纸上地址不变，只把 rows 改为依次指向第 1、2、0 号行。用两条路径计算 <code>matrix[2][1]</code> 与 <code>rows[2][1]</code>。把 rows 本身的起点再向后移 64 字节，表项中保存的值不变，哪些地址会改变？</p>
+</li>
+<li>
+<p><strong>跟着约束走一遍。</strong> 在有限类型练习里，先解 <code>α = P(β)</code>、<code>γ = P(α)</code>、<code>β = I</code>，再把末式换成 <code>β = γ</code>。写出每次替换对旧记录和待办区的影响，指出第二种情况何时发现问题。若只要求 <code>β = β</code> 呢？</p>
+</li>
+<li>
+<p><strong>换一个调用契约。</strong> 仍用四元素 data。设 <code>k</code> 是已知满足 <code>0 ≤ k ≤ 4</code> 的 int，取 <code>p = data + k</code>。对 <code>sumPositive(p, m)</code>，给出 m 应满足的范围，并用下标映射证明充分性。分析 k 为 4 时的边界，以及将 m 固定为 1 时最先失效的输入。</p>
+</li>
 </ol>
 <details>
 <summary>展开解答</summary>
 <ol>
-<li>两边都需要指针 a 的值与 i 的值。右侧要再读元素值以做加法，左侧只需计算写回位置。此处假定普通对象、索引合法且加法有定义，未指定两边子表达式的执行先后。</li>
-<li><code>const int a[]</code> 作形参调整成指向 const int 的指针，允许读元素，原比较和累加都可通过，经此路径写元素不允许。<code>int *const a</code> 限定的是参数指针对象，函数体中不能给 a 本身重新赋值，所指元素仍可修改，三件事都可以。</li>
-<li>有符号解释为 −1，故 sgt 为假。无符号解释为 4294967295，ugt 为真。相同位宽承载两种比较，选择来自源语言操作数经转换后的类型和运算。</li>
+<li>
+<p>两边都需要指针 a 的值与 i 的值。右侧要再读元素值以做加法，左侧只需计算写回位置。此处假定普通对象、索引合法且加法有定义，未指定两边子表达式的执行先后。</p>
+</li>
+<li>
+<p><code>const int a[]</code> 作形参调整成指向 const int 的指针，允许读元素，原比较和累加都可通过，经此路径写元素不允许。<code>int *const a</code> 限定的是参数指针对象，函数体中不能给 a 本身重新赋值，所指元素仍可修改，三件事都可以。</p>
+</li>
+<li>
+<p>有符号解释为 −1，故 sgt 为假。无符号解释为 4294967295，ugt 为真。相同位宽承载两种比较，选择来自源语言操作数经转换后的类型和运算。</p>
+</li>
+<li>
+<p><code>*p = 6</code> 可以，p 的指向必须保持不变，x 本身可修改。<code>p = &amp;x</code> 不可以，虽然赋的恰好是旧地址，赋值仍要求左侧的指针对象可修改。<code>*q = 6</code> 不可以，沿 q 得到的是受 const 限定的 int 左值。<code>q = &amp;x</code> 可以，q 这个指针对象本身未受 const 限定，普通 int 的地址可转换为指向 const int 的指针。四句都找得到名字，成败取决于星号究竟放在哪里。</p>
+</li>
+<li>
+<p>后缀自增把 1 用作下标，取出 −2，加 3 得 1，写回下标 1。结果为 <code>{3,1,0,5}</code>，i 为 2。前缀自增先取得更新后的 2，再以下标 2 的旧值 0 加 3，得到 <code>{3,-2,3,5}</code>，i 也为 2。只查 i 能看出都前进了一格，无法查出地址差了一个元素。若沿用首地址 4096 的模型，分别读写 4100 和 4104。</p>
+</li>
+<li>
+<p>第一式用两个 int 做除法，向零截断得 −3，外面的转换把商变成 −3.0。第二式先将 −7 转成 double，2 随之转成 2.0，浮点除法得 −3.5。第三式先把 2.9 转为 int，去掉小数部分得 2，再用两个 int 做除法得 −3，结果仍为 int。只有第一式先得到整数商再转浮点。</p>
+</li>
+<li>
+<p>第一式的右边先是无符号字符型，整型提升后为 int，故 −1 小于 0 为真。第二式两侧原本同等级，左边转成无符号的 4294967295，比较结果为假。改成 1 时，1 与无符号的 1 都不小于相应的零，两边都为假。这组新输入就分不开两条规则了。</p>
+</li>
+<li>
+<p>连续数组先跨两行共 24 字节，再跨一格 4 字节，到 4124，读到 31。表那边先从 8192 跨两根指针共 16 字节，到 8208。新表的第 2 号指针指向第 0 号行，读到 4096。再跨一格到 4100，读到 11。若表起点变为 8256，取指针的位置变成 8272，读到的指针仍为 4096。两个最终整数的地址和数值都不变。</p>
+</li>
+<li>
+<p>登记 <code>α ↦ P(β)</code> 后，第二式变为 <code>γ = P(P(β))</code>。登记它后，待办只剩 <code>β = I</code>，回填得到 <code>α ↦ P(I)</code>、<code>γ ↦ P(P(I))</code>、<code>β ↦ I</code>。若末式为 <code>β = γ</code>，登记 γ 后，末式同步变为 <code>β = P(P(β))</code>，出现检查发现右边内部又需要 β，无法得到有限树。若末式只是 <code>β = β</code>，划掉即可，β 可以保留为自由的类型变量，α 与 γ 分别比它多一层、两层 P。</p>
+</li>
+<li>
+<p>在本题给定数组上要求 <code>0 ≤ m ≤ 4−k</code>。对任何进入循环的下标 i，有 <code>0 ≤ i &lt; m</code>，所以 <code>0 ≤ k+i &lt; k+m ≤ 4</code>。<code>p[i]</code> 对应 <code>data[k+i]</code>，必定在原数组内，正数部分和也不超过 8。k 为 4 时可形成尾后指针，契约只允许 m 为 0，循环不解引用它。若 m 固定为 1，k 从 0 增加到 3 仍能读一项，第一次失效在 k 为 4 时。负 m 即使让循环一次也不执行，仍违反本书约定的非负长度契约。</p>
+</li>
 </ol>
 </details>
 <p><strong>来源</strong>　对照 <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf">C11 草案 §6.3、§6.5、§6.7.6.3</a>及 LLVM 18.1.8 的 <a href="https://releases.llvm.org/18.1.8/docs/LangRef.html#icmp-instruction">icmp</a>、<a href="https://releases.llvm.org/18.1.8/docs/LangRef.html#zext-to-instruction">zext</a> 语义。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC5%E7%AB%A0-%E8%AF%AD%E4%B9%89%E5%88%86%E6%9E%90.md">虎书第 5 章</a>讨论表达式及声明的类型检查，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC16%E7%AB%A0-%E5%A4%9A%E6%80%81%E7%B1%BB%E5%9E%8B.md">第 16 章</a>延伸到多态。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch6.md">龙书第 6 章，6.3–6.5 节</a>讨论类型构造、转换与合一。关于从源程序进入中间表示的阶段关系，见 <a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch1.md">LLVM 代码生成第 1 章</a>。</p>
