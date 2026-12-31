@@ -11,6 +11,9 @@
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
 <script defer src="assets/draw.js"></script>
+<script defer src="assets/steps.js"></script>
+<script defer src="assets/labs/paper.js"></script>
+<script defer src="assets/labs/sccp.js"></script>
 <script defer src="assets/demos/36.js"></script>
 </head>
 <body>
@@ -28,7 +31,7 @@
     <h1><span>第 36 章</span>常量传播、复制传播与死代码消除</h1>
     <p>哪些块会执行，哪些值能变成常量？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
     <script id="walk-data" type="application/json">[{"id":"36-1","title":"从五条指令走到返回 5","steps":[["写下原程序","a = 2，b = a","第二行只把第一行的值交给 b。暂时保持后面三条指令原样，等找清每个名字的来源再改写。"],["沿复制替换","c = a + 3","在 b 得到 a 以后，a 没有重新赋值。把 c 右边的 b 换成 a，去掉中间的一次转手。"],["常量送到加法","c = 2 + 3","a 的值已经确定为二，把这个数填进加法。等号右侧现在没有未知的名字，编译时就能算出它。"],["直接算出结果","c = 5，d = 20","已知 c 等于五，乘四得到二十。但程序只返回五，从来没有人读取 d，乘法也没有额外效果。"],["删除无用的行","只剩 return 5","把返回值改成常数后，连 c 的定义也失去用途。四条局部计算都能删掉，调用者仍然拿到五。"]],"frames":[[["text",109,22,"原指令",17],["text",291,22,"当前写法",17],["box",109,65,152,40,"a = 2",true],["arrow",186,65,214,65,false],["box",291,65,152,40,"a = 2",false],["box",109,123,152,40,"b = a",true],["arrow",186,123,214,123,false],["box",291,123,152,40,"b = a",false],["box",109,181,152,40,"c = b + 3",false],["arrow",186,181,214,181,false],["box",291,181,152,40,"c = b + 3",false],["box",109,239,152,40,"d = c × 4",false],["arrow",186,239,214,239,false],["box",291,239,152,40,"d = c × 4",false],["box",109,297,152,40,"return c",false],["arrow",186,297,214,297,false],["box",291,297,152,40,"return c",false]],[["text",109,22,"原指令",17],["text",291,22,"当前写法",17],["box",109,65,152,40,"a = 2",false],["arrow",186,65,214,65,false],["box",291,65,152,40,"a = 2",false],["box",109,123,152,40,"b = a",false],["arrow",186,123,214,123,false],["box",291,123,152,40,"b = a",false],["box",109,181,152,40,"c = b + 3",false],["arrow",186,181,214,181,true],["box",291,181,152,40,"c = a + 3",true],["box",109,239,152,40,"d = c × 4",false],["arrow",186,239,214,239,false],["box",291,239,152,40,"d = c × 4",false],["box",109,297,152,40,"return c",false],["arrow",186,297,214,297,false],["box",291,297,152,40,"return c",false]],[["text",109,22,"原指令",17],["text",291,22,"当前写法",17],["box",109,65,152,40,"a = 2",false],["arrow",186,65,214,65,false],["box",291,65,152,40,"a = 2",false],["box",109,123,152,40,"b = a",false],["arrow",186,123,214,123,false],["box",291,123,152,40,"b = a",false],["box",109,181,152,40,"c = b + 3",false],["arrow",186,181,214,181,true],["box",291,181,152,40,"c = 2 + 3",true],["box",109,239,152,40,"d = c × 4",false],["arrow",186,239,214,239,false],["box",291,239,152,40,"d = c × 4",false],["box",109,297,152,40,"return c",false],["arrow",186,297,214,297,false],["box",291,297,152,40,"return c",false]],[["text",109,22,"原指令",17],["text",291,22,"当前写法",17],["box",109,65,152,40,"a = 2",false],["arrow",186,65,214,65,false],["box",291,65,152,40,"a = 2",false],["box",109,123,152,40,"b = a",false],["arrow",186,123,214,123,false],["box",291,123,152,40,"b = a",false],["box",109,181,152,40,"c = b + 3",false],["arrow",186,181,214,181,true],["box",291,181,152,40,"c = 5",true],["box",109,239,152,40,"d = c × 4",false],["arrow",186,239,214,239,true],["box",291,239,152,40,"d = 20",true],["box",109,297,152,40,"return c",false],["arrow",186,297,214,297,false],["box",291,297,152,40,"return c",false]],[["text",109,22,"原指令",17],["text",291,22,"当前写法",17],["box",109,65,152,40,"a = 2",false],["line",40,65,178,65,true],["box",109,123,152,40,"b = a",false],["line",40,123,178,123,true],["box",109,181,152,40,"c = b + 3",false],["line",40,181,178,181,true],["box",109,239,152,40,"d = c × 4",false],["line",40,239,178,239,true],["box",109,297,152,40,"return c",false],["arrow",186,297,214,297,true],["box",291,297,152,40,"return 5",true],["text",291,155,"没有其他效果\n也不再有读者",16,"muted"]]]},{"id":"36-5","title":"返回值没用到 x，可以删掉判断吗","steps":[["从返回语句开始","返回只要常量 0","若只从返回值找来源，根本看不到条件 c 和参数 x。试着想一想，调用者还能通过什么发现程序变了。"],["加上可见的输出","emit(x) 也要保留","函数除了交回零，还可能输出一行文字。只要有人能看到输出，就要单独从这条语句开始追查。"],["找到数的来源","输出需要 x","输出的内容取决于参数 x。沿数据来源回到这个参数，至少能保证做输出时拿到的数和原先一致。"],["还要找执行条件","只有 c 为真才输出","保留输出却删掉条件，会让 c 为假时也多出一次输出。所以分支本身和决定分支的 c 也要留下。"],["比较两种调用","都返回 0，输出不同","条件为真时输出一次，条件为假时一次也不输出。只比较两次的返回值，会漏掉这个调用者看得到的差别。"]],"frames":[[["box",200,264,170,48,"返回 0",true]],[["box",200,264,170,48,"返回 0",false],["box",113,162,172,54,"输出 emit(x)",true],["path","M113 190 V213 H168 V239"]],[["box",200,264,170,48,"返回 0",false],["box",113,162,172,54,"输出 emit(x)",false],["path","M113 190 V213 H168 V239"],["box",71,42,118,45,"参数 x",true],["arrow",71,66,71,134,true,true],["text",122,103,"提供数据",15,"teal"]],[["box",200,264,170,48,"返回 0",false],["box",113,162,172,54,"输出 emit(x)",false],["path","M113 190 V213 H168 V239"],["box",71,42,118,45,"参数 x",false],["arrow",71,66,71,134,false,true],["text",122,103,"提供数据",15,"teal"],["box",275,42,169,45,"判断 c",true],["path","M247 66 V106 H177 V134",true],["text",214,89,"真",15],["path","M321 66 V212 H243 V239",true],["text",347,144,"假",15]],[["box",200,264,170,48,"返回 0",false],["box",113,162,172,54,"输出 emit(x)",false],["path","M113 190 V213 H168 V239"],["box",71,42,118,45,"参数 x",false],["arrow",71,66,71,134,false,true],["text",122,103,"提供数据",15,"teal"],["box",275,42,169,45,"判断 c",false],["path","M247 66 V106 H177 V134",false],["text",214,89,"真",15],["path","M321 66 V212 H243 V239",false],["text",347,144,"假",15],["text",200,315,"虚线传数，实线选择执行路径",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-36-1"><i data-i="list" aria-hidden="true"></i>从五条指令走到返回 5</a><a href="#walk-36-5"><i data-i="list" aria-hidden="true"></i>返回值没用到 x，可以删掉判断吗</a></details>
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">36.1 从三个简单动作开始</a><a href="#s2" class="">36.2 给「还不知道」和「已经不可能是单一常量」各一个符号</a><a href="#s3" class="">36.3 同时传播值和可执行边</a><a href="#demo" class="demo-link">演示 · 让常量与控制流互相验证</a><a href="#s4" class="">36.4 一个循环会怎样推翻第一轮猜测</a><a href="#s5" class="">36.5 从行为反推必须保留的指令</a><a href="#s6" class="">36.6 练习</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">36.1 从三个简单动作开始</a><a href="#s2" class="">36.2 给「还不知道」和「已经不可能是单一常量」各一个符号</a><a href="#s3" class="">36.3 同时传播值和可执行边</a><a href="#sccp" class="">试一试 · 先标边，再给 φ 填常量</a><a href="#demo" class="demo-link">演示 · 让常量与控制流互相验证</a><a href="#s4" class="">36.4 一个循环会怎样推翻第一轮猜测</a><a href="#s5" class="">36.5 从行为反推必须保留的指令</a><a href="#s6" class="">36.6 练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>某个变量的两条定义分别是 7 和 9。在它们的汇合处，能否断言结果为 7？若只看两条赋值不能。若再知道通向 9 的分支永远不会执行，答案就变了。问题是，证明分支走不通的证据，有时正藏在已经求出的常量里。</p>
 </section>
@@ -47,7 +50,7 @@ return c</code></pre></div>
 <div class="walk" id="walk-36-1">
 <h3>从五条指令走到返回 5</h3>
 <p>给 a、b、c、d 各留一行。先沿着等号把能确定的整数往下送，再从返回值反过来查哪一行需要保留。计算出一个数和必须保留这次计算，是两个问题。</p>
-<p><button id="map-36-1" class="plate" type="button" data-zoom aria-label="放大插图 · 从五条指令走到返回 5"><img width="760" height="404" src="assets/images/36-walk-1.svg" alt="从五条指令走到返回 5"><span><b>图 229</b>从五条指令走到返回 5<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-36-1" class="plate" type="button" data-zoom aria-label="放大插图 · 从五条指令走到返回 5"><img width="760" height="404" src="assets/images/36-walk-1.svg" alt="从五条指令走到返回 5"><span><b>图 241</b>从五条指令走到返回 5<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="36-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-36-1">收起讲解</button></div><ol id="notes-36-1">
 <li><strong>写下原程序</strong>　第二行只把第一行的值交给 b。暂时保持后面三条指令原样，等找清每个名字的来源再改写。</li>
 <li><strong>沿复制替换</strong>　在 b 得到 a 以后，a 没有重新赋值。把 c 右边的 b 换成 a，去掉中间的一次转手。</li>
@@ -147,13 +150,28 @@ S: return 0</code></pre></div>
 </tbody>
 </table></div>
 <p>图上左侧是这一次推导留下的路线。沿着实线向下走，留意两个分支是怎样先后确定的。</p>
-<p><button id="fig-51" class="plate" type="button" data-zoom aria-label="放大插图 · k 等于 2，只走 A。J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。"><img width="880" height="596" src="assets/images/36-sccp.svg" alt="k 等于 2，只走 A。J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。"><span><b>图 230</b>沿已证实可执行的边传播常量<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-51" class="plate" type="button" data-zoom aria-label="放大插图 · k 等于 2，只走 A。J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。"><img width="880" height="596" src="assets/images/36-sccp.svg" alt="k 等于 2，只走 A。J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。"><span><b>图 242</b>沿已证实可执行的边传播常量<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若只把基本块标为可达，两个块各自可达不代表连接它们的每条边都可达。φ 必须按边选取证据。这里 B 的 y 从未参与运算。如果一开始把它的 9 加进来，t 会立刻升到顶，第二次分支的答案也丢了。</p>
 <p>这种方法叫<strong>稀疏条件常量传播</strong>（SCCP）。稀疏来自只沿定义到使用的关系通知受影响的指令。条件来自同时更新可执行的控制边。可以维护两个工作表，一个装新出现的边，一个装值变化后要重算的用户。条件为已知真或假时只标记对应边，为顶时两条都标，为底时先等待证据。未知外部实参应按可能变化的值处理，不能因工作表暂空就把合法路径当作死路。</p>
 <p>若一条新来路使某个值从常量变成顶，需要通知所有以前利用它的分支和运算，补上先前没有考虑的边。等求解稳定后再永久改写代码，避免拿中间状态当结论。</p>
 <h3>一条边值得单独记下来吗</h3>
 <p>设入口可以直达 A，也可以绕到 B。A 唯一的后继是 J，B 里的条件已经证明恒假，假时直接返回，真时才去 J。若入口条件未知，B 可以执行，J 也可以经 A 到达。可是从 B 到 J 的那一条边永远走不通。若沿用上面的 φ，把 7 和 9 都送进来，就会错失把 t 化成 7 的机会。<a href="32.html">第 32 章把 φ 的读取放在入边上</a>，到了这里正好给出检查的单位。只对已标记的入边取值，便能在两个端点都可达时仍然排除那次读取。</p>
-<div id="demo" class="demo"></div></section>
+<div id="demo" class="demo"></div></section><div class="trial practice workbench" id="sccp" role="group" aria-labelledby="sccp-heading" hidden>
+  <h3 id="sccp-heading">先标边，再给 φ 填常量</h3>
+  <div class="bench-setup"></div>
+  <div class="bench-picture"></div>
+  <div class="bench-question" aria-live="polite" aria-atomic="true">
+    <span class="bench-index"></span><span class="practice-task"></span>
+  </div>
+  <div class="practice-choices"></div>
+  <div class="practice-note" role="status"></div>
+  <div class="order-actions">
+    <button type="button" data-trial="reset">重来</button>
+    <button type="button" data-trial="prev">上一步</button>
+    <button type="button" data-trial="hint">提示</button>
+  </div>
+</div>
+
 <section id="s4" data-label="36.4 一个循环会怎样推翻第一轮猜测"><h2>36.4 一个循环会怎样推翻第一轮猜测</h2>
 <p>看第 32 章 H 的 <code>%i = phi [0,E], [%next,L]</code>。入口先只知道 E→H，于是 i 为 0。假设 n 是外部未知参数，两边都可能到达。经过 L 后 next 得到 1，L→H 被标记，于是 i 合并 0 与 1 升到顶，next 也要重算。即使每次实际运行时下标都是确定数字，它也不再是整个程序中只取一个数的静态常量。</p>
 <p>固定输入 n=0 则完全不同。第一次比较就证明 H 只能去 X，L→H 不会出现，s 始终取入口的零。因此可以将这个特化版本化简成返回 0。</p>
@@ -170,7 +188,7 @@ S: return 0</code></pre></div>
 <div class="walk" id="walk-36-5">
 <h3>返回值没用到 x，可以删掉判断吗</h3>
 <p>考虑条件为真时输出 x、最后总是返回零的函数。先从返回语句往回查，再把输出也当作必须保留的动作。每多保留一个动作，就追问它需要什么数、由谁决定执行。</p>
-<p><button id="map-36-5" class="plate" type="button" data-zoom aria-label="放大插图 · 返回值没用到 x，可以删掉判断吗"><img width="760" height="404" src="assets/images/36-walk-5.svg" alt="返回值没用到 x，可以删掉判断吗"><span><b>图 231</b>返回值没用到 x，可以删掉判断吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-36-5" class="plate" type="button" data-zoom aria-label="放大插图 · 返回值没用到 x，可以删掉判断吗"><img width="760" height="404" src="assets/images/36-walk-5.svg" alt="返回值没用到 x，可以删掉判断吗"><span><b>图 243</b>返回值没用到 x，可以删掉判断吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="36-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-36-5">收起讲解</button></div><ol id="notes-36-5">
 <li><strong>从返回语句开始</strong>　若只从返回值找来源，根本看不到条件 c 和参数 x。试着想一想，调用者还能通过什么发现程序变了。</li>
 <li><strong>加上可见的输出</strong>　函数除了交回零，还可能输出一行文字。只要有人能看到输出，就要单独从这条语句开始追查。</li>
@@ -197,7 +215,7 @@ S: return 0</code></pre></div>
 </section></article>
     <nav class="pager"><a href="35.html"><small>上一章 · 第 35 章</small><strong>局部优化、值编号与公共子表达式消除</strong></a><a href="37.html"><small>下一章 · 第 37 章</small><strong>循环不变量外提、归纳变量与强度削弱</strong></a></nav>
     </div>
-    <aside><b>本章目录</b><nav><a href="#s1" class="">36.1 从三个简单动作开始</a><a href="#s2" class="">36.2 给「还不知道」和「已经不可能是单一常量」各一个符号</a><a href="#s3" class="">36.3 同时传播值和可执行边</a><a href="#demo" class="demo-link">演示 · 让常量与控制流互相验证</a><a href="#s4" class="">36.4 一个循环会怎样推翻第一轮猜测</a><a href="#s5" class="">36.5 从行为反推必须保留的指令</a><a href="#s6" class="">36.6 练习</a></nav>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">36.1 从三个简单动作开始</a><a href="#s2" class="">36.2 给「还不知道」和「已经不可能是单一常量」各一个符号</a><a href="#s3" class="">36.3 同时传播值和可执行边</a><a href="#sccp" class="">试一试 · 先标边，再给 φ 填常量</a><a href="#demo" class="demo-link">演示 · 让常量与控制流互相验证</a><a href="#s4" class="">36.4 一个循环会怎样推翻第一轮猜测</a><a href="#s5" class="">36.5 从行为反推必须保留的指令</a><a href="#s6" class="">36.6 练习</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/06-optimization/36.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>

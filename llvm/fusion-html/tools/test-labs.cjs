@@ -17,6 +17,12 @@ const checks={
   natural:[['normal','含 4 个块','yes'],['side','不支配','no']],
   'phi-edge':[['main','返回 8','E'],['empty','返回 0','E']],
   copies:[['cycle/0','8、5、3','save'],['swap/1','8、3','save']],
+  'safe-div':[['raw/0','无定义','skip'],['guard/0','返回 0','skip'],['raw/-3','返回 -33','divide']],
+  partial:[['single','30、5','C'],['changed','31、5','BC'],['early','30、5','C']],
+  sccp:[['a/9','8','A'],['both/9','不能','AB'],['both/7','8','AB']],
+  hoist:[['top/empty','零轮',''],['inside/neg','零次',''],['top/mixed','2 次','01']],
+  overlap:[['2/4','2、3','23'],['4/4','互不重叠',''],['0/4','0、1、2、3','0123']],
+  context:[['merge/split','保守','XY'],['split/split','区分','X'],['split/same','区分','X']],
 }
 function cases(id){
   let list=[]

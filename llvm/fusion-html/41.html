@@ -135,7 +135,7 @@
 </tbody>
 </table></div>
 <p>两种覆盖的分界只差一条边。沿图中右侧的加载向下看，规则 I 把整个地址计算一并接走，根部的 P 只需接收结果。</p>
-<p><button id="fig-58" class="plate" type="button" data-zoom aria-label="放大插图 · 规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><img width="880" height="566" src="assets/images/41-cover.svg" alt="规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><span><b>图 246</b>两种树覆盖的代价<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-58" class="plate" type="button" data-zoom aria-label="放大插图 · 规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><img width="880" height="566" src="assets/images/41-cover.svg" alt="规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><span><b>图 258</b>两种树覆盖的代价<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>贪心的最大吞噬法（maximal munch）会选 X。它一下接管四个运算，却比 I 和 P 多花 2 个单位。甚至禁用 X 后，若仍从根尽量多取，M 比 P 多吞一个加载，结果仍要 4。关键差异在于，<strong>M 取走了加载，下一层就失去了用 I 联合处理地址和加载的机会</strong>。</p>
 </section>
 <section id="s2" data-label="41.2 从树叶往上填一张成本表"><h2>41.2 从树叶往上填一张成本表</h2>
@@ -190,7 +190,7 @@ ADD32   out,s,v</code></pre></div>
 <div class="walk" id="walk-41-2">
 <h3>从树叶算到根，别重复计算加载</h3>
 <p>把代价写在运算旁，先按原价选出一条路，再把带索引的加载 I 从 2 涨到 4。注意 M 自己会读内存，给它报的是算地址的价钱。</p>
-<p><button id="map-41-2" class="plate" type="button" data-zoom aria-label="放大插图 · 从树叶算到根，别重复计算加载"><img width="760" height="404" src="assets/images/41-walk-2.svg" alt="从树叶算到根，别重复计算加载"><span><b>图 247</b>从树叶算到根，别重复计算加载<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-2" class="plate" type="button" data-zoom aria-label="放大插图 · 从树叶算到根，别重复计算加载"><img width="760" height="404" src="assets/images/41-walk-2.svg" alt="从树叶算到根，别重复计算加载"><span><b>图 259</b>从树叶算到根，别重复计算加载<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-2">收起讲解</button></div><ol id="notes-41-2">
 <li><strong>先得到地址</strong>　基址和下标已经在寄存器。左移一次再加上基址，送到下一层的地址一共花了两个单位。</li>
 <li><strong>比较两种读取</strong>　普通加载 L 还要付地址的费用，带索引的 I 已经包办了地址计算。此时取数最低只花 2。</li>
@@ -209,7 +209,7 @@ ADD32   out,s,v</code></pre></div>
 <div class="walk" id="walk-41-4">
 <h3>先算右边，怎样少用一只寄存器</h3>
 <p>在减法树上，每个数字表示求出这棵子树至少要几只寄存器。两边算完还要做减法，先求出的那个数得一直留在手里。</p>
-<p><button id="map-41-4" class="plate" type="button" data-zoom aria-label="放大插图 · 先算右边，怎样少用一只寄存器"><img width="760" height="404" src="assets/images/41-walk-4.svg" alt="先算右边，怎样少用一只寄存器"><span><b>图 248</b>先算右边，怎样少用一只寄存器<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-41-4" class="plate" type="button" data-zoom aria-label="放大插图 · 先算右边，怎样少用一只寄存器"><img width="760" height="404" src="assets/images/41-walk-4.svg" alt="先算右边，怎样少用一只寄存器"><span><b>图 260</b>先算右边，怎样少用一只寄存器<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="41-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-41-4">收起讲解</button></div><ol id="notes-41-4">
 <li><strong>叶子各占一只</strong>　一次只考虑一个叶子。它单独求值时只需一只寄存器，五个叶子并不要求同时就绪。</li>
 <li><strong>两次加法分别标号</strong>　先留住 b 再读 c，两只正好。加法结果可以覆盖一只输入。另一边的 d 和 e 同理。</li>

@@ -29,7 +29,7 @@
     <div class="chapter-head"><a href="index.html#p5"><i data-i="back" aria-hidden="true"></i>第五篇　编译器如何分析程序</a>
     <h1><span>第 30 章</span>支配关系与支配树</h1>
     <p>某块是否每条来路都必经？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"30-1","title":"遮住一个块，L 还走得到吗","steps":[["认清两条来路","L 的前驱是 T 和 P","先沿两条入边回看。P 能直接把控制交给 L，T 也能直接到 L。单凭前驱表还分不出谁一定得经过。"],["遮住 T","只剩 E、H、X 可达","从 E 还能到 H，从 H 可以去 X，这里已经没有别的去处。P 到 L 的边仍画着，却走不到它的起点。"],["恢复 T，遮住 P","E → H → T → L","H 重新能走到 T，从 T 直接到 L 就绕开了 P。一条这样的完整路径足以推翻 P 支配 L 的猜想。"],["换成遮住 X","仍然能到 L","X 负责退出。即使暂时删掉出口，到达 L 的那一段路也没有断，支配问题只看走到目标以前的路径。"],["把图恢复完整","T 支配 L，P 不支配 L","再看经过 P 的那条路，它也必须先经过 T 才能进入 P。两条入边各走一次，恰好都少不了 T。"]],"frames":[[["arrow",64,46,128,46,false,false],["arrow",151,69,151,128,false,false],["arrow",174,46,294,46,false,false],["arrow",134.91824176950095,167.44314605590353,78.08175823049905,225.55685394409647,false,false],["arrow",166.9886387119953,167.53370594081332,223.0113612880047,225.46629405918668,false,false],["arrow",85,242,216,242,false,false],["path","M262 242 H356 V104 H212 L170 62"],["dot",41,46,22,"E",false,false,18],["dot",151,46,22,"H",false,false,18],["dot",151,151,22,"T",false,false,18],["dot",62,242,22,"P",false,false,18],["dot",239,242,22,"L",false,false,18],["dot",317,46,22,"X",false,false,18],["text",200,305,"先看哪些边能进入 L",17,"teal"]],[["arrow",64,46,128,46,true,false],["arrow",174,46,294,46,true,false],["arrow",85,242,216,242,false,false],["path","M262 242 H356 V104 H212 L170 62"],["dot",41,46,22,"E",false,true,18],["dot",151,46,22,"H",false,true,18],["box",151,151,59,43,"遮 T",true,15],["dot",62,242,22,"P",false,false,18],["dot",239,242,22,"L",false,false,18],["dot",317,46,22,"X",false,true,18],["text",200,305,"遮住 T，L 失去全部来路",17,"teal"]],[["arrow",64,46,128,46,true,false],["arrow",151,69,151,128,true,false],["arrow",174,46,294,46,true,false],["arrow",166.9886387119953,167.53370594081332,223.0113612880047,225.46629405918668,true,false],["path","M262 242 H356 V104 H212 L170 62"],["dot",41,46,22,"E",false,true,18],["dot",151,46,22,"H",false,true,18],["dot",151,151,22,"T",false,true,18],["box",62,242,59,43,"遮 P",true,15],["dot",239,242,22,"L",false,true,18],["dot",317,46,22,"X",false,true,18],["text",200,305,"遮住 P，仍可从 T 直达 L",17,"teal"]],[["arrow",64,46,128,46,true,false],["arrow",151,69,151,128,true,false],["arrow",134.91824176950095,167.44314605590353,78.08175823049905,225.55685394409647,true,false],["arrow",166.9886387119953,167.53370594081332,223.0113612880047,225.46629405918668,true,false],["arrow",85,242,216,242,true,false],["path","M262 242 H356 V104 H212 L170 62"],["dot",41,46,22,"E",false,true,18],["dot",151,46,22,"H",false,true,18],["dot",151,151,22,"T",false,true,18],["dot",62,242,22,"P",false,true,18],["dot",239,242,22,"L",false,true,18],["box",317,46,59,43,"遮 X",true,15],["text",200,305,"遮住 X，仍可到达 L",17,"teal"]],[["arrow",64,46,128,46,true,false],["arrow",151,69,151,128,true,false],["arrow",174,46,294,46,false,false],["arrow",134.91824176950095,167.44314605590353,78.08175823049905,225.55685394409647,true,false],["arrow",166.9886387119953,167.53370594081332,223.0113612880047,225.46629405918668,true,false],["arrow",85,242,216,242,true,false],["path","M262 242 H356 V104 H212 L170 62"],["dot",41,46,22,"E",false,true,18],["dot",151,46,22,"H",false,true,18],["dot",151,151,22,"T",true,true,18],["dot",62,242,22,"P",false,true,18],["dot",239,242,22,"L",true,true,18],["dot",317,46,22,"X",false,true,18],["text",200,305,"从 E 去 L 必经 T，可以绕开 P",17,"teal"]]]},{"id":"30-3","title":"用进出时间查一次支配关系","steps":[["沿树先走到 P","进入时刻 1、2、3、4","依次进入 E、H、T、P。前面三个节点的孩子还没处理完，所以它们暂时只有开始时刻，没有结束时刻。"],["退出 P，改走 L","P 是 4–5，L 是 6–7","P 没有孩子，记五后退回 T。进入另一个孩子 L 记六，退出记七。这两个时间段已经分开了。"],["退出 T","T 是 3–8","这时 T 的两个孩子才全部走完。T 的起点早于 L，终点又晚于 L，因此它在支配树上是 L 的祖先。"],["访问 X 并返回","X 是 9–10","回到 H 后才开始处理 X。它的开始位置已经越过 T 的结束位置，所以它不属于 T 的子树。"],["补齐最外层","H 结束于 11，E 于 12","找到 L 那一段，向上检查左右两个端点。T、H、E 都能包住它，P 的时间段却提前结束了。"]],"frames":[[["text",58,23,"1",15,"ink"],["text",86,23,"2",15,"ink"],["text",114,23,"3",15,"ink"],["text",142,23,"4",15,"ink"],["text",170,23,"5",15,"muted"],["text",198,23,"6",15,"muted"],["text",226,23,"7",15,"muted"],["text",254,23,"8",15,"muted"],["text",282,23,"9",15,"muted"],["text",310,23,"10",15,"muted"],["text",338,23,"11",15,"muted"],["text",366,23,"12",15,"muted"],["text",26,63,"E",18,"ink"],["line",58,63,142,63,false,true],["dot",58,63,12,"1",false,false,14],["text",26,112,"H",18,"ink"],["line",86,112,142,112,false,true],["dot",86,112,12,"2",false,false,14],["text",26,161,"T",18,"ink"],["line",114,161,142,161,false,true],["dot",114,161,12,"3",false,false,14],["text",26,210,"P",18,"ink"],["dot",142,210,12,"4",false,false,14],["text",26,259,"L",18,"ink"],["text",26,308,"X",18,"ink"]],[["text",58,23,"1",15,"ink"],["text",86,23,"2",15,"ink"],["text",114,23,"3",15,"ink"],["text",142,23,"4",15,"ink"],["text",170,23,"5",15,"ink"],["text",198,23,"6",15,"ink"],["text",226,23,"7",15,"ink"],["text",254,23,"8",15,"muted"],["text",282,23,"9",15,"muted"],["text",310,23,"10",15,"muted"],["text",338,23,"11",15,"muted"],["text",366,23,"12",15,"muted"],["line",198,42,198,278,false,true],["line",226,42,226,278,false,true],["text",26,63,"E",18,"ink"],["line",58,63,226,63,false,true],["dot",58,63,12,"1",false,false,14],["text",26,112,"H",18,"ink"],["line",86,112,226,112,false,true],["dot",86,112,12,"2",false,false,14],["text",26,161,"T",18,"ink"],["line",114,161,226,161,false,true],["dot",114,161,12,"3",false,false,14],["text",26,210,"P",18,"ink"],["line",142,210,170,210,false,false],["dot",142,210,12,"4",false,false,14],["dot",170,210,12,"5",false,false,14],["text",26,259,"L",18,"accent"],["line",198,259,226,259,true,false],["dot",198,259,12,"6",true,false,14],["dot",226,259,12,"7",true,false,14],["text",26,308,"X",18,"ink"]],[["text",58,23,"1",15,"ink"],["text",86,23,"2",15,"ink"],["text",114,23,"3",15,"ink"],["text",142,23,"4",15,"ink"],["text",170,23,"5",15,"ink"],["text",198,23,"6",15,"ink"],["text",226,23,"7",15,"ink"],["text",254,23,"8",15,"ink"],["text",282,23,"9",15,"muted"],["text",310,23,"10",15,"muted"],["text",338,23,"11",15,"muted"],["text",366,23,"12",15,"muted"],["line",198,42,198,278,false,true],["line",226,42,226,278,false,true],["text",26,63,"E",18,"ink"],["line",58,63,254,63,false,true],["dot",58,63,12,"1",false,false,14],["text",26,112,"H",18,"ink"],["line",86,112,254,112,false,true],["dot",86,112,12,"2",false,false,14],["text",26,161,"T",18,"accent"],["line",114,161,254,161,true,false],["dot",114,161,12,"3",true,false,14],["dot",254,161,12,"8",true,false,14],["text",26,210,"P",18,"ink"],["line",142,210,170,210,false,false],["dot",142,210,12,"4",false,false,14],["dot",170,210,12,"5",false,false,14],["text",26,259,"L",18,"accent"],["line",198,259,226,259,true,false],["dot",198,259,12,"6",true,false,14],["dot",226,259,12,"7",true,false,14],["text",26,308,"X",18,"ink"]],[["text",58,23,"1",15,"ink"],["text",86,23,"2",15,"ink"],["text",114,23,"3",15,"ink"],["text",142,23,"4",15,"ink"],["text",170,23,"5",15,"ink"],["text",198,23,"6",15,"ink"],["text",226,23,"7",15,"ink"],["text",254,23,"8",15,"ink"],["text",282,23,"9",15,"ink"],["text",310,23,"10",15,"ink"],["text",338,23,"11",15,"muted"],["text",366,23,"12",15,"muted"],["line",198,42,198,278,false,true],["line",226,42,226,278,false,true],["text",26,63,"E",18,"ink"],["line",58,63,310,63,false,true],["dot",58,63,12,"1",false,false,14],["text",26,112,"H",18,"ink"],["line",86,112,310,112,false,true],["dot",86,112,12,"2",false,false,14],["text",26,161,"T",18,"accent"],["line",114,161,254,161,true,false],["dot",114,161,12,"3",true,false,14],["dot",254,161,12,"8",true,false,14],["text",26,210,"P",18,"ink"],["line",142,210,170,210,false,false],["dot",142,210,12,"4",false,false,14],["dot",170,210,12,"5",false,false,14],["text",26,259,"L",18,"accent"],["line",198,259,226,259,true,false],["dot",198,259,12,"6",true,false,14],["dot",226,259,12,"7",true,false,14],["text",26,308,"X",18,"ink"],["line",282,308,310,308,false,false],["dot",282,308,12,"9",false,false,14],["dot",310,308,12,"10",false,false,14]],[["text",58,23,"1",15,"ink"],["text",86,23,"2",15,"ink"],["text",114,23,"3",15,"ink"],["text",142,23,"4",15,"ink"],["text",170,23,"5",15,"ink"],["text",198,23,"6",15,"ink"],["text",226,23,"7",15,"ink"],["text",254,23,"8",15,"ink"],["text",282,23,"9",15,"ink"],["text",310,23,"10",15,"ink"],["text",338,23,"11",15,"ink"],["text",366,23,"12",15,"ink"],["line",198,42,198,278,false,true],["line",226,42,226,278,false,true],["text",26,63,"E",18,"accent"],["line",58,63,366,63,true,false],["dot",58,63,12,"1",true,false,14],["dot",366,63,12,"12",true,false,14],["text",26,112,"H",18,"accent"],["line",86,112,338,112,true,false],["dot",86,112,12,"2",true,false,14],["dot",338,112,12,"11",true,false,14],["text",26,161,"T",18,"accent"],["line",114,161,254,161,true,false],["dot",114,161,12,"3",true,false,14],["dot",254,161,12,"8",true,false,14],["text",26,210,"P",18,"ink"],["line",142,210,170,210,false,false],["dot",142,210,12,"4",false,false,14],["dot",170,210,12,"5",false,false,14],["text",26,259,"L",18,"accent"],["line",198,259,226,259,true,false],["dot",198,259,12,"6",true,false,14],["dot",226,259,12,"7",true,false,14],["text",26,308,"X",18,"ink"],["line",282,308,310,308,false,false],["dot",282,308,12,"9",false,false,14],["dot",310,308,12,"10",false,false,14]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-30-1"><i data-i="list" aria-hidden="true"></i>遮住一个块，L 还走得到吗</a><a href="#walk-30-3"><i data-i="list" aria-hidden="true"></i>用进出时间查一次支配关系</a></details>
+    <script id="walk-data" type="application/json">[{"id":"30-1","title":"遮住一个块，L 还走得到吗","steps":[["认清两条来路","L 的前驱是 T 和 P","先沿两条入边回看。P 能直接把控制交给 L，T 也能直接到 L。单凭前驱表还分不出谁一定得经过。"],["遮住 T","只剩 E、H、X 可达","从 E 还能到 H，从 H 可以去 X，这里已经没有别的去处。P 到 L 的边仍画着，却走不到它的起点。"],["恢复 T，遮住 P","E → H → T → L","H 重新能走到 T，从 T 直接到 L 就绕开了 P。一条这样的完整路径足以推翻 P 支配 L 的猜想。"],["换成遮住 X","仍然能到 L","X 负责退出。即使暂时删掉出口，到达 L 的那一段路也没有断，支配问题只看走到目标以前的路径。"],["把图恢复完整","T 支配 L，P 不支配 L","再看经过 P 的那条路，它也必须先经过 T 才能进入 P。两条入边各走一次，恰好都少不了 T。"]],"frames":[[["arrow",64,46,128,46,false,false],["arrow",151,69,151,128,false,false],["arrow",174,46,294,46,false,false],["arrow",134.91824176950095,167.44314605590353,78.08175823049905,225.55685394409647,false,false],["arrow",166.9886387119953,167.53370594081332,223.0113612880047,225.46629405918668,false,false],["arrow",85,242,216,242,false,false],["path","M262 242 H356 V104 H212 L170 62"],["dot",41,46,22,"E",false,false,18],["dot",151,46,22,"H",false,false,18],["dot",151,151,22,"T",false,false,18],["dot",62,242,22,"P",false,false,18],["dot",239,242,22,"L",false,false,18],["dot",317,46,22,"X",false,false,18],["text",200,305,"先看哪些边能进入 L",17,"teal"]],[["arrow",64,46,128,46,true,false],["arrow",174,46,294,46,true,false],["arrow",85,242,216,242,false,false],["path","M262 242 H356 V104 H212 L170 62"],["dot",41,46,22,"E",false,true,18],["dot",151,46,22,"H",false,true,18],["box",151,151,59,43,"遮 T",true,15],["dot",62,242,22,"P",false,false,18],["dot",239,242,22,"L",false,false,18],["dot",317,46,22,"X",false,true,18],["text",200,305,"遮住 T，L 失去全部来路",17,"teal"]],[["arrow",64,46,128,46,true,false],["arrow",151,69,151,128,true,false],["arrow",174,46,294,46,true,false],["arrow",166.9886387119953,167.53370594081332,223.0113612880047,225.46629405918668,true,false],["path","M262 242 H356 V104 H212 L170 62"],["dot",41,46,22,"E",false,true,18],["dot",151,46,22,"H",false,true,18],["dot",151,151,22,"T",false,true,18],["box",62,242,59,43,"遮 P",true,15],["dot",239,242,22,"L",false,true,18],["dot",317,46,22,"X",false,true,18],["text",200,305,"遮住 P，仍可从 T 直达 L",17,"teal"]],[["arrow",64,46,128,46,true,false],["arrow",151,69,151,128,true,false],["arrow",134.91824176950095,167.44314605590353,78.08175823049905,225.55685394409647,true,false],["arrow",166.9886387119953,167.53370594081332,223.0113612880047,225.46629405918668,true,false],["arrow",85,242,216,242,true,false],["path","M262 242 H356 V104 H212 L170 62"],["dot",41,46,22,"E",false,true,18],["dot",151,46,22,"H",false,true,18],["dot",151,151,22,"T",false,true,18],["dot",62,242,22,"P",false,true,18],["dot",239,242,22,"L",false,true,18],["box",317,46,59,43,"遮 X",true,15],["text",200,305,"遮住 X，仍可到达 L",17,"teal"]],[["arrow",64,46,128,46,true,false],["arrow",151,69,151,128,true,false],["arrow",174,46,294,46,false,false],["arrow",134.91824176950095,167.44314605590353,78.08175823049905,225.55685394409647,true,false],["arrow",166.9886387119953,167.53370594081332,223.0113612880047,225.46629405918668,true,false],["arrow",85,242,216,242,true,false],["path","M262 242 H356 V104 H212 L170 62"],["dot",41,46,22,"E",false,true,18],["dot",151,46,22,"H",false,true,18],["dot",151,151,22,"T",true,true,18],["dot",62,242,22,"P",false,true,18],["dot",239,242,22,"L",true,true,18],["dot",317,46,22,"X",false,true,18],["text",200,305,"从 E 去 L 必经 T，可以绕开 P",17,"teal"]]]},{"id":"30-deep-witness","title":"把一次划除还原成绕开 P 的证据","steps":[["初始化","E 的证据长零","入口自己就是一条路径。其他块还在用全集作猜测，暂时不写数字。"],["走一条边","H 的格子划掉 P","进入 H 的回边还没给出任何反例，但 E 给出一条已经足够。"],["经过 H 分流","T 和 X 同为第二轮","两条新证据都有相同前缀，分别接去 T 和 X。圈出下一轮可以接到 L 的那条路。"],["从 T 接到 L","L 的证据长三","从 T 直达 L 可以避开 P。另一条指向 P 自己的边走到终点已经碰到 P，无法传递同一条反例。"],["从 L 倒查","L、T、H、E","沿下排从右往左读，轮次每次减一。把找到的路径正着走回 L，检查沿途没有 P。"]],"frames":[[["box",40,44,65,41,"E  0",true,17],["box",139,44,65,41,"H",false,17],["box",239,44,65,41,"T",false,17],["box",340,44,65,41,"P",false,17],["box",340,155,65,41,"L",false,17],["box",139,155,65,41,"X",false,17],["arrow",75,44,104,44,false],["arrow",174,44,204,44,false],["arrow",274,44,305,44,false],["arrow",340,67,340,132,false],["arrow",139,67,139,132,false],["path","M239 67V99H311V132",false],["path","M340 178V209H39V97H113V67",false,true],["line",16,231,384,231,false,true],["text",200,280,"只给入口写 0",16,"accent"]],[["box",40,44,65,41,"E  0",false,17],["box",139,44,65,41,"H  1",true,17],["box",239,44,65,41,"T",false,17],["box",340,44,65,41,"P",false,17],["box",340,155,65,41,"L",false,17],["box",139,155,65,41,"X",false,17],["arrow",75,44,104,44,true],["arrow",174,44,204,44,false],["arrow",274,44,305,44,false],["arrow",340,67,340,132,false],["arrow",139,67,139,132,false],["path","M239 67V99H311V132",false],["path","M340 178V209H39V97H113V67",false,true],["line",16,231,384,231,false,true],["text",200,280,"H 由 E 证明",16,"accent"]],[["box",40,44,65,41,"E  0",false,17],["box",139,44,65,41,"H  1",false,17],["box",239,44,65,41,"T  2",true,17],["box",340,44,65,41,"P",false,17],["box",340,155,65,41,"L",false,17],["box",139,155,65,41,"X  2",true,17],["arrow",75,44,104,44,false],["arrow",174,44,204,44,true],["arrow",274,44,305,44,false],["arrow",340,67,340,132,false],["arrow",139,67,139,132,true],["path","M239 67V99H311V132",false],["path","M340 178V209H39V97H113V67",false,true],["line",16,231,384,231,false,true],["text",200,280,"T 与 X 都由 H 证明",16,"accent"]],[["box",40,44,65,41,"E  0",false,17],["box",139,44,65,41,"H  1",false,17],["box",239,44,65,41,"T  2",false,17],["box",340,44,65,41,"P",false,17],["box",340,155,65,41,"L  3",true,17],["box",139,155,65,41,"X  2",false,17],["arrow",75,44,104,44,false],["arrow",174,44,204,44,false],["arrow",274,44,305,44,false],["arrow",340,67,340,132,false],["arrow",139,67,139,132,false],["path","M239 67V99H311V132",true],["path","M340 178V209H39V97H113V67",false,true],["line",16,231,384,231,false,true],["text",200,280,"L 由 T 证明，P 仍保留自身",16,"accent"]],[["box",40,44,65,41,"E  0",false,17],["box",139,44,65,41,"H  1",false,17],["box",239,44,65,41,"T  2",false,17],["box",340,44,65,41,"P",false,17],["box",340,155,65,41,"L  3",false,17],["box",139,155,65,41,"X  2",false,17],["arrow",75,44,104,44,false],["arrow",174,44,204,44,false],["arrow",274,44,305,44,false],["arrow",340,67,340,132,false],["arrow",139,67,139,132,false],["path","M239 67V99H311V132",false],["path","M340 178V209H39V97H113V67",false,true],["line",16,231,384,231,false,true],["box",45,282,58,41,"E",true,18],["box",147,282,58,41,"H",true,18],["arrow",115,282,77,282,true],["box",249,282,58,41,"T",true,18],["arrow",217,282,179,282,true],["box",351,282,58,41,"L",true,18],["arrow",319,282,281,282,true]]]},{"id":"30-deep-parent","title":"从三条入边找 J 的父亲","steps":[["认清深度","F 与 G 同在第三层","先只处理两条入边。树上每升一层，离根就近一步。"],["两点一起升","F 和 G 在 D 相遇","两者都把 D 当作父亲。若没有别的入边，交集就是 D 到根的这一段。"],["再取第三支","比较 B 与 D","B 这条额外入边绕开 D。把刚才的共同前缀当成一整支，和 B 开始的一支比较。"],["再升一层","两手都到 A","从 B、D 同时上移，第一次碰到的共同点是 A。往上还有 E，它也在共同前缀中。"],["安放 J","把 J 挂在 A 下","三支共同经过 E 和 A。由 A 直接连到 J 的是树边，不要求控制流中有这样一步。"]],"frames":[[["arrow",184,77,184,52,false],["arrow",80,155,166,121,false],["arrow",184,155,184,121,false],["arrow",132,234,166,199,false],["arrow",236,234,202,199,false],["box",184,30,64,39,"E",false,18],["box",184,99,64,39,"A",false,18],["box",80,177,64,39,"B",false,18],["box",184,177,64,39,"D",false,18],["box",132,256,64,39,"F",true,18],["box",236,256,64,39,"G",true,18],["text",22,30,0,15,"muted"],["text",22,99,1,15,"muted"],["text",22,177,2,15,"muted"],["text",22,256,3,15,"muted"],["line",15,288,385,288,false,true],["text",200,314,"F、G 分别出发",16,"accent"]],[["arrow",184,77,184,52,false],["arrow",80,155,166,121,false],["arrow",184,155,184,121,false],["arrow",132,234,166,199,true],["arrow",236,234,202,199,true],["box",184,30,64,39,"E",false,18],["box",184,99,64,39,"A",false,18],["box",80,177,64,39,"B",false,18],["box",184,177,64,39,"D",true,18],["box",132,256,64,39,"F",false,18],["box",236,256,64,39,"G",false,18],["text",22,30,0,15,"muted"],["text",22,99,1,15,"muted"],["text",22,177,2,15,"muted"],["text",22,256,3,15,"muted"],["line",15,288,385,288,false,true],["text",200,314,"共同前缀 E、A、D",16,"accent"]],[["arrow",184,77,184,52,false],["arrow",80,155,166,121,false],["arrow",184,155,184,121,false],["arrow",132,234,166,199,false],["arrow",236,234,202,199,false],["box",184,30,64,39,"E",false,18],["box",184,99,64,39,"A",false,18],["box",80,177,64,39,"B",true,18],["box",184,177,64,39,"D",true,18],["box",132,256,64,39,"F",false,18],["box",236,256,64,39,"G",false,18],["text",22,30,0,15,"muted"],["text",22,99,1,15,"muted"],["text",22,177,2,15,"muted"],["text",22,256,3,15,"muted"],["line",15,288,385,288,false,true],["text",200,314,"加入第三条入边 B",16,"accent"]],[["arrow",184,77,184,52,false],["arrow",80,155,166,121,true],["arrow",184,155,184,121,true],["arrow",132,234,166,199,false],["arrow",236,234,202,199,false],["box",184,30,64,39,"E",false,18],["box",184,99,64,39,"A",true,18],["box",80,177,64,39,"B",false,18],["box",184,177,64,39,"D",false,18],["box",132,256,64,39,"F",false,18],["box",236,256,64,39,"G",false,18],["text",22,30,0,15,"muted"],["text",22,99,1,15,"muted"],["text",22,177,2,15,"muted"],["text",22,256,3,15,"muted"],["line",15,288,385,288,false,true],["text",200,314,"共同前缀缩为 E、A",16,"accent"]],[["arrow",184,77,184,52,false],["arrow",80,155,166,121,false],["arrow",184,155,184,121,false],["arrow",132,234,166,199,false],["arrow",236,234,202,199,false],["arrow",299,155,202,121,true],["box",184,30,64,39,"E",false,18],["box",184,99,64,39,"A",false,18],["box",80,177,64,39,"B",false,18],["box",184,177,64,39,"D",false,18],["box",132,256,64,39,"F",false,18],["box",236,256,64,39,"G",false,18],["box",299,177,64,39,"J",true,18],["text",22,30,0,15,"muted"],["text",22,99,1,15,"muted"],["text",22,177,2,15,"muted"],["text",22,256,3,15,"muted"],["line",15,288,385,288,false,true],["text",200,314,"J 的直接支配者是 A",16,"accent"]]]},{"id":"30-3","title":"用进出时间查一次支配关系","steps":[["沿树先走到 P","进入时刻 1、2、3、4","依次进入 E、H、T、P。前面三个节点的孩子还没处理完，所以它们暂时只有开始时刻，没有结束时刻。"],["退出 P，改走 L","P 是 4–5，L 是 6–7","P 没有孩子，记五后退回 T。进入另一个孩子 L 记六，退出记七。这两个时间段已经分开了。"],["退出 T","T 是 3–8","这时 T 的两个孩子才全部走完。T 的起点早于 L，终点又晚于 L，因此它在支配树上是 L 的祖先。"],["访问 X 并返回","X 是 9–10","回到 H 后才开始处理 X。它的开始位置已经越过 T 的结束位置，所以它不属于 T 的子树。"],["补齐最外层","H 结束于 11，E 于 12","找到 L 那一段，向上检查左右两个端点。T、H、E 都能包住它，P 的时间段却提前结束了。"]],"frames":[[["text",58,23,"1",15,"ink"],["text",86,23,"2",15,"ink"],["text",114,23,"3",15,"ink"],["text",142,23,"4",15,"ink"],["text",170,23,"5",15,"muted"],["text",198,23,"6",15,"muted"],["text",226,23,"7",15,"muted"],["text",254,23,"8",15,"muted"],["text",282,23,"9",15,"muted"],["text",310,23,"10",15,"muted"],["text",338,23,"11",15,"muted"],["text",366,23,"12",15,"muted"],["text",26,63,"E",18,"ink"],["line",58,63,142,63,false,true],["dot",58,63,12,"1",false,false,14],["text",26,112,"H",18,"ink"],["line",86,112,142,112,false,true],["dot",86,112,12,"2",false,false,14],["text",26,161,"T",18,"ink"],["line",114,161,142,161,false,true],["dot",114,161,12,"3",false,false,14],["text",26,210,"P",18,"ink"],["dot",142,210,12,"4",false,false,14],["text",26,259,"L",18,"ink"],["text",26,308,"X",18,"ink"]],[["text",58,23,"1",15,"ink"],["text",86,23,"2",15,"ink"],["text",114,23,"3",15,"ink"],["text",142,23,"4",15,"ink"],["text",170,23,"5",15,"ink"],["text",198,23,"6",15,"ink"],["text",226,23,"7",15,"ink"],["text",254,23,"8",15,"muted"],["text",282,23,"9",15,"muted"],["text",310,23,"10",15,"muted"],["text",338,23,"11",15,"muted"],["text",366,23,"12",15,"muted"],["line",198,42,198,278,false,true],["line",226,42,226,278,false,true],["text",26,63,"E",18,"ink"],["line",58,63,226,63,false,true],["dot",58,63,12,"1",false,false,14],["text",26,112,"H",18,"ink"],["line",86,112,226,112,false,true],["dot",86,112,12,"2",false,false,14],["text",26,161,"T",18,"ink"],["line",114,161,226,161,false,true],["dot",114,161,12,"3",false,false,14],["text",26,210,"P",18,"ink"],["line",142,210,170,210,false,false],["dot",142,210,12,"4",false,false,14],["dot",170,210,12,"5",false,false,14],["text",26,259,"L",18,"accent"],["line",198,259,226,259,true,false],["dot",198,259,12,"6",true,false,14],["dot",226,259,12,"7",true,false,14],["text",26,308,"X",18,"ink"]],[["text",58,23,"1",15,"ink"],["text",86,23,"2",15,"ink"],["text",114,23,"3",15,"ink"],["text",142,23,"4",15,"ink"],["text",170,23,"5",15,"ink"],["text",198,23,"6",15,"ink"],["text",226,23,"7",15,"ink"],["text",254,23,"8",15,"ink"],["text",282,23,"9",15,"muted"],["text",310,23,"10",15,"muted"],["text",338,23,"11",15,"muted"],["text",366,23,"12",15,"muted"],["line",198,42,198,278,false,true],["line",226,42,226,278,false,true],["text",26,63,"E",18,"ink"],["line",58,63,254,63,false,true],["dot",58,63,12,"1",false,false,14],["text",26,112,"H",18,"ink"],["line",86,112,254,112,false,true],["dot",86,112,12,"2",false,false,14],["text",26,161,"T",18,"accent"],["line",114,161,254,161,true,false],["dot",114,161,12,"3",true,false,14],["dot",254,161,12,"8",true,false,14],["text",26,210,"P",18,"ink"],["line",142,210,170,210,false,false],["dot",142,210,12,"4",false,false,14],["dot",170,210,12,"5",false,false,14],["text",26,259,"L",18,"accent"],["line",198,259,226,259,true,false],["dot",198,259,12,"6",true,false,14],["dot",226,259,12,"7",true,false,14],["text",26,308,"X",18,"ink"]],[["text",58,23,"1",15,"ink"],["text",86,23,"2",15,"ink"],["text",114,23,"3",15,"ink"],["text",142,23,"4",15,"ink"],["text",170,23,"5",15,"ink"],["text",198,23,"6",15,"ink"],["text",226,23,"7",15,"ink"],["text",254,23,"8",15,"ink"],["text",282,23,"9",15,"ink"],["text",310,23,"10",15,"ink"],["text",338,23,"11",15,"muted"],["text",366,23,"12",15,"muted"],["line",198,42,198,278,false,true],["line",226,42,226,278,false,true],["text",26,63,"E",18,"ink"],["line",58,63,310,63,false,true],["dot",58,63,12,"1",false,false,14],["text",26,112,"H",18,"ink"],["line",86,112,310,112,false,true],["dot",86,112,12,"2",false,false,14],["text",26,161,"T",18,"accent"],["line",114,161,254,161,true,false],["dot",114,161,12,"3",true,false,14],["dot",254,161,12,"8",true,false,14],["text",26,210,"P",18,"ink"],["line",142,210,170,210,false,false],["dot",142,210,12,"4",false,false,14],["dot",170,210,12,"5",false,false,14],["text",26,259,"L",18,"accent"],["line",198,259,226,259,true,false],["dot",198,259,12,"6",true,false,14],["dot",226,259,12,"7",true,false,14],["text",26,308,"X",18,"ink"],["line",282,308,310,308,false,false],["dot",282,308,12,"9",false,false,14],["dot",310,308,12,"10",false,false,14]],[["text",58,23,"1",15,"ink"],["text",86,23,"2",15,"ink"],["text",114,23,"3",15,"ink"],["text",142,23,"4",15,"ink"],["text",170,23,"5",15,"ink"],["text",198,23,"6",15,"ink"],["text",226,23,"7",15,"ink"],["text",254,23,"8",15,"ink"],["text",282,23,"9",15,"ink"],["text",310,23,"10",15,"ink"],["text",338,23,"11",15,"ink"],["text",366,23,"12",15,"ink"],["line",198,42,198,278,false,true],["line",226,42,226,278,false,true],["text",26,63,"E",18,"accent"],["line",58,63,366,63,true,false],["dot",58,63,12,"1",true,false,14],["dot",366,63,12,"12",true,false,14],["text",26,112,"H",18,"accent"],["line",86,112,338,112,true,false],["dot",86,112,12,"2",true,false,14],["dot",338,112,12,"11",true,false,14],["text",26,161,"T",18,"accent"],["line",114,161,254,161,true,false],["dot",114,161,12,"3",true,false,14],["dot",254,161,12,"8",true,false,14],["text",26,210,"P",18,"ink"],["line",142,210,170,210,false,false],["dot",142,210,12,"4",false,false,14],["dot",170,210,12,"5",false,false,14],["text",26,259,"L",18,"accent"],["line",198,259,226,259,true,false],["dot",198,259,12,"6",true,false,14],["dot",226,259,12,"7",true,false,14],["text",26,308,"X",18,"ink"],["line",282,308,310,308,false,false],["dot",282,308,12,"9",false,false,14],["dot",310,308,12,"10",false,false,14]]]},{"id":"30-deep-numbers","title":"换了发现号，再查同一条路径","steps":[["先访块 1","发现号为 0、1、4","按第一次搜索记录三点。中间只有一个待查点，路径起点与终点都不参加内部检查。"],["检查旧路径","1 小于 4，不合格","块 1 太早被发现，因此这条从 0 出发的路径不能作证。直接从块 1 去 4 却没有内部点。"],["改成先访块 5","发现号为 0、4、3","第二次搜索先经 5、3 走到 4，返回以后才找 1。三处块名仍然照旧。"],["复查内部点","4 大于 3，合格","现在块 1 的发现号比终点大，起点 0 成了合格的候选。它的发现号已无法更小。"],["对照两张表","半支配者由 1 变 0","辅助信息跟着搜索次序改变。入口到块 4 的路线原封不动，真正的直接支配者仍然是 0。"]],"frames":[[["box",62,37,90,37,"块 0",false],["text",62,77,"序号 0",16,"ink"],["box",200,37,90,37,"块 1",false],["arrow",109,37,153,37,true],["text",200,77,"序号 1",16,"ink"],["box",338,37,90,37,"块 4",false],["arrow",247,37,291,37,true],["text",338,77,"序号 4",16,"ink"],["line",14,136,386,136,false,true]],[["box",62,37,90,37,"块 0",false],["text",62,77,"序号 0",16,"ink"],["box",200,37,90,37,"块 1",true],["arrow",109,37,153,37,false],["text",200,77,"序号 1",16,"accent"],["box",338,37,90,37,"块 4",false],["arrow",247,37,291,37,false],["text",338,77,"序号 4",16,"accent"],["text",200,112,"1 \u003c 4　不合格",17,"accent"],["line",14,136,386,136,false,true]],[["box",62,37,90,37,"块 0",false],["text",62,77,"序号 0",16,"ink"],["box",200,37,90,37,"块 1",false],["arrow",109,37,153,37,false],["text",200,77,"序号 1",16,"ink"],["box",338,37,90,37,"块 4",false],["arrow",247,37,291,37,false],["text",338,77,"序号 4",16,"ink"],["text",200,112,"1 \u003c 4　不合格",17,"teal"],["box",62,177,90,37,"块 0",false],["text",62,217,"序号 0",16,"ink"],["box",200,177,90,37,"块 1",false],["arrow",109,177,153,177,true],["text",200,217,"序号 4",16,"ink"],["box",338,177,90,37,"块 4",false],["arrow",247,177,291,177,true],["text",338,217,"序号 3",16,"ink"],["line",14,136,386,136,false,true]],[["box",62,37,90,37,"块 0",false],["text",62,77,"序号 0",16,"ink"],["box",200,37,90,37,"块 1",false],["arrow",109,37,153,37,false],["text",200,77,"序号 1",16,"ink"],["box",338,37,90,37,"块 4",false],["arrow",247,37,291,37,false],["text",338,77,"序号 4",16,"ink"],["text",200,112,"1 \u003c 4　不合格",17,"teal"],["box",62,177,90,37,"块 0",false],["text",62,217,"序号 0",16,"ink"],["box",200,177,90,37,"块 1",true],["arrow",109,177,153,177,false],["text",200,217,"序号 4",16,"accent"],["box",338,177,90,37,"块 4",false],["arrow",247,177,291,177,false],["text",338,217,"序号 3",16,"accent"],["text",200,252,"4 > 3　合格",17,"accent"],["line",14,136,386,136,false,true]],[["box",62,37,90,37,"块 0",false],["text",62,77,"序号 0",16,"ink"],["box",200,37,90,37,"块 1",false],["arrow",109,37,153,37,false],["text",200,77,"序号 1",16,"ink"],["box",338,37,90,37,"块 4",false],["arrow",247,37,291,37,false],["text",338,77,"序号 4",16,"ink"],["text",200,112,"1 \u003c 4　不合格",17,"teal"],["box",62,177,90,37,"块 0",false],["text",62,217,"序号 0",16,"ink"],["box",200,177,90,37,"块 1",false],["arrow",109,177,153,177,false],["text",200,217,"序号 4",16,"ink"],["box",338,177,90,37,"块 4",false],["arrow",247,177,291,177,false],["text",338,217,"序号 3",16,"ink"],["text",200,252,"4 > 3　合格",17,"teal"],["line",14,136,386,136,false,true],["box",200,304,345,42,"块 4 的直接支配者始终是块 0",true,16]]]},{"id":"30-deep-exit","title":"两处返回如何共用一个根","steps":[["两条返回各自结束","R 与 S 都没有后继","B 可直接去 R，也可先做 C 再到 S。若把 R 当作唯一终点，C 这一路就会从反向搜索中消失。"],["接到虚拟出口","X 只认自己","用虚线把两条返回接到同一个终点。边界清单固定为 X。"],["处理两个返回","R 得 RX，S 得 SX","沿两条虚线倒查，每个返回都抄到 X，再分别加上自己。它们在树里应当并列。"],["向前追到 C","C 得 CSX","从 C 正常结束只有经 S 一条路，所以它既保留 S 和 X，也添上自己。最近的严格后支配者是 S。"],["合并两条去路","B 得 BX","用 RX 与 CSX 取交，只共同留下 X，补入 B。R 和 S 都不能当作 B 的父亲。"]],"frames":[[["line",238,12,238,322,false,true],["text",316,28,"后支配清单",16],["path","M96 52H54V159",false],["path","M144 52H188V85",false],["arrow",188,127,188,159,false],["box",120,31,72,37,"B",false],["box",54,180,72,37,"R",true],["box",188,106,72,37,"C",false],["box",188,180,72,37,"S",true]],[["line",238,12,238,322,false,true],["text",316,28,"后支配清单",16],["path","M96 52H54V159",false],["path","M144 52H188V85",false],["arrow",188,127,188,159,false],["path","M54 201V222H101V245",true,true],["path","M188 201V222H139V245",true,true],["box",120,31,72,37,"B",false],["box",54,180,72,37,"R",false],["box",188,106,72,37,"C",false],["box",188,180,72,37,"S",false],["box",120,266,72,37,"X",true],["box",316,76,121,39,"X   X",true,16]],[["line",238,12,238,322,false,true],["text",316,28,"后支配清单",16],["path","M96 52H54V159",false],["path","M144 52H188V85",false],["arrow",188,127,188,159,false],["path","M54 201V222H101V245",true,true],["path","M188 201V222H139V245",true,true],["box",120,31,72,37,"B",false],["box",54,180,72,37,"R",true],["box",188,106,72,37,"C",false],["box",188,180,72,37,"S",true],["box",120,266,72,37,"X",false],["box",316,76,121,39,"X   X",false,16],["box",316,130,121,39,"R   RX",true,16],["box",316,184,121,39,"S   SX",true,16]],[["line",238,12,238,322,false,true],["text",316,28,"后支配清单",16],["path","M96 52H54V159",false],["path","M144 52H188V85",false],["arrow",188,127,188,159,true],["path","M54 201V222H101V245",false,true],["path","M188 201V222H139V245",false,true],["box",120,31,72,37,"B",false],["box",54,180,72,37,"R",false],["box",188,106,72,37,"C",true],["box",188,180,72,37,"S",false],["box",120,266,72,37,"X",false],["box",316,76,121,39,"X   X",false,16],["box",316,130,121,39,"R   RX",false,16],["box",316,184,121,39,"S   SX",false,16],["box",316,238,121,39,"C   CSX",true,16]],[["line",238,12,238,322,false,true],["text",316,28,"后支配清单",16],["path","M96 52H54V159",true],["path","M144 52H188V85",true],["arrow",188,127,188,159,false],["path","M54 201V222H101V245",false,true],["path","M188 201V222H139V245",false,true],["box",120,31,72,37,"B",true],["box",54,180,72,37,"R",false],["box",188,106,72,37,"C",false],["box",188,180,72,37,"S",false],["box",120,266,72,37,"X",false],["box",316,76,121,39,"X   X",false,16],["box",316,130,121,39,"R   RX",false,16],["box",316,184,121,39,"S   SX",false,16],["box",316,238,121,39,"C   CSX",false,16],["box",316,292,121,39,"B   BX",true,16]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-30-1"><i data-i="list" aria-hidden="true"></i>遮住一个块，L 还走得到吗</a><a href="#walk-30-deep-witness"><i data-i="list" aria-hidden="true"></i>把一次划除还原成绕开 P 的证据</a><a href="#walk-30-deep-parent"><i data-i="list" aria-hidden="true"></i>从三条入边找 J 的父亲</a><a href="#walk-30-3"><i data-i="list" aria-hidden="true"></i>用进出时间查一次支配关系</a><a href="#walk-30-deep-numbers"><i data-i="list" aria-hidden="true"></i>换了发现号，再查同一条路径</a><a href="#walk-30-deep-exit"><i data-i="list" aria-hidden="true"></i>两处返回如何共用一个根</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">30.1 经过一次就够</a><a href="#dominate" class="">试一试 · 盖住一个块，另一个块还可达吗？</a><a href="#s2" class="">30.2 用交集一轮轮排除候选</a><a href="#s3" class="">30.3 把重复的前缀压成一棵树</a><a href="#s4" class="">30.4 进阶　半支配为什么有用</a><a href="#s5" class="">30.5 从出口倒过来读</a><a href="#s6" class="">30.6 练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>在<a href="assets/images/25-sum.svg">正数求和的图</a>中，进入 L 之前一定执行了 P 的加法吗？给出一个反例就能否定它。数组第一个数为负时，路径 E→H→T→L 绕过 P。那能不能绕过 T 呢？L 有来自 P 的另一条边，但进 P 之前也要经过 T。于是 T 可以放心地把读到的值交给 L 使用，P 却不能假定自己更新过 sum。</p>
@@ -38,6 +38,78 @@
 <section id="s1" data-label="30.1 经过一次就够"><h2>30.1 经过一次就够</h2>
 <p>只考虑从唯一入口 E 可达的节点。若从 E 到 b 的每一条路径都经过 a，称 a <strong>支配</strong> b（dominate），也叫 a 是 b 的必经节点。路径的首尾都算在内，所以 E 支配所有可达节点，b 支配自己。再要求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo mathvariant="normal">≠</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a\ne b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 时称为严格支配。</p>
 <p>支配不意味着最近一次经过 a 之后一定会到 b。例如 T 支配 P，可负数那一轮经过 T 却不会进入 P。前者是从 P 回顾必经之路，后者问的是从 T 展望哪些事情必然发生。</p>
+<h3>把一次循环拆成两次来访</h3>
+<p>回到 <a href="examples/sum.c">sum.c</a>，用 3、−2、0、5 四个数，先跟到第二次走完 L。T 表示读数组并测试，P 表示累加，L 表示步进，H 负责问还有没有元素。给同一个块的每次执行临时加上下标，用来核对这一趟实际发生的事情。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>走到哪里</th>
+<th>正在看的下标</th>
+<th>最近一次 T 取到的数</th>
+<th>sum</th>
+<th>这一次走到 L 以前发生了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H₁</td>
+<td>0</td>
+<td>还没读</td>
+<td>0</td>
+<td>可以进循环</td>
+</tr>
+<tr>
+<td>T₁</td>
+<td>0</td>
+<td>3</td>
+<td>0</td>
+<td>需要去 P</td>
+</tr>
+<tr>
+<td>P₁</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>刚做完加法</td>
+</tr>
+<tr>
+<td>L₁ 入口</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>最近一条入边来自 P</td>
+</tr>
+<tr>
+<td>H₂</td>
+<td>1</td>
+<td>3</td>
+<td>3</td>
+<td>又可以进循环</td>
+</tr>
+<tr>
+<td>T₂</td>
+<td>1</td>
+<td>−2</td>
+<td>3</td>
+<td>不需要去 P</td>
+</tr>
+<tr>
+<td>L₂ 入口</td>
+<td>1</td>
+<td>−2</td>
+<td>3</td>
+<td>最近一条入边来自 T</td>
+</tr>
+</tbody>
+</table></div>
+<p>若问第二次走到 L 之前，执行中有没有做过一次 P，答案为有。若问第二轮的加法是否执行了，答案为没有。要推翻 P 支配 L，光拿这张从头到尾的记录说「第二轮跳过了」还不够，前缀里分明有 P₁。把数组换成首项就是 −2，第一次去 L 就绕开 P，这才给出了所需的完整前缀。</p>
+<p>再反过来试一次。令 n 为零，入口 E 马上经 H 到 X，一次 T 都没出现。有人据此否认 T 支配 L。请把手指停在要检查的终点，这条路径连 L 都没有到过。支配关系限定了检查哪些路线。若要决定可否把 T 的取数提前到 H 之前，这条零次迭代的路线恰好又有用，因为它会暴露原来根本不该发生的一次读取。</p>
+<h3>画出来的路径和运行过的路径相差多少</h3>
+<p>有些 C 程序两次检查同一个值。假设 c 是普通整数形参，全程不改。有条件的两次调用只是把字母记录到纸上。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">if</span> (c) mark(<span class="hljs-string">&#x27;A&#x27;</span>);
+<span class="hljs-keyword">if</span> (c) mark(<span class="hljs-string">&#x27;B&#x27;</span>);</code></pre></div>
+<p>若保留两次测试并给每个测试都画真假两条边，图上有第一次为假、第二次为真的走法。沿它能绕过 A 到 B。实际运行想留下单独一个 B 却办不到。普通支配分析把分支条件暂放在一边，按图上连通的路径求解。在这张图上不能宣布 A 支配 B。用条件相同这一额外证据化简第二次测试，把图改好再查，答案就可能变化。以后若见同一份 C 在两种优化级别下打印出不同的支配树，先核对树各自对应的图。</p>
+<p>还有一种容易失去限定的问法。一个块 U 完全没有从 E 走过去的路线，是否人人都支配它？把「所有路线」套在一份空清单上，没有一条能拿来反驳。照这个解释，互不相干的点甚至能彼此支配，下面排父子关系的步骤就要出问题。这里先从 E 做一次可达搜索，删去没标记的点和它们的边。即使 U 画着一条去 L 的边，也不必让一个无法到达的前驱参与 L 的交集。</p>
 <h3>暂时划掉一个块</h3>
 <p>把<a href="25.html">第 25 章的六块图</a>抄在纸上，先做一次不需要公式的检验。要问 T 是否支配 L，就用手盖住 T 和与它相连的边。从 E 出发，只给确实能一步一步走到的块打勾。第一步能到 H，从 H 现在只能到 X，X 没有后继。L 没有勾，说明任何一条能到 L 的原路径都得经过刚才遮住的 T。</p>
 <p>换成遮住 P，先前的 E、H、X 仍然能到达，从 H 又能到 T，从 T 还能直达 L。继续沿 L→H 会回到已经打勾的地方，不必重复检查 H 的后继。只要发现一条绕路，问题就答完了。表里每一行都从完整的原图重新开始。</p>
@@ -74,7 +146,7 @@
 <div class="walk" id="walk-30-1">
 <h3>遮住一个块，L 还走得到吗</h3>
 <p>先保留控制流图的六个位置，每次只遮住一个块和它的边。由入口 E 开始，给仍然走得到的块加圈。若 L 没有圈，就回头看看这次遮住的是谁。</p>
-<p><button id="map-30-1" class="plate" type="button" data-zoom aria-label="放大插图 · 遮住一个块，L 还走得到吗"><img width="760" height="404" src="assets/images/30-walk-1.svg" alt="遮住一个块，L 还走得到吗"><span><b>图 209</b>遮住一个块，L 还走得到吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-30-1" class="plate" type="button" data-zoom aria-label="放大插图 · 遮住一个块，L 还走得到吗"><img width="760" height="404" src="assets/images/30-walk-1.svg" alt="遮住一个块，L 还走得到吗"><span><b>图 217</b>遮住一个块，L 还走得到吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="30-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-30-1">收起讲解</button></div><ol id="notes-30-1">
 <li><strong>认清两条来路</strong>　先沿两条入边回看。P 能直接把控制交给 L，T 也能直接到 L。单凭前驱表还分不出谁一定得经过。</li>
 <li><strong>遮住 T</strong>　从 E 还能到 H，从 H 可以去 X，这里已经没有别的去处。P 到 L 的边仍画着，却走不到它的起点。</li>
@@ -162,6 +234,32 @@
 </table></div>
 <p>第 1 轮 H 的两个前驱为 E、L。交集是 E，加入自身得 EH。第 3 轮 L 取 T 的 EHT 和 P 的 U，交完再加 L。第 4 轮 P 已缩成 EHTP，结果仍为 EHTL。这里的 P 具体说明了为什么不能把交集合并误写成并集。</p>
 <p>初值若取空会怎样？以 H 为例，第一轮就因 L 为空而丢掉 E，而后 L 又只能沿 H 的后继得到信息。E 可能始终无法回来。对于含环的图，这类要求每条来路都成立的分析需要从全集向下收缩，才能取到预期的最大解。</p>
+<h3>把一个空白格还原成一条绕路</h3>
+<p>初看上表容易以为候选留下来就表示已经证明。试问第 1 轮 T 那个 U 里，真的连 X 也是去 T 的必经点吗？写出 E→H→T 就能否认。只是这条长度为二的绕路还没有传到 T。给定一个候选 d，在某格里看不到 d 这件事，反而比暂时看见它更有把握。</p>
+<p>试着专门擦掉 P。第 0 轮，只有 E 的格子已经没有 P，作为证据的路径只有 E 自身，长度为零。第 1 轮到 H 时，一个前驱 E 的格子里没有 P，交集便没有 P。加回的是 H，仍没有 P。记下「从 E 来」。第 2 轮 T 和 X 也各记下「从 H 来」。第 3 轮 L 的前驱中 T 有了这样的证据，便在 L 旁写下「从 T 来」。沿着这些记录从 L 倒查，按相反次序念出来就是 E→H→T→L。</p>
+<p>同一轮里 P 自己会怎样？它的前驱 T 此时也交不出 P，交集过后要加回自身。如果漏加，刚才到 T 的绕路再接上 T→P，就会被当成一条从未遇见 P 却抵达 P 的路径。最后这个荒唐结果能帮助记住公式中的那一小项。</p>
+<div class="walk" id="walk-30-deep-witness">
+<h3>把一次划除还原成绕开 P 的证据</h3>
+<p>从 E 起步。框内的数字表示最早能在第几轮证实去那里不必经过 P。下方的链条从目标反查，不允许混用两轮的新结果。</p>
+<p><button id="map-30-deep-witness" class="plate" type="button" data-zoom aria-label="放大插图 · 把一次划除还原成绕开 P 的证据"><img width="760" height="404" src="assets/images/30-walk-deep-witness.svg" alt="把一次划除还原成绕开 P 的证据"><span><b>图 218</b>把一次划除还原成绕开 P 的证据<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="30-deep-witness"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-30-deep-witness">收起讲解</button></div><ol id="notes-30-deep-witness">
+<li><strong>初始化</strong>　入口自己就是一条路径。其他块还在用全集作猜测，暂时不写数字。</li>
+<li><strong>走一条边</strong>　进入 H 的回边还没给出任何反例，但 E 给出一条已经足够。</li>
+<li><strong>经过 H 分流</strong>　两条新证据都有相同前缀，分别接去 T 和 X。圈出下一轮可以接到 L 的那条路。</li>
+<li><strong>从 T 接到 L</strong>　从 T 直达 L 可以避开 P。另一条指向 P 自己的边走到终点已经碰到 P，无法传递同一条反例。</li>
+<li><strong>从 L 倒查</strong>　沿下排从右往左读，轮次每次减一。把找到的路径正着走回 L，检查沿途没有 P。</li>
+</ol>
+</div>
+<h3>一轮能否发现所有长度不超过一的绕路</h3>
+<p>约定长度数的是边，一条只有起点的路径长零。下面可以把表中每个缺席的字母和一条具体路径相对应。</p>
+<p><strong>命题。</strong> 从全集开始按本节的同步办法算。第 k 轮末，d 不在 b 的格子里，当且仅当有一条长度不超过 k 的入口到 b 的路径完全避开 d。这里把初始化叫作第零轮。</p>
+<p>先查第零轮。其他块的格子一个字母也不少，那里没有零步可到的路径。E 的格子里只剩 E，零步路径刚好避开除了 E 以外的每个点。假定上一轮说法已对，取一个非入口 b。若此轮 d 缺席，必有 d 与 b 不同，且某个前驱的上一轮格子已缺 d。取出对应路径，再添最后一条边，长度只多一，仍避开 d。</p>
+<p>反过来，给一条长度合适的绕路。它到达非入口 b，至少有一条边。去掉末边，前缀在上一轮已有证据。交集只需一行缺 d 就把它去掉，终点又与 d 不同，添回自身也补不回 d。入口格始终固定，两向结论在那里都显然成立。证明里每次只能加一条边，正好解释了为什么不能擅自把上一行换成这一行。</p>
+<p>图中可能有无限多条走法，最短绕路却无需绕圈。若重复经过同一个块，把第一次到它与第二次到它中间的整段删去，在第一次到它时就选择第二次离开时用的边。新路径仍在图中，仍避开 d。不断删，最后每点最多出现一次。若可达块共有 N 个，这条路径至多有 N 减一条边。因此同步迭代至多 N 减一轮就能发现一切缺席，再多一轮足够确认稳定。这个上界比<a href="27.html">第 27 章</a>按位数变化得到的通用上界紧，用到了本题特有的短路径证据。</p>
+<p>手算时可以顺便给最短反例编辑一个索引。每当 d 首次从 b 的格子消失，记下提供缺席证据的某个前驱。若它更早就缺席，这一条边本可更早传来坏消息，故首次撤销时沿选中的前驱恰好退回上一轮。不停往前翻一定停在第零轮的 E。若手写的索引让自己又回到 b，说明至少一次混淆了旧行和新行。</p>
+<h3>账本是按块、按边，还是按位计费</h3>
+<p>若只要查一个 a 对全图的影响，遮住它再搜，每个可达块至多入队一次，每条相关边至多看一次。用邻接表存 M 条边，时间为 <code>O(N+M)</code>。换掉 a 重新做，全部 N 次最坏需 <code>O(N(N+M))</code>。答案若只在查询时需要，可重用同一张长 N 的标记表。</p>
+<p>若采用同步位表，一个机器字放 W 位，令 R 为 N 除以 W 向上取整。旧表有 NR 个字，新表也一样。每一轮合并所有前驱读约 MR 个字，写新行和比较要常数倍 NR 个字，所以一轮 <code>O((N+M)R)</code>，乘以上面给出的轮数就是这里的朴素估计。比如 65 个块用 64 位字，每行得占两字，两张完整的表要 260 个字。位表的好处是同时回答一批问题，代价包括未用满的尾部。若最终只想让每个非根点记一个父亲，长链上的整份表里就会反复出现相同的前缀。</p>
 </section>
 <section id="s3" data-label="30.3 把重复的前缀压成一棵树"><h2>30.3 把重复的前缀压成一棵树</h2>
 <p>对每个非入口块 b，找出离它最近的严格支配者，记作 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mi>d</mi><mi>o</mi><mi>m</mi><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">idom(b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">i</span><span class="mord mathnormal">d</span><span class="mord mathnormal">o</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span>。它由所有其他严格支配者支配。这里的「最近」按支配次序定义，不能按图上的最短边数猜。</p>
@@ -172,8 +270,62 @@
     │   ├── P
     │   └── L
     └── X</code></pre></div>
-<p><button id="fig-43" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个正数求和函数的控制流图与支配树"><img width="880" height="432" src="assets/images/30-dom.svg" alt="同一个正数求和函数的控制流图与支配树"><span><b>图 210</b>执行顺序与支配关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-43" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个正数求和函数的控制流图与支配树"><img width="880" height="432" src="assets/images/30-dom.svg" alt="同一个正数求和函数的控制流图与支配树"><span><b>图 219</b>执行顺序与支配关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>树中 T 是 L 的父亲。P 虽有边到 L，却是 L 的兄弟。沿父指针向上正好恢复一行支配集合。若需要大量查询，可以对<strong>这棵树</strong>做深度优先遍历，进入和离开各递增一次时钟。a 支配 b 等价于 a 的进入时间不晚于 b 且退出时间不早于 b，因为整棵子树会在退出 a 前遍历完。</p>
+<h3>从一行集合里怎样挑出父亲</h3>
+<p>先在 L 的 EHTL 中划掉 L。余下三位都要经过，用一张小表试谁有资格当最后一位。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>试作父亲</th>
+<th>它自己的必经清单</th>
+<th>另外两位是否都在</th>
+<th>淘汰理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>E</td>
+<td>否</td>
+<td>到 E 时还不用经过 H、T</td>
+</tr>
+<tr>
+<td>H</td>
+<td>EH</td>
+<td>否</td>
+<td>第一次到 H 时可以没到过 T</td>
+</tr>
+<tr>
+<td>T</td>
+<td>EHT</td>
+<td>是</td>
+<td>其他人都在它的来路上</td>
+</tr>
+</tbody>
+</table></div>
+<p>沿着同一条简单路径，靠前的支配靠后的。靠后的不会反过来支配靠前的，只需取这条路径走到靠前者就停。于是上表中三张清单一张严格包含上一张，选得最深的一张就可以。当整张表都已算好时，可以先数每行有几个成员，再在严格支配者中挑行长最大的那个。这里的计数把自己也数上了，若每行一致地都去掉自己，大小次序一样。</p>
+<p>把这个挑选办法放到稍复杂的例子里。有 E→A，A 分到 B、C，两边都到 D，D 再分到 F、G，两边都到 J。来一次手算。D 的两位前驱分别带 EAB 和 EAC，交后补回自己得 EAD。到 J 时前驱分别带 EADF 和 EADG，交后补自己得 EADJ。J 的父亲是 D，图里 D 没有一条直接到 J 的边。若从 J 往上就近挑前驱，会在 F 与 G 之间犹豫，而这两个点恰好都不能用。</p>
+<h3>不存整张表，怎样把两支的共同前缀找回来</h3>
+<p>刚才 D 到 F、G 再合入 J 的图没有环，可以依次装好每个前驱，再接它们的孩子。若纸上只留下父指针和深度，怎样重做 J？把根 E 记在深度零，A 在一，D 在二，F、G 都在三。双手先分别按在 F 和 G。相同就停，不同且一样深便一起上移。这一次恰好都移到 D，停下。D 往上是 A、E，两支共同的全在这里。把 J 挂在 D 下面，便保留了整份交集。</p>
+<p>换成三条入边，在 F、G 之外再给 J 一条来自 B 的边。先前两支已经合到 D，第三支 B 与 D 深度都是二，往上一层同时碰到 A。新的父亲由 D 改为 A。若改从 F 和 B 开始，前者比后者深一层，先单独把 F 提到 D，再一起提到 A。还剩一支 G，把它从三提到一，同样碰到 A。三张清单取交，任意调整两两相交的次序，最终留下的仍是每张清单都有的字母。</p>
+<p>两手为什么不会跨过最近的公共祖先？深度不同的时候，较深那一点不可能已经是较浅点的祖先，先提它就安全。等深而不同的两个点若有共同祖先，必严格高于两者，所以一起提也安全。每动一次，至少有一只手向上走了一层，最迟在根就相遇。这个论证假定已有的父指针正确。若前驱之一来自尚未处理的回边，不能把它忽略后便断言全部共同前缀已经找完，需要反复检查或采用下面专门处理环的构造。</p>
+<div class="walk" id="walk-30-deep-parent">
+<h3>从三条入边找 J 的父亲</h3>
+<p>树上保留已知的父指针。两只手从 F 和 G 一起上移，再把合出的祖先与 B 比。J 先只写在图外，最后才挂到树上。</p>
+<p><button id="map-30-deep-parent" class="plate" type="button" data-zoom aria-label="放大插图 · 从三条入边找 J 的父亲"><img width="760" height="404" src="assets/images/30-walk-deep-parent.svg" alt="从三条入边找 J 的父亲"><span><b>图 220</b>从三条入边找 J 的父亲<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="30-deep-parent"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-30-deep-parent">收起讲解</button></div><ol id="notes-30-deep-parent">
+<li><strong>认清深度</strong>　先只处理两条入边。树上每升一层，离根就近一步。</li>
+<li><strong>两点一起升</strong>　两者都把 D 当作父亲。若没有别的入边，交集就是 D 到根的这一段。</li>
+<li><strong>再取第三支</strong>　B 这条额外入边绕开 D。把刚才的共同前缀当成一整支，和 B 开始的一支比较。</li>
+<li><strong>再升一层</strong>　从 B、D 同时上移，第一次碰到的共同点是 A。往上还有 E，它也在共同前缀中。</li>
+<li><strong>安放 J</strong>　三支共同经过 E 和 A。由 A 直接连到 J 的是树边，不要求控制流中有这样一步。</li>
+</ol>
+</div>
+<h3>在一条树边上检查一条指令</h3>
+<p>已经知道 T 支配 L，T 内产生的东西就都能随意移进 L 吗？先把两个问题分开。假定是普通不抛异常的标量指令，T 给一个从不重写的名字 v 赋值，L 用 v。只要在 T 的出口以前确实会执行这次定义，每次进入 L 以前一定有它的来源。若在 T 自己的开头就用 v，定义却在后面，同一块支配自己这件事救不了读取。块间查树，同块查顺序。</p>
+<p>另一个问题是把定义本身挪到 L。例如 P 的加法也要读 v，原来先在 T 取数，再到 P，再到 L。只把取数沉到 L，会让 P 在取数之前就想用它。再如 v 表示从数组读出的旧数，移动之前若中间代码可能改同一格，过去读出的数与后来读出的数未必相等。支配树能给出到达次序的证据，不能独自担保换位置后所有使用和内存内容都合适。</p>
+<p>同一个物理块每轮都可执行，v 的一次静态定义也会有多次动态执行。若在循环头要求上轮的 v，初次从 E 到 H 的来路上连 T 都没有，直接写这个名字缺一个入口来源。<a href="32.html">第 32 章</a>会让入口边与回边各交一份值。一个块支配另一个块，和某个具体轮次把哪一次读数交给下一轮，仍要分别核对。</p>
 <h3>在支配树上实际记一次时钟</h3>
 <p>先把时钟拨到 0。走进 E 时把时钟加一，记下 1。进入 H、T、P 时依次记下 2、3、4。P 没有孩子，退出时再加一，记下 5。回到 T 并不算重新进入 T。沿着下一个孩子去 L，进、出各记一次，得到 6 和 7。现在 T 的孩子才全部处理完，退出 T 时记 8。最后访问 X，再退出 H 和 E。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -213,7 +365,7 @@
 <div class="walk" id="walk-30-3">
 <h3>用进出时间查一次支配关系</h3>
 <p>把支配树从左到右走一遍。每进入一个节点就记一次时刻，等它的孩子全部处理完再记一次。横条从进入处延伸到退出处，试着找出哪些条能包住 L。</p>
-<p><button id="map-30-3" class="plate" type="button" data-zoom aria-label="放大插图 · 用进出时间查一次支配关系"><img width="760" height="404" src="assets/images/30-walk-3.svg" alt="用进出时间查一次支配关系"><span><b>图 211</b>用进出时间查一次支配关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-30-3" class="plate" type="button" data-zoom aria-label="放大插图 · 用进出时间查一次支配关系"><img width="760" height="404" src="assets/images/30-walk-3.svg" alt="用进出时间查一次支配关系"><span><b>图 221</b>用进出时间查一次支配关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="30-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-30-3">收起讲解</button></div><ol id="notes-30-3">
 <li><strong>沿树先走到 P</strong>　依次进入 E、H、T、P。前面三个节点的孩子还没处理完，所以它们暂时只有开始时刻，没有结束时刻。</li>
 <li><strong>退出 P，改走 L</strong>　P 没有孩子，记五后退回 T。进入另一个孩子 L 记六，退出记七。这两个时间段已经分开了。</li>
@@ -221,7 +373,12 @@
 <li><strong>访问 X 并返回</strong>　回到 H 后才开始处理 X。它的开始位置已经越过 T 的结束位置，所以它不属于 T 的子树。</li>
 <li><strong>补齐最外层</strong>　找到 L 那一段，向上检查左右两个端点。T、H、E 都能包住它，P 的时间段却提前结束了。</li>
 </ol>
-</div></section>
+</div>
+<h3>加一条边，再拿旧时钟试一次</h3>
+<p>在原求和图添一条 H 直达 L 的边。把它看作一个教学改图，暂不要求能翻译回原来的 C。新路径 E→H→L 长度二，马上否定 T 支配 L，旧时钟区间 3 至 8 却仍能盖住 6 至 7。两次比较得出错答案，原因在于时钟忠实地记住了<strong>旧树</strong>。先重查支配关系，再更新时钟。</p>
+<p>添边会不会产生一个从前没有的支配者？对一直可达的旧节点，原有路径全在。任何一条以前足以反驳的绕路仍然有效，故只可能失去必经点。删边的方向相反，但要小心先前的可达前提，若删掉唯一入口路径，就要先把失去可达性的点另行处理。把原图的 T→L 删掉，L 只能经 P 来，新的必经清单为 EHTPL，直接支配者换成 P。此时旧树说 P、L 是兄弟，同样不能再用。</p>
+<p>还有一种节省记录的方式。遍历支配树时只给首次进入编号，退出时抄一份当前已经发到的最大编号。按原树的次序，进入 E、H、T、P、L、X 分别得 1 到 6，T 的子树占第 3 至 5 号。检查 L 只需看它的编号 5 是否落在这段内。这里退出时可以与孩子同号，别把这套数字拿去和上表进出都加一的时钟横比。两种方案成立的共同理由是访问完一整棵子树才去访问下一棵。</p>
+</section>
 <section id="s4" data-label="30.4 进阶　半支配为什么有用"><h2>30.4 进阶　半支配为什么有用</h2>
 <p>逐块保存集合直观，却可能为每个块存一整排位。另一条思路是先固定 CFG 的深度优先搜索（DFS）树，按发现顺序编号。对非根 w，考虑一切从 u 到 w 的非空路径，要求每个<strong>内部节点</strong>的编号都大于 w 的编号。起点编号最小的候选叫半支配者 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>d</mi><mi>o</mi><mi>m</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">sdom(w)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mord mathnormal">d</span><span class="mord mathnormal">o</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">)</span></span></span></span>。一条直接边没有内部节点，当然合格。DFS 父节点因此总是候选。</p>
 <p>用下面的边表，按列出的顺序访问后继。</p>
@@ -260,7 +417,7 @@
 </tbody>
 </table></div>
 <p>用手遮掉节点 1，先试着走到 4，再检查沿途编号是否符合半支配候选的条件。两次检验要回答的问题不同。</p>
-<p><button id="fig-44" class="plate" type="button" data-zoom aria-label="放大插图 · 半支配定义允许一条从 1 到 4 的直达边。另一条从 0 经 5、3 到 4 的路径绕开 1，因此 4 的直接支配者是 0。"><img width="880" height="580" src="assets/images/30-semi.svg" alt="半支配定义允许一条从 1 到 4 的直达边。另一条从 0 经 5、3 到 4 的路径绕开 1，因此 4 的直接支配者是 0。"><span><b>图 212</b>半支配者可以被绕开<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-44" class="plate" type="button" data-zoom aria-label="放大插图 · 半支配定义允许一条从 1 到 4 的直达边。另一条从 0 经 5、3 到 4 的路径绕开 1，因此 4 的直接支配者是 0。"><img width="880" height="580" src="assets/images/30-semi.svg" alt="半支配定义允许一条从 1 到 4 的直达边。另一条从 0 经 5、3 到 4 的路径绕开 1，因此 4 的直接支配者是 0。"><span><b>图 222</b>半支配者可以被绕开<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>这次重新把时钟放下，只按<strong>第一次发现</strong>的次序记号。从 0 先找第一个后继 1，再依次深入 2、3、4。走到 4 才开始往回退。退到 1 时还有一条边去 4，可 4 已经发现过，不重新编号。退到 0，才轮到另一个后继 5。5 也有边去 3，但 3 早就找到了。因此搜索树会保留 0→5，却不会把 5→3 当作通向新节点的树边。后面判断能不能绕路时，还要把这条原图中的边算进去。</p>
 <p>DFS 先序恰为 0、1、2、3、4、5。对 4 而言，1→4 合格，从 0 来却绕不开编号小于 4 的内部节点，故半支配者为 1。但 0→5→3→4 绕开了 1，直接支配者是 0。</p>
 <p><strong>为什么能用最近公共祖先恢复答案？</strong> 设 p 是 w 的 DFS 父节点，s 是半支配者。任何严格支配 w 的 d 都是 DFS 树上 w 的祖先，因为 DFS 树路径也是 CFG 路径。它必支配 p，否则加一条 p→w 就能绕过 d。它也支配 s，因为 s 到 w 的合格路径内部编号都比 w 大，不可能补上较早的 d。</p>
@@ -355,6 +512,73 @@
 </tbody>
 </table></div>
 <p>第四行是两棵树区别最大的地方。DFS 树的 3 藏在 1 下方，而支配树里的 3 已经直接挂在 0 下面。用错树会把 1 当作答案。检查方法很简单，删除 1，4 仍能从 0→5→3→4 到达。</p>
+<h3>调换一次搜索次序，看看哪张表会动</h3>
+<p>把六点例子中的数字当作块名保留，在纸上另写一排「发现号」。只把 0 的后继访问次序换成先 5 后 1。于是从 0 沿 5、3、4 走到底，回到 0 再找 1、2。块 2 去 3 的时候，3 已经访问过。把编号和名字分列，尤其不要误把块 5 当作第五个才找到的点。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>发现号</th>
+<th>块名</th>
+<th>搜索树父亲的块名</th>
+<th>原图前驱的块名</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>无</td>
+<td>无</td>
+</tr>
+<tr>
+<td>1</td>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3</td>
+<td>5</td>
+<td>5、2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+<td>3</td>
+<td>3、1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>重做块 4。这次它的发现号为 3。直达它的块 3、1 的发现号分别为 2、4。先别停在较小的 2，还能从 0 经块 1 直达 4，中间块 1 的发现号为 4，严格大于终点的 3。起点 0 再也不能提前，于是新的半支配者是块 0。上一次同一条路径的中间块 1 发现得太早，没有资格。改变的只是判断「晚」的依据。</p>
+<p>现在看块 3，从 0 经 1、2 到 3，内部发现号为 4 和 5，都晚于 2，故它的半支配者也是 0。恢复真正的父亲时，块 3 的搜索树父亲是 5，把 5 与 0 在已经建好的支配树上往上找，最近公共祖先为 0。块 4 再把 3 与 0 配对，仍然得到 0。两次搜索走出了不同的辅助表，原图入口到任意终点的全部路线一条没变，真正的父亲自然不可能跟着改变。</p>
+<div class="walk" id="walk-30-deep-numbers">
+<h3>换了发现号，再查同一条路径</h3>
+<p>上下两排都是 0 经 1 到 4。方框写块名，框下抄当次的发现号。注意决定路径资格的是数字的大小，不能拿块名作比较。</p>
+<p><button id="map-30-deep-numbers" class="plate" type="button" data-zoom aria-label="放大插图 · 换了发现号，再查同一条路径"><img width="760" height="404" src="assets/images/30-walk-deep-numbers.svg" alt="换了发现号，再查同一条路径"><span><b>图 223</b>换了发现号，再查同一条路径<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="30-deep-numbers"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-30-deep-numbers">收起讲解</button></div><ol id="notes-30-deep-numbers">
+<li><strong>先访块 1</strong>　按第一次搜索记录三点。中间只有一个待查点，路径起点与终点都不参加内部检查。</li>
+<li><strong>检查旧路径</strong>　块 1 太早被发现，因此这条从 0 出发的路径不能作证。直接从块 1 去 4 却没有内部点。</li>
+<li><strong>改成先访块 5</strong>　第二次搜索先经 5、3 走到 4，返回以后才找 1。三处块名仍然照旧。</li>
+<li><strong>复查内部点</strong>　现在块 1 的发现号比终点大，起点 0 成了合格的候选。它的发现号已无法更小。</li>
+<li><strong>对照两张表</strong>　辅助信息跟着搜索次序改变。入口到块 4 的路线原封不动，真正的直接支配者仍然是 0。</li>
+</ol>
+</div>
+<h3>检查父链要走几步</h3>
+<p>用纸面算法时，可能对每条原图边都沿一条长达 N 的搜索树父链找更小编号，直接给出 <code>O(MN)</code> 的粗界。第二趟若按深度先把较深的一支提上来，然后两边一起升，单次找最近公共祖先至多各爬 N 层，整趟为 <code>O(N²)</code>。两趟都只需对每点保存常数个编号或指针，加上原图为 <code>O(N+M)</code> 空间，无须同时保留所有点的完整支配集合。</p>
+<p>例如在一条很长的搜索树链上，让许多较早的点都再接收一条来自链尾的边。按逆序处理每个这样的点，都会从同一个链尾往上走一截。前一次到过的许多点，下一次还要重新比较。如果打算抄近路直接连到较高的祖先，先问被跳过的一段里有没有更早的候选。忘记保存这份最小值，就可能把真正决定答案的中间点一起跳过去。这是下面维护路径信息的缘由。</p>
 <h3>经典 LT 算法为什么要分桶</h3>
 <p>若每条边都从头扫一遍长父链，重复工作会很多。Lengauer–Tarjan（LT）把已处理的 DFS 子树逐一连接起来。<code>link(p,w)</code> 将 w 挂到父亲 p 下。<code>eval(v)</code> 返回从 v 沿已连接路径向上、<strong>不含当前树根</strong>的候选中半支配编号最小的那个节点。尚未连接的单点直接返回自身。这里返回的是一个节点 u，比较时要取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(u)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mclose">)</span></span></span></span>。可以在压缩所走路径时顺便维护最佳候选，避免丢失被跳过的节点所带来的更优值。</p>
 <p>求得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(w)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">)</span></span></span></span> 后，先把 w 记在以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(w)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">)</span></span></span></span> 为下标的桶里。当逆序处理的子树已经接到这个桶的根，才可对 w 查询从它到该根的路径。设查询得到 u。若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo>=</mo><mi>s</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(u)=s(w)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">)</span></span></span></span>，直接支配者就是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(w)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mclose">)</span></span></span></span>。若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s(u)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mclose">)</span></span></span></span> 更早，就先登记「w 的直接支配者与 u 的相同」，等正序时再用已经求出的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mi>d</mi><mi>o</mi><mi>m</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">idom(u)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">i</span><span class="mord mathnormal">d</span><span class="mord mathnormal">o</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mclose">)</span></span></span></span> 修正。</p>
@@ -363,6 +587,106 @@
 <section id="s5" data-label="30.5 从出口倒过来读"><h2>30.5 从出口倒过来读</h2>
 <p>若从 b 出发到共同出口的每条路径都经过 a，就称 a <strong>后支配</strong> b。单出口且每个块都能到达出口时，可反转图，以原出口为根重做支配分析。多处返回可先连到一个虚拟出口。无法到达出口的无限循环要单独规定，不能把「每条终止路径都经过」推成「运行时必然发生」。</p>
 <p>也可以用遮盖法检查后支配。先把纸上的箭头全部反过来，从 X 出发。遮住 L 后，反向从 X 能到 H、E，却去不了 T，说明原图里从 T 正常走到 X 必经 L。我们把出发点换成了出口，所问的问题也从「以前走过哪里」变成「此后要经哪里才能正常结束」。</p>
+<h3>两条 return，反向搜索从哪一条开始</h3>
+<p>考虑这个只有一处分支的 C 函数。为了使加一的含义没有溢出争议，采用无符号数。手画图时刻意把最后两句分成 C 和 S，便于看清哪两个点之间有必经关系。一个基本块也可以再切开，保持中间那条顺序边即可。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">unsigned</span> <span class="hljs-title function_">routes</span><span class="hljs-params">(<span class="hljs-type">_Bool</span> ok, <span class="hljs-type">unsigned</span> n)</span> {
+    <span class="hljs-keyword">if</span> (!ok) <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+    <span class="hljs-type">unsigned</span> v = n + <span class="hljs-number">1</span>;
+    <span class="hljs-keyword">return</span> v;
+}</code></pre></div>
+<p>B 负责判断，假时去 R 返回零，真时去 C 做加法，随后去 S 返回结果。要问从 B 出发到结束还要走过谁。若把 R 当终点，倒过来搜只能碰到 R 和 B。一条完全正常的加法返回路径从问题里消失了。若把 S 当终点，恰好又漏掉 R。请在纸面之外再画一个 X，让 R、S 的返回都接向 X。X 只代表「已经正常离开」，没有额外一次函数调用，也不替两个返回产生一个数。</p>
+<p>正向的完整路线只有 B→R→X 和 B→C→S→X。圈出两行的共同字母，只得 B、X。再倒过来从 X 起步，先到 R、S，由 S 可到 C，再由 R、C 进 B。照刚才的集合算法在反图上算，等价于用原图的每个<strong>后继</strong>提供清单。这里无环，照下表顺序访问，每一行所需的答案都已在上面。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>块</th>
+<th>原来的后继</th>
+<th>合并后尚未加自己</th>
+<th>后支配者</th>
+<th>直接后支配者</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X</td>
+<td>无</td>
+<td>边界</td>
+<td>X</td>
+<td>无</td>
+</tr>
+<tr>
+<td>R</td>
+<td>X</td>
+<td>X</td>
+<td>R、X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>S</td>
+<td>X</td>
+<td>X</td>
+<td>S、X</td>
+<td>X</td>
+</tr>
+<tr>
+<td>C</td>
+<td>S</td>
+<td>S、X</td>
+<td>C、S、X</td>
+<td>S</td>
+</tr>
+<tr>
+<td>B</td>
+<td>R、C</td>
+<td>X</td>
+<td>B、X</td>
+<td>X</td>
+</tr>
+</tbody>
+</table></div>
+<p>B 的两张输入分别是 R、X 和 C、S、X。R 只在前一张，S 只在后一张，所以 B 的父亲只能是 X。C 的父亲是 S，即使 B 的另一条路完全绕过 S 也没关系。算 C 这一行时，起点已经选在 C，不能回到 B 重新选择。</p>
+<div class="walk" id="walk-30-deep-exit">
+<h3>两处返回如何共用一个根</h3>
+<p>先补上代表正常结束的 X，然后按原图箭头的反方向求清单。右栏的字母列出全部后支配者，从中选取离当前块最近的一位。</p>
+<p><button id="map-30-deep-exit" class="plate" type="button" data-zoom aria-label="放大插图 · 两处返回如何共用一个根"><img width="760" height="404" src="assets/images/30-walk-deep-exit.svg" alt="两处返回如何共用一个根"><span><b>图 224</b>两处返回如何共用一个根<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="30-deep-exit"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-30-deep-exit">收起讲解</button></div><ol id="notes-30-deep-exit">
+<li><strong>两条返回各自结束</strong>　B 可直接去 R，也可先做 C 再到 S。若把 R 当作唯一终点，C 这一路就会从反向搜索中消失。</li>
+<li><strong>接到虚拟出口</strong>　用虚线把两条返回接到同一个终点。边界清单固定为 X。</li>
+<li><strong>处理两个返回</strong>　沿两条虚线倒查，每个返回都抄到 X，再分别加上自己。它们在树里应当并列。</li>
+<li><strong>向前追到 C</strong>　从 C 正常结束只有经 S 一条路，所以它既保留 S 和 X，也添上自己。最近的严格后支配者是 S。</li>
+<li><strong>合并两条去路</strong>　用 RX 与 CSX 取交，只共同留下 X，补入 B。R 和 S 都不能当作 B 的父亲。</li>
+</ol>
+</div>
+<h3>用 LLVM 的两棵树核对方向</h3>
+<p>把下面的手写 IR 存为 <code>routes.ll</code>。取 C 中 unsigned 为 32 位，<code>ok</code> 只传真假。用普通 i32 加法保留低 32 位。这里直接指定四个块的切法，避免前端把两次返回先合成一次。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">define</span> <span class="hljs-type">i32</span> <span class="hljs-title">@routes</span>(<span class="hljs-type">i1</span> <span class="hljs-variable">%ok</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%n</span>) {
+B:
+  <span class="hljs-keyword">br</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%ok</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%C</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%R</span>
+R:
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-number">0</span>
+C:
+  <span class="hljs-variable">%v</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%n</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%S</span>
+S:
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%v</span>
+}</code></pre></div>
+<p>在 LLVM 18.1.8 执行下列命令。单引号让命令行把尖括号也原样交给工具。分析打印在标准错误流，关闭的是变换后程序的输出。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>opt -passes=<span class="hljs-string">&#x27;print&lt;domtree&gt;,print&lt;postdomtree&gt;&#x27;</span> -disable-output routes.ll</code></pre></div>
+<p>把实测输出中的层次、名字和缩进摘出来。第一段从入口往下，第二段从虚拟出口往下。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>[1] %B
+  [2] %C
+    [3] %S
+  [2] %R
+
+[1] &lt;&lt;exit node&gt;&gt;
+  [2] %R
+  [2] %B
+  [2] %S
+    [3] %C</code></pre></div>
+<p>第一棵树里 C 在 S 正上方，支持让 S 使用 C 中的定义。第二棵树里 S 在 C 正上方，表示经过 C 而正常返回必须经过 S。观察 B 在第二棵树的缩进，它和 R、S 并列，无法把其中一条返回当成 B 的必经之地。输出中还出现 <code>Roots: %R %S</code>，可回查到两条真实返回。本次打印另有 <code>DFSNumbers invalid</code> 提示，不能把花括号中的数当作本章手算的进出时钟。</p>
+<h3>终止这个前提什么时候有分量</h3>
+<p>让 C 多一个选择，可以回到自己，也可以去 S。所有从 C 出发最终到 X 的有限路径仍要过 S。若控制永远留在 C，S 根本没有执行。再把去 S 的边也擦掉，C 连一条到 X 的路径都没有，反向从 X 搜索便找不到它。若照旧把它塞进上一张表，拿空的路径清单去证明「必经任何点」，推出来的判断将毫无用处。</p>
+<p>本节纸面计算只处理确实能走到约定出口的点，讨论正常结束的路径。若任务包括抛出异常、进程中止等离开方式，须先决定哪些算作出口，并把相应的边画上。尤其不能用「在所有正常返回路径上都要做」直接批准把有副作用的操作搬到一个可能永不返回的循环之前。原来没有输出的执行可能会突然多打印一行字。</p>
 <h3>反过来找谁控制了加法</h3>
 <p>沿主例的边反向分析，先把 X 当作统一出口。T 的一个后继 P 会执行累加，另一个后继 L 可以直接步进。P 后支配自己，却不后支配 T，因为 T→L→H→X 绕开了它。由此知道，P 是否执行依赖 T 的判断。相反，无论从 T 的哪个后继出发，通向 X 都要经过 L，所以 L 不依赖 T 对正负号的选择。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -400,12 +724,23 @@
 </tbody>
 </table></div>
 <p>一般地，对不同节点 x、y，若 y 后支配 x 的某个后继，却不后支配 x，就能在控制依赖图中加 x→y。这与<a href="33.html">第 33 章</a>介绍的边界计算互为镜像。把 CFG 反向，计算 y 的支配边界，其中的 x 就是要找的分支。第 36 章删除无用计算时还要反查这些分支，防止把有用的动作变成无条件执行。</p>
+<h3>沿后支配树只爬到分支的父亲</h3>
+<p>回到四块的 routes。已知道 B 的直接后支配者是 X。对 B→C 这条真边，从 C 开始沿后支配树向上走，依次经过 C、S，走到 X 前停。对 B→R 这条假边，从 R 开始，刚走一步就遇到 X，因此只收 R。真边选定以后 C、S 都得执行，假边选定以后 R 得执行。X 是无论选哪条都共有的结尾，不该归给某一支。</p>
+<p>为何恰好停在那里？B 的每个严格后支配者，都必须出现在每个后继的后支配清单里，否则选那条边就能避开它。它们在树上正好是从 B 的父亲开始一直到根的一串。后继到根的链中，截掉这一串，留下的点由这个后继保证，却没有由 B 保证。若绕圈走到 B 自己，还要按本节不同节点的限定跳过 B。对于多个分支嵌套的程序，只收此处直接满足条件的点，下一层选择还要去看下一处分支。</p>
+<p>例如把 C 也变成分支，分别经 U 或 V 再到 S。B 选真时一定经过 C 和 S，却可以绕过 U，也可以绕过 V。直接控制 U 的分支是 C。要让 U 执行，实际需要两次选择都合适。把「要受两次选择影响」和「每一层控制依赖图上画一条直接边」分开，就能解释为何沿图继续追才会找到外层条件。</p>
 </section>
 <section id="s6" data-label="30.6 练习"><h2>30.6 练习</h2>
 <ol>
 <li><strong>基础</strong>　写出 P、X 的直接支配者。H 支配 X 是否说明每次到 H 都会立即到 X？</li>
 <li><strong>手算</strong>　新增一条 H→L 的跳过读取路径。L 的支配集合和父节点如何变化？</li>
 <li><strong>分析</strong>　原图中 L 是否后支配 T？若在 P 加一条提前返回的边至 X 呢？</li>
+<li>在正数求和图中，第一轮走 P，第二轮绕过 P 到 L。这条记录足以反驳 P 支配 L 吗？写一条最短反例并数边。</li>
+<li>同步从全集开始。候选 L 何时从 H、T、P 的表中消失？又何时从 L 自己的表中消失？</li>
+<li>E 到 A，A 分到 B、C，再合入 D。增设 B 直达 J，D 也到 J。求 D、J 的必经清单和各自父亲。若删去 B 到 D 的边呢？</li>
+<li>沿原树先访问 H 的孩子 X，再访问 T，T 下先 L 再 P。重算进出各加一的时钟。换次序后能否用原先 T 的区间检查新的 L？</li>
+<li>在六个数字块的图中，先访 5 后访 1。块 2 的半支配者、搜索树父亲、直接支配者分别是谁？块 4 的这三项呢？</li>
+<li>在 routes 中让 C 可以去 R 或 S。重新求 C、B 的后支配清单。对 B→C 沿树上行会收哪些点？S 现在直接依赖哪个分支？</li>
+<li>删除 routes 原图的 B→R，保留其余边，先重做可达分析。若只查活下来的块，S 是否后支配 B？能否仅凭这一点在 B 开头直接返回原先由 C 定义的 v？</li>
 </ol>
 <details>
 <summary>按路径复核</summary>
@@ -413,6 +748,13 @@
 <li>P 的父亲是 T，X 的父亲是 H。H 也可进入 T，故没有立即到 X 的保证。</li>
 <li>新路径 E→H→L 绕过 T，交集只剩 E、H，补上 L 得 EHL。父节点改成 H。</li>
 <li>原来 T 两个方向 T→L、T→P→L 都汇合到 L。新增 T→P→X 后，可直接到出口而不经过 L，后支配关系失效。</li>
+<li>不足。走到第二次 L 时，整条前缀已经包含第一次 P。取非正的首项且 n 大于零，走 E→H→T→L，三条边都没有经过 P。要到 L 必先到 T，要到 T 必先到 H，故不可能更短。</li>
+<li>E 的初值已经没有 L，沿 E→H、H→T、T→P 各传一轮，分别在第 1、2、3 轮消失。T 也把这份缺席证据给 L，但 L 作为终点要补上自身，每轮都保留。最后一条边抵达自身的事实足以否决这份绕路证据。</li>
+<li>起初 D 的两路交出 EA，补成 EAD。J 的两个前驱带 EAB 和 EAD，也交出 EA，补成 EAJ，父亲同为 A。删边后 D 只收 C 的 EAC，补成 EACD，父亲改为 C。J 仍从 B 或 D 来，EAB 与 EACD 的交还是 EA，父亲仍是 A。</li>
+<li>E 为 1 到 12，H 为 2 到 11，X 为 3 到 4，T 为 5 到 10，L 为 6 到 7，P 为 8 到 9。新的 L 恰巧与旧 L 同号，旧 T 也碰巧包住它，但不能混用。拿新 X 的 3 到 4 与旧 T 的 3 到 8 一比，会把兄弟误作祖孙。</li>
+<li>块 2 只有来自块 1 的边，发现号分别为 5、4，三项都是块 1。块 4 经块 3 首次发现，搜索树父亲为 3。经 0→1→4，内部发现号 4 大于终点的 3，半支配者为 0。另一条 0→5→3→4 可避开 1，两路除端点互不相交，直接支配者也为 0。</li>
+<li>C 收到 RX 与 SX，交后添自己得 CX。B 再合并 RX 和 CX，得 BX。从 C 沿树往上一步就碰到 X，故只收 C。选 B 的真边并不保证去 S，选 C 到 S 的边才保证，另一条 C 到 R 的边能绕过它，S 直接依赖 C。</li>
+<li>R 从入口不可达，先剔除。剩下 B→C→S→X，故 S 确实后支配 B。要在 B 读 v 却得由 C 支配这次读取，入口 B 的零步路径已经推翻这个条件。可以另外论证把普通无符号加一移到 B 且放在读取之前，再删去无用的跳转。单独移动读取会让定义落在它后面。</li>
 </ol>
 </details>
 <p><strong>对读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC18%E7%AB%A0-%E5%BE%AA%E7%8E%AF%E4%BC%98%E5%8C%96.md">虎书 18.1</a>与<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC19%E7%AB%A0-%E9%9D%99%E6%80%81%E5%8D%95%E8%B5%8B%E5%80%BC%E5%BD%A2%E5%BC%8F.md">19.2</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch9.md">龙书 9.6</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch4.md">CodeGen 4.2</a>。半支配示例沿用 CodeGen 校订稿的边和 DFS 顺序。</p>

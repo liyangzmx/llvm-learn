@@ -246,17 +246,29 @@
 | [27](05-program-analysis/27.md) | [同步更新时，每一轮只能沿边多传一步](assets/27-live.svg) | 在同步迭代中，返回值 s 的需求先出现在 X，然后传到 H，第三轮抵达 L，第四轮复查没有变化。 |
 | [27](05-program-analysis/27.md) | [让 L 的一次写逐轮传到出口](assets/27-walk-deep-break.svg) | 先作猜测，四个出口暂记 1。查本地写入，L 首先变为 0。查回边，H 变为 0。查退出路径，X 变为 0。完整再算一次，仅 E 保留 1。 |
 | [28](05-program-analysis/28.md) | [两个元素的幂集与一次不动点迭代](assets/28-powerset.svg) | 包含关系给出四个点。迭代从空集经过只含 x 的集合到达全集，再做一步仍为全集。 |
+| [28](05-program-analysis/28.md) | [两位记录究竟能替谁盖章](assets/28-walk-deep-order.svg) | 只要右列，用 10 应付 01。右列空着，缺 y。上下交换，这次缺 x。给下排补一格，11 能应付 10。换回原请求，11 也能应付 01。 |
+| [28](05-program-analysis/28.md) | [抽走空记录，留下哪半个格](assets/28-walk-deep-missing.svg) | 留下两个单勾，两个方向都不可比。往上补齐，共同上界只有 11。查下方，没有共同下界。补上空记录，00 是共同下界。复查所有对子，两种界都能求。 |
+| [28](05-program-analysis/28.md) | [用一个区间装两路来的数](assets/28-walk-deep-interval.svg) | 放入左路，只有 2。放入右路，只有 6。固定端点，最小区间从 2 到 6。检查空隙，多了 3、4、5。问能否等于四，只凭区间无法排除。 |
 | [28](05-program-analysis/28.md) | [怎样找出刚好够用的上界](assets/28-walk-3.svg) | 摆出两份请求，左路 {x}，右路 {y}。给左路补一项，{x,y} 或 {x,z}。给右路补一项，{x,y} 或 {y,z}。再试更大的集合，{x,y,z} 也是上界。挑出最小上界，留下 {x,y}。 |
 | [28](05-program-analysis/28.md) | [删掉 x，为什么仍然单调](assets/28-walk-4.svg) | 先比较输入，{x} 包含于 {x,y}。两边同时删 x，空集包含于 {y}。两边同时加入 z，{z} 包含于 {y,z}。换一条规则，只有缺 x 才加入 z。找出反例，{z} 不包含于 {x}。 |
+| [28](05-program-analysis/28.md) | [四个块的记录，哪一轮可以停](assets/28-walk-deep-product.svg) | 把所有位置清空，八格都还没有勾。两处直接使用，T 得 10，F 得 01。沿分支往回合，E 得 11。再算一轮，四列都保持原样。 |
 | [28](05-program-analysis/28.md) | [有限步内能到达最小不动点吗](assets/28-convergence.svg) | 有限幂集从底上升两次便到顶。自然数加无穷构成的链也有最大元素，但每轮加一只到下一个有限数。 |
+| [29](05-program-analysis/29.md) | [只排自己也要再进一次队](assets/29-walk-deep-self.svg) | 放进第一张纸条，外来余数是 0。第一次做加法，出口是 1。第二次做加法，出口是 1、2。第三次做加法，三个余数都在。第四次作比较，没变化，队列空。 |
 | [29](05-program-analysis/29.md) | [工作表如何避免重复排队](assets/29-queue.svg) | H、L、X 首次依次出队。L 把 H 重新排队，X 发现 H 已在队内。H、L、H 再出队一次便求得稳定解。 |
+| [29](05-program-analysis/29.md) | [提前处理 X 省了哪两次](assets/29-walk-deep-first.svg) | X 排在两块后面，H 和 L 都缺 s。X 交出 s，两列都等 H。H 一次拿齐，左第 4，右第 2。消息穿过 L，左第 5，右第 3。最后复查 H，六次与四次。 |
 | [29](05-program-analysis/29.md) | [返回语句改了，旧的 s 怎么还在](assets/29-walk-3.svg) | 题目改变前，X 返回 s。先重算 X，X 返回 0，需求消失。再重算 H，H 从 L 收回 s。轮到 L，L 又从 H 收回 s。清空后从头求解，最小解中三处都无 s。 |
+| [29](05-program-analysis/29.md) | [队首走了一圈，谁还占着座位](assets/29-walk-deep-seats.svg) | 排好三张纸条，队首在 0。取出 H，L 已在队。取出 L，把 H 补到 0。取出 X，轮到已有的 H。再取 H，L 排到 1。 |
 | [29](05-program-analysis/29.md) | [提前汇合会丢失 x 和 y 的关联](assets/29-pathloss.svg) | 两条路径上的有序对分别是 2、3 和 3、2。先分别求和都能得到 5，先逐变量汇合却会丢失常量和。 |
 | [29](05-program-analysis/29.md) | [把一片菱形区域压成一条规则](assets/29-walk-5.svg) | 进入区域，输入 {1,4}。经过共同的 A，x 换成 2，留下 {2,4}。各走一个分支，B 得 {3,4}，C 得 {2,5}。在 D 取并集，得到 {2,3,4,5}。去掉输入中的 4，输入 {1} 得 {2,3,5}。 |
+| [29](05-program-analysis/29.md) | [从哪个出口离开，决定谁是最后一次写](assets/29-walk-deep-exits.svg) | 先过 A，定义 1 换成 2。沿直达边，X 只收到 2。另一条路进 B，定义 2 换成 3。沿下方的边，Y 只收到 3。误发同一份并集，X 多 3，Y 多 2。 |
 | [30](05-program-analysis/30.md) | [遮住一个块，L 还走得到吗](assets/30-walk-1.svg) | 认清两条来路，L 的前驱是 T 和 P。遮住 T，只剩 E、H、X 可达。恢复 T，遮住 P，E → H → T → L。换成遮住 X，仍然能到 L。把图恢复完整，T 支配 L，P 不支配 L。 |
+| [30](05-program-analysis/30.md) | [把一次划除还原成绕开 P 的证据](assets/30-walk-deep-witness.svg) | 初始化，E 的证据长零。走一条边，H 的格子划掉 P。经过 H 分流，T 和 X 同为第二轮。从 T 接到 L，L 的证据长三。从 L 倒查，L、T、H、E。 |
 | [30](05-program-analysis/30.md) | [执行顺序与支配关系](assets/30-dom.svg) | 正数求和的控制流中 P 可以到达 L，支配树中 P、L 都直接由 T 支配。 |
+| [30](05-program-analysis/30.md) | [从三条入边找 J 的父亲](assets/30-walk-deep-parent.svg) | 认清深度，F 与 G 同在第三层。两点一起升，F 和 G 在 D 相遇。再取第三支，比较 B 与 D。再升一层，两手都到 A。安放 J，把 J 挂在 A 下。 |
 | [30](05-program-analysis/30.md) | [用进出时间查一次支配关系](assets/30-walk-3.svg) | 沿树先走到 P，进入时刻 1、2、3、4。退出 P，改走 L，P 是 4–5，L 是 6–7。退出 T，T 是 3–8。访问 X 并返回，X 是 9–10。补齐最外层，H 结束于 11，E 于 12。 |
 | [30](05-program-analysis/30.md) | [半支配者可以被绕开](assets/30-semi.svg) | 半支配定义允许一条从 1 到 4 的直达边。另一条从 0 经 5、3 到 4 的路径绕开 1，因此 4 的直接支配者是 0。 |
+| [30](05-program-analysis/30.md) | [换了发现号，再查同一条路径](assets/30-walk-deep-numbers.svg) | 先访块 1，发现号为 0、1、4。检查旧路径，1 小于 4，不合格。改成先访块 5，发现号为 0、4、3。复查内部点，4 大于 3，合格。对照两张表，半支配者由 1 变 0。 |
+| [30](05-program-analysis/30.md) | [两处返回如何共用一个根](assets/30-walk-deep-exit.svg) | 两条返回各自结束，R 与 S 都没有后继。接到虚拟出口，X 只认自己。处理两个返回，R 得 RX，S 得 SX。向前追到 C，C 得 CSX。合并两条去路，B 得 BX。 |
 | [31](05-program-analysis/31.md) | [逆向寻找循环时，不能越过头块](assets/31-natural.svg) | 从 L 回溯，把 T 和 P 都纳入集合。预先标记的 H 不会再次压栈，防止错误加入初始化块 E。 |
 | [31](05-program-analysis/31.md) | [准备工作放在哪里才只做一次](assets/31-walk-2.svg) | 从外面进来，E、H、T 计数为 1、0、0。走过第一轮，H → T → P → L。第二轮跳过 P，H → T → L。循环最后还要测一次，H → X，计数 1、3、2。换成空数组，E → H → X，计数 1、1、0。 |
 | [31](05-program-analysis/31.md) | [有环却找不到统一入口](assets/31-walk-3.svg) | 先画内部的环，A → B → A。接上入口和出口，E 可直达 A 或 B。检查 B 到 A，E → B 绕开了 A。再检查 A 到 B，E → A 绕开了 B。看清两个入口，A、B 互达，没有回边。 |
