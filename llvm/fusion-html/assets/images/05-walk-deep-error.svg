@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v05-deep-errorp-title v05-deep-errorp-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v05-deep-errorp-title">一个坏字符能占几格</title>
+<desc id="v05-deep-errorp-desc">遮住第二张纸，先到偏移 2。先交出名字，ID 从 0 到 2。只取走一格，BAD 从 2 到 3。等另一张纸，已读到 5，尚未确认。确认输入结束，最后才交 END。</desc>
+<defs><marker id="v05-deep-errorp-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v05-deep-errorp-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="600">一个坏字符能占几格</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="130" y="16" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">第一批</text>
+<text x="305" y="16" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">第二批</text>
+<path d="M235 32L235 102" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<rect x="29.5" y="57" width="61" height="44" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="60" y="79" dy=".34em" style="fill:#213748" font-size="21" text-anchor="middle" font-weight="400">a</text>
+<rect x="99.5" y="57" width="61" height="44" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="130" y="79" dy=".34em" style="fill:#213748" font-size="21" text-anchor="middle" font-weight="400">b</text>
+<rect x="169.5" y="57" width="61" height="44" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="200" y="79" dy=".34em" style="fill:#213748" font-size="21" text-anchor="middle" font-weight="400">@</text>
+<rect x="239.5" y="57" width="61" height="44" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="270" y="79" dy=".34em" style="fill:#213748" font-size="21" text-anchor="middle" font-weight="400">c</text>
+<rect x="309.5" y="57" width="61" height="44" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="340" y="79" dy=".34em" style="fill:#213748" font-size="21" text-anchor="middle" font-weight="400">d</text>
+<text x="25" y="119" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="400">0</text>
+<text x="95" y="119" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="165" y="119" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="235" y="119" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="305" y="119" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="375" y="119" dy=".34em" style="fill:#b84314" font-size="15" text-anchor="middle" font-weight="400">5</text>
+<path d="M375 28L375 53" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v05-deep-errorp-1)"/>
+<path d="M28 135v10H162v-10" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="95" y="166" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">ID</text>
+<text x="95" y="192" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">[0,2)</text>
+<path d="M168 135v10H232v-10" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="200" y="166" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">BAD</text>
+<text x="200" y="192" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">[2,3)</text>
+<path d="M238 135v10H372v-10" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="305" y="166" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">ID</text>
+<text x="305" y="192" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">[3,5)</text>
+<path d="M375 131V224H307" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v05-deep-errorp-1)"/>
+<rect x="153" y="206" width="150" height="36" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="228" y="224" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">END  [5,5)</text>
+<rect x="26" y="264" width="348" height="54" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="200" y="291" dy=".34em" style="fill:#b84314" font-size="17" text-anchor="middle" font-weight="400">五格全有着落，END 零格</text>
+</g>
+<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">遮住第二张纸</text>
+<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">先到偏移 2</text>
+<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">先交出名字</text>
+<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">ID 从 0 到 2</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">只取走一格</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">BAD 从 2 到 3</text>
+<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">等另一张纸</text>
+<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">已读到 5，尚未确认</text>
+<rect x="443" y="325.6" width="303" height="62.400000000000006" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">5</text>
+<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">确认输入结束</text>
+<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">最后才交 END</text>
+</svg>

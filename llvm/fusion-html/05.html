@@ -26,12 +26,14 @@
     <div class="chapter-head"><a href="index.html#p2"><i data-i="back" aria-hidden="true"></i>第二篇　从字符到语法结构</a>
     <h1><span>第 5 章</span>词法分析与词法单元</h1>
     <p>读到 ifx 时该停在哪里？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"05-2","title":"看一眼和取走一步差在哪","steps":[["定下起点","两处 p 都是 0","两段输入都从大于号开始。第一次看见它时，还无法确定这个运算符究竟由一个字符还是两个字符组成。"],["取走大于号","p 从 0 到 1","两边都已经确定第一个字符属于运算符。把游标向前移一格，才看得到决定词长的下一个字符。"],["只看下一格","看见 0 或 =","观察不移动游标。上面遇到数字，已经可以结束。下面看见等号，说明运算符还能再长一格。"],["返回不同的词","GT 取 1 格，GE 取 2 格","只有下面真的取走了等号。两个游标现在都指向各自的数字零，下一次扫描不会漏掉这个数字。"]],"frames":[[["text",63,83,"输入 1",16],["box",145,83,66,42,">",false,21],["box",221,83,66,42,"0",false,21],["text",145,21,"p = 0",16,"teal"],["arrow",145,34,145,59,true],["text",200,130,"已经取走 0 格",17,"accent"],["text",63,236,"输入 2",16],["box",145,236,66,42,">",false,21],["box",221,236,66,42,"=",false,21],["box",297,236,66,42,"0",false,21],["text",145,174,"p = 0",16,"teal"],["arrow",145,187,145,212,true],["text",200,283,"已经取走 0 格",17,"accent"],["line",25,158,375,158]],[["text",63,83,"输入 1",16],["box",145,83,66,42,">",true,21],["box",221,83,66,42,"0",false,21],["text",221,21,"p = 1",16,"teal"],["arrow",221,34,221,59,true],["text",200,130,"已经取走 1 格",17,"accent"],["text",63,236,"输入 2",16],["box",145,236,66,42,">",true,21],["box",221,236,66,42,"=",false,21],["box",297,236,66,42,"0",false,21],["text",221,174,"p = 1",16,"teal"],["arrow",221,187,221,212,true],["text",200,283,"已经取走 1 格",17,"accent"],["line",25,158,375,158]],[["text",63,83,"输入 1",16],["box",145,83,66,42,">",true,21],["box",221,83,66,42,"0",false,21],["text",221,21,"p = 1",16,"teal"],["arrow",221,34,221,59,true],["text",200,130,"看见 0，还没取走",17,"accent"],["text",63,236,"输入 2",16],["box",145,236,66,42,">",true,21],["box",221,236,66,42,"=",false,21],["box",297,236,66,42,"0",false,21],["text",221,174,"p = 1",16,"teal"],["arrow",221,187,221,212,true],["text",200,283,"看见 =，还没取走",17,"accent"],["line",25,158,375,158]],[["text",63,83,"输入 1",16],["box",145,83,66,42,">",true,21],["box",221,83,66,42,"0",false,21],["text",221,21,"p = 1",16,"teal"],["arrow",221,34,221,59,true],["text",200,130,"GT 取走 >",17,"accent"],["text",63,236,"输入 2",16],["box",145,236,66,42,">",true,21],["box",221,236,66,42,"=",true,21],["box",297,236,66,42,"0",false,21],["text",297,174,"p = 2",16,"teal"],["arrow",297,187,297,212,true],["text",200,283,"GE 取走 >=",17,"accent"],["line",25,158,375,158],["text",200,319,"下一次都从 0 开始读",16,"teal"]]]},{"id":"05-4","title":"两个缓冲区怎样读完一个长名字","steps":[["读第一批","A 收到 sumP","看到缓冲区末尾只能说这一批用完了。还要等下一批的开头，才知道名字有没有结束。"],["换到另一块","B 收到 osit","第二批的四个字母都能接在名字后面。此时两块空间已装满，第三批将要占用 A 的位置。"],["覆盖前先保留","另存 sumPosit","把前两批拼起来复制到一块能保留的空间。这样即使第一块被重用，前面的拼写也不会丢失。"],["用第三批补齐","sumPositive 共 11 格","第三批前三个字母仍属于名字。左括号标出边界，应留给下一个词，刚才保存的八个字符也都用上了。"]],"frames":[[["text",56,52,"缓冲 A"],["box",131.5,52,63,43,"s",true,20],["box",198.5,52,63,43,"u",true,20],["box",265.5,52,63,43,"m",true,20],["box",332.5,52,63,43,"P",true,20],["text",56,128,"缓冲 B"],["box",131.5,128,63,43,"·",false,20],["box",198.5,128,63,43,"·",false,20],["box",265.5,128,63,43,"·",false,20],["box",332.5,128,63,43,"·",false,20]],[["text",56,52,"缓冲 A"],["box",131.5,52,63,43,"s",false,20],["box",198.5,52,63,43,"u",false,20],["box",265.5,52,63,43,"m",false,20],["box",332.5,52,63,43,"P",false,20],["text",56,128,"缓冲 B"],["box",131.5,128,63,43,"o",true,20],["box",198.5,128,63,43,"s",true,20],["box",265.5,128,63,43,"i",true,20],["box",332.5,128,63,43,"t",true,20]],[["text",56,52,"缓冲 A"],["box",131.5,52,63,43,"s",true,20],["box",198.5,52,63,43,"u",true,20],["box",265.5,52,63,43,"m",true,20],["box",332.5,52,63,43,"P",true,20],["text",56,128,"缓冲 B"],["box",131.5,128,63,43,"o",true,20],["box",198.5,128,63,43,"s",true,20],["box",265.5,128,63,43,"i",true,20],["box",332.5,128,63,43,"t",true,20],["path","M131 75V89H91V181",true],["arrow",199,152,199,181,true],["box",199,206,284,46,"已保存   sumPosit",true]],[["text",56,52,"缓冲 A"],["box",131.5,52,63,43,"i",true,20],["box",198.5,52,63,43,"v",true,20],["box",265.5,52,63,43,"e",true,20],["box",332.5,52,63,43,"(",false,20],["text",56,128,"缓冲 B"],["box",131.5,128,63,43,"o",false,20],["box",198.5,128,63,43,"s",false,20],["box",265.5,128,63,43,"i",false,20],["box",332.5,128,63,43,"t",false,20],["box",199,206,284,46,"已保存   sumPosit",false],["path","M103 78V86H294V78",true,false,false],["path","M294 86H385V245H203V269",true],["arrow",112,231,112,269,true],["box",153,296,255,49,"sumPosit + ive",true,19],["box",335,296,88,49,"留下 ("]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-05-2"><i data-i="list" aria-hidden="true"></i>看一眼和取走一步差在哪</a><a href="#walk-05-4"><i data-i="list" aria-hidden="true"></i>两个缓冲区怎样读完一个长名字</a></details>
+    <script id="walk-data" type="application/json">[{"id":"05-2","title":"看一眼和取走一步差在哪","steps":[["定下起点","两处 p 都是 0","两段输入都从大于号开始。第一次看见它时，还无法确定这个运算符究竟由一个字符还是两个字符组成。"],["取走大于号","p 从 0 到 1","两边都已经确定第一个字符属于运算符。把游标向前移一格，才看得到决定词长的下一个字符。"],["只看下一格","看见 0 或 =","观察不移动游标。上面遇到数字，已经可以结束。下面看见等号，说明运算符还能再长一格。"],["返回不同的词","GT 取 1 格，GE 取 2 格","只有下面真的取走了等号。两个游标现在都指向各自的数字零，下一次扫描不会漏掉这个数字。"]],"frames":[[["text",63,83,"输入 1",16],["box",145,83,66,42,">",false,21],["box",221,83,66,42,"0",false,21],["text",145,21,"p = 0",16,"teal"],["arrow",145,34,145,59,true],["text",200,130,"已经取走 0 格",17,"accent"],["text",63,236,"输入 2",16],["box",145,236,66,42,">",false,21],["box",221,236,66,42,"=",false,21],["box",297,236,66,42,"0",false,21],["text",145,174,"p = 0",16,"teal"],["arrow",145,187,145,212,true],["text",200,283,"已经取走 0 格",17,"accent"],["line",25,158,375,158]],[["text",63,83,"输入 1",16],["box",145,83,66,42,">",true,21],["box",221,83,66,42,"0",false,21],["text",221,21,"p = 1",16,"teal"],["arrow",221,34,221,59,true],["text",200,130,"已经取走 1 格",17,"accent"],["text",63,236,"输入 2",16],["box",145,236,66,42,">",true,21],["box",221,236,66,42,"=",false,21],["box",297,236,66,42,"0",false,21],["text",221,174,"p = 1",16,"teal"],["arrow",221,187,221,212,true],["text",200,283,"已经取走 1 格",17,"accent"],["line",25,158,375,158]],[["text",63,83,"输入 1",16],["box",145,83,66,42,">",true,21],["box",221,83,66,42,"0",false,21],["text",221,21,"p = 1",16,"teal"],["arrow",221,34,221,59,true],["text",200,130,"看见 0，还没取走",17,"accent"],["text",63,236,"输入 2",16],["box",145,236,66,42,">",true,21],["box",221,236,66,42,"=",false,21],["box",297,236,66,42,"0",false,21],["text",221,174,"p = 1",16,"teal"],["arrow",221,187,221,212,true],["text",200,283,"看见 =，还没取走",17,"accent"],["line",25,158,375,158]],[["text",63,83,"输入 1",16],["box",145,83,66,42,">",true,21],["box",221,83,66,42,"0",false,21],["text",221,21,"p = 1",16,"teal"],["arrow",221,34,221,59,true],["text",200,130,"GT 取走 >",17,"accent"],["text",63,236,"输入 2",16],["box",145,236,66,42,">",true,21],["box",221,236,66,42,"=",true,21],["box",297,236,66,42,"0",false,21],["text",297,174,"p = 2",16,"teal"],["arrow",297,187,297,212,true],["text",200,283,"GE 取走 >=",17,"accent"],["line",25,158,375,158],["text",200,319,"下一次都从 0 开始读",16,"teal"]]]},{"id":"05-deep-error","title":"一个坏字符能占几格","steps":[["遮住第二张纸","先到偏移 2","读过 a 和 b 后，已经能看见分隔它们与下一个名字的字符。观察这格不用取走它。"],["先交出名字","ID 从 0 到 2","下方只给两格画线。下一项的起点落在错误字符之前，不能把它也算进名字。"],["只取走一格","BAD 从 2 到 3","越过这一格，起点才会改变。游标刚到第一批的末端，先不要写文件结束。"],["等另一张纸","已读到 5，尚未确认","这时手里有两个字母。第三批如果还有字母，这个名字就会继续。虚线下的区间仍待确认。"],["确认输入结束","最后才交 END","明确没有下一张纸，才完成第二个名字。在最后一条缝上补一个空区间。它没有占用任何字符。"]],"frames":[[["text",130,16,"第一批",16],["text",305,16,"等待第二批",16,"muted"],["line",235,32,235,102,false,true],["box",60,79,61,44,"a",true,21],["box",130,79,61,44,"b",true,21],["box",200,79,61,44,"@",false,21],["box",270,79,61,44,"？",false,21],["box",340,79,61,44,"？",false,21],["text",25,119,"0",15,"muted"],["text",95,119,"1",15,"muted"],["text",165,119,"2",15,"accent"],["text",235,119,"3",15,"muted"],["text",305,119,"4",15,"muted"],["text",375,119,"5",15,"muted"],["arrow",165,28,165,53,true],["box",200,291,348,54,"先看 @，没有取走",true,17]],[["text",130,16,"第一批",16],["text",305,16,"等待第二批",16,"muted"],["line",235,32,235,102,false,true],["box",60,79,61,44,"a",true,21],["box",130,79,61,44,"b",true,21],["box",200,79,61,44,"@",false,21],["box",270,79,61,44,"？",false,21],["box",340,79,61,44,"？",false,21],["text",25,119,"0",15,"muted"],["text",95,119,"1",15,"muted"],["text",165,119,"2",15,"accent"],["text",235,119,"3",15,"muted"],["text",305,119,"4",15,"muted"],["text",375,119,"5",15,"muted"],["arrow",165,28,165,53,true],["path","M28 135v10H162v-10",true,false,false],["text",95,166,"ID",16,"accent"],["text",95,192,"[0,2)",16],["box",200,291,348,54,"下次从 2 开始",true,17]],[["text",130,16,"第一批",16],["text",305,16,"等待第二批",16,"muted"],["line",235,32,235,102,false,true],["box",60,79,61,44,"a",false,21],["box",130,79,61,44,"b",false,21],["box",200,79,61,44,"@",true,21],["box",270,79,61,44,"？",false,21],["box",340,79,61,44,"？",false,21],["text",25,119,"0",15,"muted"],["text",95,119,"1",15,"muted"],["text",165,119,"2",15,"muted"],["text",235,119,"3",15,"accent"],["text",305,119,"4",15,"muted"],["text",375,119,"5",15,"muted"],["arrow",235,28,235,53,true],["path","M28 135v10H162v-10",false,false,false],["text",95,166,"ID",16,"ink"],["text",95,192,"[0,2)",16],["path","M168 135v10H232v-10",true,false,false],["text",200,166,"BAD",16,"accent"],["text",200,192,"[2,3)",16],["box",200,291,348,54,"报错以后从 3 继续",true,17]],[["text",130,16,"第一批",16],["text",305,16,"第二批",16,"muted"],["line",235,32,235,102,false,true],["box",60,79,61,44,"a",false,21],["box",130,79,61,44,"b",false,21],["box",200,79,61,44,"@",false,21],["box",270,79,61,44,"c",true,21],["box",340,79,61,44,"d",true,21],["text",25,119,"0",15,"muted"],["text",95,119,"1",15,"muted"],["text",165,119,"2",15,"muted"],["text",235,119,"3",15,"muted"],["text",305,119,"4",15,"muted"],["text",375,119,"5",15,"accent"],["arrow",375,28,375,53,true],["path","M28 135v10H162v-10",false,false,false],["text",95,166,"ID",16,"ink"],["text",95,192,"[0,2)",16],["path","M168 135v10H232v-10",false,false,false],["text",200,166,"BAD",16,"ink"],["text",200,192,"[2,3)",16],["path","M238 135v10H372v-10",true,true,false],["text",305,166,"待定",16,"accent"],["text",305,192,"[3,5)",16],["box",200,291,348,54,"批末还不等于文件尾",true,17]],[["text",130,16,"第一批",16],["text",305,16,"第二批",16,"muted"],["line",235,32,235,102,false,true],["box",60,79,61,44,"a",false,21],["box",130,79,61,44,"b",false,21],["box",200,79,61,44,"@",false,21],["box",270,79,61,44,"c",false,21],["box",340,79,61,44,"d",false,21],["text",25,119,"0",15,"muted"],["text",95,119,"1",15,"muted"],["text",165,119,"2",15,"muted"],["text",235,119,"3",15,"muted"],["text",305,119,"4",15,"muted"],["text",375,119,"5",15,"accent"],["arrow",375,28,375,53,true],["path","M28 135v10H162v-10",false,false,false],["text",95,166,"ID",16,"ink"],["text",95,192,"[0,2)",16],["path","M168 135v10H232v-10",false,false,false],["text",200,166,"BAD",16,"ink"],["text",200,192,"[2,3)",16],["path","M238 135v10H372v-10",true,false,false],["text",305,166,"ID",16,"accent"],["text",305,192,"[3,5)",16],["path","M375 131V224H307",true,false,true],["box",228,224,150,36,"END  [5,5)",true],["box",200,291,348,54,"五格全有着落，END 零格",true,17]]]},{"id":"05-deep-longest","title":"关键字赢了平局，怎样还会落选","steps":[["只有一个字母","名字长 1","从开头读到 i，名字已经合法。关键字还差一个字母。"],["同长才排优先级","IF 与 ID 都长 2","继续看到 f。两行都能到达偏移二，按规则顺序暂时选中关键字。"],["新候选更长","名字长 3","再走一格。保留字无法包括 x，名字却还合法。最长的右端点从二变成三。"],["查看等号","交出 ID，等号留下","把等号也包括进来，两行都不再符合。回看最后一次领先的候选，锁定前三格，下一轮再处理等号。"]],"frames":[[["text",93,24,"0",15,"muted"],["text",165,24,"1",15,"muted"],["text",237,24,"2",15,"muted"],["text",309,24,"3",15,"muted"],["text",381,24,"4",15,"muted"],["box",129,65,64,43,"i",true,22],["box",201,65,64,43,"·",false,22],["box",273,65,64,43,"·",false,22],["box",345,65,64,43,"·",false,22],["text",44,142,"IF",19],["text",44,207,"ID",19],["line",93,142,381,142,false,true],["text",165,127,"还差 f",15,"muted"],["line",93,207,381,207,false,true],["box",129,207,72,41,"长 1",true,17],["arrow",165,231,165,257,true],["box",201,285,352,50,"暂存 ID [0,1)",true,17]],[["text",93,24,"0",15,"muted"],["text",165,24,"1",15,"muted"],["text",237,24,"2",15,"muted"],["text",309,24,"3",15,"muted"],["text",381,24,"4",15,"muted"],["box",129,65,64,43,"i",false,22],["box",201,65,64,43,"f",true,22],["box",273,65,64,43,"·",false,22],["box",345,65,64,43,"·",false,22],["text",44,142,"IF",19],["text",44,207,"ID",19],["line",93,142,381,142,false,true],["box",165,142,144,41,"长 2",true,17],["line",93,207,381,207,false,true],["box",165,207,144,41,"长 2",false,17],["arrow",237,231,237,257,true],["box",201,285,352,50,"同长，暂存 IF [0,2)",true,17]],[["text",93,24,"0",15,"muted"],["text",165,24,"1",15,"muted"],["text",237,24,"2",15,"muted"],["text",309,24,"3",15,"muted"],["text",381,24,"4",15,"muted"],["box",129,65,64,43,"i",false,22],["box",201,65,64,43,"f",false,22],["box",273,65,64,43,"x",true,22],["box",345,65,64,43,"·",false,22],["text",44,142,"IF",19],["text",44,207,"ID",19],["line",93,142,381,142,false,true],["box",165,142,144,41,"长 2",false,17],["line",93,207,381,207,false,true],["box",201,207,216,41,"长 3",true,17],["arrow",309,231,309,257,true],["box",201,285,352,50,"更长，改为 ID [0,3)",true,17]],[["text",93,24,"0",15,"muted"],["text",165,24,"1",15,"muted"],["text",237,24,"2",15,"muted"],["text",309,24,"3",15,"muted"],["text",381,24,"4",15,"muted"],["box",129,65,64,43,"i",false,22],["box",201,65,64,43,"f",false,22],["box",273,65,64,43,"x",false,22],["box",345,65,64,43,"=",true,22],["text",44,142,"IF",19],["text",44,207,"ID",19],["line",93,142,381,142,false,true],["box",165,142,144,41,"长 2",false,17],["line",93,207,381,207,false,true],["box",201,207,216,41,"长 3",true,17],["path","M309 90V230",true,true,false],["arrow",309,231,309,257,true],["box",201,285,352,50,"交 ID，下一项从 3 开始",true,17]]]},{"id":"05-4","title":"两个缓冲区怎样读完一个长名字","steps":[["读第一批","A 收到 sumP","看到缓冲区末尾只能说这一批用完了。还要等下一批的开头，才知道名字有没有结束。"],["换到另一块","B 收到 osit","第二批的四个字母都能接在名字后面。此时两块空间已装满，第三批将要占用 A 的位置。"],["覆盖前先保留","另存 sumPosit","把前两批拼起来复制到一块能保留的空间。这样即使第一块被重用，前面的拼写也不会丢失。"],["用第三批补齐","sumPositive 共 11 格","第三批前三个字母仍属于名字。左括号标出边界，应留给下一个词，刚才保存的八个字符也都用上了。"]],"frames":[[["text",56,52,"缓冲 A"],["box",131.5,52,63,43,"s",true,20],["box",198.5,52,63,43,"u",true,20],["box",265.5,52,63,43,"m",true,20],["box",332.5,52,63,43,"P",true,20],["text",56,128,"缓冲 B"],["box",131.5,128,63,43,"·",false,20],["box",198.5,128,63,43,"·",false,20],["box",265.5,128,63,43,"·",false,20],["box",332.5,128,63,43,"·",false,20]],[["text",56,52,"缓冲 A"],["box",131.5,52,63,43,"s",false,20],["box",198.5,52,63,43,"u",false,20],["box",265.5,52,63,43,"m",false,20],["box",332.5,52,63,43,"P",false,20],["text",56,128,"缓冲 B"],["box",131.5,128,63,43,"o",true,20],["box",198.5,128,63,43,"s",true,20],["box",265.5,128,63,43,"i",true,20],["box",332.5,128,63,43,"t",true,20]],[["text",56,52,"缓冲 A"],["box",131.5,52,63,43,"s",true,20],["box",198.5,52,63,43,"u",true,20],["box",265.5,52,63,43,"m",true,20],["box",332.5,52,63,43,"P",true,20],["text",56,128,"缓冲 B"],["box",131.5,128,63,43,"o",true,20],["box",198.5,128,63,43,"s",true,20],["box",265.5,128,63,43,"i",true,20],["box",332.5,128,63,43,"t",true,20],["path","M131 75V89H91V181",true],["arrow",199,152,199,181,true],["box",199,206,284,46,"已保存   sumPosit",true]],[["text",56,52,"缓冲 A"],["box",131.5,52,63,43,"i",true,20],["box",198.5,52,63,43,"v",true,20],["box",265.5,52,63,43,"e",true,20],["box",332.5,52,63,43,"(",false,20],["text",56,128,"缓冲 B"],["box",131.5,128,63,43,"o",false,20],["box",198.5,128,63,43,"s",false,20],["box",265.5,128,63,43,"i",false,20],["box",332.5,128,63,43,"t",false,20],["box",199,206,284,46,"已保存   sumPosit",false],["path","M103 78V86H294V78",true,false,false],["path","M294 86H385V245H203V269",true],["arrow",112,231,112,269,true],["box",153,296,255,49,"sumPosit + ive",true,19],["box",335,296,88,49,"留下 ("]]]},{"id":"05-deep-batches","title":"两条接缝会不会改变答案","steps":[["第一批只有 if","b = 0，p = 2","如果后面还有字母，名字仍能延长。记下当前处于名字中，并保留关键字的可能。"],["续上 x","b = 0，p = 3","新字母排除关键字。现在只观察等号，想想应该先完成哪个词。"],["第一枚等号","b = 3，p = 4","先交出名字，再取一枚等号。这时第二批已经耗尽，单等号既可能到此为止，也可能再接一枚。"],["跨批接上等号","b = 5，p = 5","第三批第一格和第二批最后一格合成相等运算符。交出后两个偏移都移到数字之前。"],["收下数字","b = 5，p = 7","连续取两格数字。看到分号，决定结束数字串。分号还没有取走。"],["读完再收尾","b = 8，p = 8","交出数字，再取走分号并交出它。只有到了真正的文件尾，才能交出零长的结束记录。"]],"frames":[[["text",65,20,"第1批",16,"muted"],["text",155,20,"第2批",16,"muted"],["text",290,20,"第3批",16,"muted"],["line",110,34,110,88,false,true],["line",200,34,200,88,false,true],["box",42.5,63,38,41,"i",true,19],["box",87.5,63,38,41,"f",true,19],["box",132.5,63,38,41,"·",false,19],["box",177.5,63,38,41,"·",false,19],["box",222.5,63,38,41,"·",false,19],["box",267.5,63,38,41,"·",false,19],["box",312.5,63,38,41,"·",false,19],["box",357.5,63,38,41,"·",false,19],["text",20,102,"0",15,"muted"],["text",65,102,"1",15,"muted"],["text",110,102,"2",15,"accent"],["text",155,102,"3",15,"muted"],["text",200,102,"4",15,"muted"],["text",245,102,"5",15,"muted"],["text",290,102,"6",15,"muted"],["text",335,102,"7",15,"muted"],["text",380,102,"8",15,"muted"],["path","M20 118v10H110v-10",true,false,false],["box",200,162,342,40,"可能为 if    b=0  p=2",true,16],["text",200,205,"已经交出",15,"muted"],["text",200,248,"暂时没有",17,"ink"]],[["text",65,20,"第1批",16,"muted"],["text",155,20,"第2批",16,"muted"],["text",290,20,"第3批",16,"muted"],["line",110,34,110,88,false,true],["line",200,34,200,88,false,true],["box",42.5,63,38,41,"i",true,19],["box",87.5,63,38,41,"f",true,19],["box",132.5,63,38,41,"x",true,19],["box",177.5,63,38,41,"=",false,19],["box",222.5,63,38,41,"·",false,19],["box",267.5,63,38,41,"·",false,19],["box",312.5,63,38,41,"·",false,19],["box",357.5,63,38,41,"·",false,19],["text",20,102,"0",15,"muted"],["text",65,102,"1",15,"muted"],["text",110,102,"2",15,"muted"],["text",155,102,"3",15,"accent"],["text",200,102,"4",15,"muted"],["text",245,102,"5",15,"muted"],["text",290,102,"6",15,"muted"],["text",335,102,"7",15,"muted"],["text",380,102,"8",15,"muted"],["path","M20 118v10H155v-10",true,false,false],["box",200,162,342,40,"名字已经长于 if    b=0  p=3",true,16],["text",200,205,"已经交出",15,"muted"],["text",200,248,"暂时没有",17,"ink"]],[["text",65,20,"第1批",16,"muted"],["text",155,20,"第2批",16,"muted"],["text",290,20,"第3批",16,"muted"],["line",110,34,110,88,false,true],["line",200,34,200,88,false,true],["box",42.5,63,38,41,"i",false,19],["box",87.5,63,38,41,"f",false,19],["box",132.5,63,38,41,"x",false,19],["box",177.5,63,38,41,"=",true,19],["box",222.5,63,38,41,"·",false,19],["box",267.5,63,38,41,"·",false,19],["box",312.5,63,38,41,"·",false,19],["box",357.5,63,38,41,"·",false,19],["text",20,102,"0",15,"muted"],["text",65,102,"1",15,"muted"],["text",110,102,"2",15,"muted"],["text",155,102,"3",15,"muted"],["text",200,102,"4",15,"accent"],["text",245,102,"5",15,"muted"],["text",290,102,"6",15,"muted"],["text",335,102,"7",15,"muted"],["text",380,102,"8",15,"muted"],["path","M155 118v10H200v-10",true,false,false],["box",200,162,342,40,"等下一格    b=3  p=4",true,16],["text",200,205,"已经交出",15,"muted"],["box",111,240,165,33,"ID [0,3)",true]],[["text",65,20,"第1批",16,"muted"],["text",155,20,"第2批",16,"muted"],["text",290,20,"第3批",16,"muted"],["line",110,34,110,88,false,true],["line",200,34,200,88,false,true],["box",42.5,63,38,41,"i",false,19],["box",87.5,63,38,41,"f",false,19],["box",132.5,63,38,41,"x",false,19],["box",177.5,63,38,41,"=",false,19],["box",222.5,63,38,41,"=",false,19],["box",267.5,63,38,41,"·",false,19],["box",312.5,63,38,41,"·",false,19],["box",357.5,63,38,41,"·",false,19],["text",20,102,"0",15,"muted"],["text",65,102,"1",15,"muted"],["text",110,102,"2",15,"muted"],["text",155,102,"3",15,"muted"],["text",200,102,"4",15,"muted"],["text",245,102,"5",15,"accent"],["text",290,102,"6",15,"muted"],["text",335,102,"7",15,"muted"],["text",380,102,"8",15,"muted"],["box",200,162,342,40,"无待定词    b=5  p=5",true,16],["text",200,205,"已经交出",15,"muted"],["box",111,240,165,33,"ID [0,3)",false],["box",289,240,165,33,"EQ [3,5)",true]],[["text",65,20,"第1批",16,"muted"],["text",155,20,"第2批",16,"muted"],["text",290,20,"第3批",16,"muted"],["line",110,34,110,88,false,true],["line",200,34,200,88,false,true],["box",42.5,63,38,41,"i",false,19],["box",87.5,63,38,41,"f",false,19],["box",132.5,63,38,41,"x",false,19],["box",177.5,63,38,41,"=",false,19],["box",222.5,63,38,41,"=",false,19],["box",267.5,63,38,41,"1",true,19],["box",312.5,63,38,41,"2",true,19],["box",357.5,63,38,41,";",false,19],["text",20,102,"0",15,"muted"],["text",65,102,"1",15,"muted"],["text",110,102,"2",15,"muted"],["text",155,102,"3",15,"muted"],["text",200,102,"4",15,"muted"],["text",245,102,"5",15,"muted"],["text",290,102,"6",15,"muted"],["text",335,102,"7",15,"accent"],["text",380,102,"8",15,"muted"],["path","M245 118v10H335v-10",true,false,false],["box",200,162,342,40,"数字尚在手里    b=5  p=7",true,16],["text",200,205,"已经交出",15,"muted"],["box",111,240,165,33,"ID [0,3)",false],["box",289,240,165,33,"EQ [3,5)",false]],[["text",65,20,"第1批",16,"muted"],["text",155,20,"第2批",16,"muted"],["text",290,20,"第3批",16,"muted"],["line",110,34,110,88,false,true],["line",200,34,200,88,false,true],["box",42.5,63,38,41,"i",false,19],["box",87.5,63,38,41,"f",false,19],["box",132.5,63,38,41,"x",false,19],["box",177.5,63,38,41,"=",false,19],["box",222.5,63,38,41,"=",false,19],["box",267.5,63,38,41,"1",false,19],["box",312.5,63,38,41,"2",false,19],["box",357.5,63,38,41,";",false,19],["text",20,102,"0",15,"muted"],["text",65,102,"1",15,"muted"],["text",110,102,"2",15,"muted"],["text",155,102,"3",15,"muted"],["text",200,102,"4",15,"muted"],["text",245,102,"5",15,"muted"],["text",290,102,"6",15,"muted"],["text",335,102,"7",15,"muted"],["text",380,102,"8",15,"accent"],["box",200,162,342,40,"没有剩余    b=8  p=8",true,16],["text",200,205,"已经交出",15,"muted"],["box",111,240,165,33,"ID [0,3)",false],["box",289,240,165,33,"EQ [3,5)",false],["box",111,280,165,33,"数字 [5,7)",true],["box",289,280,165,33,"分号 [7,8)",true],["text",200,319,"最后补 END [8,8)",16,"accent"]]]}]</script><details class="walk-index"><summary>逐步图解 · 5 幅</summary><a href="#walk-05-2"><i data-i="list" aria-hidden="true"></i>看一眼和取走一步差在哪</a><a href="#walk-05-deep-error"><i data-i="list" aria-hidden="true"></i>一个坏字符能占几格</a><a href="#walk-05-deep-longest"><i data-i="list" aria-hidden="true"></i>关键字赢了平局，怎样还会落选</a><a href="#walk-05-4"><i data-i="list" aria-hidden="true"></i>两个缓冲区怎样读完一个长名字</a><a href="#walk-05-deep-batches"><i data-i="list" aria-hidden="true"></i>两条接缝会不会改变答案</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">5.1 到底交出什么</a><a href="#s2" class="">5.2 一次调用怎样前进</a><a href="#s3" class="">5.3 两条规则都适用时</a><a href="#s4" class="">5.4 空白与输入缓冲区的两个边界</a><a href="#s5" class="">5.5 和实际 C 前端的距离</a><a href="#s6" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>请用笔把 <a href="examples/sum.c">sum.c</a> 中的一小段分成你认为有意义的单位。</p>
 <div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">if</span> (a[i] &gt; <span class="hljs-number">0</span>) sum = sum + a[i];</code></pre></div>
 <p>用空格分，会把 <code>(a[i]</code> 当成一个词。按字符分，<code>if</code> 拆成两个字母，<code>sum</code> 拆成三个字母。人读程序时自动做了第三种划分，认出一个关键字、几个名字、一些成对或独立的标点，以及一个数。把这种判断变成能重复执行的过程，就是词法分析（lexical analysis）。</p>
+<p>先替<a href="03.html">第 3 章</a>的语法分析器想一想。它正等着一个左括号。如果上一阶段一次只交一个字节，它就得自己跳过空白、区分名字和关键字，还得在每个允许出现名字的地方重复这套工作。换一种分工，上一阶段只在认出完整的一项时才敲门。门内可以问“下一项是不是左括号”，门外负责回答“左括号在哪，跨了几个字符，刚才越过了什么”。</p>
+<p>本章会把这扇门两侧的约定写到能测试的程度。第一遍只要一支笔。第二遍可以把同样的输入喂给<a href="examples/scan.c">小扫描器</a>，故意在最容易出错的地方截断。最后去看真实 Clang 交出的记录，判断纸上的哪些约定需要扩充。</p>
 </section>
 <section id="s1" data-label="5.1 到底交出什么"><h2>5.1 到底交出什么</h2>
 <p>先在纸上原样抄出 <code>if (a[i]</code>，连同那个空格一共八个字符。把笔尖放在第一个字符之前，写下 0。每越过一个字符就在缝里写下一个数，走过最后的方括号时写下 8。这样一来，取出一段文字只需说清笔尖从哪条缝走到了哪条缝。空格可以不交给语法分析器，走过它的那一步却得记在位置里。</p>
@@ -124,6 +126,89 @@
 <p>继续读可以得到 <code>ASSIGN ID PLUS ID LBRACKET ID RBRACKET SEMI</code>。整行共 18 项，第二次 <code>sum</code> 用同一拼写编号，区间却是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>20</mn><mo separator="true">,</mo><mn>23</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[20,23)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">20</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">23</span><span class="mclose">)</span></span></span></span>。假如后面某一处用错了变量，诊断要指向那一次使用。再假如另一个块声明了同名局部变量，共用拼写仍然安全，把两次声明合成一个对象就出错了。第 17 章才确定各处使用的绑定。</p>
 <p>把这行从偏移 14 到偏移 22 的九个字节单独抽出来。图中的刻度落在两格之间，因此从 14 走到 17 只跨三格。把两次使用的箭头都追到末端，就知道哪些信息可以共用。</p>
 <p><button id="fig-05" class="plate" type="button" data-zoom aria-label="放大插图 · 两处 sum 分别占半开区间 14 到 17 和 20 到 23，都对应拼写编号 3。"><img width="880" height="420" src="assets/images/05-spans.svg" alt="两处 sum 分别占半开区间 14 到 17 和 20 到 23，都对应拼写编号 3。"><span><b>图 22</b>两个 sum 在文件中的位置不同<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<h3>从一张记录还原一条报错</h3>
+<p>可以把一项想成借书条。条上记了书的类别、在第几架第几层、馆藏编号。你不必把整本书复印一遍带走，前提是按记录回去还能找到同一本书。把这个前提说清楚，就知道程序里该存什么了。</p>
+<p>为简化，先约定只有一份不会改动的源文件。把它看成连续的字节数组 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>，长度记作 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span>。一个词法单元写成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>k</mi><mo separator="true">,</mo><mi>b</mi><mo separator="true">,</mo><mi>e</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(k,b,e,a)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">e</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mclose">)</span></span></span></span>。这里 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span> 是种类，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 是第一个字节的下标，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi></mrow><annotation encoding="application/x-tex">e</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span></span></span></span> 是最后一个字节之后的下标，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> 是可选属性。字母 a 在这个式子里代表 attribute，与程序里的数组名 <code>a</code> 恰好同形。把从 b 起、在 e 前停下取得的那段写成 <code>x[b:e]</code>，这是切片记法，在 C 里要自己给起点和长度。</p>
+<p>把第 10 项写成 <code>(ID,14,17,3)</code>，试着反查。先算 17−14 得 3，再从下标 14 连取三次，依次得到 s、u、m。这里两个 3 碰巧相等。换到第 5 项 <code>(ID,6,7,2)</code>，长度为 1，属性却为 2。若把属性当长度，错误提示就会连同右方括号一起画线。</p>
+<p>继续把整行补齐。下面的起点都沿用章首那行，左边的缩进没有算进去。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">项</th>
+<th>词素</th>
+<th>区间</th>
+<th>种类</th>
+<th style="text-align:right">拼写编号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">11</td>
+<td><code>=</code></td>
+<td>[18,19)</td>
+<td>ASSIGN</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td><code>sum</code></td>
+<td>[20,23)</td>
+<td>ID</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td><code>+</code></td>
+<td>[24,25)</td>
+<td>PLUS</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td><code>a</code></td>
+<td>[26,27)</td>
+<td>ID</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td><code>[</code></td>
+<td>[27,28)</td>
+<td>LBRACKET</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td><code>i</code></td>
+<td>[28,29)</td>
+<td>ID</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td style="text-align:right">17</td>
+<td><code>]</code></td>
+<td>[29,30)</td>
+<td>RBRACKET</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td><code>;</code></td>
+<td>[30,31)</td>
+<td>SEMI</td>
+<td style="text-align:right">—</td>
+</tr>
+</tbody>
+</table></div>
+<p>做一次独立验算。18 项里有 15 项只占一格，<code>if</code> 占两格，两个 <code>sum</code> 共占六格，加起来 23。空格出现在 2、8、10、13、17、19、23、25，一共八格。23 加 8 正好等于 31。若输入就在分号后结束，扫描器还可以给出 <code>END [31,31)</code>。它不会使文件变成 32 字节。</p>
+<h3>文件偏移怎样换成行号和列号</h3>
+<p>在纸上另写两行，第一行写 <code>x;</code>，第二行写两个空格和 <code>sum</code>。两行之间只有一个换行字节，末尾没有换行。先别用编辑器数列，把字节排成一行。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>偏移    0   1   2   3   4   5   6   7
+字节    x   ;  LF  空  空   s   u   m
+行首    ↑           ↑</code></pre></div>
+<p>第一行从 0 开始。碰到下标 2 的换行，记下它的下一格 3，于是行首表为 <code>[0,3]</code>。要定位偏移 5，就找表中不超过 5 的最后一项，得到 3。它是表里第 2 项，所以行号为 2。由行首走到 s 经过 5−3 个字节，列号从 1 数，故 s 在第 3 列。下划线应盖住第 3、4、5 列。右端点 8 已经在 m 之后，不能把第 6 列也画进去。</p>
+<p>试把两个空格换成一个制表符。s 现在只比行首晚一个字节，在按字节计数的第 2 列。屏幕上它却可能离左边缘很远。中文在 UTF-8 中也会遇到字节数和显示宽度不同的问题。<strong>先讲清坐标单位，再画下划线</strong>。把显示宽度用于截取源文件，连取到的是哪个字节都无法保证。</p>
+<p>若只沿输入向前走，可以顺手维护行列。若检错阶段会反复回头看旧位置，可以花一次遍历建表。设有 L 个行首，表已按偏移递增。每次把待找范围对半缩小，直到确定最后一个不大于目标的位置，就只需 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>L</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(\log(L+1))</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mopen">(</span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">))</span></span></span></span> 次比较。表占 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(L)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal">L</span><span class="mclose">)</span></span></span></span> 个偏移量。这个小索引为什么值得留到后面？<a href="14.html">第 14 章</a>会遇到报告一个错误时还要指回配对符号的情形。</p>
 </section>
 <section id="s2" data-label="5.2 一次调用怎样前进"><h2>5.2 一次调用怎样前进</h2>
 <p>设 <code>next()</code> 每次返回一项，并保存游标 p。下面这段教学伪代码只处理标识符和几个标点。<code>peek()</code> 观察当前位置，<code>take()</code> 消费一个字符，文件末尾用独立的 EOF 值表示。为了突出接口，空白在进入这段之前已跳过。</p>
@@ -193,7 +278,109 @@ return BAD([b,p))</code></pre></div>
 <li><strong>只看下一格</strong>　观察不移动游标。上面遇到数字，已经可以结束。下面看见等号，说明运算符还能再长一格。</li>
 <li><strong>返回不同的词</strong>　只有下面真的取走了等号。两个游标现在都指向各自的数字零，下一次扫描不会漏掉这个数字。</li>
 </ol>
-</div></section>
+</div>
+<h3>一眼看错，会在下一次调用才露馅</h3>
+<p>试着给开头的伪代码加一个记录器。暂时只认名字、<code>&gt;</code>、<code>&gt;=</code>、数字串，忽略空格。每次 <code>take</code> 画一道实线，每次 <code>peek</code> 把笔尖放在下一格上方，不落笔。输入取 <code>x&gt;0</code>。把“看看是不是等号”误写成“先取一个再看是不是等号”，会留下两份不同的账。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>刚交出的记录</th>
+<th style="text-align:right">正确程序的 p</th>
+<th style="text-align:right">错版的 p</th>
+<th>哪件事能看出问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ID(x)</code></td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>都把大于号留了下来</td>
+</tr>
+<tr>
+<td><code>GT</code></td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+<td>错版已经越过 0，若照 p 截词，连 GT 的拼写也错了</td>
+</tr>
+<tr>
+<td>下一项</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>正确程序交数字，错版交 END</td>
+</tr>
+</tbody>
+</table></div>
+<p>只比最后的 p，两个都是 3。只看“有没有识别出大于号”，也都能通过。真正有用的测试要比较<strong>每一项的种类和区间</strong>，还要包括最后的 END。否则程序完全读完输入仍可能丢了一项。</p>
+<h3>让错误只占它自己的一格</h3>
+<p>用两张纸，第一张写 <code>ab@</code>，第二张写 <code>cd</code>。先把第二张盖住。约定名字由英文字母开头，后面可继续接英文字母，<code>@</code> 在这个小语言里没有别的含义。发生这种错误就交出一项 BAD，让调用者自己决定要不要继续。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">轮次</th>
+<th>开始时可见</th>
+<th>动作和停下的理由</th>
+<th>对外记录</th>
+<th style="text-align:right">下次起点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td><code>ab@</code></td>
+<td>取 a，再取 b。已经看见 @，它不能续在名字后面</td>
+<td><code>ID [0,2)</code></td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td><code>@</code></td>
+<td>没有规则能以它开头，只取这一格</td>
+<td><code>BAD [2,3)</code></td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>本批没有剩余</td>
+<td>请求下一批。揭开第二张纸，读 c、d</td>
+<td>还不能交出名字</td>
+<td style="text-align:right">暂存起点 3，已读到 5</td>
+</tr>
+<tr>
+<td style="text-align:right">3 续</td>
+<td>确认没有第三张纸</td>
+<td>d 后不再有能接上的字母，完成原来那一次请求</td>
+<td><code>ID [3,5)</code></td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>真正的输入末尾</td>
+<td>已经没有待完成的词</td>
+<td><code>END [5,5)</code></td>
+<td style="text-align:right">5</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里有两种等待。上层在等一个完整的词，下层在等输入。第 3 轮可能要向下问两次，才有一次向上的回答。若底层说“暂时没有”，调用者可以挂起请求，等下次输入再恢复。只有得到明确的结束信号，才能执行表里的“3 续”。把第二批换成 <code>cd</code>、第三批给 <code>e</code>，就能验证这一步等待有没有必要。</p>
+<p>有人会把错误恢复写成“从上次词尾继续取，直至遇见空格”。对这两张纸，整份输入没有空格，合法的 cd 也会被吞掉。另一个极端是认出 @ 就立即返回 BAD，什么也没取。下次从 2 开始，看到的还是 @。请把这两种错分别标在表中，一种使起点跳得过远，另一种使起点不再变化。</p>
+<div class="walk" id="walk-05-deep-error">
+<h3>一个坏字符能占几格</h3>
+<p>以两张纸的接缝为界。拿铅笔在上排标出下一次读取的位置，在下排给每项画一条线。遇到错误别擦掉先前的记号。</p>
+<p><button id="map-05-deep-error" class="plate" type="button" data-zoom aria-label="放大插图 · 一个坏字符能占几格"><img width="760" height="404" src="assets/images/05-walk-deep-error.svg" alt="一个坏字符能占几格"><span><b>图 24</b>一个坏字符能占几格<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="05-deep-error"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-05-deep-error">收起讲解</button></div><ol id="notes-05-deep-error">
+<li><strong>遮住第二张纸</strong>　读过 a 和 b 后，已经能看见分隔它们与下一个名字的字符。观察这格不用取走它。</li>
+<li><strong>先交出名字</strong>　下方只给两格画线。下一项的起点落在错误字符之前，不能把它也算进名字。</li>
+<li><strong>只取走一格</strong>　越过这一格，起点才会改变。游标刚到第一批的末端，先不要写文件结束。</li>
+<li><strong>等另一张纸</strong>　这时手里有两个字母。第三批如果还有字母，这个名字就会继续。虚线下的区间仍待确认。</li>
+<li><strong>确认输入结束</strong>　明确没有下一张纸，才完成第二个名字。在最后一条缝上补一个空区间。它没有占用任何字符。</li>
+</ol>
+</div>
+<h3>为什么可以相信这条记录链</h3>
+<p>给每个已经消费的字节涂一种颜色。普通项用蓝色，BAD 用橙色，被明确跳过的分隔符用灰色。每交出一项，已处理的范围应恰好是 <code>[0,p)</code>，其中没有空洞，也没有重涂。初始 p 为 0，什么都没涂，约定成立。</p>
+<p>假定在一次调用前已经涂对。跳过空白只向右涂灰格。把新的 p 抄到 b，后续每次取走一格都使 p 增一，观察下一格不会涂色。若交出普通项或错误项，恰好新涂 <code>[b,p)</code>，它紧接在刚才的范围之后。若等下一批，则把这段先记作“待定”，恢复后从当前 p 续涂。真正结束时先完成待定段，再交一个零长的 END。这样归纳下去，最后恰好覆盖全部输入。</p>
+<p>这份证明只说明没有漏格或重格。把 <code>ab</code> 强行切成两个单字母，覆盖也很好。要证明分词切得对，还欠一条理由。下一节补上它。</p>
+</section>
 <section id="s3" data-label="5.3 两条规则都适用时"><h2>5.3 两条规则都适用时</h2>
 <p>从 <code>ifx</code> 的第一个字母开始，关键字 <code>if</code> 和标识符都能匹配。若一看到 <code>if</code> 就返回，程序中那些以关键字开头的名字便全坏了。常用的选择顺序是先取<strong>最长可接受前缀</strong>，同样长时再用规则优先级。对于固定的一组保留字，也可以先完整读出名字，再查一次关键字表。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -240,6 +427,94 @@ return BAD([b,p))</code></pre></div>
 </table></div>
 <p>由此 <code>i+++j</code> 被划为 <code>i ++ + j</code>。如果本想写 <code>i + ++j</code>，必须把第一个加号隔开。扫描器不会为了让后面的类型检查成功而回头改分词。相反，<code>-2</code> 在这里分成减号和整数，<code>a-2</code> 中的减法与 <code>return -2</code> 中的取负由语法上下文分辨。这也让有无空格不至于改变负号的归属。</p>
 <p>回头看<a href="03.html">第 3 章的条件语句</a>。假如把 <code>x &gt; 0</code> 改写成 <code>x &gt;= 0</code>，词的总数仍为三个，差别只在中间一项的种类。再把 <code>x &gt; 0</code> 改成 <code>y &gt; 0</code>，三项的种类却完全相同。要发现 y 在这个函数里可能没有声明，<a href="17.html">第 17 章查符号表</a>时还得取出第一项的拼写，带着它去找声明。词法记录保留属性的理由就在这里。</p>
+<h3>在同一条起跑线上比较</h3>
+<p>把纸上的剩余输入写成 <code>ifx==12;</code>，找一张卡片遮住还没看到的部分。这里把名字扩充为英文字母或下划线开头，后面还允许数字。保留字只有小写的 <code>if</code>，数字串只看十进制数字，等号有单个和两个连写两种形式。先把卡片向右移一格，问自己两个不同的问题。</p>
+<ul>
+<li>如果文件就在这里结束，有没有一项可以交出去？</li>
+<li>如果还能看到下一格，当前这一项有没有机会变得更长？</li>
+</ul>
+<p>读到 <code>i</code> 时，两个答案都是“有”。读到 <code>if</code> 时，甚至有两条规则能交货。若宣告文件到此为止，关键字优先。实际还有 x，所以要继续。读完 <code>ifx</code> 看到等号，两条关于名字的规则都不能把等号也收进来，交出 ID。第一次比较到此为止。为等号重新开一张表，绝不能拿已经胜出的三字母名字和两字符的相等运算符比长短，它们的起点根本不同。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">固定起点</th>
+<th>已看见的候选段</th>
+<th>此刻可以结束的规则</th>
+<th>若现在结束就会交什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td><code>i</code></td>
+<td>名字</td>
+<td>ID</td>
+</tr>
+<tr>
+<td style="text-align:right">0</td>
+<td><code>if</code></td>
+<td>保留字、名字</td>
+<td>IF</td>
+</tr>
+<tr>
+<td style="text-align:right">0</td>
+<td><code>ifx</code></td>
+<td>名字</td>
+<td>ID</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>=</code></td>
+<td>赋值</td>
+<td>ASSIGN</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td><code>==</code></td>
+<td>相等</td>
+<td>EQ</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>1</code></td>
+<td>数字串</td>
+<td>INT_LITERAL</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><code>12</code></td>
+<td>数字串</td>
+<td>INT_LITERAL</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><code>;</code></td>
+<td>分号</td>
+<td>SEMI</td>
+</tr>
+</tbody>
+</table></div>
+<h3>用两个数写清选择准则</h3>
+<p>给每条规则排一个顺序号，越小越优先。例如 IF 排 1，ID 排 2。令 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">R_j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> 表示第 j 条规则能单独认出的全部字符串。当前起点固定为 b。把所有能够交货的方案放在一起。</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>C</mi><mi>b</mi></msub><mo>=</mo><mo stretchy="false">{</mo><mo stretchy="false">(</mo><mi>e</mi><mo separator="true">,</mo><mi>j</mi><mo stretchy="false">)</mo><mo>∣</mo><mi>b</mi><mo>&lt;</mo><mi>e</mi><mo>≤</mo><mi>N</mi><mo separator="true">,</mo><mtext> </mtext><mi>x</mi><mo stretchy="false">[</mo><mi>b</mi><mo>:</mo><mi>e</mi><mo stretchy="false">]</mo><mo>∈</mo><msub><mi>R</mi><mi>j</mi></msub><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">C_b=\{(e,j)\mid b&lt;e\le N,\ x[b:e]\in R_j\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">b</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{(</span><span class="mord mathnormal">e</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">x</span><span class="mopen">[</span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">e</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">}</span></span></span></span></span></div>
+<p>一对数里第一个数是右端点，第二个是规则号。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>&lt;</mo><mi>e</mi></mrow><annotation encoding="application/x-tex">b&lt;e</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span></span></span></span> 排除了零长的普通项，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>≤</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">e\le N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span> 不允许读过输入。竖线读作“满足后面条件的”。式子里的冒号仍指前面用过的切片。读完这行，只是列出了候选，还没有宣布谁胜出。</p>
+<p>在上例的起点 0，候选有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo><mo separator="true">,</mo><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo><mo separator="true">,</mo><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo><mo separator="true">,</mo><mo stretchy="false">(</mo><mn>3</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1,2),(2,1),(2,2),(3,2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span>。先取最大的 e，留下 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>3</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(3,2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span>。把 x 擦掉并让两个等号移到 f 后面，最大 e 变成 2。留下 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo><mo separator="true">,</mo><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(2,1),(2,2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span>，再取 j 较小的，得到 IF。如果先按 j 排，<code>ifx</code> 就会提前截断。如果直接取一对数的字典序最大值，又会在同长时错误地偏爱编号 2。可以先比较 e，再比较负的 j，即取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>e</mi><mo separator="true">,</mo><mo>−</mo><mi>j</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(e,-j)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">e</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">−</span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mclose">)</span></span></span></span> 最大者。</p>
+<p>集合为空怎么办？先看是否已经到达文件尾。若还有输入，且分隔符已处理完，按本章约定只消耗一格并报告 BAD。若 b 已等于 N，则交 END。把这两种情况混在一起，就会在第一个 @ 处假装整份文件已经结束。</p>
+<div class="walk" id="walk-05-deep-longest">
+<h3>关键字赢了平局，怎样还会落选</h3>
+<p>把卡片从左向右挪。每看见一个新字符，分别记下现在就能接受的规则和从起点出发暂时领先的候选。</p>
+<p><button id="map-05-deep-longest" class="plate" type="button" data-zoom aria-label="放大插图 · 关键字赢了平局，怎样还会落选"><img width="760" height="404" src="assets/images/05-walk-deep-longest.svg" alt="关键字赢了平局，怎样还会落选"><span><b>图 25</b>关键字赢了平局，怎样还会落选<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="05-deep-longest"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-05-deep-longest">收起讲解</button></div><ol id="notes-05-deep-longest">
+<li><strong>只有一个字母</strong>　从开头读到 i，名字已经合法。关键字还差一个字母。</li>
+<li><strong>同长才排优先级</strong>　继续看到 f。两行都能到达偏移二，按规则顺序暂时选中关键字。</li>
+<li><strong>新候选更长</strong>　再走一格。保留字无法包括 x，名字却还合法。最长的右端点从二变成三。</li>
+<li><strong>查看等号</strong>　把等号也包括进来，两行都不再符合。回看最后一次领先的候选，锁定前三格，下一轮再处理等号。</li>
+</ol>
+</div>
+<h3>手写程序为什么不用列全表</h3>
+<p>试把一个名字写成一万个字母。每个非空前缀都能当名字，真的把一万项候选写下来并无必要。已经读过的候选中，只保留右端最远的一个，同一端点只留下优先级最好的那个。下一个候选若更好就覆盖它，否则保持原样。初始没有候选，逐次比较后，保存者一直是所见方案里的最优者。</p>
+<p>还要说明为什么可以停。在这些具体规则里，名字第一次遇到既非字母、下划线又非数字的字符，任何再长一格或更多的段都必定含有这个违规字符，故不可能成为名字。数字串同理。单等号后面若有另一个等号，双等号已经是这组规则的长度上限。于是这套规则只用看当前一格，就能判断要不要继续。</p>
+<p>把规则改成只认 <code>a</code> 和 <code>abc</code> 两个词，再喂入 <code>abc</code>。读到 <code>ab</code>，此刻没有规则可以交货，可继续读 c 就有。若把“不能在这里结束”错当成“不能再走”，就只会交出 <code>a</code>。改喂 <code>abx</code>，最后又必须退回 <code>a</code> 的右端，把 b 留给下一轮。前一问对应<a href="07.html">第 7 章</a>的接受状态，后一问需要检查还能从这里走向哪里。<a href="08.html">第 8 章</a>会让这两个位置在同一张图上分开移动。</p>
 </section>
 <section id="s4" data-label="5.4 空白与输入缓冲区的两个边界"><h2>5.4 空白与输入缓冲区的两个边界</h2>
 <p>既然语法通常不需要空白，能否先删除所有空白和注释再扫描？试试 <code>int/**/sum</code>。若直接拼接会得到名字 <code>intsum</code>。在 C 的预处理过程中，注释起分隔作用。引号内部的 <code>&quot;/*&quot;</code> 又只是字符串的一部分。要不要跳过某个字符，取决于扫描器当时在普通文本、注释还是字符串中。遇到字符串里的反斜线还可能要把紧跟的引号按转义处理。</p>
@@ -247,30 +522,277 @@ return BAD([b,p))</code></pre></div>
 <div class="walk" id="walk-05-4">
 <h3>两个缓冲区怎样读完一个长名字</h3>
 <p>把 sumPositive 和后面的左括号分成三批，每批四个字符。两块缓冲区轮换使用。请留意第三批到达以前，最早读到的四个字符应该放在哪里。</p>
-<p><button id="map-05-4" class="plate" type="button" data-zoom aria-label="放大插图 · 两个缓冲区怎样读完一个长名字"><img width="760" height="404" src="assets/images/05-walk-4.svg" alt="两个缓冲区怎样读完一个长名字"><span><b>图 24</b>两个缓冲区怎样读完一个长名字<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-05-4" class="plate" type="button" data-zoom aria-label="放大插图 · 两个缓冲区怎样读完一个长名字"><img width="760" height="404" src="assets/images/05-walk-4.svg" alt="两个缓冲区怎样读完一个长名字"><span><b>图 26</b>两个缓冲区怎样读完一个长名字<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="05-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-05-4">收起讲解</button></div><ol id="notes-05-4">
 <li><strong>读第一批</strong>　看到缓冲区末尾只能说这一批用完了。还要等下一批的开头，才知道名字有没有结束。</li>
 <li><strong>换到另一块</strong>　第二批的四个字母都能接在名字后面。此时两块空间已装满，第三批将要占用 A 的位置。</li>
 <li><strong>覆盖前先保留</strong>　把前两批拼起来复制到一块能保留的空间。这样即使第一块被重用，前面的拼写也不会丢失。</li>
 <li><strong>用第三批补齐</strong>　第三批前三个字母仍属于名字。左括号标出边界，应留给下一个词，刚才保存的八个字符也都用上了。</li>
 </ol>
-</div></section>
+</div>
+<h3>分批读取时随身带哪几个数</h3>
+<p>把刚才的 <code>ifx==12;</code> 故意从两个最危险的地方切开，每批收到 <code>if</code>、<code>x=</code>、<code>=12;</code>。第一批结束时可以交出 IF 吗？第二批结束时可以交出 ASSIGN 吗？两次都要先把判断保存下来。现在就动手设计这份保存记录。</p>
+<p>在纸角上写 b、p 和 mode。前两个是绝对偏移，第三个是我们读到了哪一种前缀。START 表示没有待定词，NAME 和 NUMBER 表示正在积累名字或数字串，AFTER_EQ 和 AFTER_GT 表示只差确认下一格是不是等号。再加一位 <code>could_be_if</code>，只在 NAME 时有用，说明当前名字仍可能恰好拼成 <code>if</code>。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>刚做完的事</th>
+<th style="text-align:right">b</th>
+<th style="text-align:right">p</th>
+<th>mode</th>
+<th>这时能交出的新记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>取 i</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td>NAME</td>
+<td>暂无，保留字仍可能</td>
+</tr>
+<tr>
+<td>取 f，第一批用尽</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+<td>NAME</td>
+<td>暂无，可能还有名字字符</td>
+</tr>
+<tr>
+<td>取 x</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td>NAME</td>
+<td>暂无，保留字可能性消失</td>
+</tr>
+<tr>
+<td>观察第一个等号</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td>START</td>
+<td><code>ID [0,3)</code></td>
+</tr>
+<tr>
+<td>取第一个等号，第二批用尽</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td>AFTER_EQ</td>
+<td>暂无</td>
+</tr>
+<tr>
+<td>取第二个等号</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td>START</td>
+<td><code>EQ [3,5)</code></td>
+</tr>
+<tr>
+<td>取 1、2</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">7</td>
+<td>NUMBER</td>
+<td>暂无</td>
+</tr>
+<tr>
+<td>观察分号</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">7</td>
+<td>START</td>
+<td><code>INT_LITERAL [5,7)</code></td>
+</tr>
+<tr>
+<td>取分号</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td>START</td>
+<td><code>SEMI [7,8)</code></td>
+</tr>
+<tr>
+<td>明确通知输入已结束</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td>START</td>
+<td><code>END [8,8)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>从第 3 行到第 4 行，p 保持为 3，b 却从 0 跳到 3。因为一旦交出了名字，下一项就得以尚未取走的等号为起点。再看第 5 行，第二批的局部游标已经到 2，第三批开始时局部游标又会从 0 数。绝对偏移 p 却应当从 4 继续。读到末尾，b 与 p 都到了 8，没有待定词。</p>
+<p>为什么那个布尔量只需一位？第一个字符只有小写 i 能使它为真。续读时，只有原长度为 1、原来仍可能且新字符恰好为 f，它才继续为真。第三个字符必定使它变假。交货时再检查长度恰好为 2，就不会把单独的 i 判作 IF。这一位只能回答关于这个关键字的问题。要展示任意名字的原文，仍须回到保存着的源文本。</p>
+<div class="walk" id="walk-05-deep-batches">
+<h3>两条接缝会不会改变答案</h3>
+<p>输入按三批送来。每到接缝，就把看见的字符挡住，只带着手里的记录去读下一批。试着自己报出 b 和 p 的值。</p>
+<p><button id="map-05-deep-batches" class="plate" type="button" data-zoom aria-label="放大插图 · 两条接缝会不会改变答案"><img width="760" height="404" src="assets/images/05-walk-deep-batches.svg" alt="两条接缝会不会改变答案"><span><b>图 27</b>两条接缝会不会改变答案<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="05-deep-batches"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-05-deep-batches">收起讲解</button></div><ol id="notes-05-deep-batches">
+<li><strong>第一批只有 if</strong>　如果后面还有字母，名字仍能延长。记下当前处于名字中，并保留关键字的可能。</li>
+<li><strong>续上 x</strong>　新字母排除关键字。现在只观察等号，想想应该先完成哪个词。</li>
+<li><strong>第一枚等号</strong>　先交出名字，再取一枚等号。这时第二批已经耗尽，单等号既可能到此为止，也可能再接一枚。</li>
+<li><strong>跨批接上等号</strong>　第三批第一格和第二批最后一格合成相等运算符。交出后两个偏移都移到数字之前。</li>
+<li><strong>收下数字</strong>　连续取两格数字。看到分号，决定结束数字串。分号还没有取走。</li>
+<li><strong>读完再收尾</strong>　交出数字，再取走分号并交出它。只有到了真正的文件尾，才能交出零长的结束记录。</li>
+</ol>
+</div>
+<h3>把纸面实验交给 C 程序</h3>
+<p>在 <code>llvm/fusion/</code> 目录下编译<a href="examples/scan.c">这个小程序</a>。它把每个命令行参数看成一批字节，参数之间不会自动插入空格。单引号保护其中的空格和符号，传入程序时引号已经去掉。在离线阅读版里，<code>examples/scan.c</code> 也随书附带。没有编译器时可以直接对照上表。</p>
+<div class="listing"><div><span>示例</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>cc -std=c11 -Wall -Wextra -pedantic examples/scan.c -o scan
+./scan <span class="hljs-string">&#x27;if&#x27;</span> <span class="hljs-string">&#x27;x=&#x27;</span> <span class="hljs-string">&#x27;=12;&#x27;</span>
+./scan <span class="hljs-string">&#x27;ifx==12;&#x27;</span>
+./scan <span class="hljs-string">&#x27;ab@&#x27;</span> <span class="hljs-string">&#x27;cd&#x27;</span></code></pre></div>
+<p>前两次都应得到下面五行。第三次应和 5.2 的两张纸一致。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>ID [0,3)
+EQ [3,5)
+INT_LITERAL [5,7)
+SEMI [7,8)
+END [8,8)</code></pre></div>
+<p>翻开程序，只跟一次 <code>feed</code> 里的循环。处理 x 后遇到等号，结束名字的分支调用 <code>finish_word</code>，立即 <code>continue</code>，没有增加当前批内的 j。为什么不会卡在等号上？这次调用把 mode 变回了 START。下一趟面对同一格时会进入开始一个新词的分支，取走等号，j 和 p 才各加一。程序末尾另调一次 <code>finish_word</code>，使没有分隔符的最后一个名字也能交出。试着在纸上删掉这次调用，拿输入 <code>cd</code> 就能看出问题。</p>
+<p>这个接口与 5.2 的方向互换了。<code>next()</code> 由使用者来索取一项，<code>feed</code> 由输入端送来一批，一批可以交出零项或多项。两者仍能按交出的记录逐项对照。程序只输出种类和区间，不计算整数的值。它认名字、关键字 <code>if</code>、无符号十进制数字串、<code>&gt; &gt;= = == ( ) ;</code>，跳过空格、换行和制表符，其余字节分别报 BAD。不要直接把整份 <code>sum.c</code> 当成它的输入，并期待它认识加号、方括号或注释。</p>
+<h3>为什么切在任何地方都行</h3>
+<p>把输入想成许多张只有一个字节的纸片。每处理完一张，下一步只由保存的状态和下一张纸片决定。<code>feed</code> 在批末不会尝试交出没完成的词，也不会把 b、p 或关键字标记清零。把一批分成两批，只是在相邻两次处理之间多了一次函数返回和一次进入。若前 k 个字节后保存的数据和已经交出的记录相同，第 k+1 个字节又相同，那么做出的选择、发出的记录和留下的数据也相同。从共同的初始状态开始，归纳到最后一格，再各执行一次相同的结束操作，完整结果必然相同。空批次没有任何字节，结论也成立。</p>
+<p>这条性质可以拿来设计测试。五个字节的 <code>ab@cd</code> 中间有四条缝，每条可切或不切，共 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>4</mn></msup><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">2^4=16</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">16</span></span></span></span> 种不含空批的切法。八个字节的 <code>ifx==12;</code> 有七条缝，共 128 种。随书的<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/scripts/check_scanner.py">分批测试</a>让另一个按完整文本匹配的程序独立给出期望记录，逐个比较种类和两个端点。测试中还单列了空输入和中途收到空批的情况。</p>
+<h3>给循环算一次账</h3>
+<p>设总字节数为 N，送来的批数为 B，所有偏移都能放进一个机器字。每次循环要么取走一个字节，要么完成待定词并把模式改回 START。第二种情况之后再看同一格，必定取走。因此每个字节至多经历两次循环体，至多 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>N</mi></mrow><annotation encoding="application/x-tex">2N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span> 次，再加上 B 次进入函数和一次结束，识别工作量为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>N</mi><mo>+</mo><mi>B</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(N+B+1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span>。这里把交一条定长记录算作常数工作，没有计入把十进制下标转成文本并写到终端的时间。如果允许任意多的空批，就不能把 B 从估算中抹去。</p>
+<p>这个小程序仅保留几个字段，输入和输出以外只需常数个机器字。若要另存最长名字的完整拼写，设其为 M 字节，就可能另需 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(M)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mclose">)</span></span></span></span> 的暂存空间。若每次多读一格就重新复制全部旧拼写，长度为 M 的名字会让你搬动 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>+</mo><mn>1</mn><mo>+</mo><mo>⋯</mo><mo>+</mo><mo stretchy="false">(</mo><mi>M</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mi>M</mi><mo stretchy="false">(</mo><mi>M</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">0+1+\cdots+(M-1)=M(M-1)/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="minner">⋯</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/2</span></span></span></span> 个旧字节。想象着把这一排数倒过来再加一遍，每列都是 M−1，共 M 列，最后除二便得到上式。按容量成倍扩展的数组可以避免逐字节重抄。识别次数相同，实际耗时仍可能相差很大。</p>
+</section>
 <section id="s5" data-label="5.5 和实际 C 前端的距离"><h2>5.5 和实际 C 前端的距离</h2>
 <p>本书把已完成必要预处理的普通片段送进教学扫描器，只考虑题中给出的字符与字面量。真实 C 前端还面对预处理单元、宏展开、数字后缀以及拼写位置和展开位置的区别。例如宏体内写了一个加号，诊断可能既要指出宏定义，也要指出用到它的地方。简化的单一区间模型只适用于没有这种来源分叉的例子。</p>
 <p>更重要的是职责边界。<code>a[i</code> 缺少右方括号，三个词素各自都合法，扫描器无法据此报告“不合法字符”。<code>a[x]</code> 里的 x 没有声明也不改变分词。句法分析检查括号，语义分析对名字和类型负责。等代码进入 LLVM IR，这些名字可能已经变成值或地址，原来的空格与括号也无需参与后端选择指令。</p>
+<h3>在 Clang 里实际找两次 sum</h3>
+<p>回到<a href="examples/sum.c">求和函数</a>。纸上把条件和赋值排成一行，文件中却分成了两行。即使词的种类与次序完全相同，纸上的 14 也不能直接拿去当文件里的列号。先在编辑器里找到条件那行，确认上一行是 for。接下来在含有 <code>examples</code> 的目录中运行。记录来自 Clang 18.1.8，输出送到标准错误流，<code>2&gt;&amp;1</code> 让终端把它和标准输出放到一起看。两次只改一个选项。</p>
+<div class="listing"><div><span>示例</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang -std=c11 -ffreestanding -fsyntax-only -Xclang -dump-raw-tokens examples/sum.c 2&gt;&amp;1
+clang -std=c11 -ffreestanding -fsyntax-only -Xclang -dump-tokens examples/sum.c 2&gt;&amp;1</code></pre></div>
+<p>下面从两次记录抽出几项，位置按“行、列”写，二者都从 1 数。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>拼写</th>
+<th>原始记录</th>
+<th>经预处理后交出的种类</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5、9</td>
+<td><code>if</code></td>
+<td><code>raw_identifier</code></td>
+<td><code>if</code></td>
+</tr>
+<tr>
+<td>5、11</td>
+<td>一个空格</td>
+<td><code>unknown</code></td>
+<td>没有单独一项</td>
+</tr>
+<tr>
+<td>5、12</td>
+<td><code>(</code></td>
+<td><code>l_paren</code></td>
+<td><code>l_paren</code>，带 <code>LeadingSpace</code></td>
+</tr>
+<tr>
+<td>5、18</td>
+<td><code>&gt;</code></td>
+<td><code>greater</code></td>
+<td><code>greater</code></td>
+</tr>
+<tr>
+<td>6、13</td>
+<td><code>sum</code></td>
+<td><code>raw_identifier</code></td>
+<td><code>identifier</code></td>
+</tr>
+<tr>
+<td>6、17</td>
+<td><code>=</code></td>
+<td><code>equal</code></td>
+<td><code>equal</code></td>
+</tr>
+<tr>
+<td>6、19</td>
+<td><code>sum</code></td>
+<td><code>raw_identifier</code></td>
+<td><code>identifier</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>从左往右算一遍。第 6 行先有 12 个空格，第一个 s 在第 13 列。走过三个字母到 16，再跨一个空格到 17，等号占一格，空格又占一格，所以第二个 s 在第 19 列。两次起点相距 6 列，和纸上的 20−14 相符。第 5 行的空格在第一份清单中带有 <code>unknown</code> 这个名字，在第二份清单里却成了后面左括号的前导空白信息。这里若把每个 <code>unknown</code> 都照搬成教学程序里的 BAD，连普通缩进也要报错。</p>
+<h3>加号究竟来自哪一行</h3>
+<p>把下列内容按原样给 Clang，保留第二行紧挨着左花括号的 <code>return</code>，不要额外缩进。横线表示从标准输入读，<code>-x c</code> 指定语言。</p>
+<div class="listing"><div><span>示例</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang -std=c11 -fsyntax-only -Xclang -dump-tokens -x c - &lt;&lt;<span class="hljs-string">&#x27;END_C&#x27;</span>
+<span class="hljs-comment">#define UP(x) ((x)+1)</span>
+int f(int v){<span class="hljs-built_in">return</span> UP(v);}
+END_C</code></pre></div>
+<p>第二行一个加号都没有，输出却含有下面两条记录。这里仅把空白对齐。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>identifier 'v'  Loc=&lt;&lt;stdin&gt;:2:21 &lt;Spelling=&lt;stdin&gt;:2:24&gt;&gt;
+plus '+'        Loc=&lt;&lt;stdin&gt;:2:21 &lt;Spelling=&lt;stdin&gt;:1:19&gt;&gt;</code></pre></div>
+<p>用手指点第二行的第 21 列，那里是 U。它标出这次展开从何处发生。再沿第一条的 Spelling 走到同一行的第 24 列，找到实参 v。第二条的 Spelling 却带你回到第一行第 19 列，那里才写着 <code>+</code>。如果只保存 2、21，就分不清操作数来自调用者还是宏体。如果只保存 1、19，又找不到是哪一次调用触发了问题。</p>
+<p>到了 LLVM IR，试着在<a href="examples/aarch64/sum.ll">第 1 章用过的清单</a>中搜 <code>add</code>。可能找到的是循环下标加一，也可能是更新和的加法。要判断是哪一个，得沿操作数找到它使用的值，不能按源文件中第几个加号去配。仅宏展开就可能带来一个调用点看不见的加号，后面还有<a href="04.html">第 4 章</a>讲过的变换。保留诊断线索与表示计算本身是两项不同的任务。</p>
 </section>
 <section id="s6" data-label="练习"><h2>练习</h2>
 <ol>
-<li><strong>辨认。</strong> 把 <code>if(if0&gt;=0)</code> 写成带区间的 token 序列。两个 <code>if</code> 开头为什么不同？</li>
-<li><strong>手算。</strong> 输入按三字节一批给出 <code>ab&gt;</code>、<code>=cd</code>、<code>;</code>。若每次批末都强行结束当前词素，和正确扫描差在哪里？</li>
-<li><strong>设计。</strong> 连续调用 <code>next()</code>，直到返回 END。假如允许一条正则规则成功匹配空串并返回普通项，如何构造永不结束的输入？给出一种允许“省略”又不会卡住的方法。</li>
+<li>
+<p><strong>辨认。</strong> 把 <code>if(if0&gt;=0)</code> 写成带区间的 token 序列。两个 <code>if</code> 开头为什么不同？</p>
+</li>
+<li>
+<p><strong>手算。</strong> 输入按三字节一批给出 <code>ab&gt;</code>、<code>=cd</code>、<code>;</code>。若每次批末都强行结束当前词素，和正确扫描差在哪里？</p>
+</li>
+<li>
+<p><strong>设计。</strong> 连续调用 <code>next()</code>，直到返回 END。假如允许一条正则规则成功匹配空串并返回普通项，如何构造永不结束的输入？给出一种允许“省略”又不会卡住的方法。</p>
+</li>
+<li>
+<p><strong>找位置。</strong> 字节串写成 <code>i;</code>、一个换行、一个空格和 <code>ifx</code>。给出行首表、<code>ifx</code> 的全局区间和它首字母的行列。若开头再加一个换行，哪几个数会改变？</p>
+</li>
+<li>
+<p><strong>排优先级。</strong> 依照 5.3 的规则，把 <code>if==if0</code> 切开。两个以 i 开头的地方各列出所有名字和关键字候选。只调整规则优先级，能否使第二处也选中 IF？</p>
+</li>
+<li>
+<p><strong>找最小反例。</strong> 同学把 <code>finish_word</code> 放到了每次 <code>feed</code> 的末尾。请给一个总长为二的例子，使两批扫描和一次扫描不同。再给一例，两批扫描碰巧正确。</p>
+</li>
+<li>
+<p><strong>追踪控制。</strong> 用 <code>'i' '' 'f&gt;' '=0'</code> 四批输入，从第一个空批开始，逐批写出待定词和已经发出的记录。真正结束输入时还要做什么？</p>
+</li>
+<li>
+<p><strong>核算次数。</strong> 只按 5.4 小程序里 <code>feed</code> 的循环体计数。输入 <code>a@b@</code> 为一整批，需要进入多少次？为什么换成四批仍一样？换成 <code>aaaa</code> 呢？</p>
+</li>
+<li>
+<p><strong>增加规则。</strong> 再允许 <code>=&gt;</code> 作为 ARROW。要让 <code>==&gt;</code> 与 <code>=&gt;=</code> 都能跨批读取，应该在何处加判断？列出两串的记录和区间。</p>
+</li>
+<li>
+<p><strong>设计独立检查。</strong> 只测试分批结果是否等于整批结果，能否查出扫描器总把 <code>if</code> 交成 ID 的错误？给出一个更强的判据，并用 <code>if@if</code> 列出完整的期望输出。</p>
+</li>
 </ol>
 <details>
 <summary>展开解答</summary>
 <ol>
-<li>依次为 IF [0,2)、LPAREN [2,3)、ID [3,6)、GE [6,8)、INT_LITERAL [8,9)、RPAREN [9,10)。第一处同长度由关键字胜出，第二处的标识符多匹配了 0。</li>
-<li>正确结果是 <code>ID(ab) GE ID(cd) SEMI</code>。批末强行结束会把 GE 拆成 GT 与 ASSIGN。名字 <code>cd</code> 恰好在批末结束只是一种巧合，下一批若以字母开头就也会错。</li>
-<li>让唯一一条普通规则匹配零个或多个 a，给它输入 b。每次都能以长度零成功。通常禁止普通词法规则接受空串，省略的结构交给文法描述。若设计虚拟单元，则要另行证明每个输入位置至多发出有限个，且控制必然推进。</li>
+<li>
+<p>依次为 IF [0,2)、LPAREN [2,3)、ID [3,6)、GE [6,8)、INT_LITERAL [8,9)、RPAREN [9,10)。第一处同长度由关键字胜出，第二处的标识符多匹配了 0。</p>
+</li>
+<li>
+<p>正确结果是 <code>ID(ab) GE ID(cd) SEMI</code>。批末强行结束会把 GE 拆成 GT 与 ASSIGN。名字 <code>cd</code> 恰好在批末结束只是一种巧合，下一批若以字母开头就也会错。</p>
+</li>
+<li>
+<p>让唯一一条普通规则匹配零个或多个 a，给它输入 b。每次都能以长度零成功。通常禁止普通词法规则接受空串，省略的结构交给文法描述。若设计虚拟单元，则要另行证明每个输入位置至多发出有限个，且控制必然推进。</p>
+</li>
+<li>
+<p>i 和分号占 0、1，换行在 2，第二行从 3 开始。行首表为 <code>[0,3]</code>。跨过偏移 3 的空格，名字占 <code>[4,7)</code>，首字母在第 2 行第 2 列。最前面增加一个换行后，行首表变为 <code>[0,1,4]</code>，区间变为 <code>[5,8)</code>，首字母在第 3 行第 2 列。全局偏移和行号都增加，行内的列号不动。</p>
+</li>
+<li>
+<p>第一处可取名字 i、名字 if、关键字 if。最长为两格，同长取关键字，得到 <code>IF [0,2)</code>。接着 <code>EQ [2,4)</code>。第二处可取名字 i、名字 if、关键字 if、名字 if0。最后一个独占三格，得到 <code>ID [4,7)</code>，再交 <code>END [7,7)</code>。同长度的优先级没有机会推翻更长的候选。</p>
+</li>
+<li>
+<p>两批 <code>=</code>、<code>=</code> 若各自收尾，就会交两个 ASSIGN。整批 <code>==</code> 只交一个 EQ。至少要有两个字节才可能从中间切开一个词。反过来，把 <code>i;</code> 拆成 <code>i</code>、<code>;</code>，分号原本就不能接在名字里，提前结束 i 恰好正确。因此只测第二例发现不了问题。</p>
+</li>
+<li>
+<p>第一批留下 NAME 和区间 <code>[0,1)</code>。空批什么也不做。第三批先续上 f，观察大于号时交 <code>IF [0,2)</code>，再取大于号，留下 AFTER_GT 和 <code>[2,3)</code>。第四批遇到等号，交 <code>GE [2,4)</code>，随后留下 NUMBER 和 <code>[4,5)</code>。结束信号使程序先交 <code>INT_LITERAL [4,5)</code>，最后交 <code>END [5,5)</code>。空批若被当成结束，第一项就会错成 ID。</p>
+</li>
+<li>
+<p>第一次取 a，第二次看到 @ 并结束 a，第三次真正取走 @。对后半段再做相同的三步，共六次。切成四批不会在批末自动完成名字，所以仍是六次。四个 a 可一直续读，每格一次，共四次，最后结束名字的操作在循环外。</p>
+</li>
+<li>
+<p>在已有 AFTER_EQ 时先判断当前字符是否为 <code>&gt;</code>，若是就取走这一格并交 ARROW。保留原来对 <code>=</code> 的处理，两者都不满足时才结束单等号。<code>==&gt;</code> 先给 <code>EQ [0,2)</code>，真结束时给 <code>GT [2,3)</code>。<code>=&gt;=</code> 先给 <code>ARROW [0,2)</code>，最后一个等号留到真结束时给 <code>ASSIGN [2,3)</code>。两者最后都有 <code>END [3,3)</code>。若先把单等号交掉再检查，两个长规则都来不及使用。</p>
+</li>
+<li>
+<p>同一套程序可能对所有切法都犯相同的错，甚至把每个字节都当成 BAD 也能通过一致性检查。应当按规则独立算出 <code>IF [0,2)</code>、<code>BAD [2,3)</code>、<code>IF [3,5)</code>、<code>END [5,5)</code>，再用这张固定清单逐项检查四条缝的 16 种切法。把第一项改成 ID 就会立即失败。还可以把末尾续上 x，再确认只有第二个 IF 延长并变成 ID，避免把所有以 if 开头的名字都当成关键字。</p>
+</li>
 </ol>
 </details>
 <p><strong>来源</strong>　关于预处理单元和注释，见 <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf">C11 草案 §5.1.1.2、§6.4</a>。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch1.md">龙书第 1 章</a>给出阶段接口，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch3.md">第 3 章</a>讨论缓冲区与模式识别。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC2%E7%AB%A0-%E8%AF%8D%E6%B3%95%E5%88%86%E6%9E%90.md">虎书第 2 章</a>展示位置和错误处理如何随 token 传递。</p>

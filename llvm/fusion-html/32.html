@@ -72,7 +72,7 @@
 <div class="walk" id="walk-32-1">
 <h3>先连右边的旧名字，再登记新名字</h3>
 <p>取 a 为 4，沿四条指令逐个画出数的来源。x 每次被写入就产生一个新名字，连线只能从已经算出的值出发。先猜最后一道加法会从哪两个位置拿数。</p>
-<p><button id="map-32-1" class="plate" type="button" data-zoom aria-label="放大插图 · 先连右边的旧名字，再登记新名字"><img width="760" height="404" src="assets/images/32-walk-1.svg" alt="先连右边的旧名字，再登记新名字"><span><b>图 133</b>先连右边的旧名字，再登记新名字<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-32-1" class="plate" type="button" data-zoom aria-label="放大插图 · 先连右边的旧名字，再登记新名字"><img width="760" height="404" src="assets/images/32-walk-1.svg" alt="先连右边的旧名字，再登记新名字"><span><b>图 146</b>先连右边的旧名字，再登记新名字<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="32-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-32-1">收起讲解</button></div><ol id="notes-32-1">
 <li><strong>标出输入</strong>　第一条指令还没有执行，暂时只有参数 a 可以使用。此时要给 x 取名，得先算清右边的表达式。</li>
 <li><strong>第一次写 x</strong>　从 a 得到四，加一得到五。给这个结果登记名字 x1，接下来再遇到读取 x 的地方就可以指回这里。</li>
@@ -191,7 +191,7 @@ X:
 </tbody>
 </table></div>
 <p>对照表中的第二轮和第四轮，它们进入 T 时的 s 恰好相同。图中保留未走的虚线，方便比较 φ 收到的输入。</p>
-<p><button id="fig-46" class="plate" type="button" data-zoom aria-label="放大插图 · 令累计值 s 为 3。负数 −2 时直接从 T 进入 L，取 s。正数 5 时从 P 进入 L，取本轮相加后的 8。"><img width="880" height="514" src="assets/images/32-phi.svg" alt="令累计值 s 为 3。负数 −2 时直接从 T 进入 L，取 s。正数 5 时从 P 进入 L，取本轮相加后的 8。"><span><b>图 134</b>沿哪条边进 L，就用哪份输入<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-46" class="plate" type="button" data-zoom aria-label="放大插图 · 令累计值 s 为 3。负数 −2 时直接从 T 进入 L，取 s。正数 5 时从 P 进入 L，取本轮相加后的 8。"><img width="880" height="514" src="assets/images/32-phi.svg" alt="令累计值 s 为 3。负数 −2 时直接从 T 进入 L，取 s。正数 5 时从 P 进入 L，取本轮相加后的 8。"><span><b>图 147</b>沿哪条边进 L，就用哪份输入<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>第一列说明 i 有五次动态取值，但相同的 <code>%i = phi</code> 只占一个静态定义位置，这就是「静态」的含义。第三行没有执行 P。L 走 T 的入边读本轮 s，绝不能取上一次在 P 产生的 added。</p>
 <p>这个错误在上表里很隐蔽。第三行的 s 等于 3，第一行留下的 added 恰好也等于 3，只检查和就发现不了。把数组改成只有 −2 的一项。第一次进入 L 时仍要给出 carry，可这次根本没有执行过 P，哪里去找上一次的 added？照边上的标签读 s，就能直接从 H 取到初值 0。</p>
 <p>还可以做一次小证明。每次进入 H，设不变式为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>i</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">0\le i\le n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7955em;vertical-align:-0.136em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 且</p>
@@ -222,7 +222,7 @@ opt -passes=<span class="hljs-string">&#x27;loop-simplify,lcssa,verify&#x27;</sp
 <div class="walk" id="walk-32-5">
 <h3>把 L 的需求退回两条不同的边</h3>
 <p>在刚执行完 φ 的地方停下，把还会使用的名字列出来。沿图向回走，先去掉在这里才产生的名字。再看从 T 来和从 P 来，各要把哪一个输入补进名单。</p>
-<p><button id="map-32-5" class="plate" type="button" data-zoom aria-label="放大插图 · 把 L 的需求退回两条不同的边"><img width="760" height="404" src="assets/images/32-walk-5.svg" alt="把 L 的需求退回两条不同的边"><span><b>图 135</b>把 L 的需求退回两条不同的边<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-32-5" class="plate" type="button" data-zoom aria-label="放大插图 · 把 L 的需求退回两条不同的边"><img width="760" height="404" src="assets/images/32-walk-5.svg" alt="把 L 的需求退回两条不同的边"><span><b>图 148</b>把 L 的需求退回两条不同的边<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="32-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-32-5">收起讲解</button></div><ol id="notes-32-5">
 <li><strong>从 φ 后面倒推</strong>　下标还要步进，数组和长度留给后续迭代，刚得到的和还要带回循环头。这四份值都不能在这里丢弃。</li>
 <li><strong>撤销本地定义</strong>　跨过 φ 往回走，carry 在到达之前还没有产生，因此先拿掉它。三个共同的名字仍然需要保留。</li>

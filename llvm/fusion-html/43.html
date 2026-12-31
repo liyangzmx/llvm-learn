@@ -97,7 +97,7 @@
 <div class="walk" id="walk-43-1">
 <h3>同一条流水线，三次请求怎样交错</h3>
 <p>一列代表一道工序，一行持续一个周期。横着读能看见同时工作的三段，沿着 x 往右下方读，可以查清消费者最早何时能拿到它。</p>
-<p><button id="map-43-1" class="plate" type="button" data-zoom aria-label="放大插图 · 同一条流水线，三次请求怎样交错"><img width="760" height="404" src="assets/images/43-walk-1.svg" alt="同一条流水线，三次请求怎样交错"><span><b>图 169</b>同一条流水线，三次请求怎样交错<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-43-1" class="plate" type="button" data-zoom aria-label="放大插图 · 同一条流水线，三次请求怎样交错"><img width="760" height="404" src="assets/images/43-walk-1.svg" alt="同一条流水线，三次请求怎样交错"><span><b>图 182</b>同一条流水线，三次请求怎样交错<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="43-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-43-1">收起讲解</button></div><ol id="notes-43-1">
 <li><strong>发出 x</strong>　先让 x 占据算地址的那一段。这个周期只完成第一件事，数据还没有从后面的工序回来。</li>
 <li><strong>空下的位置接收 y</strong>　x 去访问数据，腾出的第一段可以替 y 算地址。这里假设 y 的地址不需要等待 x 的结果。</li>
@@ -117,7 +117,7 @@ D   MOV    R1,7</code></pre></div>
 <div class="walk" id="walk-43-2">
 <h3>把清零提到加法前会怎样</h3>
 <p>固定 R2 的旧值为 10，R1 将读到 3。比较三种安排，逐一核对加法读到的两个值。改用空位时，还要问出口是否指定了寄存器。</p>
-<p><button id="map-43-2" class="plate" type="button" data-zoom aria-label="放大插图 · 把清零提到加法前会怎样"><img width="760" height="404" src="assets/images/43-walk-2.svg" alt="把清零提到加法前会怎样"><span><b>图 170</b>把清零提到加法前会怎样<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-43-2" class="plate" type="button" data-zoom aria-label="放大插图 · 把清零提到加法前会怎样"><img width="760" height="404" src="assets/images/43-walk-2.svg" alt="把清零提到加法前会怎样"><span><b>图 183</b>把清零提到加法前会怎样<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="43-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-43-2">收起讲解</button></div><ol id="notes-43-2">
 <li><strong>先看原来次序</strong>　加载把 3 放进 R1。加法读完 R2 里的旧值 10，才允许后面的指令把 R2 清成零。</li>
 <li><strong>把清零提前</strong>　加法还没读，R2 就被新值覆盖。这次错误来自重复使用同一个位置，和加载有没有完成无关。</li>
@@ -170,7 +170,7 @@ D   MOV    R1,7</code></pre></div>
 </tbody>
 </table></div>
 <p>沿上、下两条路分别读到 E。图中没有 A 到 C 的箭头，所以数据依赖允许两次加载换序。它们能否同周期发射，还要看机器。</p>
-<p><button id="fig-60" class="plate" type="button" data-zoom aria-label="放大插图 · 五条指令的两条独立依赖链在最终加法处汇合"><img width="880" height="390" src="assets/images/43-dependence.svg" alt="五条指令的两条独立依赖链在最终加法处汇合"><span><b>图 171</b>五个调度节点与两条关键路径<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-60" class="plate" type="button" data-zoom aria-label="放大插图 · 五条指令的两条独立依赖链在最终加法处汇合"><img width="880" height="390" src="assets/images/43-dependence.svg" alt="五条指令的两条独立依赖链在最终加法处汇合"><span><b>图 184</b>五个调度节点与两条关键路径<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若严格按 A、B、C、D、E 发射，开始周期分别为 0、3、4、7、8，z 到第 9 周期才就绪。把 A、C 两条加载靠近一点呢？</p>
 <p>在动用公式之前，可以先算一条无论怎样排都绕不过去的下界。<a href="42.html">第 42 章</a>里每条数据边都要求先有输入，再算结果。这里 A 和 C 都能在开头发射，可机器每次只收一条。较晚的那次加载最早在刻度 1 开始，到 4 交货。它后面的加法从 4 做到 5，最后两路求和从 5 做到 6。若有人给出一份五周期的排法，可以先检查他是否让两次加载同发，或者让加法提前读到了尚未返回的值。</p>
 <p>从最后一个节点往回算高度。令 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h(v)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mclose">)</span></span></span></span> 表示从 v 开始，沿最长依赖路径到完成所需要的时间。末节点高度就是它的延迟，其他节点满足</p>
@@ -231,7 +231,7 @@ D   MOV    R1,7</code></pre></div>
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-61" class="plate" type="button" data-zoom aria-label="放大插图 · 原顺序与列表调度的发射周期比较"><img width="880" height="348" src="assets/images/43-schedule.svg" alt="原顺序与列表调度的发射周期比较"><span><b>图 172</b>两种发射顺序的空闲周期<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-61" class="plate" type="button" data-zoom aria-label="放大插图 · 原顺序与列表调度的发射周期比较"><img width="880" height="348" src="assets/images/43-schedule.svg" alt="原顺序与列表调度的发射周期比较"><span><b>图 185</b>两种发射顺序的空闲周期<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>第 2 周期的空位不能靠改换优先级消掉。只有两条加载能先发，第二条最早在第 1 周期开始。它的结果最早第 4 周期可用，接着本支加法和最终加法至少各需一周期。故任何合法安排都至少到 6，表中方案达到这个下界。只取最长路径 5 和五条指令所需的 5 的最大值，会低估一次两条长链争抢首发位置的代价。</p>
 <div id="demo" class="demo"></div></section>
 <section id="s4" data-label="43.4 一次改进怎样在下一阶段被抵消"><h2>43.4 一次改进怎样在下一阶段被抵消</h2>
