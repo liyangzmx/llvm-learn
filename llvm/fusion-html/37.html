@@ -85,7 +85,7 @@
 <div class="walk" id="walk-37-1">
 <h3>只看数组非空，能提前求商吗</h3>
 <p>拿只含负二的一项数组，把分母 d 设为零。比较两份程序，第一份每轮先做除法，第二份只在元素为正时才做。沿控制边查看每一份程序本来是否需要算商。</p>
-<p><button id="map-37-1" class="plate" type="button" data-zoom aria-label="放大插图 · 只看数组非空，能提前求商吗"><img width="760" height="404" src="assets/images/37-walk-1.svg" alt="只看数组非空，能提前求商吗"><span><b>图 244</b>只看数组非空，能提前求商吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-37-1" class="plate" type="button" data-zoom aria-label="放大插图 · 只看数组非空，能提前求商吗"><img width="760" height="404" src="assets/images/37-walk-1.svg" alt="只看数组非空，能提前求商吗"><span><b>图 256</b>只看数组非空，能提前求商吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="37-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-37-1">收起讲解</button></div><ol id="notes-37-1">
 <li><strong>确认有元素</strong>　长度大于零，两份程序都要进入循环体。问题在于进入之后还有没有另一道条件能让程序绕开除法。</li>
 <li><strong>第一份先除</strong>　第一份把除法放在循环体的开头。即使数组里没有正数，第一轮也得先除，这个输入本来就会出错。</li>
@@ -154,7 +154,7 @@
 </tbody>
 </table></div>
 <p>先假定循环条件是 i 小于 12。图中每一列是一轮测试，最右边专门留给不执行循环体的那一次。读完一行，再从上到下抽查一列。</p>
-<p><button id="fig-52" class="plate" type="button" data-zoom aria-label="放大插图 · 下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><img width="880" height="480" src="assets/images/37-stride.svg" alt="下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><span><b>图 245</b>循环每走一步，两条数列如何同时前进<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-52" class="plate" type="button" data-zoom aria-label="放大插图 · 下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><img width="880" height="480" src="assets/images/37-stride.svg" alt="下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><span><b>图 257</b>循环每走一步，两条数列如何同时前进<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>证明转换正确还要核对更新发生在读取之前还是之后。若第一轮先加 12 再使用，就会漏掉偏移 16。若存在 continue，所有回到循环头的路径都要恰好更新一次。</p>
 </section>
 <section id="s3" data-label="37.3 进阶　从符号摘要推到边界条件"><h2>37.3 进阶　从符号摘要推到边界条件</h2>
@@ -182,7 +182,7 @@ if i &lt; n
 <div class="walk" id="walk-37-4">
 <h3>把五项工作两两成组</h3>
 <p>数组下标从零开始，长度是五。用一对相邻格子表示本轮要处理的两项，每次先检查还剩几项。最后剩下单独的一格时，看看为什么不能照常做满两项。</p>
-<p><button id="map-37-4" class="plate" type="button" data-zoom aria-label="放大插图 · 把五项工作两两成组"><img width="760" height="404" src="assets/images/37-walk-4.svg" alt="把五项工作两两成组"><span><b>图 246</b>把五项工作两两成组<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-37-4" class="plate" type="button" data-zoom aria-label="放大插图 · 把五项工作两两成组"><img width="760" height="404" src="assets/images/37-walk-4.svg" alt="把五项工作两两成组"><span><b>图 258</b>把五项工作两两成组<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="37-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-37-4">收起讲解</button></div><ol id="notes-37-4">
 <li><strong>先数剩余项</strong>　起初五个位置都没处理。剩余项数至少为二，本轮能安全地把下标零和一安排在同一轮里。</li>
 <li><strong>做第一对</strong>　仍然先做下标较小的那一项。两项都完成以后，下标加二，所以现在指着第三个位置。</li>

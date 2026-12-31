@@ -28,7 +28,7 @@
     <h1>学习路线</h1>
     </div>
 
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a><a href="#s8" class="">数一数没有进入加法块的元素</a></details>
     <article><section id="s0" data-label="第一次来，先做一次不用装工具的实验"><h2>第一次来，先做一次不用装工具的实验</h2>
 <p>打开 <a href="examples/sum.c">C 函数</a>，把 3、−2、0、5 抄在纸上。按 <a href="01.html">第 1 章</a> 记录每次读数组之前的 i 和 sum。再读 <a href="03.html">第 3 章</a>，把 x=−2 这一轮走到返回，指出为什么没有执行加法。最后翻到<a href="lab.html">真实汇编的逐条解释</a>，看负数怎样变成零。</p>
 <p>能分别说清楚“为什么没有越界”“为什么负数没有被加入”“为什么汇编中仍有跳转”，就已经走完了从程序约束到机器表示的一小圈。</p>
@@ -566,10 +566,135 @@ start=10  calls=2  total=62  result=88</code></pre></div>
     <button type="button" data-trial="hint">提示</button>
   </div>
 </div>
-</article>
+
+<section id="s8" data-label="数一数没有进入加法块的元素"><h2>数一数没有进入加法块的元素</h2>
+<p>第五篇读完，再打开<a href="32.html">第 32 章的六块程序</a>。老程序总能把 3、−2、0、5 的正数和算成 8。现在再交一份结果给调用者，告诉他有几项<strong>没有</strong>进入加法块。先猜一个位置，每经过那里一次就打一个勾。</p>
+<h3>两张很像的错误答案</h3>
+<p>在 T 末尾加一，四项都会经过这里，记成了 4。在 L 开头加一，答案依然是 4。前者把所有离开 T 的情况都算进来，后者把所有进入 L 的情况都算进来。要数的其实是其中一条边。用只含一个 3 的数组就能同时推翻两种放法。它从 T 经过 P 才到 L，应当记 0 次。</p>
+<p>取一张纸，按<a href="25.html">第 25 章</a>重新画图。保留 T→P→L，把 T→L 拆成 T→N→L。这个 N 就是第 25 章插入计数器时的 C，这里借 N 提醒自己走的是非正数那条路。<a href="33.html">第 33 章</a>为了单独放置一次复制也拆过这条边。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>先检查哪一项</th>
+<th>原来的图</th>
+<th>加入 N 以后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>块数和边数</td>
+<td>6 块、7 边</td>
+<td>7 块、8 边。撤去 1 边，接上 2 边</td>
+</tr>
+<tr>
+<td>L 的前驱</td>
+<td>T、P</td>
+<td>N、P</td>
+</tr>
+<tr>
+<td>T 的直接支配树孩子</td>
+<td>P、L</td>
+<td>P、N、L</td>
+</tr>
+<tr>
+<td>H 为头、L 为回跳块的自然循环</td>
+<td>H、T、P、L</td>
+<td>H、T、P、N、L</td>
+</tr>
+<tr>
+<td>进入 H 时还得带回什么</td>
+<td>下标、正数和</td>
+<td>再带回一份跳过的项数</td>
+</tr>
+</tbody>
+</table></div>
+<p>用<a href="30.html">第 30 章的遮挡法</a>验第三行。盖住 N 仍能从 P 到 L，盖住 P 也能从 N 到 L。盖住 T 后连这两种走法的起点都没有了。再按<a href="31.html">第 31 章</a>从 L 逆行，第一批新发现的前驱变成 P 和 N。两边再往回都找到 T，下一步碰到已收在集合里的 H。别沿 H 的入口把 E 也收进去。</p>
+<h3>回到 H 之前，把两个数一起带回来</h3>
+<p>打开<a href="examples/analysis/split.ll">完整 IR</a>。记 c 为已经跳过的项数，s 为正数和。每轮只更新其中一个，另一个必须照原样交出来。先不写指令名，照下面两行填完来路表。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>L 从哪里进</th>
+<th>送给 carry 的和</th>
+<th>送给 passed 的项数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P</td>
+<td>新的 added</td>
+<td>原来的 c</td>
+</tr>
+<tr>
+<td>N</td>
+<td>原来的 s</td>
+<td>新的 inc</td>
+</tr>
+</tbody>
+</table></div>
+<p>把每一<strong>列</strong>读成一个 φ。把每一<strong>行</strong>读成同一条边上的两份需求。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>L:
+  <span class="hljs-variable">%carry</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-variable">%s</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%N</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%added</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%P</span> ]
+  <span class="hljs-variable">%passed</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-variable">%inc</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%N</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%c</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%P</span> ]
+  <span class="hljs-variable">%next</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%i</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%H</span></code></pre></div>
+<p>从 P 过来用不到 inc，从 N 过来用不到 added。若在 L 里给这四个名字全部打上「入口活跃」的勾，就会凭空多出两份要求。<a href="26.html">第 26 章</a>先问证据从哪里来，<a href="27.html">第 27 章</a>再逆着边追需求。两次都要认准来路。把本题的两个 φ 看成一组，沿 P→L 只为这一组补上 added、c，沿 N→L 只补上 s、inc。i 还要被 next 读取，不能因它没出现在这张小表里而漏掉。</p>
+<p>假如旧的边界信息还留在分析器里，应从哪里重算？先把新图的入口集合都置空，连新加入的 N 也排进队。<a href="28.html">第 28 章</a>的有限性理由仍然成立，块和名字都有限，每个「这个位置需要这个名字」的勾最多由无变有一次。<a href="29.html">第 29 章</a>的规则会在入口改变时通知前驱。若想沿用旧答案，别忘了刚才还删了一条边。只能添勾的算法没法自己撤回一个已失去依据的旧勾。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">H 的 i</th>
+<th>本轮经过</th>
+<th style="text-align:right">下次 H 的 s</th>
+<th style="text-align:right">下次 H 的 c</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td>T、P、L</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td>T、N、L</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>T、N、L</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>T、P、L</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>到 X</td>
+<td style="text-align:right">无下一轮</td>
+<td style="text-align:right">写回 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>任取一个前缀，把已经走过 P 的次数和 c 相加，恰好得到 i。空前缀两边都为零。每轮 P 和 N 恰走一个，左边增加一，右边也增加一。到 X 时 i 等于 n，因此可以从另一个方向检查答案，用总长度减去正数个数。这就是<a href="examples/analysis/check_split.c">测试程序</a>选择的独立算法。n 非负，数组满足主例的可读条件，正数和不溢出。存放项数的位置要可写，按四字节对齐并与数组分开。即使 n 为零也要把零写到那个位置。</p>
+<h3>哪一种错误能交给验证器</h3>
+<p>在本地 <code>llvm/fusion</code> 或 <code>llvm/fusion-html</code> 目录下，用能接收不透明指针 IR 的 Clang 运行。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-built_in">cd</span> examples/analysis
+clang -O2 -Wno-override-module check_split.c split.ll -o check-split
+./check-split
+opt -passes=<span class="hljs-string">&#x27;verify,print&lt;domtree&gt;,print&lt;loops&gt;&#x27;</span> -disable-output split.ll</code></pre></div>
+<p>最后一条在 LLVM 18.1.8 下列出 T 的三个孩子 P、L、N，循环信息含 <code>%H&lt;header&gt;&lt;exiting&gt;</code> 和 <code>%L&lt;latch&gt;</code>。把树上同一层的先后顺序换掉，父子关系仍然相同。</p>
+<p>先猜哪一次改动会被拒绝。只在临时副本中将 carry 的 <code>[ %s, %N ]</code> 改回 <code>[ %s, %T ]</code>，验证器会指出 φ 的来路与前驱不符。若改的是 N 中加的常量，把 1 写成 0，来路、类型、定义关系全都成立。拿只含零的数组试一下，程序该写回 1，却写回了 0。后一种错误得靠题意和输入找出来。带着这两个例子进入<a href="34.html">第 34 章</a>，分清「是一份合法的 IR」和「实现了这道题」。</p>
+</section></article>
 
     </div>
-    <aside><b>本页目录</b><nav><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a></nav>
+    <aside><b>本页目录</b><nav><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a><a href="#s8" class="">数一数没有进入加法块的元素</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/LEARNING-PATH.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>

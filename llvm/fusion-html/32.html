@@ -30,7 +30,7 @@
     <div class="chapter-head"><a href="index.html#p5"><i data-i="back" aria-hidden="true"></i>第五篇　编译器如何分析程序</a>
     <h1><span>第 32 章</span>静态单赋值形式 SSA</h1>
     <p>如何给每个值唯一的定义点？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"32-1","title":"先连右边的旧名字，再登记新名字","steps":[["标出输入","a = 4","第一条指令还没有执行，暂时只有参数 a 可以使用。此时要给 x 取名，得先算清右边的表达式。"],["第一次写 x","x1 = 4 + 1 = 5","从 a 得到四，加一得到五。给这个结果登记名字 x1，接下来再遇到读取 x 的地方就可以指回这里。"],["同一份 x 用两次","y1 = 5 + 5 = 10","第二条指令的两个 x 都还对应 x1。把五送到两个输入位置，相加得到十，这份十有自己的名字 y1。"],["第二次写 x","x2 = 5 + 2 = 7","右边仍从 x1 读五，算出七以后再把当前 x 登记成 x2。上一步完成的那两次读取不需要改动。"],["沿两条线返回","7 + 10 = 17","最后一次读取 x 应该拿到 x2，读取 y 则找到 y1。它们各有自己的来源，加完得到十七。"]],"frames":[[["box",200,30,130,40,"a = 4",true]],[["box",200,30,130,40,"a = 4",false],["arrow",200,51,200,78,true],["text",242,65,"加 1",15,"teal"],["box",200,101,128,44,"x1 = 5",true]],[["box",200,30,130,40,"a = 4",false],["arrow",200,51,200,78,false],["text",242,65,"加 1",15,"teal"],["box",200,101,128,44,"x1 = 5",false],["path","M152 124 V152 H70 V188",true],["path","M182 124 V167 H111 V188",true],["text",69,134,"两份 5",15,"teal"],["box",90,215,158,52,"y1 = 5 + 5\n得到 10",true]],[["box",200,30,130,40,"a = 4",false],["arrow",200,51,200,78,false],["text",242,65,"加 1",15,"teal"],["box",200,101,128,44,"x1 = 5",false],["path","M152 124 V152 H70 V188",false],["path","M182 124 V167 H111 V188",false],["text",69,134,"两份 5",15,"teal"],["box",90,215,158,52,"y1 = 5 + 5\n得到 10",false],["path","M248 124 V155 H310 V188",true],["text",326,133,"加 2",15,"teal"],["box",310,215,158,52,"x2 = 5 + 2\n得到 7",true]],[["box",200,30,130,40,"a = 4",false],["arrow",200,51,200,78,false],["text",242,65,"加 1",15,"teal"],["box",200,101,128,44,"x1 = 5",false],["path","M152 124 V152 H70 V188",false],["path","M182 124 V167 H111 V188",false],["text",69,134,"两份 5",15,"teal"],["box",90,215,158,52,"y1 = 5 + 5\n得到 10",false],["path","M248 124 V155 H310 V188",false],["text",326,133,"加 2",15,"teal"],["box",310,215,158,52,"x2 = 5 + 2\n得到 7",false],["path","M90 242 V299 H109",true],["path","M310 242 V299 H291",true],["box",200,299,180,48,"返回 7 + 10 = 17",true]]]},{"id":"32-5","title":"把 L 的需求退回两条不同的边","steps":[["从 φ 后面倒推","要用 i、a、n、carry","下标还要步进，数组和长度留给后续迭代，刚得到的和还要带回循环头。这四份值都不能在这里丢弃。"],["撤销本地定义","共同需求 i、a、n","跨过 φ 往回走，carry 在到达之前还没有产生，因此先拿掉它。三个共同的名字仍然需要保留。"],["沿 T 的入边退","T → L 还要 s","从 T 直接去 L 时没有执行加法，φ 接收旧和 s。给这条边的名单补上 s，就有了全部四份值。"],["沿 P 的入边退","P → L 还要 added","从 P 过来已经做过加法，φ 的来源换成了 added。把它补在共同需求上，这一条边不必再带旧和 s。"],["对照两份名单","两条边各需 4 份值","两个名单有三项相同，最后一项由来路决定。若只保留一个总名单，就会误以为两种和要在同一条边上共存。"]],"frames":[[["box",200,41,268,56,"刚过 φ\ni、a、n、carry",true]],[["box",200,41,268,56,"刚过 φ\ni、a、n、carry",false],["arrow",200,70,200,114,true],["text",267,92,"去掉 carry",15,"teal"],["box",200,142,200,54,"共同保留 i、a、n",true]],[["box",200,41,268,56,"刚过 φ\ni、a、n、carry",false],["arrow",200,70,200,114,false],["text",267,92,"去掉 carry",15,"teal"],["box",200,142,200,54,"共同保留 i、a、n",false],["path","M164 170 V192 H104 V233",true],["text",62,214,"加回旧和",15,"teal"],["box",104,274,176,78,"T → L\ni、a、n、s",true]],[["box",200,41,268,56,"刚过 φ\ni、a、n、carry",false],["arrow",200,70,200,114,false],["text",267,92,"去掉 carry",15,"teal"],["box",200,142,200,54,"共同保留 i、a、n",false],["path","M164 170 V192 H104 V233",false],["text",62,214,"加回旧和",15,"teal"],["box",104,274,176,78,"T → L\ni、a、n、s",false],["path","M236 170 V192 H296 V233",true],["text",338,214,"加回新和",15,"teal"],["box",296,274,176,78,"P → L\ni、a、n、added",true]],[["box",200,41,268,56,"刚过 φ\ni、a、n、carry",false],["arrow",200,70,200,114,false],["text",267,92,"去掉 carry",15,"teal"],["box",200,142,200,54,"共同保留 i、a、n",false],["path","M164 170 V192 H104 V233",false],["text",62,214,"加回旧和",15,"teal"],["box",104,274,176,78,"T → L  共 4 项\ni、a、n、s",true],["path","M236 170 V192 H296 V233",false],["text",338,214,"加回新和",15,"teal"],["box",296,274,176,78,"P → L  共 4 项\ni、a、n、added",true]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-32-1"><i data-i="list" aria-hidden="true"></i>先连右边的旧名字，再登记新名字</a><a href="#walk-32-5"><i data-i="list" aria-hidden="true"></i>把 L 的需求退回两条不同的边</a></details>
+    <script id="walk-data" type="application/json">[{"id":"32-1","title":"先连右边的旧名字，再登记新名字","steps":[["标出输入","a = 4","第一条指令还没有执行，暂时只有参数 a 可以使用。此时要给 x 取名，得先算清右边的表达式。"],["第一次写 x","x1 = 4 + 1 = 5","从 a 得到四，加一得到五。给这个结果登记名字 x1，接下来再遇到读取 x 的地方就可以指回这里。"],["同一份 x 用两次","y1 = 5 + 5 = 10","第二条指令的两个 x 都还对应 x1。把五送到两个输入位置，相加得到十，这份十有自己的名字 y1。"],["第二次写 x","x2 = 5 + 2 = 7","右边仍从 x1 读五，算出七以后再把当前 x 登记成 x2。上一步完成的那两次读取不需要改动。"],["沿两条线返回","7 + 10 = 17","最后一次读取 x 应该拿到 x2，读取 y 则找到 y1。它们各有自己的来源，加完得到十七。"]],"frames":[[["box",200,30,130,40,"a = 4",true]],[["box",200,30,130,40,"a = 4",false],["arrow",200,51,200,78,true],["text",242,65,"加 1",15,"teal"],["box",200,101,128,44,"x1 = 5",true]],[["box",200,30,130,40,"a = 4",false],["arrow",200,51,200,78,false],["text",242,65,"加 1",15,"teal"],["box",200,101,128,44,"x1 = 5",false],["path","M152 124 V152 H70 V188",true],["path","M182 124 V167 H111 V188",true],["text",69,134,"两份 5",15,"teal"],["box",90,215,158,52,"y1 = 5 + 5\n得到 10",true]],[["box",200,30,130,40,"a = 4",false],["arrow",200,51,200,78,false],["text",242,65,"加 1",15,"teal"],["box",200,101,128,44,"x1 = 5",false],["path","M152 124 V152 H70 V188",false],["path","M182 124 V167 H111 V188",false],["text",69,134,"两份 5",15,"teal"],["box",90,215,158,52,"y1 = 5 + 5\n得到 10",false],["path","M248 124 V155 H310 V188",true],["text",326,133,"加 2",15,"teal"],["box",310,215,158,52,"x2 = 5 + 2\n得到 7",true]],[["box",200,30,130,40,"a = 4",false],["arrow",200,51,200,78,false],["text",242,65,"加 1",15,"teal"],["box",200,101,128,44,"x1 = 5",false],["path","M152 124 V152 H70 V188",false],["path","M182 124 V167 H111 V188",false],["text",69,134,"两份 5",15,"teal"],["box",90,215,158,52,"y1 = 5 + 5\n得到 10",false],["path","M248 124 V155 H310 V188",false],["text",326,133,"加 2",15,"teal"],["box",310,215,158,52,"x2 = 5 + 2\n得到 7",false],["path","M90 242 V299 H109",true],["path","M310 242 V299 H291",true],["box",200,299,180,48,"返回 7 + 10 = 17",true]]]},{"id":"32-deep-uses","title":"沿 x1 出发，三个位置都要找到","steps":[["给 x1 登记定义","从 a 加一得到 5","a 是四。第一行只给这份五取一次名字，接下来可以把同一份结果送到多个地方。"],["看第二行的左边","找到第一处使用","计算 y1 的加法需要两个输入，先在左侧格子里填入刚找到的 x1。"],["再看右边","第二处也要 x1","这次使用和上一次属于同一条指令，位置不同。两份五相加才得到十。"],["移到第三行","第三处仍读 x1","写出新 x 以前仍要读原来的五，加二才得到 x2。常数二不需要查定义。"],["核对最后的加数","返回要 x2 和 y1","最后一次求和用七与十。沿 x1 出发的三根线都已接好，没有一根直接连到返回行。"]],"frames":[[["box",68,46,110,45,"x1 = 5",true,18],["text",222,38,"加数位置",16,"muted"],["text",344,38,"结果",16,"muted"]],[["box",68,46,110,45,"x1 = 5",false,18],["text",222,38,"加数位置",16,"muted"],["text",344,38,"结果",16,"muted"],["path","M50 71V106H133",true],["box",164,106,58,42,"x1",true,17]],[["box",68,46,110,45,"x1 = 5",false,18],["text",222,38,"加数位置",16,"muted"],["text",344,38,"结果",16,"muted"],["path","M50 71V106H133",false],["box",164,106,58,42,"x1",false,17],["path","M88 71V78H241V83",true],["box",241,106,58,42,"x1",true,17],["arrow",273,106,299,106,true],["box",345,106,89,42,"y1  10",true]],[["box",68,46,110,45,"x1 = 5",false,18],["text",222,38,"加数位置",16,"muted"],["text",344,38,"结果",16,"muted"],["path","M50 71V106H133",false],["box",164,106,58,42,"x1",false,17],["path","M88 71V78H241V83",false],["box",241,106,58,42,"x1",false,17],["arrow",273,106,299,106,false],["box",345,106,89,42,"y1  10",false],["path","M50 108V191H133",true],["box",164,191,58,42,"x1",true,17],["box",241,191,58,42,"2",false,17],["arrow",273,191,299,191,true],["box",345,191,89,42,"x2  7",true]],[["box",68,46,110,45,"x1 = 5",false,18],["text",222,38,"加数位置",16,"muted"],["text",344,38,"结果",16,"muted"],["path","M50 71V106H133",false],["box",164,106,58,42,"x1",false,17],["path","M88 71V78H241V83",false],["box",241,106,58,42,"x1",false,17],["arrow",273,106,299,106,false],["box",345,106,89,42,"y1  10",false],["path","M50 108V191H133",false],["box",164,191,58,42,"x1",false,17],["box",241,191,58,42,"2",false,17],["arrow",273,191,299,191,false],["box",345,191,89,42,"x2  7",false],["line",14,245,386,245,false,true],["box",200,294,268,50,"x2 + y1 = 7 + 10 = 17",true,17]]]},{"id":"32-deep-swap","title":"两份程序都通过，真路却给了两个值","steps":[["从原件的 Yes 进入","4 加一得到 5","先固定条件为真，去 Yes 那一格取 4。还没有运行假路，不用先给 No 求值。"],["再试原件的 No","9 加一得到 10","把条件改成假，检查另一列。由原先的 C 代码也可以独立算出这一对期望。"],["只交换常数","真路从 5 变 10","前驱名仍对，整数的类型也没变。检查器能接受这条 φ，但它给了真路错误的数。"],["补查交换后的假路","假路从 10 变 5","另一侧也选到了对方的数。只交换常数同时改变了两条边的意义。"],["让 No 去找 four","缺少支配，检查失败","另从原件修改，令 four 只在 Yes 中计算。沿 No 无法取得该值，连结构检查也不能通过。"]],"frames":[[["text",188,30,"走 Yes",17],["text",321,30,"走 No",17],["line",117,9,117,325,false,true],["text",60,90,"原件",16,"accent"],["box",188,90,116,52,"4 → 5",true,17]],[["text",188,30,"走 Yes",17],["text",321,30,"走 No",17],["line",117,9,117,325,false,true],["text",60,90,"原件",16,"ink"],["box",188,90,116,52,"4 → 5",false,17],["box",321,90,116,52,"9 → 10",true,17]],[["text",188,30,"走 Yes",17],["text",321,30,"走 No",17],["line",117,9,117,325,false,true],["text",60,90,"原件",16,"ink"],["box",188,90,116,52,"4 → 5",false,17],["box",321,90,116,52,"9 → 10",false,17],["text",60,182,"交换数",16,"accent"],["box",188,182,116,52,"9 → 10",true,17]],[["text",188,30,"走 Yes",17],["text",321,30,"走 No",17],["line",117,9,117,325,false,true],["text",60,90,"原件",16,"ink"],["box",188,90,116,52,"4 → 5",false,17],["box",321,90,116,52,"9 → 10",false,17],["text",60,182,"交换数",16,"ink"],["box",188,182,116,52,"9 → 10",false,17],["box",321,182,116,52,"4 → 5",true,17]],[["text",188,30,"走 Yes",17],["text",321,30,"走 No",17],["line",117,9,117,325,false,true],["text",60,90,"原件",16,"ink"],["box",188,90,116,52,"4 → 5",false,17],["box",321,90,116,52,"9 → 10",false,17],["text",60,182,"交换数",16,"ink"],["box",188,182,116,52,"9 → 10",false,17],["box",321,182,116,52,"4 → 5",false,17],["text",60,274,"缺定义",16,"accent"],["box",188,274,116,52,"4 → 5",false,17],["box",321,274,116,52,"无 four",true,17]]]},{"id":"32-deep-simultaneous","title":"同时取好旧值，交换才不会丢数","steps":[["沿 E 初始化","a 是 2，b 是 9","刚进头部时两条 φ 都取入口那一项。把这两个旧值分别留在左右两边。"],["沿 L 选 a 的来源","要从旧 b 拿 9","先画右上到左下的线。此刻还不能抹掉左上角的二，因为另一条 φ 也要找它。"],["再选 b 的来源","要从旧 a 拿 2","画出相反方向的线，两根线互相交叉，交点不表示运算，两端的数据各自传递。"],["两项一起生效","新值为 9 和 2","这一轮完成后两项才获得新身份。若再走一次回边，同样的办法就能恢复原状。"],["改成先覆盖 a","顺序执行得到两个 9","底下的做法第一句就把旧二擦掉了。再拿当前 a 赋给 b，读到的是刚送来的九。"]],"frames":[[["box",90,44,135,47,"旧 a   2",true,18],["box",310,44,135,47,"旧 b   9",true,18]],[["box",90,44,135,47,"旧 a   2",false,18],["box",310,44,135,47,"旧 b   9",true,18],["arrow",298,70,102,169,true],["box",90,195,135,47,"新 a   9",true,18]],[["box",90,44,135,47,"旧 a   2",true,18],["box",310,44,135,47,"旧 b   9",false,18],["arrow",298,70,102,169,false],["box",90,195,135,47,"新 a   9",false,18],["arrow",102,70,298,169,true,true],["box",310,195,135,47,"新 b   2",true,18]],[["box",90,44,135,47,"旧 a   2",false,18],["box",310,44,135,47,"旧 b   9",false,18],["arrow",298,70,102,169,false],["box",90,195,135,47,"新 a   9",true,18],["arrow",102,70,298,169,false,true],["box",310,195,135,47,"新 b   2",true,18]],[["box",90,44,135,47,"旧 a   2",false,18],["box",310,44,135,47,"旧 b   9",false,18],["arrow",298,70,102,169,false],["box",90,195,135,47,"新 a   9",false,18],["arrow",102,70,298,169,false,true],["box",310,195,135,47,"新 b   2",false,18],["line",18,245,382,245,false,true],["box",94,292,149,47,"a = b  后  9,9",true],["arrow",171,292,229,292,true],["box",306,292,149,47,"b = a  后  9,9",true]]]},{"id":"32-deep-diverge","title":"都返回 5，错在同一轮吗","steps":[["先走正数 3","三列都取到 3","从零开始时，v 与相加后的结果恰巧相同。另一个错误只改了从 T 来的一项，本轮没有使用。"],["走过负二","错选 0 的一列先偏离","T 直达 L，要留下先前的三。最右边却把和清成了零，下一轮得从零开始。"],["最后遇见 5","错取 v 的一列也偏离","中间一列原来还有三，却只把五带走。最右列从零加五，也带走五。左列正确算出八。"],["对照第一处不同","一次在第二行，一次在第三行","只看退出时的五分不清错误的起点。检查中间结果，便能定位各自出错的入边。"]],"frames":[[["text",37,24,"v",16],["text",115,24,"正确",16],["text",224,24,"P 取 v",16],["text",337,24,"T 取 0",16],["line",14,47,386,47,false],["text",37,85,"3",18],["box",115,85,86,43,3,true,19],["box",224,85,86,43,3,true,19],["box",337,85,86,43,3,true,19]],[["text",37,24,"v",16],["text",115,24,"正确",16],["text",224,24,"P 取 v",16],["text",337,24,"T 取 0",16],["line",14,47,386,47,false],["text",37,85,"3",18],["box",115,85,86,43,3,false,19],["box",224,85,86,43,3,false,19],["box",337,85,86,43,3,false,19],["text",37,152,"−2",18],["box",115,152,86,43,3,true,19],["box",224,152,86,43,3,true,19],["box",337,152,86,43,0,true,19]],[["text",37,24,"v",16],["text",115,24,"正确",16],["text",224,24,"P 取 v",16],["text",337,24,"T 取 0",16],["line",14,47,386,47,false],["text",37,85,"3",18],["box",115,85,86,43,3,false,19],["box",224,85,86,43,3,false,19],["box",337,85,86,43,3,false,19],["text",37,152,"−2",18],["box",115,152,86,43,3,false,19],["box",224,152,86,43,3,false,19],["box",337,152,86,43,0,false,19],["text",37,219,"5",18],["box",115,219,86,43,8,true,19],["box",224,219,86,43,5,true,19],["box",337,219,86,43,5,true,19]],[["text",37,24,"v",16],["text",115,24,"正确",16],["text",224,24,"P 取 v",16],["text",337,24,"T 取 0",16],["line",14,47,386,47,false],["text",37,85,"3",18],["box",115,85,86,43,3,false,19],["box",224,85,86,43,3,false,19],["box",337,85,86,43,3,false,19],["text",37,152,"−2",18],["box",115,152,86,43,3,false,19],["box",224,152,86,43,3,false,19],["box",337,152,86,43,0,true,19],["text",37,219,"5",18],["box",115,219,86,43,8,false,19],["box",224,219,86,43,5,true,19],["box",337,219,86,43,5,false,19],["box",200,292,316,47,"先看第二行，再看第三行",true,17]]]},{"id":"32-5","title":"把 L 的需求退回两条不同的边","steps":[["从 φ 后面倒推","要用 i、a、n、carry","下标还要步进，数组和长度留给后续迭代，刚得到的和还要带回循环头。这四份值都不能在这里丢弃。"],["撤销本地定义","共同需求 i、a、n","跨过 φ 往回走，carry 在到达之前还没有产生，因此先拿掉它。三个共同的名字仍然需要保留。"],["沿 T 的入边退","T → L 还要 s","从 T 直接去 L 时没有执行加法，φ 接收旧和 s。给这条边的名单补上 s，就有了全部四份值。"],["沿 P 的入边退","P → L 还要 added","从 P 过来已经做过加法，φ 的来源换成了 added。把它补在共同需求上，这一条边不必再带旧和 s。"],["对照两份名单","两条边各需 4 份值","两个名单有三项相同，最后一项由来路决定。若只保留一个总名单，就会误以为两种和要在同一条边上共存。"]],"frames":[[["box",200,41,268,56,"刚过 φ\ni、a、n、carry",true]],[["box",200,41,268,56,"刚过 φ\ni、a、n、carry",false],["arrow",200,70,200,114,true],["text",267,92,"去掉 carry",15,"teal"],["box",200,142,200,54,"共同保留 i、a、n",true]],[["box",200,41,268,56,"刚过 φ\ni、a、n、carry",false],["arrow",200,70,200,114,false],["text",267,92,"去掉 carry",15,"teal"],["box",200,142,200,54,"共同保留 i、a、n",false],["path","M164 170 V192 H104 V233",true],["text",62,214,"加回旧和",15,"teal"],["box",104,274,176,78,"T → L\ni、a、n、s",true]],[["box",200,41,268,56,"刚过 φ\ni、a、n、carry",false],["arrow",200,70,200,114,false],["text",267,92,"去掉 carry",15,"teal"],["box",200,142,200,54,"共同保留 i、a、n",false],["path","M164 170 V192 H104 V233",false],["text",62,214,"加回旧和",15,"teal"],["box",104,274,176,78,"T → L\ni、a、n、s",false],["path","M236 170 V192 H296 V233",true],["text",338,214,"加回新和",15,"teal"],["box",296,274,176,78,"P → L\ni、a、n、added",true]],[["box",200,41,268,56,"刚过 φ\ni、a、n、carry",false],["arrow",200,70,200,114,false],["text",267,92,"去掉 carry",15,"teal"],["box",200,142,200,54,"共同保留 i、a、n",false],["path","M164 170 V192 H104 V233",false],["text",62,214,"加回旧和",15,"teal"],["box",104,274,176,78,"T → L  共 4 项\ni、a、n、s",true],["path","M236 170 V192 H296 V233",false],["text",338,214,"加回新和",15,"teal"],["box",296,274,176,78,"P → L  共 4 项\ni、a、n、added",true]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-32-1"><i data-i="list" aria-hidden="true"></i>先连右边的旧名字，再登记新名字</a><a href="#walk-32-deep-uses"><i data-i="list" aria-hidden="true"></i>沿 x1 出发，三个位置都要找到</a><a href="#walk-32-deep-swap"><i data-i="list" aria-hidden="true"></i>两份程序都通过，真路却给了两个值</a><a href="#walk-32-deep-simultaneous"><i data-i="list" aria-hidden="true"></i>同时取好旧值，交换才不会丢数</a><a href="#walk-32-deep-diverge"><i data-i="list" aria-hidden="true"></i>都返回 5，错在同一轮吗</a><a href="#walk-32-5"><i data-i="list" aria-hidden="true"></i>把 L 的需求退回两条不同的边</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">32.1 一条直线上，右边先查旧名</a><a href="#s2" class="">32.2 两条来路，没有统一的最后一次赋值</a><a href="#s3" class="">32.3 一段完整的 LLVM IR</a><a href="#s4" class="">32.4 让 φ 跑五次</a><a href="#phi-edge" class="">试一试 · 走过哪条边，就拿哪份值</a><a href="#demo" class="demo-link">演示 · 沿入边选择 φ 的值</a><a href="#s5" class="">32.5 用边理解活跃性</a><a href="#s6" class="">32.6 练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>在调试器里停到 <code>return sum</code>，你会看到一个确定的数字。可编译器只有一张静态控制流图。这个数字可能来自最初的零，也可能来自前面某轮的加法。若每遇到一个使用都要往前沿所有路径查找，优化器会一遍遍做相同的工作。</p>
@@ -75,7 +75,7 @@
 <div class="walk" id="walk-32-1">
 <h3>先连右边的旧名字，再登记新名字</h3>
 <p>取 a 为 4，沿四条指令逐个画出数的来源。x 每次被写入就产生一个新名字，连线只能从已经算出的值出发。先猜最后一道加法会从哪两个位置拿数。</p>
-<p><button id="map-32-1" class="plate" type="button" data-zoom aria-label="放大插图 · 先连右边的旧名字，再登记新名字"><img width="760" height="404" src="assets/images/32-walk-1.svg" alt="先连右边的旧名字，再登记新名字"><span><b>图 228</b>先连右边的旧名字，再登记新名字<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-32-1" class="plate" type="button" data-zoom aria-label="放大插图 · 先连右边的旧名字，再登记新名字"><img width="760" height="404" src="assets/images/32-walk-1.svg" alt="先连右边的旧名字，再登记新名字"><span><b>图 232</b>先连右边的旧名字，再登记新名字<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="32-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-32-1">收起讲解</button></div><ol id="notes-32-1">
 <li><strong>标出输入</strong>　第一条指令还没有执行，暂时只有参数 a 可以使用。此时要给 x 取名，得先算清右边的表达式。</li>
 <li><strong>第一次写 x</strong>　从 a 得到四，加一得到五。给这个结果登记名字 x1，接下来再遇到读取 x 的地方就可以指回这里。</li>
@@ -83,7 +83,59 @@
 <li><strong>第二次写 x</strong>　右边仍从 x1 读五，算出七以后再把当前 x 登记成 x2。上一步完成的那两次读取不需要改动。</li>
 <li><strong>沿两条线返回</strong>　最后一次读取 x 应该拿到 x2，读取 y 则找到 y1。它们各有自己的来源，加完得到十七。</li>
 </ol>
-</div></section>
+</div>
+<h3>若只看一张名单，x1 正在被几处使用</h3>
+<p>想把第一行的 <code>a + 1</code> 换成别的计算，要去通知哪几处？拿一支笔从 x1 出发，在第二行的两个加数下面各画一个小圆，再在第三行右边画第三个。共找到三次使用，分属两条指令。把使用者记成指令集合，会得到两项。若记成「指令编号、操作数位置」的配对，才是三项。先想清要通知一条指令重新计算，还是要改完它身上的每一个位置，就知道哪种计数合适。</p>
+<p>试给这张小表做一次局部替换。假定已经知道 a 为 4，且算术在约定范围内。用 5 替代第一行结果的所有使用。第二行变为 <code>5 + 5</code>，第三行变为 <code>5 + 2</code>。现在可以分别算出 10 和 7，返回那行再用一次各自的结果。若只改了第二行的左加数就删去第一行，剩下两个位置还在找 x1。若见到 x 就改，连最后一行的 x2 也会被替成 5，返回 15。两个错误，一个连形式都不合格，另一个能给每个使用找到来源，值却变了。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>要查询的名字</th>
+<th>定义在哪儿</th>
+<th>作为操作数出现在哪儿</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>参数位置</td>
+<td>第 1 行右侧</td>
+</tr>
+<tr>
+<td>x1</td>
+<td>第 1 行</td>
+<td>第 2 行的左、右加数和第 3 行</td>
+</tr>
+<tr>
+<td>x2</td>
+<td>第 3 行</td>
+<td>最后加法的左加数</td>
+</tr>
+<tr>
+<td>y1</td>
+<td>第 2 行</td>
+<td>最后加法的右加数</td>
+</tr>
+</tbody>
+</table></div>
+<p>这就是<a href="29.html">第 29 章</a>提到的两种链的一个小实例。拿使用去找定义，总能沿一根线找到。反过来查，可能有三根线，也可能有零根。若已有按值编号直接索引的表，查一个定义位置只读一格，列举某个值的所有使用却至少要把这些位置逐个读一遍。把全函数所有使用位置的数目记作 u，给每个位置登记一条链接要做 u 次登记。这个开销不包括寻找汇合点、证明定义可用和维护程序改动所花的工作。</p>
+<div class="walk" id="walk-32-deep-uses">
+<h3>沿 x1 出发，三个位置都要找到</h3>
+<p>把两条加法的每个操作数单独画成一格。先点出同一行里的两次使用，再追到下一行，最后检查返回前还有没有 x1。</p>
+<p><button id="map-32-deep-uses" class="plate" type="button" data-zoom aria-label="放大插图 · 沿 x1 出发，三个位置都要找到"><img width="760" height="404" src="assets/images/32-walk-deep-uses.svg" alt="沿 x1 出发，三个位置都要找到"><span><b>图 233</b>沿 x1 出发，三个位置都要找到<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="32-deep-uses"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-32-deep-uses">收起讲解</button></div><ol id="notes-32-deep-uses">
+<li><strong>给 x1 登记定义</strong>　a 是四。第一行只给这份五取一次名字，接下来可以把同一份结果送到多个地方。</li>
+<li><strong>看第二行的左边</strong>　计算 y1 的加法需要两个输入，先在左侧格子里填入刚找到的 x1。</li>
+<li><strong>再看右边</strong>　这次使用和上一次属于同一条指令，位置不同。两份五相加才得到十。</li>
+<li><strong>移到第三行</strong>　写出新 x 以前仍要读原来的五，加二才得到 x2。常数二不需要查定义。</li>
+<li><strong>核对最后的加数</strong>　最后一次求和用七与十。沿 x1 出发的三根线都已接好，没有一根直接连到返回行。</li>
+</ol>
+</div>
+<h3>为什么逐行改名不会串到别的赋值</h3>
+<p>先限定一段没有跳转的直线，只写普通局部标量，右侧读取都已有初值。给每个源变量备一格「当前名」。在每条语句开始之前，这一格要指向此前最近一次写它的值。参数在进门时已有值，格子指向参数。没有初值的局部先空着，不能为了满足形式随意补一个零。</p>
+<p>假定走到某行之前这条规则成立。右侧每个名字都能查到此前最近的写，因此在改名前后，用相同输入会算出同样的右侧结果。为结果分配一个从未用过的名字，更新左边那一个格子，其他格子原样保留。走到下一行以前，刚写的变量已经指向最新一次写，没写过的变量仍指向各自最近一次写。这就把第一行的理由一路传到了返回行。遇到 <code>x = x + 2</code> 时，先读完整个右侧的次序是这段证明赖以成立的条件。</p>
+<p>若一条指令写的是 <code>*p</code>，它究竟要改哪一格？p 也可能和另一个指针指同一个对象。尚未解决这个问题，就不能把所有内存读写套进这张按变量名查的表。更紧迫的问题是，哪怕一个指针也没有，走完两路后，这张表该听哪一路的？</p>
+</section>
 <section id="s2" data-label="32.2 两条来路，没有统一的最后一次赋值"><h2>32.2 两条来路，没有统一的最后一次赋值</h2>
 <p>设 <code>if (c) x=4; else x=9; return x+1;</code>。给两边分别记名 x1 和 x2。直接用 x2 返回会在真分支读到没有执行过的定义。需要第三个值。</p>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>Yes:   x1 = 4                 No:   x2 = 9
@@ -96,6 +148,83 @@ Join:  x3 = φ([x1, Yes], [x2, No])
 <p>在纸上给 Join 留两列，列头分别写 Yes 和 No。第一次先选 c 为真，做完赋值，把 4 填进 Yes 列。到达 Join，按刚离开的块名读这一列，给结果加一得到 5。另一列始终空白。换一张纸选 c 为假，填 No 列，返回 10。谁来负责填空格？每条控制边只负责自己那一列。谁来决定读哪列？抵达 Join 的那一步已经替我们作了决定。</p>
 <p>现在把 Yes 的赋值换成一次有输出的函数调用，假设它打印一行文字并返回 4。若误以为要在 Join 处把两列都填满，就得在 c 为假时也补做一次调用。即使返回数值仍为 10，纸面上也多出了一行不该有的输出。<a href="21.html">第 21 章的短路求值</a>同样要求同时检查最后得到什么，以及哪些动作有机会发生。</p>
 <p>对普通使用，定义要支配使用点，若在同一块内还须排在使用之前。对 φ 输入，<strong>使用发生在对应的入边上</strong>。因此 Yes 中的定义只需在 Yes→Join 这条边上可用。用「Yes 必须支配 Join」去检查它，会连这个最普通的分支都判错。</p>
+<h3>三份写得很像的 IR，先预测哪一份能过检查</h3>
+<p>在一张纸上写三个问题。每个使用能找到定义吗？走到这次使用之前，定义保证已经执行过吗？沿着这条路拿到的数和原来 C 代码相符吗？第一问只需查名字，第二问要查控制边，第三问需要知道这段代码本来想做什么。</p>
+<p>在临时目录把下面的手写 IR 存为 <code>pick.ll</code>。函数 pick 实现上面的两路选择，main 固定调用真路，直接把返回的整数当作退出状态。参数是 i1，因此比较 <code>c != 0</code> 的工作已经在进入 pick 前结束。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">define</span> <span class="hljs-type">i32</span> <span class="hljs-title">@pick</span>(<span class="hljs-type">i1</span> <span class="hljs-variable">%c</span>) {
+Entry:
+  <span class="hljs-keyword">br</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%c</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%Yes</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%No</span>
+Yes:
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%Join</span>
+No:
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%Join</span>
+Join:
+  <span class="hljs-variable">%x</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-number">4</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%Yes</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-number">9</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%No</span> ]
+  <span class="hljs-variable">%r</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%x</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span>
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%r</span>
+}
+
+<span class="hljs-keyword">define</span> <span class="hljs-type">i32</span> <span class="hljs-title">@main</span>() {
+  <span class="hljs-variable">%r</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">call</span> <span class="hljs-type">i32</span> <span class="hljs-title">@pick</span>(<span class="hljs-type">i1</span> <span class="hljs-keyword">true</span>)
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%r</span>
+}</code></pre></div>
+<p>两个函数里都有一个 <code>%r</code>。值名只在自己的函数内查找，不会造成重复定义。第一次试验直接运行原件。下面在普通交互式 shell 中用 <code>echo $?</code> 立即查看上一条命令的退出状态。5 和 10 都装得进退出状态。启用遇非零即停止的脚本会在这一步主动结束，可以改在交互终端逐行执行。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>opt -passes=verify -disable-output pick.ll
+lli pick.ll
+<span class="hljs-built_in">echo</span> $?</code></pre></div>
+<p>第二次复制为 <code>swapped.ll</code>，仅把 φ 那行改成下面这样。标签留在原处，只交换两个整数。对这个文件再做一次同样的检查和执行。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%x</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-number">9</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%Yes</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-number">4</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%No</span> ]</code></pre></div>
+<p>第三次从原件另复制为 <code>missing.ll</code>。在 Yes 的跳转前添加一条 <code>%four = add i32 3, 1</code>，把 Join 的 φ 换成下行。对它只用 opt 做结构检查。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%x</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-number">4</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%Yes</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%four</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%No</span> ]</code></pre></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>两个标签都是实际前驱吗</th>
+<th>值在对应边上可用吗</th>
+<th>LLVM 18.1.8 本次结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pick.ll</td>
+<td>是</td>
+<td>两个常数都可用</td>
+<td>检查通过，真路返回 5</td>
+</tr>
+<tr>
+<td>swapped.ll</td>
+<td>是</td>
+<td>仍是两个可用的常数</td>
+<td>检查通过，真路返回 10</td>
+</tr>
+<tr>
+<td>missing.ll</td>
+<td>是</td>
+<td>No 出边拿不到 four</td>
+<td>报支配错误</td>
+</tr>
+</tbody>
+</table></div>
+<p>第三次实测首先提示 <code>Instruction does not dominate all uses!</code>，并列出定义 four 的加法和使用它的 φ。有人会把它归因于把值叫成了 four。哪怕把这个名字换成 z，沿 Entry→No→Join 走一次，仍然到不了那条加法。也有人看到 main 总传 true，就认为这条路径无关紧要。检查的是 pick 这个函数的定义，不能要求检查器先把调用处的常数传进去再来替不合法的边找理由。</p>
+<div class="walk" id="walk-32-deep-swap">
+<h3>两份程序都通过，真路却给了两个值</h3>
+<p>各走一次 Yes 和 No，把同一个标签下面的数交给加一。横着看同一版本的两种输入，竖着找不同版本的第一次分歧。</p>
+<p><button id="map-32-deep-swap" class="plate" type="button" data-zoom aria-label="放大插图 · 两份程序都通过，真路却给了两个值"><img width="760" height="404" src="assets/images/32-walk-deep-swap.svg" alt="两份程序都通过，真路却给了两个值"><span><b>图 234</b>两份程序都通过，真路却给了两个值<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="32-deep-swap"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-32-deep-swap">收起讲解</button></div><ol id="notes-32-deep-swap">
+<li><strong>从原件的 Yes 进入</strong>　先固定条件为真，去 Yes 那一格取 4。还没有运行假路，不用先给 No 求值。</li>
+<li><strong>再试原件的 No</strong>　把条件改成假，检查另一列。由原先的 C 代码也可以独立算出这一对期望。</li>
+<li><strong>只交换常数</strong>　前驱名仍对，整数的类型也没变。检查器能接受这条 φ，但它给了真路错误的数。</li>
+<li><strong>补查交换后的假路</strong>　另一侧也选到了对方的数。只交换常数同时改变了两条边的意义。</li>
+<li><strong>让 No 去找 four</strong>　另从原件修改，令 four 只在 Yes 中计算。沿 No 无法取得该值，连结构检查也不能通过。</li>
+</ol>
+</div>
+<h3>交换两整对，究竟改变了什么</h3>
+<p>再试另一种交换，写成 <code>[ 9, %No ], [ 4, %Yes ]</code>。沿 Yes 来就找 Yes，无论它排第一还是第二都拿到 4。沿 No 来也照旧。可以把这两项看成一张很短的对照表，键是来路，值才是提供的整数。交换整行和只交换其中一列，后果截然不同。</p>
+<p>要找出结构检查遗漏的错误，给源程序的每条来路手写一条期望。真路要求 5，假路要求 10。把 main 的 true 再改成 false 分别检查。对这道只有一个布尔输入的题，两次已经覆盖 pick 的所有正常布尔实参。若真路改为返回参数 x 加一，两次调用各选一个 x 就不再是完整证明。比如误用了固定的 4，恰巧测试 x 为 4 就会蒙混过关。</p>
+<h3>为什么不能把两条路都算完再选</h3>
+<p>若挑选对象只是两个常数，可以把整个分支换成一条 <code>%x = select i1 %c, i32 4, i32 9</code>，接着算加一。它和前面那条 φ 的差别，先看谁给出选择依据。select 在本条指令处有一个显式条件，后面两个值也必须能在该处合法地当它的操作数。φ 看进入块时走的边，对每一项只要求它能在自己的边上使用。</p>
+<p>把真路换成「从 p 读取一个整数」，允许 c 为假时 p 为空指针，且不允许用左侧读取的结果去做溢出运算。原先走假路连读取都不做。若把读取搬到判断以前，然后才用 select 在读数和 9 之间选择，拿 c 为假、p 为空的一次合法输入就会先遇到非法读取。失败发生在 select 执行之前。不能从「只用选中的结果」倒推出「给它供数的两段代码都会被有条件地执行」。<a href="34.html">第 34 章</a>会拿这种先后关系检验优化。</p>
 </section>
 <section id="s3" data-label="32.3 一段完整的 LLVM IR"><h2>32.3 一段完整的 LLVM IR</h2>
 <p>对照<a href="assets/images/25-sum.svg">六块图</a>。用 i32 对应 32 位 int，目标采用 64 位地址索引，数组按普通 int 连续存放。约定 n 非负，正长度时 n 个元素均可读，期间内容不变，正数总和不超过有符号 int 上界。以下是按 LLVM 18 IR 写法手工构造的函数，名字特意与 C 版本区分，方便同一程序比较。</p>
@@ -131,6 +260,87 @@ X:
 <p>第一遍读函数，可以只看以冒号收尾的块名、<code>br</code> 和 <code>ret</code>。<code>br label %H</code> 只给一个去处。写了 <code>br i1</code> 的地方先看一个真假值，真走第一个标签，假走第二个标签。把这些去处抄成箭头，会重新得到<a href="25.html">第 25 章的六个基本块</a>。第二遍专找每个 <code>phi</code> 后面的方括号。H 有 E、L 两个前驱，故它的两条 φ 各有两对输入。L 也有两个前驱，却只需为和作一次选择，因为从 T 和 P 来的下标都还是同一个 <code>%i</code>。</p>
 <p>从 E 来的两个初始零已经写进 H 的 φ 项，因此 E 不需要两条额外的赋值指令。LLVM IR 要求 φ 集中在块首。H 两条 φ 都按同一条来边，同时决定本轮 i 和 s。沿回边进入时使用上一次经过 L 算出的 next 与 carry，虽然在文本里它们写得更靠后，支配检查仍然通过。</p>
 <p>T 中的 <code>zext</code> 把非负下标高位补零，<code>getelementptr</code> 按 i32 的大小换算偏移，只计算地址，下一条 load 才读取。输入指针和下标是 SSA 值，指针所指的内存仍可能在别处被修改。把某个地址起了唯一的名字，不会自动让该地址上的数值不变。</p>
+<h3>先给一轮循环上色，再看跨轮连线</h3>
+<p>用两种颜色读上面的文字。圈出从函数外面带来的 a 和 n，给它们画一条贯穿全程的线。再圈出每进一轮才重新取得的 i 和 s。为了检查纸上的运算，可以临时在 i 和 s 旁边写轮号，第一轮从零开始。这个轮号只给手算用，不能写进上面的 IR 文件。先把 i 的线接好。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>在什么地方</th>
+<th>这次从谁取得</th>
+<th>交给谁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第零轮 H 的 i</td>
+<td>E 边的零</td>
+<td>比较，进入 T 时换算下标，进入 L 时加一</td>
+</tr>
+<tr>
+<td>第零轮 L 的 next</td>
+<td>第零轮 i 加一</td>
+<td>第一轮 H 的 i</td>
+</tr>
+<tr>
+<td>第一轮 H 的 i</td>
+<td>上一轮的 next</td>
+<td>本轮比较和可能的访问、步进</td>
+</tr>
+<tr>
+<td>第 n 轮 H 的 i</td>
+<td>若 n 为正，来自最后一次 next</td>
+<td>比较后退出</td>
+</tr>
+</tbody>
+</table></div>
+<p>在纸上从第一行的 i 出发沿加一的线走，回到第三行，遇见的是下一轮 i。若把轮号擦掉，会看到一圈 <code>i → next → i</code>。这种圈不会迫使计算机先知道 i 才能求出第一个 i。第一个 i 从 E 直接拿零。每次回到 H 前，下一次要用的 next 已经在刚经过的 L 上算完。与<a href="29.html">第 29 章</a>的迭代求解对照，一个圈里传递的是运行时一个个确切的整数，另一个圈里传递的是编译时对所有可能运行的概括。</p>
+<p>和的连线稍复杂。沿 H 的 s 出发，若经过 P，先和 v 一起生成 added，再进 L 得 carry。若从 T 直达 L，直接拿 s 得 carry。两个方向的下一站都是下一轮 H 的 s。把这些连线拿手指各走一遍，就能解释为什么没有如下第三种可能，「跳过本轮 P，却让前一轮 P 的加法再贡献一次」。L 的 T 那一栏根本没有那根线。</p>
+<h3>同时接收能否改成依次赋值</h3>
+<p>设想另一个循环，初始 a、b 为 2、9，每走一次回边交换两者。省略计数器，只列出头部的两条 φ。这里的 a、b 与数组主例无关，两个名字都表示整数。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>a = φ([2, E], [b, L])
+b = φ([9, E], [a, L])</code></pre></div>
+<p>进入第二次头部以前，旧 a 为 2，旧 b 为 9。两条 φ 都选 L 列，先同时读出 9 和 2，再把这两份值分别看作新 a 和新 b，得到 (9,2)。下次再从 L 进来，读出来的顺序相反，恢复 (2,9)。于是经过偶数次交换时保持原样，奇数次交换时左右对调。每两次恢复一次，也给任意多次的结论提供了证明。</p>
+<p>假如把它翻译成对两个可写的 C 局部变量依次做 <code>a = b; b = a;</code>，第一句写完，只剩两个 9。第二句再也找不到 2。倒过来写也只剩两个 2。可以用一个临时 int 先保存旧 a，写 a 后把临时值交给 b。用这道小题区分两件事尤为重要。SSA 中两个名字在上次和这次经过时有各自的动态值，机器上若把每个名字固定分配到同一个位置，旧值与新值之间就有可能互相妨碍。<a href="33.html">第 33 章</a>将从这些同时赋值出发，安排实际复制。</p>
+<div class="walk" id="walk-32-deep-simultaneous">
+<h3>同时取好旧值，交换才不会丢数</h3>
+<p>从两个旧值各引一根线，先读完再给下轮。下方另用相同起点试一次顺序覆盖，看看哪一份再也找不回来。</p>
+<p><button id="map-32-deep-simultaneous" class="plate" type="button" data-zoom aria-label="放大插图 · 同时取好旧值，交换才不会丢数"><img width="760" height="404" src="assets/images/32-walk-deep-simultaneous.svg" alt="同时取好旧值，交换才不会丢数"><span><b>图 235</b>同时取好旧值，交换才不会丢数<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="32-deep-simultaneous"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-32-deep-simultaneous">收起讲解</button></div><ol id="notes-32-deep-simultaneous">
+<li><strong>沿 E 初始化</strong>　刚进头部时两条 φ 都取入口那一项。把这两个旧值分别留在左右两边。</li>
+<li><strong>沿 L 选 a 的来源</strong>　先画右上到左下的线。此刻还不能抹掉左上角的二，因为另一条 φ 也要找它。</li>
+<li><strong>再选 b 的来源</strong>　画出相反方向的线，两根线互相交叉，交点不表示运算，两端的数据各自传递。</li>
+<li><strong>两项一起生效</strong>　这一轮完成后两项才获得新身份。若再走一次回边，同样的办法就能恢复原状。</li>
+<li><strong>改成先覆盖 a</strong>　底下的做法第一句就把旧二擦掉了。再拿当前 a 赋给 b，读到的是刚送来的九。</li>
+</ol>
+</div>
+<h3>同时取值还排除了哪一种混搭</h3>
+<p>把 H 的两条 φ 画成两行，E、L 画成两列。E 那一列永远是 (0,0)，L 那一列是 (next,carry)。有两行、每行各有两种写法，是否就有四种可以进入本轮的组合？试着用主例里的第一轮结束时刻填写右列。刚做过加法，next 为 1，carry 为 3。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>新值</th>
+<th>从 E 来</th>
+<th>第一次从 L 回来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>i</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>s</td>
+<td>0</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<p>若独立给两行各选一列，可能拼出 (0,3) 或 (1,0)。第一种让第一项尚待处理时就有了它的贡献，下轮会再算一次。第二种跳过第一项的同时把它的贡献丢了。程序实际刚从哪个块过来只有一个答案，两行必须选同一列。即使编译器内部把两个名字分别处理，也得保持这种对应关系。</p>
+<p>这和第 29 章把两路加数分开合并而失去配对的例子可以做个对照。若分析只保存 i 与 s 各自可能取的整数，出现虚假的组合会妨碍证明。若生成的机器代码真的取了两列不相配的整数，就会改变运行结果。后面用不变式把「已经处理了几项」和「和里有哪些贡献」写在同一句话里，正是为了把这两行牢牢连在一起。</p>
+<h3>一个名字只有一次定义，装在里面的数也只读一次吗</h3>
+<p>用两根普通的、满足对齐要求的 int 指针做一个独立试验。前提是两次读取和一次写入都合法，p 指向初值为 3 的对象。依次执行 <code>int u = *p; *q = 9; int v = *p;</code>。让 q 指向另一个独立整数，得到 (u,v) 为 (3,3)。另一次让 q 等于 p，得到 (3,9)。两次执行里都没有修改指针变量 p。</p>
+<p>在 IR 里，两次 load 可以都写 <code>ptr %p</code>，它们产生的整数却有各自的结果名。查 <code>%p</code> 的唯一来源，只回答了本次去哪里读取。要证明第二次仍可沿用第一次的整数，还要排除中间对这个位置的修改。数组主例的「内容不变」给出了这类前提。若换成会修改数组的循环，还得追踪写入和访问的地址是否重叠。这条线索要到<a href="38.html">第 38 章</a>才接得上。</p>
 </section>
 <section id="s4" data-label="32.4 让 φ 跑五次"><h2>32.4 让 φ 跑五次</h2>
 <div class="table-wrap" tabindex="0"><table>
@@ -194,12 +404,69 @@ X:
 </tbody>
 </table></div>
 <p>对照表中的第二轮和第四轮，它们进入 T 时的 s 恰好相同。图中保留未走的虚线，方便比较 φ 收到的输入。</p>
-<p><button id="fig-46" class="plate" type="button" data-zoom aria-label="放大插图 · 令累计值 s 为 3。负数 −2 时直接从 T 进入 L，取 s。正数 5 时从 P 进入 L，取本轮相加后的 8。"><img width="880" height="514" src="assets/images/32-phi.svg" alt="令累计值 s 为 3。负数 −2 时直接从 T 进入 L，取 s。正数 5 时从 P 进入 L，取本轮相加后的 8。"><span><b>图 229</b>沿哪条边进 L，就用哪份输入<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-46" class="plate" type="button" data-zoom aria-label="放大插图 · 令累计值 s 为 3。负数 −2 时直接从 T 进入 L，取 s。正数 5 时从 P 进入 L，取本轮相加后的 8。"><img width="880" height="514" src="assets/images/32-phi.svg" alt="令累计值 s 为 3。负数 −2 时直接从 T 进入 L，取 s。正数 5 时从 P 进入 L，取本轮相加后的 8。"><span><b>图 236</b>沿哪条边进 L，就用哪份输入<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>第一列说明 i 有五次动态取值，但相同的 <code>%i = phi</code> 只占一个静态定义位置，这就是「静态」的含义。第三行没有执行 P。L 走 T 的入边读本轮 s，绝不能取上一次在 P 产生的 added。</p>
 <p>这个错误在上表里很隐蔽。第三行的 s 等于 3，第一行留下的 added 恰好也等于 3，只检查和就发现不了。把数组改成只有 −2 的一项。第一次进入 L 时仍要给出 carry，可这次根本没有执行过 P，哪里去找上一次的 added？照边上的标签读 s，就能直接从 H 取到初值 0。</p>
 <p>还可以做一次小证明。每次进入 H，设不变式为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>i</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">0\le i\le n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7955em;vertical-align:-0.136em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 且</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>s</mi><mo>=</mo><munder><mo>∑</mo><mrow><mn>0</mn><mo>≤</mo><mi>j</mi><mo>&lt;</mo><mi>i</mi></mrow></munder><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">[</mo><mi>j</mi><mo stretchy="false">]</mo><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">s=\sum_{0\le j\lt i}\max(a[j],0).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4638em;vertical-align:-1.4138em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">0</span><span class="mrel mtight">≤</span><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span><span class="mrel mtight">&lt;</span><span class="mord mathnormal mtight">i</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.4138em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mclose">]</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
 <p>E 第一次进入时是空和。若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>&lt;</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">i\lt n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6986em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>，两条进入 L 的边使 carry 分别等于 s 或 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>+</mo><mi>a</mi><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">s+a[i]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mopen">[</span><span class="mord mathnormal">i</span><span class="mclose">]</span></span></span></span>，合起来恰好补上第 i 项。next 使下标加一，故回到 H 时不变式继续成立。若测试失败，由上下界得 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">i=n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>，X 返回的就是全数组正数和。每次走回边都会使自然数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">n-i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> 严格减一，因此在给定条件下循环终止。</p>
+<h3>只用三项输入，找出两种接错的线</h3>
+<p>第一个错误仍然写合法的 φ。把 L 的第二个输入 <code>[ %added, %P ]</code> 改为 <code>[ %v, %P ]</code>。v 在 T 已经取得，T 支配 P，在 P 的出边使用它不会触犯结构规则。若数组里只有一个正数 3，旧 s 为零，取 v 和取 added 都是 3。再加一个负数放在 3 之前仍然试不出来。需要第一次出现「旧和已有正数，又遇到一个正数」的情形。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入为 3、−2、5</th>
+<th>进入本轮的 s</th>
+<th>v</th>
+<th>正确 carry</th>
+<th>错取 v 时的 carry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第零轮</td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>第一轮</td>
+<td>3</td>
+<td>−2</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>第二轮</td>
+<td>3</td>
+<td>5</td>
+<td>8</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一格才让两条轨迹分开。若只为尽快发现这个错误，拿两项 {1,1} 就够，答案从 2 变成 1。保留中间的负数还有别的目的。再造第二个错误，把 T 直达 L 的一栏从 s 换成常数零。第一轮读取 −2 后，原来的 3 会在这里丢掉，下一轮遇到 5 就只能返回 5。这两个错误在三项输入下返回值居然相同，最早出错的行却不同。想靠最终的 5 诊断是哪一处接错，证据并不够。补测 {1,1} 时第二种错误根本碰不到 T 直达 L 的边，就能把两者分开。</p>
+<div class="walk" id="walk-32-deep-diverge">
+<h3>都返回 5，错在同一轮吗</h3>
+<p>让 3、负二和 5 依次经过三份代码。每行写这一轮刚选出的 carry，列头标明改动的那条边。找每列第一次偏离左列的地方。</p>
+<p><button id="map-32-deep-diverge" class="plate" type="button" data-zoom aria-label="放大插图 · 都返回 5，错在同一轮吗"><img width="760" height="404" src="assets/images/32-walk-deep-diverge.svg" alt="都返回 5，错在同一轮吗"><span><b>图 237</b>都返回 5，错在同一轮吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="32-deep-diverge"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-32-deep-diverge">收起讲解</button></div><ol id="notes-32-deep-diverge">
+<li><strong>先走正数 3</strong>　从零开始时，v 与相加后的结果恰巧相同。另一个错误只改了从 T 来的一项，本轮没有使用。</li>
+<li><strong>走过负二</strong>　T 直达 L，要留下先前的三。最右边却把和清成了零，下一轮得从零开始。</li>
+<li><strong>最后遇见 5</strong>　中间一列原来还有三，却只把五带走。最右列从零加五，也带走五。左列正确算出八。</li>
+<li><strong>对照第一处不同</strong>　只看退出时的五分不清错误的起点。检查中间结果，便能定位各自出错的入边。</li>
+</ol>
+</div>
+<h3>用整数范围检查下标那条线</h3>
+<p>有些抄写错误不会出现在加法所在的 P。把眼光转到 i。假定 n 为 4，四字节对齐的数组起点在教学机器上记作 4096。第零轮的 i 在 <code>i32</code> 里是 0，补成 <code>i64</code> 仍为 0。第三轮的 i 是 3，换成较宽的整数仍是 3。地址计算里的 <code>i32</code> 另有一个作用，它告诉我们相邻元素的间距按一个这种类型算。在这台目标机上，每增加一个下标就前进四个字节。故第四次 load 从 4108 开始，所占最后一字节是 4111。</p>
+<p>为什么能在这里放心补零？先把例子缩到四位扩成八位。比特 0011 表示正数 3，前面补零得 00000011，仍是 3。若原来四位按有符号数解释，1111 表示负一，前面补零却成了 00001111，按八位有符号数解释就是 15。H 已经保证 i 从零开始，只有 i 小于非负的 n 才能到 T，所以在这里可以排除最高位为一的情形。对 a 里可能出现的负数 v，不能不加分辨沿用这个理由。</p>
+<p>再看步进。n 允许达到 32 位有符号整数的最大值。若最后一次进 L 时 i 已经是最大值，再加一就会出事。可进入 L 一定先从 H 的真边走到 T，因此这一轮的 i 至多是 n 减一，加一后仍不超过 n。P 的和也有一道类似的保护。只加入正项，任意前缀的和都不大于整个正数和，而整个和受本章前提限制。两处加法都在期望范围内，才能把按整数推导的老程序和这两条固定宽度的 add 放在一起比较。</p>
+<p>把 H 的 <code>slt</code> 单独改成 <code>sle</code>，形式依然合法。前四轮甚至看不出地址变化。第五次进 H 时 i 为 4，错误的比较还让它进 T，算出 4112，紧挨最后一个字节的后面。这里应当区分「得到尾后一格的位置」和「从那里取出一个整数」。前者本身并不会给我们再添一个数组元素，随后的 load 已没有可读性保证。若只把返回值当测试结果，一次运行恰巧没看到异常也不能替这次读开脱。</p>
+<p>还有个相反的错误。把 P 的 <code>add</code> 改成 <code>sub</code>，前提仍写着正数和有界，检查器也认得这条指令。第一项为 3 时，预期 carry 为 3，实得负三，产生分歧甚至早于第一次回到 H。若拿 3、−2、0、5 的表检查，先验算每轮入口，再核对取值和转向，最后比对 carry 与 next，就能把地址算错、分支选错和运算做错分开定位。</p>
+<h3>按执行次数清点工作</h3>
+<p>把正数的个数记作 p。每读一个元素，都会走一次 T，再走一次 L，其中恰有 p 次还要顺路去 P。H 还要做最后一次失败的比较。于是 H 的两条 φ 各被取值 n 加一次，L 的一条共 n 次，合计 <code>3n + 2</code> 次。四项主例有两项正数，共选择十四次，算术加法中给下标加一做四次，给和加上正数做两次。静态文件里写着三条 φ 和两条 add，这两个数字没有随 n 增长。</p>
+<p>若只计数组读取，恰为 n 次。每项前后做的操作数有一个与 n 无关的上界，加上固定的入口和退出动作，按逐条解释这段 IR 的模型，运行步数随 n 线性增长。手算时若保留整张轨迹，需要 n 加一行。只为得出答案，可以让上一轮纸条在交完 next、carry 后回收，所需额外的整数格数是常量。这里数 φ 的选择只是读懂 IR 的办法，不等于机器必定发射十四条独立复制指令。</p>
 <div id="demo" class="demo"></div></section><div class="trial practice workbench" id="phi-edge" role="group" aria-labelledby="phi-edge-heading" hidden>
   <h3 id="phi-edge-heading">走过哪条边，就拿哪份值</h3>
   <div class="bench-setup"></div>
@@ -222,6 +489,44 @@ X:
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mi>i</mi><mi>v</mi><mi>e</mi><mo stretchy="false">(</mo><mi>B</mi><mo>→</mo><mi>L</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo><mo>∖</mo><msub><mi>D</mi><mi>ϕ</mi></msub><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>∪</mo><msub><mi>U</mi><mi>ϕ</mi></msub><mo stretchy="false">(</mo><mi>B</mi><mo separator="true">,</mo><mi>L</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">Live(B\to L)=(A(L)\setminus D_\phi(L))\cup U_\phi(B,L).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">L</span><span class="mord mathnormal">i</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mord mathnormal">e</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">L</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mopen">(</span><span class="mord mathnormal">L</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∖</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">ϕ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">L</span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">ϕ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">L</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
 <p>试着把字母逐个代入。刚过 L 的 φ，仍需 carry、i、a、n。倒退到 φ 之前，先从名单里划去刚生成的 carry，剩 i、a、n。沿 T 这边退回去，补的是 s。换成沿 P 退回去，补的就是 added。这样会得到两张长度相同、内容只差一项的名单。<a href="44.html">第 44 章计算寄存器冲突</a>时，要让一条边上同时存在的不同值有地方可放，不能把两张名单里的所有成员都当作同时出现在同一条边上。</p>
 <p>原理是先撤销在 L 刚创建的所有结果，再补上沿本边才读取的输入。本例两条边都需 i、a、n 供后面步进及下一轮使用。T→L 另外需要 s，P→L 另外需要 added。下一章就用这种边上的区别安排机器复制。</p>
+<h3>再退一段，沿 H 的两条入边分账</h3>
+<p>若已经会算 L，试着盖住 H 两条 φ 的右侧，只根据后面的指令推断在刚过它们时谁还需要保留。比较读 i 和 n，可能的 T 读 a 和 i，P 或 L 要旧 s，退出的 X 也要 s。列出 {a,n,i,s}。此时若把 H 的两个结果删掉，就只剩 {a,n}。揭开右侧，沿 E 这边要给两个初值零，不占用前面定义的值名。沿 L 这边要给 next 和 carry，两项都必须补回。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>逆推到的位置</th>
+<th>活跃的值名</th>
+<th>哪一步造成差别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H 刚过所有 φ</td>
+<td>a、n、i、s</td>
+<td>要比较、访问或返回</td>
+</tr>
+<tr>
+<td>E→H</td>
+<td>a、n</td>
+<td>i 与 s 的输入都是常数</td>
+</tr>
+<tr>
+<td>L→H</td>
+<td>a、n、next、carry</td>
+<td>两个输入都来自 L</td>
+</tr>
+<tr>
+<td>L 中计算 next 之前</td>
+<td>a、n、i、carry</td>
+<td>删 next，添右侧 i</td>
+</tr>
+</tbody>
+</table></div>
+<p>这样恰好接上了前面 A(L) 的四项。这里没有把刚才猜出的名单当成一个孤立的起点。沿着一圈把需求接回来，可以查有没有一个值在交接途中无缘无故消失。若再把 H 这一行的假边单独拉出来，H→X 只需 s，这条边上并没有接着访问数组的要求。</p>
+<p>再仔细看 T。进入 P 之前需要 a、n、i、s 以及给加法用的 v，直达 L 的边则少 v。把两边合并放在分支尚未决定的时刻，v 的需求又会回来。分支本身还会读取 <code>%pos</code>。这个例子说明同一句「T 末尾」也可能指比较以后、跳转以前或已经选定某条跳转边以后。数寄存器之前，在指令之间画出要观察的位置，往往能少争论一个名字。</p>
+<h3>局部成对核查能保证到哪一步</h3>
+<p>设一个块有 h 条 φ，且有 d 条来自不同前驱的入边。在本章这样的简单图里，每条 φ 都要给出 d 份来源。一张表有 hd 个输入格，逐格看一遍就得做 hd 次核对。给前驱预先编号，每行扫描时在相应编号旁打勾，已经勾过又遇见一次就说明标签重复。最后还要查是否有空格。同一行里常数重复出现完全允许，要检查的是前驱身份。若控制图允许同一前驱有多条边进来，LLVM 对重复前驱的输入另有一致性要求，不能仅靠上面这一张简单图的勾选表。</p>
+<p>填对列后还要核对每格的值类型与可用性。第 30 章的支配树可帮忙查给定定义是否覆盖到所需的前驱末端。同块时仍要对指令次序作检查。再把每个使用都走一遍，包含没有写进 φ 的普通操作数。最后把旧程序里的动作和新程序的边并排对齐，试着找一条走过相同分支却得到不同数的执行。上面反接 4 与 9 的程序只有这最后一步会暴露问题。</p>
 <h3>动手验证　让 LLVM 18.1.8 读同一段文字</h3>
 <p>在仓库根目录执行。默认只用 Python 重算本篇部分表格和反例。若已有 LLVM 18.1.8 的 opt，可单独加 <code>--opt</code>。再加 <code>--clang</code> 时还需要可用的宿主编译和链接环境。脚本直接从本章代码围栏中读取函数，临时文件会在运行结束后清理。</p>
 <div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>python3 llvm/fusion/scripts/check_analysis.py
@@ -240,7 +545,7 @@ opt -passes=<span class="hljs-string">&#x27;loop-simplify,lcssa,verify&#x27;</sp
 <div class="walk" id="walk-32-5">
 <h3>把 L 的需求退回两条不同的边</h3>
 <p>在刚执行完 φ 的地方停下，把还会使用的名字列出来。沿图向回走，先去掉在这里才产生的名字。再看从 T 来和从 P 来，各要把哪一个输入补进名单。</p>
-<p><button id="map-32-5" class="plate" type="button" data-zoom aria-label="放大插图 · 把 L 的需求退回两条不同的边"><img width="760" height="404" src="assets/images/32-walk-5.svg" alt="把 L 的需求退回两条不同的边"><span><b>图 230</b>把 L 的需求退回两条不同的边<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-32-5" class="plate" type="button" data-zoom aria-label="放大插图 · 把 L 的需求退回两条不同的边"><img width="760" height="404" src="assets/images/32-walk-5.svg" alt="把 L 的需求退回两条不同的边"><span><b>图 238</b>把 L 的需求退回两条不同的边<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="32-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-32-5">收起讲解</button></div><ol id="notes-32-5">
 <li><strong>从 φ 后面倒推</strong>　下标还要步进，数组和长度留给后续迭代，刚得到的和还要带回循环头。这四份值都不能在这里丢弃。</li>
 <li><strong>撤销本地定义</strong>　跨过 φ 往回走，carry 在到达之前还没有产生，因此先拿掉它。三个共同的名字仍然需要保留。</li>
@@ -254,6 +559,13 @@ opt -passes=<span class="hljs-string">&#x27;loop-simplify,lcssa,verify&#x27;</sp
 <li><strong>基础</strong>　n 为 0 时执行几条 φ？有没有计算数组地址？</li>
 <li><strong>演算</strong>　把输入改为 <code>{-4,7,-1}</code>，记录每次进入 H 的 (i,s)。若把 L 的 φ 无条件换为 s 会怎样？</li>
 <li><strong>分析</strong>　能否将 T 的 load 移到 H 的两条 φ 之后、比较之前？用不变式反驳或证明。</li>
+<li><strong>读数</strong>　在第 32.1 节四行直线代码后加一道观察，若返回改为 <code>x+x+y</code>，x1 和 x2 各有几次使用？按操作数位置计。</li>
+<li><strong>核查</strong>　把 pick 的两对输入写成 <code>[ 9, %No ], [ 4, %Yes ]</code>，再把两个标签都写成 No。两次修改分别会怎样？</li>
+<li><strong>修复</strong>　在缺少支配的例子里，计划让 Yes 选用计算得到的 four，No 仍提供 9。给出不搬动加法的改法，分别沿两路验证。</li>
+<li><strong>同时赋值</strong>　三条 φ 的初值分别为 1、2、3，回边列依次填旧 b、旧 c、旧 a。回边走两次后 (a,b,c) 是多少？按书写次序原地覆盖的第一处错误在哪儿？</li>
+<li><strong>计数</strong>　n 为 6，其中四项为正。原始六块 IR 里，H 的比较、T 的比较、P 的加法、全部 φ 选择各做几次？若数组全为零，改变哪几项？</li>
+<li><strong>边上使用</strong>　假设 L 到 H 的 s 输入改成常数 0，其余指令全保留。H 两条入边上各少了哪个名字？该程序还能正确返回正数和吗？</li>
+<li><strong>找测试</strong>　让 L 从 T 进来时错误地选 0，或从 P 进来时错误地选 v。给出两组各有两个元素的测试，使两个版本各自在其中一组暴露且在另一组通过。列出正确结果。</li>
 </ol>
 <details>
 <summary>参考答案</summary>
@@ -261,6 +573,13 @@ opt -passes=<span class="hljs-string">&#x27;loop-simplify,lcssa,verify&#x27;</sp
 <li>H 的两条 φ 各执行一次，都取 E 的输入。测试直接转 X，T 中的地址计算和 load 都不执行。</li>
 <li>依次为 (0,0)、(1,0)、(2,7)、(3,7)。若始终选 s，正数路径上的 added 不再流入下轮，因此返回 0。</li>
 <li>H 入口只保证 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">i\le n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7955em;vertical-align:-0.136em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>，在最后一次入口恰好 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">i=n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>。此时不能读取下标 n。即使只考虑 n 为零、指针为空的合法调用，也足以否定这次移动。</li>
+<li>x1 仍在第二行被用两次，在第三行被用一次，合计三次。最后的两个 x 都在第二次赋值之后，使用 x2 两次，另有 y1 一次。即使一条机器指令能把某些操作数合在一起，手上这份表达式的出现位置仍是这些。</li>
+<li>第一次把整对一起移动，查 Yes 仍是 4，查 No 仍是 9，返回值分别为 5 和 10。第二次 Yes 无项可选，No 却有两个互相矛盾的项。这张图中每个前驱只送来一条边，形式已不合法，不应继续预测运行值。</li>
+<li>写 <code>%x = phi i32 [ %four, %Yes ], [ 9, %No ]</code>。真路先在 Yes 算出 3 加 1，再沿该块的出边取 4，返回 5。假路不执行加法定义，只用常数 9，返回 10。four 无须在 No 出边可用，也无须支配整个 Join。</li>
+<li>第一次用 (1,2,3) 取出 (2,3,1)，第二次用它取出 (3,1,2)。若原地顺写，第一次 a 改为 2、b 改为 3 都还对，轮到 c 却把已改写的 a 读成 2，得到 (2,3,2)。先存好旧 a 就能让最后一次赋值读到 1。</li>
+<li>H 包含最后一次失败，共七次。T 每项一次共六次，P 只收正数共四次。全部 φ 有两条各取七次加一条取六次，合计二十次。全零只把题中 P 的加法减到零次，经过 L 的总次数不变，只是来自哪条边发生了变化。</li>
+<li>E→H 仍只要 a、n，L→H 原有四项，改后只要 a、n、next，少了 carry。保留的 L 的 φ 仍有自己的输入，不能跳过这条指令直接删掉它们。改后的 H 每轮都拿 0，输入 {7} 在 P 明明算出了 7，最后 H 却把 0 送去返回。</li>
+<li>{1,0} 应返回 1。错选零的版本第二轮从 T 进 L，清掉了先前的 1，返回 0。错选 v 的版本只在第一轮从 P 来，那时 v 恰等于新和，能通过。{1,1} 应返回 2，全程经过 P，错选零的那一栏从未用到，错选 v 的版本第二轮却只带走 1。</li>
 </ol>
 </details>
 <p><strong>对读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC19%E7%AB%A0-%E9%9D%99%E6%80%81%E5%8D%95%E8%B5%8B%E5%80%BC%E5%BD%A2%E5%BC%8F.md">虎书 19.1、19.6</a>讨论定义支配和边上活跃性，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch6.md">龙书 6.2</a>从三地址表示引入 SSA，<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch2.md">CodeGen 2.3</a>区分机器表示与 IR。用<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/scripts/check_analysis.py">本篇检查程序</a>可提取上面的函数与 C 版本作输入对照。</p>

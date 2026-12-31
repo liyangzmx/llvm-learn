@@ -269,15 +269,27 @@
 | [30](05-program-analysis/30.md) | [半支配者可以被绕开](assets/30-semi.svg) | 半支配定义允许一条从 1 到 4 的直达边。另一条从 0 经 5、3 到 4 的路径绕开 1，因此 4 的直接支配者是 0。 |
 | [30](05-program-analysis/30.md) | [换了发现号，再查同一条路径](assets/30-walk-deep-numbers.svg) | 先访块 1，发现号为 0、1、4。检查旧路径，1 小于 4，不合格。改成先访块 5，发现号为 0、4、3。复查内部点，4 大于 3，合格。对照两张表，半支配者由 1 变 0。 |
 | [30](05-program-analysis/30.md) | [两处返回如何共用一个根](assets/30-walk-deep-exit.svg) | 两条返回各自结束，R 与 S 都没有后继。接到虚拟出口，X 只认自己。处理两个返回，R 得 RX，S 得 SX。向前追到 C，C 得 CSX。合并两条去路，B 得 BX。 |
+| [31](05-program-analysis/31.md) | [用进入和离开的号码问一次支配](assets/31-walk-deep-stamp.svg) | 先画入口，E 从 1 延伸到 12。进入测试，H 从 2 到 11。先看取数，T 从 3 到 8。比较兄弟，P 与 L 的号码段分开。回头查 H，H 包住 L。 |
 | [31](05-program-analysis/31.md) | [逆向寻找循环时，不能越过头块](assets/31-natural.svg) | 从 L 回溯，把 T 和 P 都纳入集合。预先标记的 H 不会再次压栈，防止错误加入初始化块 E。 |
 | [31](05-program-analysis/31.md) | [准备工作放在哪里才只做一次](assets/31-walk-2.svg) | 从外面进来，E、H、T 计数为 1、0、0。走过第一轮，H → T → P → L。第二轮跳过 P，H → T → L。循环最后还要测一次，H → X，计数 1、3、2。换成空数组，E → H → X，计数 1、1、0。 |
+| [31](05-program-analysis/31.md) | [一行做完后，哪条箭头会再用一次](assets/31-walk-deep-rows.svg) | 开始第一行，Q 把列号置零。读完三项，D 回 I 三次。离开第一行，I 已检查四次。读完第二行，Q 共做了两次。外层也要退出，O 共检查三次。 |
+| [31](05-program-analysis/31.md) | [复制 A，把来自外部的一次留在圈外](assets/31-walk-deep-split.svg) | 按来源拆出两块，A₁ 与 A₂ 都递增。接外部两路，都能到达 B。接内部去路，B 通过才到 A₂。接成回边，从 A₂ 返回 B。遇零可离开，从 B 去 X。 |
 | [31](05-program-analysis/31.md) | [有环却找不到统一入口](assets/31-walk-3.svg) | 先画内部的环，A → B → A。接上入口和出口，E 可直达 A 或 B。检查 B 到 A，E → B 绕开了 A。再检查 A 到 B，E → A 绕开了 B。看清两个入口，A、B 互达，没有回边。 |
+| [31](05-program-analysis/31.md) | [让零次路径绕开专用出口](assets/31-walk-deep-landing.svg) | 入口先试长度，零次可以直接去 6。进入循环，4 只去 8。回边落在自己，8 再到 8。插入专用出口，8 先去 Y。送到共同返回，在 6 选 0 或 8。 |
 | [32](05-program-analysis/32.md) | [先连右边的旧名字，再登记新名字](assets/32-walk-1.svg) | 标出输入，a = 4。第一次写 x，x1 = 4 + 1 = 5。同一份 x 用两次，y1 = 5 + 5 = 10。第二次写 x，x2 = 5 + 2 = 7。沿两条线返回，7 + 10 = 17。 |
+| [32](05-program-analysis/32.md) | [沿 x1 出发，三个位置都要找到](assets/32-walk-deep-uses.svg) | 给 x1 登记定义，从 a 加一得到 5。看第二行的左边，找到第一处使用。再看右边，第二处也要 x1。移到第三行，第三处仍读 x1。核对最后的加数，返回要 x2 和 y1。 |
+| [32](05-program-analysis/32.md) | [两份程序都通过，真路却给了两个值](assets/32-walk-deep-swap.svg) | 从原件的 Yes 进入，4 加一得到 5。再试原件的 No，9 加一得到 10。只交换常数，真路从 5 变 10。补查交换后的假路，假路从 10 变 5。让 No 去找 four，缺少支配，检查失败。 |
+| [32](05-program-analysis/32.md) | [同时取好旧值，交换才不会丢数](assets/32-walk-deep-simultaneous.svg) | 沿 E 初始化，a 是 2，b 是 9。沿 L 选 a 的来源，要从旧 b 拿 9。再选 b 的来源，要从旧 a 拿 2。两项一起生效，新值为 9 和 2。改成先覆盖 a，顺序执行得到两个 9。 |
 | [32](05-program-analysis/32.md) | [沿哪条边进 L，就用哪份输入](assets/32-phi.svg) | 令累计值 s 为 3。负数 −2 时直接从 T 进入 L，取 s。正数 5 时从 P 进入 L，取本轮相加后的 8。 |
+| [32](05-program-analysis/32.md) | [都返回 5，错在同一轮吗](assets/32-walk-deep-diverge.svg) | 先走正数 3，三列都取到 3。走过负二，错选 0 的一列先偏离。最后遇见 5，错取 v 的一列也偏离。对照第一处不同，一次在第二行，一次在第三行。 |
 | [32](05-program-analysis/32.md) | [把 L 的需求退回两条不同的边](assets/32-walk-5.svg) | 从 φ 后面倒推，要用 i、a、n、carry。撤销本地定义，共同需求 i、a、n。沿 T 的入边退，T → L 还要 s。沿 P 的入边退，P → L 还要 added。对照两份名单，两条边各需 4 份值。 |
+| [33](05-program-analysis/33.md) | [拿着 H 沿哪条链往上走](assets/33-walk-deep-climb.svg) | 先处理 L，从 T 出发无需登记。换前驱 P，给 P 记 L。改处理 H，从 L 开始记 H。爬到 T，给 T 也记 H。爬到 H，给 H 自己记 H。 |
 | [33](05-program-analysis/33.md) | [新放入的 φ 也是一个定义](assets/33-frontier.svg) | 从 P 的 sum 定义走到边界 L，在这里引入 carry。L 作为新的定义点再引出 H 的 s，H 的边界回到自身，不重复插入。 |
+| [33](05-program-analysis/33.md) | [同一处汇合，换一行就要补回 φ](assets/33-walk-deep-prune.svg) | 左右各交一个数，B 交 1，C 交 2。先试直接写，D 中写 x 为 8。查旧值有没有读者，两路都返回 8。再试先读后写，D 中写 x 为 x 加 8。补一条合并，两路分别返回 9、10。 |
 | [33](05-program-analysis/33.md) | [一边改名，一边填四个空格](assets/33-walk-3.svg) | 离开 E，E → H 交出 0。经过 H 和 T，T → L 交出 s。进入 P，P → L 交出 added。退出 P，栈顶恢复为 s。经过 L 回填 H，L → H 交出 carry。 |
+| [33](05-program-analysis/33.md) | [先去 L，等访问 P 再补最后一格](assets/33-walk-deep-late.svg) | 处理 T，L 从 T 接到 s。进入兄弟 L，回边已经能填 carry。退出 L，恢复 s，回边记录保留。进入 P，加法仍然使用 s。处理 P 的出边，L 从 P 接到 added。 |
 | [33](05-program-analysis/33.md) | [把复制放到它所属的控制边](assets/33-critical.svg) | T 有两个后继，L 有两个前驱。拆开 T 到 L 的临界边，新增 Q，仅在这条边上执行从 s 到 carry 的复制。 |
+| [33](05-program-analysis/33.md) | [两处都要读 s，何时才能覆盖它](assets/33-walk-deep-transfer.svg) | 读任务，s 的旧值要用两次。先写 v，v 收到 7。另存旧 r，t 收到 4。让 r 收 s，r 收到 7。让 s 收 u，s 收到 9。让 u 收 t，u 收到保存的 4。 |
 | [33](05-program-analysis/33.md) | [把寄存器里的 3 和 8 对调](assets/33-walk-5.svg) | 摆好两个旧值，r1 = 3，r2 = 8。直接覆盖会怎样，先写 r1，得到 8、8。重来，先保存三，临时量 ← r1。把八交给 r1，r1 ← r2。把三交给 r2，r2 ← 临时量。 |
 
 ### 第六篇　让程序运行得更快

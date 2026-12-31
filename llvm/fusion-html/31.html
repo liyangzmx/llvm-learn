@@ -29,7 +29,7 @@
     <div class="chapter-head"><a href="index.html#p5"><i data-i="back" aria-hidden="true"></i>第五篇　编译器如何分析程序</a>
     <h1><span>第 31 章</span>回边、自然循环与循环结构</h1>
     <p>一条回边如何界定一个自然循环？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"31-2","title":"准备工作放在哪里才只做一次","steps":[["从外面进来","E、H、T 计数为 1、0、0","每次调用从 E 开始。它只在进入循环之前出现，后面的回边指向 H，因此往后再走几轮也不会重做 E。"],["走过第一轮","H → T → P → L","下标零通过 H，T 读到正数，经过 P 和 L。现在测试和读取都发生过一次，三个位置的次数暂时相同。"],["第二轮跳过 P","H → T → L","下标一再次通过测试，负二没有进入 P，仍然需要一次读取和一次步进。H 和 T 都要再添一笔。"],["循环最后还要测一次","H → X，计数 1、3、2","下标已经等于长度，第三次测试失败。H 比 T 多执行一次，最后这次测试没有对应的读取。"],["换成空数组","E → H → X，计数 1、1、0","空数组也会走过 E 和第一次测试。若只允许在循环体确实执行时准备一次，还要额外检查循环是否非空。"]],"frames":[[["text",155,23,"E",18],["text",243,23,"H",18],["text",331,23,"T",18],["text",59,62,"进入",16],["box",155,62,74,40,"1",true,19],["box",243,62,74,40,"0",false,19],["box",331,62,74,40,"0",false,19]],[["text",155,23,"E",18],["text",243,23,"H",18],["text",331,23,"T",18],["text",59,62,"进入",16],["box",155,62,74,40,"1",false,19],["box",243,62,74,40,"0",false,19],["box",331,62,74,40,"0",false,19],["text",59,116,"读到 3",16],["box",155,116,74,40,"1",false,19],["box",243,116,74,40,"1",true,19],["box",331,116,74,40,"1",true,19]],[["text",155,23,"E",18],["text",243,23,"H",18],["text",331,23,"T",18],["text",59,62,"进入",16],["box",155,62,74,40,"1",false,19],["box",243,62,74,40,"0",false,19],["box",331,62,74,40,"0",false,19],["text",59,116,"读到 3",16],["box",155,116,74,40,"1",false,19],["box",243,116,74,40,"1",false,19],["box",331,116,74,40,"1",false,19],["text",59,170,"读到 −2",16],["box",155,170,74,40,"1",false,19],["box",243,170,74,40,"2",true,19],["box",331,170,74,40,"2",true,19]],[["text",155,23,"E",18],["text",243,23,"H",18],["text",331,23,"T",18],["text",59,62,"进入",16],["box",155,62,74,40,"1",false,19],["box",243,62,74,40,"0",false,19],["box",331,62,74,40,"0",false,19],["text",59,116,"读到 3",16],["box",155,116,74,40,"1",false,19],["box",243,116,74,40,"1",false,19],["box",331,116,74,40,"1",false,19],["text",59,170,"读到 −2",16],["box",155,170,74,40,"1",false,19],["box",243,170,74,40,"2",false,19],["box",331,170,74,40,"2",false,19],["text",59,224,"退出",16],["box",155,224,74,40,"1",false,19],["box",243,224,74,40,"3",true,19],["box",331,224,74,40,"2",false,19]],[["text",155,23,"E",18],["text",243,23,"H",18],["text",331,23,"T",18],["text",59,62,"进入",16],["box",155,62,74,40,"1",false,19],["box",243,62,74,40,"0",false,19],["box",331,62,74,40,"0",false,19],["text",59,116,"读到 3",16],["box",155,116,74,40,"1",false,19],["box",243,116,74,40,"1",false,19],["box",331,116,74,40,"1",false,19],["text",59,170,"读到 −2",16],["box",155,170,74,40,"1",false,19],["box",243,170,74,40,"2",false,19],["box",331,170,74,40,"2",false,19],["text",59,224,"退出",16],["box",155,224,74,40,"1",false,19],["box",243,224,74,40,"3",false,19],["box",331,224,74,40,"2",false,19],["text",59,306,"空数组",16],["box",155,306,74,40,"1",true,19],["box",243,306,74,40,"1",true,19],["box",331,306,74,40,"0",true,19],["line",17,251,383,251,false,true],["text",200,267,"重新清零，从头再走",15,"teal"]]]},{"id":"31-3","title":"有环却找不到统一入口","steps":[["先画内部的环","A → B → A","从 A 可以到 B，从 B 也能回到 A，两点互相可达。现在还没有检查外面能从几个地方进入。"],["接上入口和出口","E 可直达 A 或 B","从入口有两个选择。若直达 B，就能沿着出口边去 X，整段路程可以完全跳过 A。"],["检查 B 到 A","E → B 绕开了 A","要把 B 到 A 认作自然循环的回边，终点 A 必须支配起点 B。入口直达 B 的这条边推翻了它。"],["再检查 A 到 B","E → A 绕开了 B","把起点和终点互换，入口又能直接到 A。终点 B 不支配 A，另一条内部边也不符合要求。"],["看清两个入口","A、B 互达，没有回边","两条内部边确实围成环。因为入口能从两个方向进入，没有任何一个内部节点是另一个节点的必经点。"]],"frames":[[["dot",75,151,26,"A",true],["dot",325,151,26,"B",true],["path","M101 142 H299",false],["path","M299 160 H101",false],["text",200,117,"A 到 B",15,"ink"],["text",200,185,"B 到 A",15,"ink"]],[["dot",200,42,26,"E",true],["arrow",180,60,96,129,false],["arrow",220,60,304,129,false],["arrow",325,178,325,254],["dot",325,281,26,"X",false,true],["dot",75,151,26,"A",false],["dot",325,151,26,"B",false],["path","M101 142 H299",false],["path","M299 160 H101",false],["text",200,117,"A 到 B",15,"ink"],["text",200,185,"B 到 A",15,"ink"]],[["dot",200,42,26,"E",false],["arrow",180,60,96,129,false],["arrow",220,60,304,129,true],["arrow",325,178,325,254],["dot",325,281,26,"X",false,true],["dot",75,151,26,"A",false],["dot",325,151,26,"B",false],["path","M101 142 H299",false],["path","M299 160 H101",true],["text",200,117,"A 到 B",15,"ink"],["text",200,185,"B 到 A",15,"accent"],["text",144,252,"E → B 不必经过 A",16,"teal"]],[["dot",200,42,26,"E",false],["arrow",180,60,96,129,true],["arrow",220,60,304,129,false],["arrow",325,178,325,254],["dot",325,281,26,"X",false,true],["dot",75,151,26,"A",false],["dot",325,151,26,"B",false],["path","M101 142 H299",true],["path","M299 160 H101",false],["text",200,117,"A 到 B",15,"accent"],["text",200,185,"B 到 A",15,"ink"],["text",144,252,"E → B 不必经过 A",16,"teal"],["text",144,292,"E → A 不必经过 B",16,"teal"]],[["dot",200,42,26,"E",false],["arrow",180,60,96,129,true],["arrow",220,60,304,129,true],["arrow",325,178,325,254],["dot",325,281,26,"X",false,true],["dot",75,151,26,"A",false],["dot",325,151,26,"B",false],["path","M101 142 H299",false],["path","M299 160 H101",false],["text",200,117,"A 到 B",15,"ink"],["text",200,185,"B 到 A",15,"ink"],["text",144,252,"E → B 不必经过 A",16,"teal"],["text",144,292,"E → A 不必经过 B",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-31-2"><i data-i="list" aria-hidden="true"></i>准备工作放在哪里才只做一次</a><a href="#walk-31-3"><i data-i="list" aria-hidden="true"></i>有环却找不到统一入口</a></details>
+    <script id="walk-data" type="application/json">[{"id":"31-deep-stamp","title":"用进入和离开的号码问一次支配","steps":[["先画入口","E 从 1 延伸到 12","从 E 开始，也在看完全部后代之后才离开 E。后面所有子树都应落在这两个数之间。"],["进入测试","H 从 2 到 11","入口只有 H 这一个孩子。它和它的所有后代都要在第十一声之前看完。"],["先看取数","T 从 3 到 8","H 的第一个孩子 T 看完才去 X。T 与 X 各有自己的时段，互相都没有包含。"],["比较兄弟","P 与 L 的号码段分开","P 在第四、五声看完，L 要到第六声才进去。L 不能支配 P，故 P 去 L 不符合回边条件。"],["回头查 H","H 包住 L","L 的两个号码都在 H 的两端之间。H 支配 L，原图中的 L 到 H 可以当作回边。"]],"frames":[[["text",22,35,"E",17,"accent"],["line",75,35,361,35,true],["line",75,28,75,42,true],["line",361,28,361,42,true],["text",59,35,1,15,"accent"],["text",377,35,12,15,"accent"]],[["text",22,35,"E",17,"ink"],["line",75,35,361,35,false],["line",75,28,75,42,false],["line",361,28,361,42,false],["text",59,35,1,15,"ink"],["text",377,35,12,15,"ink"],["text",22,83,"H",17,"accent"],["line",101,83,335,83,true],["line",101,76,101,90,true],["line",335,76,335,90,true],["text",85,83,2,15,"accent"],["text",351,83,11,15,"accent"]],[["text",22,35,"E",17,"ink"],["line",75,35,361,35,false],["line",75,28,75,42,false],["line",361,28,361,42,false],["text",59,35,1,15,"ink"],["text",377,35,12,15,"ink"],["text",22,83,"H",17,"ink"],["line",101,83,335,83,false],["line",101,76,101,90,false],["line",335,76,335,90,false],["text",85,83,2,15,"ink"],["text",351,83,11,15,"ink"],["text",22,131,"T",17,"accent"],["line",127,131,257,131,true],["line",127,124,127,138,true],["line",257,124,257,138,true],["text",111,131,3,15,"accent"],["text",273,131,8,15,"accent"],["text",22,275,"X",17,"accent"],["line",283,275,309,275,true],["line",283,268,283,282,true],["line",309,268,309,282,true],["text",267,275,9,15,"accent"],["text",325,275,10,15,"accent"]],[["text",22,35,"E",17,"ink"],["line",75,35,361,35,false],["line",75,28,75,42,false],["line",361,28,361,42,false],["text",59,35,1,15,"ink"],["text",377,35,12,15,"ink"],["text",22,83,"H",17,"ink"],["line",101,83,335,83,false],["line",101,76,101,90,false],["line",335,76,335,90,false],["text",85,83,2,15,"ink"],["text",351,83,11,15,"ink"],["text",22,131,"T",17,"ink"],["line",127,131,257,131,false],["line",127,124,127,138,false],["line",257,124,257,138,false],["text",111,131,3,15,"ink"],["text",273,131,8,15,"ink"],["text",22,179,"P",17,"accent"],["line",153,179,179,179,true],["line",153,172,153,186,true],["line",179,172,179,186,true],["text",137,179,4,15,"accent"],["text",195,179,5,15,"accent"],["text",22,227,"L",17,"accent"],["line",205,227,231,227,true],["line",205,220,205,234,true],["line",231,220,231,234,true],["text",189,227,6,15,"accent"],["text",247,227,7,15,"accent"],["text",22,275,"X",17,"ink"],["line",283,275,309,275,false],["line",283,268,283,282,false],["line",309,268,309,282,false],["text",267,275,9,15,"ink"],["text",325,275,10,15,"ink"]],[["text",22,35,"E",17,"ink"],["line",75,35,361,35,false],["line",75,28,75,42,false],["line",361,28,361,42,false],["text",59,35,1,15,"ink"],["text",377,35,12,15,"ink"],["text",22,83,"H",17,"accent"],["line",101,83,335,83,true],["line",101,76,101,90,true],["line",335,76,335,90,true],["text",85,83,2,15,"accent"],["text",351,83,11,15,"accent"],["text",22,131,"T",17,"ink"],["line",127,131,257,131,false],["line",127,124,127,138,false],["line",257,124,257,138,false],["text",111,131,3,15,"ink"],["text",273,131,8,15,"ink"],["text",22,179,"P",17,"ink"],["line",153,179,179,179,false],["line",153,172,153,186,false],["line",179,172,179,186,false],["text",137,179,4,15,"ink"],["text",195,179,5,15,"ink"],["text",22,227,"L",17,"accent"],["line",205,227,231,227,true],["line",205,220,205,234,true],["line",231,220,231,234,true],["text",189,227,6,15,"accent"],["text",247,227,7,15,"accent"],["text",22,275,"X",17,"ink"],["line",283,275,309,275,false],["line",283,268,283,282,false],["line",309,268,309,282,false],["text",267,275,9,15,"ink"],["text",325,275,10,15,"ink"],["text",200,312,"2 ≤ 6，7 ≤ 11",17,"accent"]]]},{"id":"31-2","title":"准备工作放在哪里才只做一次","steps":[["从外面进来","E、H、T 计数为 1、0、0","每次调用从 E 开始。它只在进入循环之前出现，后面的回边指向 H，因此往后再走几轮也不会重做 E。"],["走过第一轮","H → T → P → L","下标零通过 H，T 读到正数，经过 P 和 L。现在测试和读取都发生过一次，三个位置的次数暂时相同。"],["第二轮跳过 P","H → T → L","下标一再次通过测试，负二没有进入 P，仍然需要一次读取和一次步进。H 和 T 都要再添一笔。"],["循环最后还要测一次","H → X，计数 1、3、2","下标已经等于长度，第三次测试失败。H 比 T 多执行一次，最后这次测试没有对应的读取。"],["换成空数组","E → H → X，计数 1、1、0","空数组也会走过 E 和第一次测试。若只允许在循环体确实执行时准备一次，还要额外检查循环是否非空。"]],"frames":[[["text",155,23,"E",18],["text",243,23,"H",18],["text",331,23,"T",18],["text",59,62,"进入",16],["box",155,62,74,40,"1",true,19],["box",243,62,74,40,"0",false,19],["box",331,62,74,40,"0",false,19]],[["text",155,23,"E",18],["text",243,23,"H",18],["text",331,23,"T",18],["text",59,62,"进入",16],["box",155,62,74,40,"1",false,19],["box",243,62,74,40,"0",false,19],["box",331,62,74,40,"0",false,19],["text",59,116,"读到 3",16],["box",155,116,74,40,"1",false,19],["box",243,116,74,40,"1",true,19],["box",331,116,74,40,"1",true,19]],[["text",155,23,"E",18],["text",243,23,"H",18],["text",331,23,"T",18],["text",59,62,"进入",16],["box",155,62,74,40,"1",false,19],["box",243,62,74,40,"0",false,19],["box",331,62,74,40,"0",false,19],["text",59,116,"读到 3",16],["box",155,116,74,40,"1",false,19],["box",243,116,74,40,"1",false,19],["box",331,116,74,40,"1",false,19],["text",59,170,"读到 −2",16],["box",155,170,74,40,"1",false,19],["box",243,170,74,40,"2",true,19],["box",331,170,74,40,"2",true,19]],[["text",155,23,"E",18],["text",243,23,"H",18],["text",331,23,"T",18],["text",59,62,"进入",16],["box",155,62,74,40,"1",false,19],["box",243,62,74,40,"0",false,19],["box",331,62,74,40,"0",false,19],["text",59,116,"读到 3",16],["box",155,116,74,40,"1",false,19],["box",243,116,74,40,"1",false,19],["box",331,116,74,40,"1",false,19],["text",59,170,"读到 −2",16],["box",155,170,74,40,"1",false,19],["box",243,170,74,40,"2",false,19],["box",331,170,74,40,"2",false,19],["text",59,224,"退出",16],["box",155,224,74,40,"1",false,19],["box",243,224,74,40,"3",true,19],["box",331,224,74,40,"2",false,19]],[["text",155,23,"E",18],["text",243,23,"H",18],["text",331,23,"T",18],["text",59,62,"进入",16],["box",155,62,74,40,"1",false,19],["box",243,62,74,40,"0",false,19],["box",331,62,74,40,"0",false,19],["text",59,116,"读到 3",16],["box",155,116,74,40,"1",false,19],["box",243,116,74,40,"1",false,19],["box",331,116,74,40,"1",false,19],["text",59,170,"读到 −2",16],["box",155,170,74,40,"1",false,19],["box",243,170,74,40,"2",false,19],["box",331,170,74,40,"2",false,19],["text",59,224,"退出",16],["box",155,224,74,40,"1",false,19],["box",243,224,74,40,"3",false,19],["box",331,224,74,40,"2",false,19],["text",59,306,"空数组",16],["box",155,306,74,40,"1",true,19],["box",243,306,74,40,"1",true,19],["box",331,306,74,40,"0",true,19],["line",17,251,383,251,false,true],["text",200,267,"重新清零，从头再走",15,"teal"]]]},{"id":"31-deep-rows","title":"一行做完后，哪条箭头会再用一次","steps":[["开始第一行","Q 把列号置零","从外层头 O 通过第一次检查，再到 Q。内层头 I 尚未开始检查任何一列。"],["读完三项","D 回 I 三次","每次过 I 就在 D 读一项，再走左侧回边。刚做完第三次步进，下一步要问还有列吗。"],["离开第一行","I 已检查四次","第四次测试失败，从 I 去 R。R 把行号加一，沿右边较长的箭头回到 O。"],["读完第二行","Q 共做了两次","O 又一次允许进入。Q 再把列号置零，重新走三次内层与一次失败测试，然后再经 R 返回。"],["外层也要退出","O 共检查三次","行号已经到二，不再进 Q。两根回边分别用过六次与两次，Q 在外层内、内层外。"]],"frames":[[["box",131,32,58,36,"O",true,17],["text",315,49,"O",16],["text",365,49,1,17,"accent"],["box",131,96,58,36,"Q",true,17],["text",315,100,"Q",16],["text",365,100,1,17,"accent"],["box",131,163,58,36,"I",false,17],["text",315,151,"I",16],["text",365,151,0,17,"accent"],["box",52,249,58,36,"D",false,17],["text",315,202,"D",16],["text",365,202,0,17,"accent"],["box",207,249,58,36,"R",false,17],["text",315,253,"R",16],["text",365,253,0,17,"accent"],["arrow",131,52,131,76,true],["arrow",131,116,131,143,false],["arrow",112,183,63,229,false],["arrow",150,183,196,229,false],["path","M52 229V163H99",false],["path","M238 249H266V32H162",false],["line",287,18,287,278,false,true],["text",200,306,"第一行准备",17,"accent"]],[["box",131,32,58,36,"O",false,17],["text",315,49,"O",16],["text",365,49,1,17,"accent"],["box",131,96,58,36,"Q",false,17],["text",315,100,"Q",16],["text",365,100,1,17,"accent"],["box",131,163,58,36,"I",true,17],["text",315,151,"I",16],["text",365,151,3,17,"accent"],["box",52,249,58,36,"D",true,17],["text",315,202,"D",16],["text",365,202,3,17,"accent"],["box",207,249,58,36,"R",false,17],["text",315,253,"R",16],["text",365,253,0,17,"accent"],["arrow",131,52,131,76,false],["arrow",131,116,131,143,true],["arrow",112,183,63,229,true],["arrow",150,183,196,229,false],["path","M52 229V163H99",true],["path","M238 249H266V32H162",false],["line",287,18,287,278,false,true],["text",200,306,"读完第三列",17,"accent"]],[["box",131,32,58,36,"O",false,17],["text",315,49,"O",16],["text",365,49,1,17,"accent"],["box",131,96,58,36,"Q",false,17],["text",315,100,"Q",16],["text",365,100,1,17,"accent"],["box",131,163,58,36,"I",true,17],["text",315,151,"I",16],["text",365,151,4,17,"accent"],["box",52,249,58,36,"D",false,17],["text",315,202,"D",16],["text",365,202,3,17,"accent"],["box",207,249,58,36,"R",true,17],["text",315,253,"R",16],["text",365,253,1,17,"accent"],["arrow",131,52,131,76,false],["arrow",131,116,131,143,false],["arrow",112,183,63,229,false],["arrow",150,183,196,229,true],["path","M52 229V163H99",false],["path","M238 249H266V32H162",true],["line",287,18,287,278,false,true],["text",200,306,"第一行结束",17,"accent"]],[["box",131,32,58,36,"O",false,17],["text",315,49,"O",16],["text",365,49,2,17,"accent"],["box",131,96,58,36,"Q",true,17],["text",315,100,"Q",16],["text",365,100,2,17,"accent"],["box",131,163,58,36,"I",true,17],["text",315,151,"I",16],["text",365,151,8,17,"accent"],["box",52,249,58,36,"D",true,17],["text",315,202,"D",16],["text",365,202,6,17,"accent"],["box",207,249,58,36,"R",true,17],["text",315,253,"R",16],["text",365,253,2,17,"accent"],["arrow",131,52,131,76,false],["arrow",131,116,131,143,true],["arrow",112,183,63,229,true],["arrow",150,183,196,229,true],["path","M52 229V163H99",true],["path","M238 249H266V32H162",true],["line",287,18,287,278,false,true],["text",200,306,"第二行结束",17,"accent"]],[["box",131,32,58,36,"O",true,17],["text",315,49,"O",16],["text",365,49,3,17,"accent"],["box",131,96,58,36,"Q",false,17],["text",315,100,"Q",16],["text",365,100,2,17,"accent"],["box",131,163,58,36,"I",false,17],["text",315,151,"I",16],["text",365,151,8,17,"accent"],["box",52,249,58,36,"D",false,17],["text",315,202,"D",16],["text",365,202,6,17,"accent"],["box",207,249,58,36,"R",false,17],["text",315,253,"R",16],["text",365,253,2,17,"accent"],["arrow",131,52,131,76,false],["arrow",131,116,131,143,false],["arrow",112,183,63,229,false],["arrow",150,183,196,229,false],["path","M52 229V163H99",false],["path","M238 249H266V32H162",false],["line",287,18,287,278,false,true],["text",200,306,"两行均已处理",17,"accent"]]]},{"id":"31-deep-split","title":"复制 A，把来自外部的一次留在圈外","steps":[["按来源拆出两块","A₁ 与 A₂ 都递增","把从入口来的那次标成一，保留在上方。给从 B 来的那次留出下方的另一块。"],["接外部两路","都能到达 B","入口既能先加一次再去 B，也能直接去 B。两路从同一个内部点进入。"],["接内部去路","B 通过才到 A₂","B 若仍有剩余就先减一，再到下方的 A₂。撤掉 B 后，到不了下面这份加一。"],["接成回边","从 A₂ 返回 B","两份加一的后继相同。从 A₂ 回 B 的边满足支配条件，从 A₁ 去 B 的边却不满足。"],["遇零可离开","从 B 去 X","每次在 B 见到零都直接离开。上方的 A₁ 不参加这一圈，下面的 A₂ 可以做许多次。"]],"frames":[[["box",65,48,77,41,"E",true,18],["box",213,48,104,41,"A₁  +1",true,17],["box",213,158,104,41,"B",false,18],["box",213,270,104,41,"A₂  +1",true,17],["arrow",106,48,159,48,true]],[["box",65,48,77,41,"E",false,18],["box",213,48,104,41,"A₁  +1",false,17],["box",213,158,104,41,"B",true,18],["box",213,270,104,41,"A₂  +1",false,17],["arrow",106,48,159,48,false],["arrow",213,71,213,135,true],["path","M65 71V158H159",true]],[["box",65,48,77,41,"E",false,18],["box",213,48,104,41,"A₁  +1",false,17],["box",213,158,104,41,"B",false,18],["box",213,270,104,41,"A₂  +1",true,17],["arrow",106,48,159,48,false],["arrow",213,71,213,135,false],["path","M65 71V158H159",false],["arrow",189,181,189,247,true],["text",130,213,"先减一",15,"teal"]],[["box",65,48,77,41,"E",false,18],["box",213,48,104,41,"A₁  +1",false,17],["box",213,158,104,41,"B",true,18],["box",213,270,104,41,"A₂  +1",false,17],["arrow",106,48,159,48,false],["arrow",213,71,213,135,false],["path","M65 71V158H159",false],["arrow",189,181,189,247,false],["text",130,213,"先减一",15,"teal"],["arrow",237,247,237,181,true]],[["box",65,48,77,41,"E",false,18],["box",213,48,104,41,"A₁  +1",false,17],["box",213,158,104,41,"B",false,18],["box",213,270,104,41,"A₂  +1",false,17],["arrow",106,48,159,48,false],["arrow",213,71,213,135,false],["path","M65 71V158H159",false],["arrow",189,181,189,247,false],["text",130,213,"先减一",15,"teal"],["arrow",237,247,237,181,false],["box",354,158,56,41,"X",true,18],["arrow",267,158,324,158,true]]]},{"id":"31-3","title":"有环却找不到统一入口","steps":[["先画内部的环","A → B → A","从 A 可以到 B，从 B 也能回到 A，两点互相可达。现在还没有检查外面能从几个地方进入。"],["接上入口和出口","E 可直达 A 或 B","从入口有两个选择。若直达 B，就能沿着出口边去 X，整段路程可以完全跳过 A。"],["检查 B 到 A","E → B 绕开了 A","要把 B 到 A 认作自然循环的回边，终点 A 必须支配起点 B。入口直达 B 的这条边推翻了它。"],["再检查 A 到 B","E → A 绕开了 B","把起点和终点互换，入口又能直接到 A。终点 B 不支配 A，另一条内部边也不符合要求。"],["看清两个入口","A、B 互达，没有回边","两条内部边确实围成环。因为入口能从两个方向进入，没有任何一个内部节点是另一个节点的必经点。"]],"frames":[[["dot",75,151,26,"A",true],["dot",325,151,26,"B",true],["path","M101 142 H299",false],["path","M299 160 H101",false],["text",200,117,"A 到 B",15,"ink"],["text",200,185,"B 到 A",15,"ink"]],[["dot",200,42,26,"E",true],["arrow",180,60,96,129,false],["arrow",220,60,304,129,false],["arrow",325,178,325,254],["dot",325,281,26,"X",false,true],["dot",75,151,26,"A",false],["dot",325,151,26,"B",false],["path","M101 142 H299",false],["path","M299 160 H101",false],["text",200,117,"A 到 B",15,"ink"],["text",200,185,"B 到 A",15,"ink"]],[["dot",200,42,26,"E",false],["arrow",180,60,96,129,false],["arrow",220,60,304,129,true],["arrow",325,178,325,254],["dot",325,281,26,"X",false,true],["dot",75,151,26,"A",false],["dot",325,151,26,"B",false],["path","M101 142 H299",false],["path","M299 160 H101",true],["text",200,117,"A 到 B",15,"ink"],["text",200,185,"B 到 A",15,"accent"],["text",144,252,"E → B 不必经过 A",16,"teal"]],[["dot",200,42,26,"E",false],["arrow",180,60,96,129,true],["arrow",220,60,304,129,false],["arrow",325,178,325,254],["dot",325,281,26,"X",false,true],["dot",75,151,26,"A",false],["dot",325,151,26,"B",false],["path","M101 142 H299",true],["path","M299 160 H101",false],["text",200,117,"A 到 B",15,"accent"],["text",200,185,"B 到 A",15,"ink"],["text",144,252,"E → B 不必经过 A",16,"teal"],["text",144,292,"E → A 不必经过 B",16,"teal"]],[["dot",200,42,26,"E",false],["arrow",180,60,96,129,true],["arrow",220,60,304,129,true],["arrow",325,178,325,254],["dot",325,281,26,"X",false,true],["dot",75,151,26,"A",false],["dot",325,151,26,"B",false],["path","M101 142 H299",false],["path","M299 160 H101",false],["text",200,117,"A 到 B",15,"ink"],["text",200,185,"B 到 A",15,"ink"],["text",144,252,"E → B 不必经过 A",16,"teal"],["text",144,292,"E → A 不必经过 B",16,"teal"]]]},{"id":"31-deep-landing","title":"让零次路径绕开专用出口","steps":[["入口先试长度","零次可以直接去 6","块 2 判断长度，空数组直接返回零。右边这条线不许经过任何使用循环内读数的指令。"],["进入循环","4 只去 8","正长度才看得到左边。块 4 只承担第一次进入的准备，不随回跳反复执行。"],["回边落在自己","8 再到 8","块 8 也承担退出测试。还有元素就沿左边弯线回来，最后一轮才走出去。"],["插入专用出口","8 先去 Y","用 Y 代指新建的出口块，只有完成循环的控制能走到这里。它先接住循环带出的和。"],["送到共同返回","在 6 选 0 或 8","对四项主例，从 Y 交来和八。零长度则直接从块 2 交来零。两条路径只在返回处相会。"]],"frames":[[["box",210,31,75,38,"2",true,17],["box",210,295,122,39,"6",false,17],["path","M250 31H350V295H274",true],["text",316,160,"零",16,"teal"]],[["box",210,31,75,38,"2",false,17],["box",210,295,122,39,"6",false,17],["path","M250 31H350V295H274",false],["text",316,160,"零",16,"teal"],["box",128,94,84,36,"4",true,17],["box",128,165,84,36,"8",false,17],["arrow",187,52,141,74,true],["arrow",128,114,128,145,true]],[["box",210,31,75,38,"2",false,17],["box",210,295,122,39,"6",false,17],["path","M250 31H350V295H274",false],["text",316,160,"零",16,"teal"],["box",128,94,84,36,"4",false,17],["box",128,165,84,36,"8",true,17],["arrow",187,52,141,74,false],["arrow",128,114,128,145,false],["path","M84 172H30V139H96V145",true]],[["box",210,31,75,38,"2",false,17],["box",210,295,122,39,"6",false,17],["path","M250 31H350V295H274",false],["text",316,160,"零",16,"teal"],["box",128,94,84,36,"4",false,17],["box",128,165,84,36,"8",false,17],["arrow",187,52,141,74,false],["arrow",128,114,128,145,false],["path","M84 172H30V139H96V145",false],["arrow",128,185,128,214,true],["box",128,234,126,36,"Y 接收和",true,16]],[["box",210,31,75,38,"2",false,17],["box",210,295,122,39,"6   返回",true,17],["path","M250 31H350V295H274",true],["text",316,160,"零",16,"teal"],["box",128,94,84,36,"4",false,17],["box",128,165,84,36,"8",false,17],["arrow",187,52,141,74,false],["arrow",128,114,128,145,false],["path","M84 172H30V139H96V145",false],["arrow",128,185,128,214,false],["box",128,234,126,36,"Y 接收和",false,16],["arrow",153,254,178,273,true]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-31-deep-stamp"><i data-i="list" aria-hidden="true"></i>用进入和离开的号码问一次支配</a><a href="#walk-31-2"><i data-i="list" aria-hidden="true"></i>准备工作放在哪里才只做一次</a><a href="#walk-31-deep-rows"><i data-i="list" aria-hidden="true"></i>一行做完后，哪条箭头会再用一次</a><a href="#walk-31-deep-split"><i data-i="list" aria-hidden="true"></i>复制 A，把来自外部的一次留在圈外</a><a href="#walk-31-3"><i data-i="list" aria-hidden="true"></i>有环却找不到统一入口</a><a href="#walk-31-deep-landing"><i data-i="list" aria-hidden="true"></i>让零次路径绕开专用出口</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">31.1 从一条边找出一个循环</a><a href="#natural" class="">试一试 · 从回跳块沿前驱倒着走</a><a href="#s2" class="">31.2 一张图中有四种容易混淆的位置</a><a href="#s3" class="">31.3 多条回边、嵌套和多入口</a><a href="#s4" class="">31.4 进阶　给一段循环写摘要</a><a href="#s5" class="">31.5 练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>若把所有 <code>for</code>、<code>while</code> 的拼写都从中间代码中抹去，你还能指出循环从哪里开始，哪些块每次都经过，应该在哪里插一条「进入循环时只算一次」的指令吗？在<a href="assets/images/25-sum.svg">正数求和</a>中，纸面上 L 跳到较早的 H。把块在文件中倒过来摆，程序仍然有同一个循环。因此需要一种不依赖书写顺序的判断。</p>
@@ -38,6 +38,101 @@
 <p>读<a href="25.html">第 25 章的求和轨迹</a>时，第一轮是 H、T、P、L，第二轮是 H、T、L。若只看第二轮，容易以为 P 属于循环外。换一组全为正数的输入，P 又每轮都出现。要从一份程序里划定循环范围，拿任意一次运行记录来圈块都不够。观察两次回到 H 的最后一步，倒是能从相同的 L→H 开始找。</p>
 <p>本书在入口可达的 CFG 中把 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>→</mo><mi>H</mi></mrow><annotation encoding="application/x-tex">L\to H</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.08125em;">H</span></span></span></span> 称作<strong>回边</strong>（back edge），条件是 H 支配 L。这里采用编译器自然循环的定义。DFS 中也把指向搜索树祖先的边称为后向边，但仅凭它是祖先还不能断定它支配出发点。</p>
 <p>为什么这个条件有意义？一条从入口到 L 的简单路径必经 H，于是其中 H 到 L 的片段，加上 L→H 就成了环。而且想进入 L 不能绕开 H，给分析器留下了统一的入口。</p>
+<h3>先把七条边各问一次</h3>
+<p>还记得第 30 章查必经点的办法吗？如果 H 是从入口 E 走到 L 非得经过的地方，那么假装锁上 H 后，站在 E 就再也摸不到 L。反过来，只要能在锁门后找出一条路抵达 L，就有了推翻支配关系的证据。用这个办法看一条从 u 指到 v 的箭头时，该锁哪一端？先写出待检查的整句话「v 是否支配 u」，要暂时挡住的是<strong>箭头尖端的 v</strong>。箭头方向和询问必经关系的方向刚好容易被念反。</p>
+<p>先在正数求和图上查最像循环的那几条。T→L 可以跳过 P，所以怀疑它是回边。锁住 L，站在 E 顺着 H 仍能走到 T，怀疑就排除了。再看 H→T。锁住 T，E 一步仍能到 H，也排除。只有锁住 H 时，E 失去了唯一的去处，再也去不了 L。现在把每条失败的边都配一条反例路径。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>原边</th>
+<th>暂挡谁</th>
+<th>从入口还能走到起点的证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E→H</td>
+<td>H</td>
+<td>起初就站在 E</td>
+</tr>
+<tr>
+<td>H→T</td>
+<td>T</td>
+<td>E H</td>
+</tr>
+<tr>
+<td>H→X</td>
+<td>X</td>
+<td>E H</td>
+</tr>
+<tr>
+<td>T→P</td>
+<td>P</td>
+<td>E H T</td>
+</tr>
+<tr>
+<td>T→L</td>
+<td>L</td>
+<td>E H T</td>
+</tr>
+<tr>
+<td>P→L</td>
+<td>L</td>
+<td>E H T P</td>
+</tr>
+<tr>
+<td>L→H</td>
+<td>H</td>
+<td>找不到，E 没有别的出边</td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一格需要完整的排除理由。没有立刻想到别的走法，跟证明没有别的走法不同。主例的入口只有一个去处，刚好能一句话排除。较大图上可以重做第 25 章的可达性搜索，禁止加入被挡的点，看最终的发现名单。若第 30 章的支配树已算好，就只需问 v 在不在从 u 沿父指针回到根的链上，起点 u 也算链上的成员。</p>
+<h3>在支配树上作两次记号</h3>
+<p>如果要查很多次，可以给支配树的每个节点写两个数。拿笔从树根出发，第一次进某节点就报一个数，依次看完它的每一棵子树，最后离开时再报一个。每报一次就让号码加一。主例的支配树是 E 的孩子 H，H 的孩子 T、X，T 的孩子 P、L。L 放在 T 下面，因为两条来路都经过 T，其中一条却绕开 P。按刚才列出的次序看孩子。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>点</th>
+<th style="text-align:right">进入号码</th>
+<th style="text-align:right">离开号码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td>H</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">11</td>
+</tr>
+<tr>
+<td>T</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>P</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td>L</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">7</td>
+</tr>
+<tr>
+<td>X</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">10</td>
+</tr>
+</tbody>
+</table></div>
+<p>先读 T 那一行。第三声来到 T，第四、五声进入又离开 P，第六、七声进入又离开 L，到第八声才离开 T。P 与 L 的两个号码段不交叠，T 的号码段却把两段全包住了。原因是看一个孩子时，要把它的所有后代看完才会返回父亲。如果两点分别在不同孩子的下面，一边一定已经离开才会进入另一边。于是要检查 v 是否为 u 的祖先或它本身，检查 v 是否进得不晚、出得不早就行。</p>
+<p>试用 L→H。H 的 2 不大于 L 的 6，H 的 11 不小于 L 的 7，两项都过。再试 P→L。L 的 6 已晚于 P 的 4，第一项就不合格。请注意这张登记表走的是<strong>支配树</strong>。如果拿控制流图直接做一次深度优先搜索，先后号反映的是搜索时碰巧沿哪条边发现了节点，另一条未被选成树枝的捷径可能使支配关系完全不同。</p>
 <p>给定一条回边，<strong>自然循环</strong>由 H 以及所有能在不经过 H 的情况下到达 L 的块组成。可以逆向收集。</p>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>集合 N 初始为 {H}
 若 L 不等于 H，把 L 放入 N 和待处理栈
@@ -82,6 +177,18 @@
 </tr>
 </tbody>
 </table></div>
+<div class="walk" id="walk-31-deep-stamp">
+<h3>用进入和离开的号码问一次支配</h3>
+<p>把每个支配树节点画成一段横线。线两端写进出号码，比较两个号码段是否一个包住另一个。</p>
+<p><button id="map-31-deep-stamp" class="plate" type="button" data-zoom aria-label="放大插图 · 用进入和离开的号码问一次支配"><img width="760" height="404" src="assets/images/31-walk-deep-stamp.svg" alt="用进入和离开的号码问一次支配"><span><b>图 225</b>用进入和离开的号码问一次支配<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="31-deep-stamp"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-31-deep-stamp">收起讲解</button></div><ol id="notes-31-deep-stamp">
+<li><strong>先画入口</strong>　从 E 开始，也在看完全部后代之后才离开 E。后面所有子树都应落在这两个数之间。</li>
+<li><strong>进入测试</strong>　入口只有 H 这一个孩子。它和它的所有后代都要在第十一声之前看完。</li>
+<li><strong>先看取数</strong>　H 的第一个孩子 T 看完才去 X。T 与 X 各有自己的时段，互相都没有包含。</li>
+<li><strong>比较兄弟</strong>　P 在第四、五声看完，L 要到第六声才进去。L 不能支配 P，故 P 去 L 不符合回边条件。</li>
+<li><strong>回头查 H</strong>　L 的两个号码都在 H 的两端之间。H 支配 L，原图中的 L 到 H 可以当作回边。</li>
+</ol>
+</div>
 <h3>这次为什么用栈</h3>
 <p>在纸上画两块地方。一块专门记下已经加入集合的名字，一块放仍要展开前驱的名字。开始时，第一块写 H、L，第二块只写 L。第一块永远保留已发现的名字，第二块则会反复增删。下面让右端作为栈顶。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -112,8 +219,18 @@
 </table></div>
 <p>若改用<a href="29.html">第 29 章的先进先出队列</a>，先展开 T 再展开 P，一样能找到这四个块。关键是把「见过」与「处理完」分开。T 还在等待时就已经算见过，所以从 P 逆着边再找到 T，也不用多压一次。这里连通关系固定，第一次找到一条合格路径就足够。求活跃性时，一个块处理完还可能收到新事实，那里才需要反复入队。</p>
 <p>左图保留原有控制边。中、右图只有内部边改为逆向收集方向，虚线回边 L→H 保持原方向作定位。浅色区域应当恰好包含 H、T、P、L。</p>
-<p><button id="fig-45" class="plate" type="button" data-zoom aria-label="放大插图 · 从 L 回溯，把 T 和 P 都纳入集合。预先标记的 H 不会再次压栈，防止错误加入初始化块 E。"><img width="880" height="480" src="assets/images/31-natural.svg" alt="从 L 回溯，把 T 和 P 都纳入集合。预先标记的 H 不会再次压栈，防止错误加入初始化块 E。"><span><b>图 225</b>逆向寻找循环时，不能越过头块<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-45" class="plate" type="button" data-zoom aria-label="放大插图 · 从 L 回溯，把 T 和 P 都纳入集合。预先标记的 H 不会再次压栈，防止错误加入初始化块 E。"><img width="880" height="480" src="assets/images/31-natural.svg" alt="从 L 回溯，把 T 和 P 都纳入集合。预先标记的 H 不会再次压栈，防止错误加入初始化块 E。"><span><b>图 226</b>逆向寻找循环时，不能越过头块<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>证明也可以沿逆序走。每次新加入的节点都有一条避开 H 到 L 的路径，因为它可以先到触发自己的旧节点。反过来，对任意符合条件的路径，从末尾开始归纳，逆向搜索不会漏掉它的起点。若有外部路径能绕开 H 进入这组节点之一，再接到 L 就与 H 支配 L 矛盾。于是内部节点都受 H 支配。对于 H→H 的自环，初始化后不用弹栈，恰好只含 H。</p>
+<h3>没有一次经过全部成员也能叫一个循环吗</h3>
+<p>先做一个看似矛盾的练习。对一条回边 L→H，若 p 是收进集合的一个内部点，能不能找到一段从 H 到 p 再到 L 的路线？由于限在入口可达部分，先挑一条从 E 到 p 的路，删去其中的重复绕行。刚才已经知道 H 支配 p，故这条路一定含 H。只取最后一次出现 H 起到 p 为止的那段。再把 p 到 L 的那段避开 H 的路接上，最后沿回边去 H，就得到一段确实经过 p 的绕行。途中除头以外，所经过的点都有一段到 L 且不再碰 H 的后缀，所以也在收集的集合里。</p>
+<p>这段论证对每个 p 都能做一遍，并没有说可以用同一条路线同时照顾所有 p。画一张新图，H 只选 U、V 之一，U 和 V 各自直接去 L，L 可回 H 或去返回。两支都收得进来，但任意相邻两次到 H 之间至多经过其中一支。若在 U 定义一个临时值，又在 L 不分来路地使用它，来自 V 的那轮就没有相应的定义。判定「属于循环」和「每轮都会执行」所需的证据不同。前者只要能找到绕行，后者必须排除所有绕过它的选择。</p>
+<p>而且这里找到的路线只保证在图上连得通。假如 H 处经某个条件才能进 U，U 内又靠与它矛盾的条件才能到 L，控制图里的那段路可能根本无法由真实输入触发。先用支配和可达性安全地圈出候选范围，再另做数值分析，能把这两种问题分开处理。</p>
+<h3>同样都由 H 管着，为什么不把 X 收进来</h3>
+<p>H 的支配树下面还有 X，却不属于刚才求出的集合。要成为这个自然循环的内部点，需要有一条通向本次回跳的路，中间不能先经过 H。若只能从 H 走出去、再也回不到 L，说明它处在 H 的控制范围之下，却没有参加这一圈。X 正好在返回语句停住。只取 H 的整棵支配子树，就会把这样的尾部也当作反复执行的代码。</p>
+<p>换个更有迷惑性的例子。在一个大的外层循环里，每走完这段内层求和就到 X，X 处理结果，再通过 E 发起下一次求和。现在从 X 确实能再次到 L，路径却必须先绕到 H 重新开始。定义中「不经过 H」这一小句排除了跨越两次进入的拼接。逆向收集遇 H 即停，同样能在这个例子里挡住 X、E。若从 L 一路追到再无新名字才停，整个外层都会被误认成内层。</p>
+<h3>画圈要花多少次检查</h3>
+<p>设只看入口可达部分，有 B 个块、M 条边。若每条边都重新挡住终点搜索，至多做 M 次从头扫描，每次时间在 <code>O(B+M)</code> 以内。小图上很顺手，大图上会反复问许多相似的问题。支配树若已在手里，给它写先后号只需进出每个点各一次并沿树边往返一遍。之后每条边固定做两次数字比较，检查全部回边共需 <code>O(B+M)</code> 的附加时间。这里没有把构造支配树的工作藏进这个数字。</p>
+<p>找到一条回边，再逆向求它的集合。每个加入的非头点至多弹一次，每次弹出只看该点的一行前驱表。尤其在主例中，仅看 L 的两项、P 的一项、T 的一项，共四项。H 虽在集合中，却不打开它的表。加上分配和清空标记，单次上界仍为 <code>O(B+M)</code>，待处理栈最多存 B 个名字。若有 r 条回边且每条都独立收集，上界要再乘 r。两个很深的嵌套循环可以让同一大片内部节点参加两次收集，不能把单次证明当成全图证明。</p>
 </section><div class="trial practice workbench" id="natural" role="group" aria-labelledby="natural-heading" hidden>
   <h3 id="natural-heading">从回跳块沿前驱倒着走</h3>
   <div class="bench-setup"></div>
@@ -164,13 +281,17 @@
 </table></div>
 <p>若把退出测试搬到循环底部，latch 和 exiting block 可能变成同一个块。但只把 <code>while</code> 判断搬到底部，会令零次循环也执行一次。必须保留入口保护条件，或者先证明至少会执行一次。第 37 章会利用这个区别判断计算能否提前。</p>
 <p>E 只有一个后继 H，并且是 H 唯一的循环外前驱，所以可以用它当作<strong>前置块</strong>（preheader）。若外部有 A、B 两条路径进入 H，就插入新块 Q，让它们都先到 Q，Q 只跳 H，回边 L→H 保持原样。此时插入 Q 的代码每次从外面进入都执行，却不会随每次回跳重复。若已有 SSA，还得先在 Q 合并 A、B 带来的不同值，不能任意删掉一个输入。</p>
+<h3>为什么「从外面只有它能来」还不够</h3>
+<p>设入口块 E 先看是否启用求和。若不开启，就直接返回约定的零。若开启，才去 H。除了回边，H 确实只收 E。若此时把「开始一次求和」的计数写在 E 的第一行，关闭求和的调用也会被数进去。这就是要求前置块自己只有一个去处的理由。先把 E→H 拆成 E→Q、Q→H，保留 E 去返回处的另一支，放在 Q 的动作才能只随前一种选择执行。</p>
+<p>把「开关」和「长度」分开演算。新图仍在 H 测试有没有下一项。关闭、长度二时，只经过 E 和返回处。开启、长度零时经过 E、Q、H 和返回处。开启、长度二时 Q 做一次，H 检查三次。若你要数「启动求和几次」，第二种也应记。若你要先读一个元素建立初值，第二种绝不能读。前置块帮我们选中一条控制路线，还要自己说明每一步计算在这条路上是否有定义。</p>
+<p>再把开关扩展成两个启动方式。A 把初值置为三，B 把初值置为十，都到新 Q，Q 只进 H，回跳一律直接去 H。数组只含一个正数四。沿 A 入口，Q 交给 H 的第一份和应当是三，回跳交七。沿 B 入口，分别应当是十和十四。若在 Q 把两路都写成三，第二种调用第一次到 H 就错了。若误让回跳也过 Q，初值又会盖过刚做的加法。修控制边和修沿边传来的值是配套动作。</p>
 <h3>把三个插入点放在同一次运行里数</h3>
 <p>假设插入一个不影响控制流的计数动作。分别放到 E 的末尾、H 的测试之前、T 的取数之前。先用两个元素的输入 {3,−2}，逐块念出 E、H、T、P、L、H、T、L、H、X。三个位置的计数分别是 1、3、2。换成空输入，只有 E、H、X，三个数变成 1、1、0。</p>
 <p>如果要求「每次到达这个循环，先做一次准备」，E 满足要求。如果要求「循环体真的会执行，才允许做一次准备」，E 在空输入时多做了一次，T 在非空输入时又可能做得太多。可以另外先问一次下标是否小于长度，只在通过时进入一次性的准备块，之后的回边绕开它。<a href="37.html">第 37 章把除法移出循环</a>时，正要核对这两个看起来很接近的条件。</p>
 <div class="walk" id="walk-31-2">
 <h3>准备工作放在哪里才只做一次</h3>
 <p>在 E 末尾、H 的测试前和 T 的取数前各放一个计数器。先让数组只有 3 和负二，走过一个位置就给它加一。最后换成空数组，哪一个位置这次完全没有经过？</p>
-<p><button id="map-31-2" class="plate" type="button" data-zoom aria-label="放大插图 · 准备工作放在哪里才只做一次"><img width="760" height="404" src="assets/images/31-walk-2.svg" alt="准备工作放在哪里才只做一次"><span><b>图 226</b>准备工作放在哪里才只做一次<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-31-2" class="plate" type="button" data-zoom aria-label="放大插图 · 准备工作放在哪里才只做一次"><img width="760" height="404" src="assets/images/31-walk-2.svg" alt="准备工作放在哪里才只做一次"><span><b>图 227</b>准备工作放在哪里才只做一次<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="31-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-31-2">收起讲解</button></div><ol id="notes-31-2">
 <li><strong>从外面进来</strong>　每次调用从 E 开始。它只在进入循环之前出现，后面的回边指向 H，因此往后再走几轮也不会重做 E。</li>
 <li><strong>走过第一轮</strong>　下标零通过 H，T 读到正数，经过 P 和 L。现在测试和读取都发生过一次，三个位置的次数暂时相同。</li>
@@ -181,12 +302,134 @@
 </div></section>
 <section id="s3" data-label="31.3 多条回边、嵌套和多入口"><h2>31.3 多条回边、嵌套和多入口</h2>
 <p>假设 P 遇到某个条件会自己步进后直接跳 H。现在 P 和 L 都有回边。可以分别收集自然循环，再将同头集合合并。如果 P 里还存在一个以另一块 I 为头的小循环，I 与它的内部块又属于外层循环，则应保存内外嵌套关系。优化器常从内层开始，因为内层的一条计算可能被反复执行很多次。</p>
+<h3>外圈的一次会不会重新进入内圈</h3>
+<p>想把「每次从外面来」落实到一个更严格的计数，可以在轨迹上找到每个连续的循环内片段。第一个内部块之前若紧跟一个外部块，二者之间就是一次从外部进入。片段中间无论多少次重复访问头，都没有离开，因而仍是同一次进入。在两层循环里，内层失败时走向外层的步进，连续片段到此结束。下一行再次来到内层头，即使已经用过同一个块，仍要重新计一次进入。把前置块放在外部进入边上，就是利用了这种切分。</p>
+<h3>把 continue 和 break 摆到同一张图上</h3>
+<p>考虑一个 C 循环，遇到零便停止，遇到负数就跳过，剩下的正数照常累加。数组与整数和仍满足主例的前提。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">until_zero</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">int</span> *a, <span class="hljs-type">int</span> n)</span> {
+    <span class="hljs-type">int</span> s = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; ++i) {
+        <span class="hljs-type">int</span> v = a[i];
+        <span class="hljs-keyword">if</span> (v == <span class="hljs-number">0</span>) <span class="hljs-keyword">break</span>;
+        <span class="hljs-keyword">if</span> (v &lt; <span class="hljs-number">0</span>) <span class="hljs-keyword">continue</span>;
+        s += v;
+    }
+    <span class="hljs-keyword">return</span> s;
+}</code></pre></div>
+<p>在原主例中，令 T 取值并只判断是否为零，非零时进入新块 C 判断负号。零从 T 直接到 X，负数从 C 去 L，正数从 C 去 P 再到 L。<code>for</code> 的 <code>continue</code> 必须给本轮末尾的步进一次机会，若错接成 C→H，遇到第一个负数就可能一直读同一个下标。<code>break</code> 则跳过步进，也跳过下一次测试。</p>
+<p>输入 <code>{-2,4,0,9}</code> 时，依次取前三项，P 做一次，L 做两次，H 检查三次，T 也执行三次。过去常用的「H 比 T 多一次」在这次运行里失效，原因是最后离开的边在 T 而不在 H。逆向收集仍可从 L 经 P、C、T 找到 H，把这五个点都包括在内。弄清楚退出源有几个，才知道哪一种计数关系还能沿用。特别要防止把最后那个 9 当作一次已经启动但尚未累加的正项，它连读都没被读过。</p>
+<h3>两个回跳到底算几个循环</h3>
+<p>把设想落到一张具体的图上。H 可去 T 或 X，T 可去 P 或 L。P 现在专管正数的累加和步进，做完只去 H。L 专管非正数的步进，做完也只去 H。入口 E 仍然只到 H。请先把原图的 P→L 擦去再做这道题，否则会无意中保留另一条路径。</p>
+<p>从 P→H 收集，先记 H、P，P 的前驱 T 可收，T 的前驱 H 已记，到此为止，得 H、P、T。L 想去 P 必须先过 H，收不进来。换 L→H，完全相同的算法得到 H、L、T。两个集合都含 H、T，却各有一个对方没有的块。它们并没有谁套在谁里面。若问题按回边问，就应把两份都写出来。若要给一次求和找一个统一的循环区域，就按相同的头 H 把两份合并，内部是 H、T、P、L，有两个回跳块。</p>
+<p>若还想每轮只在一个地方记下「本轮结束」，可以让 P、L 都把控制送去新的 J，J 无条件去 H。第一个元素为三时，从 P 送来新和三。第二个元素为负二时，从 L 送来保留的三。J 先按来路接收它们，再把结果送给 H。新回边只剩 J→H。从 J 逆着找同时遇到 P、L，再遇 T，最后停在 H，合并区域多了 J。这个插入点会随每次回跳执行，跟前置块的位置正好相反。</p>
+<h3>两层套起来时再数一次</h3>
+<p>设有两行三列的普通整数表，用两层 C 循环统计其中正数的个数。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">count_pos</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">int</span> a[<span class="hljs-number">2</span>][<span class="hljs-number">3</span>])</span> {
+    <span class="hljs-type">int</span> s = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">2</span>; ++i)
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; <span class="hljs-number">3</span>; ++j)
+            s += a[i][j] &gt; <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">return</span> s;
+}</code></pre></div>
+<p>把比较结果当成零或一直接加到 s 中，不为正负另设块。外层测试叫 O，内层测试叫 I。O 通过后到 Q，置 j 为零再到 I。I 通过后到 D，读数、更新计数、给 j 加一，回 I。I 不通过则到 R，给 i 加一再回 O。O 不通过去返回处。此处 s 最多为六。试沿第一行的最后一项往后走，刚读 <code>a[0][2]</code>，j 加到三，下次 I 失败，经过 R 把 i 改成一，直到过了 O 才由 Q 把 j 重新置零。</p>
+<p>D→I 的逆向收集一开始就碰到 I，内层只有 I、D。R→O 的逆向收集从 R 找到 I，再碰到 D 和 Q，进而停在 O，得到 O、Q、I、D、R。这里内层严格包含在外层里。Q 在内层外边，在外层里边，给内层当一次性的前置块，却不是整个函数只做一次的地方。把三个数字写在图旁边，能比套着的圆圈多说明一点问题。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th style="text-align:right">每行发生几次</th>
+<th style="text-align:right">完成两行时共几次</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q 置内层下标</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>I 检查列号</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>D 取数并回跳</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td>R 步进到下一行</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>O 还要在两行都做完后多查一次，总共三次。就强连通关系看，这五个内部点全能相互到达，属于同一片。若只关心哪几处可能反复走，这已够用。要把与 j 无关、却要用 i 的一项计算安排在每行开头，就要看出 Q 夹在两层之间。只保留最大的一圈，最需要的这个区别反而丢了。</p>
 <p><strong>强连通分量</strong>只要求分量内任意两点互相可达。它能告诉我们存在环，却不能单独给出自然循环层次。考虑 E→A、E→B、A→B、B→A、B→X。A、B 互相可达，但入口可以单独到达 A 或 B。A 不支配 B，B 也不支配 A。这个双入口环没有满足前述定义的回边，是不可归约控制流的典型例子。没有查到自然循环，不足以证明整个函数无环。</p>
 <p>判断强连通时还要注意「分量」的范围。若只取主例的 H、T、L，这三者也能互相走到，但还可以加进 P。P 能经 L 回到 H，H 能经 T 再去 P。要把这样可以一起加入的节点全收进去，才得到一个极大的互相可达集合。E 能去 H 却回不来，X 能从 H 到达却走不出去，都不能加入。E、X 各自单独成一个分量。一个点走零步就能到自己，因此单点分量未必有环，还得看有没有一条边从自己回到自己。</p>
+<div class="walk" id="walk-31-deep-rows">
+<h3>一行做完后，哪条箭头会再用一次</h3>
+<p>两行三列的计数循环，外层的头是 O，内层的头是 I。按进入、取数、换行的次序，在右侧累计已经经过的次数。</p>
+<p><button id="map-31-deep-rows" class="plate" type="button" data-zoom aria-label="放大插图 · 一行做完后，哪条箭头会再用一次"><img width="760" height="404" src="assets/images/31-walk-deep-rows.svg" alt="一行做完后，哪条箭头会再用一次"><span><b>图 228</b>一行做完后，哪条箭头会再用一次<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="31-deep-rows"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-31-deep-rows">收起讲解</button></div><ol id="notes-31-deep-rows">
+<li><strong>开始第一行</strong>　从外层头 O 通过第一次检查，再到 Q。内层头 I 尚未开始检查任何一列。</li>
+<li><strong>读完三项</strong>　每次过 I 就在 D 读一项，再走左侧回边。刚做完第三次步进，下一步要问还有列吗。</li>
+<li><strong>离开第一行</strong>　第四次测试失败，从 I 去 R。R 把行号加一，沿右边较长的箭头回到 O。</li>
+<li><strong>读完第二行</strong>　O 又一次允许进入。Q 再把列号置零，重新走三次内层与一次失败测试，然后再经 R 返回。</li>
+<li><strong>外层也要退出</strong>　行号已经到二，不再进 Q。两根回边分别用过六次与两次，Q 在外层内、内层外。</li>
+</ol>
+</div>
+<h3>真的写一个可以从两处进去的 C 函数</h3>
+<p>用 <code>goto</code> 造出上图的两种入口。把 A 看成「记下一次」，B 看成「还剩额外的几次」。为手算方便先取 n 不超过十，计数不会绕回。<code>first</code> 非零表示一开始就要多记一次。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">unsigned</span> <span class="hljs-title function_">turns</span><span class="hljs-params">(<span class="hljs-type">unsigned</span> n, <span class="hljs-type">int</span> first)</span> {
+    <span class="hljs-type">unsigned</span> count = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">if</span> (!first) <span class="hljs-keyword">goto</span> B;
+A:  ++count;
+B:  <span class="hljs-keyword">if</span> (n == <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> count;
+    --n;
+    <span class="hljs-keyword">goto</span> A;
+}</code></pre></div>
+<p>手画时把判断之后到 A 之前的减一写在 B→A 这条边旁，相当于把只服务这条边的中间小块暂时折起来。B 退出时不减一。把 <code>turns(2,0)</code> 在纸上走一遍，先到 B，看到二，于是减为一、经 A 把计数改成一。再到 B，减为零、经 A 把计数改成二，最后经 B 退回二。<code>turns(2,1)</code> 则在第一次到 B 前多走一次 A，交回三。把 n 改成零，两个返回值分别为零和一。任何断言「既然有环，进入就肯定先做一次 A」的算法，在这两个小输入上就分得出对错。</p>
+<p>此处也能复核搜索树与支配树的差异。从 E 先深入 A，再由 A 进入 B。B→A 指向仍在搜索栈中的祖先，符合深度优先搜索的后向边判据。然而入口还有 E→B，A 没能支配 B。若改成从 E 先探 B，另一个方向又可能指向祖先。搜索次序改变就换掉的证据，不能独自支撑一个统一循环头的结论。</p>
+<h3>按来路把 A 分成两份</h3>
+<p>试着把第一次可能多做的那次加一单列出来。把原块 A 拆成内容完全相同的 A₁、A₂。只让从 E 来的控制去 A₁，只让从 B 来的控制去 A₂。两份做完都去 B。外面直达 B 的边照留。下面是整理后的 C 写法，特意让两次 <code>++count</code> 各占一行。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">unsigned</span> <span class="hljs-title function_">turns_split</span><span class="hljs-params">(<span class="hljs-type">unsigned</span> n, <span class="hljs-type">int</span> first)</span> {
+    <span class="hljs-type">unsigned</span> count = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">if</span> (first)
+        ++count;
+    <span class="hljs-keyword">while</span> (n != <span class="hljs-number">0</span>) {
+        --n;
+        ++count;
+    }
+    <span class="hljs-keyword">return</span> count;
+}</code></pre></div>
+<p>现在挡住 B，再从入口搜，A₁ 仍能到达，A₂ 无法到达，故 B 支配 A₂。A₂→B 成为回边，逆向收到 B、A₂。A₁ 在循环外。若不折起减一块，就把它也收进循环。外界可以直接去 B，也可经 A₁ 去 B，这两种路线最终都从同一个内部点 B 进入，所以已经有统一入口。<strong>几条边进入</strong>与<strong>能从几个内部点进入</strong>是两个问题。</p>
+<p>这一步叫节点分割。先看动作是否被平白多做。对任意旧路线，遇 A 时看前一个名字，若来自 E 就写成 A₁，若来自 B 就写成 A₂。两个副本的后继仍是 B，所有别的名字和选择保持不动。得到一条新路线。反过来，把新路线的两个下标抹掉就回到了旧路线。二者每一步计算、判断、改写都相同。特别是 count 虽在新代码中有两处加一，执行中不会因这次复制额外加一。这里复制的只是指令，若把 count 的存储也拆成两个独立计数器，上述逐步对应就不成立。</p>
+<div class="walk" id="walk-31-deep-split">
+<h3>复制 A，把来自外部的一次留在圈外</h3>
+<p>从左往右先看外部如何到达 B，再看下方怎样回到 B。把每次通过 A 的来源写成下标，B 到第二份 A 之间的减一暂时折在边上。</p>
+<p><button id="map-31-deep-split" class="plate" type="button" data-zoom aria-label="放大插图 · 复制 A，把来自外部的一次留在圈外"><img width="760" height="404" src="assets/images/31-walk-deep-split.svg" alt="复制 A，把来自外部的一次留在圈外"><span><b>图 229</b>复制 A，把来自外部的一次留在圈外<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="31-deep-split"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-31-deep-split">收起讲解</button></div><ol id="notes-31-deep-split">
+<li><strong>按来源拆出两块</strong>　把从入口来的那次标成一，保留在上方。给从 B 来的那次留出下方的另一块。</li>
+<li><strong>接外部两路</strong>　入口既能先加一次再去 B，也能直接去 B。两路从同一个内部点进入。</li>
+<li><strong>接内部去路</strong>　B 若仍有剩余就先减一，再到下方的 A₂。撤掉 B 后，到不了下面这份加一。</li>
+<li><strong>接成回边</strong>　两份加一的后继相同。从 A₂ 回 B 的边满足支配条件，从 A₁ 去 B 的边却不满足。</li>
+<li><strong>遇零可离开</strong>　每次在 B 见到零都直接离开。上方的 A₁ 不参加这一圈，下面的 A₂ 可以做许多次。</li>
+</ol>
+</div>
+<h3>两份分析结果怎样抄回一处</h3>
+<p>按折起小块的画法，原来四个点 E、A、B、X，五条边。分割后五个点，六条边。原来 A→B 变成两条，原有两条入边只各换终点。假设 A 有 k 条普通计算，逐条复制会多 k 条静态计算指令，另外的跳转与布局代价另计。若 A 有许多后继，每份都要保留相应去向。对一个大区域反复这样处理，先前复制出来的部分还可能再被复制，一次只多一块的账不能推广成对所有图都便宜。</p>
+<p>假定第 27 章的到达定值要回答「刚进入旧 A，count 最近一次可能在哪里写过」。把初始写零的地方记作 d₀，把两份递增写回记作 d₁、d₂。进入 A₁ 时只可能来自初始化，答案为 <code>{d₀}</code>。进入 A₂ 时有三种来历。若 first 为零且 n 为一，初次进入 A₂ 前只有 d₀。若 first 为一且 n 为一，已经有 d₁。若 n 至少为二，第二次进入 A₂ 前最近是 d₂。因而第二份的可能集合为 <code>{d₀,d₁,d₂}</code>。</p>
+<p>还原时先把两个递增地点都翻译成旧 A 的写 d，再把两份入口集合取并，得到 <code>{d₀,d}</code>。取并的根据是任何一次到达旧 A 的经历都能在两份中找到对应，反过来也一样。若问「每次进入旧 A 都来自初始化吗」，只看第一份就会答错。必须成立的保证要看所有可到达副本是否都能保证，通常在统一名字后取交。更一般地，手算中的精确路径能这样投回去，实际分析若在汇合时还会损失信息，分割前后近似答案的精细程度可能不同。</p>
+<h3>在 LLVM 的循环报告中找这个空白</h3>
+<p>把原来的 <code>turns</code> 单独存为 <code>turns.c</code>，用 Clang 和 opt 18.1.8 执行。输出分析报告与 IR 的流不同，若分开重定向要分别查看。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang --target=aarch64-linux-gnu -O0 -Xclang -disable-O0-optnone -fno-discard-value-names -S -emit-llvm turns.c -o turns.ll
+opt -S -passes=<span class="hljs-string">&#x27;mem2reg,print&lt;loops&gt;&#x27;</span> turns.ll -o -</code></pre></div>
+<p>这次报告只有 <code>Loop info for function 'turns':</code> 一行标题，下面没有列循环。对照输出中的标签，<code>entry</code> 的两支分别经 <code>if.end</code> 到 A、经 <code>if.then</code> 到 B，A 去 B，B 可经含减一操作的 <code>if.end2</code> 去 A，也能去返回。环明明存在，恰好两条外部路径各能绕过其中一个候选头。用第 25 章的建图办法亲自找到这个环，便不会把循环报告读成「函数一定不反复执行」。这里也没有要求优化器自动把它改写成 <code>turns_split</code>。</p>
 <div class="walk" id="walk-31-3">
 <h3>有环却找不到统一入口</h3>
 <p>先把 A 和 B 连成一圈，再把入口 E 分别连到它们。把手指放在 E 上，尝试绕开 A 到 B，再反过来走一次。这样可以检验圈中的哪一条边符合回边条件。</p>
-<p><button id="map-31-3" class="plate" type="button" data-zoom aria-label="放大插图 · 有环却找不到统一入口"><img width="760" height="404" src="assets/images/31-walk-3.svg" alt="有环却找不到统一入口"><span><b>图 227</b>有环却找不到统一入口<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-31-3" class="plate" type="button" data-zoom aria-label="放大插图 · 有环却找不到统一入口"><img width="760" height="404" src="assets/images/31-walk-3.svg" alt="有环却找不到统一入口"><span><b>图 230</b>有环却找不到统一入口<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="31-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-31-3">收起讲解</button></div><ol id="notes-31-3">
 <li><strong>先画内部的环</strong>　从 A 可以到 B，从 B 也能回到 A，两点互相可达。现在还没有检查外面能从几个地方进入。</li>
 <li><strong>接上入口和出口</strong>　从入口有两个选择。若直达 B，就能沿着出口边去 X，整段路程可以完全跳过 A。</li>
@@ -200,17 +443,53 @@
 <p>可以在 H→X 上插入新块 Y，使原先从循环内部离开的路径先进入 Y，外部 E→X 保持不动。Y 的所有前驱均来自循环内部，成为专用出口。若原先 X 有多个循环内前驱，可以先把这些来路汇到 Y。完成这些改写需要同步整理 φ，无法保证每种特殊控制转移都适合改造。</p>
 <p><a href="32.html">第 32 章</a>学完后再看这个延伸。假设循环内部定义 s，退出后 X 要使用它。为了让依赖循环结果的所有位置清晰可数，可以在 Y 引入 <code>s.exit = φ([s,H])</code>，让外部只使用 s.exit。虽然这个 φ 只有一个输入，却把「进入循环外世界的值」集中到了出口处。这叫<strong>循环闭合的 SSA</strong>（LCSSA）。若以后复制一份循环，只需要先处理这些出口接口，就能找到原本流向外部的值，而无需凭直觉搜索远处的一大串运算。</p>
 <p>把上面两种来路分开核对。沿 H→Y→X，循环的结果经由 Y 传出。沿 E→X，连 Y 都没经过，自然取不到 <code>s.exit</code>。若约定绕开循环时和为零，X 还需要一次汇合，写成 <code>result = φ([s.exit,Y],[0,E])</code>，再返回 result。试把手指从 E 直接移到 X，这次应该选第二格。这里的“只使用 s.exit”针对从循环里带出来的那个值，另一条路有自己的来源。</p>
+<div class="walk" id="walk-31-deep-landing">
+<h3>让零次路径绕开专用出口</h3>
+<p>把实际求和的块名换成编号。上面两支的第一次选择决定是否进入循环。底部把结果相遇的地方和循环专用的出口分开。</p>
+<p><button id="map-31-deep-landing" class="plate" type="button" data-zoom aria-label="放大插图 · 让零次路径绕开专用出口"><img width="760" height="404" src="assets/images/31-walk-deep-landing.svg" alt="让零次路径绕开专用出口"><span><b>图 231</b>让零次路径绕开专用出口<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="31-deep-landing"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-31-deep-landing">收起讲解</button></div><ol id="notes-31-deep-landing">
+<li><strong>入口先试长度</strong>　块 2 判断长度，空数组直接返回零。右边这条线不许经过任何使用循环内读数的指令。</li>
+<li><strong>进入循环</strong>　正长度才看得到左边。块 4 只承担第一次进入的准备，不随回跳反复执行。</li>
+<li><strong>回边落在自己</strong>　块 8 也承担退出测试。还有元素就沿左边弯线回来，最后一轮才走出去。</li>
+<li><strong>插入专用出口</strong>　用 Y 代指新建的出口块，只有完成循环的控制能走到这里。它先接住循环带出的和。</li>
+<li><strong>送到共同返回</strong>　对四项主例，从 Y 交来和八。零长度则直接从块 2 交来零。两条路径只在返回处相会。</li>
+</ol>
+</div>
+<h3>三个角色真的能写在同一块旁边吗</h3>
+<p>换到全书目录，直接查<a href="examples/aarch64/sum.ll">书里保存的 LLVM 18.1.8 输出</a>。试先猜哪一块要标为退出源，哪一块才是出去后的第一站。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>opt -passes=<span class="hljs-string">&#x27;print&lt;loops&gt;&#x27;</span> -disable-output examples/aarch64/sum.ll
+opt -S -passes=<span class="hljs-string">&#x27;loop-simplify,lcssa&#x27;</span> examples/aarch64/sum.ll -o -</code></pre></div>
+<p>第一行报告为 <code>Loop at depth 1 containing: %8&lt;header&gt;&lt;latch&gt;&lt;exiting&gt;</code>。同一个 8 既是统一入口，又能自己跳回自己，还能往 6 去，三个标签都有着落。入口 2 在长度为零时绕过 8 直接去 6。4 只在长度为正时到达，且只去 8，它正好是前置块。长度四时 4 执行一次，8 执行四次，8→8 走三次。这跟顶端测试的教学图中 H 五次、L→H 四次不冲突，测试已经分到入口与循环底端了。</p>
+<p>第二行的输出在 8 和 6 中间增加了新块。下面摘录新增块与返回块的指令，原有的前驱注释略去。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>.loopexit:
+  <span class="hljs-variable">%.lcssa</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-variable">%14</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%8</span> ]
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%6</span>
+
+<span class="hljs-number">6</span>:
+  <span class="hljs-variable">%7</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%2</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%.lcssa</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%.loopexit</span> ]
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%7</span></code></pre></div>
+<p>在主例最后一项加完时，<code>%14</code> 为八。沿新边送到 <code>%.lcssa</code>，再从第二格给 <code>%7</code>，返回八。长度零时，<code>%14</code> 这一次根本没有计算，仍可直接从 2 送零到 6 的第一格。若只把 6 处的两份结果粗看成「最后一次累加的和」，就解释不了空数组。新块把循环送出的那份数单独标了出来，同时让原来从外面绕过来的边照走。</p>
 </section>
 <section id="s4" data-label="31.4 进阶　给一段循环写摘要"><h2>31.4 进阶　给一段循环写摘要</h2>
 <p>龙书的区域分析提供另一种思路。假设只有一条直线循环体，对一个集合执行 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>d</mi><mo stretchy="false">}</mo><mo>∪</mo><mo stretchy="false">(</mo><mi>S</mi><mo>∖</mo><mo stretchy="false">{</mo><mi>a</mi><mo stretchy="false">}</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f(S)=\{d\}\cup(S\setminus\{a\})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">d</span><span class="mclose">}</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∖</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">a</span><span class="mclose">})</span></span></span></span>。循环恰好执行一次就生成 d，并覆盖旧定义 a。再算一次，结果不变，因而 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>f</mi><mn>2</mn></msup><mo>=</mo><mi>f</mi></mrow><annotation encoding="application/x-tex">f^2=f</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span></span></span></span>。如果允许零次执行，到达定值的出口摘要要把跳过、一次、两次等所有可能性都并起来。</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>S</mi><mo>∪</mo><mi>f</mi><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo>∪</mo><msup><mi>f</mi><mn>2</mn></msup><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo>∪</mo><mo>⋯</mo><mo>=</mo><mi>S</mi><mo>∪</mo><mo stretchy="false">{</mo><mi>d</mi><mo stretchy="false">}</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">S\cup f(S)\cup f^2(S)\cup\cdots=S\cup\{d\}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="minner">⋯</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">d</span><span class="mclose">}</span><span class="mord">.</span></span></span></span></span></div>
 <p>取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mo stretchy="false">{</mo><mi>a</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">S=\{a\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">a</span><span class="mclose">}</span></span></span></span> 时，出口为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mi>a</mi><mo separator="true">,</mo><mi>d</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{a,d\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mclose">}</span></span></span></span>。漏掉零次路径会误删 a。若循环有多个退出点，各自经过的语句不同，需要按出口分别给摘要。内层摘要可以充当外层中的一个传递函数，这正是按区域自底向上分析的价值。</p>
+<h3>摘要里什么时候不能只留一次</h3>
+<p>本节能把许多次合成一次，关键在重复执行后 d 仍是同一个静态定义地点，且 a 已在第一次被覆盖。若摘要描述的是某个整数具体增加多少，<code>i=i+1</code> 执行一次与两次当然不同。即使还在集合上，也可以构造一个需要多次的例子。令每轮保留旧勾并添 x，若<strong>上一轮</strong>已有 x，还添 y。由空集开始，零次为空，一次只有 x，两次才有 x、y。把零次与一次的答案并起来会漏掉 y。</p>
+<p>给这段反例划一个边界。若起初为空，且已知循环体至多做一轮，返回 x 就足够。若允许任意多轮，就得继续展开，或在第 28 章的条件下迭代到稳定。还要看退出发生在本轮的哪一步。若先写 d 后再问是否退出，到达定值可以排除被覆盖的 a。若先问是否退出，零次路径就能带出 a。循环图为这些不同的摘要提供了判定顺序，单看写入语句本身推不出答案。</p>
 </section>
 <section id="s5" data-label="31.5 练习"><h2>31.5 练习</h2>
 <ol>
 <li><strong>基础</strong>　若 T 可以直接跳到 X，哪些块成为退出源块？自然循环集合会缩小吗？</li>
 <li><strong>手算</strong>　对 E→A→B→C，附加 C→B、C→A、A→X，列出两条回边的自然循环。</li>
 <li><strong>分析</strong>　把一个除法放在前置块是否一定安全？给出最短的反例。</li>
+<li><strong>辨认</strong>　主例中 X 的进入离开号为 9、10，H 为 2、11。H 支配 X 吗？若支配，为什么 X 仍不在循环内？</li>
+<li><strong>自环</strong>　只有 E→K、K→K、K→R 三条边。写自然循环、回跳块和出口。K 连续执行五次，回边实际走几次？</li>
+<li><strong>改图</strong>　把两个回跳的图整理出 J。输入 <code>{4,0,-2}</code>，分别计 P、L、J 与 H 的访问次数。若想数正数，能只在 J 中无条件加一吗？</li>
+<li><strong>嵌套</strong>　把两行三列改成三行一列，并按新列数改正数组形参。O、Q、I、D、R 分别访问几次？哪条回边走三次？</li>
+<li><strong>分割</strong>　<code>turns(1,1)</code> 与 <code>turns(1,0)</code> 在分割后各经过哪些块？用折起减一块的表示，指出哪次经过 A₂ 时最近写入来自 A₁。</li>
+<li><strong>出口</strong>　若某循环有两条退出边 H→X、P→X，外面还有 E→X，能把从循环带出的值一律放到 X 的第一行无条件读取吗？怎样用一个专用出口改图？</li>
+<li><strong>迁移</strong>　仍取 <code>S={a,b}</code> 和本章 f。若至少做一次，退出有哪些定义？若有一条首轮写 d 之前就能离开的路，结果怎样变化？</li>
 </ol>
 <details>
 <summary>参考答案</summary>
@@ -218,6 +497,13 @@
 <li>H 和 T 都有外出边。T、P、L 仍能沿原路径回到 H，自然循环不变。</li>
 <li>B 支配 C，逆向从 C 到 B 停下，得 B、C。A 也支配 C，从 C 收 B，再到 A 停下，得 A、B、C。内层严格包含于外层。</li>
 <li><code>for (i=0;i&lt;n;i++) a[i]=10/d;</code> 当 n 为 0、d 为 0 时，原程序不执行除法。直接提前会在原先有定义的执行上引入除零，这次变换不合法。</li>
+<li><strong>先查范围再查返回路径。</strong> 2 比 9 早，11 比 10 晚，故 H 是 X 的支配树祖先。X 以返回结束，去不了 L，无法拼出这一圈。H 下的节点包括只能在循环结束后到达的部分。</li>
+<li><strong>让头和起点重合。</strong> K 支配自己，逆向算法先记 K，因起点就是头而不入栈。自然循环仅含 K。K 是回跳块也是退出源，R 是出口。第一次从 E 来，其余四次来自自身，回边共走四次，最后一次从 K 走向 R。</li>
+<li><strong>把正负两支分别计数。</strong> 四经过 P，零和负二走 L，故 P 一次、L 两次。三项都经过 J 才去 H，J 三次，H 加最后一次失败共四次。在 J 无条件加一数到的是处理过的项数。要数正数，应放在 P 或在 J 根据来路区分。</li>
+<li><strong>先算每行的末次检查。</strong> 每行进 Q 一次，在 I 成功一次、失败一次，做一次 D，经一次 R。三行共 Q 三、I 六、D 三、R 三。O 三次成功加末次失败共四次。D→I 与 R→O 都走三次，但前者每行回到内层测试，后者每行结束才回到外层测试。</li>
+<li><strong>写清两个递增的先后。</strong> 第一条为 E、A₁、B、A₂、B、X，第二条为 E、B、A₂、B、X。两条去 A₂ 的边都把 n 从一减到零。第一条在 A₂ 读到 A₁ 写的一，第二条读的是 E 写的零，返回分别为二和一。</li>
+<li><strong>保留绕过路径。</strong> E→X 上没有保证循环内部的值已定义。把 H、P 的退出边改为去 Y，Y 只到 X，E→X 不动。在 Y 根据来自 H 还是 P 接收对应结果。X 还须区分来自 Y 的结果与来自 E 的默认值，不能在 E 的路线直接读取 Y 中定义的值。</li>
+<li><strong>按退出前已经做的动作求并。</strong> 第一次去掉 a，保留 b，加入 d，得 <code>{b,d}</code>。再做一轮不变，至少一次时这就是答案。若还允许未写 d 就离开且该路没有其他改写，另一路带来 <code>{a,b}</code>，合得 <code>{a,b,d}</code>。若问的是两个不同出口，则保留这两份各自的结果到真正汇合处再并。</li>
 </ol>
 </details>
 <p><strong>对读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC18%E7%AB%A0-%E5%BE%AA%E7%8E%AF%E4%BC%98%E5%8C%96.md">虎书 18.1</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch9.md">龙书 9.6–9.7</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch5.md">CodeGen 第 5 章</a>分别侧重逆向收集、区域分析与循环规范化。</p>
