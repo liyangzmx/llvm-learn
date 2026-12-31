@@ -1,7 +1,7 @@
 window.paperLab('forward',[
   ['根指向',[['A','A，保留两条路'],['B','B，只到达一条路'],['U','U，进入环']]],
   ['扫描 A 的次序',[['BC','先 B 后 C'],['CB','先 C 后 B']]]
-],({strip,cells,row,ask,end},root,order)=>{
+],({strip,cells,row,quiz,end},root,order)=>{
   const size={A:24,B:16,C:16,D:8,U:8,V:8}
   const fields={A:[...order],B:['D'],C:['D'],D:[],U:['V'],V:['U']}
   const offsets={},queue=[]
@@ -11,7 +11,7 @@ window.paperLab('forward',[
     row('scan = '+scan+'，free = '+free,'待扫 '+(queue.join(' ')||'空'))
   const follow=(src,n)=>{
     const old=n in offsets
-    ask(board(),src+' → '+n+'，现在要做什么？',old?'old':'copy',
+    quiz(board(),src+' → '+n+'，现在要做什么？',old?'old':'copy',
       [['copy','在 free 复制'],['old','复用转发地址'],['drop','丢弃引用']],
       n+' 的新址是 '+(old?offsets[n]:free)+'。'+(old?'free 不动。':'free 增加 '+size[n]+'。'),
       '先看旧对象有没有记下新址。即使副本还没扫描，也不能再复制一遍。')
@@ -21,7 +21,7 @@ window.paperLab('forward',[
   while(queue.length){
     const head=queue[0]
     for(const n of fields[head])follow(head,n)
-    ask(board(),head+' 的字段已看完，scan 增加多少？',size[head],[0,8,16,24],
+    quiz(board(),head+' 的字段已看完，scan 增加多少？',size[head],[0,8,16,24],
       '跨过当前对象的整个副本。','即使没有发现新对象也要跨过这一块。')
     scan+=size[queue.shift()]
   }

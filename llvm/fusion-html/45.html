@@ -30,7 +30,7 @@
     <div class="chapter-head"><a href="index.html#p7"><i data-i="back" aria-hidden="true"></i>第七篇　从中间表示到机器指令</a>
     <h1><span>第 45 章</span>图着色、合并与溢出</h1>
     <p>没有低度点就一定需要溢出吗？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"45-3","title":"省下一次复制为什么会用光颜色","steps":[["先画冲突路径","u — v — w — z","相邻点不能同色。路径两头没有直接冲突，单看它们容易以为可以把复制两端合并。"],["沿路径分两种颜色","R0、R1、R0、R1","先给 u 选 R0。每向前跨一条实线都要换色，走过三条边，最后的 z 只能选 R1。"],["试着收起两端","把 u 和 z 合成一点","新点既要避开 u 原来的邻居 v，也要避开 z 原来的邻居 w。原有的 v 与 w 仍然互相冲突。"],["检查剩下的颜色","两色不够涂三角形","v 和 w 已经一人用掉一种颜色。若只有两只寄存器，保留原复制可以避免这次合并引起的困难。"]],"frames":[[["text",200,22,"原图 · 三条冲突边",16,"muted"],["line",47,71,353,71],["dot",47,71,24,"u",false],["dot",149,71,24,"v",false],["dot",251,71,24,"w",false],["dot",353,71,24,"z",false],["text",200,313,"希望省去从 u 到 z 的复制",16,"teal"]],[["text",200,22,"原图 · 三条冲突边",16,"muted"],["line",47,71,353,71],["dot",47,71,24,"u",true],["dot",149,71,24,"v",false],["dot",251,71,24,"w",true],["dot",353,71,24,"z",false],["text",47,118,"R0",16,"teal"],["text",149,118,"R1",16,"teal"],["text",251,118,"R0",16,"teal"],["text",353,118,"R1",16,"teal"],["text",200,313,"按原图，两端恰好要异色",16,"teal"]],[["text",200,22,"原图 · 三条冲突边",16,"muted"],["line",47,71,353,71],["dot",47,71,24,"u",true],["dot",149,71,24,"v",false],["dot",251,71,24,"w",true],["dot",353,71,24,"z",false],["text",47,118,"R0",16,"teal"],["text",149,118,"R1",16,"teal"],["text",251,118,"R0",16,"teal"],["text",353,118,"R1",16,"teal"],["line",12,143,388,143,false,true],["line",200,191,99,268,true],["line",200,191,301,268,true],["line",99,268,301,268],["box",200,191,126,43,"合并 u、z",false],["dot",99,268,24,"v"],["dot",301,268,24,"w",false],["text",200,313,"合并点同时邻接 v 和 w",16,"teal"]],[["text",200,22,"原图 · 三条冲突边",16,"muted"],["line",47,71,353,71],["dot",47,71,24,"u",true],["dot",149,71,24,"v",false],["dot",251,71,24,"w",true],["dot",353,71,24,"z",false],["text",47,118,"R0",16,"teal"],["text",149,118,"R1",16,"teal"],["text",251,118,"R0",16,"teal"],["text",353,118,"R1",16,"teal"],["line",12,143,388,143,false,true],["line",200,191,99,268,true],["line",200,191,301,268,true],["line",99,268,301,268],["box",200,191,126,43,"合并 u、z",true],["dot",99,268,24,"v"],["dot",301,268,24,"w",true],["text",99,312,"R1",16,"accent"],["text",200,312,"无剩余颜色",16,"accent"],["text",301,312,"R0",16,"accent"]]]},{"id":"45-5","title":"把指令条数换成执行次数","steps":[["在入口存一次 v","写 v 一次","v 只在进入循环前定义。先把它保存在栈里，循环体不需要为了它反复读写。"],["看一轮中的 w","每轮写一次、读一次","若改选 w，它在每一轮中都会重新定义并再次使用。哪怕只看一轮，就要多付两个单位。"],["乘上循环次数","w 合计 2 × 100 = 200","重复的是循环体，入口不会跟着执行一百遍。等到退出再读回 v，它的整笔代价仍只有 2。"],["按冲突度数折算","v 得 1，w 得 40","用代价分别除以度数 2 和 5，分数低的 v 先试。这个粗略评分不能保证得到最佳方案。"]],"frames":[[["text",65,24,"经过",16,"muted"],["text",190,24,"选 v 溢出",16,"muted"],["text",324,24,"选 w 溢出",16,"muted"],["box",65,68,100,41,"入口",true],["box",190,68,115,41,"写 1 次",true],["text",200,313,"先挑出循环以外的位置",16,"teal"]],[["text",65,24,"经过",16,"muted"],["text",190,24,"选 v 溢出",16,"muted"],["text",324,24,"选 w 溢出",16,"muted"],["box",65,68,100,41,"入口",false],["box",190,68,115,41,"写 1 次",true],["box",324,68,120,41,"不访问",false],["arrow",65,92,65,113],["box",65,137,100,41,"一轮",true],["box",190,137,115,41,"不访问",false],["box",324,137,120,41,"写 1，读 1",true],["text",200,313,"w 的开销要重复支付",16,"teal"]],[["text",65,24,"经过",16,"muted"],["text",190,24,"选 v 溢出",16,"muted"],["text",324,24,"选 w 溢出",16,"muted"],["box",65,68,100,41,"入口",false],["box",190,68,115,41,"写 1 次",true],["box",324,68,120,41,"不访问",false],["arrow",65,92,65,113],["box",65,137,100,41,"循环百轮",false],["box",190,137,115,41,"不访问",false],["box",324,137,120,41,"共 200 次",true],["arrow",65,161,65,182],["box",65,206,100,41,"出口",true],["box",190,206,115,41,"读 1 次",true],["box",324,206,120,41,"不访问",false],["line",12,242,388,242,false,true],["text",65,269,"总开销",17,"ink"],["text",190,269,"2",17,"ink"],["text",324,269,"200",17,"ink"],["text",200,313,"静态各两条，执行次数不同",16,"teal"]],[["text",65,24,"经过",16,"muted"],["text",190,24,"选 v 溢出",16,"muted"],["text",324,24,"选 w 溢出",16,"muted"],["box",65,68,100,41,"入口",false],["box",190,68,115,41,"写 1 次",true],["box",324,68,120,41,"不访问",false],["arrow",65,92,65,113],["box",65,137,100,41,"循环百轮",false],["box",190,137,115,41,"不访问",false],["box",324,137,120,41,"共 200 次",true],["arrow",65,161,65,182],["box",65,206,100,41,"出口",false],["box",190,206,115,41,"读 1 次",true],["box",324,206,120,41,"不访问",false],["line",12,242,388,242,false,true],["text",65,269,"总开销",17,"ink"],["text",190,269,"2",17,"ink"],["text",324,269,"200",17,"ink"],["text",65,309,"评分",16,"teal"],["text",190,309,"2 ÷ 2 = 1",16,"teal"],["text",324,309,"200 ÷ 5 = 40",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-45-3"><i data-i="list" aria-hidden="true"></i>省下一次复制为什么会用光颜色</a><a href="#walk-45-5"><i data-i="list" aria-hidden="true"></i>把指令条数换成执行次数</a></details>
+    <script id="walk-data" type="application/json">[{"id":"45-deep-edges","title":"按定义倒查五条实线","steps":[["退过复制","x 要避开 c","复制前后 c 都在等着最后的异或。x 与 t 有共用位置的愿望，先只画虚线。"],["退过加法","t 也要避开 c","加法写出 t 时，旧 a、b 已读完。它们并不各自与 t 连线。"],["退过 b 的定义","补上 b 与 a、c","刚得到 b 时还需要另外两个值。新定义不能覆盖任何一个，因此这次连两条实线。"],["退过 a 的定义","补上 a 与 c","c 从最早的减法一直等到最后。给 a 安排位置时它也不能被覆盖。"],["用度数核对","度数之和为十","a、b 各二度，c 四度，t、x 各一度。每条实线计两次，共五条，虚线另算。"]],"frames":[[["line",183,138,336,208,true],["line",336,67,336,208,false,true],["dot",183,138,23,"c",false],["dot",336,67,23,"t",false],["dot",336,208,23,"x",false],["box",200,290,347,48,"x 与 c 不能同色",true,17]],[["line",183,138,336,208,false],["line",183,138,336,67,true],["line",336,67,336,208,false,true],["dot",183,138,23,"c",false],["dot",336,67,23,"t",false],["dot",336,208,23,"x",false],["box",200,290,347,48,"再让 t 避开 c",true,17]],[["line",183,138,336,208,false],["line",183,138,336,67,false],["line",46,67,46,208,true],["line",183,138,46,208,true],["line",336,67,336,208,false,true],["dot",46,67,23,"a",false],["dot",46,208,23,"b",false],["dot",183,138,23,"c",false],["dot",336,67,23,"t",false],["dot",336,208,23,"x",false],["box",200,290,347,48,"b 要避开两位邻居",true,17]],[["line",183,138,336,208,false],["line",183,138,336,67,false],["line",46,67,46,208,false],["line",183,138,46,208,false],["line",183,138,46,67,true],["line",336,67,336,208,false,true],["dot",46,67,23,"a",false],["dot",46,208,23,"b",false],["dot",183,138,23,"c",false],["dot",336,67,23,"t",false],["dot",336,208,23,"x",false],["box",200,290,347,48,"三角形已经补齐",true,17]],[["line",183,138,336,208,false],["line",183,138,336,67,false],["line",46,67,46,208,false],["line",183,138,46,208,false],["line",183,138,46,67,false],["line",336,67,336,208,false,true],["dot",46,67,23,"a",true],["dot",46,208,23,"b",true],["dot",183,138,23,"c",true],["dot",336,67,23,"t",true],["dot",336,208,23,"x",true],["box",200,290,347,48,"2 + 2 + 4 + 1 + 1 = 10",true,17]]]},{"id":"45-deep-dense","title":"九条冲突，每点三度也能只用两色","steps":[["九格全有边","六个点都是三度","行之间没有边，列之间也没有。每个行名看见三个列名，每个列名也看见三个行名。"],["暂时移开 A","三列各少一个邻居","盖住第一行。U、V、W 各剩两个邻居，低度简化已经可以继续，A 等最后再决定。"],["顺次拿走三列","B、C 也变成零度","三列互相没有边，每列拿走时都还看见 B、C。删完列，再压入 B、C。"],["先放回 C 和 B","两行都用 R0","这两个点没有直接冲突，尽管曾经有许多共同邻居，回填时仍可以共用同一种颜色。"],["恢复三列","W、V、U 都用 R1","每一列要同时避开 B 与 C，它们合计只用一色。三列之间可以共用 R1。"],["最后恢复 A","A 也能用 R0","第一行的三个邻居都用 R1。九条边各自两端颜色不同，第三种颜色始终没用。"]],"frames":[[["box",147,40,81,37,"U",false],["box",54,102,83,38,"A",false],["dot",147,102,12,"",false],["dot",147,163,12,"",false],["dot",147,224,12,"",false],["box",243,40,81,37,"V",false],["box",54,163,83,38,"B",false],["dot",243,102,12,"",false],["dot",243,163,12,"",false],["dot",243,224,12,"",false],["box",339,40,81,37,"W",false],["box",54,224,83,38,"C",false],["dot",339,102,12,"",false],["dot",339,163,12,"",false],["dot",339,224,12,"",false],["line",12,257,388,257,false,true],["box",200,296,337,44,"每行三条，每列三条",true,16]],[["box",147,40,81,37,"U",false],["box",54,102,83,38,"A",true],["line",136,102,158,102,true],["dot",147,163,12,"",false],["dot",147,224,12,"",false],["box",243,40,81,37,"V",false],["box",54,163,83,38,"B",false],["line",232,102,254,102,true],["dot",243,163,12,"",false],["dot",243,224,12,"",false],["box",339,40,81,37,"W",false],["box",54,224,83,38,"C",false],["line",328,102,350,102,true],["dot",339,163,12,"",false],["dot",339,224,12,"",false],["line",12,257,388,257,false,true],["box",200,296,337,44,"试删 A，仍有六条边",true,16]],[["box",147,40,81,37,"U",false],["box",54,102,83,38,"A",false],["line",136,102,158,102,true],["line",136,163,158,163,true],["line",136,224,158,224,true],["box",243,40,81,37,"V",false],["box",54,163,83,38,"B",false],["line",232,102,254,102,true],["line",232,163,254,163,true],["line",232,224,254,224,true],["box",339,40,81,37,"W",false],["box",54,224,83,38,"C",false],["line",328,102,350,102,true],["line",328,163,350,163,true],["line",328,224,350,224,true],["line",12,257,388,257,false,true],["box",200,296,337,44,"删 U、V、W，再删 B、C",true,16]],[["box",147,40,81,37,"U",false],["box",54,102,83,38,"A",false],["line",136,102,158,102,false],["line",136,163,158,163,false],["line",136,224,158,224,false],["box",243,40,81,37,"V",false],["box",54,163,83,38,"B R0",true],["line",232,102,254,102,false],["line",232,163,254,163,false],["line",232,224,254,224,false],["box",339,40,81,37,"W",false],["box",54,224,83,38,"C R0",true],["line",328,102,350,102,false],["line",328,163,350,163,false],["line",328,224,350,224,false],["line",12,257,388,257,false,true],["box",200,296,337,44,"恢复 C、B，尚无冲突",true,16]],[["box",147,40,81,37,"U R1",true],["box",54,102,83,38,"A",false],["line",136,102,158,102,false],["dot",147,163,12,"",true],["dot",147,224,12,"",true],["box",243,40,81,37,"V R1",true],["box",54,163,83,38,"B R0",false],["line",232,102,254,102,false],["dot",243,163,12,"",true],["dot",243,224,12,"",true],["box",339,40,81,37,"W R1",true],["box",54,224,83,38,"C R0",false],["line",328,102,350,102,false],["dot",339,163,12,"",true],["dot",339,224,12,"",true],["line",12,257,388,257,false,true],["box",200,296,337,44,"六条边都跨两色",true,16]],[["box",147,40,81,37,"U R1",false],["box",54,102,83,38,"A R0",true],["dot",147,102,12,"",true],["dot",147,163,12,"",false],["dot",147,224,12,"",false],["box",243,40,81,37,"V R1",false],["box",54,163,83,38,"B R0",false],["dot",243,102,12,"",true],["dot",243,163,12,"",false],["dot",243,224,12,"",false],["box",339,40,81,37,"W R1",false],["box",54,224,83,38,"C R0",false],["dot",339,102,12,"",true],["dot",339,163,12,"",false],["dot",339,224,12,"",false],["line",12,257,388,257,false,true],["box",200,296,337,44,"三行用 R0，三列用 R1",true,16]]]},{"id":"45-3","title":"省下一次复制为什么会用光颜色","steps":[["先画冲突路径","u — v — w — z","相邻点不能同色。路径两头没有直接冲突，单看它们容易以为可以把复制两端合并。"],["沿路径分两种颜色","R0、R1、R0、R1","先给 u 选 R0。每向前跨一条实线都要换色，走过三条边，最后的 z 只能选 R1。"],["试着收起两端","把 u 和 z 合成一点","新点既要避开 u 原来的邻居 v，也要避开 z 原来的邻居 w。原有的 v 与 w 仍然互相冲突。"],["检查剩下的颜色","两色不够涂三角形","v 和 w 已经一人用掉一种颜色。若只有两只寄存器，保留原复制可以避免这次合并引起的困难。"]],"frames":[[["text",200,22,"原图 · 三条冲突边",16,"muted"],["line",47,71,353,71],["dot",47,71,24,"u",false],["dot",149,71,24,"v",false],["dot",251,71,24,"w",false],["dot",353,71,24,"z",false],["text",200,313,"希望省去从 u 到 z 的复制",16,"teal"]],[["text",200,22,"原图 · 三条冲突边",16,"muted"],["line",47,71,353,71],["dot",47,71,24,"u",true],["dot",149,71,24,"v",false],["dot",251,71,24,"w",true],["dot",353,71,24,"z",false],["text",47,118,"R0",16,"teal"],["text",149,118,"R1",16,"teal"],["text",251,118,"R0",16,"teal"],["text",353,118,"R1",16,"teal"],["text",200,313,"按原图，两端恰好要异色",16,"teal"]],[["text",200,22,"原图 · 三条冲突边",16,"muted"],["line",47,71,353,71],["dot",47,71,24,"u",true],["dot",149,71,24,"v",false],["dot",251,71,24,"w",true],["dot",353,71,24,"z",false],["text",47,118,"R0",16,"teal"],["text",149,118,"R1",16,"teal"],["text",251,118,"R0",16,"teal"],["text",353,118,"R1",16,"teal"],["line",12,143,388,143,false,true],["line",200,191,99,268,true],["line",200,191,301,268,true],["line",99,268,301,268],["box",200,191,126,43,"合并 u、z",false],["dot",99,268,24,"v"],["dot",301,268,24,"w",false],["text",200,313,"合并点同时邻接 v 和 w",16,"teal"]],[["text",200,22,"原图 · 三条冲突边",16,"muted"],["line",47,71,353,71],["dot",47,71,24,"u",true],["dot",149,71,24,"v",false],["dot",251,71,24,"w",true],["dot",353,71,24,"z",false],["text",47,118,"R0",16,"teal"],["text",149,118,"R1",16,"teal"],["text",251,118,"R0",16,"teal"],["text",353,118,"R1",16,"teal"],["line",12,143,388,143,false,true],["line",200,191,99,268,true],["line",200,191,301,268,true],["line",99,268,301,268],["box",200,191,126,43,"合并 u、z",true],["dot",99,268,24,"v"],["dot",301,268,24,"w",true],["text",99,312,"R1",16,"accent"],["text",200,312,"无剩余颜色",16,"accent"],["text",301,312,"R0",16,"accent"]]]},{"id":"45-deep-neighbor","title":"共同邻居 a 到底算一次还是两次","steps":[["先查 s","看见 a 和 b","a 的左右各有一位邻居。b 只与 s 相邻，因此要暂时区别这两个邻居。"],["再查 t","看见 a 和 c","从 t 也能看见 a，这是同一个点。右端 c 只和 t 相邻。"],["合并两份清单","去重得 a、b、c","把 a 抄两次会虚增一个高度邻居，必须用集合并集。记录里的度数仍按合并以前计算。"],["只数高度点","只有 a 达到二度","达到两度的邻居共一位，小于可用的两色。可以把 s、t 作为同一个点处理。"],["完成合并","给 q 用 R0","合并以后两条通向 a 的边只剩一条，a、b、c 彼此不冲突，都可用 R1。"]],"frames":[[["line",117,162,200,46,true],["line",117,162,58,46,true],["line",283,162,200,46,false],["line",283,162,342,46,false],["line",117,162,283,162,false,true],["dot",200,46,22,"a",false],["dot",58,46,22,"b",false],["dot",342,46,22,"c",false],["dot",117,162,22,"s",false],["dot",283,162,22,"t",false],["line",14,218,386,218,false,true],["text",200,252,"s 的邻居",16,"muted"],["box",200,301,315,42,"a、b",true,17]],[["line",117,162,200,46,false],["line",117,162,58,46,false],["line",283,162,200,46,true],["line",283,162,342,46,true],["line",117,162,283,162,false,true],["dot",200,46,22,"a",false],["dot",58,46,22,"b",false],["dot",342,46,22,"c",false],["dot",117,162,22,"s",false],["dot",283,162,22,"t",false],["line",14,218,386,218,false,true],["text",200,252,"t 的邻居",16,"muted"],["box",200,301,315,42,"a、c",true,17]],[["line",117,162,200,46,false],["line",117,162,58,46,false],["line",283,162,200,46,false],["line",283,162,342,46,false],["line",117,162,283,162,false,true],["dot",200,46,22,"a",true],["dot",58,46,22,"b",true],["dot",342,46,22,"c",true],["dot",117,162,22,"s",false],["dot",283,162,22,"t",false],["line",14,218,386,218,false,true],["text",200,252,"并集中的原度数",16,"muted"],["box",200,301,315,42,"a 为 2，b、c 各 1",true,17]],[["line",117,162,200,46,false],["line",117,162,58,46,false],["line",283,162,200,46,false],["line",283,162,342,46,false],["line",117,162,283,162,false,true],["dot",200,46,22,"a",true],["dot",58,46,22,"b",false],["dot",342,46,22,"c",false],["dot",117,162,22,"s",false],["dot",283,162,22,"t",false],["line",14,218,386,218,false,true],["text",200,252,"度数至少为二",16,"muted"],["box",200,301,315,42,"只有 a，合计 1 \u003c 2",true,17]],[["line",200,46,200,162,true],["box",200,46,88,41,"a  R1",false],["line",58,46,200,162,true],["box",58,46,88,41,"b  R1",false],["line",342,46,200,162,true],["box",342,46,88,41,"c  R1",false],["box",200,162,94,46,"q  R0",true],["line",14,218,386,218,false,true],["text",200,252,"共同邻居只连一条边",16,"muted"],["box",200,301,315,42,"三条实线均跨两色",true,17]]]},{"id":"45-deep-reload","title":"溢出的那一份数何时才应读回来","steps":[["先算 c","R0 中是 9","最后才用的数最先产生。要让两个加数同时有地方可去，可以先为这个九找一处临时存放位置。"],["把数存入 S","R0 可以另用","刚算出的九已经有内存副本。原寄存器里即使还留有同样的数，也不再要求保住它。"],["准备加法","两只位置全满","六和五都要参加下一条加法。提前读回九会把其中一个需要的输入盖掉。"],["读完再覆盖","R0 为 11，R1 空出","加法读完两个输入后把结果交回 R0。R1 里先前的五不再有用。"],["读回 c","九这次进 R1","即使原来写栈时用的是 R0，恢复时也能选 R1。槽中的九完成最后一次读取。"],["计算异或","最终返回 2","十一和九只有一个二进制位不同，结果交给 R0。重新分配以后仍须核对数值。"]],"frames":[[["text",55,23,"动作",16],["text",151,23,"R0",16],["text",240,23,"R1",16],["text",340,23,"栈槽 S",16],["line",289,9,289,324,false,true],["text",55,65,"算 c",16,"accent"],["box",151,65,68,33,"9",true,17],["text",240,65,"空",15,"muted"],["text",340,65,"空",15,"muted"]],[["text",55,23,"动作",16],["text",151,23,"R0",16],["text",240,23,"R1",16],["text",340,23,"栈槽 S",16],["line",289,9,289,324,false,true],["text",55,65,"算 c",16,"ink"],["box",151,65,68,33,"9",false,17],["text",240,65,"空",15,"muted"],["text",340,65,"空",15,"muted"],["text",55,113,"保存",16,"accent"],["text",151,113,"空",15,"muted"],["text",240,113,"空",15,"muted"],["box",340,113,68,33,"9",true,17]],[["text",55,23,"动作",16],["text",151,23,"R0",16],["text",240,23,"R1",16],["text",340,23,"栈槽 S",16],["line",289,9,289,324,false,true],["text",55,65,"算 c",16,"ink"],["box",151,65,68,33,"9",false,17],["text",240,65,"空",15,"muted"],["text",340,65,"空",15,"muted"],["text",55,113,"保存",16,"ink"],["text",151,113,"空",15,"muted"],["text",240,113,"空",15,"muted"],["box",340,113,68,33,"9",false,17],["text",55,161,"算 a、b",16,"accent"],["box",151,161,68,33,"6",true,17],["box",240,161,68,33,"5",true,17],["box",340,161,68,33,"9",false,17]],[["text",55,23,"动作",16],["text",151,23,"R0",16],["text",240,23,"R1",16],["text",340,23,"栈槽 S",16],["line",289,9,289,324,false,true],["text",55,65,"算 c",16,"ink"],["box",151,65,68,33,"9",false,17],["text",240,65,"空",15,"muted"],["text",340,65,"空",15,"muted"],["text",55,113,"保存",16,"ink"],["text",151,113,"空",15,"muted"],["text",240,113,"空",15,"muted"],["box",340,113,68,33,"9",false,17],["text",55,161,"算 a、b",16,"ink"],["box",151,161,68,33,"6",false,17],["box",240,161,68,33,"5",false,17],["box",340,161,68,33,"9",false,17],["text",55,209,"相加",16,"accent"],["box",151,209,68,33,"11",true,17],["text",240,209,"空",15,"muted"],["box",340,209,68,33,"9",false,17]],[["text",55,23,"动作",16],["text",151,23,"R0",16],["text",240,23,"R1",16],["text",340,23,"栈槽 S",16],["line",289,9,289,324,false,true],["text",55,65,"算 c",16,"ink"],["box",151,65,68,33,"9",false,17],["text",240,65,"空",15,"muted"],["text",340,65,"空",15,"muted"],["text",55,113,"保存",16,"ink"],["text",151,113,"空",15,"muted"],["text",240,113,"空",15,"muted"],["box",340,113,68,33,"9",false,17],["text",55,161,"算 a、b",16,"ink"],["box",151,161,68,33,"6",false,17],["box",240,161,68,33,"5",false,17],["box",340,161,68,33,"9",false,17],["text",55,209,"相加",16,"ink"],["box",151,209,68,33,"11",false,17],["text",240,209,"空",15,"muted"],["box",340,209,68,33,"9",false,17],["text",55,257,"恢复",16,"accent"],["box",151,257,68,33,"11",false,17],["box",240,257,68,33,"9",true,17],["text",340,257,"空",15,"muted"]],[["text",55,23,"动作",16],["text",151,23,"R0",16],["text",240,23,"R1",16],["text",340,23,"栈槽 S",16],["line",289,9,289,324,false,true],["text",55,65,"算 c",16,"ink"],["box",151,65,68,33,"9",false,17],["text",240,65,"空",15,"muted"],["text",340,65,"空",15,"muted"],["text",55,113,"保存",16,"ink"],["text",151,113,"空",15,"muted"],["text",240,113,"空",15,"muted"],["box",340,113,68,33,"9",false,17],["text",55,161,"算 a、b",16,"ink"],["box",151,161,68,33,"6",false,17],["box",240,161,68,33,"5",false,17],["box",340,161,68,33,"9",false,17],["text",55,209,"相加",16,"ink"],["box",151,209,68,33,"11",false,17],["text",240,209,"空",15,"muted"],["box",340,209,68,33,"9",false,17],["text",55,257,"恢复",16,"ink"],["box",151,257,68,33,"11",false,17],["box",240,257,68,33,"9",false,17],["text",340,257,"空",15,"muted"],["text",55,305,"异或",16,"accent"],["box",151,305,68,33,"2",true,17],["text",240,305,"空",15,"muted"],["text",340,305,"空",15,"muted"]]]},{"id":"45-5","title":"把指令条数换成执行次数","steps":[["在入口存一次 v","写 v 一次","v 只在进入循环前定义。先把它保存在栈里，循环体不需要为了它反复读写。"],["看一轮中的 w","每轮写一次、读一次","若改选 w，它在每一轮中都会重新定义并再次使用。哪怕只看一轮，就要多付两个单位。"],["乘上循环次数","w 合计 2 × 100 = 200","重复的是循环体，入口不会跟着执行一百遍。等到退出再读回 v，它的整笔代价仍只有 2。"],["按冲突度数折算","v 得 1，w 得 40","用代价分别除以度数 2 和 5，分数低的 v 先试。这个粗略评分不能保证得到最佳方案。"]],"frames":[[["text",65,24,"经过",16,"muted"],["text",190,24,"选 v 溢出",16,"muted"],["text",324,24,"选 w 溢出",16,"muted"],["box",65,68,100,41,"入口",true],["box",190,68,115,41,"写 1 次",true],["text",200,313,"先挑出循环以外的位置",16,"teal"]],[["text",65,24,"经过",16,"muted"],["text",190,24,"选 v 溢出",16,"muted"],["text",324,24,"选 w 溢出",16,"muted"],["box",65,68,100,41,"入口",false],["box",190,68,115,41,"写 1 次",true],["box",324,68,120,41,"不访问",false],["arrow",65,92,65,113],["box",65,137,100,41,"一轮",true],["box",190,137,115,41,"不访问",false],["box",324,137,120,41,"写 1，读 1",true],["text",200,313,"w 的开销要重复支付",16,"teal"]],[["text",65,24,"经过",16,"muted"],["text",190,24,"选 v 溢出",16,"muted"],["text",324,24,"选 w 溢出",16,"muted"],["box",65,68,100,41,"入口",false],["box",190,68,115,41,"写 1 次",true],["box",324,68,120,41,"不访问",false],["arrow",65,92,65,113],["box",65,137,100,41,"循环百轮",false],["box",190,137,115,41,"不访问",false],["box",324,137,120,41,"共 200 次",true],["arrow",65,161,65,182],["box",65,206,100,41,"出口",true],["box",190,206,115,41,"读 1 次",true],["box",324,206,120,41,"不访问",false],["line",12,242,388,242,false,true],["text",65,269,"总开销",17,"ink"],["text",190,269,"2",17,"ink"],["text",324,269,"200",17,"ink"],["text",200,313,"静态各两条，执行次数不同",16,"teal"]],[["text",65,24,"经过",16,"muted"],["text",190,24,"选 v 溢出",16,"muted"],["text",324,24,"选 w 溢出",16,"muted"],["box",65,68,100,41,"入口",false],["box",190,68,115,41,"写 1 次",true],["box",324,68,120,41,"不访问",false],["arrow",65,92,65,113],["box",65,137,100,41,"循环百轮",false],["box",190,137,115,41,"不访问",false],["box",324,137,120,41,"共 200 次",true],["arrow",65,161,65,182],["box",65,206,100,41,"出口",false],["box",190,206,115,41,"读 1 次",true],["box",324,206,120,41,"不访问",false],["line",12,242,388,242,false,true],["text",65,269,"总开销",17,"ink"],["text",190,269,"2",17,"ink"],["text",324,269,"200",17,"ink"],["text",65,309,"评分",16,"teal"],["text",190,309,"2 ÷ 2 = 1",16,"teal"],["text",324,309,"200 ÷ 5 = 40",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-45-deep-edges"><i data-i="list" aria-hidden="true"></i>按定义倒查五条实线</a><a href="#walk-45-deep-dense"><i data-i="list" aria-hidden="true"></i>九条冲突，每点三度也能只用两色</a><a href="#walk-45-3"><i data-i="list" aria-hidden="true"></i>省下一次复制为什么会用光颜色</a><a href="#walk-45-deep-neighbor"><i data-i="list" aria-hidden="true"></i>共同邻居 a 到底算一次还是两次</a><a href="#walk-45-deep-reload"><i data-i="list" aria-hidden="true"></i>溢出的那一份数何时才应读回来</a><a href="#walk-45-5"><i data-i="list" aria-hidden="true"></i>把指令条数换成执行次数</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">45.1 一条边表示一次怎样的失败</a><a href="#s2" class="">45.2 为什么先删点，最后才选颜色</a><a href="#color" class="">试一试 · 少做一次复制，要多一只寄存器吗？</a><a href="#s3" class="">45.3 少一条复制，为什么可能多出两次访存</a><a href="#s4" class="">45.4 一次真实溢出要怎样改写程序</a><a href="#demo" class="demo-link">演示 · 从冲突图到寄存器</a><a href="#s5" class="">45.5 哪个值值得保留在寄存器里</a><a href="#s6" class="">45.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p>把三个整数相加，常常只要两只寄存器。先加前两个数，得到的和覆盖第一个数，再读第三个数就行。现在换成这段小程序，仍然只有三个输入，最后仍然只剩一个结果。为什么分配器会说两只寄存器不够？</p>
@@ -93,8 +93,75 @@
 </tbody>
 </table></div>
 <p>看第四行。执行前 a、b 和 c 都要保留。执行后 a 和 b 的使命结束，t 可以接收其中一只寄存器。若从源程序里统计“同一行出现了几种名字”，反而会误加 t 与 a、b 的冲突。</p>
-<p><button id="fig-63" class="plate" type="button" data-zoom aria-label="放大插图 · 左图中 a、b、c 两两冲突，t 和 x 只与 c 冲突且希望同色。右图拆分 c 后仅剩两条独立冲突边。"><img width="880" height="384" src="assets/images/45-color.svg" alt="左图中 a、b、c 两两冲突，t 和 x 只与 c 冲突且希望同色。右图拆分 c 后仅剩两条独立冲突边。"><span><b>图 319</b>溢出并合并前后的冲突图<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-63" class="plate" type="button" data-zoom aria-label="放大插图 · 左图中 a、b、c 两两冲突，t 和 x 只与 c 冲突且希望同色。右图拆分 c 后仅剩两条独立冲突边。"><img width="880" height="384" src="assets/images/45-color.svg" alt="左图中 a、b、c 两两冲突，t 和 x 只与 c 冲突且希望同色。右图拆分 c 后仅剩两条独立冲突边。"><span><b>图 327</b>溢出并合并前后的冲突图<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>先只看左图。把寄存器 R0、R1 想成两种颜色。实线两端必须异色。虚线两端若能同色，就可以删去复制。读图时可把虚线遮住，先检查硬性条件。a、b、c 三点两两相邻。无论先给谁上色，第二个点都要换色，第三个点便无色可用。这个三角形给出了具体的<strong>不可行证明</strong>。</p>
+<h3>自己从一张逆扫表重建五条边</h3>
+<p>在纸上给每个名字画一个圈。这里只给待分配的中间值画，存放输入的固定内存位置不参加抢寄存器。按<a href="44.html">第 44 章</a>的办法，从返回异或的两个输入倒退。先把式子右边盖住，拿本条定义与它之后<strong>仍然活跃的其他值</strong>连线。再退过写入，补入右边读到的名字。复制要留意源与目的有机会共用位置，本例复制以后本来也不再单独读 t。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>正在退过</th>
+<th>之后的清单</th>
+<th>连出的实线</th>
+<th>之前的清单</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>返回异或</td>
+<td>无后续局部需求</td>
+<td>无</td>
+<td>x、c</td>
+</tr>
+<tr>
+<td>x 得到 t</td>
+<td>x、c</td>
+<td>x 与 c</td>
+<td>t、c</td>
+</tr>
+<tr>
+<td>t 得到和</td>
+<td>t、c</td>
+<td>t 与 c</td>
+<td>a、b、c</td>
+</tr>
+<tr>
+<td>b 得到异或</td>
+<td>a、b、c</td>
+<td>b 与 a，b 与 c</td>
+<td>a、c</td>
+</tr>
+<tr>
+<td>a 得到加一</td>
+<td>a、c</td>
+<td>a 与 c</td>
+<td>c</td>
+</tr>
+<tr>
+<td>c 得到减三</td>
+<td>c</td>
+<td>无</td>
+<td>空</td>
+</tr>
+</tbody>
+</table></div>
+<p>五条实线齐了。给每个点数邻居，a 有 b、c，b 有 a、c，c 有 a、b、t、x，t 和 x 各只有 c。把度数加起来得 2 加 2 加 4 加 1 加 1 等于 10。每根实线有两个端点，计度时恰被数两次，所以除二得五。若结果为奇数，先查是否单方面登记了一根边。虚线上的复制愿望不参与这个等式。</p>
+<p>这张图有三类看起来会惹麻烦的关系。a 和 b 在同一条加法里被读，而且允许输入不同，得同时拿到两份数。a 和 c 从不出现在同一条指令的右边，但给 a 准备数的时候仍不能盖掉 c。t 和 a 恰好在加法两边，读完 a 以后旧 a 不再有需求，机器又允许读完再覆盖，两者反而不冲突。只对着运算式把同一行的名字互相连接，三类情形里就错了两类。</p>
+<div class="walk" id="walk-45-deep-edges">
+<h3>按定义倒查五条实线</h3>
+<p>从最后要读的 x、c 往前退，新增的边用本步颜色标出。写回覆盖允许最后一次使用的输入，因此不应把每个等号两边都连起来。</p>
+<p><button id="map-45-deep-edges" class="plate" type="button" data-zoom aria-label="放大插图 · 按定义倒查五条实线"><img width="760" height="404" src="assets/images/45-walk-deep-edges.svg" alt="按定义倒查五条实线"><span><b>图 328</b>按定义倒查五条实线<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="45-deep-edges"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-45-deep-edges">收起讲解</button></div><ol id="notes-45-deep-edges">
+<li><strong>退过复制</strong>　复制前后 c 都在等着最后的异或。x 与 t 有共用位置的愿望，先只画虚线。</li>
+<li><strong>退过加法</strong>　加法写出 t 时，旧 a、b 已读完。它们并不各自与 t 连线。</li>
+<li><strong>退过 b 的定义</strong>　刚得到 b 时还需要另外两个值。新定义不能覆盖任何一个，因此这次连两条实线。</li>
+<li><strong>退过 a 的定义</strong>　c 从最早的减法一直等到最后。给 a 安排位置时它也不能被覆盖。</li>
+<li><strong>用度数核对</strong>　a、b 各二度，c 四度，t、x 各一度。每条实线计两次，共五条，虚线另算。</li>
+</ol>
+</div>
+<h3>一组颜色如何成为可复查的答案</h3>
+<p>给一张图涂好颜色以后，不用重跑涂色的程序就能验收。沿每条实线逐条读出两个端点，确认不是同一色。再查每个点所用颜色都在机器允许的范围内，预先指定的位置没有改动。若只考虑本节独立且同类的寄存器，建好名字到颜色的索引，这两次检查的工作量分别与边数、点数成正比。等到真去擦掉一条复制，还要看其两端是否确实同色。不同色只表示需要留下一笔搬运，不能据此否定整份分配。</p>
+<p>在这套简化的模型里，若图已经完整记录所有不能共用位置的对，任何合法的固定位置分配都会给出一份合法着色。反过来，把每个名字替换为自己的颜色，同时需要不同内容的地方都由边保证互不覆盖，读完可覆盖的位置也按机器约定安排，就能按原顺序运行。这个反向论证有前提。若一条指令还要求两个输入必须在相邻的偶数、奇数寄存器中，仅在其间画一根实线使它们不同还远远不够。若两个编号其实覆盖同一组物理位，还得检查物理重叠。</p>
 </section>
 <section id="s2" data-label="45.2 为什么先删点，最后才选颜色"><h2>45.2 为什么先删点，最后才选颜色</h2>
 <p>把寄存器数暂时设为三。若现在任意给几个点上色，后面的点可能很难安排。换一种提问方式，哪些点可以留到最后再考虑？</p>
@@ -149,6 +216,11 @@
 </tbody>
 </table></div>
 <p>这一轮先忽略了复制偏好。碰巧 t、x 得到了同一颜色，复制可以删掉。若 t 改用 R2 也完全合法，只是多一次复制。合法解与成本低的解由此分开。</p>
+<h3>为什么要记下删除那一刻的邻居</h3>
+<p>还看三只寄存器。原图 c 有四个邻居，比三还多。拿走 t 和 x 以后，c 的度降成二。若再拿走 a、b，轮到 c 时度已经是零。在旧图的度数一栏永久写一个四，然后宣称 c 不能参加低度简化，就会忽略前面每一次删除带来的新机会。</p>
+<p>反向放回 c 时，只有在它被拿走那一刻仍留在图上的邻居已经选好了颜色。那些比它更早拿走的点还在栈里，今后会轮到它们主动避开 c。每条边总有一端先恢复，另一端后来恢复时检查它，整条边就得到一次约束。如果删点时把原边永久擦掉，没有另存原邻居或恢复记录，弹栈时可能连该避开谁都不知道。</p>
+<p>可以做两份记录。一份邻接表只记原始实线，另一份给每点记「还在图中吗」和当前度。删去一点时遍历它的原邻居，只给仍在的那些减一。某个邻居刚从三降到二，就把它加进可安全处理的队列。回填时仍查原邻接表，只看已经恢复的颜色。这样不需要在纸上真的撕掉边再粘回来。</p>
+<p>顺手核对一次 t 与 x 的选择。若 x 已经先用 R1，等到给 t 选色，实线只排除 c 占着的 R0，所以允许集合为 R1、R2。先查复制偏好，可以直接拿 R1。若把 R1 误当成另一条冲突而也划掉，虽然还能给 t 留 R2，却会多做一次从 R2 到 R1 的搬运。允许集合和偏好清单就这样各有一次用处。</p>
 <h3>两次“压栈”究竟花谁的时间</h3>
 <p>照上表拿五张纸条，分别写上名字。先把 t 放到桌上，再叠 x、a、b、c。这样最后放上去的 c 最先能拿到。拿走 c 给它写 R0，再拿 b，翻看它的邻居，c 已经用了 R0，就给 b 写 R1。轮到 a 时，两个邻居的纸条都已拿走，R0、R1 都被占了，a 只能用 R2。</p>
 <p>做这件事时运行的是编译器。桌上纸条记录着还没做完的分配决定，编译结束后便可丢掉。稍后读到“把 9 写进栈槽 S”，请改在另一张纸上画内存。那是将来每次调用 <code>mix</code> 时，<strong>目标程序</strong>执行一条存储指令留下的数。后者的地址才需要<a href="47.html">第 47 章的栈帧布局</a>来确定。</p>
@@ -156,8 +228,139 @@
 <p>回到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">K=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>。拿走 t 和 x 后，还剩一个三角形，每个点的度都是 2，低度规则用完了。在这张图上确实无解。若据此写下“每点的度都至少是 K，所以一定要溢出”，请用四环 <code>p—q—r—s—p</code> 试一遍。</p>
 <p>四个点的度也全是 2。把 p 暂时当成<strong>潜在溢出点</strong>压栈，剩下的路径依次删 q、r、s。倒过来，s 用 R0，r 用 R1，q 用 R0。放回 p 时，它有两个邻居，但 q 和 s 只占了一种颜色。p 用 R1，整张图合法。</p>
 <p>把手指放在图中虚线圈 p 的位置，等右邻和下邻都选完，再看它们到底用掉几种颜色。</p>
-<p><button id="fig-64" class="plate" type="button" data-zoom aria-label="放大插图 · 临时移走 p 后给路径着色，再用剩余颜色恢复 p"><img width="880" height="424" src="assets/images/45-pop.svg" alt="临时移走 p 后给路径着色，再用剩余颜色恢复 p"><span><b>图 320</b>四环的乐观着色<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-64" class="plate" type="button" data-zoom aria-label="放大插图 · 临时移走 p 后给路径着色，再用剩余颜色恢复 p"><img width="880" height="424" src="assets/images/45-pop.svg" alt="临时移走 p 后给路径着色，再用剩余颜色恢复 p"><span><b>图 329</b>四环的乐观着色<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>这就是乐观着色的依据。没有低度点时仍可试着压入一个高度点，真正弹出时才知道这轮选择是否给它留下了位置。一次贪心失败也可能只说明前面的颜色选得不好。对两色图还能专门做二分图检查，对更一般的约束则常常只给重着色有限的搜索预算。</p>
+<h3>三只寄存器，六个点全卡在第一步</h3>
+<p>画两列点。左列依次为 A、B、C，右列为 U、V、W。把每个左点和每个右点连一根实线，同列不连。这种图称为完全二分图，三对三时常记作 K₃,₃。这里的下标说的是两列的人数。仍用 K 表示寄存器个数，本题取三。每个点都恰有三位邻居，总边数是三乘三等于九。低度规则连第一步都迈不出去。</p>
+<p>先把 A 标成试删，其他暂不许冒险。每次拿走一个点就重算仍在场的邻居数。把下表的右半边盖住试一次。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>动作</th>
+<th>余下左列的度</th>
+<th>余下右列的度</th>
+<th>刚压入的点当时度数</th>
+<th>是否有保证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>暂拿 A</td>
+<td>B、C 各 3</td>
+<td>U、V、W 各 2</td>
+<td>3</td>
+<td>要等回填</td>
+</tr>
+<tr>
+<td>拿 U</td>
+<td>B、C 各 2</td>
+<td>V、W 各 2</td>
+<td>2</td>
+<td>有</td>
+</tr>
+<tr>
+<td>拿 V</td>
+<td>B、C 各 1</td>
+<td>W 为 2</td>
+<td>2</td>
+<td>有</td>
+</tr>
+<tr>
+<td>拿 W</td>
+<td>B、C 各 0</td>
+<td>空</td>
+<td>2</td>
+<td>有</td>
+</tr>
+<tr>
+<td>拿 B</td>
+<td>C 为 0</td>
+<td>空</td>
+<td>0</td>
+<td>有</td>
+</tr>
+<tr>
+<td>拿 C</td>
+<td>空</td>
+<td>空</td>
+<td>0</td>
+<td>有</td>
+</tr>
+</tbody>
+</table></div>
+<p>看第三行。刚拿走 U 时，V 与 W 和它同列，本来就没边，所以 V、W 的度没跟着降。受影响的是另一列的 B、C。这里若习惯性地把所有点各减一，会错误地把 W 估成没有约束。</p>
+<p>现在按 C、B、W、V、U、A 的次序放回。每次在允许的颜色里挑编号最小者。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>回填</th>
+<th>已着色的邻居</th>
+<th style="text-align:right">它们共占几色</th>
+<th>本点用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td>无</td>
+<td style="text-align:right">0</td>
+<td>R0</td>
+</tr>
+<tr>
+<td>B</td>
+<td>无</td>
+<td style="text-align:right">0</td>
+<td>R0</td>
+</tr>
+<tr>
+<td>W</td>
+<td>B、C</td>
+<td style="text-align:right">1</td>
+<td>R1</td>
+</tr>
+<tr>
+<td>V</td>
+<td>B、C</td>
+<td style="text-align:right">1</td>
+<td>R1</td>
+</tr>
+<tr>
+<td>U</td>
+<td>B、C</td>
+<td style="text-align:right">1</td>
+<td>R1</td>
+</tr>
+<tr>
+<td>A</td>
+<td>U、V、W</td>
+<td style="text-align:right">1</td>
+<td>R0</td>
+</tr>
+</tbody>
+</table></div>
+<p>A 看似最危险，回来时三位邻居却一道只占一色，连备用的 R2 都没用到。左右各取一色的办法适用于任何大小的完全二分图。同样的度若换成四点彼此相连，每个点也有三个邻居，但四个点必须分别取四种颜色，三只寄存器肯定不够。一个点有多少邻居与这些邻居被迫用多少种不同颜色，差的正是邻居彼此的关系。</p>
+<div class="walk" id="walk-45-deep-dense">
+<h3>九条冲突，每点三度也能只用两色</h3>
+<p>用一个三行三列表代替会交叉的九条实线。每个圆点表示行名和列名有冲突，横线表示暂时移走。回填时先看对面实际用了几色。</p>
+<p><button id="map-45-deep-dense" class="plate" type="button" data-zoom aria-label="放大插图 · 九条冲突，每点三度也能只用两色"><img width="760" height="404" src="assets/images/45-walk-deep-dense.svg" alt="九条冲突，每点三度也能只用两色"><span><b>图 330</b>九条冲突，每点三度也能只用两色<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="45-deep-dense"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-45-deep-dense">收起讲解</button></div><ol id="notes-45-deep-dense">
+<li><strong>九格全有边</strong>　行之间没有边，列之间也没有。每个行名看见三个列名，每个列名也看见三个行名。</li>
+<li><strong>暂时移开 A</strong>　盖住第一行。U、V、W 各剩两个邻居，低度简化已经可以继续，A 等最后再决定。</li>
+<li><strong>顺次拿走三列</strong>　三列互相没有边，每列拿走时都还看见 B、C。删完列，再压入 B、C。</li>
+<li><strong>先放回 C 和 B</strong>　这两个点没有直接冲突，尽管曾经有许多共同邻居，回填时仍可以共用同一种颜色。</li>
+<li><strong>恢复三列</strong>　每一列要同时避开 B 与 C，它们合计只用一色。三列之间可以共用 R1。</li>
+<li><strong>最后恢复 A</strong>　第一行的三个邻居都用 R1。九条边各自两端颜色不同，第三种颜色始终没用。</li>
+</ol>
+</div>
+<h3>贪心当场失败，有没有可能换一笔就救回来</h3>
+<p>仍用上面同一叠纸条。故意给 C、B 都用 R0，再给 W、V、U 分别用 R1、R2、R1。A 回来还可以用 R0。要故意堵死 A，三位右邻必须分别占 R0、R1、R2，但只要 B 已上色，这三位都要避开 B 的颜色，办不到。在这张图里还能直接拿 B 的颜色给 A。A 与 B 互不相邻且拥有完全相同的邻居，抄用一定合法。</p>
+<p>换一张图就没这份保险了。三只寄存器，中心为 p，叶子 u、v、w 各自只连 p。若某次任意顺序着色，先给三个叶子分 R0、R1、R2，中心无色。把 w 改成 R0 就腾出 R2 给 p。叶子之间没有冲突，且改色时 p 尚未分配，所以只改这一笔就够。正规的低度简化会先移开这些叶子，很容易避开这种局面。这个小反例用来提醒人，当场无色只否定了一套已有决定，除非还能给出三角形对两色那样独立于次序的证据。</p>
+<h3>只有两色时可以直接找出矛盾在哪一圈</h3>
+<p>从任意一个尚未上色的点开始，先给 R0。沿每一条实线走一步就必须换色。把刚涂好的邻居排队，轮到它就检查它的每位邻居。若遇到已着色且与自己同色的邻居，沿两人的首次发现路线退到最近共同祖先，得到两条分开的分支。因为两端同色，从共同祖先到它们的步数同奇偶，两条分支长度之和为偶数，再添上发现冲突的那条边，恰是一条奇数长度的圈。</p>
+<p>沿奇数个换色动作回到起点，要求起点同时使用两色，矛盾。反之，若全图都查完没发现问题，每一条边都已检查，两端颜色不同，分配本身就是可行证明。断开的另一片图重新挑起点就行。每点首次染色只排一次队，每条无向边从两头各看一次。若顶点数为 N、实线数为 M，时间为 <code>O(N+M)</code>，另用队列、颜色和首次发现的父指针共 <code>O(N)</code> 空间。三色时跨一条边有两种新选择，这个「必须换成另一种」的推理就不够了。</p>
+<h3>低度规则能多快把一轮做完</h3>
+<p>若不考虑合并、重着色和反复挑最便宜的溢出候选，使用前面的邻接表，整个删除过程对每个点只扫一次原邻居。一个点从高度变为低度也只会发生一次。队列空时若允许任取一个尚在的点试删，沿固定编号表用一根只前进的游标跳过已删点即可。所有删除合起来为 <code>O(N+M)</code>。回填时再扫一次同样规模的表，给每点另用 K 格暂记被占的颜色，清空和找色最多看 K 格，总计 <code>O(M+NK)</code>。</p>
+<p>在一台确定的机器上 K 常常很小，但这笔账只涵盖一轮简化与回填。若每次选候选都重新对所有点打分，单是找最小值就可能反复扫整表。若一次改写把一条长生存期变成若干个短生存期，接下来还有新的图要分析。不能凭一轮只沿边走了几遍，就把构图、合并、溢出重写直到最后交付都算作同样的线性开销。</p>
 </section><div class="trial practice workbench" id="color" role="group" aria-labelledby="color-heading" hidden>
   <h3 id="color-heading">少做一次复制，要多一只寄存器吗？</h3>
   <div class="bench-setup"></div>
@@ -184,14 +387,34 @@
 <div class="walk" id="walk-45-3">
 <h3>省下一次复制为什么会用光颜色</h3>
 <p>实线连接不能共用一只寄存器的两个值。给四个点轮流分配 R0 和 R1，再试着让复制两端的 u 和 z 共用位置，看看图中多出了什么限制。</p>
-<p><button id="map-45-3" class="plate" type="button" data-zoom aria-label="放大插图 · 省下一次复制为什么会用光颜色"><img width="760" height="404" src="assets/images/45-walk-3.svg" alt="省下一次复制为什么会用光颜色"><span><b>图 321</b>省下一次复制为什么会用光颜色<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-45-3" class="plate" type="button" data-zoom aria-label="放大插图 · 省下一次复制为什么会用光颜色"><img width="760" height="404" src="assets/images/45-walk-3.svg" alt="省下一次复制为什么会用光颜色"><span><b>图 331</b>省下一次复制为什么会用光颜色<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="45-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-45-3">收起讲解</button></div><ol id="notes-45-3">
 <li><strong>先画冲突路径</strong>　相邻点不能同色。路径两头没有直接冲突，单看它们容易以为可以把复制两端合并。</li>
 <li><strong>沿路径分两种颜色</strong>　先给 u 选 R0。每向前跨一条实线都要换色，走过三条边，最后的 z 只能选 R1。</li>
 <li><strong>试着收起两端</strong>　新点既要避开 u 原来的邻居 v，也要避开 z 原来的邻居 w。原有的 v 与 w 仍然互相冲突。</li>
 <li><strong>检查剩下的颜色</strong>　v 和 w 已经一人用掉一种颜色。若只有两只寄存器，保留原复制可以避免这次合并引起的困难。</li>
 </ol>
-</div></section>
+</div>
+<h3>做一次通过、一次未通过的邻居计数</h3>
+<p>先用两色。准备两个不冲突且希望合并的点 s、t。s 的邻居为 a、b，t 的邻居为 a、c，除此以外没有边。a 同时邻接两点，度为二，b、c 各为一。把邻居清单并起来只得 a、b、c，达到两度的只有 a。这一次 Briggs 检验通过。收成一个点 q 后，原来两条通向 a 的边只剩一条，给 q 用 R0，给其余三点全用 R1 即可。若把两张表里的 a 分别计一次，就会把可以批准的合并错挡住。</p>
+<p>再给四环 p、q、r、s 中相对的 p、r 一条复制偏好。两点的共同邻居 q、s 各为二度，数来有两个高度点，两色的严格不等式失效。可直接给 p、r 都用 R0，q、s 都用 R1，分明能合并。把它与前面的四点路径两端比较。两次检验都说不能保证，一次真的无解，一次却有解。遇到这种答复，可以暂时冻结偏好，或者在预算允许时另找证明，不能将它解释成合并必定引起溢出。</p>
+<div class="walk" id="walk-45-deep-neighbor">
+<h3>共同邻居 a 到底算一次还是两次</h3>
+<p>沿实线列出 s、t 的邻居清单。下排专门记录合并以后的高风险邻居。两只寄存器时，原图度数达到二就要数进去。</p>
+<p><button id="map-45-deep-neighbor" class="plate" type="button" data-zoom aria-label="放大插图 · 共同邻居 a 到底算一次还是两次"><img width="760" height="404" src="assets/images/45-walk-deep-neighbor.svg" alt="共同邻居 a 到底算一次还是两次"><span><b>图 332</b>共同邻居 a 到底算一次还是两次<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="45-deep-neighbor"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-45-deep-neighbor">收起讲解</button></div><ol id="notes-45-deep-neighbor">
+<li><strong>先查 s</strong>　a 的左右各有一位邻居。b 只与 s 相邻，因此要暂时区别这两个邻居。</li>
+<li><strong>再查 t</strong>　从 t 也能看见 a，这是同一个点。右端 c 只和 t 相邻。</li>
+<li><strong>合并两份清单</strong>　把 a 抄两次会虚增一个高度邻居，必须用集合并集。记录里的度数仍按合并以前计算。</li>
+<li><strong>只数高度点</strong>　达到两度的邻居共一位，小于可用的两色。可以把 s、t 作为同一个点处理。</li>
+<li><strong>完成合并</strong>　合并以后两条通向 a 的边只剩一条，a、b、c 彼此不冲突，都可用 R1。</li>
+</ol>
+</div>
+<h3>某一格被指定给返回值之后</h3>
+<p>假设 p 已经固定使用 R0，普通点 u 想与它合并。u 有邻居 v 和 w。v 还与 p 相邻，w 只与 u 相邻。给两色时，v 无论如何都不能取 R0，所以把 u 并入 p 并没有再拿走 v 的新选择。w 若是普通点，可以先移走，等合并完成后给它 R1。核对结果，p 与 u 都在 R0，v 与 w 都在 R1，原来的三条实线分别跨两色。</p>
+<p>若把 w 改成另一个必须使用 R0 的预着色值，情况立刻反转。为使原问题本身仍有解，先将 v 及其两条边去掉，只剩 u 与 w 冲突。原来 p 和 w 都可固定为 R0，因为它们彼此不冲突，u 用 R1。现在强制 u 与 p 同色，就直接违反 u 与 w 的边。度数为一的 w 没有改色自由。计数证明需要能从剩下的颜色中任选一色，碰到预定位置就得先核实这一步还能不能做。</p>
+<p>还有一种限制来自可选集合各不相同。假设一共有 R0、R1、R2，某点只能用前两只，两个已涂邻居恰好用 R0 和 R1。它的度小于三，仍没有可用位置。此时比全局 K 更有用的是先列出这个点自己的允许清单，再删去被邻居实际占用或重叠的位置。若每种占用还可能挡住一对相互重叠的编号，连「一个邻居只能排除一色」的前提也得重写。</p>
+</section>
 <section id="s4" data-label="45.4 一次真实溢出要怎样改写程序"><h2>45.4 一次真实溢出要怎样改写程序</h2>
 <p>在主例中合并 t、x 得到 q，先移走 q。面对三角形，选择 c 暂时压栈，再压 a、b。弹栈过程如下。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -278,6 +501,26 @@
 <p><code>1011 XOR 1001 = 0010</code>，与 C 程序结果一致。再看开头右图。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">c_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 在 a 定义前已用完，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">c_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 在加法之后才出现，故新图只剩 a 与 b、q 与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">c_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 两条边。图上分配看似极其轻松，代价由新增的一写一读承担。</p>
 <p>试着把读回 9 的动作提前到加法之前。此时 R0 和 R1 还装着 6 和 5，空位又不够了。刚才写一次、读一次之所以能解决问题，靠的是在两者之间做完加法，结束了两个输入的寿命。<a href="44.html">第 44 章的逆向表</a>也能验证这件事。先写下异或之前的 q 和第二份 c，再往回越过重载，活跃的寄存器值就只剩 q。</p>
 <p>这里隐藏着一个重要的算法循环。删去原 c 后直接给别的点着色，会漏掉重载指令对寄存器的需求。<strong>每次改写后都要更新活跃性和冲突关系</strong>。若某条指令本身就要求三只互异的输入寄存器，而机器只能提供两只，反复重载也无济于事，需要换指令序列。</p>
+<h3>为何要拆成两个名字，而不能把 c 全程涂成内存色</h3>
+<p>把内存也列成一种颜色，看起来像给机器临时增加一只寄存器。可 <code>q XOR c</code> 要从两只寄存器取数，存进 S 的数不能隔着内存直接参加异或。两端各自仍有必须占用寄存器的一小段。第一段是刚算好 c 到存进 S，第二段是从 S 读回到用完。中间很长一段只要 S 里的数别被破坏就行。</p>
+<p>把 c 的两段分别与其他值逐个比。存完以前 a 还没出生，所以 c₁ 不和 a、b 冲突。准备 c₂ 以前加法已经读完 a、b，留下的 q 才要避让 c₂。若硬要求 c₁、c₂ 必须用同一个物理位置，原表这份方案甚至会被误拒。原表里 c₁ 用 R0，c₂ 用 R1，二者由栈槽中同一份数联结。跨越这一段时间维持的是数值相同，寄存器编号可以改变。</p>
+<p>还要查 S 的所有者。若在两次访问中间把另一个待保存的 11 也写在 S，最后取到的 c₂ 就成了 11，异或变成 11 与 11 得零。两份值在寄存器里不再相遇，并不表示它们可以占用同一段时间的栈槽。槽本身也有从有效写入到最后所需读取的范围。能否把另一个值塞进去，要重新看这段范围何时结束。</p>
+<div class="walk" id="walk-45-deep-reload">
+<h3>溢出的那一份数何时才应读回来</h3>
+<p>逐步填寄存器与栈槽。空格表示无需保留其中的旧数。加法开始前先数能腾出的寄存器，再看它完成后多出了哪个空位。</p>
+<p><button id="map-45-deep-reload" class="plate" type="button" data-zoom aria-label="放大插图 · 溢出的那一份数何时才应读回来"><img width="760" height="404" src="assets/images/45-walk-deep-reload.svg" alt="溢出的那一份数何时才应读回来"><span><b>图 333</b>溢出的那一份数何时才应读回来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="45-deep-reload"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-45-deep-reload">收起讲解</button></div><ol id="notes-45-deep-reload">
+<li><strong>先算 c</strong>　最后才用的数最先产生。要让两个加数同时有地方可去，可以先为这个九找一处临时存放位置。</li>
+<li><strong>把数存入 S</strong>　刚算出的九已经有内存副本。原寄存器里即使还留有同样的数，也不再要求保住它。</li>
+<li><strong>准备加法</strong>　六和五都要参加下一条加法。提前读回九会把其中一个需要的输入盖掉。</li>
+<li><strong>读完再覆盖</strong>　加法读完两个输入后把结果交回 R0。R1 里先前的五不再有用。</li>
+<li><strong>读回 c</strong>　即使原来写栈时用的是 R0，恢复时也能选 R1。槽中的九完成最后一次读取。</li>
+<li><strong>计算异或</strong>　十一和九只有一个二进制位不同，结果交给 R0。重新分配以后仍须核对数值。</li>
+</ol>
+</div>
+<h3>换一个牺牲对象，数数是否真的解了围</h3>
+<p>仍坚持原指令次序，若改为先将 a 写到栈槽，再算 b，c 一直放着。此时 c 在 R0，b 在 R1，马上该算 a 加 b。为了拿回 a，又要挤走 c 或 b。若挤走 b，刚要计算的另一个输入反而没了。若挤走 c，就还得为它安排一次保存与恢复。写回 a 本身没把关键时刻的三个需求分开。</p>
+<p>若改存 b，情况类似，下一条加法立刻就要它。挑 c 的关键在于它的下一次使用落在压力最高的那条加法之后。把覆盖三角形的点任意删一个，余下的抽象图都能涂成两色。真正的机器上还要看把这个点搬进搬出时新造出的需求。这一步把图上的删除试探变成了对具体指令次序的判断。</p>
 <div id="demo" class="demo"></div></section>
 <section id="s5" data-label="45.5 哪个值值得保留在寄存器里"><h2>45.5 哪个值值得保留在寄存器里</h2>
 <p>假设两个候选点都能缓解当前的压力。v 在进入循环时定义一次，在退出时读一次。w 在循环内每轮定义、使用各一次，预计执行 100 轮。若简单地在每次定义后写回、每次使用前读入，v 多两次访存，w 可能多两百次。静态代码里它们各有一次定义和一次使用。</p>
@@ -290,20 +533,69 @@
 <div class="walk" id="walk-45-5">
 <h3>把指令条数换成执行次数</h3>
 <p>假设每次写回或读回都花一个单位，分别让 v 和 w 离开寄存器。只比较计划插入的额外访存，顺着循环入口、循环体和出口逐处数。</p>
-<p><button id="map-45-5" class="plate" type="button" data-zoom aria-label="放大插图 · 把指令条数换成执行次数"><img width="760" height="404" src="assets/images/45-walk-5.svg" alt="把指令条数换成执行次数"><span><b>图 322</b>把指令条数换成执行次数<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-45-5" class="plate" type="button" data-zoom aria-label="放大插图 · 把指令条数换成执行次数"><img width="760" height="404" src="assets/images/45-walk-5.svg" alt="把指令条数换成执行次数"><span><b>图 334</b>把指令条数换成执行次数<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="45-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-45-5">收起讲解</button></div><ol id="notes-45-5">
 <li><strong>在入口存一次 v</strong>　v 只在进入循环前定义。先把它保存在栈里，循环体不需要为了它反复读写。</li>
 <li><strong>看一轮中的 w</strong>　若改选 w，它在每一轮中都会重新定义并再次使用。哪怕只看一轮，就要多付两个单位。</li>
 <li><strong>乘上循环次数</strong>　重复的是循环体，入口不会跟着执行一百遍。等到退出再读回 v，它的整笔代价仍只有 2。</li>
 <li><strong>按冲突度数折算</strong>　用代价分别除以度数 2 和 5，分数低的 v 先试。这个粗略评分不能保证得到最佳方案。</li>
 </ol>
-</div></section>
+</div>
+<h3>同一笔栈访问到底算几次</h3>
+<p>给循环体再添一点变化。设 w 在一轮开头刚算出，循环体内两处用 w，一处每轮都做，另一处只在数组元素为正时做。想象执行一百轮，其中三十轮为正。若每轮定义后存一次，每个使用前单独取一次，写就是一百次，第一次使用的读也是一百次，第二次使用只读三十次。若每次读花一，写花二，合计三百三十。把正数分支也按一百轮收费会多估七十。反过来，若把某个入口处的保存也乘一百，又会夸大不在环内的支出。</p>
+<p>现在把两次使用的位置靠近，中间很少有其他值要占寄存器。第一次从槽中读回后，完全可能把 w 留到第二次使用。若这样安排确实可行，第二笔三十次读就省下来了。这里并没有减少 w 在源码里的出现次数，改变的是计划在哪些位置插入机器访问。评分公式里的读写次数应按计划统计。若尚未决定具体改写，只能用使用次数作粗估，就要承认可能把同一笔费用算了两遍。</p>
+<p>还有一种边界。某个值只在函数出口用一次，由入口参数算出，保存它本身要一写一读。若原参数也一直在有效位置，出口重新做一次常数加法可能更便宜。若为了重算，还要把原参数从入口保到出口，那个看似免费的输入反倒要占位置。画一条从重新计算处指回所需输入的线，再看这条线穿过哪些拥挤的时刻，才能判断所谓省下的寄存器是否真的空出来。</p>
+<h3>一次改排会让哪条冲突边消失</h3>
+<p>照撤掉顺序限制后的方案重新给 mix 做一遍寄存器跟踪。先用 R0 算 a，用 R1 算 b。读完两者后把和放回 R0，直接让 t、x 共用这一位置。接着用已经空下来的 R1 读 k 并算 c。末尾把 x 与 c 异或写回 R0。输入 5、7、12 时，两列的有效内容依次是 6 与空、6 与 5、11 与空、11 与 9，最后只剩 2。</p>
+<p>若把 t 与 x 先合并记为 q，旧图有 a 与 b、a 与 c、b 与 c、q 与 c 四条边。新图只剩第一条和最后一条。旧图中 c 与 a、b 两条边都依赖一个事实，即 c 先于 a 和 b 出生，还要跨过加法一直活着。现在让 c 晚些出生，两条边同时消失。和写栈方案对照，二者都让 c 在压力最高的时刻不占寄存器。一种是早已算出，暂时放到别处。另一种是根本还没有算。</p>
+<p>这种重排与<a href="43.html">第 43 章</a>的调度有直接联系。若读 k 的延迟很高，提前读可能给硬件争取等待时间，推迟读又可能避免溢出。反过来，早点算 c 若正好让处理器能在等待其他读数时做减法，单看冲突边的减少就未必足以决定快慢。两份合法指令表要同时估算等待和新增访存，必要时让测量来核对。</p>
+<h3>让 LLVM 在同一份输入上少几只可选寄存器</h3>
+<p>把章首函数存为 <code>mix.c</code>。这次改用真正的 AArch64 Linux 目标，三个整数从 w0、w1、w2 进来，结果经 w0 返回。不要把这三只固定输入看成开篇教学机的内存位置。为使压力容易观察，先看正常结果，再用 LLVM 18.1.8 的测试选项 <code>-stress-regalloc=2</code> 限制各寄存器类的可用数量，分别在分配前和虚拟寄存器重写后停下。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang --target=aarch64-linux-gnu -O1 -S -emit-llvm mix.c -o mix.ll
+llc mix.ll -o normal.s
+llc -stress-regalloc=2 -stop-before=greedy mix.ll -o before.mir
+llc -stress-regalloc=2 -stop-after=virtregrewriter mix.ll -o after.mir
+llc -stress-regalloc=2 mix.ll -o limited.s</code></pre></div>
+<p>先找 before.mir 的 <code>body</code>。实测摘出前后有关的行，原来想观察的 x 与 t 的简单复制已经不见了。此时左端带百分号的名字大多还只标出寄存器类，带美元符号的才是物理位置。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>%2:gpr32common = COPY $w2
+%1:gpr32 = COPY $w1
+%0:gpr32 = COPY $w0
+%4:gpr32common = EORWri %1, 1984
+%5:gpr32common = ADDWrr %0, %4
+%3:gpr32common = SUBWri %2, 3, 0
+%6:gpr32common = ADDWri %5, 1, 0
+$w0 = EORWrr %6, %3</code></pre></div>
+<p>拿 5、7、12 代入。EORWri 的立即数字段是机器指令使用的编码，这里对照最终汇编的 <code>#0x2</code>，不能把 1984 当作 C 中的异或数。得到的 %4 为 5。接着 %5 先把 i 和这一份 5 相加得 10，第三个输入的 12 要留到下一条才减 3。%6 再把 10 加一成为 11。无符号加法按固定宽度回绕，这里调整加一的位置不影响和。图的顺序和运算组合都已经与开篇不同。</p>
+<h3>给溢出槽验明正身</h3>
+<p>打开 after.mir 的 <code>stack</code>，本次可见编号为 0、类型为 <code>spill-slot</code>、大小和对齐都为 4 的记录。在指令区搜索 <code>%stack.0</code>，读到如下一写一读。两行之间还夹着复制、异或和加法，这里只摘出使用该槽的行。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>STRWui $w2, %stack.0, 0 :: (store (s32) into %stack.0)
+renamable $w9 = LDRWui %stack.0, 0 :: (load (s32) from %stack.0)</code></pre></div>
+<p>第一行保存的是 w2，按入口参数它是原来的 k。本次例子中槽里应该是 12。第二行读到 w9 以后才做减三得到 9。教学分配保存的是已经算好的 c，这次实测保存的是减法之前的输入。若只看栈槽都宽四字节就把两份操作当作同一件事，会错过改变的生存期。再看本次 limited.s 的主体，省去栈展开说明。</p>
+<div class="listing"><div><span>AArch64</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">sub</span> <span class="hljs-built_in">sp</span>, <span class="hljs-built_in">sp</span>, <span class="hljs-number">#16</span>
+<span class="hljs-keyword">eor</span> <span class="hljs-built_in">w9</span>, <span class="hljs-built_in">w1</span>, <span class="hljs-number">#0x2</span>
+<span class="hljs-keyword">str</span> <span class="hljs-built_in">w2</span>, [<span class="hljs-built_in">sp</span>, <span class="hljs-number">#12</span>]
+<span class="hljs-keyword">add</span> <span class="hljs-built_in">w8</span>, <span class="hljs-built_in">w0</span>, <span class="hljs-built_in">w9</span>
+<span class="hljs-keyword">mov</span> <span class="hljs-built_in">w9</span>, <span class="hljs-built_in">w2</span>
+<span class="hljs-keyword">sub</span> <span class="hljs-built_in">w9</span>, <span class="hljs-built_in">w9</span>, <span class="hljs-number">#3</span>
+<span class="hljs-keyword">add</span> <span class="hljs-built_in">w8</span>, <span class="hljs-built_in">w8</span>, <span class="hljs-number">#1</span>
+<span class="hljs-keyword">eor</span> <span class="hljs-built_in">w0</span>, <span class="hljs-built_in">w8</span>, <span class="hljs-built_in">w9</span>
+<span class="hljs-keyword">add</span> <span class="hljs-built_in">sp</span>, <span class="hljs-built_in">sp</span>, <span class="hljs-number">#16</span>
+<span class="hljs-symbol">ret</span></code></pre></div>
+<p>这里有一个值得回头核查的差异。MIR 里读回槽的地方，在最终汇编变成了从 w2 复制到 w9。沿上面几条指令检查，存入后没有指令破坏 w2，原来的 12 仍在那里，用复制就能取得同一份值。本次写栈的 str 还在。若只数这一段最终汇编里的显式访存，新增的是一条写，没有配对出现一条读。原先的栈槽编号到这时才落实为相对于 sp 的字节偏移，整个栈区调整 16 字节也不能说明保存的整数有 16 字节。</p>
+<p>不加压力选项的 normal.s 中，本次直接由 w2 减三写入 w9，算术和返回只占六条指令，没有显式读写栈。两次观察展示了可选位置一收紧，前后各阶段能发生怎样的变化。固定输入、返回位置仍要履行调用约定，所以数到 w0、w1、w2、w8、w9 并不与选项名称矛盾。这里也没有证据说 LLVM 实际执行了本章纸面的删点与合并顺序。真实分配器怎样利用活跃区间，把问题留到<a href="46.html">第 46 章</a>。</p>
+</section>
 <section id="s6" data-label="45.6 练习"><h2>45.6 练习</h2>
 <ol>
 <li><strong>跟踪。</strong> 把 k 改成 2，按溢出后的表再算一遍。栈槽里究竟应保存什么？</li>
 <li><strong>判断。</strong> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">K=2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> 时，路径 <code>u—v—w—z</code> 能否通过 Briggs 检验合并 u 和 z？换成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">K=3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> 呢？</li>
 <li><strong>推导。</strong> 四环中再添加 p—r。分别给出两色可行性证明或反证，并给出三色方案。</li>
 <li><strong>设计。</strong> 设有一条指令能直接用内存作异或的第二个操作数，代价与一次读和一次寄存器异或之和相同。重新画出主例改写后的冲突图。指令数下降是否足以推出运行更快？</li>
+<li>三对三完全二分图中先试删 U，再删 A、B、C、V、W。逐个写出删除时的度，倒着用最小可行编号回填，实际用了几色？</li>
+<li>五个点首尾相连成环，只有 R0、R1。任选起点逐点传色，在哪里遇到冲突？若把最后一条边拆成经过新点的两条边呢？</li>
+<li>两色下，s 的邻居为 a、b，t 的邻居为 a、c，额外添 b 与 c 的冲突。Briggs 检验给出什么答复？直接检查原图能否两色着色。</li>
+<li>若把 c₂ 的重载提前到 b 刚算完时，列出紧接着需要的值。把重载放到 q 算出后，哪些名字可以消失？</li>
+<li>v 每次调用存一次读一次，度二。w 在循环每轮存一次读两次，度六。写代价二、读代价一，循环执行 n 次。按本章评分何时两者同分？n 为 2 和 20 时各应先试谁？</li>
+<li>对实测的 limited.s 令 i、j、k 为 4、7、2。列出显式写入栈槽的数、减三后的数、最后返回值。若把 <code>mov w9,w2</code> 放在第一条异或之后、第一次加法之前，仍然安全吗？</li>
 </ol>
 <details>
 <summary>逐题核对思路</summary>
@@ -312,6 +604,12 @@
 <li>并集为 {v,w}，两者度均为 2。两色时高度邻居恰有两个，不满足严格小于。三色时高度邻居为零，合并后的三角形也确有合法解。</li>
 <li>p、q、r 两两相邻，无两色解。令 p、q、r 依次为 R0、R1、R2，s 与 p、r 相邻，可选 R1。</li>
 <li>将最后两步合成 <code>R0 ← q XOR [S]</code>，没有独立的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">c_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，只剩 a—b 和孤立的 q、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">c_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>。仍要读取 S，题设总操作代价没有减少。若单独的读本可提前与别的指令重叠，组合形式还可能损失调度自由。</li>
+<li>U 原有三位邻居，拿掉后每个左点都只见 V、W。依次删除时度数为 3、2、2、2、0、0。反向 W、V 互不冲突，都给 R0。C、B、A 都避开这两点用 R1。最后 U 的三位邻居全用 R1，U 可用 R0。总共两色。</li>
+<li>依次涂 R0、R1、R0、R1、R0，第五点与第一点之间的闭合边两端相同。从另一色开始也只会把所有颜色互换，矛盾仍在。拆成两条边后圈长六，新点用 R1，回到第一点就正好轮到 R0。</li>
+<li>a、b、c 现在各有两个邻居，并集中达到二度的点共三个，不能凭检验批准。沿 s、b、c、t、a、s 走一圈有五条实线，原图本来就没有两色解。这时不能把原问题的困难全归咎于合并。</li>
+<li>b 算好、c₂ 又已重载时，a、b 都等着参加加法，c₂ 还要跨过加法等待异或，共有三份。等算完 q 再重载，a、b 都已用完，只需 q 与 c₂ 同时在寄存器。位置变化直接决定有没有重新制造原先的三角形。</li>
+<li>v 的分数为三除以二，w 每轮多花四，除六得每轮三分之二。相等时 n 为九除以四。按单次调用的整数轮数没有恰好同分的情形，平均轮数可以是 2.25。两轮时 w 得三分之四，先试 w。二十轮时 w 得三分之四十，先试 v。前提是二者都能缓解眼前的压力。</li>
+<li>槽先收原始的 2。减三按三十二位无符号回绕得 <code>0xffffffff</code>。异或二后的 j 为 5，加 i 得 9，再加一为 10，与全 1 异或得 <code>0xfffffff5</code>。提前复制会用 2 覆盖 w9 中尚未参加加法的 5，第一次加法变为 4 加 2，最终自然也会改变。</li>
 </ol>
 </details></section>
 <section id="s7" data-label="延伸阅读"><h2>延伸阅读</h2>

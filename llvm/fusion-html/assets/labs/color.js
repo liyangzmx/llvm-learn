@@ -1,7 +1,7 @@
 window.paperLab('color',[
   ['冲突图',[['cycle','四环'],['path','带复制的路径'],['merge','合并路径两端']]],
   ['可用寄存器',[['2','两只'],['3','三只']]]
-],({strip,row,ask,end},mode,count)=>{
+],({strip,row,quiz,end},mode,count)=>{
   const nodes={cycle:['p','q','r','s'],path:['u','v','w','z'],merge:['uz','v','w']}[mode]
   const close=mode!=='path',k=Number(count),regs=Array.from({length:k},(_,i)=>'R'+i)
   const edges=nodes.slice(1).map((b,i)=>[nodes[i],b])
@@ -22,14 +22,14 @@ window.paperLab('color',[
       `<svg class="bench-graph" role="img" aria-label="${nodes.map(n=>n+' '+(assigned[n]||'未上色')).join('，')}" viewBox="0 0 304 ${close?148:80}">${lines.join('')}${boxes.join('')}</svg>`+
       row('可用颜色',regs.join('、'))
   }
-  ask(board(), '按度数严格小于 '+k+' 的规则，起初哪些点可以先删？',
+  quiz(board(), '按度数严格小于 '+k+' 的规则，起初哪些点可以先删？',
     nodes.filter(n=>edges.filter(e=>e.includes(n)).length<k),nodes,
     '度数只数实线邻居。接下来重新从完整的图试着上色。','先数每个点挨着几条边。若没有可以先删的点，就空着核对。')
   let fail=false
   for(const n of nodes){
     const used=edges.filter(e=>e.includes(n)).map(e=>assigned[e.find(v=>v!==n)]).filter(Boolean)
     const free=regs.filter(r=>!used.includes(r))
-    ask(board(n),n+' 可以用哪些颜色？',free,regs,
+    quiz(board(n),n+' 可以用哪些颜色？',free,regs,
       free.length?'这一步取可用编号最小的 '+free[0]+'。':'两个已上色的邻居封住了全部选择。',
       '只要没有已上色的邻居占它，就能选。一种也没有就直接核对。')
     if(!free.length){fail=true;break}

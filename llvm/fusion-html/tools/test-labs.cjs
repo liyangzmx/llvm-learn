@@ -42,6 +42,18 @@ const checks={
   order:[['row','5、6、11、20','2'],['column','1、1、11、20','2'],['reverse','5、6、11、20','4']],
   lanes:[['10/4','另加 2，返回 27','8'],['10/2','另加 0，返回 27','10'],['3/4','返回 3','0']],
   invalidate:[['remove','改成 A','E'],['bypass','仍为 E','E']],
+  evidence:[['typo','su 未声明','4'],['close','缺少 ]','4']],
+  branch:[['0/gt','返回 3','no'],['0/ge','返回 3','yes'],['5/gt','返回 8','yes']],
+  payoff:[['600/1','打平','18'],['601/1','相差 30 毫秒','18'],['900/2','相差 9000 毫秒','36']],
+  cursor:[['ge','位置 2','1'],['gap','位置 1','1']],
+  suffix:[['aabb','重复 1 次','0'],['abb','重复 0 次','0'],['abba','拒绝','0']],
+  winner:[['mix/IF','ID、EQ、IF','ID'],['mix/ID','ID、EQ、ID','ID']],
+  balance:[['pair','匹配成功','1'],['prefix','前缀已经失败','1'],['empty','匹配成功','yes']],
+  subtract:[['952','得到 2','9'],['833','得到 2','8']],
+  predict:[['v','没有合法接法','err'],['*','乘号','expand'],[')','交回','empty']],
+  handle:[['mul','v − (v * v)','shift'],['sub','(v − v) − v','reduce']],
+  slr:[['v-v*v','接受','shift'],['v-','状态 4','shift']],
+  'repair-bracket':[['zero/1','增量为 -2',')'],['i/1','增量为 0',')']],
 }
 function cases(id){
   let list=[]

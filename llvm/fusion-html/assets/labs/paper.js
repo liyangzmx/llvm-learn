@@ -30,8 +30,18 @@ window.paperLab=(id,settings,lesson)=>{
       const choices=options.map(o=>Array.isArray(o)?o:[o,o])
       result.push({board,ask,answer,choices,explain,hint})
     }
-    const end=(board,ask,explain)=>result.push({board,ask,explain})
-    lesson({strip,row,cells,bag,graph,ask,end},...input)
+    // ask supplies context before a decision. quiz deliberately holds the
+    // reasoning back until the learner has committed to the right answer.
+    let feedback=''
+    function quiz(board,question,answer,options,reason,hint){
+      const start=Array.isArray(answer)?'可多选。没有符合项就直接核对。':'选一项试试。卡住时可以点提示。'
+      ask(board,question,answer,options,feedback||start,hint)
+      feedback='上一步　'+reason
+    }
+    function end(board,ask,explain){
+      result.push({board,ask,explain:feedback?feedback+' '+explain:explain})
+    }
+    lesson({strip,row,cells,bag,graph,ask,quiz,end},...input)
     return result
   })
 }

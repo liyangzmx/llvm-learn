@@ -1,7 +1,7 @@
 window.paperLab('scan',[
   ['c 的右端',[['6','6　正文题'],['12','12　延长 c']]],
   ['寄存器数',[['2','两只'],['3','三只']]]
-],({strip,cells,row,ask,end},finish,count)=>{
+],({strip,cells,row,quiz,end},finish,count)=>{
   const items=[['a',0,10],['b',1,4],['c',2,Number(finish)],['d',4,5],['e',6,8]]
   const regs=Array(Number(count)).fill(null),spilled=[]
   const describe=item=>item?item[0]+' ['+item[1]+','+item[2]+')':'空'
@@ -24,19 +24,19 @@ window.paperLab('scan',[
     const [name,t]=item
     const start=strip('申请　'+describe(item))
     const ended=regs.filter(v=>v&&v[2]<=t).map(v=>v[0])
-    if(regs.some(Boolean))ask(start+board(t),'哪些旧区间应先归还寄存器？',ended,regs.filter(Boolean).map(v=>v[0]),
+    if(regs.some(Boolean))quiz(start+board(t),'哪些旧区间应先归还寄存器？',ended,regs.filter(Boolean).map(v=>v[0]),
       '右端点不大于当前位置就能清退。','检查每一对括号里的最后一个数。没有到期的就直接核对。')
     regs.forEach((v,i)=>{if(v&&v[2]<=t)regs[i]=null})
     let pos=regs.indexOf(null)
     if(pos===-1){
       const all=regs.concat([item]),last=all.reduce((a,b)=>a[2]>b[2]?a:b)
-      ask(start+board(t),'按终点最晚的规则，谁要移到内存？',last[0],all.map(v=>v[0]),
+      quiz(start+board(t),'按终点最晚的规则，谁要移到内存？',last[0],all.map(v=>v[0]),
         '这次最大终点为 '+last[2]+'。这里只作分配决定，访存改写另算。','新来的区间也参加比较。')
       spilled.push(last[0])
       if(last===item)continue
       pos=regs.indexOf(last)
     }else{
-      ask(start+board(t),'约定先用最低编号的空位。把 '+name+' 放到哪？',pos,regs.map((_,i)=>[i,'R'+i]),
+      quiz(start+board(t),'约定先用最低编号的空位。把 '+name+' 放到哪？',pos,regs.map((_,i)=>[i,'R'+i]),
         '这一步无需驱逐。','先看清退后的格子，最低编号从 0 开始。')
     }
     regs[pos]=item
