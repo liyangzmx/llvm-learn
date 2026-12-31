@@ -70,6 +70,13 @@ for f in mds:
         rest=re.sub(r'(?<!\\)(\${1,2})((?:\\.|[^$\\\n])+?)\1',note,plain)
         if re.search(r'(?<!\\)\$',rest):issue(n,'unmatched dollar')
     if fence or eq is not None:issue(n,'open fence or formula')
+# GitHub escapes angle brackets again inside inline math and appends a
+# backslash after a TeX line break at the end of a physical Markdown line.
+for rel,n,tex,display in math:
+    if not display and re.search('[<>]',tex):
+        errors.append(f'{rel}:{n} use TeX lt or gt in inline math')
+    if display and any(row.endswith('\\\\') for row in tex.splitlines()):
+        errors.append(f'{rel}:{n} keep the next TeX row on the same physical line')
 svgs=sorted((root/'assets').glob('*.svg'))
 for svg in svgs:
     tree=ET.parse(svg).getroot()
