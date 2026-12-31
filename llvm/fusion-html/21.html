@@ -29,7 +29,7 @@
     <div class="chapter-head"><a href="index.html#p4"><i data-i="back" aria-hidden="true"></i>第四篇　中间表示与运行时环境</a>
     <h1><span>第 21 章</span>表达式、条件与控制语句的翻译</h1>
     <p>短路条件怎样决定某个值根本不该读？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"21-1","title":"真假两条路怎样交回一个整数","steps":[["先判空","p 为空时写 0","空指针不允许拿来读整数。第一道判断失败就能确定整个条件为假，直接跳到写零的地方。"],["再试一个负数","−2 > 0 为假","指针有效才进入第二次判断。读到负二，仍然要写零。与上次抵达同一个位置，这次却真的读了内存。"],["换成正数","8 > 0 为真","两道判断都通过，整条条件的值为真。给 ok 写入 1，此时还得保证接下去的路不会把它改回 0。"],["让两路汇合","ok 只写一次","左边写完 1 要直接跳到汇合点，右边写完 0 也到这里。省掉左边那次跳转，就可能顺序执行到写零。"]],"frames":[[["box",200,35,160,46,"p 非空？",true],["path","M280 35 H321 V199",true],["text",346,79,"否",16,"accent"],["box",321,224,130,46,"ok = 0",true]],[["box",200,35,160,46,"p 非空？",false],["path","M280 35 H321 V199",false],["text",346,79,"否",16,"ink"],["path","M120 35 H85 V108",true],["text",62,74,"是",16],["box",85,132,142,46,"读数 > 0 ？",true],["arrow",157,132,320,132,true],["text",231,114,"否，读到 −2",15,"muted"],["box",321,224,130,46,"ok = 0",true]],[["box",200,35,160,46,"p 非空？",false],["path","M280 35 H321 V199",false],["text",346,79,"否",16,"ink"],["path","M120 35 H85 V108",true],["text",62,74,"是",16],["box",85,132,142,46,"读数 > 0 ？",true],["arrow",157,132,320,132,false],["text",231,114,"否，读到 −2",15,"muted"],["box",321,224,130,46,"ok = 0",false],["arrow",85,156,85,200,true],["text",137,177,"是，读到 8",15],["box",85,224,130,46,"ok = 1",true]],[["box",200,35,160,46,"p 非空？",false],["path","M280 35 H321 V199",false],["text",346,79,"否",16,"ink"],["path","M120 35 H85 V108",false],["text",62,74,"是",16],["box",85,132,142,46,"读数 > 0 ？",false],["arrow",157,132,320,132,false],["text",231,114,"否，读到 −2",15,"muted"],["box",321,224,130,46,"ok = 0",false],["arrow",85,156,85,200,false],["text",137,177,"是，读到 8",15],["box",85,224,130,46,"ok = 1",false],["path","M85 248 V300 H129",true],["path","M321 248 V300 H271"],["box",200,300,140,46,"汇合点 Join",true]]]},{"id":"21-4","title":"continue 之后先到哪里","steps":[["来到第二项","i = 1，1 \u003c 4","第一项的 3 已经加进 sum。现在下标为 1，长度检查通过，可以安全地去读第二个元素。"],["这次跳过加法","a[1] = −2","负数不需要累加，执行 continue。它只跳过本轮余下的循环体，仍然要完成这次循环的步进。"],["先去步进处","i 从 1 变成 2","把 continue 的目的地放在自增处。原来的负数不再被访问，下一次测试用的是更新后的下标 2。"],["带新下标回去","2 \u003c 4，下一项是 0","新的下标仍然小于四，测试后可以读取第三项。虽然这项也不累加，循环已经向前走了一步。"],["检查错误的近路","跳过步进会卡在 1","虚线单独表示错误改法。从第二项直接回测试，下标还是 1，又读到负二，下一次还会走相同的路。"]],"frames":[[["text",200,21,"数组  [ 3，−2，0，5 ]",17],["box",197,69,176,42,"测试 i \u003c 4",true],["arrow",197,91,197,120,false],["box",197,144,176,46,"本轮 a[1] = −2",false]],[["text",200,21,"数组  [ 3，−2，0，5 ]",17],["box",197,69,176,42,"测试 i \u003c 4",false],["arrow",197,91,197,120,true],["box",197,144,176,46,"本轮 a[1] = −2",true],["arrow",197,168,197,193,true],["box",197,217,176,46,"continue",true]],[["text",200,21,"数组  [ 3，−2，0，5 ]",17],["box",197,69,176,42,"测试 i \u003c 4",false],["arrow",197,91,197,120,false],["box",197,144,176,46,"本轮 a[1] = −2",false],["arrow",197,168,197,193,false],["box",197,217,176,46,"continue",false],["arrow",197,241,197,267,true],["box",197,292,176,46,"步进  1 → 2",true]],[["text",200,21,"数组  [ 3，−2，0，5 ]",17],["box",197,69,176,42,"测试 i \u003c 4",true],["arrow",197,91,197,120,false],["box",197,144,176,46,"本轮 a[1] = −2",false],["arrow",197,168,197,193,false],["box",197,217,176,46,"continue",false],["arrow",197,241,197,267,false],["box",197,292,176,46,"步进  1 → 2",false],["path","M286 292 H361 V69 H287",true],["text",328,171,"i = 2",16,"teal"]],[["text",200,21,"数组  [ 3，−2，0，5 ]",17],["box",197,69,176,42,"测试 i \u003c 4",false],["arrow",197,91,197,120,false],["box",197,144,176,46,"本轮 a[1] = −2",false],["arrow",197,168,197,193,false],["box",197,217,176,46,"continue",false],["arrow",197,241,197,267,false],["box",197,292,176,46,"步进  1 → 2",false],["path","M286 292 H361 V69 H287",false],["text",328,171,"i = 2",16,"teal"],["path","M108 217 H28 V69 H107",true,true],["text",68,129,"错路",16,"accent"],["text",68,155,"i = 1",16,"accent"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-21-1"><i data-i="list" aria-hidden="true"></i>真假两条路怎样交回一个整数</a><a href="#walk-21-4"><i data-i="list" aria-hidden="true"></i>continue 之后先到哪里</a></details>
+    <script id="walk-data" type="application/json">[{"id":"21-1","title":"真假两条路怎样交回一个整数","steps":[["先判空","p 为空时写 0","空指针不允许拿来读整数。第一道判断失败就能确定整个条件为假，直接跳到写零的地方。"],["再试一个负数","−2 > 0 为假","指针有效才进入第二次判断。读到负二，仍然要写零。与上次抵达同一个位置，这次却真的读了内存。"],["换成正数","8 > 0 为真","两道判断都通过，整条条件的值为真。给 ok 写入 1，此时还得保证接下去的路不会把它改回 0。"],["让两路汇合","ok 只写一次","左边写完 1 要直接跳到汇合点，右边写完 0 也到这里。省掉左边那次跳转，就可能顺序执行到写零。"]],"frames":[[["box",200,35,160,46,"p 非空？",true],["path","M280 35 H321 V199",true],["text",346,79,"否",16,"accent"],["box",321,224,130,46,"ok = 0",true]],[["box",200,35,160,46,"p 非空？",false],["path","M280 35 H321 V199",false],["text",346,79,"否",16,"ink"],["path","M120 35 H85 V108",true],["text",62,74,"是",16],["box",85,132,142,46,"读数 > 0 ？",true],["arrow",157,132,320,132,true],["text",231,114,"否，读到 −2",15,"muted"],["box",321,224,130,46,"ok = 0",true]],[["box",200,35,160,46,"p 非空？",false],["path","M280 35 H321 V199",false],["text",346,79,"否",16,"ink"],["path","M120 35 H85 V108",true],["text",62,74,"是",16],["box",85,132,142,46,"读数 > 0 ？",true],["arrow",157,132,320,132,false],["text",231,114,"否，读到 −2",15,"muted"],["box",321,224,130,46,"ok = 0",false],["arrow",85,156,85,200,true],["text",137,177,"是，读到 8",15],["box",85,224,130,46,"ok = 1",true]],[["box",200,35,160,46,"p 非空？",false],["path","M280 35 H321 V199",false],["text",346,79,"否",16,"ink"],["path","M120 35 H85 V108",false],["text",62,74,"是",16],["box",85,132,142,46,"读数 > 0 ？",false],["arrow",157,132,320,132,false],["text",231,114,"否，读到 −2",15,"muted"],["box",321,224,130,46,"ok = 0",false],["arrow",85,156,85,200,false],["text",137,177,"是，读到 8",15],["box",85,224,130,46,"ok = 1",false],["path","M85 248 V300 H129",true],["path","M321 248 V300 H271"],["box",200,300,140,46,"汇合点 Join",true]]]},{"id":"21-deep-phi","title":"到同一处汇合，先看刚从哪里来","steps":[["读入口判断","p 与空指针比较","先看指针本身。入口不需要知道整数是什么。非空才有资格进入右边的读取，这里仍假定非空指针有效。"],["从入口直达","带来 false","如果 p 为空，沿虚线直达。把刚才的块名 entry 写在手边。此时既没有读出整数，也还没有执行大于零的比较。"],["改让 p 指向 8","右侧读到 8","重新从入口出发。非空这条路先进入 land.rhs，读取之后用有符号比较得真。手边最近的块名要换掉。"],["按来路取值","右侧带来 true","到 land.end 时，只挑与刚才那个块名配对的值。两份输入分属两次试跑，不能把它们当成同时执行的两个参数。"],["扩展为整数","两次分别返回 0 和 1","取到的一位送去做零扩展。再试一个指向负数的指针，右边也会带回假。由最终的零不能倒推出究竟从哪一边过来。"]],"frames":[[["box",200,29,240,44,"entry　p 非空吗",true,18]],[["box",200,29,240,44,"entry　p 非空吗",false,18],["path","M111 53V177",true,true],["text",81,92,"否",16,"muted"],["box",111,199,158,40,"entry　假",true],["arrow",111,221,111,243,true,true],["box",200,264,330,38,"land.end　按前驱选一位",true,17]],[["box",200,29,240,44,"entry　p 非空吗",false,18],["path","M111 53V177",false,true],["text",81,92,"否",16,"muted"],["box",111,199,158,40,"entry　假",false],["arrow",290,53,290,83,true],["text",321,67,"是",16,"muted"],["box",290,115,184,60,"land.rhs\n读取 8，比较 8 > 0",true],["arrow",111,221,111,243,false,true],["box",200,264,330,38,"land.end　按前驱选一位",false,17]],[["box",200,29,240,44,"entry　p 非空吗",false,18],["path","M111 53V177",false,true],["text",81,92,"否",16,"muted"],["box",111,199,158,40,"entry　假",false],["arrow",290,53,290,83,false],["text",321,67,"是",16,"muted"],["box",290,115,184,60,"land.rhs\n读取 8，比较 8 > 0",false],["arrow",290,147,290,177,true],["box",290,199,168,40,"land.rhs　真",true],["arrow",111,221,111,243,false,true],["arrow",290,221,290,243,true],["box",200,264,330,38,"land.end　按前驱选一位",true,17]],[["box",200,29,240,44,"entry　p 非空吗",false,18],["path","M111 53V177",false,true],["text",81,92,"否",16,"muted"],["box",111,199,158,40,"entry　假",false],["arrow",290,53,290,83,false],["text",321,67,"是",16,"muted"],["box",290,115,184,60,"land.rhs\n读取 8，比较 8 > 0",false],["arrow",290,147,290,177,false],["box",290,199,168,40,"land.rhs　真",false],["arrow",111,221,111,243,false,true],["arrow",290,221,290,243,false],["box",200,264,330,38,"land.end　按前驱选一位",false,17],["arrow",200,285,200,303,true],["text",200,319,"zext　假变成 0，真变成 1",17,"accent"]]]},{"id":"21-deep-patch","title":"六处空格分别等谁给出目标","steps":[["发射下标判断","先留下 0、1","每条跳转只留一个空。左边是含有空格的指令号，右边将填入目的地。下标比较失败会顺序进入 1 号。"],["记录读数入口","0 → 2","2 号是读取，正是与的左边为真时要去的位置。读完又发射两次跳转，增加 3、4 两个空格。1 号仍在等。"],["记录备用判断","1、4 → 5","下标不合法与读数非正都会使整个与为假。或要问右边的 force，把两处都指向 5 号，再给它的测试登记两个空格。"],["填真表","3、5 → 7","正数测试成功，或者备用判断成功，都会进入真分支动作。找到这两处各写一次 7。5 号既是别人的目的地，又有自己的空格。"],["填假表","6 → 8","只剩备用判断失败的出口。把 6 号指向继续点。现在按左列逐行读右列，六个空都填过且各填一次。"]],"frames":[[["text",48,18,"行号",15,"muted"],["text",156,18,"何时跳走",15,"muted"],["text",322,18,"目标位置",15,"muted"],["box",48,55,48,34,0,false,17],["text",156,55,"下标合法",16],["arrow",203,55,260,55,false,true],["box",322,55,112,34,"待填",false,16],["box",48,104,48,34,1,false,17],["text",156,104,"否则",16],["arrow",203,104,260,104,false,true],["box",322,104,112,34,"待填",false,16]],[["text",48,18,"行号",15,"muted"],["text",156,18,"何时跳走",15,"muted"],["text",322,18,"目标位置",15,"muted"],["box",48,55,48,34,0,true,17],["text",156,55,"下标合法",16],["arrow",203,55,260,55,true,false],["box",322,55,112,34,"2　读数",true,16],["box",48,104,48,34,1,false,17],["text",156,104,"否则",16],["arrow",203,104,260,104,false,true],["box",322,104,112,34,"待填",false,16],["box",48,153,48,34,3,false,17],["text",156,153,"正数",16],["arrow",203,153,260,153,false,true],["box",322,153,112,34,"待填",false,16],["box",48,202,48,34,4,false,17],["text",156,202,"否则",16],["arrow",203,202,260,202,false,true],["box",322,202,112,34,"待填",false,16]],[["text",48,18,"行号",15,"muted"],["text",156,18,"何时跳走",15,"muted"],["text",322,18,"目标位置",15,"muted"],["box",48,55,48,34,0,false,17],["text",156,55,"下标合法",16],["arrow",203,55,260,55,false,false],["box",322,55,112,34,"2　读数",false,16],["box",48,104,48,34,1,true,17],["text",156,104,"否则",16],["arrow",203,104,260,104,true,false],["box",322,104,112,34,"5　备用",true,16],["box",48,153,48,34,3,false,17],["text",156,153,"正数",16],["arrow",203,153,260,153,false,true],["box",322,153,112,34,"待填",false,16],["box",48,202,48,34,4,true,17],["text",156,202,"否则",16],["arrow",203,202,260,202,true,false],["box",322,202,112,34,"5　备用",true,16],["box",48,251,48,34,5,false,17],["text",156,251,"备用为真",16],["arrow",203,251,260,251,false,true],["box",322,251,112,34,"待填",false,16],["box",48,300,48,34,6,false,17],["text",156,300,"否则",16],["arrow",203,300,260,300,false,true],["box",322,300,112,34,"待填",false,16]],[["text",48,18,"行号",15,"muted"],["text",156,18,"何时跳走",15,"muted"],["text",322,18,"目标位置",15,"muted"],["box",48,55,48,34,0,false,17],["text",156,55,"下标合法",16],["arrow",203,55,260,55,false,false],["box",322,55,112,34,"2　读数",false,16],["box",48,104,48,34,1,false,17],["text",156,104,"否则",16],["arrow",203,104,260,104,false,false],["box",322,104,112,34,"5　备用",false,16],["box",48,153,48,34,3,true,17],["text",156,153,"正数",16],["arrow",203,153,260,153,true,false],["box",322,153,112,34,"7　动作",true,16],["box",48,202,48,34,4,false,17],["text",156,202,"否则",16],["arrow",203,202,260,202,false,false],["box",322,202,112,34,"5　备用",false,16],["box",48,251,48,34,5,true,17],["text",156,251,"备用为真",16],["arrow",203,251,260,251,true,false],["box",322,251,112,34,"7　动作",true,16],["box",48,300,48,34,6,false,17],["text",156,300,"否则",16],["arrow",203,300,260,300,false,true],["box",322,300,112,34,"待填",false,16]],[["text",48,18,"行号",15,"muted"],["text",156,18,"何时跳走",15,"muted"],["text",322,18,"目标位置",15,"muted"],["box",48,55,48,34,0,false,17],["text",156,55,"下标合法",16],["arrow",203,55,260,55,false,false],["box",322,55,112,34,"2　读数",false,16],["box",48,104,48,34,1,false,17],["text",156,104,"否则",16],["arrow",203,104,260,104,false,false],["box",322,104,112,34,"5　备用",false,16],["box",48,153,48,34,3,false,17],["text",156,153,"正数",16],["arrow",203,153,260,153,false,false],["box",322,153,112,34,"7　动作",false,16],["box",48,202,48,34,4,false,17],["text",156,202,"否则",16],["arrow",203,202,260,202,false,false],["box",322,202,112,34,"5　备用",false,16],["box",48,251,48,34,5,false,17],["text",156,251,"备用为真",16],["arrow",203,251,260,251,false,false],["box",322,251,112,34,"7　动作",false,16],["box",48,300,48,34,6,true,17],["text",156,300,"否则",16],["arrow",203,300,260,300,true,false],["box",322,300,112,34,"8　继续",true,16]]]},{"id":"21-deep-fall","title":"真出口排在下一行，跳转应当去哪里","steps":[["先固定含义","2 去 T，3 去 F","目标是小于三时去 T，其他整数去 F。先写出两个测试值的答案，之后每种排法都必须与它们相符。"],["让 F 紧跟","小于 3 才跳","左边把 F 紧挨着测试放下。输入 2 时跳过 F 去 T，3 不跳，直接进入 F。这里的 F 自己会结束。"],["让 T 紧跟","现在要跳过 T","右边把 T 放到下一处。若照抄左边的测试，输入 2 会跳到 F，3 反而会进入 T。先把判断空出来。"],["翻转判断","大于等于 3 才跳","将所有应去 F 的整数收进跳走的那一类。恰好等于 3 也得跳。只写大于会让边界值顺着虚线落到 T。"],["两边复查","出口相同，跳法不同","在右边，2 顺着虚线进 T，3 沿实线跳到 F。两边的结果都对，即使同一个输入一边跳、一边不跳。"]],"frames":[[["text",200,19,"要求　x = 2 去 T，x = 3 去 F",17],["line",200,45,200,329,false,true]],[["text",200,19,"要求　x = 2 去 T，x = 3 去 F",17],["line",200,45,200,329,false,true],["text",83,59,"F 紧跟",16,"teal"],["box",83,101,136,48,"x \u003c 3",true,19],["arrow",83,127,83,166,false,true],["box",83,187,136,38,"F 结束",false],["path","M153 101h18v158h-18",false],["box",83,259,136,38,"T 结束",false]],[["text",200,19,"要求　x = 2 去 T，x = 3 去 F",17],["line",200,45,200,329,false,true],["text",83,59,"F 紧跟",16,"teal"],["box",83,101,136,48,"x \u003c 3",false,19],["arrow",83,127,83,166,false,true],["box",83,187,136,38,"F 结束",false],["path","M153 101h18v158h-18",false],["box",83,259,136,38,"T 结束",false],["text",282,59,"T 紧跟",16,"teal"],["box",282,101,136,48,"判断待定",false,19],["arrow",282,127,282,166,false,true],["box",282,187,136,38,"T 结束",true],["path","M352 101h18v158h-18",false],["box",282,259,136,38,"F 结束",false]],[["text",200,19,"要求　x = 2 去 T，x = 3 去 F",17],["line",200,45,200,329,false,true],["text",83,59,"F 紧跟",16,"teal"],["box",83,101,136,48,"x \u003c 3",false,19],["arrow",83,127,83,166,false,true],["box",83,187,136,38,"F 结束",false],["path","M153 101h18v158h-18",false],["box",83,259,136,38,"T 结束",false],["text",282,59,"T 紧跟",16,"teal"],["box",282,101,136,48,"x ≥ 3",true,19],["arrow",282,127,282,166,false,true],["box",282,187,136,38,"T 结束",false],["path","M352 101h18v158h-18",false],["box",282,259,136,38,"F 结束",false]],[["text",200,19,"要求　x = 2 去 T，x = 3 去 F",17],["line",200,45,200,329,false,true],["text",83,59,"F 紧跟",16,"teal"],["box",83,101,136,48,"x \u003c 3",false,19],["arrow",83,127,83,166,true,true],["box",83,187,136,38,"F 结束",false],["path","M153 101h18v158h-18",true],["box",83,259,136,38,"T 结束",false],["text",97,309,"2 跳，3 不跳",16,"accent"],["text",282,59,"T 紧跟",16,"teal"],["box",282,101,136,48,"x ≥ 3",false,19],["arrow",282,127,282,166,true,true],["box",282,187,136,38,"T 结束",false],["path","M352 101h18v158h-18",true],["box",282,259,136,38,"F 结束",false],["text",296,309,"2 不跳，3 跳",16,"accent"]]]},{"id":"21-4","title":"continue 之后先到哪里","steps":[["来到第二项","i = 1，1 \u003c 4","第一项的 3 已经加进 sum。现在下标为 1，长度检查通过，可以安全地去读第二个元素。"],["这次跳过加法","a[1] = −2","负数不需要累加，执行 continue。它只跳过本轮余下的循环体，仍然要完成这次循环的步进。"],["先去步进处","i 从 1 变成 2","把 continue 的目的地放在自增处。原来的负数不再被访问，下一次测试用的是更新后的下标 2。"],["带新下标回去","2 \u003c 4，下一项是 0","新的下标仍然小于四，测试后可以读取第三项。虽然这项也不累加，循环已经向前走了一步。"],["检查错误的近路","跳过步进会卡在 1","虚线单独表示错误改法。从第二项直接回测试，下标还是 1，又读到负二，下一次还会走相同的路。"]],"frames":[[["text",200,21,"数组  [ 3，−2，0，5 ]",17],["box",197,69,176,42,"测试 i \u003c 4",true],["arrow",197,91,197,120,false],["box",197,144,176,46,"本轮 a[1] = −2",false]],[["text",200,21,"数组  [ 3，−2，0，5 ]",17],["box",197,69,176,42,"测试 i \u003c 4",false],["arrow",197,91,197,120,true],["box",197,144,176,46,"本轮 a[1] = −2",true],["arrow",197,168,197,193,true],["box",197,217,176,46,"continue",true]],[["text",200,21,"数组  [ 3，−2，0，5 ]",17],["box",197,69,176,42,"测试 i \u003c 4",false],["arrow",197,91,197,120,false],["box",197,144,176,46,"本轮 a[1] = −2",false],["arrow",197,168,197,193,false],["box",197,217,176,46,"continue",false],["arrow",197,241,197,267,true],["box",197,292,176,46,"步进  1 → 2",true]],[["text",200,21,"数组  [ 3，−2，0，5 ]",17],["box",197,69,176,42,"测试 i \u003c 4",true],["arrow",197,91,197,120,false],["box",197,144,176,46,"本轮 a[1] = −2",false],["arrow",197,168,197,193,false],["box",197,217,176,46,"continue",false],["arrow",197,241,197,267,false],["box",197,292,176,46,"步进  1 → 2",false],["path","M286 292 H361 V69 H287",true],["text",328,171,"i = 2",16,"teal"]],[["text",200,21,"数组  [ 3，−2，0，5 ]",17],["box",197,69,176,42,"测试 i \u003c 4",false],["arrow",197,91,197,120,false],["box",197,144,176,46,"本轮 a[1] = −2",false],["arrow",197,168,197,193,false],["box",197,217,176,46,"continue",false],["arrow",197,241,197,267,false],["box",197,292,176,46,"步进  1 → 2",false],["path","M286 292 H361 V69 H287",false],["text",328,171,"i = 2",16,"teal"],["path","M108 217 H28 V69 H107",true,true],["text",68,129,"错路",16,"accent"],["text",68,155,"i = 1",16,"accent"]]]},{"id":"21-deep-switch","title":"进入同一个 switch，离开时有几条路","steps":[["先备好出口","循环步进与加一百","步进在循环体之外，还有一个加一百的动作在 switch 之后、步进之前。先把两者在纸上分开。"],["读到 0","本轮加 0","沿着左边虚线随 continue 直接到步进。它没有执行加一百，下标仍然会更新。"],["读到 1","本轮加 110","先加十。break 只结束 switch，接下来仍要加一百，随后才是循环步进。"],["读到 2","本轮加 121","加二十之后没有跳出。沿横箭头进入 default 再加一，离开 switch 后还要加一百。"],["读到 9","本轮加 101","这一次从 default 开始，加一后再加一百。它和上次的差来自加二十的那一段，两次都只检查了一次控制值。"]],"frames":[[["text",48,23,"0",17],["text",144,23,"1",17],["text",240,23,"2",17],["text",343,23,"其他",17],["box",243,217,282,42,"离开 switch 后加一百",true,17],["arrow",243,240,243,277,false],["box",243,301,278,44,"for 步进，下标加一",true,17]],[["text",48,23,"0",17],["arrow",48,40,48,70,true],["text",144,23,"1",17],["text",240,23,"2",17],["text",343,23,"其他",17],["box",48,99,88,54,"continue",true,15],["path","M48 128V301H102",true,true],["box",243,217,282,42,"离开 switch 后加一百",false,17],["arrow",243,240,243,277,false],["box",243,301,278,44,"for 步进，下标加一",true,17]],[["text",48,23,"0",17],["arrow",48,40,48,70,false],["text",144,23,"1",17],["arrow",144,40,144,70,true],["text",240,23,"2",17],["text",343,23,"其他",17],["box",48,99,88,54,"continue",false,15],["path","M48 128V301H102",false,true],["box",144,99,80,54,"加十\nbreak",true,16],["arrow",144,128,144,194,true],["box",243,217,282,42,"离开 switch 后加一百",true,17],["arrow",243,240,243,277,true],["box",243,301,278,44,"for 步进，下标加一",false,17]],[["text",48,23,"0",17],["arrow",48,40,48,70,false],["text",144,23,"1",17],["arrow",144,40,144,70,false],["text",240,23,"2",17],["arrow",240,40,240,70,true],["text",343,23,"其他",17],["box",48,99,88,54,"continue",false,15],["path","M48 128V301H102",false,true],["box",144,99,80,54,"加十\nbreak",false,16],["arrow",144,128,144,194,false],["box",240,99,76,54,"加二十",true,16],["arrow",280,99,299,99,true],["box",343,99,84,54,"default\n加一",false,16],["arrow",343,128,343,194,true],["box",243,217,282,42,"离开 switch 后加一百",true,17],["arrow",243,240,243,277,true],["box",243,301,278,44,"for 步进，下标加一",false,17]],[["text",48,23,"0",17],["arrow",48,40,48,70,false],["text",144,23,"1",17],["arrow",144,40,144,70,false],["text",240,23,"2",17],["arrow",240,40,240,70,false],["text",343,23,"其他",17],["arrow",343,40,343,70,true],["box",48,99,88,54,"continue",false,15],["path","M48 128V301H102",false,true],["box",144,99,80,54,"加十\nbreak",false,16],["arrow",144,128,144,194,false],["box",240,99,76,54,"加二十",false,16],["arrow",280,99,299,99,false],["box",343,99,84,54,"default\n加一",true,16],["arrow",343,128,343,194,true],["box",243,217,282,42,"离开 switch 后加一百",true,17],["arrow",243,240,243,277,true],["box",243,301,278,44,"for 步进，下标加一",false,17]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-21-1"><i data-i="list" aria-hidden="true"></i>真假两条路怎样交回一个整数</a><a href="#walk-21-deep-phi"><i data-i="list" aria-hidden="true"></i>到同一处汇合，先看刚从哪里来</a><a href="#walk-21-deep-patch"><i data-i="list" aria-hidden="true"></i>六处空格分别等谁给出目标</a><a href="#walk-21-deep-fall"><i data-i="list" aria-hidden="true"></i>真出口排在下一行，跳转应当去哪里</a><a href="#walk-21-4"><i data-i="list" aria-hidden="true"></i>continue 之后先到哪里</a><a href="#walk-21-deep-switch"><i data-i="list" aria-hidden="true"></i>进入同一个 switch，离开时有几条路</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">21.1 同一个条件的三种用途</a><a href="#s2" class="">21.2 先把短路规则写成接口</a><a href="#s3" class="">21.3 没有标签时，先记下缺口</a><a href="#patch" class="">试一试 · 填完六个跳转再试跑</a><a href="#demo" class="demo-link">演示 · 沿真假出口追踪短路求值</a><a href="#s4" class="">21.4 从循环到多路分支</a><a href="#s5" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>给一段表达式写翻译函数时，最容易选的接口是“给我一棵树，我还你一个临时变量”。现在用它翻译 <code>if (p != NULL &amp;&amp; *p &gt; 0)</code>。若先算出左右两个布尔值再做与，p 为空时右边已经试图解引用空指针。问题出在把表达式当成了必须立刻算出的数。</p>
@@ -107,14 +107,93 @@ Join   继续使用 ok</code></pre></div>
 <div class="walk" id="walk-21-1">
 <h3>真假两条路怎样交回一个整数</h3>
 <p>让指针 p 分别为空、指向负二和指向八。每次只沿一条路走。遇到写入 ok 的方框先记下结果，再看能否不经过另一处写入就抵达汇合点。</p>
-<p><button id="map-21-1" class="plate" type="button" data-zoom aria-label="放大插图 · 真假两条路怎样交回一个整数"><img width="760" height="404" src="assets/images/21-walk-1.svg" alt="真假两条路怎样交回一个整数"><span><b>图 141</b>真假两条路怎样交回一个整数<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-21-1" class="plate" type="button" data-zoom aria-label="放大插图 · 真假两条路怎样交回一个整数"><img width="760" height="404" src="assets/images/21-walk-1.svg" alt="真假两条路怎样交回一个整数"><span><b>图 145</b>真假两条路怎样交回一个整数<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="21-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-21-1">收起讲解</button></div><ol id="notes-21-1">
 <li><strong>先判空</strong>　空指针不允许拿来读整数。第一道判断失败就能确定整个条件为假，直接跳到写零的地方。</li>
 <li><strong>再试一个负数</strong>　指针有效才进入第二次判断。读到负二，仍然要写零。与上次抵达同一个位置，这次却真的读了内存。</li>
 <li><strong>换成正数</strong>　两道判断都通过，整条条件的值为真。给 ok 写入 1，此时还得保证接下去的路不会把它改回 0。</li>
 <li><strong>让两路汇合</strong>　左边写完 1 要直接跳到汇合点，右边写完 0 也到这里。省掉左边那次跳转，就可能顺序执行到写零。</li>
 </ol>
-</div></section>
+</div>
+<h3>先抄四行 C，给每一行的读者换个要求</h3>
+<p>暂时放下指针。令 x 和 y 为普通 int，x 初值为 −3。下面的四行分别从该初态运行，写着省略号的地方代表某段合法的语句。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>y = x++;
+x++;
+<span class="hljs-keyword">if</span> (x++) { <span class="hljs-comment">/* ... */</span> }
+y = !!x;</code></pre></div>
+<p>第一行如果只把 x 改成 −2，就交不了 y 要的旧值。先把 −3 存进 t，用 t 加一改写 x，再将 t 交给 y。这是可行的一种排法。第二行也得改写 x，外面已经没有人等着接收 −3，可以省掉专为交回旧值而保留的那份副本。第三行有一次修改、一次去向选择，选择要看的是 −3。若有人争辩“反正 −2 也为真”，把初值改成 −1 就能分出对错。旧值 −1 为真，即使控制进入花括号时 x 已经变成 0。</p>
+<p>第四行没有修改 x。内层感叹号把“非零”变成 0，外层再把 0 变成 1。若把 <code>!!x</code> 简化为 x，放在 <code>if</code> 里选的路一样，交给 y 的整数却会从 1 变成 −3。条件测试允许把许多不同输入归为同一类，交回一个数时就得说明是哪一个数。</p>
+<p><a href="18.html">第 18 章</a>判断一个位置能否读写。<a href="20.html">第 20 章</a>给计算的中间结果命名。这一章再往外看一层，先读父节点的要求，再决定把子树翻译成哪种形式。可以在每个翻译结果旁写上下面的保证。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>接口</th>
+<th>调用者给什么</th>
+<th>正常完成时保证什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ex，取得值</td>
+<td>一棵需要结果的表达式树</td>
+<td>所需动作已经执行，能取到表达式规定的值</td>
+</tr>
+<tr>
+<td>Nx，完成语句</td>
+<td>一段需要执行的语句或弃值表达式</td>
+<td>完成应有动作，无须提供结果供后续算术使用</td>
+</tr>
+<tr>
+<td>Cx，按条件分流</td>
+<td>条件树和两个出口</td>
+<td>完成应有动作，按条件的真假进入指定出口之一</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些保证以源程序行为有定义为前提。若求值本身没有返回，不能凭空让控制到达后面的出口。Ex 可交给只要动作的地方，Cx 在需要整数时可让两路分别交回 1 和 0。反方向并非处处都通。只会把 x 更新一次的语句，未必保留了旧值，更不能根据更新后的 x 推测调用者本来想取什么。</p>
+<h3>让一条有副作用的路完全不走</h3>
+<p>再做一个可以在脑子里跑完的实验。设 <code>hits</code> 初值为 0，考察 <code>int ok = ready &amp;&amp; (++hits &gt; 0);</code>。若 ready 为 0，这一行结束时 ok 和 hits 都是 0。若 ready 为 −3，先让 hits 加一，1 大于 0 成立，ok 与 hits 都是 1。将 ready 也换成 1，结果相同。</p>
+<p>一个看似省事的译法会先算两边，再用位运算合并两个已经规整为 0 或 1 的数。ready 为 0 时，两个算法交出的 ok 都是 0。下一句若是 <code>return hits;</code>，差别就出来了。再把右侧换成开头的指针读取，提前执行有时连可以比较的返回值都没有。检查翻译时，给最终结果、必须发生的动作、绝不该发生的动作各留一栏。</p>
+<h3>在 LLVM IR 中找到没有发生的那次读取</h3>
+<p>把下面的函数保存为 <code>guard.c</code>。入口约定沿用 21.1 的 p，C 里的指针条件本身就可以做判空。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">good</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">int</span> *p)</span> {
+    <span class="hljs-keyword">return</span> p &amp;&amp; *p &gt; <span class="hljs-number">0</span>;
+}</code></pre></div>
+<p>用 Clang 和 opt 18.1.8 为 AArch64 生成可读的记录。<code>-O0</code> 便于辨认源程序的分段，关闭默认的 optnone 标记后，<code>mem2reg</code> 才能消去这里暂存形参的栈槽。保留符号名是为方便沿标签追踪。</p>
+<div class="listing"><div><span>示例</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang -target aarch64-unknown-linux-gnu -std=c11 -O0 \
+    -Xclang -disable-O0-optnone -fno-discard-value-names \
+    -S -emit-llvm guard.c -o - | opt -S -passes=mem2reg,verify</code></pre></div>
+<p>下列是实测的函数体，去掉了注释。先把每一行 <code>br</code> 里的目的地圈起来。<code>br i1</code> 读一个一位的条件，先写真的出口，再写假的出口。只给一个标签的 <code>br</code> 无条件前往那里。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-symbol">entry:</span>
+  <span class="hljs-variable">%tobool</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">ne</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%p</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">null</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%tobool</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%land.rhs</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%land.end</span>
+
+land.rhs:
+  <span class="hljs-variable">%0</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">load</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%p</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+  <span class="hljs-variable">%cmp</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">sgt</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%land.end</span>
+
+land.<span class="hljs-keyword">end</span>:
+  <span class="hljs-variable">%1</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i1</span> [ <span class="hljs-keyword">false</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%entry</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%cmp</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%land.rhs</span> ]
+  <span class="hljs-variable">%land.ext</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">zext</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%1</span> <span class="hljs-keyword">to</span> <span class="hljs-type">i32</span>
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%land.ext</span></code></pre></div>
+<p>从 entry 直接抵达 land.end 的人，手里没有 %cmp。翻译有没有用上一个尚未算出的数？读 <code>phi</code> 时，先找方括号里逗号后面的标签，问自己刚刚从哪里来。只取匹配的那一对。走捷径的人取 false，经 land.rhs 来的人才取 %cmp。后者已经做过一次有符号大于零的判断。<code>zext</code> 在高位补零，低位原来为 1 的变成三十二位的整数 1，原来为 0 的仍为 0。若误用了符号扩展，唯一的一位 1 会被复制到所有高位，作为有符号整数读就是 −1。</p>
+<div class="walk" id="walk-21-deep-phi">
+<h3>到同一处汇合，先看刚从哪里来</h3>
+<p>让 p 先为空，再让它指向整数 8。每次只跟一条路径，到汇合处把另一边的纸条盖住。图里虚线跳过了中间的读取。</p>
+<p><button id="map-21-deep-phi" class="plate" type="button" data-zoom aria-label="放大插图 · 到同一处汇合，先看刚从哪里来"><img width="760" height="404" src="assets/images/21-walk-deep-phi.svg" alt="到同一处汇合，先看刚从哪里来"><span><b>图 146</b>到同一处汇合，先看刚从哪里来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="21-deep-phi"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-21-deep-phi">收起讲解</button></div><ol id="notes-21-deep-phi">
+<li><strong>读入口判断</strong>　先看指针本身。入口不需要知道整数是什么。非空才有资格进入右边的读取，这里仍假定非空指针有效。</li>
+<li><strong>从入口直达</strong>　如果 p 为空，沿虚线直达。把刚才的块名 entry 写在手边。此时既没有读出整数，也还没有执行大于零的比较。</li>
+<li><strong>改让 p 指向 8</strong>　重新从入口出发。非空这条路先进入 land.rhs，读取之后用有符号比较得真。手边最近的块名要换掉。</li>
+<li><strong>按来路取值</strong>　到 land.end 时，只挑与刚才那个块名配对的值。两份输入分属两次试跑，不能把它们当成同时执行的两个参数。</li>
+<li><strong>扩展为整数</strong>　取到的一位送去做零扩展。再试一个指向负数的指针，右边也会带回假。由最终的零不能倒推出究竟从哪一边过来。</li>
+</ol>
+</div>
+<h3>可不可以只用一条选择指令</h3>
+<p>想把出口改成 <code>select i1 %tobool, i1 %cmp, i1 false</code>，要先说明 %cmp 从哪里来。若仍只在 land.rhs 中定义它，直达 land.end 的路上没有这个定义，不能让它像普通操作数那样在此供 <code>select</code> 使用。若把读取和比较都挪到第一条分支之前，又让空指针遇上读取。<code>select</code> 能在已有的值中选一个，无法取消已经执行的 <code>load</code>。这里需要保留保护读取的条件，或者另行证明这次读取在所有会执行它的路径上都有效。</p>
+<p>复算时可对照 LLVM 18.1.8 关于 <a href="https://releases.llvm.org/18.1.8/docs/LangRef.html#br-instruction">br</a>、<a href="https://releases.llvm.org/18.1.8/docs/LangRef.html#phi-instruction">phi</a> 与 <a href="https://releases.llvm.org/18.1.8/docs/LangRef.html#select-instruction">select</a> 的约定。再试一次直接用 <code>-O1</code> 编译，同时去掉 <code>-Xclang -disable-O0-optnone</code> 和管道后的 opt。在这份实测中，首个比较换成 <code>icmp eq ptr %p, null</code>，两个出口也跟着对调。现在从 entry 直接进汇合处的仍是哪种输入？顺着“等于空指针为真”这条边，仍是空指针。</p>
+</section>
 <section id="s2" data-label="21.2 先把短路规则写成接口"><h2>21.2 先把短路规则写成接口</h2>
 <p>记 <code>branch(e,T,F)</code> 为“生成计算 e 所需的代码，最后在真、假时分别去 T、F”。引入一个新标签 M。下面三行描述编译期怎样生成代码，分号表示发射次序。</p>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>branch(A &amp;&amp; B,T,F) = branch(A,M,F) ; M: branch(B,T,F)
@@ -122,6 +201,111 @@ branch(A || B,T,F) = branch(A,T,M) ; M: branch(B,T,F)
 branch(!A,T,F)     = branch(A,F,T)</code></pre></div>
 <p>这里容易把两种时间混在一起。假定编译器只知道 p 的类型，不能预先排除任何一种情况。翻译上面的写法时，既要生成检查 p 的指令，也要生成读整数的指令。运行时走到第一条检查，才决定下一条执行哪一段。<a href="01.html">第 1 章纸上机器的 PC</a> 指着一条实际要执行的指令，生成指令的先后顺序可以和 PC 访问它们的顺序不同。</p>
 <p>为什么取反可以一条额外指令也不发？调用方已经给了两扇出口，交换出口就交换了真假含义。再看逻辑或。A 一旦为真就去 T，只有 A 假才可能进入 M，B 里的函数调用也只在这条路径执行。按表达式树的高度归纳，叶子由比较正确分流，三条递归规则都保留了是否求值和最终去向，整棵树也就满足约定。</p>
+<h3>用三个问题逐层拆开括号</h3>
+<p>现在把 A、B、C 当作三段会各自返回一个 int 的调用，写成 <code>!(A() &amp;&amp; B()) || C()</code>。先约定每次调用都能正常结束。为了能分辨次序，还让它们各在一张纸上添上自己的字母。只添实际执行过的字母。</p>
+<p>先别急着从 A 开始发射指令。最外层是或，它决定左边整个括号为假时才需要 C。把 C 的入口取名为 Lc。现在左边带感叹号的整体要在真时去 T，假时去 Lc。拿掉感叹号时对调这两处出口，得到 A 与 B 的整体为真时去 Lc，为假时去 T。最后给 B 的入口取名 Lb。A 真时还得问 B，A 假时已经知道整个与为假，应直接去 T。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>向内走一层</th>
+<th>真出口</th>
+<th>假出口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>整个或</td>
+<td>T</td>
+<td>F</td>
+</tr>
+<tr>
+<td>带感叹号的左侧</td>
+<td>T</td>
+<td>Lc</td>
+</tr>
+<tr>
+<td>去掉感叹号后的与</td>
+<td>Lc</td>
+<td>T</td>
+</tr>
+<tr>
+<td>A()</td>
+<td>Lb</td>
+<td>T</td>
+</tr>
+<tr>
+<td>B()</td>
+<td>Lc</td>
+<td>T</td>
+</tr>
+<tr>
+<td>C()</td>
+<td>T</td>
+<td>F</td>
+</tr>
+</tbody>
+</table></div>
+<p>从表的最后三行抄出以下伪代码。每次调用先把结果放进一只临时量。这样，同一项测试不会因为有两个出口就把函数调用两次。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>    a = 调用 A
+    若 a 非零去 Lb，否则去 T
+Lb  b = 调用 B
+    若 b 非零去 Lc，否则去 T
+Lc  c = 调用 C
+    若 c 非零去 T，否则去 F</code></pre></div>
+<p>如果三次调用都能发生，真假共有八种组合。实际只需写下四条终止路径。表里一条短横线表示这次调用没有发生，不能把它当成“调用了，返回零”。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">A 返回</th>
+<th style="text-align:right">B 返回</th>
+<th style="text-align:right">C 返回</th>
+<th>纸上实际留下的字母</th>
+<th>出口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td>A</td>
+<td>T</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">—</td>
+<td>AB</td>
+<td>T</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td>ABC</td>
+<td>F</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>ABC</td>
+<td>T</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一行替我们处理了原先八种设想中的四种，第二行处理了两种，最后两行各一种。若把孩子随意对调，可能仍然总是到正确出口。可 A 会返回 0、B 也会返回 0 时，先调用 B 的版本就只留下 B。比较两列纸条便能发现这种错误。这里的从左到右来自 C 逻辑运算符的约定，不能照搬给普通加法的两个操作数。</p>
+<h3>条件里还可以带着另一个选择</h3>
+<p>把 <code>x = p ? *p : 7;</code> 看作一个需要值的选择。先翻译 p，令真出口为 P，假出口为 Q。到 P 才读取 p 指向的整数，到 Q 才把 7 记作结果。最后在共同后继处接收相应的那一份，交给 x。若输入是一个指向 0 的有效指针，x 接收 0。若把 p 为空和 p 指向零混在一起，代码就会误选 7。</p>
+<p>把右侧原封不动移进 <code>if (p ? *p : 7)</code>，这回外面直接给出 T 和 F。P 处读一次并检查是否非零，Q 处的常量 7 一定非零，Q 可以直接接到 T。两个用法共享同一棵条件表达式树，外面的问题换了，需要交回的东西也变了。这里两个候选值同为 int。处理不同算术类型时，别忘了<a href="18.html">第 18 章</a>的类型转换会影响最终需要测试的值。</p>
+<h3>证明里为什么要同时写出三个条件</h3>
+<p>对只含原子测试、逻辑与、或、非的树，把“翻译正确”写得严格一点。对每个满足约定的输入，要保证执行到的原子测试及顺序相符、对外留下的状态变化相符、最后所到的真假出口相符。假设原子测试各自能正确完成，每次新建的标签都没有被别处占用。试把树的高度减一。</p>
+<ol>
+<li>只有一个叶子时，生成该测试的求值及按结果分流的指令，一次求值就能选定出口。三个条件都来自叶子翻译的保证。</li>
+<li>根为与时，左边较矮，故已能满足三个条件。左边假就去 F，右边一条也不执行。左边真才通过新的标签进入右边。此时交给右边的是左边执行完的状态，刚好是源程序交给它的状态。再应用一次较矮树的保证就得到结论。</li>
+<li>根为或时，左边真直接去 T，假才从中间标签接入右边，仍带着左边留下的状态。根为非时原有测试和动作都不变，只需对调出口。至此所有较高的树都能由较矮的树构成。</li>
+</ol>
+<p>设语法树有 N 个节点，高度 H 按路径上的节点数计算。若每个原子只需发射常数条指令，标签分配和向末尾追加一条指令都耗常数时间，每个节点只被翻译一次，时间和输出空间上界都是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(N)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mclose">)</span></span></span></span>，递归栈空间为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>H</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(H)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="mclose">)</span></span></span></span>。这里算的是编译时的工作。刚才那三段调用各自要运行多久、哪一段甚至不用运行，不能从节点个数直接读出来。</p>
 </section>
 <section id="s3" data-label="21.3 没有标签时，先记下缺口"><h2>21.3 没有标签时，先记下缺口</h2>
 <p>从左向右产生指令时，写第一条跳转的那一刻可能还不知道目标位置。可以让每个子表达式携带两张表，列出真假出口中尚未填写的<strong>指令编号</strong>。等位置确定后再写目标，称为回填（backpatching）。</p>
@@ -173,8 +357,116 @@ branch(!A,T,F)     = branch(A,F,T)</code></pre></div>
 </table></div>
 <p>先只盯表里的一对大括号。第二行的 {1,4} 表示第 1 号和第 4 号指令上各有一个空格，两个空格都在等「左边整个与运算失败后去哪儿」。读到逻辑或，才知道失败时应当接着问 force。检查 force 的第一条恰在位置 5，于是把数字 5 分别写进这两个空格。填完后，正在等待最终假出口的就只剩第 6 号了。</p>
 <p><a href="16.html">第 16 章的综合属性</a>可以用来保存这些编号。左子树交出两张表，父节点填掉一部分缺口，再把其余编号往上交一层。每填一处就从待办表划掉相应编号，可以防止同一个空格被重复填写。</p>
-<p><button id="fig-29" class="plate" type="button" data-zoom aria-label="放大插图 · 越界时先转到 force 判断，取数处只能经下标检查进入"><img width="880" height="496" src="assets/images/21-short.svg" alt="越界时先转到 force 判断，取数处只能经下标检查进入"><span><b>图 142</b>短路逻辑的三道判断<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-29" class="plate" type="button" data-zoom aria-label="放大插图 · 越界时先转到 force 判断，取数处只能经下标检查进入"><img width="880" height="496" src="assets/images/21-short.svg" alt="越界时先转到 force 判断，取数处只能经下标检查进入"><span><b>图 147</b>短路逻辑的三道判断<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>取 i=n、force=1，访问的编号为 0、1、5、7、8。没有执行 2。若把 1 填到 8，就把整个左侧为假误当成整个表达式为假，丢掉了一次必要判断。每次合并列表前，先说出“这一批空位究竟在等待哪条路”。</p>
+<h3>亲手给跳转的空格编号</h3>
+<p>把上面九行伪代码抄在纸上。左边的行号别擦掉，下划线才是待写的内容。我们要填六个空，为什么没有 2 号？那条指令只负责读取，执行完就去下一行。0、3、5 号上的空格只承担条件为真时的跳转，条件失败就依次走进 1、4、6 号上的无条件跳转。这样每个待补的目标都能靠一个指令编号指明。若将来一条指令有两个空格，登记时就得把真假槽位也写上。</p>
+<p>假想手边还有一个计数器 next，含义是“如果现在发射一条指令，它会得到几号”。最初是 0。发完 0、1 两行后 next 是 2。就在此时，在 <code>&amp;&amp;</code> 后面插一张只记数字的纸条，写下 2。发完右侧读取与两次跳转后 next 是 5。若等到完成整个与才去问计数器，把 0 号填成 5，就会在下标合法时错过读数。这也解释了<a href="16.html">第 16 章的空产生式标记</a>为何要插在右侧代码之前。它记下的是这段代码的入口。</p>
+<p>不妨用三个小动作代替擦写大表。<code>one(j)</code> 造一个只放 j 的表，<code>join(P,Q)</code> 接起两张表，<code>patch(P,d)</code> 到 P 指明的每个空格写入 d 并用掉这张表。若拿到指令编号 j 时发现目标已经填过，就停下来重查谁把同一个空格交了两次。给任意子式 E 的两张表起名为 <code>E.t</code> 和 <code>E.f</code>，中间纸条上的数叫 M，下面逐行说明它们怎样生成。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>叶子    发射条件跳转到空格 j，再发射无条件跳转到空格 k
+        E.t = one(j)            E.f = one(k)
+
+与      patch(A.t, M)          M 是 B 的入口
+        E.t = B.t               E.f = join(A.f, B.f)
+
+或      patch(A.f, M)          M 是 B 的入口
+        E.t = join(A.t, B.t)    E.f = B.f
+
+非      E.t = A.f               E.f = A.t</code></pre></div>
+<p>把两种接口放到一起。21.2 在翻译孩子之前把两处去向传下去。这里让孩子先交回两组还缺目标的边。一个给的是目的地，一个交的是待办位置。二者都把“与的左侧为真”接到右侧入口，只是记下这件事的时刻不同。</p>
+<div class="walk" id="walk-21-deep-patch">
+<h3>六处空格分别等谁给出目标</h3>
+<p>先只抄左列的指令编号。每次将一个入口的位置告诉还在等它的跳转。按右边目标分组复查，指向同一目标的两个空格未必挨在一起。</p>
+<p><button id="map-21-deep-patch" class="plate" type="button" data-zoom aria-label="放大插图 · 六处空格分别等谁给出目标"><img width="760" height="404" src="assets/images/21-walk-deep-patch.svg" alt="六处空格分别等谁给出目标"><span><b>图 148</b>六处空格分别等谁给出目标<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="21-deep-patch"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-21-deep-patch">收起讲解</button></div><ol id="notes-21-deep-patch">
+<li><strong>发射下标判断</strong>　每条跳转只留一个空。左边是含有空格的指令号，右边将填入目的地。下标比较失败会顺序进入 1 号。</li>
+<li><strong>记录读数入口</strong>　2 号是读取，正是与的左边为真时要去的位置。读完又发射两次跳转，增加 3、4 两个空格。1 号仍在等。</li>
+<li><strong>记录备用判断</strong>　下标不合法与读数非正都会使整个与为假。或要问右边的 force，把两处都指向 5 号，再给它的测试登记两个空格。</li>
+<li><strong>填真表</strong>　正数测试成功，或者备用判断成功，都会进入真分支动作。找到这两处各写一次 7。5 号既是别人的目的地，又有自己的空格。</li>
+<li><strong>填假表</strong>　只剩备用判断失败的出口。把 6 号指向继续点。现在按左列逐行读右列，六个空都填过且各填一次。</li>
+</ol>
+</div>
+<h3>把补完的程序跑到每一个出口</h3>
+<p>仍取四项数组 3、−2、0、5。这里约定 n 等于 4，i 为非负 int，force 为任意 int。若 i 可能为负，需要在读元素之前再验证下界。先把每行的去向写在纸边，模拟程序计数器，依次记录执行过的行。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">i</th>
+<th style="text-align:right">force</th>
+<th>实际经过的行号</th>
+<th>看哪一次跳转</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td>0、2、3、7、8</td>
+<td>3 号直接到 7，force 完全不用看</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>0、2、3、4、5、7、8</td>
+<td>4 号到 5，force 使结果变真</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+<td>0、2、3、4、5、6、8</td>
+<td>读到 0，严格大于零不成立</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0</td>
+<td>0、1、5、6、8</td>
+<td>1 号到 5，整条路没有 2 号</td>
+</tr>
+</tbody>
+</table></div>
+<p>把第 1 号误连到 2，会在哪一组输入上露馅？前三组从 0 号直接去 2，根本不经过 1，试多少次同类数据都抓不到。第四组才会试图读取尾后位置。用笔圈住错误的那条边，到此停下，不能给这次非法读取随意编一个返回值。再把第 4 号误连到 8。第三组仍然落到 8，最后也没做真分支动作，却已经漏掉对 force 的检查。第二组能让这个错误反映到最终动作上。</p>
+<h3>把下一条语句也列进待办表</h3>
+<p>试着手写 <code>if (A) if (B) f(); else g(); h();</code>。C 把 else 配给内层 if。要求外层为假时直接做 h，外层为真时只做 f 和 g 中的一个，然后做 h。只记真假出口够用到哪一步？</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>0  if A goto 2
+1  goto _
+2  if B goto 4
+3  goto 6
+4  调用 f
+5  goto _
+6  调用 g
+7  调用 h</code></pre></div>
+<p>子语句 <code>if (B) ... else ...</code> 已经用完 B 的两张表。它还得把 5 号交出去，否则 f 返回后就会落进 g。把这类“做完这条语句，下一条从哪里开始”的空格记到 <code>S.nextlist</code>。内层交出 {5}，外层把 A 假时的 {1} 接上去。看到 h 即将获得 7 号时，同一次回填把 1 和 5 都写成 7。g 正常返回就已经走到 h，纸上没有给这条顺序边预留空格。这里假设三个函数都会返回。后面遇到 <code>return</code>，那条路从函数退出，不能也把它记成等待下一条普通语句的空格。</p>
+<h3>拿什么保证不会漏掉缺口</h3>
+<p>在任何已翻译的子树边界上，尚未填的每个出口恰好出现于相应的待办表一次，表中没有已经写过目标的格子。最小的原子比较建立两个互不相同的空格。与处理掉左真表后，剩下的是右真表和两份互不相交的假表。或的处理对称，非只交换两张表。只要合并后把旧表交出去，不再拿着它们单独改，层层处理都保持这个性质。最外面再把两张表各填一次，检查空格总数从六降到零。这证明所有出口都有去处。至于去的是不是对的地方，还要靠 21.2 的分流规则核对。</p>
+<p>这里藏着一道数据结构题。连续用或接起 m 个原子条件，真表依次长到 2、3、4、…、m。若每接一次都分配新数组并把两边全部复制一遍，m 为 5 时共要复制 2 + 3 + 4 + 5 = 14 个编号。一般总数为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo stretchy="false">(</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m(m+1)/2-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>，足以让整段翻译付出二次时间。</p>
+<p>换用单向链表，每张非空表同时留着头和尾。接表时把第一张尾部的后继改成第二张的头，采用第一张的头、第二张的尾。有空表时直接交出另一张。连接只需常数次操作。填表要沿链逐个走，但每处空格一生只被填一次。若有 J 个跳转空格，实际写目标的总次数恰为 J。加上访问 N 个树节点的时间，在前面的发射假设下用时 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>N</mi><mo>+</mo><mi>J</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(N+J)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.09618em;">J</span><span class="mclose">)</span></span></span></span>，额外记录至多 J 个待填位置和递归栈。链表若只存表头，次次沿着长表寻找末尾，又会回到刚才的麻烦里。</p>
+<h3>纸上的下一行能否替掉一次跳转</h3>
+<p>回填完还有一项独立的工作。先固定两条边的意义，再问指令怎样排在纸上。以下只讨论一种允许测试失败时顺序执行到下一条的教学指令。令 x 为有符号 int，T 和 F 各自带有完整的退出动作。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>if x &lt; 3 goto T
+goto F</code></pre></div>
+<p>若去掉第二条之后紧跟的是 F，第一条原样保留就行。反过来，若紧跟的是 T，就应当在 x 大于等于 3 时跳到 F，其余情况顺序到达 T。若两处都不挨着，简单删除第二条会让原应去 F 的路径误入第三个地方。不要只看哪个标签写在分支后面，还要看删除指令后紧接着谁，有没有别的跳转原本直接跳进被删的那一行。</p>
+<div class="walk" id="walk-21-deep-fall">
+<h3>真出口排在下一行，跳转应当去哪里</h3>
+<p>把两个出口在纸上的位置对换一下，输入仍取 2 和 3。实线箭头表示条件成立时跳走，虚线表示条件不成立时继续向下。</p>
+<p><button id="map-21-deep-fall" class="plate" type="button" data-zoom aria-label="放大插图 · 真出口排在下一行，跳转应当去哪里"><img width="760" height="404" src="assets/images/21-walk-deep-fall.svg" alt="真出口排在下一行，跳转应当去哪里"><span><b>图 149</b>真出口排在下一行，跳转应当去哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="21-deep-fall"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-21-deep-fall">收起讲解</button></div><ol id="notes-21-deep-fall">
+<li><strong>先固定含义</strong>　目标是小于三时去 T，其他整数去 F。先写出两个测试值的答案，之后每种排法都必须与它们相符。</li>
+<li><strong>让 F 紧跟</strong>　左边把 F 紧挨着测试放下。输入 2 时跳过 F 去 T，3 不跳，直接进入 F。这里的 F 自己会结束。</li>
+<li><strong>让 T 紧跟</strong>　右边把 T 放到下一处。若照抄左边的测试，输入 2 会跳到 F，3 反而会进入 T。先把判断空出来。</li>
+<li><strong>翻转判断</strong>　将所有应去 F 的整数收进跳走的那一类。恰好等于 3 也得跳。只写大于会让边界值顺着虚线落到 T。</li>
+<li><strong>两边复查</strong>　在右边，2 顺着虚线进 T，3 沿实线跳到 F。两边的结果都对，即使同一个输入一边跳、一边不跳。</li>
+</ol>
+</div>
+<h3>把六个目标改写成三次测试</h3>
+<p>现在固定本节原例的纸面顺序，先下标测试，再读数与正数测试，再测 force，最后是真分支动作和继续点。按每段后面紧挨着谁，逐段选择是否翻转比较。标签保留初始含义，去掉行号，避免删行后还把旧编号当作新地址。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>         if i &gt;= n goto Force
+         v = load_element a, i
+         if v &gt; 0 goto Act
+Force    if force == 0 goto Done
+Act      执行真分支的动作
+Done     继续</code></pre></div>
+<p>第一段希望合法下标顺序进入读取，于是让失败者跳走。第二段后面紧挨着 Force，读到非正数可以直接过去。第三段希望 force 非零时顺序进入动作，故让等于零者跳走。对着前面的四行输入各走一次，核对读了哪一项、是否检查 force、是否执行动作。新旧版本的行号已经无法逐一配对，这三件事仍然可以逐一核对。</p>
+<p>切回 LLVM 时，不能直接把两个块之间的 <code>br</code> 擦掉。LLVM IR 的基本块必须以终结指令收尾，即使文字上紧跟着恰好就是那个目标。上面这种安排更接近后端在给机器指令排位置时遇到的问题。<a href="25.html">第 25 章</a>会先把与纸面位置无关的去向关系画成图。</p>
 <div id="demo" class="demo"></div></section><div class="trial practice workbench" id="patch" role="group" aria-labelledby="patch-heading" hidden>
   <h3 id="patch-heading">填完六个跳转再试跑</h3>
   <div class="bench-setup"></div>
@@ -197,7 +489,7 @@ branch(!A,T,F)     = branch(A,F,T)</code></pre></div>
 <div class="walk" id="walk-21-4">
 <h3>continue 之后先到哪里</h3>
 <p>在四项数组的第二项停住。假设把非正数的分支写成 continue，试着沿 for 的循环边走一次。留意回到测试之前，下标有没有机会改变。</p>
-<p><button id="map-21-4" class="plate" type="button" data-zoom aria-label="放大插图 · continue 之后先到哪里"><img width="760" height="404" src="assets/images/21-walk-4.svg" alt="continue 之后先到哪里"><span><b>图 143</b>continue 之后先到哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-21-4" class="plate" type="button" data-zoom aria-label="放大插图 · continue 之后先到哪里"><img width="760" height="404" src="assets/images/21-walk-4.svg" alt="continue 之后先到哪里"><span><b>图 150</b>continue 之后先到哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="21-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-21-4">收起讲解</button></div><ol id="notes-21-4">
 <li><strong>来到第二项</strong>　第一项的 3 已经加进 sum。现在下标为 1，长度检查通过，可以安全地去读第二个元素。</li>
 <li><strong>这次跳过加法</strong>　负数不需要累加，执行 continue。它只跳过本轮余下的循环体，仍然要完成这次循环的步进。</li>
@@ -205,19 +497,222 @@ branch(!A,T,F)     = branch(A,F,T)</code></pre></div>
 <li><strong>带新下标回去</strong>　新的下标仍然小于四，测试后可以读取第三项。虽然这项也不累加，循环已经向前走了一步。</li>
 <li><strong>检查错误的近路</strong>　虚线单独表示错误改法。从第二项直接回测试，下标还是 1，又读到负二，下一次还会走相同的路。</li>
 </ol>
-</div></section>
+</div>
+<h3>把循环的目标分成两摞</h3>
+<p>先把“结束这一层”和“开始下一轮”分别写在两摞纸上，每摞都只看最上面一张。翻译进入一个 for 时，第一摞压上循环的退出位置，第二摞压上步进位置。进入其中的 switch 时，只有第一摞再压上一张，写 switch 之后的位置。离开哪一层，就撤掉那一层压过的纸。遇到 break 从第一摞顶上取目标，遇到 continue 从第二摞顶上取。这里只看标签，真正弹出纸条要等翻译完对应的结构。</p>
+<p>为什么能保证是“最近”的那层？沿着语法树从外向内走时，还没退出的祖先依次压入。支持该跳转的最后一个祖先必在对应的顶端。翻译完一棵子树就恢复进入前的两摞纸，下一棵兄弟子树不会继承前一个孩子的出口。这是编译器生成代码时使用的栈，运行时执行每次 continue 并不用重新爬一遍语法树。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>包围层次，依次向内</th>
+<th>break 看见的目标</th>
+<th>continue 看见的目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>外层 for</td>
+<td>外层循环之后</td>
+<td>外层步进</td>
+</tr>
+<tr>
+<td>再进 switch</td>
+<td>switch 之后</td>
+<td>外层步进</td>
+</tr>
+<tr>
+<td>再进内层 while</td>
+<td>内层 while 之后</td>
+<td>内层 while 的条件测试</td>
+</tr>
+<tr>
+<td>走出内层 while</td>
+<td>switch 之后</td>
+<td>外层步进</td>
+</tr>
+<tr>
+<td>再走出 switch</td>
+<td>外层循环之后</td>
+<td>外层步进</td>
+</tr>
+</tbody>
+</table></div>
+<p>若把最内层的 while 换成 <code>do ... while (cond);</code>，第一次先到正文，continue 仍要先走到末尾的条件测试。把它接回正文会跳过测试。若 <code>cond</code> 恰好恒为假，这条接错的边就可能把一次执行变成无穷多次。</p>
+<h3>在 switch 里给不同的路径加上不同的数</h3>
+<p>为了能从结果看出某一小段有没有执行，给三个动作分配不同的加数。先取输入 <code>{0,1,2,9}</code>，n 为 4，求和不会溢出。代码中 2 号分支故意没有 break。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">track</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">int</span> *a, <span class="hljs-type">int</span> n)</span> {
+    <span class="hljs-type">int</span> total = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; ++i) {
+        <span class="hljs-keyword">switch</span> (a[i]) {
+        <span class="hljs-keyword">case</span> <span class="hljs-number">0</span>: <span class="hljs-keyword">continue</span>;
+        <span class="hljs-keyword">case</span> <span class="hljs-number">1</span>: total += <span class="hljs-number">10</span>; <span class="hljs-keyword">break</span>;
+        <span class="hljs-keyword">case</span> <span class="hljs-number">2</span>: total += <span class="hljs-number">20</span>;
+        <span class="hljs-keyword">default</span>: total += <span class="hljs-number">1</span>;
+        }
+        total += <span class="hljs-number">100</span>;
+    }
+    <span class="hljs-keyword">return</span> total;
+}</code></pre></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">i</th>
+<th style="text-align:right">进入 switch 前</th>
+<th>第一步</th>
+<th>还会经过哪里</th>
+<th style="text-align:right">到步进时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td>continue</td>
+<td>直接去步进</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td>加 10</td>
+<td>break 后在 switch 外加 100</td>
+<td style="text-align:right">110</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">110</td>
+<td>加 20</td>
+<td>贯穿到 default 加 1，再加 100</td>
+<td style="text-align:right">231</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">231</td>
+<td>直接进入 default</td>
+<td>加 1，再加 100</td>
+<td style="text-align:right">332</td>
+</tr>
+</tbody>
+</table></div>
+<p>先用手挡住 default 那行。想象测试器在 2 匹配成功后就从纸上拿走。动作做完会走向哪一行？遇到下一个 case 或 default 标签不会重新检测一次 a[i]。这里真正能拦住控制往下走的是明确的跳转。若误以为任何分支结尾都自带 break，最终答案会少 1。若把 continue 当成 break，最终会多 100。还可以把长度减为 0，检查是否不经任何数组读取就返回初值。</p>
+<p>将 track 放在同一个 <code>guard.c</code> 中，重新运行 21.1 的命令。查找 <code>switch i32</code>，用纸盖住运算行，只抄标签和出口。在这次 Clang 18.1.8 和 opt 的结果中，<code>sw.bb</code> 是 0 号入口，直接 <code>br label %for.inc</code>。<code>sw.bb1</code> 是 1 号入口，去 <code>sw.epilog</code> 做加一百。<code>sw.bb2</code> 是 2 号入口，先去 <code>sw.default</code>。这里既有从控制值未命中的入口进入的边，又有从 2 号来的边。于是 <code>sw.default</code> 开头有这样一行。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%total.1</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-variable">%total.0</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%for.body</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%add3</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%sw.bb2</span> ]</code></pre></div>
+<p>若刚执行过 2 号，%add3 是 130，接下来加 1 得 131。到了读到 9 的下一轮，%total.0 是那一轮开始时的 231，从 for.body 直接带来，接下来加 1 得 232。两个来处都执行同一条加一指令，所接到的整数却各有来路。给每条边带上数，便能逐格重算上表。</p>
+<div class="walk" id="walk-21-deep-switch">
+<h3>进入同一个 switch，离开时有几条路</h3>
+<p>把 0、1、2、9 分别当作读到的整数。沿着上方的入口找出本轮会经过的每一次加法，最终所有路径都应到达步进。</p>
+<p><button id="map-21-deep-switch" class="plate" type="button" data-zoom aria-label="放大插图 · 进入同一个 switch，离开时有几条路"><img width="760" height="404" src="assets/images/21-walk-deep-switch.svg" alt="进入同一个 switch，离开时有几条路"><span><b>图 151</b>进入同一个 switch，离开时有几条路<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="21-deep-switch"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-21-deep-switch">收起讲解</button></div><ol id="notes-21-deep-switch">
+<li><strong>先备好出口</strong>　步进在循环体之外，还有一个加一百的动作在 switch 之后、步进之前。先把两者在纸上分开。</li>
+<li><strong>读到 0</strong>　沿着左边虚线随 continue 直接到步进。它没有执行加一百，下标仍然会更新。</li>
+<li><strong>读到 1</strong>　先加十。break 只结束 switch，接下来仍要加一百，随后才是循环步进。</li>
+<li><strong>读到 2</strong>　加二十之后没有跳出。沿横箭头进入 default 再加一，离开 switch 后还要加一百。</li>
+<li><strong>读到 9</strong>　这一次从 default 开始，加一后再加一百。它和上次的差来自加二十的那一段，两次都只检查了一次控制值。</li>
+</ol>
+</div>
+<h3>选择从哪里进，也要计算代价</h3>
+<p>仍只考虑 int 控制值。若恰有 10、11、13 三个 case，跨度为 13 − 10 + 1 = 4。先检查 x 是否小于 10 或大于 13，越界就直接进 default。剩下的 x 减去 10 一定在 0 到 3 之间，跳转表可以写成下表。先做范围判断还避开了用极小的有符号整数直接减 10 时可能发生的溢出。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">下标</th>
+<th style="text-align:right">原来的 x</th>
+<th>表里存的入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">10</td>
+<td>case 10</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">11</td>
+<td>case 11</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">12</td>
+<td>default</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">13</td>
+<td>case 13</td>
+</tr>
+</tbody>
+</table></div>
+<p>没有 default 时，空洞和越界都应到 switch 后面去。若控制表达式本身是调用，要先把调用结果保存好，不能每比一个常量再调用一次。若有 k 个不同值，顺次比较最多试 k 个值。把有序值放在一棵平衡比较树上，每次判断相等或向较小、较大的一边走，候选大约减半，最坏访问 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(\log(k+1))</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">))</span></span></span></span> 层。密集表可以只用常数次范围判断和一次查表，表空间却取决于最大值与最小值间的跨度。</p>
+<p>只有 10 和 1,000,000 两项时，表长会变成 999,991。哪怕假设一个表项只存四字节的相对位移，仍要 3,999,964 字节。把一两次比较换成这么大的表很难只靠“查表快”来解释。入口分布、代码布局和机器的代价也影响决定。LLVM 的 <a href="https://releases.llvm.org/18.1.8/docs/LangRef.html#switch-instruction">switch 指令</a>先表达值与去向的对应关系，不要求最后的机器代码必须带一张表。</p>
+<p>回到本章第一次出现的非法读取。控制流已经能把读数放到合适的路径上。若把 <code>a[i]</code> 改成 <code>table[r][c].count</code>，哪怕到达这条路径时两个下标都合法，还要知道一整行有多长、一项有多宽、字段前面有几字节空隙。<a href="22.html">第 22 章</a>将沿着这条路走到具体地址。</p>
+</section>
 <section id="s5" data-label="练习"><h2>练习</h2>
 <ol>
-<li><code>!p || *p == 0</code> 在 p 为空时会执行哪些判断？</li>
-<li>上述回填实例，取 i=1、n=4、<code>a[1]=-2</code>、force=0，逐条列出路径。</li>
-<li>在 for 的循环体内嵌套 switch，同一分支里单独写 break 或 continue 会去哪里？</li>
+<li>
+<p><code>!p || *p == 0</code> 在 p 为空时会执行哪些判断？</p>
+</li>
+<li>
+<p>上述回填实例，取 i=1、n=4、<code>a[1]=-2</code>、force=0，逐条列出路径。</p>
+</li>
+<li>
+<p>在 for 的循环体内嵌套 switch，同一分支里单独写 break 或 continue 会去哪里？</p>
+</li>
+<li>
+<p><strong>只换一个初值。</strong> 设 x 为 int，初值为 0。执行 <code>int y = x++ &amp;&amp; ++x;</code>，列出 x 和 y 的结果。再从 x 等于 1 开始执行。若第一步总把 x 加一后再用新值测试，哪一组能抓到差异？</p>
+</li>
+<li>
+<p><strong>交换出口。</strong> 给 <code>!(A() || B()) &amp;&amp; C()</code> 写出三个调用各自的真、假出口。令 A 返回 0、B 返回 −2、C 若调用将返回 1，列出调用序列与最后的真假。</p>
+</li>
+<li>
+<p><strong>回填另一棵树。</strong> 按“条件真跳转，随后无条件跳转”的办法翻译 <code>A || (B &amp;&amp; !C)</code>。A、B、C 各占两行，从 0 开始依次编号，最终真、假出口为 6、7。列出每个空格的目的地，用 A 假、B 真、C 真验算。</p>
+</li>
+<li>
+<p><strong>计算合表代价。</strong> 从左到右接八个或项，每次把两个真表的所有编号复制到全新的数组。只算合表，不算建单元素表，复制多少次？若每次合并的是两张等长表呢？仍然能否用首尾指针改进？</p>
+</li>
+<li>
+<p><strong>查一条边界。</strong> 有符号 int 满足 <code>x &lt;= 7</code> 时去 T，否则去 F。删去无条件跳转后，若 T 紧邻测试，该怎样写唯一的条件跳转？分别试 6、7、8。若换成 IEEE 浮点数且可能出现 NaN，仍能直接使用同一组互补比较吗？假设支持安静 NaN，比较不触发陷阱。</p>
+</li>
+<li>
+<p><strong>追踪贯穿。</strong> 给 track 输入 <code>{2,0,1}</code>，n 为 3。再分别只做一处修改，第一种给 2 号补 break，第二种把 0 号的 continue 换为 break。写出三次调用中每轮步进前的 total 和函数返回值。</p>
+</li>
+<li>
+<p><strong>证明并找出前提。</strong> 将 <code>if (i &gt;= 0 &amp;&amp; i &lt; n &amp;&amp; a[i] &gt; 0) use();</code> 翻译为让成功条件全部顺序落下的教学指令。设 n 为非负 int，a 在 n 为正时指向 n 个可读整数的开头，i 为有符号 int。说明为什么 n 为零也安全。假如略去第一次比较，给出最小长度的非空反例。</p>
+</li>
 </ol>
 <details>
 <summary>答案与推演</summary>
 <ol>
-<li><code>!p</code> 为真，逻辑或跳到真出口，右侧不读内存。</li>
-<li>0 成立去 2，读得 −2。3 为假执行 4，去 5。force 为零，走 6 到 8。路径为 0、2、3、4、5、6、8。</li>
-<li>break 退出最近的 switch，仍可执行循环体中位于 switch 后的语句。continue 寻找最近的循环，先去 for 的步进部分。</li>
+<li>
+<p><code>!p</code> 为真，逻辑或跳到真出口，右侧不读内存。</p>
+</li>
+<li>
+<p>0 成立去 2，读得 −2。3 为假执行 4，去 5。force 为零，走 6 到 8。路径为 0、2、3、4、5、6、8。</p>
+</li>
+<li>
+<p>break 退出最近的 switch，仍可执行循环体中位于 switch 后的语句。continue 寻找最近的循环，先去 for 的步进部分。</p>
+</li>
+<li>
+<p>初值 0 经后缀自增后，测试用的旧值是 0，x 已更新到 1。右侧不执行，y 为 0。初值 1 时旧值非零，右侧开始时 x 已是 2，前缀自增使它成为 3。右侧非零，y 为 1。错用新值测试会把第一组也引到右边，得到 x 为 2、y 为 1。两次自增之间有逻辑与规定的求值先后。</p>
+</li>
+<li>
+<p>最外层左边为真接到 C，为假直接去 F。去掉感叹号后，或为真去 F，为假去 C。因此 A 真去 F、假去 B，B 真去 F、假去 C，C 真去 T、假去 F。实际只调 A、B，−2 也是非零，直接到 F。</p>
+</li>
+<li>
+<p>C 的 4、5 原来分管真假，取反后真表为 {5}，假表为 {4}。与把 B 真时的 2 填到 4，留下真表 {5}、假表 {3,4}。或把 A 假时的 1 填到 2，最终真表 {0,5} 填 6，假表 {3,4} 填 7。按行号从 0 到 5 读目标列，应为 6、2、4、7、7、6。测试路径为 0、1、2、4、7，C 真使 !C 为假。</p>
+</li>
+<li>
+<p>左结合时共 2 + 3 + 4 + 5 + 6 + 7 + 8 = 35 次。等长两两合并时，先得四张长度 2 的表，再得两张长度 4 的表，最后得一张长度 8 的表，三层各复制 8 个编号，共 24 次。若用能交出所有权的首尾链表，两种合并顺序都只需接链 7 次，最终填写真目标仍须访问 8 个编号。</p>
+</li>
+<li>
+<p>写 <code>if x &gt; 7 goto F</code>，6 和 7 都落入 T，8 跳到 F。若写成大于等于，7 就会走错。浮点 NaN 与 7 比较时，小于等于和大于都为假。原条件应去 F，直接换成大于却落入 T。可以保留原比较，按其结果为假时跳转，或选择包含无序情形的正确谓词。LLVM 中可对照 <a href="https://releases.llvm.org/18.1.8/docs/LangRef.html#fcmp-instruction">fcmp</a> 的 ole 和 ugt。</p>
+</li>
+<li>
+<p>原程序第一轮先加 20、再加 1、最后加 100，三轮在步进处依次为 121、121、231，返回 231。给 2 号补 break 后第一轮不加 1，得到 120、120、230，返回 230。仅把 0 号改为 break，第二轮会在 switch 后加 100，得到 121、221、331，返回 331。</p>
+</li>
+<li>
+<p>依次发射 <code>if i &lt; 0 goto Done</code>、<code>if i &gt;= n goto Done</code>、<code>v = load_element a, i</code>、<code>if v &lt;= 0 goto Done</code>、<code>call use</code>，下一处为 Done。到读取时既有 i 非负又有 i 小于 n，故下标合法。n 为 0 时这两个条件不可能同时满足。略去第一条，取 n 为 1、i 为 −1、a 指向单个元素的数组开头。第二条不跳，接着会越过数组的前边界。只需写出错误路径，别实际执行它。</p>
+</li>
 </ol>
 </details>
 <p><strong>来源</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC7%E7%AB%A0-%E7%BF%BB%E8%AF%91%E6%88%90%E4%B8%AD%E9%97%B4%E4%BB%A3%E7%A0%81.md">虎书 §7.2</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch6.md">龙书 §6.4、§6.6–6.8</a>。C 条件和跳转规则见 <a href="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf">N1570 §6.5.13–14、§6.8</a>。</p>

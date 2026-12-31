@@ -1,6 +1,6 @@
 // The same six patch sites drive the paper program and the step interpreter.
 window.stepLab('patch',[
-  ['下标 i',[[4,'4 · 末项之后'],[1,'1 · 负数'],[3,'3 · 正数'],[2,'2 · 零']]],
+  ['下标 i',[[4,'4 · 末项之后'],[1,'1 · 负数'],[0,'0 · 正数'],[3,'3 · 正数'],[2,'2 · 零']]],
   ['force',[[1,1],[0,0]]]
 ],(input,force)=>{
   const i=+input,a=[3,-2,0,5],frames=[],links={},visited=[]

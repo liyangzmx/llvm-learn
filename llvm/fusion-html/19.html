@@ -28,7 +28,7 @@
     <div class="chapter-head"><a href="index.html#p4"><i data-i="back" aria-hidden="true"></i>第四篇　中间表示与运行时环境</a>
     <h1><span>第 19 章</span>为什么需要中间表示</h1>
     <p>何时能复用地址，何时能复用读出的值？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"19-1","title":"同样留下 3，究竟读了几次","steps":[["先问下标","n = 4，sum = 3","四项数组的合法下标从 0 到 3。此时手里只有下标和原来的和，第一道判断用不到数组里的数。"],["下标正好是 4","4 \u003c 4 为假","下标已经指向末项之后。左路直接结束，原来的和仍是 3，连判断正负用的那次读取也省掉了。"],["下标换成 1","−2 ≤ 0，读 1 次","下标通过了第一关。读到 a[1] 为负数，条件已经失败，加法所在的语句不会再取一次数。"],["下标换成 3","3 + 5 = 8","第一次读到 5，条件成立。照未优化的写法，累加时还要读一次。把两个数合在一起，得到新和 8。"],["核对三条路","读取次数为 0、1、2","前两次试验都留下 3，读取次数却不同。只有最后一路同时经过两次读取，才有机会复用第一次读数。"]],"frames":[[["box",62,30,84,38,"a[0]=3",false],["box",154,30,84,38,"a[1]=−2",false],["box",246,30,84,38,"a[2]=0",false],["box",338,30,84,38,"a[3]=5",false],["box",200,90,116,40,"i \u003c 4 ？",true]],[["box",62,30,84,38,"a[0]=3",false],["box",154,30,84,38,"a[1]=−2",false],["box",246,30,84,38,"a[2]=0",false],["box",338,30,84,38,"a[3]=5",false],["box",200,90,116,40,"i \u003c 4 ？",false],["path","M142 90 H65 V114",true],["arrow",65,150,65,258,true],["box",65,132,78,34,"i = 4",true],["box",65,289,110,58,"读 0 次\n和为 3",true]],[["box",62,30,84,38,"a[0]=3",false],["box",154,30,84,38,"a[1]=−2",true],["box",246,30,84,38,"a[2]=0",false],["box",338,30,84,38,"a[3]=5",false],["box",200,90,116,40,"i \u003c 4 ？",false],["path","M142 90 H65 V114",false],["arrow",65,150,65,258,false],["box",65,132,78,34,"i = 4",false],["box",65,289,110,58,"读 0 次\n和为 3",false],["path","M230 110 V146",true],["box",230,168,168,42,"先读 a[i] 判正负",true],["arrow",192,190,192,204,true],["arrow",192,242,192,258,true],["box",192,223,100,36,"i=1  得 −2",true],["box",192,289,110,58,"读 1 次\n和为 3",true]],[["box",62,30,84,38,"a[0]=3",false],["box",154,30,84,38,"a[1]=−2",false],["box",246,30,84,38,"a[2]=0",false],["box",338,30,84,38,"a[3]=5",true],["box",200,90,116,40,"i \u003c 4 ？",false],["path","M142 90 H65 V114",false],["arrow",65,150,65,258,false],["box",65,132,78,34,"i = 4",false],["box",65,289,110,58,"读 0 次\n和为 3",false],["path","M230 110 V146",false],["box",230,168,168,42,"先读 a[i] 判正负",false],["arrow",192,190,192,204,false],["arrow",192,242,192,258,false],["box",192,223,100,36,"i=1  得 −2",false],["box",192,289,110,58,"读 1 次\n和为 3",false],["path","M314 168 H331 V204",true],["arrow",331,242,331,258,true],["box",331,223,110,36,"i=3  得 5",true],["box",331,289,120,58,"再读 1 次\n和为 8",true]],[["box",62,30,84,38,"a[0]=3",false],["box",154,30,84,38,"a[1]=−2",false],["box",246,30,84,38,"a[2]=0",false],["box",338,30,84,38,"a[3]=5",false],["box",200,90,116,40,"i \u003c 4 ？",false],["path","M142 90 H65 V114",false],["arrow",65,150,65,258,false],["box",65,132,78,34,"i = 4",false],["box",65,289,110,58,"读 0 次\n和为 3",false],["path","M230 110 V146",false],["box",230,168,168,42,"先读 a[i] 判正负",false],["arrow",192,190,192,204,false],["arrow",192,242,192,258,false],["box",192,223,100,36,"i=1  得 −2",false],["box",192,289,110,58,"读 1 次\n和为 3",false],["path","M314 168 H331 V204",false],["arrow",331,242,331,258,false],["box",331,223,110,36,"i=3  得 5",false],["box",331,289,120,58,"共读 2 次\n和为 8",false],["text",316,91,"n = 4",16,"teal"]]]},{"id":"19-2","title":"哪一行才真正读到零","steps":[["扩展下标","i32 的 2 → i64 的 2","扩展把下标放进更宽的整数类型，正数 2 的大小没有变。到这里还不知道 a[2] 存着什么。"],["换成字节数","2 × 4 = 8","这里每个整数占四字节。要越过两个整数，必须向后走八个字节，不能只把地址加上二。"],["求出地址","4096 + 8 = 4104","地址指令把首址和偏移合起来。此时 p 已指向第三格，格子里是零还是别的数都不会影响这个地址。"],["读取第三格","load 得到 v = 0","现在才沿 p 读取四个字节。下标 2 从零开始编号，实际选中第三格，里面恰好存着整数 0。"],["判断正负","0 > 0 为假","比较使用上一步拿到的整数。若把地址 4104 当成读数去比较，原本为假的判断就会误走真路。"]],"frames":[[["box",76,32,124,40,"%i = 2"],["arrow",139,32,254,32,true],["text",196,17,"sext",15,"teal"],["box",322,32,132,40,"%idx = 2",true],["box",62,198,91,60,"4096\n？",false],["box",154,198,91,60,"4100\n？",false],["box",246,198,91,60,"4104\n？",false],["box",338,198,91,60,"4108\n？",false]],[["box",76,32,124,40,"%i = 2"],["arrow",139,32,254,32,false],["text",196,17,"sext",15,"teal"],["box",322,32,132,40,"%idx = 2",false],["arrow",322,52,322,78,true],["box",322,100,132,42,"偏移 8 字节",true],["box",76,100,124,42,"首址 4096"],["box",62,198,91,60,"4096\n？",false],["box",154,198,91,60,"4100\n？",false],["box",246,198,91,60,"4104\n？",false],["box",338,198,91,60,"4108\n？",false]],[["box",76,32,124,40,"%i = 2"],["arrow",139,32,254,32,false],["text",196,17,"sext",15,"teal"],["box",322,32,132,40,"%idx = 2",false],["arrow",322,52,322,78,false],["box",322,100,132,42,"偏移 8 字节",false],["box",76,100,124,42,"首址 4096"],["arrow",139,100,160,100,true],["arrow",255,100,236,100,true],["box",198,100,74,42,"相加",true],["path","M198 121 V142 H246 V166",true],["text",147,151,"%p = 4104",16,"teal"],["box",62,198,91,60,"4096\n？",false],["box",154,198,91,60,"4100\n？",false],["box",246,198,91,60,"4104\n？",true],["box",338,198,91,60,"4108\n？",false]],[["box",76,32,124,40,"%i = 2"],["arrow",139,32,254,32,false],["text",196,17,"sext",15,"teal"],["box",322,32,132,40,"%idx = 2",false],["arrow",322,52,322,78,false],["box",322,100,132,42,"偏移 8 字节",false],["box",76,100,124,42,"首址 4096"],["arrow",139,100,160,100,false],["arrow",255,100,236,100,false],["box",198,100,74,42,"相加",false],["path","M198 121 V142 H246 V166",false],["text",147,151,"%p = 4104",16,"teal"],["box",62,198,91,60,"4096\n？",false],["box",154,198,91,60,"4100\n？",false],["box",246,198,91,60,"4104\n0",true],["box",338,198,91,60,"4108\n？",false],["arrow",246,228,246,266,true],["text",277,246,"load",15,"teal"],["box",287,292,146,48,"%v = 0",true]],[["box",76,32,124,40,"%i = 2"],["arrow",139,32,254,32,false],["text",196,17,"sext",15,"teal"],["box",322,32,132,40,"%idx = 2",false],["arrow",322,52,322,78,false],["box",322,100,132,42,"偏移 8 字节",false],["box",76,100,124,42,"首址 4096"],["arrow",139,100,160,100,false],["arrow",255,100,236,100,false],["box",198,100,74,42,"相加",false],["path","M198 121 V142 H246 V166",false],["text",147,151,"%p = 4104",16,"teal"],["box",62,198,91,60,"4096\n？",false],["box",154,198,91,60,"4100\n？",false],["box",246,198,91,60,"4104\n0",true],["box",338,198,91,60,"4108\n？",false],["arrow",246,228,246,266,false],["text",277,246,"load",15,"teal"],["box",287,292,146,48,"%v = 0",false],["arrow",213,292,163,292,true],["box",89,292,146,48,"0 > 0 为假",true]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-19-1"><i data-i="list" aria-hidden="true"></i>同样留下 3，究竟读了几次</a><a href="#walk-19-2"><i data-i="list" aria-hidden="true"></i>哪一行才真正读到零</a></details>
+    <script id="walk-data" type="application/json">[{"id":"19-1","title":"同样留下 3，究竟读了几次","steps":[["先问下标","n = 4，sum = 3","四项数组的合法下标从 0 到 3。此时手里只有下标和原来的和，第一道判断用不到数组里的数。"],["下标正好是 4","4 \u003c 4 为假","下标已经指向末项之后。左路直接结束，原来的和仍是 3，连判断正负用的那次读取也省掉了。"],["下标换成 1","−2 ≤ 0，读 1 次","下标通过了第一关。读到 a[1] 为负数，条件已经失败，加法所在的语句不会再取一次数。"],["下标换成 3","3 + 5 = 8","第一次读到 5，条件成立。照未优化的写法，累加时还要读一次。把两个数合在一起，得到新和 8。"],["核对三条路","读取次数为 0、1、2","前两次试验都留下 3，读取次数却不同。只有最后一路同时经过两次读取，才有机会复用第一次读数。"]],"frames":[[["box",62,30,84,38,"a[0]=3",false],["box",154,30,84,38,"a[1]=−2",false],["box",246,30,84,38,"a[2]=0",false],["box",338,30,84,38,"a[3]=5",false],["box",200,90,116,40,"i \u003c 4 ？",true]],[["box",62,30,84,38,"a[0]=3",false],["box",154,30,84,38,"a[1]=−2",false],["box",246,30,84,38,"a[2]=0",false],["box",338,30,84,38,"a[3]=5",false],["box",200,90,116,40,"i \u003c 4 ？",false],["path","M142 90 H65 V114",true],["arrow",65,150,65,258,true],["box",65,132,78,34,"i = 4",true],["box",65,289,110,58,"读 0 次\n和为 3",true]],[["box",62,30,84,38,"a[0]=3",false],["box",154,30,84,38,"a[1]=−2",true],["box",246,30,84,38,"a[2]=0",false],["box",338,30,84,38,"a[3]=5",false],["box",200,90,116,40,"i \u003c 4 ？",false],["path","M142 90 H65 V114",false],["arrow",65,150,65,258,false],["box",65,132,78,34,"i = 4",false],["box",65,289,110,58,"读 0 次\n和为 3",false],["path","M230 110 V146",true],["box",230,168,168,42,"先读 a[i] 判正负",true],["arrow",192,190,192,204,true],["arrow",192,242,192,258,true],["box",192,223,100,36,"i=1  得 −2",true],["box",192,289,110,58,"读 1 次\n和为 3",true]],[["box",62,30,84,38,"a[0]=3",false],["box",154,30,84,38,"a[1]=−2",false],["box",246,30,84,38,"a[2]=0",false],["box",338,30,84,38,"a[3]=5",true],["box",200,90,116,40,"i \u003c 4 ？",false],["path","M142 90 H65 V114",false],["arrow",65,150,65,258,false],["box",65,132,78,34,"i = 4",false],["box",65,289,110,58,"读 0 次\n和为 3",false],["path","M230 110 V146",false],["box",230,168,168,42,"先读 a[i] 判正负",false],["arrow",192,190,192,204,false],["arrow",192,242,192,258,false],["box",192,223,100,36,"i=1  得 −2",false],["box",192,289,110,58,"读 1 次\n和为 3",false],["path","M314 168 H331 V204",true],["arrow",331,242,331,258,true],["box",331,223,110,36,"i=3  得 5",true],["box",331,289,120,58,"再读 1 次\n和为 8",true]],[["box",62,30,84,38,"a[0]=3",false],["box",154,30,84,38,"a[1]=−2",false],["box",246,30,84,38,"a[2]=0",false],["box",338,30,84,38,"a[3]=5",false],["box",200,90,116,40,"i \u003c 4 ？",false],["path","M142 90 H65 V114",false],["arrow",65,150,65,258,false],["box",65,132,78,34,"i = 4",false],["box",65,289,110,58,"读 0 次\n和为 3",false],["path","M230 110 V146",false],["box",230,168,168,42,"先读 a[i] 判正负",false],["arrow",192,190,192,204,false],["arrow",192,242,192,258,false],["box",192,223,100,36,"i=1  得 −2",false],["box",192,289,110,58,"读 1 次\n和为 3",false],["path","M314 168 H331 V204",false],["arrow",331,242,331,258,false],["box",331,223,110,36,"i=3  得 5",false],["box",331,289,120,58,"共读 2 次\n和为 8",false],["text",316,91,"n = 4",16,"teal"]]]},{"id":"19-deep-cards","title":"倒着摆好四张卡，再找出五条连线","steps":[["留出返回位置","done 等一个数","先别写死返回哪个数。有人会带着旧和来，也有人拿着加完的和来。"],["接上累加","plus 交新和","只有真的要加时才来到这一张。加法做完以后只剩一条路，走到下面交出 t。"],["接上正负判断","read 有两个去处","在 read 取数并判断。正数沿中间的实线去加，零和负数沿右侧的虚线绕开，保留原来的 s。"],["补上入口","entry 也有两个去处","只有下标检查通过才走到 read。若检查失败，沿最左边的虚线直达 done，连 read 也不碰。"],["从头试走","三段实线，两条虚线","取下标三，元素五为正，三段实线都用到。把下标换成四，第一步就该走最左边的虚线，手里的和还是三。"]],"frames":[[["box",200,299,150,46,"done　交付结果",true]],[["box",200,299,150,46,"done　交付结果",false],["box",200,207,150,42,"plus　求新和",true],["arrow",200,230,200,274,true],["text",242,251,"交 t"]],[["box",200,299,150,46,"done　交付结果",false],["box",200,207,150,42,"plus　求新和",false],["arrow",200,230,200,274,false],["text",242,251,"交 t"],["box",200,116,158,44,"read　v > 0 ?",true],["arrow",200,140,200,184,true],["text",224,162,"真"],["path","M281 116H348V299H277",true,true],["text",314,149,"假"],["text",317,248,"交 s"]],[["box",200,299,150,46,"done　交付结果",false],["box",200,207,150,42,"plus　求新和",false],["arrow",200,230,200,274,false],["text",242,251,"交 t"],["box",200,116,158,44,"read　v > 0 ?",false],["arrow",200,140,200,184,false],["text",224,162,"真"],["path","M281 116H348V299H277",false,true],["text",314,149,"假"],["text",317,248,"交 s"],["box",200,30,158,44,"entry　i \u003c n ?",true],["arrow",200,54,200,92,true],["text",224,73,"真"],["path","M119 30H51V299H123",true,true],["text",84,62,"假"],["text",84,248,"交 s"]],[["box",200,299,150,46,"done　交付结果",false],["box",200,207,150,42,"plus　求新和",false],["arrow",200,230,200,274,true],["text",242,251,"交 t"],["box",200,116,158,44,"read　v > 0 ?",false],["arrow",200,140,200,184,true],["text",224,162,"真"],["path","M281 116H348V299H277",false,true],["text",314,149,"假"],["text",317,248,"交 s"],["box",200,30,158,44,"entry　i \u003c n ?",false],["arrow",200,54,200,92,true],["text",224,73,"真"],["path","M119 30H51V299H123",false,true],["text",84,62,"假"],["text",84,248,"交 s"]]]},{"id":"19-deep-change","title":"写入相邻的一格，会改变加数吗","steps":[["找累加用的位置","都要看 4108","数组最后两格从 4104 和 4108 开始。两次试验都先把手指放在右边一格。"],["暂存判断用的数","都留下 v 为 5","从右格各抄一个五到上方。五大于零，接下来真路里的写入会执行。"],["把九写进数组","左改 4104，右改 4108","写入以后，左图最后一格还是五，右图最后一格变成了九。两张上方的纸条都不跟着变。"],["再取下标三","现在读到 5 和 9","这一次两边依然从同一列取数。沿着竖直的线找到刚读出的加数，与上面的纸条逐一比较。"],["交回两份和","左边 8，右边 12","两边都从三开始加。倘若把两张纸条都当作加数，会在右边错交八，正好少了四。"]],"frames":[[["line",200,8,200,333,false,true],["text",100,18,"写下标二",17],["box",57,149,74,42,"0",false,20],["text",57,189,4104,15],["box",143,149,74,42,"5",true,20],["text",143,189,4108,15],["text",300,18,"写下标三",17],["box",257,149,74,42,"0",false,20],["text",257,189,4104,15],["box",343,149,74,42,"5",true,20],["text",343,189,4108,15]],[["line",200,8,200,333,false,true],["text",100,18,"写下标二",17],["box",100,58,144,38,"纸条 v = 5",true],["arrow",143,125,143,79,true,true],["box",57,149,74,42,"0",false,20],["text",57,189,4104,15],["box",143,149,74,42,"5",false,20],["text",143,189,4108,15],["text",300,18,"写下标三",17],["box",300,58,144,38,"纸条 v = 5",true],["arrow",343,125,343,79,true,true],["box",257,149,74,42,"0",false,20],["text",257,189,4104,15],["box",343,149,74,42,"5",false,20],["text",343,189,4108,15]],[["line",200,8,200,333,false,true],["text",100,18,"写下标二",17],["box",100,58,144,38,"纸条 v = 5",false],["arrow",143,125,143,79,false,true],["box",57,149,74,42,"9",true,20],["text",57,189,4104,15],["box",143,149,74,42,"5",false,20],["text",143,189,4108,15],["text",300,18,"写下标三",17],["box",300,58,144,38,"纸条 v = 5",false],["arrow",343,125,343,79,false,true],["box",257,149,74,42,"0",false,20],["text",257,189,4104,15],["box",343,149,74,42,"9",true,20],["text",343,189,4108,15]],[["line",200,8,200,333,false,true],["text",100,18,"写下标二",17],["box",100,58,144,38,"纸条 v = 5",false],["arrow",143,125,143,79,false,true],["box",57,149,74,42,"9",false,20],["text",57,189,4104,15],["box",143,149,74,42,"5",true,20],["text",143,189,4108,15],["arrow",143,205,143,223,true],["box",100,244,160,38,"读到 5",true,17],["text",300,18,"写下标三",17],["box",300,58,144,38,"纸条 v = 5",false],["arrow",343,125,343,79,false,true],["box",257,149,74,42,"0",false,20],["text",257,189,4104,15],["box",343,149,74,42,"9",true,20],["text",343,189,4108,15],["arrow",343,205,343,223,true],["box",300,244,160,38,"读到 9",true,17]],[["line",200,8,200,333,false,true],["text",100,18,"写下标二",17],["box",100,58,144,38,"纸条 v = 5",false],["arrow",143,125,143,79,false,true],["box",57,149,74,42,"9",false,20],["text",57,189,4104,15],["box",143,149,74,42,"5",false,20],["text",143,189,4108,15],["arrow",143,205,143,223,false],["box",100,244,160,38,"读到 5",false,17],["box",100,304,160,40,"3 + 5 = 8",true,18],["text",300,18,"写下标三",17],["box",300,58,144,38,"纸条 v = 5",false],["arrow",343,125,343,79,false,true],["box",257,149,74,42,"0",false,20],["text",257,189,4104,15],["box",343,149,74,42,"9",false,20],["text",343,189,4108,15],["arrow",343,205,343,223,false],["box",300,244,160,38,"读到 9",false,17],["box",300,304,160,40,"3 + 9 = 12",true,18]]]},{"id":"19-2","title":"哪一行才真正读到零","steps":[["扩展下标","i32 的 2 → i64 的 2","扩展把下标放进更宽的整数类型，正数 2 的大小没有变。到这里还不知道 a[2] 存着什么。"],["换成字节数","2 × 4 = 8","这里每个整数占四字节。要越过两个整数，必须向后走八个字节，不能只把地址加上二。"],["求出地址","4096 + 8 = 4104","地址指令把首址和偏移合起来。此时 p 已指向第三格，格子里是零还是别的数都不会影响这个地址。"],["读取第三格","load 得到 v = 0","现在才沿 p 读取四个字节。下标 2 从零开始编号，实际选中第三格，里面恰好存着整数 0。"],["判断正负","0 > 0 为假","比较使用上一步拿到的整数。若把地址 4104 当成读数去比较，原本为假的判断就会误走真路。"]],"frames":[[["box",76,32,124,40,"%i = 2"],["arrow",139,32,254,32,true],["text",196,17,"sext",15,"teal"],["box",322,32,132,40,"%idx = 2",true],["box",62,198,91,60,"4096\n？",false],["box",154,198,91,60,"4100\n？",false],["box",246,198,91,60,"4104\n？",false],["box",338,198,91,60,"4108\n？",false]],[["box",76,32,124,40,"%i = 2"],["arrow",139,32,254,32,false],["text",196,17,"sext",15,"teal"],["box",322,32,132,40,"%idx = 2",false],["arrow",322,52,322,78,true],["box",322,100,132,42,"偏移 8 字节",true],["box",76,100,124,42,"首址 4096"],["box",62,198,91,60,"4096\n？",false],["box",154,198,91,60,"4100\n？",false],["box",246,198,91,60,"4104\n？",false],["box",338,198,91,60,"4108\n？",false]],[["box",76,32,124,40,"%i = 2"],["arrow",139,32,254,32,false],["text",196,17,"sext",15,"teal"],["box",322,32,132,40,"%idx = 2",false],["arrow",322,52,322,78,false],["box",322,100,132,42,"偏移 8 字节",false],["box",76,100,124,42,"首址 4096"],["arrow",139,100,160,100,true],["arrow",255,100,236,100,true],["box",198,100,74,42,"相加",true],["path","M198 121 V142 H246 V166",true],["text",147,151,"%p = 4104",16,"teal"],["box",62,198,91,60,"4096\n？",false],["box",154,198,91,60,"4100\n？",false],["box",246,198,91,60,"4104\n？",true],["box",338,198,91,60,"4108\n？",false]],[["box",76,32,124,40,"%i = 2"],["arrow",139,32,254,32,false],["text",196,17,"sext",15,"teal"],["box",322,32,132,40,"%idx = 2",false],["arrow",322,52,322,78,false],["box",322,100,132,42,"偏移 8 字节",false],["box",76,100,124,42,"首址 4096"],["arrow",139,100,160,100,false],["arrow",255,100,236,100,false],["box",198,100,74,42,"相加",false],["path","M198 121 V142 H246 V166",false],["text",147,151,"%p = 4104",16,"teal"],["box",62,198,91,60,"4096\n？",false],["box",154,198,91,60,"4100\n？",false],["box",246,198,91,60,"4104\n0",true],["box",338,198,91,60,"4108\n？",false],["arrow",246,228,246,266,true],["text",277,246,"load",15,"teal"],["box",287,292,146,48,"%v = 0",true]],[["box",76,32,124,40,"%i = 2"],["arrow",139,32,254,32,false],["text",196,17,"sext",15,"teal"],["box",322,32,132,40,"%idx = 2",false],["arrow",322,52,322,78,false],["box",322,100,132,42,"偏移 8 字节",false],["box",76,100,124,42,"首址 4096"],["arrow",139,100,160,100,false],["arrow",255,100,236,100,false],["box",198,100,74,42,"相加",false],["path","M198 121 V142 H246 V166",false],["text",147,151,"%p = 4104",16,"teal"],["box",62,198,91,60,"4096\n？",false],["box",154,198,91,60,"4100\n？",false],["box",246,198,91,60,"4104\n0",true],["box",338,198,91,60,"4108\n？",false],["arrow",246,228,246,266,false],["text",277,246,"load",15,"teal"],["box",287,292,146,48,"%v = 0",false],["arrow",213,292,163,292,true],["box",89,292,146,48,"0 > 0 为假",true]]]},{"id":"19-deep-detour","title":"盖住定义所在的块，再从入口找路","steps":[["找到定义","read 交出 v","检查 v 能否在别处直接使用。先找出它的定义位置，圈住待检查的 plus 和 done。"],["暂时盖住 read","阻断经过它的路","与盖住的块相连的线改成虚线，本次查找不能走它们。其他的线不要擅自删掉。"],["标记入口","从 entry 开始","入口是查找的起点。朝下的一条路被封住，向右仍有通路。"],["取出入口","发现 done","从入口直接到达了 done。沿这条路径没有取得 v，因此不能在 done 无条件使用它。"],["检查剩余去处","到不了 plus","取出 done，它只负责返回。队列空时 plus 仍未被标记，可知原图中要到 plus 必须先经过 read。"]],"frames":[[["box",107,32,144,42,"entry",false,17],["box",107,124,144,44,"read 定义 v",true,17],["box",107,216,144,42,"plus",false,17],["box",304,216,146,42,"done",false,17],["arrow",107,55,107,99,false,false],["arrow",107,148,107,193,false,false],["path","M181 124H264V193",false,false],["arrow",181,216,229,216],["path","M181 32H341V193",false]],[["box",107,32,144,42,"entry",false,17],["box",107,124,144,44,"已盖住 read",true,17],["line",28,103,28,145,true],["line",186,103,186,145,true],["box",107,216,144,42,"plus",false,17],["box",304,216,146,42,"done",false,17],["arrow",107,55,107,99,false,true],["arrow",107,148,107,193,false,true],["path","M181 124H264V193",false,true],["arrow",181,216,229,216],["path","M181 32H341V193",false]],[["box",107,32,144,42,"①  entry",true,17],["box",107,124,144,44,"已盖住 read",false,17],["line",28,103,28,145,true],["line",186,103,186,145,true],["box",107,216,144,42,"plus",false,17],["box",304,216,146,42,"done",false,17],["arrow",107,55,107,99,false,true],["arrow",107,148,107,193,false,true],["path","M181 124H264V193",false,true],["arrow",181,216,229,216],["path","M181 32H341V193",false],["text",263,66,"可绕开",16,"teal"],["box",200,314,286,36,"队列　entry",false]],[["box",107,32,144,42,"①  entry",false,17],["box",107,124,144,44,"已盖住 read",false,17],["line",28,103,28,145,true],["line",186,103,186,145,true],["box",107,216,144,42,"plus",false,17],["box",304,216,146,42,"②  done",true,17],["arrow",107,55,107,99,false,true],["arrow",107,148,107,193,false,true],["path","M181 124H264V193",false,true],["arrow",181,216,229,216],["path","M181 32H341V193",true],["text",263,66,"可绕开",16,"teal"],["text",304,268,"已到达",16,"teal"],["box",200,314,286,36,"队列　done",false]],[["box",107,32,144,42,"①  entry",false,17],["box",107,124,144,44,"已盖住 read",false,17],["line",28,103,28,145,true],["line",186,103,186,145,true],["box",107,216,144,42,"plus",false,17],["box",304,216,146,42,"②  done",false,17],["arrow",107,55,107,99,false,true],["arrow",107,148,107,193,false,true],["path","M181 124H264V193",false,true],["arrow",181,216,229,216],["path","M181 32H341V193",true],["text",263,66,"可绕开",16,"teal"],["text",304,268,"已到达",16,"teal"],["text",107,268,"到不了",16,"accent"],["box",200,314,286,36,"队列已空",true]]]},{"id":"19-deep-load","title":"把三行中间指令对到一条取数指令","steps":[["抄下机器操作数","基址 4096，下标 3","一条指令写出了起点、下标、扩展和移位方式。先把两个寄存器里的数填到相应位置。"],["扩展下标","sext 得到宽整数 3","sxtw 在这里接下有符号扩展的工作。扩展后仍是下标，还没有带上每个整数的字节数。"],["按元素宽度缩放","左移两位得到 12","连续两次乘二，把三个元素换成十二个字节。这里的二是移位的位数。"],["和基址相加","4096 + 12 = 4108","把偏移与基址合在一起。中间表示里能单独命名的位置，在这里作为取数指令内部的有效地址。"],["读取四字节整数","w8 收到 5","沿地址找到最后一项，读数送进 w8。地址 4108 不会作为这条取数指令的整数结果交出来。"]],"frames":[[["box",200,24,364,38,"ldr  w8, [x0, w1, sxtw #2]",true,18],["box",87,89,127,38,"x0 = 4096",true,17],["box",273,89,167,38,"w1 = 3",true,17]],[["box",200,24,364,38,"ldr  w8, [x0, w1, sxtw #2]",false,18],["box",87,89,127,38,"x0 = 4096",false,17],["box",273,89,167,38,"w1 = 3",false,17],["arrow",273,110,273,127,true],["box",273,147,167,36,"扩展后仍为 3",true]],[["box",200,24,364,38,"ldr  w8, [x0, w1, sxtw #2]",false,18],["box",87,89,127,38,"x0 = 4096",false,17],["box",273,89,167,38,"w1 = 3",false,17],["arrow",273,110,273,127,false],["box",273,147,167,36,"扩展后仍为 3",false],["arrow",273,167,273,184,true],["box",273,204,167,36,"3 × 4 = 12",true,17]],[["box",200,24,364,38,"ldr  w8, [x0, w1, sxtw #2]",false,18],["box",87,89,127,38,"x0 = 4096",false,17],["box",273,89,167,38,"w1 = 3",false,17],["arrow",273,110,273,127,false],["box",273,147,167,36,"扩展后仍为 3",false],["arrow",273,167,273,184,false],["box",273,204,167,36,"3 × 4 = 12",false,17],["path","M87 110V239",true],["arrow",273,224,273,239,true],["box",190,259,300,36,"位置　4096 + 12 = 4108",true,17]],[["box",200,24,364,38,"ldr  w8, [x0, w1, sxtw #2]",false,18],["box",87,89,127,38,"x0 = 4096",false,17],["box",273,89,167,38,"w1 = 3",false,17],["arrow",273,110,273,127,false],["box",273,147,167,36,"扩展后仍为 3",false],["arrow",273,167,273,184,false],["box",273,204,167,36,"3 × 4 = 12",false,17],["path","M87 110V239",false],["arrow",273,224,273,239,false],["box",190,259,300,36,"位置　4096 + 12 = 4108",false,17],["arrow",190,279,190,295,true],["box",190,315,170,36,"w8 = 5",true,19]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-19-1"><i data-i="list" aria-hidden="true"></i>同样留下 3，究竟读了几次</a><a href="#walk-19-deep-cards"><i data-i="list" aria-hidden="true"></i>倒着摆好四张卡，再找出五条连线</a><a href="#walk-19-deep-change"><i data-i="list" aria-hidden="true"></i>写入相邻的一格，会改变加数吗</a><a href="#walk-19-2"><i data-i="list" aria-hidden="true"></i>哪一行才真正读到零</a><a href="#walk-19-deep-detour"><i data-i="list" aria-hidden="true"></i>盖住定义所在的块，再从入口找路</a><a href="#walk-19-deep-load"><i data-i="list" aria-hidden="true"></i>把三行中间指令对到一条取数指令</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">19.1 用三个形状看同一件事</a><a href="#reuse" class="">试一试 · 哪些读取可以省掉？</a><a href="#s2" class="">19.2 一条地址指令不读取内存</a><a href="#s3" class="">19.3 IR 的语义约定比拼写更重要</a><a href="#s4" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>刚刚做完类型检查，你手上有一棵相当丰富的树。读者常会问，既然已经知道每个表达式的类型，为什么不给树上的每一类节点写一个生成汇编的函数，直接结束编译？对一个只编译计算器表达式的小项目，这样完全可行。试着把任务换成下面这句。</p>
@@ -102,6 +102,174 @@ done:</code></pre></div>
 <li><strong>下标换成 3</strong>　第一次读到 5，条件成立。照未优化的写法，累加时还要读一次。把两个数合在一起，得到新和 8。</li>
 <li><strong>核对三条路</strong>　前两次试验都留下 3，读取次数却不同。只有最后一路同时经过两次读取，才有机会复用第一次读数。</li>
 </ol>
+</div>
+<h3>先给这条语句定一个可检查的任务</h3>
+<p>把这条语句封进一个函数。原来的 sum 就是下面的 s。这样做有个好处，调用前把参数写在一张小卡上，调用后只需检查返回值、是否碰了无权访问的地方，以及有没有改变外面的对象。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">take</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">int</span> *a, <span class="hljs-type">int</span> i, <span class="hljs-type">int</span> n, <span class="hljs-type">int</span> s)</span> {
+    <span class="hljs-keyword">if</span> (i &lt; n &amp;&amp; a[i] &gt; <span class="hljs-number">0</span>)
+        s += a[i];
+    <span class="hljs-keyword">return</span> s;
+}</code></pre></div>
+<p>约定 n 和 i 都是非负 int。n 正时 a 指向至少 n 个可读的、已经初始化的普通 int，执行期间这些元素保持不变。n 为零时允许传空指针。只对真正执行的那次加法要求结果在 int 范围内。沿用四字节的 int。后面若单独讨论中途写入，会换成可写数组并明确放宽这份约定。</p>
+<p>给 <code>take(NULL, 0, 0, 3)</code> 画一张卡。先算 <code>0 &lt; 0</code>，结果为假，顺着程序走到 <code>return s</code>。交出的数是 3。能不能把两项判断都算完，再用一个布尔运算选出真假？想象你把这张卡交给那个版本。它算出第一个假，随即要求从空指针指出的地方取一个整数。手上这张卡完全合乎原约定，改写却已经走不下去。即使它偶尔也交出 3，编译器仍得放弃这种无条件提前取数的方案。</p>
+<p>换成上表最后一行，原来的两次普通读取是否必须在机器上照做两次？在约定的范围内，单看 C 程序的可观察行为，分不出这两种取数次数。保留一个已经取得的 5 供加法使用，仍会返回 8，也不会改变数组。我们在表里数读取是为了查清每一步有没有依据。若换成需要保留访问的 volatile 对象，观察标准就发生了变化，不能仅凭数值相同删掉一次访问。</p>
+<h3>下标节点到底应该交出什么</h3>
+<p>回去看树里的 <code>Index(a, i)</code>。先挡住它的父节点，试着为这个小树写一个翻译函数。你可能打算让翻译结果永远是一个整数。拿 <code>a[i] = 7</code> 试一试，写入动作需要的是将要改变的位置，拿到那里的旧整数反而不知道往哪儿写。也不能规定一律把位置直接交给加法，那样会把 4108 和 3 加在一起。</p>
+<p>在<a href="18.html">第 18 章</a>分清用途之后，我们可以在树上补三种不同的操作。下表写的是一门教学用的中间语言，每次把嵌在里面的小式子先求出来。暂时省略数组范围检查，只在确认下标合法的地方使用它。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>我们要做什么</th>
+<th>写成树形中间操作</th>
+<th>在 i 为 3 时得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>求位置</td>
+<td><code>ADDR(a, MUL(i,4))</code></td>
+<td>从 a 开始偏移 12 字节，得到位置 4108</td>
+</tr>
+<tr>
+<td>取整数</td>
+<td><code>LOAD(ADDR(a, MUL(i,4)))</code></td>
+<td>从 4108 取到整数 5</td>
+</tr>
+<tr>
+<td>改对象</td>
+<td><code>STORE(ADDR(a, MUL(i,4)),7)</code></td>
+<td>把 7 放到 4108，这条操作自身不交出整数</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里特意把第三行当作一条写入操作。若源程序还要使用赋值表达式的结果，翻译时可以把转换好的 7 另交给外层使用。树上的一个源语言构造，可能需要一次改变存储的动作和一份继续向上传递的值。</p>
+<p>再把 <code>i &lt; n &amp;&amp; a[i] &gt; 0</code> 的父节点揭开。它的父亲是 if，马上就要选路。我们可以让它直接带着真假两个去处去翻译。若换成 <code>int yes = i &lt; n &amp;&amp; a[i] &gt; 0;</code>，外层就确实需要一个整数 0 或 1。先问外层打算拿结果做什么，再决定要产生位置、值、动作还是去处，这个办法会在<a href="21.html">第 21 章</a>变成具体的递归翻译过程。</p>
+<h3>拿四张卡片拼出一个函数</h3>
+<p>从纸上剪出四张卡，分别写 entry、read、plus、done。块名可以自己起，关键是每张卡从第一行开始做，做到卡底才决定换哪一张。这样的连续指令段叫<strong>基本块</strong>。这里先练习建块，<a href="25.html">第 25 章</a>还会从没有分好的序列反过来划分它们。</p>
+<ol>
+<li>先写 done。到这里一定要交出一个整数，先给整数留空。把这一张放在最下面，前面的动作都要给它安排好去路。</li>
+<li>写 plus。若上游告诉我们需要累加，就在这里再求一遍元素位置，读数，求和。卡底写“去 done”。到这里还没决定这个结果如何送进 done，先把它命名为 t。</li>
+<li>写 read。在这里取出数组元素，叫 v。若 v 大于 0，就去 plus。否则直接去 done，交原来的 s。</li>
+<li>最后写 entry。若 i 小于 n，去 read。否则直接去 done，交原来的 s。把入口摆在最上面，按箭头试走一次。</li>
+</ol>
+<p>刚才倒着搭卡片，是为了在填入去处时手头已有这张卡。程序运行仍从 entry 开始。拿走任意一张卡试试，能否连它的工作也一起省掉？拿走 plus 后还得找地方决定要不要加。拿走 read 后还得让某次取数只发生在下标检查通过之后。可以改变卡片数目，不能随便丢掉这些条件。</p>
+<div class="walk" id="walk-19-deep-cards">
+<h3>倒着摆好四张卡，再找出五条连线</h3>
+<p>先抄最下面的返回卡。每添一张新卡，立刻给它的每个出口找一个去处。最后让下标三沿着粗线走，改用下标四时看哪条虚线会被选中。</p>
+<p><button id="map-19-deep-cards" class="plate" type="button" data-zoom aria-label="放大插图 · 倒着摆好四张卡，再找出五条连线"><img width="760" height="404" src="assets/images/19-walk-deep-cards.svg" alt="倒着摆好四张卡，再找出五条连线"><span><b>图 136</b>倒着摆好四张卡，再找出五条连线<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="19-deep-cards"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-19-deep-cards">收起讲解</button></div><ol id="notes-19-deep-cards">
+<li><strong>留出返回位置</strong>　先别写死返回哪个数。有人会带着旧和来，也有人拿着加完的和来。</li>
+<li><strong>接上累加</strong>　只有真的要加时才来到这一张。加法做完以后只剩一条路，走到下面交出 t。</li>
+<li><strong>接上正负判断</strong>　在 read 取数并判断。正数沿中间的实线去加，零和负数沿右侧的虚线绕开，保留原来的 s。</li>
+<li><strong>补上入口</strong>　只有下标检查通过才走到 read。若检查失败，沿最左边的虚线直达 done，连 read 也不碰。</li>
+<li><strong>从头试走</strong>　取下标三，元素五为正，三段实线都用到。把下标换成四，第一步就该走最左边的虚线，手里的和还是三。</li>
+</ol>
+</div>
+<h3>分别回答这两条线在指什么</h3>
+<p>把卡片摆好，再抄一份同样的布局。在第一张纸上连“这一步做完能去哪里”，第二张纸上连“这个数交给谁”。前一张叫控制流图。从一个块执行结束到另一个块执行开始的可能转移，称为一条<strong>控制边</strong>。后一张先只画值的定义和使用，某个操作产生了一个结果，就把它连到每个使用这个结果的操作。两张图对同一段程序提出了不同的问题。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>卡片</th>
+<th>允许的下一张卡</th>
+<th>这张卡上有哪几个数被别处使用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>entry</td>
+<td>read、done</td>
+<td>下标比较的结果只交给本卡末尾的分支</td>
+</tr>
+<tr>
+<td>read</td>
+<td>plus、done</td>
+<td>扩宽的下标 idx 交给 plus 计算第二个位置</td>
+</tr>
+<tr>
+<td>plus</td>
+<td>done</td>
+<td>加完的 t 交给 done</td>
+</tr>
+<tr>
+<td>done</td>
+<td>返回调用处</td>
+<td>本卡选出的数交给本卡的返回指令</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里列的是尚未复用读数的版本，先不列形参。把每张卡的去路相加，得到 2 + 2 + 1 = 5 条控制边。能在表中找到三个容易出错的地方。</p>
+<ul>
+<li>read 能直接去 done。走这条边时知道 v 非正，却没有要求把 v 作为返回值。通路存在并不意味着要传这个数。</li>
+<li>plus 和 read 的取数都用同一个数组起点。这个起点来自形参，既不会在中途重新计算，也不需要添一条 entry 直达 plus 的控制边。</li>
+<li>换成只读一次的方案，从 read 向 plus 交出去的数由 idx 换成 v。五条去路一条也不用改。数一数图上方框和箭头的个数，发现不了这次改进。</li>
+</ul>
+<h3>只改一次写入的位置</h3>
+<p>把 <code>const int *a</code> 换成 <code>int *a</code>，这次用可写的、恰有四项的示例数组。仅在右侧判断已经为真之后、真路累加之前，插入一条独立的写入语句。想象我们要在这个新程序内部做读数复用。每次都给一份新的数组和初始和 3。先算出读数地址 p，另写一列存放写入地址，比较两列后再填最后三列。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>i</th>
+<th>额外动作</th>
+<th style="text-align:right">p</th>
+<th style="text-align:right">写到哪里</th>
+<th style="text-align:right">第一次读数</th>
+<th style="text-align:right">真路加数</th>
+<th style="text-align:right">新和</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>无</td>
+<td style="text-align:right">4108</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>a[2] = 9</code></td>
+<td style="text-align:right">4108</td>
+<td style="text-align:right">4104</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>a[3] = 9</code></td>
+<td style="text-align:right">4108</td>
+<td style="text-align:right">4108</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td>0</td>
+<td><code>a[3] = 9</code></td>
+<td style="text-align:right">4096</td>
+<td style="text-align:right">4108</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">6</td>
+</tr>
+</tbody>
+</table></div>
+<p>第三行不能沿用旧的 5。可这就意味着一定要再发一条读取指令吗？沿着同一行从右向左看。刚刚明确写进去的是 9，随后没有别的修改，直接把 9 送给加法也成立。能复用旧数、能从最近一次写入得到新数、证据不够只能保留读取，是三种不同的判断。即使直接使用 9，写入动作仍要留下，调用者可能回来读这一格。</p>
+<p>第二行和第四行各自验证的是一组具体下标。把 i 留作函数参数时，编译器无法只拿第四行替所有情况担保，第三行正好提供了反例。若把写入改成调用另一个函数，手边只有它的声明，连写到哪里、写入几都说不清，保留第二次读数就很自然。</p>
+<div class="walk" id="walk-19-deep-change">
+<h3>写入相邻的一格，会改变加数吗</h3>
+<p>两边都让下标三通过检查。数组中只画最后两格，左边写下标二，右边写下标三。记在格子外面的第一次读数，会不会跟着变成九？</p>
+<p><button id="map-19-deep-change" class="plate" type="button" data-zoom aria-label="放大插图 · 写入相邻的一格，会改变加数吗"><img width="760" height="404" src="assets/images/19-walk-deep-change.svg" alt="写入相邻的一格，会改变加数吗"><span><b>图 137</b>写入相邻的一格，会改变加数吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="19-deep-change"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-19-deep-change">收起讲解</button></div><ol id="notes-19-deep-change">
+<li><strong>找累加用的位置</strong>　数组最后两格从 4104 和 4108 开始。两次试验都先把手指放在右边一格。</li>
+<li><strong>暂存判断用的数</strong>　从右格各抄一个五到上方。五大于零，接下来真路里的写入会执行。</li>
+<li><strong>把九写进数组</strong>　写入以后，左图最后一格还是五，右图最后一格变成了九。两张上方的纸条都不跟着变。</li>
+<li><strong>再取下标三</strong>　这一次两边依然从同一列取数。沿着竖直的线找到刚读出的加数，与上面的纸条逐一比较。</li>
+<li><strong>交回两份和</strong>　两边都从三开始加。倘若把两张纸条都当作加数，会在右边错交八，正好少了四。</li>
+</ol>
 </div></section><div class="trial practice workbench" id="reuse" role="group" aria-labelledby="reuse-heading" hidden>
   <h3 id="reuse-heading">哪些读取可以省掉？</h3>
   <div class="bench-setup"></div>
@@ -127,13 +295,13 @@ done:</code></pre></div>
 <p>读这四行时，可以先把每行等号左边圈起来。带百分号的名字记录这一步得到的结果。下一行右边再次出现同名，就沿着名字回到它的来源。比如最后一行的 <code>%v</code> 来自第三行，第三行需要第二行的 <code>%p</code>。这样倒着读一遍，就知道若要判断正负，先得完成哪些工作。</p>
 <p>再看等号右边。<code>i32</code> 表示 32 位整数类型，<code>sext</code> 保留有符号数的含义，把它扩成 64 位。<code>sgt</code> 里的 s 要求把参与比较的位按有符号数解释。若读得 −2，比较结果是假。若把同一组位当作无符号数，它代表很大的正数，分支就会选错。<a href="18.html">第 18 章的类型检查</a>在这里决定了应当生成哪一种比较。</p>
 <p>把首址写作 4096，i=2。扩展后的数值仍为 2。第二行的 i32 提供步长，得到 4104 所指的位置。第三行才读出对应的 0。最后比较得到假。若把第二行的元素类型改为 i8，地址就变成 4098。后面的四字节读取不能再无条件声称对齐为 4，也不再对应原数组的第三个元素。</p>
-<p><button id="fig-27" class="plate" type="button" data-zoom aria-label="放大插图 · 相同地址先后读到 0 和 7，数组基址和下标完全没有变"><img width="880" height="368" src="assets/images/19-address.svg" alt="相同地址先后读到 0 和 7，数组基址和下标完全没有变"><span><b>图 136</b>地址和一次读取有不同的含义<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-27" class="plate" type="button" data-zoom aria-label="放大插图 · 相同地址先后读到 0 和 7，数组基址和下标完全没有变"><img width="880" height="368" src="assets/images/19-address.svg" alt="相同地址先后读到 0 和 7，数组基址和下标完全没有变"><span><b>图 138</b>地址和一次读取有不同的含义<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>把地址和读取分开，编译器可以复用一个地址，即使它无法证明两个时刻从该地址读到的数相同。把所有信息塞在一个“求下标表达式的值”节点里，做这种区分便需要反复拆开节点。</p>
 <p>以后可以分两次检查一项优化。先照<a href="25.html">第 25 章的控制流图</a>找一条能跳过首次读取却用到第二个结果的路。找不到这样的路，再照<a href="38.html">第 38 章的别名分析</a>检查两次读取之间的每一次写。即使写入用的是另一个名字，也可能落在刚才的 4104。</p>
 <div class="walk" id="walk-19-2">
 <h3>哪一行才真正读到零</h3>
 <p>把四条 LLVM 指令拆开看。每得到一个新名字，先说清它装的是下标、地址、整数还是真假。沿数组上方的地址找一遍，再看看哪条指令需要读内存。</p>
-<p><button id="map-19-2" class="plate" type="button" data-zoom aria-label="放大插图 · 哪一行才真正读到零"><img width="760" height="404" src="assets/images/19-walk-2.svg" alt="哪一行才真正读到零"><span><b>图 137</b>哪一行才真正读到零<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-19-2" class="plate" type="button" data-zoom aria-label="放大插图 · 哪一行才真正读到零"><img width="760" height="404" src="assets/images/19-walk-2.svg" alt="哪一行才真正读到零"><span><b>图 139</b>哪一行才真正读到零<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="19-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-19-2">收起讲解</button></div><ol id="notes-19-2">
 <li><strong>扩展下标</strong>　扩展把下标放进更宽的整数类型，正数 2 的大小没有变。到这里还不知道 a[2] 存着什么。</li>
 <li><strong>换成字节数</strong>　这里每个整数占四字节。要越过两个整数，必须向后走八个字节，不能只把地址加上二。</li>
@@ -141,7 +309,105 @@ done:</code></pre></div>
 <li><strong>读取第三格</strong>　现在才沿 p 读取四个字节。下标 2 从零开始编号，实际选中第三格，里面恰好存着整数 0。</li>
 <li><strong>判断正负</strong>　比较使用上一步拿到的整数。若把地址 4104 当成读数去比较，原本为假的判断就会误走真路。</li>
 </ol>
-</div></section>
+</div>
+<h3>从一根 ptr 能猜出多少东西</h3>
+<p>把 <code>%a</code> 和 <code>%idx</code> 的当前取值写在纸上，遮住另外的代码，只露出 <code>ptr</code>。你不能从这个词推出每一步要跨几个字节，也看不出一共有几项可读。再掀开 <code>getelementptr</code> 的第一个类型，才知道如何解释紧跟着的索引。最后掀开 <code>load</code>，才能确定这次取数按什么类型、用多宽的范围。</p>
+<p>把下标 3 换成 4。在这里恰好分配四个整数的模型里，可以算出尾后的位置 4112。这个位置可用来说明区间的终点，不能拿它再去取一个数组元素。若把上例 <code>load</code> 也照搬过去，会用到从 4112 起的四个字节，它们已经不属于这个数组。生成位置、拥有可读对象、对象中有确定的值，各自都需要理由。</p>
+<p><code>align 4</code> 也不是让处理器替我们把地址修正为四的倍数。它是向 LLVM 做出的对齐保证。4096 恰好可被四整除，四的倍数加上四的倍数仍是四的倍数，故每个合法元素地址都满足它。若起点只知道是某串字节中的一个位置，单凭把偏移写成四的倍数就声称结果对齐，会漏掉对起点的检查。更不能通过把保证改弱来把数组外的读数变合法。详见 LLVM 对 <a href="https://releases.llvm.org/18.1.8/docs/LangRef.html#load-instruction">load 的约定</a>。</p>
+<h3>把四张卡抄成真的 LLVM IR</h3>
+<p>刚才的四条指令足以算出真假，还没有交代假时到哪儿。把它们插回 read 卡，在每张卡底部写一条分支或返回。以下是<strong>手写</strong>的完整模块，取与示例一致的 64 位 AArch64 地址模型。可以把代码框的内容保存为 <code>take.ll</code>。建议先用铅笔圈出三个 <code>br</code>，再对照控制边检查每个逗号后面的名字。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">define</span> <span class="hljs-type">i32</span> <span class="hljs-title">@take</span>(<span class="hljs-type">ptr</span> <span class="hljs-variable">%a</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%i</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%n</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%s</span>) {
+<span class="hljs-symbol">entry:</span>
+  <span class="hljs-variable">%ok</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">slt</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%i</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%n</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%ok</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%read</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%done</span>
+<span class="hljs-symbol">read:</span>
+  <span class="hljs-variable">%idx</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">sext</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%i</span> <span class="hljs-keyword">to</span> <span class="hljs-type">i64</span>
+  <span class="hljs-variable">%p</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">getelementptr</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%a</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i64</span> <span class="hljs-variable">%idx</span>
+  <span class="hljs-variable">%v</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">load</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%p</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+  <span class="hljs-variable">%pos</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">icmp</span> <span class="hljs-keyword">sgt</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%v</span><span class="hljs-punctuation">,</span> <span class="hljs-number">0</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">i1</span> <span class="hljs-variable">%pos</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%plus</span><span class="hljs-punctuation">,</span> <span class="hljs-type">label</span> <span class="hljs-variable">%done</span>
+<span class="hljs-symbol">plus:</span>
+  <span class="hljs-variable">%q</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">getelementptr</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%a</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i64</span> <span class="hljs-variable">%idx</span>
+  <span class="hljs-variable">%w</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">load</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%q</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+  <span class="hljs-variable">%t</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-keyword">nsw</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%s</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%w</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%done</span>
+<span class="hljs-symbol">done:</span>
+  <span class="hljs-variable">%r</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-variable">%s</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%entry</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%s</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%read</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%t</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%plus</span> ]
+  <span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%r</span>
+}</code></pre></div>
+<p>先从第一行读。<code>@take</code> 是函数名，前面的 i32 是它交回的类型。括号里先列一个指针，再列三个 32 位整数。<code>%i</code> 和 <code>%idx</code> 虽然在例子里都装着数字 3，前者是传进来的 i32，后者是函数里扩出来的 i64。两次位置计算都引用同一个 <code>%idx</code>。眼下没有必要先把每个形参放在内存里再读出来。</p>
+<p>再看分支。<code>icmp slt</code> 做有符号的小于比较，交出一个 i1，也就是一位的真假结果。带三个参数的 <code>br</code> 先接收这个结果，接着是真时的去处，再接着是假时的去处。<code>label %read</code> 中的名字指向一张卡。它的定义写作 <code>read:</code>。只有去处的 <code>br label %done</code> 每次都跳转，没有再做一次真假测试。</p>
+<p>最后看 <code>add nsw</code>。<code>add</code> 做整数加法，<code>nsw</code> 告诉 LLVM，这里若按有符号数相加溢出，结果会是特殊的 poison 值，不能再把它当作约定好的普通和。它没有安排一条自动报错的指令。我们在开头把真正要做的加法限定在 int 范围内，正是为了让这条承诺有根据。若实现需要保留有符号回绕结果的语言，就得重新考虑能否带上这一标记。</p>
+<h3>汇合时先看上一张卡，再取一个数</h3>
+<p>在纸上盖住 <code>%r</code> 那行的右半边。现在站在 done 的开头，看得见两种候选，旧和 s 和新和 t。能不能每次都返回 t？i 为 1 时刚走完 read 就来到 done，连写 t 的那张卡都未经过。改成一律交回 s 呢？i 为 3 时白做了加法。</p>
+<p>把所有直接进入 done 的箭头写在左列。右列只许填一项，一定要能在这条边上拿得出来。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>刚从哪里来</th>
+<th>到达 done 时知道什么</th>
+<th>可以交付的和</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>entry</td>
+<td>下标没有通过</td>
+<td><code>%s</code></td>
+<td>i 为 4，交 3</td>
+</tr>
+<tr>
+<td>read</td>
+<td>下标通过，元素非正</td>
+<td><code>%s</code></td>
+<td>i 为 1，交 3</td>
+</tr>
+<tr>
+<td>plus</td>
+<td>已做加法</td>
+<td><code>%t</code></td>
+<td>i 为 3，交 8</td>
+</tr>
+</tbody>
+</table></div>
+<p>现在去掉中间的理由和最后一列。把每对记录倒过来写成 <code>[ 数值, 来路 ]</code>，中间用逗号隔开，前面标明交出来的是 i32。这就是手写模块中 <code>phi</code> 那行的来历。两条路虽然都交 <code>%s</code>，也要分别列明它们的来处。<code>phi</code> 是希腊字母 φ 的拼写，<a href="32.html">第 32 章</a>会把这种“按来路取值”推广到循环。</p>
+<p>在 LLVM 中，这类指令放在块的开头。读它时，假定自己沿一条边刚刚到达，在那条边上取配套的值。别尝试在入口先求出候选的全部数值。由 plus 进入的那一次，<code>%t</code> 已经算好。由另两处进入时，我们连它的值都不必问。</p>
+<p>想再做一次小练习，可以拿出<a href="examples/step.ll">随书的 step.ll</a>。函数已经收到一个读好的 x，入口直接问 x 是否为正。先把本章入口的下标判断和 read 里的取数过程遮住，再把留下的两条来路和 step 中的两项逐一配对。哪一项消失了？由于已经不用决定是否读取，原先因下标越界而绕过取数的那条边也不再属于这个小函数。</p>
+<h3>给每一处使用找一个一定到场的定义</h3>
+<p>以把 <code>%w</code> 换成 <code>%v</code> 为目标。先不管两数是否相同，只问“加法运行时手上有没有 v”。在图上找 entry 到 plus 的路。plus 的上一张卡只能是 read，它的结尾刚刚用 v 做过判断，所以任何真正走到加法的执行都已经得到 v。现在把提问位置挪到 done 的 <code>ret</code>，你能沿着 entry → done 绕开 read，原来的论证立即失效。</p>
+<p>在从入口能到达的块中，如果从入口到 B 的每条路径都经过 A，就说 A <strong>支配</strong> B，记为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi></mrow></mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A \mathrel{\mathrm{dom}} B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mord"><span class="mord mathrm">dom</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span></span>。这里的 A 和 B 都是块名。“每条”两个字很重要，一条绕路就足以否定它。一个块也支配它自身。块内还要看指令的先后，一条普通指令的定义要排在同块使用之前。<code>phi</code> 的输入在相应的前驱边上检查。于是 plus 不支配 done，却能把 t 送到那一项写着 plus 的入口。这条规则来自 LLVM 的<a href="https://releases.llvm.org/18.1.8/docs/LangRef.html#well-formedness">良构要求</a>和 <a href="https://releases.llvm.org/18.1.8/docs/LangRef.html#phi-instruction">phi 语义</a>。</p>
+<p>这张图很小，逐条指给同学看就够了。图变大，有循环，一圈圈枚举所有走法可就没完没了。要检查某一个 A 是否支配原本可达的 B，可以在图上临时盖住 A，做一次不许经过 A 的可达性试验。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>若 A 就是入口，返回“支配”
+把入口放入待查队列，并标记已见
+只要队列非空
+    取出最早放入的块 X
+    若 X 等于 B，返回“不支配”
+    逐条查看 X 的出边，设它指向 Y
+        若 Y 不等于 A 且还没见过，标记 Y，把 Y 放到队尾
+返回“支配”</code></pre></div>
+<p>盖住 read，先取出 entry。它的两条出边只剩去 done 的可以走。取出 done，没有下一张卡，队列空了。这一次搜索正好回答两个问题，能到 done，所以 read 不支配 done。去不了 plus，所以 read 支配 plus。还可以在每次第一次标记时记住是谁带你来的，倒着读就能给出那条绕路。</p>
+<p>凭什么搜不到就能下结论？入口已入队。一个块如果可以绕过 A 走到，沿那条路从头数边。刚开始的入口能被发现。前一个块既已发现，总会轮到它出队，查看通往下一个块的边。下一个块要么早已标过，要么这时被标上。因此所有这样的路径终点都会被发现。反过来每个新标记都沿一条真边产生，又从未经过 A，不能凭空创造绕路。</p>
+<p>若共 V 个块、E 条边，每个块只入队一次，每条出边至多查一次。在按块列出后继的存储下，连同清空标记，时间上界是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>V</mi><mo>+</mo><mi>E</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(V+E)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mclose">)</span></span></span></span>，队列、标记和记录来路的表合计占 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>V</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(V)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="mclose">)</span></span></span></span> 额外空间。这是对一处候选定义的检查。把所有块轮流盖住就要重复做许多次。<a href="30.html">第 30 章</a>会用一棵树把许多这样的答案保留下来。</p>
+<div class="walk" id="walk-19-deep-detour">
+<h3>盖住定义所在的块，再从入口找路</h3>
+<p>先在原图找到定义 v 的 read。把这张卡盖住，再从入口依次标记能到的块。只问能否绕开 read，不必枚举下标值。</p>
+<p><button id="map-19-deep-detour" class="plate" type="button" data-zoom aria-label="放大插图 · 盖住定义所在的块，再从入口找路"><img width="760" height="404" src="assets/images/19-walk-deep-detour.svg" alt="盖住定义所在的块，再从入口找路"><span><b>图 140</b>盖住定义所在的块，再从入口找路<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="19-deep-detour"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-19-deep-detour">收起讲解</button></div><ol id="notes-19-deep-detour">
+<li><strong>找到定义</strong>　检查 v 能否在别处直接使用。先找出它的定义位置，圈住待检查的 plus 和 done。</li>
+<li><strong>暂时盖住 read</strong>　与盖住的块相连的线改成虚线，本次查找不能走它们。其他的线不要擅自删掉。</li>
+<li><strong>标记入口</strong>　入口是查找的起点。朝下的一条路被封住，向右仍有通路。</li>
+<li><strong>取出入口</strong>　从入口直接到达了 done。沿这条路径没有取得 v，因此不能在 done 无条件使用它。</li>
+<li><strong>检查剩余去处</strong>　取出 done，它只负责返回。队列空时 plus 仍未被标记，可知原图中要到 plus 必须先经过 read。</li>
+</ol>
+</div>
+<h3>还有一张藏在名字后面的表</h3>
+<p>即使已经找到了定义，把读数交给加法仍差最后一步。我们给刚才的函数做一次“桌面执行”。桌上放两张纸。一张写名字目前拿到的值，另一张写若干字节组成的存储格中的内容。<code>load</code> 只从第二张纸抄到第一张，<code>store</code> 只改第二张纸相应的格子。取数以后发生写入，留在第一张纸上的数不会跟着变。初学者最容易顺手把两张纸一起涂掉。</p>
+<p>取 i 为 3。用 M 表示一次读写前的内存状态。把从位置 p 开始按本例规则读一个整数的结果简记成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo stretchy="false">[</mo><mi>p</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">M[p]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">[</span><span class="mord mathnormal">p</span><span class="mclose">]</span></span></span></span>。下标 0、1 区分两个时刻，方括号中的 p 在这里是位置，和源程序里用整数选数组项的记法要区分开。</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>v</mi><mo>=</mo><msub><mi>M</mi><mn>0</mn></msub><mo stretchy="false">[</mo><mi>p</mi><mo stretchy="false">]</mo><mo separator="true">,</mo><mspace width="2em"/><mi>w</mi><mo>=</mo><msub><mi>M</mi><mn>1</mn></msub><mo stretchy="false">[</mo><mi>q</mi><mo stretchy="false">]</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">v=M_0[p],\qquad w=M_1[q].</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">[</span><span class="mord mathnormal">p</span><span class="mclose">]</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mclose">]</span><span class="mord">.</span></span></span></span></span></div>
+<p>要把 w 的作用交给旧的 v，可以依次证明 p 和 q 指向同一位置、两次读取的类型和覆盖范围相同、那段内容一直可按原方式读取且没有改变。在本题中，<code>%a</code> 和 <code>%idx</code> 没有变，两条 <code>getelementptr</code> 用的元素类型都是 i32，所以 p 和 q 都指向 4108。两次 <code>load</code> 都按四字节整数读。两者之间只做比较、跳转和地址计算，没有人改写这四个字节。于是第二次拿到的数仍是 5。<strong>位置可复用和内容可复用各有一份证据。</strong></p>
+<p>倘若只在 4104 写一个四字节整数，内存整体发生了变化，4108 到 4111 却一个字节也没有动。要求前后两张内存表完全相同，当然足够，在这里又过于苛刻。只需证实与本次读取有关的那一小段。反过来，若有人仅修改了 4109 的一个字节，写入起点明明和 4108 不同，仍不能直接得出读数未变。这正是后续按范围分析读写影响的起点。</p>
+</section>
 <section id="s3" data-label="19.3 IR 的语义约定比拼写更重要"><h2>19.3 IR 的语义约定比拼写更重要</h2>
 <p>中间表示（intermediate representation，IR）可以是一组内存对象，也可以有文本或二进制编码。LLVM IR 的文本文件常以 <code>.ll</code> 结尾，位码常以 <code>.bc</code> 结尾。把同一个模块从文本写成位码再读回，并没有因此做一次指令选择。反过来，从通用加法走到具体机器的加法，哪怕两次都打印成文本，约束已经换了。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -176,12 +442,125 @@ done:</code></pre></div>
 </tbody>
 </table></div>
 <p>LLVM 的 MIR 文本常用于保存或检查一个机器函数所处的状态。看到寄存器名时先问它是虚拟编号、物理寄存器，还是函数的其他属性。第 40 章后再追踪这部分。此刻要记住，一种表示保留什么，会直接改变下一步证明的难度。</p>
-</section>
+<h3>让一段手写 IR 经历三次检查</h3>
+<p>先在空目录里保存前面的 <code>take.ll</code>。以下用到的工具都来自 LLVM 18.1.8。手边没有这些工具，也可以先在纸上给每步写一行预测，然后对照下面的记录。</p>
+<p><strong>第一遍，只换包装。</strong> 先用 <code>llvm-as</code> 读入文本得到位码，再用 <code>llvm-dis</code> 读位码输出文本。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>llvm-as take.ll -o take.bc
+llvm-dis take.bc -o back.ll
+opt -passes=verify -disable-output back.ll</code></pre></div>
+<p>打开 back.ll，仍能找出四个块、两条 <code>load</code> 和三项输入的 <code>phi</code>。工具打印时可能补充模块名和以分号开头的前驱注释。只比较两个文件的字节是否相同，会把这些差异也算进去。现在去查五条边和加法两侧用的名字，能逐一对上。第一遍检查确认工具读懂了这份输入，能接受这里的类型、分支和定义关系。</p>
+<p><strong>第二遍，亲手制造两种差错。</strong> 各复制一份最初的 take.ll，不要把两处错误叠在一起。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>只改这一处</th>
+<th>预测检查结果</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bad-use.ll</td>
+<td>最后一行返回改为 <code>ret i32 %v</code></td>
+<td>拒绝</td>
+<td>有一条来路绕开 v 的定义</td>
+</tr>
+<tr>
+<td>bad-test.ll</td>
+<td>把 <code>icmp sgt i32 %v, 0</code> 中的 sgt 换成 ugt</td>
+<td>接受</td>
+<td>同样比较两个 i32，得到 i1</td>
+</tr>
+</tbody>
+</table></div>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>opt -passes=verify -disable-output bad-use.ll
+opt -passes=verify -disable-output bad-test.ll</code></pre></div>
+<p>第一条命令在读入检查时报告 <code>Instruction does not dominate all uses!</code>，还列出了那次 <code>load</code> 和错误的 <code>ret</code>。故意让它报这一次错，可以知道今后看到同一句提示应当先画哪条绕路。第二条命令没有报错。拿 i 为 1 的那张卡再试，元素 −2 用 32 位无符号数解释为 4,294,967,294，大于零，于是加法真的被执行了。用相同的位做加法得到 3 + (−2) = 1，和原先的 3 已经不同。这个改写有一份合法的 IR 语法和结构，却没有完成原来的 C 任务。</p>
+<p><strong>第三遍，让优化器试着消除重复。</strong> 回到最初的正确版本。只请求早期公共子表达式消除，接着检查结果。公共子表达式指多处计算中可以共用结果的那部分，<a href="20.html">第 20 章</a>会开始手工寻找它。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>opt -S -passes=early-cse,verify take.ll -o once.ll</code></pre></div>
+<p>在这次输出里，plus 中只剩两条指令，<code>%q</code> 和 <code>%w</code> 都消失了。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-symbol">plus:</span>
+  <span class="hljs-variable">%t</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-keyword">nsw</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%s</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%v</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%done</span></code></pre></div>
+<p>再从原始模块另抄一份，在 <code>plus:</code> 后第一行插入 <code>store i32 9, ptr %p, align 4</code>，重新执行上面的命令，输入换成这份副本，输出另取文件名。这一次用可写数组，约定走到写入的调用都允许修改这一项，随后加 9 也在范围内。运行同一轮优化得到的关键部分如下。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-symbol">plus:</span>
+  <span class="hljs-keyword">store</span> <span class="hljs-type">i32</span> <span class="hljs-number">9</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%p</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+  <span class="hljs-variable">%t</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-keyword">nsw</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%s</span><span class="hljs-punctuation">,</span> <span class="hljs-number">9</span>
+  <span class="hljs-keyword">br</span> <span class="hljs-type">label</span> <span class="hljs-variable">%done</span></code></pre></div>
+<p>若只搜索剩下几条 <code>load</code>，两份输出都能找到一条。盯住加法的最后一个操作数，才会看见一次取旧值、一次取刚写下去的常量。回到<a href="examples/aarch64/binding.ll">第三篇的实验记录</a>，另一段程序的 <code>%5</code> 与 <code>%9</code> 同样从 <code>%4</code> 取数，中间却是写到 <code>%6</code>。形参有时使这两个地址相同，有时又不同。这就解释了那里为何不能无条件用第一份读数或那条写入送来的值替换第二份读数。</p>
+<h3>真正从 C 来时，为什么连块数都变了</h3>
+<p>把前面的 C 函数保存为 take.c，试着向 Clang 要一份带有可读名字的输出。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang -target aarch64-unknown-linux-gnu -std=c11 -O1 \
+    -fno-discard-value-names -S -emit-llvm take.c -o from-c.ll</code></pre></div>
+<p>在本次输出里，入口仍有 <code>icmp slt</code> 和按真假转向两个去处的 <code>br</code>。通过检查的一侧有下列几行。为方便找名字，略去 <code>load</code> 末尾的元数据标记。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%0</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">load</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%arrayidx</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+<span class="hljs-variable">%add</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">tail</span> <span class="hljs-keyword">call</span> <span class="hljs-type">i32</span> <span class="hljs-title">@llvm.smax.i32</span>(<span class="hljs-type">i32</span> <span class="hljs-variable">%0</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> <span class="hljs-number">0</span>)
+<span class="hljs-variable">%spec.select</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-keyword">nsw</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%add</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%s</span></code></pre></div>
+<p><code>@llvm.smax.i32</code> 是 LLVM 认识的<a href="https://releases.llvm.org/18.1.8/docs/LangRef.html#llvm-smax-intrinsic">有符号取较大值操作</a>。在这里先把元素同零比较，留下较大的一个，再加到原有的和上。别被 <code>%add</code> 这个名字带偏，给它赋值的是取较大值那一行。<code>%spec.select</code> 这一行才在做加法。给中间量换一套名字，再判断一次每行的用途。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>到达这里时的元素 x</th>
+<th style="text-align:right">取 x 和零中较大者</th>
+<th style="text-align:right">加到 3 上</th>
+<th>对照手写函数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>−2</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td>直接带原和去 done</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td>同样走假路</td>
+</tr>
+<tr>
+<td>5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">8</td>
+<td>去 plus 加 5</td>
+</tr>
+</tbody>
+</table></div>
+<p>这份比较还可以从三个例子推广到全部约定输入。下标未通过时，两边都没有读，直接交回 s。下标通过而 x 非正时，新版本做的额外加法只加了零，不会溢出。x 正时，较大者正好是原本要加的 x，加法和原约定完全相同。这三类彼此不重叠且覆盖所有情形。改变了块数，还能逐类解释每个允许输入的结果，这才是把两份 IR 联系起来的办法。</p>
+<p>现在想一想，把入口的下标比较也换成类似的选择计算行不行？若先无条件读出第五项，再把不需要的数换成 0，选数发生得太晚。能在合法取数之后消除一次分支，不能由此推出取数之前的保护也能一起消掉。</p>
+<h3>一条机器指令怎样接下三份工作</h3>
+<p>最后把手写函数经早期消除后的 once.ll 交给后端。这里生成 AArch64 的汇编文本，无须在目标机上运行。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>llc -mtriple=aarch64-unknown-linux-gnu once.ll -o take.s</code></pre></div>
+<p>从这次输出摘出一行。方括号表示指向存储位置的寻址方式。</p>
+<div class="listing"><div><span>AArch64</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">ldr</span> <span class="hljs-built_in">w8</span>, [<span class="hljs-built_in">x0</span>, <span class="hljs-built_in">w1</span>, sxtw <span class="hljs-number">#2</span>]</code></pre></div>
+<p>把 x0 看作数组起点，把 w1 看作下标的低 32 位。<code>sxtw</code> 将这个 32 位下标作有符号扩展，<code>#2</code> 表示把扩展的结果左移两位。对于这里的小下标，每移一位乘二，移两位正好乘四。把位移量加在起点上，<code>ldr</code> 从那里取一个 32 位整数放到 w8。代入 4096 和 3，先算 3 × 4，再得到 4108，最后拿到 5。</p>
+<p>现在回头沿手写 IR 指出 <code>sext</code>、<code>getelementptr</code>、<code>load</code> 三步。前两步的作用被包含在这次寻址里，最后一步完成取数。数 IR 有几行不能直接得出要执行几条机器指令。反过来，从汇编里找不到孤零零的一条“乘四”，也不能说编译器忘了元素宽度。要判断这次选择在具体机器上快多少，还需要输入分布、处理器和测量条件，<a href="40.html">第 40 章</a>以后再研究那组问题。</p>
+<div class="walk" id="walk-19-deep-load">
+<h3>把三行中间指令对到一条取数指令</h3>
+<p>在纸上抄下方括号里的三段。用下标三试算，看看哪两段共同给出十二，再把这十二加到哪里。最后才把读出的整数送进结果寄存器。</p>
+<p><button id="map-19-deep-load" class="plate" type="button" data-zoom aria-label="放大插图 · 把三行中间指令对到一条取数指令"><img width="760" height="404" src="assets/images/19-walk-deep-load.svg" alt="把三行中间指令对到一条取数指令"><span><b>图 141</b>把三行中间指令对到一条取数指令<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="19-deep-load"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-19-deep-load">收起讲解</button></div><ol id="notes-19-deep-load">
+<li><strong>抄下机器操作数</strong>　一条指令写出了起点、下标、扩展和移位方式。先把两个寄存器里的数填到相应位置。</li>
+<li><strong>扩展下标</strong>　sxtw 在这里接下有符号扩展的工作。扩展后仍是下标，还没有带上每个整数的字节数。</li>
+<li><strong>按元素宽度缩放</strong>　连续两次乘二，把三个元素换成十二个字节。这里的二是移位的位数。</li>
+<li><strong>和基址相加</strong>　把偏移与基址合在一起。中间表示里能单独命名的位置，在这里作为取数指令内部的有效地址。</li>
+<li><strong>读取四字节整数</strong>　沿地址找到最后一项，读数送进 w8。地址 4108 不会作为这条取数指令的整数结果交出来。</li>
+</ol>
+</div></section>
 <section id="s4" data-label="练习"><h2>练习</h2>
 <ol>
 <li>上面的跳转序列在 i=n 时执行几次 <code>load</code>？若把第一个 <code>load</code> 挪到入口会怎样？</li>
 <li>在第一次读取后执行 <code>a[i] = 9</code>，仍能复用哪个结果？</li>
 <li>一个同学把 <code>getelementptr</code> 解释为“读取数组元素”。请设计一次观察将地址和值区分开。</li>
+<li>在手写的 take.ll 上沿执行顺序列出 i 等于 0 和 2 时走过的块、实际执行的 <code>load</code> 条数、<code>phi</code> 选中的项与返回值。仍取 n 为 4、s 为 3。</li>
+<li>在未优化的四块图中，列出所有以 read 为起点的控制边。只考虑跨块传递，<code>%idx</code>、<code>%pos</code> 和 <code>%v</code> 各交给了哪个块里的哪条指令？早期消除以后呢？</li>
+<li>另一段程序中，入口按布尔形参分别到 L 和 R，再都到 J。数组首项在两条路上均可合法读取且内容稳定。L 读首项得到 v，R 什么也不读，J 要返回首项。为什么直接在 J 返回 v 不行？给出两种改法并数运行时的读取次数。</li>
+<li>保留 take 的四块及所有原边，额外给入口一个可直接到 plus 的选择。暂时只看图。若盖住 read，队列里依次有哪些块？这会破坏 plus 中哪个地址操作数的使用？先处理原有两条出边，再处理新边。</li>
+<li>一次普通读取需要地址 4108 至 4111 的四个字节。中间恰好有一次写。它可能写 4104 起的四字节、4107 起的两字节、4112 起的一字节。只根据覆盖范围，哪些情形还可沿用旧读数？本题把写当成逐字节更新，所有位置有效。</li>
+<li>将比较换成 <code>ugt</code> 的错误版本通过了检查。仍用四项数组，固定 s 为 3。选一个能发现差错的下标，再选两个不能发现的下标，分别说明理由。若只看输出中的 <code>load</code> 条数能发现吗？</li>
+<li>设 n 为 4，四项读取合法，调用下标依次取 0、1、2、3、4，每次 s 都重新取 3。分别计算手写版和早期消除版总共执行的读取次数。再推广到 n 个元素与一次尾后下标的试验，设有 k 个正数。有人说读取减少的比例就是整个函数的加速比例，如何检验这个推断的前提？</li>
 </ol>
 <details>
 <summary>参考解答</summary>
@@ -189,6 +568,13 @@ done:</code></pre></div>
 <li>零次。提前读取会尝试解引用越过最后一个元素的位置。原程序在该输入下无需进行这种访问。</li>
 <li>若 a 与 i 都未被改写，仍能复用 p。w 不能一般地用 v 代替。例如 v=3 时第二次读应得 9。若证明写入后没有别的影响，还能改用常量 9。</li>
 <li>固定 i=2，先后把元素改为 0、7。地址计算结果保持 4104 这一示意位置，读取结果改变。单独的地址计算没有返回 0 或 7。</li>
+<li>i 为 0 时，走 entry → read → plus → done，读到 3 两次。新和为 3 + 3 = 6，按 plus 选 <code>%t</code>，返回 6。i 为 2 时，走 entry → read → done，只读一次，读到了 0，按 read 选 <code>%s</code>，返回 3。后一条路上没有执行 plus 中的地址计算。</li>
+<li>两条控制边是 read → plus 和 read → done。最初 <code>%idx</code> 供 plus 中定义 <code>%q</code> 的地址指令使用。<code>%pos</code> 只在 read 末尾控制分支，<code>%v</code> 只在 read 内交给比较。优化后 <code>%q</code> 被删，<code>%idx</code> 只在本块用。<code>%pos</code> 的用途不变，<code>%v</code> 又多了一处使用，交给 plus 的加法。两条控制边都保留。</li>
+<li>入口 → R → J 绕过 v 的定义。可以把 L 的读取移到入口的分支之前，两条路都有 v，J 直接返回它。也可以保留 L 的读取，在 R 单独读出 w，到 J 用 <code>phi</code> 按 L 选 v、按 R 选 w。第一种文本里有一条读取，第二种有两条。一次调用只走一条路，两种都只读一次。若假路其实允许空指针并应返回 0，这两种改法都要重想，应该让 R 不读并交常量 0。</li>
+<li>开始是 entry，出队时跳过 read，先放入 done，再放入 plus。取出 done 后还剩 plus，可以在这里报告找到了绕路。新边让 <code>%q</code> 所需的 <code>%idx</code> 在这条路径上没有定义。若已经复用读数，问题会出在加法所需的 <code>%v</code> 上。改边时两份版本都得重新查。</li>
+<li>写入依次覆盖 4104 至 4107、4107 至 4108、4112。第一和第三处没有共同字节，第二处共享 4108，哪怕只碰上一个字节，所读整数也可能改变。若另有证据表明重合字节写回的正是旧内容，才可以继续论证第二处。</li>
+<li>选 i 为 1，−2 在无符号解释下大于零，错误版本返回 1，原版返回 3。选 i 为 2，零在两种比较里都不大于零。选 i 为 3，正五在两种比较里都大于零。改比较没有修改文本里的读取条数，无法靠数指令行发现。若记录未优化版本每次调用实际执行的读取次数，i 为 1 时会多读一次。</li>
+<li>原版各次读取 2、1、1、2、0，合计 6。消除后分别为 1、1、1、1、0，合计 4。一般地每个合法下标需要一次判断用的读取，k 个正数又各要一次，尾后下标不读，故由 n + k 降到 n。这个模型只计普通数据读取，忽略了判断、跳转、算术和指令间可能的重叠。还要检查实际生成的机器指令，在相同输入和硬件上测量耗时，才能评价整个函数。</li>
 </ol>
 </details>
 <p><strong>来源</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC7%E7%AB%A0-%E7%BF%BB%E8%AF%91%E6%88%90%E4%B8%AD%E9%97%B4%E4%BB%A3%E7%A0%81.md">虎书 §7.1</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch6.md">龙书 §6.1–6.2</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-appendix-a.md">CodeGen 附录 A</a>。地址语义见 <a href="https://releases.llvm.org/18.1.8/docs/LangRef.html#getelementptr-instruction">LLVM 18.1.8 LangRef</a>。</p>

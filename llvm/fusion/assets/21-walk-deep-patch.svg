@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v21-deep-patchp-title v21-deep-patchp-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v21-deep-patchp-title">六处空格分别等谁给出目标</title>
+<desc id="v21-deep-patchp-desc">发射下标判断，先留下 0、1。记录读数入口，0 → 2。记录备用判断，1、4 → 5。填真表，3、5 → 7。填假表，6 → 8。</desc>
+<defs><marker id="v21-deep-patchp-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v21-deep-patchp-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="600">六处空格分别等谁给出目标</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="48" y="18" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="400">行号</text>
+<text x="156" y="18" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="400">何时跳走</text>
+<text x="322" y="18" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="400">目标位置</text>
+<rect x="24" y="38" width="48" height="34" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="48" y="55" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">0</text>
+<text x="156" y="55" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">下标合法</text>
+<path d="M203 55L260 55" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v21-deep-patchp-0)"/>
+<rect x="266" y="38" width="112" height="34" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="322" y="55" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">2　读数</text>
+<rect x="24" y="87" width="48" height="34" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="48" y="104" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">1</text>
+<text x="156" y="104" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">否则</text>
+<path d="M203 104L260 104" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v21-deep-patchp-0)"/>
+<rect x="266" y="87" width="112" height="34" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="322" y="104" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">5　备用</text>
+<rect x="24" y="136" width="48" height="34" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="48" y="153" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">3</text>
+<text x="156" y="153" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">正数</text>
+<path d="M203 153L260 153" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v21-deep-patchp-0)"/>
+<rect x="266" y="136" width="112" height="34" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="322" y="153" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">7　动作</text>
+<rect x="24" y="185" width="48" height="34" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="48" y="202" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">4</text>
+<text x="156" y="202" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">否则</text>
+<path d="M203 202L260 202" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v21-deep-patchp-0)"/>
+<rect x="266" y="185" width="112" height="34" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="322" y="202" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">5　备用</text>
+<rect x="24" y="234" width="48" height="34" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="48" y="251" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">5</text>
+<text x="156" y="251" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">备用为真</text>
+<path d="M203 251L260 251" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v21-deep-patchp-0)"/>
+<rect x="266" y="234" width="112" height="34" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="322" y="251" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">7　动作</text>
+<rect x="24" y="283" width="48" height="34" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="48" y="300" dy=".34em" style="fill:#b84314" font-size="17" text-anchor="middle" font-weight="400">6</text>
+<text x="156" y="300" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">否则</text>
+<path d="M203 300L260 300" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v21-deep-patchp-1)"/>
+<rect x="266" y="283" width="112" height="34" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="322" y="300" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">8　继续</text>
+</g>
+<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">发射下标判断</text>
+<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">先留下 0、1</text>
+<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">记录读数入口</text>
+<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">0 → 2</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">记录备用判断</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">1、4 → 5</text>
+<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">填真表</text>
+<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">3、5 → 7</text>
+<rect x="443" y="325.6" width="303" height="62.400000000000006" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">5</text>
+<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">填假表</text>
+<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">6 → 8</text>
+</svg>

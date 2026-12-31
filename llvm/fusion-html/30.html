@@ -71,7 +71,7 @@
 <div class="walk" id="walk-30-1">
 <h3>遮住一个块，L 还走得到吗</h3>
 <p>先保留控制流图的六个位置，每次只遮住一个块和它的边。由入口 E 开始，给仍然走得到的块加圈。若 L 没有圈，就回头看看这次遮住的是谁。</p>
-<p><button id="map-30-1" class="plate" type="button" data-zoom aria-label="放大插图 · 遮住一个块，L 还走得到吗"><img width="760" height="404" src="assets/images/30-walk-1.svg" alt="遮住一个块，L 还走得到吗"><span><b>图 173</b>遮住一个块，L 还走得到吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-30-1" class="plate" type="button" data-zoom aria-label="放大插图 · 遮住一个块，L 还走得到吗"><img width="760" height="404" src="assets/images/30-walk-1.svg" alt="遮住一个块，L 还走得到吗"><span><b>图 185</b>遮住一个块，L 还走得到吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="30-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-30-1">收起讲解</button></div><ol id="notes-30-1">
 <li><strong>认清两条来路</strong>　先沿两条入边回看。P 能直接把控制交给 L，T 也能直接到 L。单凭前驱表还分不出谁一定得经过。</li>
 <li><strong>遮住 T</strong>　从 E 还能到 H，从 H 可以去 X，这里已经没有别的去处。P 到 L 的边仍画着，却走不到它的起点。</li>
@@ -154,7 +154,7 @@
     │   ├── P
     │   └── L
     └── X</code></pre></div>
-<p><button id="fig-43" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个正数求和函数的控制流图与支配树"><img width="880" height="432" src="assets/images/30-dom.svg" alt="同一个正数求和函数的控制流图与支配树"><span><b>图 174</b>执行顺序与支配关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-43" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个正数求和函数的控制流图与支配树"><img width="880" height="432" src="assets/images/30-dom.svg" alt="同一个正数求和函数的控制流图与支配树"><span><b>图 186</b>执行顺序与支配关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>树中 T 是 L 的父亲。P 虽有边到 L，却是 L 的兄弟。沿父指针向上正好恢复一行支配集合。若需要大量查询，可以对<strong>这棵树</strong>做深度优先遍历，进入和离开各递增一次时钟。a 支配 b 等价于 a 的进入时间不晚于 b 且退出时间不早于 b，因为整棵子树会在退出 a 前遍历完。</p>
 <h3>在支配树上实际记一次时钟</h3>
 <p>先把时钟拨到 0。走进 E 时把时钟加一，记下 1。进入 H、T、P 时依次记下 2、3、4。P 没有孩子，退出时再加一，记下 5。回到 T 并不算重新进入 T。沿着下一个孩子去 L，进、出各记一次，得到 6 和 7。现在 T 的孩子才全部处理完，退出 T 时记 8。最后访问 X，再退出 H 和 E。</p>
@@ -195,7 +195,7 @@
 <div class="walk" id="walk-30-3">
 <h3>用进出时间查一次支配关系</h3>
 <p>把支配树从左到右走一遍。每进入一个节点就记一次时刻，等它的孩子全部处理完再记一次。横条从进入处延伸到退出处，试着找出哪些条能包住 L。</p>
-<p><button id="map-30-3" class="plate" type="button" data-zoom aria-label="放大插图 · 用进出时间查一次支配关系"><img width="760" height="404" src="assets/images/30-walk-3.svg" alt="用进出时间查一次支配关系"><span><b>图 175</b>用进出时间查一次支配关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-30-3" class="plate" type="button" data-zoom aria-label="放大插图 · 用进出时间查一次支配关系"><img width="760" height="404" src="assets/images/30-walk-3.svg" alt="用进出时间查一次支配关系"><span><b>图 187</b>用进出时间查一次支配关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="30-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-30-3">收起讲解</button></div><ol id="notes-30-3">
 <li><strong>沿树先走到 P</strong>　依次进入 E、H、T、P。前面三个节点的孩子还没处理完，所以它们暂时只有开始时刻，没有结束时刻。</li>
 <li><strong>退出 P，改走 L</strong>　P 没有孩子，记五后退回 T。进入另一个孩子 L 记六，退出记七。这两个时间段已经分开了。</li>
@@ -242,7 +242,7 @@
 </tbody>
 </table></div>
 <p>用手遮掉节点 1，先试着走到 4，再检查沿途编号是否符合半支配候选的条件。两次检验要回答的问题不同。</p>
-<p><button id="fig-44" class="plate" type="button" data-zoom aria-label="放大插图 · 半支配定义允许一条从 1 到 4 的直达边。另一条从 0 经 5、3 到 4 的路径绕开 1，因此 4 的直接支配者是 0。"><img width="880" height="580" src="assets/images/30-semi.svg" alt="半支配定义允许一条从 1 到 4 的直达边。另一条从 0 经 5、3 到 4 的路径绕开 1，因此 4 的直接支配者是 0。"><span><b>图 176</b>半支配者可以被绕开<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-44" class="plate" type="button" data-zoom aria-label="放大插图 · 半支配定义允许一条从 1 到 4 的直达边。另一条从 0 经 5、3 到 4 的路径绕开 1，因此 4 的直接支配者是 0。"><img width="880" height="580" src="assets/images/30-semi.svg" alt="半支配定义允许一条从 1 到 4 的直达边。另一条从 0 经 5、3 到 4 的路径绕开 1，因此 4 的直接支配者是 0。"><span><b>图 188</b>半支配者可以被绕开<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>这次重新把时钟放下，只按<strong>第一次发现</strong>的次序记号。从 0 先找第一个后继 1，再依次深入 2、3、4。走到 4 才开始往回退。退到 1 时还有一条边去 4，可 4 已经发现过，不重新编号。退到 0，才轮到另一个后继 5。5 也有边去 3，但 3 早就找到了。因此搜索树会保留 0→5，却不会把 5→3 当作通向新节点的树边。后面判断能不能绕路时，还要把这条原图中的边算进去。</p>
 <p>DFS 先序恰为 0、1、2、3、4、5。对 4 而言，1→4 合格，从 0 来却绕不开编号小于 4 的内部节点，故半支配者为 1。但 0→5→3→4 绕开了 1，直接支配者是 0。</p>
 <p><strong>为什么能用最近公共祖先恢复答案？</strong> 设 p 是 w 的 DFS 父节点，s 是半支配者。任何严格支配 w 的 d 都是 DFS 树上 w 的祖先，因为 DFS 树路径也是 CFG 路径。它必支配 p，否则加一条 p→w 就能绕过 d。它也支配 s，因为 s 到 w 的合格路径内部编号都比 w 大，不可能补上较早的 d。</p>

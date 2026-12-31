@@ -10,7 +10,7 @@ async function exercise(page,chapter,run){
       await document.fonts.ready
       const lab=document.querySelector('.workbench'),get=s=>lab.querySelector(s)
       const fields=Array.from(lab.querySelectorAll('select'))
-      const pick=k=>get('[data-pick="'+k+'"]'),action=k=>get('[data-trial="'+k+'"]')
+      const pick=k=>get('[data-response="'+k+'"]'),action=k=>get('[data-trial="'+k+'"]')
       const note=get('.practice-note'),panel=get('.bench-picture')
       const state=()=>note.dataset.state
       const check=(v,m)=>{if(!v)throw Error(location.pathname+' '+innerWidth+' '+m+' '+lab.innerText)}
@@ -33,7 +33,7 @@ async function exercise(page,chapter,run){
       }
       function go(k){
         const before=panel.innerHTML
-        const wrong=Array.from(lab.querySelectorAll('[data-pick]')).find(b=>b.dataset.pick!==String(k))
+        const wrong=Array.from(lab.querySelectorAll('[data-response]')).find(b=>b.dataset.response!==String(k))
         if(wrong){
           wrong.click()
           check(state()==='wrong'&&note.textContent&&panel.innerHTML===before,'wrong '+k)
@@ -80,11 +80,12 @@ async function test(page){
   })
   await exercise(page,21,()=>{
     const {setup,go,finish,check,get}=window.labTest
-    for(const i of [1,2,3,4])for(const force of [0,1]){
+    for(const i of [0,1,2,3,4])for(const force of [0,1]){
       setup(i,force)
       ;[2,5,5,7,7,8].forEach(go)
-      const seq=i===4?[1,5]:i===3?[2,3]:[2,3,4,5]
-      if(i===3||force)seq.push(7)
+      const positive=i===0||i===3
+      const seq=i===4?[1,5]:positive?[2,3]:[2,3,4,5]
+      if(positive||force)seq.push(7)
       else seq.push(6)
       seq.push(8)
       seq.forEach(go)

@@ -40,7 +40,7 @@
 <div class="walk" id="walk-51-1">
 <h3>空闲字节一样多，谁还放得下 24</h3>
 <p>两排互不相邻的空闲块各有 24、40、16 字节。每小格表示八字节，空心位置仍可用。让两种策略按同一顺序接收三次申请。</p>
-<p><button id="map-51-1" class="plate" type="button" data-zoom aria-label="放大插图 · 空闲字节一样多，谁还放得下 24"><img width="760" height="404" src="assets/images/51-walk-1.svg" alt="空闲字节一样多，谁还放得下 24"><span><b>图 244</b>空闲字节一样多，谁还放得下 24<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-51-1" class="plate" type="button" data-zoom aria-label="放大插图 · 空闲字节一样多，谁还放得下 24"><img width="760" height="404" src="assets/images/51-walk-1.svg" alt="空闲字节一样多，谁还放得下 24"><span><b>图 256</b>空闲字节一样多，谁还放得下 24<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="51-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-51-1">收起讲解</button></div><ol id="notes-51-1">
 <li><strong>先数空闲块</strong>　三个空闲块彼此不挨着。申请一块连续空间时，不能把三个地方的剩余字节随意拼起来。</li>
 <li><strong>先申请 16</strong>　首次适配从左向右挑第一个装得下的块。最佳适配挑能装下又最小的块，正好把右块用完。</li>
@@ -50,7 +50,7 @@
 </div></section>
 <section id="s2" data-label="51.2 哪些对象可以判定为垃圾"><h2>51.2 哪些对象可以判定为垃圾</h2>
 <p>把程序还能直接找到的引用称为根，例如暂停点上活跃的某些寄存器、栈槽和全局引用。把堆对象作节点，指针字段作有向边。根 r 指向 A，A 指向 B 和 C，B 与 C 都指向 D。另有 U、V 互相指向，除此以外没有入边。</p>
-<p><button id="fig-72" class="plate" type="button" data-zoom aria-label="放大插图 · 根可达的菱形与断开的双节点环"><img width="880" height="356" src="assets/images/51-heap.svg" alt="根可达的菱形与断开的双节点环"><span><b>图 245</b>引用计数与根可达性<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-72" class="plate" type="button" data-zoom aria-label="放大插图 · 根可达的菱形与断开的双节点环"><img width="880" height="356" src="assets/images/51-heap.svg" alt="根可达的菱形与断开的双节点环"><span><b>图 257</b>引用计数与根可达性<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <h3>引用走得到，还要看箭头的方向</h3>
 <p>把每个对象想成一张记录，里面有普通数字，也有能找到其他记录的字段。A→B 表示读 A 的某个字段就能找到 B。只有手里的 B，未必能反查到 A。请沿着指针方向从 r 用手指走到 D，分别经过 B 和 C。你会走出两条路，却只读到同一份 D。</p>
 <p>如果现在又让 U 持有对 A 的引用，A 的入引用会增多。从 r 能到的对象清单会加上 U 吗？沿着 r 到 A 以后，新增的箭头恰好指向自己所在的 A，不能沿它反走到 U。因此只增加 U→A 时，U 与 V 仍不可达。反过来若只增加 A→U，两个对象都会被找到。下面先撤去这些假设的边。</p>
@@ -103,7 +103,7 @@
 <div class="walk" id="walk-51-2">
 <h3>引用数不为零，一定能从根找到吗</h3>
 <p>每个圆里的数字都数有几条箭头指向自己，根的箭头也算。先删掉 A 指向 B 的边，看看谁跟着被释放，再从根走一次。</p>
-<p><button id="map-51-2" class="plate" type="button" data-zoom aria-label="放大插图 · 引用数不为零，一定能从根找到吗"><img width="760" height="404" src="assets/images/51-walk-2.svg" alt="引用数不为零，一定能从根找到吗"><span><b>图 246</b>引用数不为零，一定能从根找到吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-51-2" class="plate" type="button" data-zoom aria-label="放大插图 · 引用数不为零，一定能从根找到吗"><img width="760" height="404" src="assets/images/51-walk-2.svg" alt="引用数不为零，一定能从根找到吗"><span><b>图 258</b>引用数不为零，一定能从根找到吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="51-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-51-2">收起讲解</button></div><ol id="notes-51-2">
 <li><strong>先数所有入边</strong>　D 同时被 B 和 C 引用。另一侧的 U 和 V 只收到彼此的一条边，根并没有通向它们的路。</li>
 <li><strong>删掉 A 到 B 的边</strong>　B 不再有入边，可以准备释放。先停在这一刻，看看 B 还握着哪个对象的引用。</li>
@@ -155,7 +155,7 @@
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-73" class="plate" type="button" data-zoom aria-label="放大插图 · 扫描区、已复制待扫描区和空闲区在五次操作中的变化"><img width="880" height="520" src="assets/images/51-copy.svg" alt="扫描区、已复制待扫描区和空闲区在五次操作中的变化"><span><b>图 247</b>复制收集器的两个游标<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-73" class="plate" type="button" data-zoom aria-label="放大插图 · 扫描区、已复制待扫描区和空闲区在五次操作中的变化"><img width="880" height="520" src="assets/images/51-copy.svg" alt="扫描区、已复制待扫描区和空闲区在五次操作中的变化"><span><b>图 259</b>复制收集器的两个游标<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>比较扫描 B 和扫描 C 两行。前一次把 D 从旧区搬到偏移 56，free 前进到 64。后一次只改写 C 的引用，scan 前进，free 留在原地。辨别这两个游标，比只看最后留下了几个对象更能说明共享为何没有被破坏。</p>
 <p>不妨把扫描 A 后的新区直接当成队列读。前 24 个字节属于已扫完的 A，接下来从 24 到 39 是 B，从 40 到 55 是 C。此刻拿走队首 B 的含义只是扫描它的字段，B 的副本仍留在新区。看到它指向 D，就把 D 接在 C 后面，放到 56 至 63。现在 scan 指到 40，free 指到 64，队列中按次序还有 C、D。若误把 scan 每次固定加 1，就会走到对象内部，连哪些字节是指针都无从识别。</p>
 <p>旧对象首次被复制时留下转发信息。否则 C 也会复制一份 D，原先共享的对象被拆成两份，修改一份便不会影响另一份。这就是 Cheney 算法的关键。区间 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mi>s</mi><mi>c</mi><mi>a</mi><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[0,scan)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">sc</span><span class="mord mathnormal">an</span><span class="mclose">)</span></span></span></span> 已扫描，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mi>s</mi><mi>c</mi><mi>a</mi><mi>n</mi><mo separator="true">,</mo><mi>f</mi><mi>r</mi><mi>e</mi><mi>e</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[scan,free)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord mathnormal">sc</span><span class="mord mathnormal">an</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mord mathnormal">ree</span><span class="mclose">)</span></span></span></span> 是待扫描队列，无须另存队列节点。每一步 scan 越过一个完整对象，free 只因首次复制而前进。存活数据必须放得进新区，还要留出后续分配空间。若每个半区有 80 字节，本轮结束后只剩 16，下一次申请 24 并不会因为刚做过回收就一定成功。</p>
@@ -163,7 +163,7 @@
 <section id="s4" data-label="51.4 程序一边运行一边改图怎么办"><h2>51.4 程序一边运行一边改图怎么办</h2>
 <p><strong>分代。</strong> 只收年轻代时，若根先指向老对象 A，再由 A 指向刚创建的 B，跳过老区就会漏掉 B。写屏障在写入某些引用时记下可能包含跨代引用的对象或地址范围。把堆切成固定大小的卡片，写脏一个标记，下一轮便能少扫描许多无关区域。代价是平常写入多了一些工作。</p>
 <p><strong>增量。</strong> 将尚未发现的对象称为白色，已发现但未扫描的称为灰色，已扫完的称为黑色。假设 A 已黑，C 仍灰，D 仍白，而且 D 的唯一来路是 C。程序先让 A 指向 D，再删掉 C→D。追踪器将来扫 C 时就看不见 D 了。一种插入屏障会在黑对象获得指向白对象的边时把目标染灰。另一类按初始快照工作的算法则关心删除的旧边。两种方法要维护的条件不同，不能任意混用。</p>
-<p><button id="fig-74" class="plate" type="button" data-zoom aria-label="放大插图 · A 已扫描，C 尚未扫描。若把 D 的唯一引用从 C 移给 A，就要让追踪器知道这次变化"><img width="880" height="356" src="assets/images/51-barrier.svg" alt="A 已扫描，C 尚未扫描。若把 D 的唯一引用从 C 移给 A，就要让追踪器知道这次变化"><span><b>图 248</b>为何黑对象的新引用不能悄悄写入<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-74" class="plate" type="button" data-zoom aria-label="放大插图 · A 已扫描，C 尚未扫描。若把 D 的唯一引用从 C 移给 A，就要让追踪器知道这次变化"><img width="880" height="356" src="assets/images/51-barrier.svg" alt="A 已扫描，C 尚未扫描。若把 D 的唯一引用从 C 移给 A，就要让追踪器知道这次变化"><span><b>图 260</b>为何黑对象的新引用不能悄悄写入<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>Baker 式增量复制还可以在读引用时检查目标是否仍在旧区，必要时先转发再交给程序。缩短单次停顿的费用会分摊到普通访问上。移动对象还要求编译器在约定的安全点描述哪些栈槽和寄存器中有引用。若把一个恰与地址同值的普通整数也改写了，数值计算就会出错。如果漏掉真正的指针，它可能继续指向已废弃的空间。</p>
 <p>这也解释了为什么<a href="27.html">第 27 章的活跃变量分析</a>能派上用场，却无法单独解决回收。暂停时沿后续控制流去看，能发现某个值以后还要用。接下来得知道它的类型，再查<a href="45.html">第 45 章分配寄存器后的结果</a>，才知道要向哪个寄存器或栈槽询问根引用。追踪器从这些位置出发，继续找堆里间接连着的对象。</p>
 </section>

@@ -32,7 +32,7 @@ window.stepLab=(id,settings,trace,keep=0)=>{
       for(const [key,text,why] of choices){
         const b=document.createElement('button')
         b.type='button'
-        b.dataset.pick=key
+        b.dataset.response=key
         b.textContent=text
         b.onclick=()=>{
           if(key===answer)show(n+1,document.activeElement===b)
