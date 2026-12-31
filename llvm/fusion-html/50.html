@@ -73,7 +73,7 @@
 <p>这里沿用了<a href="22.html">第 22 章从基址加偏移找元素</a>的方法，只是换了两次基址。即使是同一个字节，也要先减去所在段的内存起点，得到段内偏移，再加上这个段的文件起点。要是只拿代码段练习，两列碰巧相同，很容易把这一步省错。</p>
 <p>现在看数据段的尾巴。前 <code>0x180</code> 字节来自文件，对应区间 <code>[0x403000,0x403180)</code>。整个段延伸到 <code>0x403300</code> 之前，因此 <code>[0x403180,0x403300)</code> 必须初始化为零，总共 <code>0x180</code> 即 384 字节。这样就能为未写明初值的静态数组提供空间。局部自动变量没有因此获得统一的零初值。</p>
 <p>把图中标记的两个窄条对齐来看。相对于各自段首，它们的位置一样。沿内存一行继续向右，超过文件提供的长度以后才进入补零区。</p>
-<p><button id="fig-71" class="plate" type="button" data-zoom aria-label="放大插图 · 文件中的数据段映射到虚拟内存，后半段由装载过程补零"><img width="880" height="442" src="assets/images/50-load.svg" alt="文件中的数据段映射到虚拟内存，后半段由装载过程补零"><span><b>图 225</b>从一个文件段映射到一段更长的内存<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-71" class="plate" type="button" data-zoom aria-label="放大插图 · 文件中的数据段映射到虚拟内存，后半段由装载过程补零"><img width="880" height="442" src="assets/images/50-load.svg" alt="文件中的数据段映射到虚拟内存，后半段由装载过程补零"><span><b>图 237</b>从一个文件段映射到一段更长的内存<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若页面大小为 <code>0x1000</code>，两个段的虚拟地址与文件偏移在各自页面中的偏移相符。系统通常按页建立映射，实际页内容可以等访问时才进入物理内存。段描述的是程序应看到的内容和权限，不能由表中长度推断启动时已把每个字节读到内存。</p>
 </section>
 <section id="s2" data-label="50.2 主程序挪了，哪些数要跟着改"><h2>50.2 主程序挪了，哪些数要跟着改</h2>
@@ -122,7 +122,7 @@
 <div class="walk" id="walk-50-3">
 <h3>第二次调用可以绕过谁</h3>
 <p>让同一条调用连续执行两次。按这里的延迟绑定约定，先从跳转入口查表，表项第一次会把人引向解析过程。沿线看谁改写了这格。</p>
-<p><button id="map-50-3" class="plate" type="button" data-zoom aria-label="放大插图 · 第二次调用可以绕过谁"><img width="760" height="404" src="assets/images/50-walk-3.svg" alt="第二次调用可以绕过谁"><span><b>图 226</b>第二次调用可以绕过谁<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-50-3" class="plate" type="button" data-zoom aria-label="放大插图 · 第二次调用可以绕过谁"><img width="760" height="404" src="assets/images/50-walk-3.svg" alt="第二次调用可以绕过谁"><span><b>图 238</b>第二次调用可以绕过谁<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="50-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-50-3">收起讲解</button></div><ol id="notes-50-3">
 <li><strong>第一次来到入口</strong>　求和函数在另一个模块里。第一次调用带着数组地址和长度 4，经过本模块的跳转入口去查表。</li>
 <li><strong>找到共享库里的定义</strong>　动态链接器找到相应的定义。把这个库自己的装载偏移加到库内地址上，得到实际的入口。</li>
@@ -143,7 +143,7 @@
 <div class="walk" id="walk-50-4">
 <h3>从程序入口追到两次返回</h3>
 <p>从操作系统交出控制权开始走。每抵达一个新位置，就问谁把什么交给了谁。尤其注意求和函数交出的 8 与系统最后收到的 0。</p>
-<p><button id="map-50-4" class="plate" type="button" data-zoom aria-label="放大插图 · 从程序入口追到两次返回"><img width="760" height="404" src="assets/images/50-walk-4.svg" alt="从程序入口追到两次返回"><span><b>图 227</b>从程序入口追到两次返回<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-50-4" class="plate" type="button" data-zoom aria-label="放大插图 · 从程序入口追到两次返回"><img width="760" height="404" src="assets/images/50-walk-4.svg" alt="从程序入口追到两次返回"><span><b>图 239</b>从程序入口追到两次返回<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="50-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-50-4">收起讲解</button></div><ol id="notes-50-4">
 <li><strong>准备进程</strong>　本例的可执行文件指定了解释器。系统安排初始状态，先让动态链接器接手准备工作。</li>
 <li><strong>抵达主程序入口</strong>　动态链接器找到共享对象，完成当前必需的修正。来到主程序入口后，还要由启动代码和运行时作准备。</li>

@@ -92,7 +92,7 @@ done:</code></pre></div>
 <div class="walk" id="walk-19-1">
 <h3>同样留下 3，究竟读了几次</h3>
 <p>让三次试验都从 sum 为 3 开始。先把手指放在第一次判断上，轮流代入下标 4、1 和 3。沿线往下走，每碰到一次数组读取就记一笔。</p>
-<p><button id="map-19-1" class="plate" type="button" data-zoom aria-label="放大插图 · 同样留下 3，究竟读了几次"><img width="760" height="404" src="assets/images/19-walk-1.svg" alt="同样留下 3，究竟读了几次"><span><b>图 119</b>同样留下 3，究竟读了几次<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-19-1" class="plate" type="button" data-zoom aria-label="放大插图 · 同样留下 3，究竟读了几次"><img width="760" height="404" src="assets/images/19-walk-1.svg" alt="同样留下 3，究竟读了几次"><span><b>图 131</b>同样留下 3，究竟读了几次<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="19-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-19-1">收起讲解</button></div><ol id="notes-19-1">
 <li><strong>先问下标</strong>　四项数组的合法下标从 0 到 3。此时手里只有下标和原来的和，第一道判断用不到数组里的数。</li>
 <li><strong>下标正好是 4</strong>　下标已经指向末项之后。左路直接结束，原来的和仍是 3，连判断正负用的那次读取也省掉了。</li>
@@ -110,13 +110,13 @@ done:</code></pre></div>
 <p>读这四行时，可以先把每行等号左边圈起来。带百分号的名字记录这一步得到的结果。下一行右边再次出现同名，就沿着名字回到它的来源。比如最后一行的 <code>%v</code> 来自第三行，第三行需要第二行的 <code>%p</code>。这样倒着读一遍，就知道若要判断正负，先得完成哪些工作。</p>
 <p>再看等号右边。<code>i32</code> 表示 32 位整数类型，<code>sext</code> 保留有符号数的含义，把它扩成 64 位。<code>sgt</code> 里的 s 要求把参与比较的位按有符号数解释。若读得 −2，比较结果是假。若把同一组位当作无符号数，它代表很大的正数，分支就会选错。<a href="18.html">第 18 章的类型检查</a>在这里决定了应当生成哪一种比较。</p>
 <p>把首址写作 4096，i=2。扩展后的数值仍为 2。第二行的 i32 提供步长，得到 4104 所指的位置。第三行才读出对应的 0。最后比较得到假。若把第二行的元素类型改为 i8，地址就变成 4098。后面的四字节读取不能再无条件声称对齐为 4，也不再对应原数组的第三个元素。</p>
-<p><button id="fig-27" class="plate" type="button" data-zoom aria-label="放大插图 · 相同地址先后读到 0 和 7，数组基址和下标完全没有变"><img width="880" height="368" src="assets/images/19-address.svg" alt="相同地址先后读到 0 和 7，数组基址和下标完全没有变"><span><b>图 120</b>地址和一次读取有不同的含义<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-27" class="plate" type="button" data-zoom aria-label="放大插图 · 相同地址先后读到 0 和 7，数组基址和下标完全没有变"><img width="880" height="368" src="assets/images/19-address.svg" alt="相同地址先后读到 0 和 7，数组基址和下标完全没有变"><span><b>图 132</b>地址和一次读取有不同的含义<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>把地址和读取分开，编译器可以复用一个地址，即使它无法证明两个时刻从该地址读到的数相同。把所有信息塞在一个“求下标表达式的值”节点里，做这种区分便需要反复拆开节点。</p>
 <p>以后可以分两次检查一项优化。先照<a href="25.html">第 25 章的控制流图</a>找一条能跳过首次读取却用到第二个结果的路。找不到这样的路，再照<a href="38.html">第 38 章的别名分析</a>检查两次读取之间的每一次写。即使写入用的是另一个名字，也可能落在刚才的 4104。</p>
 <div class="walk" id="walk-19-2">
 <h3>哪一行才真正读到零</h3>
 <p>把四条 LLVM 指令拆开看。每得到一个新名字，先说清它装的是下标、地址、整数还是真假。沿数组上方的地址找一遍，再看看哪条指令需要读内存。</p>
-<p><button id="map-19-2" class="plate" type="button" data-zoom aria-label="放大插图 · 哪一行才真正读到零"><img width="760" height="404" src="assets/images/19-walk-2.svg" alt="哪一行才真正读到零"><span><b>图 121</b>哪一行才真正读到零<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-19-2" class="plate" type="button" data-zoom aria-label="放大插图 · 哪一行才真正读到零"><img width="760" height="404" src="assets/images/19-walk-2.svg" alt="哪一行才真正读到零"><span><b>图 133</b>哪一行才真正读到零<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="19-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-19-2">收起讲解</button></div><ol id="notes-19-2">
 <li><strong>扩展下标</strong>　扩展把下标放进更宽的整数类型，正数 2 的大小没有变。到这里还不知道 a[2] 存着什么。</li>
 <li><strong>换成字节数</strong>　这里每个整数占四字节。要越过两个整数，必须向后走八个字节，不能只把地址加上二。</li>

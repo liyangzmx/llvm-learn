@@ -99,7 +99,7 @@
 </tbody>
 </table></div>
 <p>用手指盖住右半边，试着补出出队后的队列。左端带底色的方格是本次处理的块。</p>
-<p><button id="fig-41" class="plate" type="button" data-zoom aria-label="放大插图 · H、L、X 首次依次出队。L 把 H 重新排队，X 发现 H 已在队内。H、L、H 再出队一次便求得稳定解。"><img width="880" height="528" src="assets/images/29-queue.svg" alt="H、L、X 首次依次出队。L 把 H 重新排队，X 发现 H 已在队内。H、L、H 再出队一次便求得稳定解。"><span><b>图 153</b>工作表如何避免重复排队<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-41" class="plate" type="button" data-zoom aria-label="放大插图 · H、L、X 首次依次出队。L 把 H 重新排队，X 发现 H 已在队内。H、L、H 再出队一次便求得稳定解。"><img width="880" height="528" src="assets/images/29-queue.svg" alt="H、L、X 首次依次出队。L 把 H 重新排队，X 发现 H 已在队内。H、L、H 再出队一次便求得稳定解。"><span><b>图 165</b>工作表如何避免重复排队<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <h3>H 没收到第二张纸条，会不会漏掉 s</h3>
 <p>单看第三次出队前后的变化。此时 H 已经排在 X 后面。H 上一次求值时，出口还没收到来自任何后继的需求，自己只报告了 i、n。现在把已知入口表抄一遍。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -149,7 +149,7 @@
 <div class="walk" id="walk-29-3">
 <h3>返回语句改了，旧的 s 怎么还在</h3>
 <p>把唯一读取 s 的地方换成返回常数零。先保留旧表，顺着需求传回的方向重算。再清空这一位从头开始，对照两次停下来的结果，追查究竟谁还需要 s。</p>
-<p><button id="map-29-3" class="plate" type="button" data-zoom aria-label="放大插图 · 返回语句改了，旧的 s 怎么还在"><img width="760" height="404" src="assets/images/29-walk-3.svg" alt="返回语句改了，旧的 s 怎么还在"><span><b>图 154</b>返回语句改了，旧的 s 怎么还在<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-29-3" class="plate" type="button" data-zoom aria-label="放大插图 · 返回语句改了，旧的 s 怎么还在"><img width="760" height="404" src="assets/images/29-walk-3.svg" alt="返回语句改了，旧的 s 怎么还在"><span><b>图 166</b>返回语句改了，旧的 s 怎么还在<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="29-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-29-3">收起讲解</button></div><ol id="notes-29-3">
 <li><strong>题目改变前</strong>　只追踪 s 这一位。原先 X 要读 s，H 可以去 X，L 又能回到 H，所以三个入口都必须留着它。</li>
 <li><strong>先重算 X</strong>　把返回语句改成常数零，X 当地不再需要 s。这时先只更新 X，另外两个块里还有上次计算的结果。</li>
@@ -167,7 +167,7 @@
 <p>两条路分别赋 <code>(x,y)=(2,3)</code> 和 <code>(3,2)</code>，汇合之后计算 <code>z=x+y</code>。若分别计算再合并，z 总为 5。若先对 x、y 各自做常量合并，二者均已无法保证是某个确定常量，再做加法也得不到 5。</p>
 <p>把两份配对写在两张纸上，一张写 2、3，另一张写 3、2。沿中线剪开，左半张收成一叠，右半张收成另一叠。从两叠里各抽一张，居然可以拼出 2、2，或是 3、3。前者加起来是 4，后者是 6，原程序都做不到。即使把每个变量的两个可能值记得分毫不差，只要不记录来自哪一对，便无法排除这些额外组合。</p>
 <p>两边的输入完全相同。试着在右图的中间一行恢复两条路径的配对，看看是哪一步让这件事变得不可能。</p>
-<p><button id="fig-42" class="plate" type="button" data-zoom aria-label="放大插图 · 两条路径上的有序对分别是 2、3 和 3、2。先分别求和都能得到 5，先逐变量汇合却会丢失常量和。"><img width="880" height="470" src="assets/images/29-pathloss.svg" alt="两条路径上的有序对分别是 2、3 和 3、2。先分别求和都能得到 5，先逐变量汇合却会丢失常量和。"><span><b>图 155</b>提前汇合会丢失 x 和 y 的关联<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-42" class="plate" type="button" data-zoom aria-label="放大插图 · 两条路径上的有序对分别是 2、3 和 3、2。先分别求和都能得到 5，先逐变量汇合却会丢失常量和。"><img width="880" height="470" src="assets/images/29-pathloss.svg" alt="两条路径上的有序对分别是 2、3 和 3、2。先分别求和都能得到 5，先逐变量汇合却会丢失常量和。"><span><b>图 167</b>提前汇合会丢失 x 和 y 的关联<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>记汇合为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>⊔</mo></mrow><annotation encoding="application/x-tex">\sqcup</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5556em;"></span><span class="mord">⊔</span></span></span></span>，传递为 f。逐路径传播后汇合称为 MOP。先在节点汇合再迭代到指定极值解称为 MFP。单调性只允许我们推得</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>⊔</mo><mi>f</mi><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo><mo>⊑</mo><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo>⊔</mo><mi>b</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">f(a)\sqcup f(b)\sqsubseteq f(a\sqcup b).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊔</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊑</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊔</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
 <p>理由是 a 和 b 都不大于它们的上确界，因此右边是左边两个项的一个共同上界。若 f 对汇合满足分配律，上式为等号。在有限格、只考虑入口可达块、正确处理边界的经典框架里，可以把每次传递向路径内部展开，有限轮覆盖有限长度的路径，稳定后便得到所有路径的合并。即使两者相等，静态路径仍可能不可执行。</p>
@@ -232,7 +232,7 @@ f_{AC}(S)=\{2,5\}\cup(S\setminus (X\cup Y)).</annotation></semantics></math></sp
 <div class="walk" id="walk-29-5">
 <h3>把一片菱形区域压成一条规则</h3>
 <p>把写 x 的编号一、二、三和写 y 的编号四、五分开。带着一和四进入区域，每当某个变量被重新写入，只替换它自己的旧编号。最后再用少一项的输入验证。</p>
-<p><button id="map-29-5" class="plate" type="button" data-zoom aria-label="放大插图 · 把一片菱形区域压成一条规则"><img width="760" height="404" src="assets/images/29-walk-5.svg" alt="把一片菱形区域压成一条规则"><span><b>图 156</b>把一片菱形区域压成一条规则<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-29-5" class="plate" type="button" data-zoom aria-label="放大插图 · 把一片菱形区域压成一条规则"><img width="760" height="404" src="assets/images/29-walk-5.svg" alt="把一片菱形区域压成一条规则"><span><b>图 168</b>把一片菱形区域压成一条规则<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="29-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-29-5">收起讲解</button></div><ol id="notes-29-5">
 <li><strong>进入区域</strong>　把一和四分别当作先前给 x 和 y 写值的位置。每处理一次赋值，先看写的是谁，再决定去掉哪一个编号。</li>
 <li><strong>经过共同的 A</strong>　无论选哪一条路都要先过 A。所以原来的编号一从这里消失，编号四仍能跟着两条路走。</li>

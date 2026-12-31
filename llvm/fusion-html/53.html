@@ -54,13 +54,13 @@ f(5)</code></pre></div>
 }</code></pre></div>
 <p>让 <code>Closure f = make(3, 4);</code>，调用 <code>apply1(f, 5)</code>。入口读出 e.x=4、e.k=3，计算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>×</mo><mn>5</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>23</mn></mrow><annotation encoding="application/x-tex">4\times5+3=23</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">23</span></span></span></span>。内层不再依赖某次外层调用尚未返回，这个过程叫闭包变换。若 k 编译时固定为 3，常量传播可以把 3 直接写进代码，环境只剩 x。若 f 的去向也明确，内联可能把环境本身消掉。</p>
 <p>请把 C 版本的两个实参按位置念一遍。教学语法中的 make 只接收 x，k 是从外面找到的。改写时顺手把外层所需的 k 也变成显式形参，所以 C 里先传 3，再传 4。构造环境时却按结构体声明顺序先写 x 再写 k。若不看字段顺序，直接把实参照搬成 <code>{3,4}</code>，求出的就会是 3 乘 5 再加 4，结果 19。数的类型全对，来源却错了。</p>
-<p><button id="fig-76" class="plate" type="button" data-zoom aria-label="放大插图 · 同一段乘加代码配上两个不同环境，计算出 23 和 38"><img width="880" height="380" src="assets/images/53-env.svg" alt="同一段乘加代码配上两个不同环境，计算出 23 和 38"><span><b>图 236</b>代码共享与环境分离<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-76" class="plate" type="button" data-zoom aria-label="放大插图 · 同一段乘加代码配上两个不同环境，计算出 23 和 38"><img width="880" height="380" src="assets/images/53-env.svg" alt="同一段乘加代码配上两个不同环境，计算出 23 和 38"><span><b>图 248</b>代码共享与环境分离<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>图中的 g 由 make(3,7) 产生。尝试只更换环境，保留同一个入口和实参 5，便能复算出另一个结果 38。</p>
 <p>捕获一个不可变的指针不保证目标对象也不可变。后面的代码仍可能经其他别名改写对象。因此不可变绑定使替换变量更简单，但消除重复读取还需要第 38 章的内存分析。</p>
 <div class="walk" id="walk-53-1">
 <h3>函数体搬出去，哪些名字要一起带走</h3>
 <p>把乘加表达式中的三个名字分别圈出。每离开一层函数，就拿掉这一层自己能提供的参数。跟着剩余名单，可以找出调用时还要去哪儿取数。</p>
-<p><button id="map-53-1" class="plate" type="button" data-zoom aria-label="放大插图 · 函数体搬出去，哪些名字要一起带走"><img width="760" height="404" src="assets/images/53-walk-1.svg" alt="函数体搬出去，哪些名字要一起带走"><span><b>图 237</b>函数体搬出去，哪些名字要一起带走<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-53-1" class="plate" type="button" data-zoom aria-label="放大插图 · 函数体搬出去，哪些名字要一起带走"><img width="760" height="404" src="assets/images/53-walk-1.svg" alt="函数体搬出去，哪些名字要一起带走"><span><b>图 249</b>函数体搬出去，哪些名字要一起带走<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="53-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-53-1">收起讲解</button></div><ol id="notes-53-1">
 <li><strong>圈出所有用到的名字</strong>　先只读最内层的乘加，列出用到的三个名字。暂时不问它们在什么时刻才会得到具体数值。</li>
 <li><strong>越过内层参数 y</strong>　调用内层函数时会有人提供 y。它不需要提前放入环境。另两个名字得从外层找到并带进来。</li>
@@ -111,7 +111,7 @@ loop(n,acc) = if n == 0 then acc else loop(n-1,acc+n)</code></pre></div>
 <div class="walk" id="walk-53-2">
 <h3>三次待办加法能否提前做完</h3>
 <p>把 tri 和带累计值的 loop 摆在一起。左边记下还欠哪几次加法，右边每向下一层就把旧 n 加入 acc。两边都从 3 出发。</p>
-<p><button id="map-53-2" class="plate" type="button" data-zoom aria-label="放大插图 · 三次待办加法能否提前做完"><img width="760" height="404" src="assets/images/53-walk-2.svg" alt="三次待办加法能否提前做完"><span><b>图 238</b>三次待办加法能否提前做完<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-53-2" class="plate" type="button" data-zoom aria-label="放大插图 · 三次待办加法能否提前做完"><img width="760" height="404" src="assets/images/53-walk-2.svg" alt="三次待办加法能否提前做完"><span><b>图 250</b>三次待办加法能否提前做完<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="53-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-53-2">收起讲解</button></div><ol id="notes-53-2">
 <li><strong>输入相同</strong>　两种写法都要得到前三个整数的和。左边等递归结果再加，右边一开始就带着累计值零。</li>
 <li><strong>拿走第一个 3</strong>　左边留下加 3 的任务，去求更小的问题。右边已经把 3 加进累计值，之后只用交还结果。</li>
@@ -153,7 +153,7 @@ loop(n,acc) = if n == 0 then acc else loop(n-1,acc+n)</code></pre></div>
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-77" class="plate" type="button" data-zoom aria-label="放大插图 · 从第一次访问到第二次复用，只有一次请求进入 expensive"><img width="880" height="416" src="assets/images/53-lazy.svg" alt="从第一次访问到第二次复用，只有一次请求进入 expensive"><span><b>图 239</b>按需计算的求值与复用<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-77" class="plate" type="button" data-zoom aria-label="放大插图 · 从第一次访问到第二次复用，只有一次请求进入 expensive"><img width="880" height="416" src="assets/images/53-lazy.svg" alt="从第一次访问到第二次复用，只有一次请求进入 expensive"><span><b>图 251</b>按需计算的求值与复用<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若换成 <code>first(x)=1</code> 且实参永远不返回，按值会等待，按名和按需能立刻交出 1。因此求值顺序影响程序能否终止。插入可观察副作用时，执行次数也会变。即使没有副作用，延迟单元还可能让庞大的环境一直可达。分析性能时，时间、分配次数和峰值驻留空间都要算。</p>
 <p>即使<a href="35.html">第 35 章的公共子表达式消除</a>能证明重复求值可合并，仍要另问第一次求值能否推迟。把结果放在一个共享单元里，还会延长其中引用的存活时间。按<a href="51.html">第 51 章从根追踪</a>的办法，读到结果并替换延迟内容后，原环境才有机会失去这条来路。</p>
 </section>

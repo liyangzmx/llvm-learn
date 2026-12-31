@@ -81,7 +81,7 @@
 </table></div>
 <p>以数组 <code>{3, -2, 0, 5}</code> 为例。第二个元素从 4100 开始，四字节依次是 <code>fe ff ff ff</code>。<code>LD32</code> 读出寄存器值 <code>0x00000000fffffffe</code>。若随手换成有符号 64 位比较，得到的是正数 4294967294。原 C 表达式 <code>a[i] &gt; 0</code> 却为假。这里有两条正确路线，比较时只看低 32 位，或者先符号扩展再做 64 位比较。<strong>位宽与解释方法必须成对追踪。</strong></p>
 <p>读图时先用每格 4 字节的尺度找到第二个元素，再沿虚线放大到每格 1 字节。地址 4100 在两层都指向同一个字节。</p>
-<p><button id="fig-57" class="plate" type="button" data-zoom aria-label="放大插图 · 从基址和下标定位第二个整数，再将其展开为小端存放的四字节"><img width="880" height="496" src="assets/images/40-address.svg" alt="从基址和下标定位第二个整数，再将其展开为小端存放的四字节"><span><b>图 191</b>四字节整数的地址和位型<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-57" class="plate" type="button" data-zoom aria-label="放大插图 · 从基址和下标定位第二个整数，再将其展开为小端存放的四字节"><img width="880" height="496" src="assets/images/40-address.svg" alt="从基址和下标定位第二个整数，再将其展开为小端存放的四字节"><span><b>图 203</b>四字节整数的地址和位型<i data-i="expand" aria-hidden="true"></i></span></button></p>
 </section>
 <section id="s2" data-label="40.2 把一个循环翻译到底"><h2>40.2 把一个循环翻译到底</h2>
 <p>先假定临时量都能找到寄存器。a 是地址，n 已检查非负并零扩展至 64 位。i 也用 64 位，便于直接寻址。<code>BGEU64</code> 做无符号大于等于比较。<code>MOV</code> 搬运位型，<code>J</code> 无条件跳转。以下是教学汇编。</p>
@@ -243,7 +243,7 @@ done:   MOV    R0,s
 <div class="walk" id="walk-40-3">
 <h3>寄存器改写后，去哪里找旧值</h3>
 <p>把寄存器和内存想成两排格子。每写一个新名字，先看看被它盖住的旧名字在别处还有没有副本。最后再找一次 z，看看出口要求满足了没有。</p>
-<p><button id="map-40-3" class="plate" type="button" data-zoom aria-label="放大插图 · 寄存器改写后，去哪里找旧值"><img width="760" height="404" src="assets/images/40-walk-3.svg" alt="寄存器改写后，去哪里找旧值"><span><b>图 192</b>寄存器改写后，去哪里找旧值<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-40-3" class="plate" type="button" data-zoom aria-label="放大插图 · 寄存器改写后，去哪里找旧值"><img width="760" height="404" src="assets/images/40-walk-3.svg" alt="寄存器改写后，去哪里找旧值"><span><b>图 204</b>寄存器改写后，去哪里找旧值<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="40-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-40-3">收起讲解</button></div><ol id="notes-40-3">
 <li><strong>先装入两个加数</strong>　加载只是抄一份。读完以后，内存中的 x 和 y 都还在，寄存器里也各有一份。</li>
 <li><strong>先读两个旧值</strong>　两只寄存器都要读，但结果只写 R0。想再找 x，就得回到没有被改动的内存里。</li>
@@ -258,7 +258,7 @@ done:   MOV    R0,s
 <div class="walk" id="walk-40-4">
 <h3>一条加载能省几条指令</h3>
 <p>只圈出每一轮里找到地址、读取元素的部分。先跟着下标 3 算出 4108，再把相同的三步折进带比例索引的加载。别把别的循环指令也算进来。</p>
-<p><button id="map-40-4" class="plate" type="button" data-zoom aria-label="放大插图 · 一条加载能省几条指令"><img width="760" height="404" src="assets/images/40-walk-4.svg" alt="一条加载能省几条指令"><span><b>图 193</b>一条加载能省几条指令<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-40-4" class="plate" type="button" data-zoom aria-label="放大插图 · 一条加载能省几条指令"><img width="760" height="404" src="assets/images/40-walk-4.svg" alt="一条加载能省几条指令"><span><b>图 205</b>一条加载能省几条指令<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="40-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-40-4">收起讲解</button></div><ol id="notes-40-4">
 <li><strong>把下标换成字节</strong>　数组从零编号，下标 3 前面恰有三个整数，每个四字节。先算要越过的字节数。</li>
 <li><strong>形成地址再取数</strong>　将字节偏移加到首地址，再读出 5。加上刚才的左移，这台教学机器共发出三条指令。</li>
