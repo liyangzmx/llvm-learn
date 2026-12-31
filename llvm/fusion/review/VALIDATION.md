@@ -102,3 +102,18 @@ python3 scripts/check_book.py "$work/book.json"
 node scripts/render_math.cjs "$work/book.json" --mathjax
 python3 scripts/check_github_math.py "$work/book.json" --ref "$(git rev-parse HEAD)"
 ```
+
+## 六、2026 年 12 月 31 日逐步图解复核
+
+以 `1c298dd` 为扩写前的基线。去掉新增图解和第 31 章关于绕过循环的补充段落后，59 章原文逐字一致。原有 87 幅 SVG、20 个互动演示的案例文件和 LLVM 实验文件都保留。前面各节的页数与插图数记录的是 12 月 30 日版本。
+
+| 检查 | 结果 |
+|---|---|
+| 正文与插图 | 59 章各至少增加两幅图解。第 6 至 8 章合计新增 22 幅、104 步。全书新增 134 幅、617 步。正文现有 220 幅 SVG，实验另有 1 幅。用 Markdown-it 核对 134 幅新增图的替代文字，与图名一致 |
+| 自动机构造 | [第 8 章图解数据](../scripts/visuals/automata.cjs)从 11 个点的边表计算闭包、五个可达子集和每轮分组。枚举字母表 a、b 上长度 0 到 8 的全部 511 个串，接受结果与检查末尾 abb 一致。有限枚举只能检查这些输入 |
+| 静态图与打印 | Chrome 检查 221 幅图、5,884 个文字节点，未报告文字相撞或越界。两版图册都能一次打印为 221 页 A4 横向 PDF。纸面版逐页核对图号，筛选第 57 章灰度打印为 4 页。未做实体打印 |
+| 放映与正文 | [逐帧检查](../scripts/visuals/check.cjs)覆盖横竖版共 1,234 帧，检查字号、文字边界和重叠。另用 [HTML 检查脚本](../../fusion-html/tools/test.cjs)核对 66 个页面、2,914 页放映、617 步图解与原有 70 个案例的 621 步 |
+| 屏幕适配 | [Chrome 测试](../../fusion-html/tools/responsive.cjs)覆盖 15 种窗口，含触屏滑动、放大、换向时保留步数和同章放映链接切换。另在 WebKit 26.0 抽取 10 种视口，检查 66 页、20 个原有演示入口及 14 个新图解入口。均为模拟视口，未在手机或平板真机上验收 |
+| 公式 | 本地 KaTeX、MathJax 均通过 1,058 段。HTML 版 994 段，不含校勘记录。此次未重新逐条比对远端的 GitHub 渲染结果 |
+
+修改图解时，先编辑 [图解数据和绘图函数](../scripts/visuals/)，在 `llvm/fusion` 下运行 `node scripts/visuals/generate.cjs`、`python3 scripts/catalog.py`。再按[交互版说明](../../fusion-html/README.md)生成页面和复跑测试。图册检查会在内存中打印整册，用来发现逐图测试看不到的打印失败。

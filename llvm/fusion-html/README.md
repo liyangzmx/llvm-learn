@@ -3,9 +3,22 @@
 把 `llvm/fusion-html/` 整个目录保存在本地，用浏览器打开 [index.html](index.html)。正文、公式、插图、搜索和放映均可离线使用。GitHub 的代码查看页显示 HTML 源文件。原书、校勘依据与外部参考链接需要联网。
 
 - [全书目录](index.html#contents)收录 10 篇 59 章。每一章都有独立页面、当章目录、字号选择、练习解答和逐页放映。首页会在浏览器允许本地存储时记住最近一章。
-- [互动演示](demos.html)提供 20 个演示、70 个案例，共 621 步。[图册](figures.html)收录全书可放大的插图。点击图名可回到对应段落。
-- [逐步图解](demos.html#walks)按篇列出新增的建图与推演过程。点每张新图下方的「一步步看」逐步放映，或选「展开讲解」对照完整过程。章首的「逐页放映」也会带你走完这些步骤。
+- [互动演示](demos.html)提供 20 个演示、70 个案例，共 621 步。[图册](figures.html)收录全书 221 幅可放大的插图。点击图名可回到对应段落。
+- [逐步图解](demos.html#walks)按篇列出 59 章新增的 134 幅图解，共 617 步。点每张新图下方的「一步步看」逐步放映，或选「展开讲解」对照完整过程。章首的「逐页放映」也会带你走完这些步骤。
 - [学习路线](guide.html)、[术语](glossary.html)、[记号](symbols.html)和 [LLVM 实验](lab.html)各有独立页面。按 `/` 搜索章号、术语或正文片段。
+
+## 用同一个式子从树走到 DFA
+
+把 `(a|b)*abb` 写在纸上。每次前进之前，先猜下一步会添哪一条边。用浏览器打开本地文件时，可以直接点下面的链接进入放映。
+
+| 先自己试一试 | 从这里开始 |
+|---|---|
+| 星号可以让哪些字母重复 | [把式子拆成树](06.html#play-06-2) |
+| 输入 aabb 时，哪条路径能走到底 | [按字符排开 NFA 的分支](07.html#play-07-3) |
+| 如何从空串直接走到固定尾串的入口 | [把树接成 11 个点](08.html#play-08-1-nfa) |
+| 只读一个 a，为什么能亮起七个点 | [区分字符边和空边](08.html#play-08-1-closure) |
+| 哪一个新集合值得单独添一行 | [填五行表](08.html#play-08-1-table) → [按行画出 DFA](08.html#play-08-1-dfa) |
+| 哪两个状态从此再也分不出来 | [把五个状态合成四个](08.html#play-08-1-min) |
 
 ## 先试一次寄存器分配
 
@@ -60,6 +73,12 @@ npm ci --prefix tools --ignore-scripts
 npm run --prefix tools build
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm test --prefix tools
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node tools/responsive.cjs
+```
+
+将上面安装的测试依赖用于图解检查时，可在本目录执行下列命令。
+
+```sh
+NODE_PATH="$PWD/tools/node_modules" CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node ../fusion/scripts/visuals/check.cjs
 ```
 
 浏览器测试覆盖 66 个页面、链接与锚点、59 章的公式和练习、演示进退及案例切换、搜索、全屏和窄屏布局。HTML 中的 994 段公式覆盖正文、辅助阅读页与实验。Markdown 校验总数还包括校勘文档。排版由 KaTeX 在构建时完成，字体与 [KaTeX 许可](assets/katex/LICENSE.txt) 随页面保存在本地。
