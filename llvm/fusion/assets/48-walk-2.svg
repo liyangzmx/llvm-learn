@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v48-2p-title v48-2p-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v48-2p-title">两段相同的结尾可以省多少空间</title>
+<desc id="v48-2p-desc">数出两段尾部，2 × 4 × 4 = 32 字节。只保留一段，4 × 4 = 16 字节。接回冷路径，16 + 4 = 20 字节。扣掉新开销，32 − 20 = 12 字节。</desc>
+<defs><marker id="v48-2p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v48-2p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="720">两段相同的结尾可以省多少空间</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="640">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="200" y="22" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="540">合并前 · 每格四字节</text>
+<text x="50" y="60" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">H 后</text>
+<rect x="93" y="42.5" width="66.75" height="35" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="126.375" y="60" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">甲</text>
+<rect x="163.75" y="42.5" width="66.75" height="35" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="197.125" y="60" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">乙</text>
+<rect x="234.5" y="42.5" width="66.75" height="35" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="267.875" y="60" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">丙</text>
+<rect x="305.25" y="42.5" width="66.75" height="35" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="338.625" y="60" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">丁</text>
+<text x="50" y="107" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">C 后</text>
+<rect x="93" y="89.5" width="66.75" height="35" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="126.375" y="107" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">甲</text>
+<rect x="163.75" y="89.5" width="66.75" height="35" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="197.125" y="107" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">乙</text>
+<rect x="234.5" y="89.5" width="66.75" height="35" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="267.875" y="107" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">丙</text>
+<rect x="305.25" y="89.5" width="66.75" height="35" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="338.625" y="107" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">丁</text>
+<path d="M12 145L388 145" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<rect x="14" y="174" width="78" height="38" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="53" y="193" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">H</text>
+<path d="M94 193L121 193" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v48-2p-1)"/>
+<rect x="124" y="175" width="61.75" height="36" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="154.875" y="193" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">甲</text>
+<rect x="189.75" y="175" width="61.75" height="36" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="220.625" y="193" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">乙</text>
+<rect x="255.5" y="175" width="61.75" height="36" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="286.375" y="193" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">丙</text>
+<rect x="321.25" y="175" width="61.75" height="36" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="352.125" y="193" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">丁</text>
+<rect x="14" y="235" width="78" height="38" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="53" y="254" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="570">C</text>
+<path d="M94 254L121 254" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v48-2p-0)"/>
+<rect x="123.5" y="236" width="63" height="36" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="155" y="254" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="720">跳转</text>
+<path d="M155 234L155 214" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v48-2p-1)"/>
+<text x="200" y="313" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="middle" font-weight="540">现在共五格，净省三格</text>
+</g>
+<path d="M466 107v234" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="107" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="107" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">1</text>
+<text x="495" y="96" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">数出两段尾部</text>
+<text x="495" y="118" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">2 × 4 × 4 = 32 字节</text>
+<circle cx="466" cy="185" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="185" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">2</text>
+<text x="495" y="174" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">只保留一段</text>
+<text x="495" y="196" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">4 × 4 = 16 字节</text>
+<circle cx="466" cy="263" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="263" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">3</text>
+<text x="495" y="252" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">接回冷路径</text>
+<text x="495" y="274" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">16 + 4 = 20 字节</text>
+<rect x="443" y="304" width="303" height="74" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="341" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="341" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="700">4</text>
+<text x="495" y="330" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="600">扣掉新开销</text>
+<text x="495" y="352" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="710">32 − 20 = 12 字节</text>
+</svg>

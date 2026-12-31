@@ -10,6 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
+<script defer src="assets/draw.js"></script>
 <script defer src="assets/demos/40.js"></script>
 </head>
 <body>
@@ -26,7 +27,7 @@
     <div class="chapter-head"><a href="index.html#p7"><i data-i="back" aria-hidden="true"></i>第七篇　从中间表示到机器指令</a>
     <h1><span>第 40 章</span>目标机器、指令集与代码生成</h1>
     <p>位宽与寻址约束怎样影响机器指令？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-
+    <script id="walk-data" type="application/json">[{"id":"40-3","title":"寄存器改写后，去哪里找旧值","steps":[["先装入两个加数","R0 = x，R1 = y","加载只是抄一份。读完以后，内存中的 x 和 y 都还在，寄存器里也各有一份。"],["先读两个旧值","u = x + y","两只寄存器都要读，但结果只写 R0。想再找 x，就得回到没有被改动的内存里。"],["再借一次 R0","z = u + y","第二次加法读完就不再需要 u。它的最后一份副本可以消失，新结果 z 却还没有写回。"],["让出口也能看见","内存和 R0 都有 z","把 R0 的内容写进 z 的内存位置。现在两处都是新值，以后再借用 R0 也不会丢掉结果。"]],"frames":[[["text",200,20,"内存中的副本",17,"muted"],["box",79.33333333333334,63,116.66666666666667,42,"x",false,16],["box",200,63,116.66666666666667,42,"y",false,16],["box",320.6666666666667,63,116.66666666666667,42,"旧 z",false,16],["arrow",79,86,126,174,true],["arrow",200,86,268,174,true],["box",125,204,120,50,"R0   x",false,18],["box",275,204,120,50,"R1   y",true,18],["text",200,257,"寄存器中的副本",17,"muted"],["line",12,281,388,281,false,true],["text",200,313,"x、y 各有两份",16,"teal"]],[["text",200,20,"内存中的副本",17,"muted"],["box",79.33333333333334,63,116.66666666666667,42,"x",false,16],["box",200,63,116.66666666666667,42,"y",false,16],["box",320.6666666666667,63,116.66666666666667,42,"旧 z",false,16],["box",200,125,212,40,"旧 R0 里的 x 加 y",true,16],["arrow",271,174,239,146],["arrow",158,146,125,174,true],["box",125,204,120,50,"R0   u",true,18],["box",275,204,120,50,"R1   y",false,18],["text",200,257,"寄存器中的副本",17,"muted"],["line",12,281,388,281,false,true],["text",200,313,"u 只在 R0 中",16,"teal"]],[["text",200,20,"内存中的副本",17,"muted"],["box",79.33333333333334,63,116.66666666666667,42,"x",false,16],["box",200,63,116.66666666666667,42,"y",false,16],["box",320.6666666666667,63,116.66666666666667,42,"旧 z",false,16],["box",200,125,212,40,"旧 R0 里的 u 加 y",true,16],["arrow",271,174,239,146],["arrow",158,146,125,174,true],["box",125,204,120,50,"R0   z",true,18],["box",275,204,120,50,"R1   y",false,18],["text",200,257,"寄存器中的副本",17,"muted"],["line",12,281,388,281,false,true],["text",200,313,"z 的新值只在 R0 中",16,"teal"]],[["text",200,20,"内存中的副本",17,"muted"],["box",79.33333333333334,63,116.66666666666667,42,"x",false,16],["box",200,63,116.66666666666667,42,"y",false,16],["box",320.6666666666667,63,116.66666666666667,42,"新 z",true,16],["arrow",130,174,317,86,true],["box",125,204,120,50,"R0   z",true,18],["box",275,204,120,50,"R1   y",false,18],["text",200,257,"寄存器中的副本",17,"muted"],["line",12,281,388,281,false,true],["text",200,313,"z 的新值已写回内存",16,"teal"]]]},{"id":"40-4","title":"一条加载能省几条指令","steps":[["把下标换成字节","3 × 4 = 12","数组从零编号，下标 3 前面恰有三个整数，每个四字节。先算要越过的字节数。"],["形成地址再取数","4096 + 12 = 4108","将字节偏移加到首地址，再读出 5。加上刚才的左移，这台教学机器共发出三条指令。"],["让加载代算地址","每轮少 3 − 1 = 2 条","允许带比例索引时，基址和下标可以直接交给加载。中间的偏移和地址不用各占一条指令了。"],["数完四次循环","12 − 4 = 8 条","四个元素都要读，连负数也一样。省的是动态执行的指令数，机器实际快多少还要看硬件。"]],"frames":[[["text",200,20,"普通寻址 · 下标 3",17,"muted"],["box",63,77,104,62,"左移两位\n12",true],["text",200,313,"偏移量还不是地址",16,"teal"]],[["text",200,20,"普通寻址 · 下标 3",17,"muted"],["box",63,77,104,62,"左移两位\n12",false],["box",200,77,104,62,"加上基址\n4108",true],["arrow",118,77,145,77,true],["box",337,77,104,62,"读四字节\n5",true],["arrow",255,77,282,77,true],["text",200,313,"每轮三条，取得一个数",16,"teal"]],[["text",200,20,"普通寻址 · 下标 3",17,"muted"],["box",63,77,104,62,"左移两位\n12",false],["box",200,77,104,62,"加上基址\n4108",false],["arrow",118,77,145,77,false],["box",337,77,104,62,"读四字节\n5",false],["arrow",255,77,282,77,false],["text",200,140,"带比例索引的加载",17,"muted"],["box",200,185,337,46,"读 [4096 + 3 × 4]，得到 5",true,17],["text",200,313,"每轮一条，仍取得同一个数",16,"teal"]],[["text",200,20,"普通寻址 · 下标 3",17,"muted"],["box",63,77,104,62,"左移两位\n12",false],["box",200,77,104,62,"加上基址\n4108",false],["arrow",118,77,145,77,false],["box",337,77,104,62,"读四字节\n5",false],["arrow",255,77,282,77,false],["text",200,140,"带比例索引的加载",17,"muted"],["box",200,185,337,46,"读 [4096 + 3 × 4]，得到 5",false,17],["text",44,235,"轮次",16,"muted"],["text",122,235,"1",16,"muted"],["text",200,235,"2",16,"muted"],["text",278,235,"3",16,"muted"],["text",356,235,"4",16,"muted"],["text",44,268,"省下",16,"muted"],["box",121.875,268,73.75,32,"2 条",true,16],["box",199.625,268,73.75,32,"2 条",true,16],["box",277.375,268,73.75,32,"2 条",true,16],["box",355.125,268,73.75,32,"2 条",true,16],["text",200,313,"四轮合计少执行八条",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-40-3"><i data-i="list" aria-hidden="true"></i>寄存器改写后，去哪里找旧值</a><a href="#walk-40-4"><i data-i="list" aria-hidden="true"></i>一条加载能省几条指令</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">40.1 先约定一台能手工执行的机器</a><a href="#s2" class="">40.2 把一个循环翻译到底</a><a href="#demo" class="demo-link">演示 · 跟着五条汇编看寄存器</a><a href="#s3" class="">40.3 代码生成器如何知道哪里有最新值</a><a href="#s4" class="">40.4 一条复杂指令值多少钱</a><a href="#s5" class="">40.5 练习</a><a href="#s6" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p><code>sumPositive</code> 读到第三个元素时，i 等于 2。假定数组起点在地址 4096，<code>int</code> 占 4 字节，这个元素的读取地址是多少？答案是 4104。请再问一步，机器怎样得到 4104？数组起点可能在一只寄存器中，i 在另一只寄存器中。两数相加只得到 4098。光是实现一对方括号，就要弄清机器如何编号字节、如何解释寄存器、有哪些寻址方式。</p>
@@ -239,12 +240,32 @@ done:   MOV    R0,s
 </table></div>
 <p>从寄存器查它保存哪些值，叫<strong>寄存器描述符</strong>。反过来查某个值在哪些位置可以找到，叫<strong>地址描述符</strong>。它们应当相互印证。第一次加法覆盖 R0 后，若仍记着 x 在 R0，后面读取 x 就会误用 u。若把所有临时值逢写必存，结果通常正确，却丧失了复用的好处。</p>
 <p>当下一条操作是 <code>*p=7</code>，而 p 可能指向 y，原来的 y 寄存器副本不能再代表“重新从 y 读取”的结果。还有一个对称的问题。若刚更新了 y 却只放在寄存器里，接下来 <code>*p</code> 可能要读它，就得先让相应内存可见，或证明这个读取能直接从新值取得。前面学过的别名分析在这里有了具体用途。</p>
-</section>
+<div class="walk" id="walk-40-3">
+<h3>寄存器改写后，去哪里找旧值</h3>
+<p>把寄存器和内存想成两排格子。每写一个新名字，先看看被它盖住的旧名字在别处还有没有副本。最后再找一次 z，看看出口要求满足了没有。</p>
+<p><button id="map-40-3" class="plate" type="button" data-zoom aria-label="放大插图 · 寄存器改写后，去哪里找旧值"><img width="760" height="404" src="assets/images/40-walk-3.svg" alt="寄存器改写后，去哪里找旧值"><span><b>图 99</b>寄存器改写后，去哪里找旧值<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="40-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-40-3">收起讲解</button></div><ol id="notes-40-3">
+<li><strong>先装入两个加数</strong>　加载只是抄一份。读完以后，内存中的 x 和 y 都还在，寄存器里也各有一份。</li>
+<li><strong>先读两个旧值</strong>　两只寄存器都要读，但结果只写 R0。想再找 x，就得回到没有被改动的内存里。</li>
+<li><strong>再借一次 R0</strong>　第二次加法读完就不再需要 u。它的最后一份副本可以消失，新结果 z 却还没有写回。</li>
+<li><strong>让出口也能看见</strong>　把 R0 的内容写进 z 的内存位置。现在两处都是新值，以后再借用 R0 也不会丢掉结果。</li>
+</ol>
+</div></section>
 <section id="s4" data-label="40.4 一条复杂指令值多少钱"><h2>40.4 一条复杂指令值多少钱</h2>
 <p>给机器添一种寻址模式 <code>LD32 v,[a+i*4]</code>。刚才每轮的左移、加法和读数可以合在一起。执行四轮时少发出 8 条动态指令，算式是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">(3-1)\times4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>。还可以在循环外令 p 等于 a，每轮只更新 p 加 4。这个办法要保持 p 与循环计数之间的关系。若彻底删除 i，就得改用一个终点或剩余计数来保证退出。</p>
 <p>三种方案产生相同地址，成本依机器而定。若复合寻址多占一个执行端口，或者其编码需要更多字节，动态指令数最少的方案未必有最短运行时间。下一章先把代价固定成可相加的整数，学习怎样在这个明确前提下求最优覆盖。</p>
 <p>描述一个目标还要约定参数放在哪里，哪些寄存器不得随意覆盖，怎样编码跳转，哪些引用需要留给链接器。指令集架构（ISA）规定可见操作及其效果。应用二进制接口（ABI）约束分开编译的部件怎样协作。同一种指令集可以配合不同的调用约定。即使每个算式都选对了指令，调用者和被调用者约定不一致仍会出错。</p>
-</section>
+<div class="walk" id="walk-40-4">
+<h3>一条加载能省几条指令</h3>
+<p>只圈出每一轮里找到地址、读取元素的部分。先跟着下标 3 算出 4108，再把相同的三步折进带比例索引的加载。别把别的循环指令也算进来。</p>
+<p><button id="map-40-4" class="plate" type="button" data-zoom aria-label="放大插图 · 一条加载能省几条指令"><img width="760" height="404" src="assets/images/40-walk-4.svg" alt="一条加载能省几条指令"><span><b>图 100</b>一条加载能省几条指令<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="40-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-40-4">收起讲解</button></div><ol id="notes-40-4">
+<li><strong>把下标换成字节</strong>　数组从零编号，下标 3 前面恰有三个整数，每个四字节。先算要越过的字节数。</li>
+<li><strong>形成地址再取数</strong>　将字节偏移加到首地址，再读出 5。加上刚才的左移，这台教学机器共发出三条指令。</li>
+<li><strong>让加载代算地址</strong>　允许带比例索引时，基址和下标可以直接交给加载。中间的偏移和地址不用各占一条指令了。</li>
+<li><strong>数完四次循环</strong>　四个元素都要读，连负数也一样。省的是动态执行的指令数，机器实际快多少还要看硬件。</li>
+</ol>
+</div></section>
 <section id="s5" data-label="40.5 练习"><h2>40.5 练习</h2>
 <ol>
 <li><strong>基础。</strong> 若数组起点为 8192，<code>a[3]</code> 的最后一个字节在哪？改为大端会不会改变这个地址？</li>

@@ -10,6 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
+<script defer src="assets/draw.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -25,7 +26,7 @@
     <div class="chapter-head"><a href="index.html#p9"><i data-i="back" aria-hidden="true"></i>第九篇　高级语言与运行时系统</a>
     <h1><span>第 52 章</span>面向对象语言的实现</h1>
     <p>一份调用代码怎样选中多个方法？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-
+    <script id="walk-data" type="application/json">[{"id":"52-3","title":"调用前为什么要把指针减去 24","steps":[["标出完整对象","起点 1000","完整对象和左基类子对象从同一处起步。右基类占用对象的另一部分，有自己的起始位置。"],["把右侧交给调用者","1000 + 24 = 1024","接收右基类的代码拿到的是 1024。它可以照自己的布局取方法表，不能把这个数直接当成完整对象的起点。"],["先到调整入口","接收者仍是 1024","表项选中了一个负责修正地址的短入口。即使已经找对方法，还要把接收者换到方法所需的基准。"],["把起点调回来","1024 − 24 = 1000","把修正后的 1000 交给覆盖实现。对象本身没有搬家，改变的只是用来访问它的指针。"]],"frames":[[["text",83,23,"起点 1000",16,"muted"],["text",267,23,"偏移 24 处是 1024",16,"muted"],["box",108,71,186,52,"左基类子对象",true],["box",295,71,180,52,"右基类子对象",false],["text",200,313,"两个起点属于同一对象",16,"teal"]],[["text",83,23,"起点 1000",16,"muted"],["text",267,23,"偏移 24 处是 1024",16,"muted"],["box",108,71,186,52,"左基类子对象",false],["box",295,71,180,52,"右基类子对象",true],["arrow",295,99,295,133,true],["box",295,161,176,50,"右侧接收者 1024",true],["text",200,313,"从完整对象转到右侧",16,"teal"]],[["text",83,23,"起点 1000",16,"muted"],["text",267,23,"偏移 24 处是 1024",16,"muted"],["box",108,71,186,52,"左基类子对象",false],["box",295,71,180,52,"右基类子对象",false],["arrow",295,99,295,133,false],["box",295,161,176,50,"右侧接收者 1024",false],["arrow",295,188,295,224,true],["box",295,251,176,48,"调整入口  减 24",true],["text",200,313,"查表得到调整入口",16,"teal"]],[["text",83,23,"起点 1000",16,"muted"],["text",267,23,"偏移 24 处是 1024",16,"muted"],["box",108,71,186,52,"左基类子对象",false],["box",295,71,180,52,"右基类子对象",false],["arrow",295,99,295,133,false],["box",295,161,176,50,"右侧接收者 1024",false],["arrow",295,188,295,224,false],["box",295,251,176,48,"调整入口  减 24",false],["arrow",204,251,176,251,true],["box",93,251,159,48,"方法接收 1000",true],["arrow",93,224,93,100,true,true],["text",200,313,"修正接收者，指回完整对象起点",16,"teal"]]]},{"id":"52-4","title":"一次遍历怎样把类家族变成区间","steps":[["给根编号","Shape 得到 0","从零开始编号。每个类都只访问一次。现在只知道根的起点，还不知道整棵树会占多少个编号。"],["进入 Disk","左端点为 1","访问根的第一个孩子，把它的编号记作家族区间的起点。先别急着访问旁边的 Box。"],["先走完后代","Ring 得到 2","Ring 是 Disk 的孩子。它没有更多后代，回到 Disk 也没有别的孩子，所以区间右端已经确定为 2。"],["再回到根走另一支","Disk 家族是 [1,2]","Box 是 Shape 的另一个孩子，编号为 3，落在区间外。只有固定的单继承树才有这里用到的连续性保证。"]],"frames":[[["box",200,37,145,51,"0   Shape",true],["box",77.75,284,77.5,33,"0",false,16],["box",159.25,284,77.5,33,"",false,16],["box",240.75,284,77.5,33,"",false,16],["box",322.25,284,77.5,33,"",false,16],["text",200,322,"先走根",16,"teal"]],[["box",200,37,145,51,"0   Shape",false],["arrow",169,65,118,108],["box",98,136,139,50,"1   Disk",true],["box",77.75,284,77.5,33,"0",false,16],["box",159.25,284,77.5,33,"1",true,16],["box",240.75,284,77.5,33,"",false,16],["box",322.25,284,77.5,33,"",false,16],["text",200,322,"打开 Disk 的区间",16,"teal"]],[["box",200,37,145,51,"0   Shape",false],["arrow",169,65,118,108],["box",98,136,139,50,"1   Disk",true],["arrow",98,163,98,191,true],["box",98,219,139,50,"2   Ring",true],["box",77.75,284,77.5,33,"0",false,16],["box",159.25,284,77.5,33,"1",true,16],["box",240.75,284,77.5,33,"2",true,16],["box",322.25,284,77.5,33,"",false,16],["text",200,322,"离开 Disk 前最后一个编号是 2",16,"teal"]],[["box",200,37,145,51,"0   Shape",false],["arrow",169,65,118,108],["box",98,136,139,50,"1   Disk",true],["arrow",98,163,98,191,true],["box",98,219,139,50,"2   Ring",true],["arrow",231,65,282,108],["box",302,136,139,50,"3   Box"],["text",302,215,"3 大于 2",17,"muted"],["box",77.75,284,77.5,33,"0",false,16],["box",159.25,284,77.5,33,"1",true,16],["box",240.75,284,77.5,33,"2",true,16],["box",322.25,284,77.5,33,"3",false,16],["text",200,322,"1 和 2 在区间内，0 和 3 在外",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-52-3"><i data-i="list" aria-hidden="true"></i>调用前为什么要把指针减去 24</a><a href="#walk-52-4"><i data-i="list" aria-hidden="true"></i>一次遍历怎样把类家族变成区间</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">52.1 先用 C 建一张只有一格的表</a><a href="#s2" class="">52.2 加一个方法，为什么旧槽位要保留</a><a href="#s3" class="">52.3 多继承把“对象的起点”变成了问题</a><a href="#s4" class="">52.4 判断类型与消除间接调用</a><a href="#s5" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>假设绘图库只认识“形状”，要把数组里的每个对象都画出来。圆和矩形使用不同的绘制方法。若每增加一种形状就修改一次循环里的判断，调用者必须知道所有具体类型。能不能让调用者只知道一条约定，真正的函数由对象自己提供？</p>
@@ -51,7 +52,7 @@
 <p>在 <code>int (*score)(const Shape *)</code> 中，先找到名字 score。括号内的星号说明这个字段里放的是指针。再看右边的参数列表，指针指向的函数接收一个指向 Shape 的指针，函数通过该形参只读对象。最后回到最左侧的 int，知道函数返回一个整数。若把这一行拿到结构体外单独声明，去掉围住星号和名字的括号，就成了一个返回指针的函数声明。这是<a href="18.html">第 18 章调用检查</a>需要分清的两种类型。</p>
 <p>再拆 <code>p-&gt;ops-&gt;score(p)</code>，暂时盖住最右侧的 <code>(p)</code>。第一步沿 p 找到对象，读取它的 ops。第二步沿 ops 找到表，读出 score 槽的函数指针。到这一步尚未计算分数。最后才补上 <code>(p)</code>，带着最初那个对象的地址调用刚才找到的函数。按<a href="23.html">第 23 章的约定</a>，这个地址仍是一项需要交给被调用者的实参。</p>
 <p>构造 <code>Shape a = { &amp;normal, 3 };</code> 和 <code>Disk b = { { &amp;round_ops, 3 }, 5 };</code>。第一次调用 <code>call_score(&amp;a)</code>，从 a 的首字段取到 normal，从表的第 0 槽取到 base_score，传回原来的接收者指针，返回 3。第二次调用 <code>call_score(&amp;b.base)</code>，入口形参类型相同，表却是 round_ops，所以执行 disk_score，得到 15。</p>
-<p><button id="fig-75" class="plate" type="button" data-zoom aria-label="放大插图 · 调用点相同，沿各自的 ops 第零槽选择入口，再传入对应对象"><img width="880" height="436" src="assets/images/52-dispatch.svg" alt="调用点相同，沿各自的 ops 第零槽选择入口，再传入对应对象"><span><b>图 116</b>一处动态调用，两个方法实现<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-75" class="plate" type="button" data-zoom aria-label="放大插图 · 调用点相同，沿各自的 ops 第零槽选择入口，再传入对应对象"><img width="880" height="436" src="assets/images/52-dispatch.svg" alt="调用点相同，沿各自的 ops 第零槽选择入口，再传入对应对象"><span><b>图 140</b>一处动态调用，两个方法实现<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>这里有两个容易混淆的地址。表中保存共享的方法入口。接收者指针指明这一次操作哪个具体对象。两个半径不同的 Disk 可共享同一张表，结果仍会不同。将 Shape 指针转回 Disk 的依据是它确实指向一个 Disk 的首成员。若把独立的 Shape 错配到 round_ops，函数指针类型虽然能对上，读取半径仍然没有合法依据。</p>
 <h3>从一份对象里定位半径</h3>
 <p>借用<a href="22.html">第 22 章的布局算法</a>。设数据指针占 8 字节，按 8 字节对齐，int 占 4 字节，按 4 字节对齐，结构体只加满足对齐所需的填充。假定 b 从十进制地址 1000 开始，先不查表，只在纸上安放它的各部分。</p>
@@ -127,12 +128,32 @@
 <section id="s3" data-label="52.3 多继承把“对象的起点”变成了问题"><h2>52.3 多继承把“对象的起点”变成了问题</h2>
 <p>假设对象起点是 1000，左基类子对象偏移 0，右基类子对象偏移 24。把完整对象交给需要右基类的调用者时，它应看到 1024。如果右基类的一个虚方法最终进入要求完整对象起点的覆盖实现，就得从接收者减去 24。可在表里安排一个短小的调整入口，先修正指针，再跳到方法主体。这类入口常称为 thunk。</p>
 <p>假设同一个祖先从左右两条路都能到达，语言要先规定祖先子对象是两份还是共享一份。若是共享一份，祖先相对某个基类的位置可能随最终派生类变化，固定常量未必够用。需要通过布局描述再读一次偏移。把“运行时查表”理解为补上编译时没有的信息，会比背某一种机器布局更容易迁移。</p>
-</section>
+<div class="walk" id="walk-52-3">
+<h3>调用前为什么要把指针减去 24</h3>
+<p>按本节给出的布局，把同一对象的两个起点圈出来。先交给只认识右基类的调用者，再沿方法表里的调整入口，看看最终传给方法的是哪个地址。</p>
+<p><button id="map-52-3" class="plate" type="button" data-zoom aria-label="放大插图 · 调用前为什么要把指针减去 24"><img width="760" height="404" src="assets/images/52-walk-3.svg" alt="调用前为什么要把指针减去 24"><span><b>图 141</b>调用前为什么要把指针减去 24<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="52-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-52-3">收起讲解</button></div><ol id="notes-52-3">
+<li><strong>标出完整对象</strong>　完整对象和左基类子对象从同一处起步。右基类占用对象的另一部分，有自己的起始位置。</li>
+<li><strong>把右侧交给调用者</strong>　接收右基类的代码拿到的是 1024。它可以照自己的布局取方法表，不能把这个数直接当成完整对象的起点。</li>
+<li><strong>先到调整入口</strong>　表项选中了一个负责修正地址的短入口。即使已经找对方法，还要把接收者换到方法所需的基准。</li>
+<li><strong>把起点调回来</strong>　把修正后的 1000 交给覆盖实现。对象本身没有搬家，改变的只是用来访问它的指针。</li>
+</ol>
+</div></section>
 <section id="s4" data-label="52.4 判断类型与消除间接调用"><h2>52.4 判断类型与消除间接调用</h2>
 <p>对一棵固定的单继承树做深度优先编号。若 Shape、Disk、Ring、Box 按顺序编号 0、1、2、3，其中 Ring 继承 Disk，Box 直接继承 Shape，Disk 的子树占区间 [1,2]。判定某个对象是否属于 Disk 家族只需判断编号是否在区间中。原因是递归遍历一个节点的所有孩子后才离开它的子树。多继承形成的 DAG 或运行中才允许添加的新类可能打破这个区间假设。</p>
 <p>编译器若能证明某一调用点只能落到一个实现，就可以直接调用，进一步内联。即使训练显示 99% 都是 Disk，也只能据此优先安排对常见表的检查，保留另一条通用间接调用路径。对可动态添加字段的无类对象，可让拥有相同属性布局的对象共享一个形状标识，用“形状仍相同”保护缓存的字段偏移。对象一旦改变形状，旧偏移就不能裸用。</p>
 <p>把这次判断接到<a href="39.html">第 39 章的调用图</a>上。只看 call_score 的函数体，必须给两种可能入口都留位置。若某个调用点上能追溯到 b 的构造，并确认 ops 未被改写，就能把这一处的候选缩成 disk_score。别处对 call_score 的调用仍可能走到 base_score。</p>
-</section>
+<div class="walk" id="walk-52-4">
+<h3>一次遍历怎样把类家族变成区间</h3>
+<p>从 Shape 开始，每进入一个新类就写下一个编号。走进 Disk 时先访问它的所有后代，再去看同一层的 Box。最后用两个端点做判断。</p>
+<p><button id="map-52-4" class="plate" type="button" data-zoom aria-label="放大插图 · 一次遍历怎样把类家族变成区间"><img width="760" height="404" src="assets/images/52-walk-4.svg" alt="一次遍历怎样把类家族变成区间"><span><b>图 142</b>一次遍历怎样把类家族变成区间<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="52-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-52-4">收起讲解</button></div><ol id="notes-52-4">
+<li><strong>给根编号</strong>　从零开始编号。每个类都只访问一次。现在只知道根的起点，还不知道整棵树会占多少个编号。</li>
+<li><strong>进入 Disk</strong>　访问根的第一个孩子，把它的编号记作家族区间的起点。先别急着访问旁边的 Box。</li>
+<li><strong>先走完后代</strong>　Ring 是 Disk 的孩子。它没有更多后代，回到 Disk 也没有别的孩子，所以区间右端已经确定为 2。</li>
+<li><strong>再回到根走另一支</strong>　Box 是 Shape 的另一个孩子，编号为 3，落在区间外。只有固定的单继承树才有这里用到的连续性保证。</li>
+</ol>
+</div></section>
 <section id="s5" data-label="练习"><h2>练习</h2>
 <ol>
 <li>两个 Disk 的 weight 都是 4，半径各为 2、7。需要几张 round_ops？两次调用的结果是什么？</li>

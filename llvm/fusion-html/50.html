@@ -10,6 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
+<script defer src="assets/draw.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -25,7 +26,7 @@
     <div class="chapter-head"><a href="index.html#p8"><i data-i="back" aria-hidden="true"></i>第八篇　从目标文件到运行中的程序</a>
     <h1><span>第 50 章</span>装载、动态链接与程序启动</h1>
     <p>文件里的节怎样成为进程里的映射？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-
+    <script id="walk-data" type="application/json">[{"id":"50-3","title":"第二次调用可以绕过谁","steps":[["第一次来到入口","表项指向解析路径","求和函数在另一个模块里。第一次调用带着数组地址和长度 4，经过本模块的跳转入口去查表。"],["找到共享库里的定义","0x700000 + 0x1260","动态链接器找到相应的定义。把这个库自己的装载偏移加到库内地址上，得到实际的入口。"],["填回表项并转交","目标是 0x701260","第一次也要真正执行求和。填好地址以后，把保全的数组首地址和长度一并交给目标函数。"],["再调用一次","从表中直接取目标","第二次还会经过跳转入口，但表中已经存着函数地址。这次不必再为了这个符号走解析路径。"]],"frames":[[["box",77,38,127,49,"调用者"],["arrow",143,38,212,38,true],["box",298,38,168,49,"跳转入口",true],["arrow",298,65,298,94],["box",298,131,168,69,"表项\n去解析",false],["text",200,313,"长度 4 也要跟着实参传过去",16,"teal"]],[["box",77,38,127,49,"调用者"],["arrow",143,38,212,38,true],["box",298,38,168,49,"跳转入口",false],["arrow",298,65,298,94],["box",298,131,168,69,"表项\n去解析",false],["arrow",212,131,179,131,true,false],["box",96,131,158,69,"动态链接器\n查找定义",true],["text",96,197,"库内 0x1260",15,"muted"],["text",200,313,"加上库的装载偏移 0x700000",16,"teal"]],[["box",77,38,127,49,"调用者"],["arrow",143,38,212,38,true],["box",298,38,168,49,"跳转入口",false],["arrow",298,65,298,94],["box",298,131,168,69,"表项\n0x701260",true],["arrow",212,131,179,131,false,true],["box",96,131,158,69,"动态链接器\n查找定义",false],["text",96,197,"库内 0x1260",15,"muted"],["path","M96 166 V176 H18 V251 H108",true,true],["box",226,251,228,51,"求和函数  0x701260",true],["text",200,313,"首次调用沿解析路径抵达",16,"teal"]],[["box",77,38,127,49,"调用者"],["arrow",143,38,212,38,true],["box",298,38,168,49,"跳转入口",false],["arrow",298,65,298,94],["box",298,131,168,69,"表项\n0x701260",true],["arrow",212,131,179,131,false,true],["box",96,131,158,69,"动态链接器\n查找定义",false],["text",96,197,"库内 0x1260",15,"muted"],["path","M96 166 V176 H18 V251 H108",false,true],["box",226,251,228,51,"求和函数  0x701260",false],["arrow",298,167,298,222,true],["text",200,313,"虚线是第一次多走的路",16,"teal"]]]},{"id":"50-4","title":"从程序入口追到两次返回","steps":[["准备进程","先找 PT_INTERP","本例的可执行文件指定了解释器。系统安排初始状态，先让动态链接器接手准备工作。"],["抵达主程序入口","_start 接手","动态链接器找到共享对象，完成当前必需的修正。来到主程序入口后，还要由启动代码和运行时作准备。"],["从 main 发起求和","传入数组首地址和 4","此时才能沿熟悉的 C 调用往下走。main 准备好四个元素，把数组首地址和元素个数交出去。"],["把和交回调用者","求和返回 8","求和函数把正数 3 和 5 加到一起，返回 8。这个结果先交给 main 的比较表达式。"],["交出退出状态","main 返回 0","比较成立，main 交出成功状态 0，经运行时清理后交给系统。没有执行输出操作，屏幕自然没有数字。"]],"frames":[[["box",111,32,188,40,"系统",false],["box",111,89,188,40,"动态链接器",true],["arrow",111,54,111,67],["text",200,313,"动态链接程序的启动路径",16,"teal"]],[["box",111,32,188,40,"系统",false],["box",111,89,188,40,"动态链接器",false],["arrow",111,54,111,67],["box",111,146,188,40,"启动与运行时",true],["arrow",111,111,111,124],["text",200,313,"入口还有工作要做",16,"teal"]],[["box",111,32,188,40,"系统",false],["box",111,89,188,40,"动态链接器",false],["arrow",111,54,111,67],["box",111,146,188,40,"启动与运行时",false],["arrow",111,111,111,124],["box",111,203,188,40,"main",false],["arrow",111,168,111,181],["box",111,260,188,40,"sumPositive",true],["arrow",111,225,111,238],["text",200,313,"调用时长度为 4",16,"teal"]],[["box",111,32,188,40,"系统",false],["box",111,89,188,40,"动态链接器",false],["arrow",111,54,111,67],["box",111,146,188,40,"启动与运行时",false],["arrow",111,111,111,124],["box",111,203,188,40,"main",true],["arrow",111,168,111,181],["box",111,260,188,40,"sumPositive",false],["arrow",111,225,111,238],["path","M208 260 H270 V203 H208",true],["text",331,231,"返回 8",16,"teal"],["text",200,313,"8 用来比较是否符合预期",16,"teal"]],[["box",111,32,188,40,"系统",false],["box",111,89,188,40,"动态链接器",false],["arrow",111,54,111,67],["box",111,146,188,40,"启动与运行时",true],["arrow",111,111,111,124],["box",111,203,188,40,"main",false],["arrow",111,168,111,181],["box",111,260,188,40,"sumPositive",false],["arrow",111,225,111,238],["path","M208 260 H270 V203 H208",false],["text",331,231,"返回 8",16,"teal"],["path","M208 195 H270 V146 H208",true],["text",330,171,"返回 0",16,"accent"],["path","M208 138 H270 V32 H208",true],["text",330,83,"状态 0",16,"accent"],["text",200,313,"退出状态与终端输出分开看",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-50-3"><i data-i="list" aria-hidden="true"></i>第二次调用可以绕过谁</a><a href="#walk-50-4"><i data-i="list" aria-hidden="true"></i>从程序入口追到两次返回</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">50.1 两张表服务两种读者</a><a href="#s2" class="">50.2 主程序挪了，哪些数要跟着改</a><a href="#s3" class="">50.3 第一次调用和第二次调用</a><a href="#s4" class="">50.4 谁调用了 main</a><a href="#s5" class="">50.5 练习</a><a href="#s6" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p>把上一章的可执行程序交给操作系统。文件里的 <code>main</code> 只有几条准备参数和调用的指令。谁给它安排第一只栈指针？文件中某个大数组只写了大小，程序读到的零又从哪里来？要回答这些问题，得从链接工具看到的节，转到进程看到的地址空间。</p>
@@ -72,7 +73,7 @@
 <p>这里沿用了<a href="22.html">第 22 章从基址加偏移找元素</a>的方法，只是换了两次基址。即使是同一个字节，也要先减去所在段的内存起点，得到段内偏移，再加上这个段的文件起点。要是只拿代码段练习，两列碰巧相同，很容易把这一步省错。</p>
 <p>现在看数据段的尾巴。前 <code>0x180</code> 字节来自文件，对应区间 <code>[0x403000,0x403180)</code>。整个段延伸到 <code>0x403300</code> 之前，因此 <code>[0x403180,0x403300)</code> 必须初始化为零，总共 <code>0x180</code> 即 384 字节。这样就能为未写明初值的静态数组提供空间。局部自动变量没有因此获得统一的零初值。</p>
 <p>把图中标记的两个窄条对齐来看。相对于各自段首，它们的位置一样。沿内存一行继续向右，超过文件提供的长度以后才进入补零区。</p>
-<p><button id="fig-71" class="plate" type="button" data-zoom aria-label="放大插图 · 文件中的数据段映射到虚拟内存，后半段由装载过程补零"><img width="880" height="442" src="assets/images/50-load.svg" alt="文件中的数据段映射到虚拟内存，后半段由装载过程补零"><span><b>图 112</b>从一个文件段映射到一段更长的内存<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-71" class="plate" type="button" data-zoom aria-label="放大插图 · 文件中的数据段映射到虚拟内存，后半段由装载过程补零"><img width="880" height="442" src="assets/images/50-load.svg" alt="文件中的数据段映射到虚拟内存，后半段由装载过程补零"><span><b>图 132</b>从一个文件段映射到一段更长的内存<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若页面大小为 <code>0x1000</code>，两个段的虚拟地址与文件偏移在各自页面中的偏移相符。系统通常按页建立映射，实际页内容可以等访问时才进入物理内存。段描述的是程序应看到的内容和权限，不能由表中长度推断启动时已把每个字节读到内存。</p>
 </section>
 <section id="s2" data-label="50.2 主程序挪了，哪些数要跟着改"><h2>50.2 主程序挪了，哪些数要跟着改</h2>
@@ -118,7 +119,17 @@
 <p>想象在跳转入口前暂停程序。<a href="23.html">第 23 章</a>让调用者把数组首地址和 4 放到约定的位置。假如解析代码借用存放 4 的寄存器查表，最后只恢复了数组地址，那么即使跳到 <code>0x701260</code>，求和函数也未必读到正确的长度。分清要保全的两组数据，可以解释为什么只查到了地址还不够。动态链接器负责找入口，实际调用还得完整地把本次实参送过去。</p>
 <p><a href="52.html">第 52 章</a>也会看到从表里取入口再调用的代码。这里用同一条调用引用反复查已经绑定的目标，那里的表跟着对象走，换一个对象就可能取到另一个实现。</p>
 <p>地址表减少了运行时改写共享指令页的需要，同时可能引入额外读取和间接跳转。若链接时已能保证某个目标限于模块内部，链接器又可能把间接引用改成直接相对引用。编译器和链接器能够利用的信息会随阶段增加。</p>
-</section>
+<div class="walk" id="walk-50-3">
+<h3>第二次调用可以绕过谁</h3>
+<p>让同一条调用连续执行两次。按这里的延迟绑定约定，先从跳转入口查表，表项第一次会把人引向解析过程。沿线看谁改写了这格。</p>
+<p><button id="map-50-3" class="plate" type="button" data-zoom aria-label="放大插图 · 第二次调用可以绕过谁"><img width="760" height="404" src="assets/images/50-walk-3.svg" alt="第二次调用可以绕过谁"><span><b>图 133</b>第二次调用可以绕过谁<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="50-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-50-3">收起讲解</button></div><ol id="notes-50-3">
+<li><strong>第一次来到入口</strong>　求和函数在另一个模块里。第一次调用带着数组地址和长度 4，经过本模块的跳转入口去查表。</li>
+<li><strong>找到共享库里的定义</strong>　动态链接器找到相应的定义。把这个库自己的装载偏移加到库内地址上，得到实际的入口。</li>
+<li><strong>填回表项并转交</strong>　第一次也要真正执行求和。填好地址以后，把保全的数组首地址和长度一并交给目标函数。</li>
+<li><strong>再调用一次</strong>　第二次还会经过跳转入口，但表中已经存着函数地址。这次不必再为了这个符号走解析路径。</li>
+</ol>
+</div></section>
 <section id="s4" data-label="50.4 谁调用了 main"><h2>50.4 谁调用了 main</h2>
 <p>把一个典型动态链接的 C 程序按时间顺序展开。</p>
 <ol>
@@ -129,7 +140,18 @@
 </ol>
 <p>把两次返回和屏幕输出分开看。8 是求和函数给调用者的值。0 是主程序给运行时的成功状态。终端没有显示数字，因为程序从未调用输出函数。很多初学者第一次跑完一个完全正确的程序，却因为屏幕空白而以为调用没发生。</p>
 <p>如果链接时报找不到 <code>sumPositive</code>，先查输入文件、符号绑定与库抽取。若程序能产生却在进 <code>main</code> 前报缺少共享对象，应查依赖名称、运行环境和动态库搜索路径。若能进入函数却拿到错误的 n，则回到调用约定和声明。把问题定位到正确阶段，比盲目调整优化选项有效。</p>
-</section>
+<div class="walk" id="walk-50-4">
+<h3>从程序入口追到两次返回</h3>
+<p>从操作系统交出控制权开始走。每抵达一个新位置，就问谁把什么交给了谁。尤其注意求和函数交出的 8 与系统最后收到的 0。</p>
+<p><button id="map-50-4" class="plate" type="button" data-zoom aria-label="放大插图 · 从程序入口追到两次返回"><img width="760" height="404" src="assets/images/50-walk-4.svg" alt="从程序入口追到两次返回"><span><b>图 134</b>从程序入口追到两次返回<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="50-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-50-4">收起讲解</button></div><ol id="notes-50-4">
+<li><strong>准备进程</strong>　本例的可执行文件指定了解释器。系统安排初始状态，先让动态链接器接手准备工作。</li>
+<li><strong>抵达主程序入口</strong>　动态链接器找到共享对象，完成当前必需的修正。来到主程序入口后，还要由启动代码和运行时作准备。</li>
+<li><strong>从 main 发起求和</strong>　此时才能沿熟悉的 C 调用往下走。main 准备好四个元素，把数组首地址和元素个数交出去。</li>
+<li><strong>把和交回调用者</strong>　求和函数把正数 3 和 5 加到一起，返回 8。这个结果先交给 main 的比较表达式。</li>
+<li><strong>交出退出状态</strong>　比较成立，main 交出成功状态 0，经运行时清理后交给系统。没有执行输出操作，屏幕自然没有数字。</li>
+</ol>
+</div></section>
 <section id="s5" data-label="50.5 练习"><h2>50.5 练习</h2>
 <ol>
 <li><strong>查表。</strong> 虚拟地址 <code>0x40317f</code> 对应什么文件偏移？<code>0x403180</code> 呢？</li>
