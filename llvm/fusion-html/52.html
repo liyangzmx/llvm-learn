@@ -51,7 +51,7 @@
 <p>在 <code>int (*score)(const Shape *)</code> 中，先找到名字 score。括号内的星号说明这个字段里放的是指针。再看右边的参数列表，指针指向的函数接收一个指向 Shape 的指针，函数通过该形参只读对象。最后回到最左侧的 int，知道函数返回一个整数。若把这一行拿到结构体外单独声明，去掉围住星号和名字的括号，就成了一个返回指针的函数声明。这是<a href="18.html">第 18 章调用检查</a>需要分清的两种类型。</p>
 <p>再拆 <code>p-&gt;ops-&gt;score(p)</code>，暂时盖住最右侧的 <code>(p)</code>。第一步沿 p 找到对象，读取它的 ops。第二步沿 ops 找到表，读出 score 槽的函数指针。到这一步尚未计算分数。最后才补上 <code>(p)</code>，带着最初那个对象的地址调用刚才找到的函数。按<a href="23.html">第 23 章的约定</a>，这个地址仍是一项需要交给被调用者的实参。</p>
 <p>构造 <code>Shape a = { &amp;normal, 3 };</code> 和 <code>Disk b = { { &amp;round_ops, 3 }, 5 };</code>。第一次调用 <code>call_score(&amp;a)</code>，从 a 的首字段取到 normal，从表的第 0 槽取到 base_score，传回原来的接收者指针，返回 3。第二次调用 <code>call_score(&amp;b.base)</code>，入口形参类型相同，表却是 round_ops，所以执行 disk_score，得到 15。</p>
-<p><button id="fig-75" class="plate" type="button" data-zoom aria-label="放大插图 · 调用点相同，沿各自的 ops 第零槽选择入口，再传入对应对象"><img width="880" height="436" src="assets/images/52-dispatch.svg" alt="调用点相同，沿各自的 ops 第零槽选择入口，再传入对应对象"><span><b>图 86</b>一处动态调用，两个方法实现<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-75" class="plate" type="button" data-zoom aria-label="放大插图 · 调用点相同，沿各自的 ops 第零槽选择入口，再传入对应对象"><img width="880" height="436" src="assets/images/52-dispatch.svg" alt="调用点相同，沿各自的 ops 第零槽选择入口，再传入对应对象"><span><b>图 116</b>一处动态调用，两个方法实现<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>这里有两个容易混淆的地址。表中保存共享的方法入口。接收者指针指明这一次操作哪个具体对象。两个半径不同的 Disk 可共享同一张表，结果仍会不同。将 Shape 指针转回 Disk 的依据是它确实指向一个 Disk 的首成员。若把独立的 Shape 错配到 round_ops，函数指针类型虽然能对上，读取半径仍然没有合法依据。</p>
 <h3>从一份对象里定位半径</h3>
 <p>借用<a href="22.html">第 22 章的布局算法</a>。设数据指针占 8 字节，按 8 字节对齐，int 占 4 字节，按 4 字节对齐，结构体只加满足对齐所需的填充。假定 b 从十进制地址 1000 开始，先不查表，只在纸上安放它的各部分。</p>

@@ -23,6 +23,11 @@ parts['ex']='LLVM 实验'
 options='\n'.join(f'<option value="{k}">{escape(v)}</option>' for k,v in parts.items())
 pages=[]
 seen=set();prev=None
+# Keep operators and the end-of-input symbol literal in GitHub tables.
+def cell(name,s):
+    if '-walk-' not in name:return s
+    return re.sub(r'([|*_$\\`\[\]])',r'\\\1',escape(s,quote=False))
+
 for p in files:
     part=p.parent.name[:2]
     if part!=prev:
@@ -34,10 +39,12 @@ for p in files:
     assert fig,p
     for alt,name in fig:
         svg=ET.parse(root/'assets'/name).getroot()
-        title=svg[0].text.strip().replace('|','／')
-        desc=(svg[1].text.strip() or alt).replace('|','／')
+        title=svg[0].text.strip()
+        desc=svg[1].text.strip() or alt
+        if '-walk-' not in name:
+            title,desc=title.replace('|','／'),desc.replace('|','／')
         ch=p.stem if part!='ex' else '实验'
-        lines.append(f'| [{ch}]({p.relative_to(root)}) | [{title}](assets/{name}) | {desc} |')
+        lines.append(f'| [{ch}]({p.relative_to(root)}) | [{cell(name,title)}](assets/{name}) | {cell(name,desc)} |')
         _,_,width,height=map(int,svg.attrib['viewBox'].split())
         image='assets/'+escape(name)
         pages.append(f'''<figure id="fig-{escape(Path(name).stem)}" data-part="{part}" data-chapter="{ch}">

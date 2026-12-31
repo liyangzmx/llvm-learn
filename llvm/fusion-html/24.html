@@ -71,7 +71,7 @@
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-34" class="plate" type="button" data-zoom aria-label="放大插图 · 左边按调用关系逐层退回，右边按词法父层直接回到 outer"><img width="880" height="500" src="assets/images/24-links.svg" alt="左边按调用关系逐层退回，右边按词法父层直接回到 outer"><span><b>图 45</b>一次调用有两种父关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-34" class="plate" type="button" data-zoom aria-label="放大插图 · 左边按调用关系逐层退回，右边按词法父层直接回到 outer"><img width="880" height="500" src="assets/images/24-links.svg" alt="左边按调用关系逐层退回，右边按词法父层直接回到 outer"><span><b>图 75</b>一次调用有两种父关系<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>动态链是描述调用者关系的一种模型，实现不一定显式保存整条链。静态链（static link）是一种访问非局部变量的方案。它负责找到正确的外层活动。同一段 outer 若递归或多次调用，光有函数的代码地址仍不能区分它的各份 x。</p>
 <h3>编译器能否把 x 直接换成 7</h3>
 <p>暂时遮住实参，只在外层 x 的声明旁写一个编号 ①，在 caller 的 x 旁写 ②。沿源码缩进查找，把 read 里那次读取标为 ①。<a href="17.html">第 17 章名字绑定</a>所做的决定到这里已经结束。把 caller 中的 99 改成 9，也不会改变读取处的编号。</p>

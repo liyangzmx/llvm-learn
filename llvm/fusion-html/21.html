@@ -160,7 +160,7 @@ branch(!A,T,F)     = branch(A,F,T)</code></pre></div>
 </table></div>
 <p>先只盯表里的一对大括号。第二行的 {1,4} 表示第 1 号和第 4 号指令上各有一个空格，两个空格都在等「左边整个与运算失败后去哪儿」。读到逻辑或，才知道失败时应当接着问 force。检查 force 的第一条恰在位置 5，于是把数字 5 分别写进这两个空格。填完后，正在等待最终假出口的就只剩第 6 号了。</p>
 <p><a href="16.html">第 16 章的综合属性</a>可以用来保存这些编号。左子树交出两张表，父节点填掉一部分缺口，再把其余编号往上交一层。每填一处就从待办表划掉相应编号，可以防止同一个空格被重复填写。</p>
-<p><button id="fig-29" class="plate" type="button" data-zoom aria-label="放大插图 · 越界时先转到 force 判断，取数处只能经下标检查进入"><img width="880" height="496" src="assets/images/21-short.svg" alt="越界时先转到 force 判断，取数处只能经下标检查进入"><span><b>图 40</b>短路逻辑的三道判断<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-29" class="plate" type="button" data-zoom aria-label="放大插图 · 越界时先转到 force 判断，取数处只能经下标检查进入"><img width="880" height="496" src="assets/images/21-short.svg" alt="越界时先转到 force 判断，取数处只能经下标检查进入"><span><b>图 70</b>短路逻辑的三道判断<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>取 i=n、force=1，访问的编号为 0、1、5、7、8。没有执行 2。若把 1 填到 8，就把整个左侧为假误当成整个表达式为假，丢掉了一次必要判断。每次合并列表前，先说出“这一批空位究竟在等待哪条路”。</p>
 <div id="demo" class="demo"></div></section>
 <section id="s4" data-label="21.4 从循环到多路分支"><h2>21.4 从循环到多路分支</h2>

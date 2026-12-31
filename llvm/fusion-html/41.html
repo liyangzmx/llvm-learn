@@ -134,7 +134,7 @@
 </tbody>
 </table></div>
 <p>两种覆盖的分界只差一条边。沿图中右侧的加载向下看，规则 I 把整个地址计算一并接走，根部的 P 只需接收结果。</p>
-<p><button id="fig-58" class="plate" type="button" data-zoom aria-label="放大插图 · 规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><img width="880" height="566" src="assets/images/41-cover.svg" alt="规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><span><b>图 69</b>两种树覆盖的代价<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-58" class="plate" type="button" data-zoom aria-label="放大插图 · 规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><img width="880" height="566" src="assets/images/41-cover.svg" alt="规则 X 覆盖整棵运算树，规则 I 与 P 分开覆盖同样四个运算"><span><b>图 99</b>两种树覆盖的代价<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>贪心的最大吞噬法（maximal munch）会选 X。它一下接管四个运算，却比 I 和 P 多花 2 个单位。甚至禁用 X 后，若仍从根尽量多取，M 比 P 多吞一个加载，结果仍要 4。关键差异在于，<strong>M 取走了加载，下一层就失去了用 I 联合处理地址和加载的机会</strong>。</p>
 </section>
 <section id="s2" data-label="41.2 从树叶往上填一张成本表"><h2>41.2 从树叶往上填一张成本表</h2>

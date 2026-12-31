@@ -10,6 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
+<script defer src="assets/draw.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -25,7 +26,7 @@
     <div class="chapter-head"><a href="index.html#p2"><i data-i="back" aria-hidden="true"></i>第二篇　从字符到语法结构</a>
     <h1><span>第 5 章</span>词法分析与词法单元</h1>
     <p>读到 ifx 时该停在哪里？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-
+    <script id="walk-data" type="application/json">[{"id":"05-2","title":"看一眼和取走一步差在哪","steps":[["定下起点","两处 p 都是 0","两段输入都从大于号开始。第一次看见它时，还无法确定这个运算符究竟由一个字符还是两个字符组成。"],["取走大于号","p 从 0 到 1","两边都已经确定第一个字符属于运算符。把游标向前移一格，才看得到决定词长的下一个字符。"],["只看下一格","看见 0 或 =","观察不移动游标。上面遇到数字，已经可以结束。下面看见等号，说明运算符还能再长一格。"],["返回不同的词","GT 取 1 格，GE 取 2 格","只有下面真的取走了等号。两个游标现在都指向各自的数字零，下一次扫描不会漏掉这个数字。"]],"frames":[[["text",63,83,"输入 1",16],["box",145,83,66,42,">",false,21],["box",221,83,66,42,"0",false,21],["text",145,21,"p = 0",16,"teal"],["arrow",145,34,145,59,true],["text",200,130,"已经取走 0 格",17,"accent"],["text",63,236,"输入 2",16],["box",145,236,66,42,">",false,21],["box",221,236,66,42,"=",false,21],["box",297,236,66,42,"0",false,21],["text",145,174,"p = 0",16,"teal"],["arrow",145,187,145,212,true],["text",200,283,"已经取走 0 格",17,"accent"],["line",25,158,375,158]],[["text",63,83,"输入 1",16],["box",145,83,66,42,">",true,21],["box",221,83,66,42,"0",false,21],["text",221,21,"p = 1",16,"teal"],["arrow",221,34,221,59,true],["text",200,130,"已经取走 1 格",17,"accent"],["text",63,236,"输入 2",16],["box",145,236,66,42,">",true,21],["box",221,236,66,42,"=",false,21],["box",297,236,66,42,"0",false,21],["text",221,174,"p = 1",16,"teal"],["arrow",221,187,221,212,true],["text",200,283,"已经取走 1 格",17,"accent"],["line",25,158,375,158]],[["text",63,83,"输入 1",16],["box",145,83,66,42,">",true,21],["box",221,83,66,42,"0",false,21],["text",221,21,"p = 1",16,"teal"],["arrow",221,34,221,59,true],["text",200,130,"看见 0，还没取走",17,"accent"],["text",63,236,"输入 2",16],["box",145,236,66,42,">",true,21],["box",221,236,66,42,"=",false,21],["box",297,236,66,42,"0",false,21],["text",221,174,"p = 1",16,"teal"],["arrow",221,187,221,212,true],["text",200,283,"看见 =，还没取走",17,"accent"],["line",25,158,375,158]],[["text",63,83,"输入 1",16],["box",145,83,66,42,">",true,21],["box",221,83,66,42,"0",false,21],["text",221,21,"p = 1",16,"teal"],["arrow",221,34,221,59,true],["text",200,130,"GT 取走 >",17,"accent"],["text",63,236,"输入 2",16],["box",145,236,66,42,">",true,21],["box",221,236,66,42,"=",true,21],["box",297,236,66,42,"0",false,21],["text",297,174,"p = 2",16,"teal"],["arrow",297,187,297,212,true],["text",200,283,"GE 取走 >=",17,"accent"],["line",25,158,375,158],["text",200,319,"下一次都从 0 开始读",16,"teal"]]]},{"id":"05-4","title":"两个缓冲区怎样读完一个长名字","steps":[["读第一批","A 收到 sumP","看到缓冲区末尾只能说这一批用完了。还要等下一批的开头，才知道名字有没有结束。"],["换到另一块","B 收到 osit","第二批的四个字母都能接在名字后面。此时两块空间已装满，第三批将要占用 A 的位置。"],["覆盖前先保留","另存 sumPosit","把前两批拼起来复制到一块能保留的空间。这样即使第一块被重用，前面的拼写也不会丢失。"],["用第三批补齐","sumPositive 共 11 格","第三批前三个字母仍属于名字。左括号标出边界，应留给下一个词，刚才保存的八个字符也都用上了。"]],"frames":[[["text",56,52,"缓冲 A"],["box",131.5,52,63,43,"s",true,20],["box",198.5,52,63,43,"u",true,20],["box",265.5,52,63,43,"m",true,20],["box",332.5,52,63,43,"P",true,20],["text",56,128,"缓冲 B"],["box",131.5,128,63,43,"·",false,20],["box",198.5,128,63,43,"·",false,20],["box",265.5,128,63,43,"·",false,20],["box",332.5,128,63,43,"·",false,20]],[["text",56,52,"缓冲 A"],["box",131.5,52,63,43,"s",false,20],["box",198.5,52,63,43,"u",false,20],["box",265.5,52,63,43,"m",false,20],["box",332.5,52,63,43,"P",false,20],["text",56,128,"缓冲 B"],["box",131.5,128,63,43,"o",true,20],["box",198.5,128,63,43,"s",true,20],["box",265.5,128,63,43,"i",true,20],["box",332.5,128,63,43,"t",true,20]],[["text",56,52,"缓冲 A"],["box",131.5,52,63,43,"s",true,20],["box",198.5,52,63,43,"u",true,20],["box",265.5,52,63,43,"m",true,20],["box",332.5,52,63,43,"P",true,20],["text",56,128,"缓冲 B"],["box",131.5,128,63,43,"o",true,20],["box",198.5,128,63,43,"s",true,20],["box",265.5,128,63,43,"i",true,20],["box",332.5,128,63,43,"t",true,20],["path","M131 75V89H91V181",true],["arrow",199,152,199,181,true],["box",199,206,284,46,"已保存   sumPosit",true]],[["text",56,52,"缓冲 A"],["box",131.5,52,63,43,"i",true,20],["box",198.5,52,63,43,"v",true,20],["box",265.5,52,63,43,"e",true,20],["box",332.5,52,63,43,"(",false,20],["text",56,128,"缓冲 B"],["box",131.5,128,63,43,"o",false,20],["box",198.5,128,63,43,"s",false,20],["box",265.5,128,63,43,"i",false,20],["box",332.5,128,63,43,"t",false,20],["box",199,206,284,46,"已保存   sumPosit",false],["path","M103 78V86H294V78",true,false,false],["path","M294 86H385V245H203V269",true],["arrow",112,231,112,269,true],["box",153,296,255,49,"sumPosit + ive",true,19],["box",335,296,88,49,"留下 ("]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-05-2"><i data-i="list" aria-hidden="true"></i>看一眼和取走一步差在哪</a><a href="#walk-05-4"><i data-i="list" aria-hidden="true"></i>两个缓冲区怎样读完一个长名字</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">5.1 到底交出什么</a><a href="#s2" class="">5.2 一次调用怎样前进</a><a href="#s3" class="">5.3 两条规则都适用时</a><a href="#s4" class="">5.4 空白与输入缓冲区的两个边界</a><a href="#s5" class="">5.5 和实际 C 前端的距离</a><a href="#s6" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>请用笔把 <a href="examples/sum.c">sum.c</a> 中的一小段分成你认为有意义的单位。</p>
@@ -122,7 +123,7 @@
 <p>这里有三个层次。<code>sum</code> 是文件中实际出现的<strong>词素</strong>（lexeme）。标识符应当怎样开头、后面可以跟什么，是一条<strong>模式</strong>（pattern）。这一次识别成功交给下一阶段的记录是<strong>词法单元</strong>（token），包括种类以及位置、属性等信息。有些书把种类也简称为 token。看到 <code>ID + ID</code> 时要问，作者在列语法能看到的种类，还是两次使用确实来自同一个名字？</p>
 <p>继续读可以得到 <code>ASSIGN ID PLUS ID LBRACKET ID RBRACKET SEMI</code>。整行共 18 项，第二次 <code>sum</code> 用同一拼写编号，区间却是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">[</mo><mn>20</mn><mo separator="true">,</mo><mn>23</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[20,23)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">20</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">23</span><span class="mclose">)</span></span></span></span>。假如后面某一处用错了变量，诊断要指向那一次使用。再假如另一个块声明了同名局部变量，共用拼写仍然安全，把两次声明合成一个对象就出错了。第 17 章才确定各处使用的绑定。</p>
 <p>把这行从偏移 14 到偏移 22 的九个字节单独抽出来。图中的刻度落在两格之间，因此从 14 走到 17 只跨三格。把两次使用的箭头都追到末端，就知道哪些信息可以共用。</p>
-<p><button id="fig-05" class="plate" type="button" data-zoom aria-label="放大插图 · 两处 sum 分别占半开区间 14 到 17 和 20 到 23，都对应拼写编号 3。"><img width="880" height="420" src="assets/images/05-spans.svg" alt="两处 sum 分别占半开区间 14 到 17 和 20 到 23，都对应拼写编号 3。"><span><b>图 05</b>两个 sum 在文件中的位置不同<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-05" class="plate" type="button" data-zoom aria-label="放大插图 · 两处 sum 分别占半开区间 14 到 17 和 20 到 23，都对应拼写编号 3。"><img width="880" height="420" src="assets/images/05-spans.svg" alt="两处 sum 分别占半开区间 14 到 17 和 20 到 23，都对应拼写编号 3。"><span><b>图 13</b>两个 sum 在文件中的位置不同<i data-i="expand" aria-hidden="true"></i></span></button></p>
 </section>
 <section id="s2" data-label="5.2 一次调用怎样前进"><h2>5.2 一次调用怎样前进</h2>
 <p>设 <code>next()</code> 每次返回一项，并保存游标 p。下面这段教学伪代码只处理标识符和几个标点。<code>peek()</code> 观察当前位置，<code>take()</code> 消费一个字符，文件末尾用独立的 EOF 值表示。为了突出接口，空白在进入这段之前已跳过。</p>
@@ -182,7 +183,17 @@ return BAD([b,p))</code></pre></div>
 </table></div>
 <p>中间两行恰好相同，说明观察和取走可以分开。返回时 b 保留着 0，p 走到 2，通过这两个数就能重新取出词素。到<a href="08.html">第 8 章处理较长的试探</a>时，甚至会多看好几个字符再决定从哪里截断。</p>
 <p>这个过程有一条容易检查的不变式。返回普通项或错误项时，游标已越过本次认领的区间，区间以后的字符仍可供下次调用读取。除了报告输入结束，每次调用都须有进展。若意外字符只报错而留在原地，上层循环会永远收到同一条诊断。遇到空白或注释也要切实移动游标，并更新行列位置。</p>
-</section>
+<div class="walk" id="walk-05-2">
+<h3>看一眼和取走一步差在哪</h3>
+<p>把两个输入并排放好，一个只有大于号，一个含有大于等于号。箭头指向下一次要看的字符。先猜第二次查看之后，数字零会不会被拿走。</p>
+<p><button id="map-05-2" class="plate" type="button" data-zoom aria-label="放大插图 · 看一眼和取走一步差在哪"><img width="760" height="404" src="assets/images/05-walk-2.svg" alt="看一眼和取走一步差在哪"><span><b>图 14</b>看一眼和取走一步差在哪<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="05-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-05-2">收起讲解</button></div><ol id="notes-05-2">
+<li><strong>定下起点</strong>　两段输入都从大于号开始。第一次看见它时，还无法确定这个运算符究竟由一个字符还是两个字符组成。</li>
+<li><strong>取走大于号</strong>　两边都已经确定第一个字符属于运算符。把游标向前移一格，才看得到决定词长的下一个字符。</li>
+<li><strong>只看下一格</strong>　观察不移动游标。上面遇到数字，已经可以结束。下面看见等号，说明运算符还能再长一格。</li>
+<li><strong>返回不同的词</strong>　只有下面真的取走了等号。两个游标现在都指向各自的数字零，下一次扫描不会漏掉这个数字。</li>
+</ol>
+</div></section>
 <section id="s3" data-label="5.3 两条规则都适用时"><h2>5.3 两条规则都适用时</h2>
 <p>从 <code>ifx</code> 的第一个字母开始，关键字 <code>if</code> 和标识符都能匹配。若一看到 <code>if</code> 就返回，程序中那些以关键字开头的名字便全坏了。常用的选择顺序是先取<strong>最长可接受前缀</strong>，同样长时再用规则优先级。对于固定的一组保留字，也可以先完整读出名字，再查一次关键字表。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -233,7 +244,17 @@ return BAD([b,p))</code></pre></div>
 <section id="s4" data-label="5.4 空白与输入缓冲区的两个边界"><h2>5.4 空白与输入缓冲区的两个边界</h2>
 <p>既然语法通常不需要空白，能否先删除所有空白和注释再扫描？试试 <code>int/**/sum</code>。若直接拼接会得到名字 <code>intsum</code>。在 C 的预处理过程中，注释起分隔作用。引号内部的 <code>&quot;/*&quot;</code> 又只是字符串的一部分。要不要跳过某个字符，取决于扫描器当时在普通文本、注释还是字符串中。遇到字符串里的反斜线还可能要把紧跟的引号按转义处理。</p>
 <p>另一种边界完全由实现造成。假设按四字节一批读取，输入 <code>sumPositive(</code> 会被拆成 <code>sumP</code>、<code>osit</code>、<code>ive(</code>。第一批读完，只能说缓冲区暂时空了。第二批第一个字母仍是名字的一部分。扫描器至少要区分“有字符”“还需补充数据”“源文件确已结束”。两个缓冲区轮换可以减少搬运，但长度为 11 的名字已经跨越三批。若补第三批时覆盖第一批，返回的指针就不再指向原词素。保留完整源文本并记录偏移，或在覆盖前复制跨界片段，都能解决这个寿命问题。把恰好落在批末的 <code>&gt;</code> 换成跨批的 <code>&gt;=</code>，也要得到与一次读取整个文件相同的答案。</p>
-</section>
+<div class="walk" id="walk-05-4">
+<h3>两个缓冲区怎样读完一个长名字</h3>
+<p>把 sumPositive 和后面的左括号分成三批，每批四个字符。两块缓冲区轮换使用。请留意第三批到达以前，最早读到的四个字符应该放在哪里。</p>
+<p><button id="map-05-4" class="plate" type="button" data-zoom aria-label="放大插图 · 两个缓冲区怎样读完一个长名字"><img width="760" height="404" src="assets/images/05-walk-4.svg" alt="两个缓冲区怎样读完一个长名字"><span><b>图 15</b>两个缓冲区怎样读完一个长名字<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="05-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-05-4">收起讲解</button></div><ol id="notes-05-4">
+<li><strong>读第一批</strong>　看到缓冲区末尾只能说这一批用完了。还要等下一批的开头，才知道名字有没有结束。</li>
+<li><strong>换到另一块</strong>　第二批的四个字母都能接在名字后面。此时两块空间已装满，第三批将要占用 A 的位置。</li>
+<li><strong>覆盖前先保留</strong>　把前两批拼起来复制到一块能保留的空间。这样即使第一块被重用，前面的拼写也不会丢失。</li>
+<li><strong>用第三批补齐</strong>　第三批前三个字母仍属于名字。左括号标出边界，应留给下一个词，刚才保存的八个字符也都用上了。</li>
+</ol>
+</div></section>
 <section id="s5" data-label="5.5 和实际 C 前端的距离"><h2>5.5 和实际 C 前端的距离</h2>
 <p>本书把已完成必要预处理的普通片段送进教学扫描器，只考虑题中给出的字符与字面量。真实 C 前端还面对预处理单元、宏展开、数字后缀以及拼写位置和展开位置的区别。例如宏体内写了一个加号，诊断可能既要指出宏定义，也要指出用到它的地方。简化的单一区间模型只适用于没有这种来源分叉的例子。</p>
 <p>更重要的是职责边界。<code>a[i</code> 缺少右方括号，三个词素各自都合法，扫描器无法据此报告“不合法字符”。<code>a[x]</code> 里的 x 没有声明也不改变分词。句法分析检查括号，语义分析对名字和类型负责。等代码进入 LLVM IR，这些名字可能已经变成值或地址，原来的空格与括号也无需参与后端选择指令。</p>

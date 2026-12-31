@@ -67,7 +67,7 @@
 </tbody>
 </table></div>
 <p>图里画的是写入刚刚完成时的状态。现在顺着 p 的箭头再读一次，把结果和写入前的 3 比一比。</p>
-<p><button id="fig-53" class="plate" type="button" data-zoom aria-label="放大插图 · p 和 q 各指一个对象时，写 q 不会改变 p 所读的 3。两者都指向 x 时，第二次读 p 获得 9。"><img width="880" height="484" src="assets/images/38-alias.svg" alt="p 和 q 各指一个对象时，写 q 不会改变 p 所读的 3。两者都指向 x 时，第二次读 p 获得 9。"><span><b>图 64</b>两次读取之间，写入的是哪个对象<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-53" class="plate" type="button" data-zoom aria-label="放大插图 · p 和 q 各指一个对象时，写 q 不会改变 p 所读的 3。两者都指向 x 时，第二次读 p 获得 9。"><img width="880" height="484" src="assets/images/38-alias.svg" alt="p 和 q 各指一个对象时，写 q 不会改变 p 所读的 3。两者都指向 x 时，第二次读 p 获得 9。"><span><b>图 94</b>两次读取之间，写入的是哪个对象<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>指针值可以不变，指向位置的<strong>内容版本</strong>却发生变化。若我们不能证明两次访问互不影响，就要让这次写保留在第二次读的依赖关系中。</p>
 </section>
 <section id="s1" data-label="38.1 先画字节范围"><h2>38.1 先画字节范围</h2>
@@ -107,7 +107,7 @@
 </tbody>
 </table></div>
 <p>把区间的左右端点先落到刻度上，再涂满它们之间的方格。这样能区分接触同一个边界和读写同一个字节。</p>
-<p><button id="fig-54" class="plate" type="button" data-zoom aria-label="放大插图 · 一个访问从偏移 0 读四字节，与从偏移 4 开始的四字节访问首尾相接。若后者改从偏移 2 开始，两者重叠字节 2、3。"><img width="880" height="520" src="assets/images/38-bytes.svg" alt="一个访问从偏移 0 读四字节，与从偏移 4 开始的四字节访问首尾相接。若后者改从偏移 2 开始，两者重叠字节 2、3。"><span><b>图 65</b>两个起点不同，仍可能覆盖同一字节<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-54" class="plate" type="button" data-zoom aria-label="放大插图 · 一个访问从偏移 0 读四字节，与从偏移 4 开始的四字节访问首尾相接。若后者改从偏移 2 开始，两者重叠字节 2、3。"><img width="880" height="520" src="assets/images/38-bytes.svg" alt="一个访问从偏移 0 读四字节，与从偏移 4 开始的四字节访问首尾相接。若后者改从偏移 2 开始，两者重叠字节 2、3。"><span><b>图 95</b>两个起点不同，仍可能覆盖同一字节<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>在 LLVM 的别名查询语境里，NoAlias 可用来排除相关重叠，MayAlias 表示尚不能排除，PartialAlias 表明已知重叠但起点不同，MustAlias 表明起址一致。即使是最后一种情况，要直接复用整次加载，仍须核对访问大小、类型解释、对齐及中间效果。</p>
 </section>
 <section id="s2" data-label="38.2 从赋值推算可能指向哪里"><h2>38.2 从赋值推算可能指向哪里</h2>

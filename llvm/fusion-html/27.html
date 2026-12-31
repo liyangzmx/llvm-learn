@@ -287,7 +287,7 @@ OUT[B]=GEN_B\cup(IN[B]\setminus KILL_B).</annotation></semantics></math></span><
 </table></div>
 <p>先按行读上表。第 1 轮所有后继的旧入口都是空，三个块各自报出本地需求。第 2 轮求 H，左手拿 L 的旧入口 {i}，右手拿 X 的旧入口 {s}，加上 H 自己读取的 i、n，得到 {i,n,s}。同一轮求 L 时，盖住刚得到的答案，仍从上一行拿 H 的 {i,n}。这种每一轮都先读旧表再整批换新的办法，叫同步更新。</p>
 <p>先遮住其他变量，只看 s 这一位。每列代表一轮结束时的答案，逐列从左向右比较。</p>
-<p><button id="fig-38" class="plate" type="button" data-zoom aria-label="放大插图 · 在同步迭代中，返回值 s 的需求先出现在 X，然后传到 H，第三轮抵达 L，第四轮复查没有变化。"><img width="880" height="464" src="assets/images/27-live.svg" alt="在同步迭代中，返回值 s 的需求先出现在 X，然后传到 H，第三轮抵达 L，第四轮复查没有变化。"><span><b>图 49</b>同步更新时，每一轮只能沿边多传一步<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-38" class="plate" type="button" data-zoom aria-label="放大插图 · 在同步迭代中，返回值 s 的需求先出现在 X，然后传到 H，第三轮抵达 L，第四轮复查没有变化。"><img width="880" height="464" src="assets/images/27-live.svg" alt="在同步迭代中，返回值 s 的需求先出现在 X，然后传到 H，第三轮抵达 L，第四轮复查没有变化。"><span><b>图 79</b>同步更新时，每一轮只能沿边多传一步<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>第 2 轮时 s 已从 X 传到 H，但 L 仍读取 H 的第 1 轮答案。若这时只看 L 中没有用 s 就把它释放，下一次循环退出时会失去返回值。第 4 轮给出了稳定证据。第 28 章解释这个停止条件。</p>
 <div id="demo" class="demo"></div></section>
 <section id="s5" data-label="27.5 练习"><h2>27.5 练习</h2>

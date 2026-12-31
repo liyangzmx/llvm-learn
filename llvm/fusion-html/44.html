@@ -146,7 +146,7 @@
 </tbody>
 </table></div>
 <p>试着把右图中 p 的每条边指回左边某一行。p 与 t 的冲突出现在复制以后，此时 s 和 v 已经退场。</p>
-<p><button id="fig-62" class="plate" type="button" data-zoom aria-label="放大插图 · 四个程序位置的活跃值和对应的六点冲突图"><img width="880" height="482" src="assets/images/44-interference.svg" alt="四个程序位置的活跃值和对应的六点冲突图"><span><b>图 73</b>逆扫定义得到冲突边<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-62" class="plate" type="button" data-zoom aria-label="放大插图 · 四个程序位置的活跃值和对应的六点冲突图"><img width="880" height="482" src="assets/images/44-interference.svg" alt="四个程序位置的活跃值和对应的六点冲突图"><span><b>图 103</b>逆扫定义得到冲突边<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>从上往下核对实物。R0 加 R1 的结果覆盖 R0。复制两端本来就在 R0，机器可以不动。最后 R2 增加 4，交给下一块的是 R0 与 R2。三只寄存器已经够用。p 有四个邻居不等于 p 在某一瞬间必须同时跟四个别的值共存，因为邻居可能出现在不同时段。</p>
 <h3>对着 LLVM 的两份输出找寄存器</h3>
 <p>刚才的 R0、R1、R2 是我们自己选的。真正的编译器给同一个 C 循环选了什么？翻到 LLVM 18.1.8 输出的<a href="examples/aarch64/sum.before-ra-rewrite.mir">改写前</a>和<a href="examples/aarch64/sum.after-ra-rewrite.mir">改写后</a>两份机器中间表示（MIR）。在文件末尾找 <code>bb.4</code>。这些机器指令中，百分号紧接数字表示虚拟寄存器，美元符号开头的是目标寄存器。下面逐行对照，省略类型和指令标记，只列本次要追踪的操作数。</p>

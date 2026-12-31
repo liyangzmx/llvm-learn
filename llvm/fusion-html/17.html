@@ -10,6 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
+<script defer src="assets/draw.js"></script>
 <script defer src="assets/demos/17.js"></script>
 </head>
 <body>
@@ -26,7 +27,7 @@
     <div class="chapter-head"><a href="index.html#p3"><i data-i="back" aria-hidden="true"></i>第三篇　理解程序的含义</a>
     <h1><span>第 17 章</span>符号表、作用域与名字绑定</h1>
     <p>离开内层后如何找回原先的声明？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-
+    <script id="walk-data" type="application/json">[{"id":"17-4","title":"初始化式里的 x 指向谁","steps":[["外层已有 x","外层 x 保存 7","在进入新的花括号之前，使用 x 可以找到外层声明。这里给外层取一个固定编号，方便追踪。"],["刚进入内层","内层还没有新名字","内层的声明还没有出现。若此处先写一条读取 x 的语句，查找会继续向外，到达保存 7 的那个对象。"],["完成新的声明符","新 x 已经可见","按这里的 C 规则，读完普通对象的声明符 x，它的作用域就开始了。右侧的初始化表达式还没算过。"],["查找右侧 x","找到内层声明","从当前块开始，立刻能找到新 x，查找就停止了。外层对象还在，但这次使用不会沿同名路径再向外找。"],["区分可见和有值","不能据此取到外层的 7","右侧用的是正在初始化的对象，不能把它当成已有可靠初值。若真要保留外层的 7，先用另一个名字保存它。"]],"frames":[[["rect",12,10,376,315],["text",59,39,"外层"],["box",243,41,228,40,"d1    x = 7",true]],[["rect",12,10,376,315],["text",59,39,"外层"],["box",243,41,228,40,"d1    x = 7",false],["rect",28,80,344,232],["text",74,106,"内层"],["text",167,184,"查找 x",17],["arrow",203,168,237,63,true,true]],[["rect",12,10,376,315],["text",59,39,"外层"],["box",243,41,228,40,"d1    x = 7",false],["rect",28,80,344,232],["text",74,106,"内层"],["box",82,145,55,39,"int",false,18],["box",141,145,55,39,"x",true,18],["box",200,145,55,39,"=",false,18],["box",259,145,55,39,"x",false,18],["box",318,145,55,39,";",false,18],["box",137,235,176,44,"d2    内层 x",false],["arrow",141,167,141,211,true],["text",200,284,"声明已生效，初始化尚未完成",16,"muted"]],[["rect",12,10,376,315],["text",59,39,"外层"],["box",243,41,228,40,"d1    x = 7",false],["rect",28,80,344,232],["text",74,106,"内层"],["box",82,145,55,39,"int",false,18],["box",141,145,55,39,"x",false,18],["box",200,145,55,39,"=",false,18],["box",259,145,55,39,"x",true,18],["box",318,145,55,39,";",false,18],["box",137,235,176,44,"d2    内层 x",true],["arrow",141,167,141,211,false],["path","M259 167V186H184V211",true,true],["text",200,284,"声明已生效，初始化尚未完成",16,"muted"]],[["rect",12,10,376,315],["text",59,39,"外层"],["box",243,41,228,40,"d1    x = 7",false],["rect",28,80,344,232],["text",74,106,"内层"],["box",82,145,55,39,"int",false,18],["box",141,145,55,39,"x",false,18],["box",200,145,55,39,"=",false,18],["box",259,145,55,39,"x",true,18],["box",318,145,55,39,";",false,18],["box",137,235,176,44,"d2    内层 x",true],["arrow",141,167,141,211,false],["path","M259 167V186H184V211",true,true],["text",200,284,"能查到 d2，不能假定值为 7",16,"accent"]]]},{"id":"17-6","title":"调用来自哪里，名字又去哪里找","steps":[["文件里声明 k","文件作用域 k = 3","把这条声明写在两个函数外面。它在两个函数的定义之前已经出现，可以供函数体里的名字查找。"],["先读 read_k","返回文件里的 3","读到 read_k 的函数体时，里面没有新的 k。沿着代码的嵌套关系向外走，就找到文件里的声明。"],["再读 caller","局部 k = 8","调用者另有一条局部声明。它会遮住调用者自己看到的外层名字，却不在另一个函数体的外围。"],["沿调用方向前进","caller 调用 read_k","虚线只标出这次调用的方向。即使调用者的局部对象还在，read_k 查到的声明也不会随这次调用改变。"],["合并两个数","3 + 8 = 11","左边的函数交回 3，调用者的局部 k 贡献 8。两个名字各自沿定义所在的作用域查找，相加得到十一。"]],"frames":[[["box",200,37,232,48,"文件里的 k = 3",true]],[["box",200,37,232,48,"文件里的 k = 3",false],["box",95,151,152,68,"read_k\n返回 k",true],["arrow",95,115,159,63,true],["text",84,77,"查名字",15,"teal"]],[["box",200,37,232,48,"文件里的 k = 3",false],["box",95,151,152,68,"read_k\n返回 k",false],["arrow",95,115,159,63,false],["text",84,77,"查名字",15,"teal"],["box",305,151,152,68,"caller\n局部 k = 8",true]],[["box",200,37,232,48,"文件里的 k = 3",false],["box",95,151,152,68,"read_k\n返回 k",false],["arrow",95,115,159,63,false],["text",84,77,"查名字",15,"teal"],["box",305,151,152,68,"caller\n局部 k = 8",false],["arrow",227,151,174,151,true,true],["text",200,127,"调用",15,"accent"]],[["box",200,37,232,48,"文件里的 k = 3",false],["box",95,151,152,68,"read_k\n返回 k",false],["arrow",95,115,159,63,false],["text",84,77,"查名字",15,"teal"],["box",305,151,152,68,"caller\n局部 k = 8",false],["arrow",227,151,174,151,true,true],["text",200,127,"调用",15,"accent"],["arrow",95,187,155,264,true],["arrow",305,187,245,264,true],["text",92,232,"3",20,"teal"],["text",308,232,"8",20,"teal"],["box",200,291,204,48,"3 + 8 = 11",true,20]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-17-4"><i data-i="list" aria-hidden="true"></i>初始化式里的 x 指向谁</a><a href="#walk-17-6"><i data-i="list" aria-hidden="true"></i>调用来自哪里，名字又去哪里找</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">17.1 先把声明编号，再讨论值</a><a href="#s2" class="">17.2 如何记录当前可见的声明</a><a href="#s3" class="">17.3 把多层查找换成按名维护的栈</a><a href="#demo" class="demo-link">演示 · 离开内层以后，哪个值会留下？</a><a href="#s4" class="">17.4 声明究竟从哪一刻生效</a><a href="#s5" class="">17.5 名字还分哪几类</a><a href="#s6" class="">17.6 调用者的名字会遮蔽被调用者看到的名字吗</a><a href="#s7" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>先猜这个 C 函数返回什么。没有宏，没有同名全局变量，输入只是几次看得见的赋值。</p>
@@ -87,7 +88,7 @@
 </tbody>
 </table></div>
 <p>下面三幅小图取自上表的三个时刻。比较前后两幅，x 又指回了原先的声明。再追踪 y，它始终指向同一条声明，保存的数却已改变。</p>
-<p><button id="fig-24" class="plate" type="button" data-zoom aria-label="放大插图 · 内层 x 遮住外层 d1，用 d3 保存 4。赋给 y 的 6 留在 d2 中，离开内层后返回 3 加 6。"><img width="880" height="490" src="assets/images/17-shadow.svg" alt="内层 x 遮住外层 d1，用 d3 保存 4。赋给 y 的 6 留在 d2 中，离开内层后返回 3 加 6。"><span><b>图 35</b>进入与离开嵌套块时的名字绑定<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-24" class="plate" type="button" data-zoom aria-label="放大插图 · 内层 x 遮住外层 d1，用 d3 保存 4。赋给 y 的 6 留在 d2 中，离开内层后返回 3 加 6。"><img width="880" height="490" src="assets/images/17-shadow.svg" alt="内层 x 遮住外层 d1，用 d3 保存 4。赋给 y 的 6 留在 d2 中，离开内层后返回 3 加 6。"><span><b>图 61</b>进入与离开嵌套块时的名字绑定<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>中间一列可以由编译器走一遍树得到，右边一列是我们为了验证这段程序而模拟的一次执行。若把第一个 3 换成运行时的函数参数，右边的具体数值要等调用才知道，绑定仍然可以事先决定。</p>
 <p>把本例所有引用都改成编号后，内层 x 改名为一个从未用过的局部名，只要所有指向 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">d_3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 的使用也一起改，绑定关系就不变。若直接全文件替换每个 <code>x</code>，或者改成已经可见的 <code>y</code>，就可能让某次使用被另一条声明捕获。可靠的重命名需要在改名后重新检验每个受影响位置的查找结果。</p>
 </section>
@@ -177,7 +178,18 @@ lookup(name):
 }</code></pre></div>
 <p>在 C 的普通块作用域对象声明中，内层名字在其声明符完成后已经进入作用域，初始化式中的 x 因而指向内层对象自身。此处不能按“先算外层 7，后装入新名字”演算，也不能期待一个可靠的初值。应当把“能查到声明”和“已有可读的初始化值”分开处理。若要保存外层值，可先用另一个名字显式保存，再初始化内层对象。其他语言若规定先求初始化式再引入绑定，就须调整访问顺序。</p>
 <p>还有一种较容易忽视的情况。若在内层声明 x 的前一条语句里读 x，那次读仍能指向外层的 7。到了初始化式里，生效位置已经越过了，查找才会落在新声明上。因此实现<a href="15.html">第 15 章那棵块结构树</a>的遍历时，若一进块就把所有局部对象名预先登记好，甚至连前一条原本正确的读操作都会被绑错。</p>
-</section>
+<div class="walk" id="walk-17-4">
+<h3>初始化式里的 x 指向谁</h3>
+<p>外层的 x 已经保存 7，内层又写了 int x = x。把第二个声明从中间拆开，逐格看看声明在哪一刻生效，右边的 x 开始查找时能看到哪一个对象。</p>
+<p><button id="map-17-4" class="plate" type="button" data-zoom aria-label="放大插图 · 初始化式里的 x 指向谁"><img width="760" height="404" src="assets/images/17-walk-4.svg" alt="初始化式里的 x 指向谁"><span><b>图 62</b>初始化式里的 x 指向谁<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="17-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-17-4">收起讲解</button></div><ol id="notes-17-4">
+<li><strong>外层已有 x</strong>　在进入新的花括号之前，使用 x 可以找到外层声明。这里给外层取一个固定编号，方便追踪。</li>
+<li><strong>刚进入内层</strong>　内层的声明还没有出现。若此处先写一条读取 x 的语句，查找会继续向外，到达保存 7 的那个对象。</li>
+<li><strong>完成新的声明符</strong>　按这里的 C 规则，读完普通对象的声明符 x，它的作用域就开始了。右侧的初始化表达式还没算过。</li>
+<li><strong>查找右侧 x</strong>　从当前块开始，立刻能找到新 x，查找就停止了。外层对象还在，但这次使用不会沿同名路径再向外找。</li>
+<li><strong>区分可见和有值</strong>　右侧用的是正在初始化的对象，不能把它当成已有可靠初值。若真要保留外层的 7，先用另一个名字保存它。</li>
+</ol>
+</div></section>
 <section id="s5" data-label="17.5 名字还分哪几类"><h2>17.5 名字还分哪几类</h2>
 <p>在 C 中，<code>struct Pair</code> 的标签和一个名为 Pair 的普通对象可以共存。两个不同结构也都可有字段 <code>x</code>，点号右边的 x 应从左边的结构类型找。另一方面，用 <code>typedef</code> 定义的名字与普通对象名字共享普通标识符命名空间。若查名字时不区分这些规则，<code>T * p;</code> 在 T 为类型名和 T 为普通对象时就无法作出恰当的句法判断。实际前端会让句法分析在需要时询问当前环境。</p>
 <p>声明可见性也影响递归。一个函数在自身函数体里能找到自己的签名，检查递归调用不需要先检查完这个函数体。两函数互相调用时，在 C 中可先给出必要的函数原型，再检查函数体。对允许一组互递归声明的语言，可先收集该组所有头部，再处理主体。不能把这个办法无条件用于整个文件，否则会错误地让本来尚不可见的名字提前生效。</p>
@@ -192,7 +204,18 @@ lookup(name):
 }</code></pre></div>
 <p>从 <code>caller</code> 进入 <code>read_k</code> 时，调用者的那个值为 8 的对象仍然活着。可是 <code>read_k</code> 中的 k 在定义这段函数体的环境里就已经绑定到文件作用域对象。结果为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>8</mn><mo>=</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">3+8=11</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">11</span></span></span></span>。假想一种沿实际调用链寻找最近同名绑定的动态作用域规则，同样的程序形状就可能给出 16。判断区别要看名字沿哪条路径查找。预处理宏展开后出现某个拼写，只是生成了待分析的程序文本，不能据此说 C 的函数按动态作用域查找变量。</p>
 <p>虎书把类型名保存在类型环境，把局部变量和函数签名保存在值环境。函数项要保留形参类型序列及结果类型，变量项要保留对象类型。翻译时可再添访问方式，例如通过哪个活动记录找到对象。由此也能看出为什么“查到了一条声明”之后还要核对它的种类。查出一个整型变量的记录，不足以支持把它当函数调用。移到 C 时，还需遵守上一节关于 typedef 与普通名字共享命名空间的限制。</p>
-</section>
+<div class="walk" id="walk-17-6">
+<h3>调用来自哪里，名字又去哪里找</h3>
+<p>先看两个函数各自写在什么位置，再沿虚线走一次函数调用。调用者确实有一个活着的 k，为什么 read_k 里的 k 仍然绑定到文件作用域的声明？</p>
+<p><button id="map-17-6" class="plate" type="button" data-zoom aria-label="放大插图 · 调用来自哪里，名字又去哪里找"><img width="760" height="404" src="assets/images/17-walk-6.svg" alt="调用来自哪里，名字又去哪里找"><span><b>图 63</b>调用来自哪里，名字又去哪里找<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="17-6"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-17-6">收起讲解</button></div><ol id="notes-17-6">
+<li><strong>文件里声明 k</strong>　把这条声明写在两个函数外面。它在两个函数的定义之前已经出现，可以供函数体里的名字查找。</li>
+<li><strong>先读 read_k</strong>　读到 read_k 的函数体时，里面没有新的 k。沿着代码的嵌套关系向外走，就找到文件里的声明。</li>
+<li><strong>再读 caller</strong>　调用者另有一条局部声明。它会遮住调用者自己看到的外层名字，却不在另一个函数体的外围。</li>
+<li><strong>沿调用方向前进</strong>　虚线只标出这次调用的方向。即使调用者的局部对象还在，read_k 查到的声明也不会随这次调用改变。</li>
+<li><strong>合并两个数</strong>　左边的函数交回 3，调用者的局部 k 贡献 8。两个名字各自沿定义所在的作用域查找，相加得到十一。</li>
+</ol>
+</div></section>
 <section id="s7" data-label="练习"><h2>练习</h2>
 <ol>
 <li><strong>查找。</strong> 在 demo 内层 <code>int x = y + 1;</code> 之后再写 <code>int y = x;</code>。原来的 <code>y = x + 2;</code> 会写哪条声明？函数最终返回几？</li>

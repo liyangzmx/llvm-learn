@@ -10,6 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
+<script defer src="assets/draw.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -25,7 +26,7 @@
     <div class="chapter-head"><a href="index.html#p2"><i data-i="back" aria-hidden="true"></i>第二篇　从字符到语法结构</a>
     <h1><span>第 14 章</span>语法错误与错误恢复</h1>
     <p>发现错误后从哪里继续最有用？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-
+    <script id="walk-data" type="application/json">[{"id":"14-2","title":"乘号出错后，怎样保住下一个词","steps":[["在乘号前停下","栈顶 T，输入 *","减号已经匹配，现在需要一个完整的项 T。可是下一项是乘号，这一格没有可用的产生式。"],["检查两个集合","* 不在两组里","乘号既不能开始一个项，也不能直接留给外层当作项的后继。先报告错误，再尝试向前找一个重试点。"],["只跳过乘号","输入从 *v$ 变成 v$","这里采用跳过一个词的恢复办法。栈顶仍然保留 T，表示减号后本来应该出现的一项还没有交出来。"],["重新展开 T","T → F U","新看到的 v 能开始一个项，于是用第四条规则恢复正常预测。此刻只改动栈，v 还没有被取走。"],["读完余下部分","到达末尾，保留诊断","F 展开成 v 并匹配，U 和 R 都能取空。这次成功走到了末尾，原来报告的多余乘号仍然需要检查。"]],"frames":[[["text",56,38,"栈顶在左"],["box",141,38,53,41,"T",true,18],["box",203,38,53,41,"R",false,18],["box",265,38,53,41,"$",false,18],["text",56,143,"输入"],["box",141,143,53,41,"*",false,18],["box",203,143,53,41,"v",false,18],["box",265,143,53,41,"$",false,18],["arrow",141,83,141,119,true],["text",200,305,"等待一个项",17,"accent"]],[["text",56,38,"栈顶在左"],["box",141,38,53,41,"T",true,18],["box",203,38,53,41,"R",false,18],["box",265,38,53,41,"$",false,18],["text",56,143,"输入"],["box",141,143,53,41,"*",false,18],["box",203,143,53,41,"v",false,18],["box",265,143,53,41,"$",false,18],["arrow",141,83,141,119,true],["box",103,224,175,65,"T 的开头\nv    (",false],["box",297,224,175,65,"T 的后继\n−    )    $",true],["text",200,305,"找不到 *",17,"accent"]],[["text",56,38,"栈顶在左"],["box",141,38,53,41,"T",true,18],["box",203,38,53,41,"R",false,18],["box",265,38,53,41,"$",false,18],["text",56,143,"输入"],["text",141,143,"跳过 *",15,"muted"],["box",203,143,53,41,"v",false,18],["box",265,143,53,41,"$",false,18],["arrow",203,83,203,119,true],["box",103,224,175,65,"T 的开头\nv    (",true],["box",297,224,175,65,"T 的后继\n−    )    $",false],["text",200,305,"跳过 *，保留 v",17,"accent"]],[["text",56,38,"栈顶在左"],["box",141,38,53,41,"F",true,18],["box",203,38,53,41,"U",false,18],["box",265,38,53,41,"R",false,18],["box",327,38,53,41,"$",false,18],["text",56,143,"输入"],["text",141,143,"跳过 *",15,"muted"],["box",203,143,53,41,"v",false,18],["box",265,143,53,41,"$",false,18],["arrow",203,83,203,119,true],["box",103,224,175,65,"T 的开头\nv    (",true],["box",297,224,175,65,"T 的后继\n−    )    $",false],["text",200,305,"v 仍在输入里",17,"accent"]],[["text",56,38,"栈顶在左"],["box",141,38,53,41,"$",true,18],["text",56,143,"输入"],["text",141,143,"跳过 *",15,"muted"],["text",203,143,"匹配 v",15,"teal"],["box",265,143,53,41,"$",false,18],["arrow",265,83,265,119,true],["box",103,224,175,65,"T 的开头\nv    (",false],["box",297,224,175,65,"T 的后继\n−    )    $",false],["text",200,305,"已恢复，原串有错",17,"accent"]]]},{"id":"14-3","title":"退回语句开头，保住下一条赋值","steps":[["遇到少了一项的加法","x = v + ;","加号后还欠一个操作数，眼前却是分号。当前状态既不能把分号当操作数，也没有能完成加法的归约。"],["撤回未完成的语句","只留下 List","从栈顶开始撤回加号、表达式、等号和名字，同时弹掉对应状态。输入没动，分号仍然在最前面。"],["插入恢复符号","List error","在能够开始一条新语句的位置，分析器提供一个虚拟的 error。它没有对应的源字符，不会吃掉分号。"],["移进分号","error ; 组成一条语句","恢复规则恰好需要分号。取走它以后，眼前变成下一条赋值左边的名字 y，这个名字必须保留。"],["把错误语句归入列表","下一条从 y 开始","先把 error 和分号归约为带错误标记的语句，再把它接进列表。分析器现在可以单独检查后面的赋值。"]],"frames":[[["text",200,24,"分析栈从左向右增长",17],["box",48,76,68,42,"List",false],["box",124,76,68,42,"id",true],["box",200,76,68,42,"=",true],["box",276,76,68,42,"E",true],["box",352,76,68,42,"+",true],["text",200,129,"出错时的栈",17,"teal"],["line",14,158,386,158],["text",200,183,"尚待处理的输入",17],["box",48,265,66,44,";",true,19],["box",124,265,66,44,"y",false,19],["box",200,265,66,44,"=",false,19],["box",276,265,66,44,"v",false,19],["box",352,265,66,44,";",false,19],["arrow",48,205,48,240,true]],[["text",200,24,"分析栈从左向右增长",17],["box",48,76,68,42,"List",true],["text",200,129,"弹出四对，输入不动",17,"teal"],["line",14,158,386,158],["text",200,183,"尚待处理的输入",17],["box",48,265,66,44,";",true,19],["box",124,265,66,44,"y",false,19],["box",200,265,66,44,"=",false,19],["box",276,265,66,44,"v",false,19],["box",352,265,66,44,";",false,19],["arrow",48,205,48,240,true]],[["text",200,24,"分析栈从左向右增长",17],["box",48,76,68,42,"List",false],["box",124,76,68,42,"error",true],["text",200,129,"虚拟符号没有源区间",17,"teal"],["line",14,158,386,158],["text",200,183,"尚待处理的输入",17],["box",48,265,66,44,";",true,19],["box",124,265,66,44,"y",false,19],["box",200,265,66,44,"=",false,19],["box",276,265,66,44,"v",false,19],["box",352,265,66,44,";",false,19],["arrow",48,205,48,240,true]],[["text",200,24,"分析栈从左向右增长",17],["box",48,76,68,42,"List",false],["box",124,76,68,42,"error",false],["box",200,76,68,42,";",true],["text",200,129,"形成 error ;",17,"teal"],["line",14,158,386,158],["text",200,183,"尚待处理的输入",17],["text",48,265,"已读 ;",15,"muted"],["box",124,265,66,44,"y",true,19],["box",200,265,66,44,"=",false,19],["box",276,265,66,44,"v",false,19],["box",352,265,66,44,";",false,19],["arrow",124,205,124,240,true]],[["text",200,24,"分析栈从左向右增长",17],["box",48,76,68,42,"List",true],["text",200,129,"已记下出错的语句",17,"teal"],["line",14,158,386,158],["text",200,183,"尚待处理的输入",17],["text",48,265,"已读 ;",15,"muted"],["box",124,265,66,44,"y",true,19],["box",200,265,66,44,"=",false,19],["box",276,265,66,44,"v",false,19],["box",352,265,66,44,";",false,19],["arrow",124,205,124,240,true],["path","M91 296V310H384V296",true,false,false]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-14-2"><i data-i="list" aria-hidden="true"></i>乘号出错后，怎样保住下一个词</a><a href="#walk-14-3"><i data-i="list" aria-hidden="true"></i>退回语句开头，保住下一条赋值</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">14.1 发现错误的位置与修改位置</a><a href="#s2" class="">14.2 预测表中哪些空格适合恢复</a><a href="#s3" class="">14.3 LR 栈如何找回可以继续的位置</a><a href="#s4" class="">14.4 何时应该停止猜测</a><a href="#s5" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>把 <a href="examples/sum.c">sum.c</a> 的条件改坏一处，再给循环之后加一个独立的错误。</p>
@@ -74,7 +75,7 @@
 </table></div>
 <p>此时报告“第 1 行第 12 列的右圆括号前，仍需与第 6 列左方括号配对的右方括号”有明确的语法证据。若把修改建议说成“你一定想在 0 后面加 <code>]</code>”，就超出了证据。取原数组 <code>{3,-2,0,5}</code>、i 为 2，原程序先查 <code>a[2]</code>，条件 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">0\gt 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 为假。若改为 <code>a[i &gt; 0]</code>，比较 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2\gt 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 得到 1，再取 <code>a[1]</code> 为 −2，作为条件反而为真。两种候选修复都只插入一个字符，语义却截然不同。</p>
 <p>下图保留原来读到的全部字符，仅移动补入的方括号。沿两条路线各算一次，特别注意比较的对象分别是元素和下标。</p>
-<p><button id="fig-20" class="plate" type="button" data-zoom aria-label="放大插图 · 将右方括号补在 i 后得到假条件，补在 0 后得到真条件。两种修复都只需插入一项。"><img width="880" height="506" src="assets/images/14-recovery.svg" alt="将右方括号补在 i 后得到假条件，补在 0 后得到真条件。两种修复都只需插入一项。"><span><b>图 31</b>所缺的右方括号能插在哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-20" class="plate" type="button" data-zoom aria-label="放大插图 · 将右方括号补在 i 后得到假条件，补在 0 后得到真条件。两种修复都只需插入一项。"><img width="880" height="506" src="assets/images/14-recovery.svg" alt="将右方括号补在 i 后得到假条件，补在 0 后得到真条件。两种修复都只需插入一项。"><span><b>图 51</b>所缺的右方括号能插在哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>一个诊断最好分开呈现实际遇到的项、当前缺少的结构和可能的修改。指出左括号的来源常比列出几十种“允许出现的终结符”更有帮助。内部若为继续分析而插入一个虚拟项，要保留它的来源标记，后续不能把这种猜测当成经用户确认的程序执行。</p>
 <p>若编辑器要用波浪线标出错误，可以把第 12 列的 <code>)</code> 下方画上主标记，再在第 6 列补一条“这个方括号仍未闭合”的提示。假设分析器内部临时补入 <code>]</code>，它在原文件中占了几个字符？一个也没占。用半开区间记成 <code>[11,11)</code>，就能表示它在原有右圆括号之前，同时保留原来右圆括号的区间 <code>[11,12)</code>。此处用的是从零开始的偏移，下次报错也不必给后面的原文集体加一。</p>
 </section>
@@ -120,7 +121,18 @@
 <p>换成 <code>(v-)</code>，减号后看见 <code>)</code>，它恰在 FOLLOW(T)。此时可以补一个带错误标记的缺失项，弹出 T，保留右括号。R 正常取空，外层 F 还能消费右括号。若把右括号也跳过，后面很可能再产生一条虚假的“缺右括号”。这里弹 T 是有记录的恢复动作，原文法并未允许 T 生成空串。</p>
 <p>把两次恢复放在一起，试着说出每次主动放弃的东西。碰到乘号，栈上仍欠着一项 T，放弃的是当前输入项，下一次查表仍查 T 行。碰到右括号，保留的是当前输入项，放弃的是在这个位置从真实输入构成 T 的尝试。<a href="11.html">第 11 章的 FIRST 和 FOLLOW</a>在这里分别帮助判断“从此处重新开始”和“把这里留给外层”。</p>
 <p>这类跳到边界的办法称为恐慌模式（panic mode）。扩展到完整语句时，分号和右花括号常是合适的边界，但总要检查嵌套层次。<code>for (init; test; step)</code> 中的两个分号属于循环头，不是外层语句结束。扫描时可记录恢复起点的括号层次，只在合适层级重新同步。</p>
-</section>
+<div class="walk" id="walk-14-2">
+<h3>乘号出错后，怎样保住下一个词</h3>
+<p>把预测栈停在 v 减号之后。上排是栈，下排是输入，箭头指着眼下要看的词。对照允许的开头和后继，分清哪一步跳过了错误，哪一步才重新开始匹配。</p>
+<p><button id="map-14-2" class="plate" type="button" data-zoom aria-label="放大插图 · 乘号出错后，怎样保住下一个词"><img width="760" height="404" src="assets/images/14-walk-2.svg" alt="乘号出错后，怎样保住下一个词"><span><b>图 52</b>乘号出错后，怎样保住下一个词<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="14-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-14-2">收起讲解</button></div><ol id="notes-14-2">
+<li><strong>在乘号前停下</strong>　减号已经匹配，现在需要一个完整的项 T。可是下一项是乘号，这一格没有可用的产生式。</li>
+<li><strong>检查两个集合</strong>　乘号既不能开始一个项，也不能直接留给外层当作项的后继。先报告错误，再尝试向前找一个重试点。</li>
+<li><strong>只跳过乘号</strong>　这里采用跳过一个词的恢复办法。栈顶仍然保留 T，表示减号后本来应该出现的一项还没有交出来。</li>
+<li><strong>重新展开 T</strong>　新看到的 v 能开始一个项，于是用第四条规则恢复正常预测。此刻只改动栈，v 还没有被取走。</li>
+<li><strong>读完余下部分</strong>　F 展开成 v 并匹配，U 和 R 都能取空。这次成功走到了末尾，原来报告的多余乘号仍然需要检查。</li>
+</ol>
+</div></section>
 <section id="s3" data-label="14.3 LR 栈如何找回可以继续的位置"><h2>14.3 LR 栈如何找回可以继续的位置</h2>
 <p>以上是预测分析，LR 栈上没有一个正等待展开的 T。许多分析器生成器允许在恢复用产生式里写一个专门的 <code>error</code> 符号。以下为教学文法。<code>error</code> 由分析器在恢复期间提供，扫描器不把用户写出的这几个字母当特殊关键字。</p>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>List → List Stmt | ε
@@ -129,7 +141,18 @@ E    → E + v | v</code></pre></div>
 <p>分析 <code>x = v + ; y = v ;</code>。遇见第一个分号时，本应有一个 v。当前状态不能移进分号，也无合法归约。弹出栈上的 <code>+</code>、E、等号、id 及对应状态，直到露出读完 List 后、能移进 error 的状态。移进虚拟 error，此时规则 <code>Stmt → error · ;</code> 需要分号，恰好可以使用原来停住的输入。下一步归约成带错误的 Stmt，继续归入 List。接着 y 能作为新语句的开始。若停住时输入还有几个废弃项，就逐步丢弃，直到新的状态允许继续或输入耗尽。</p>
 <p>恢复前已执行的语义动作也要考虑。若声明刚读到一半就在符号表中写了一个永久记录，弹掉语法栈并不会自动撤销它。可在语句完成时再提交，或在弹栈时撤销相应环境。否则下一条正确语句可能被误报为重复声明。</p>
 <p>在纸上数一数，读到 <code>x = v + ;</code> 的第一个分号时，刚才弹掉了四个文法符号，却没有从余下输入里丢掉四项。下一项仍是分号。这和<a href="10.html">第 10 章从内层函数返回</a>一样，撤掉一层未完成的工作并不要求输入同时移动。区分这两个位置，才能让第二个语句开头的 y 安全地留下来。</p>
-</section>
+<div class="walk" id="walk-14-3">
+<h3>退回语句开头，保住下一条赋值</h3>
+<p>这里只画 LR 栈中的符号，把每个符号后面的状态号暂时藏起来。输入停在分号上时，先看栈撤回到哪里，再看分号，以及后面那个 y，分别在什么时候被读走。</p>
+<p><button id="map-14-3" class="plate" type="button" data-zoom aria-label="放大插图 · 退回语句开头，保住下一条赋值"><img width="760" height="404" src="assets/images/14-walk-3.svg" alt="退回语句开头，保住下一条赋值"><span><b>图 53</b>退回语句开头，保住下一条赋值<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="14-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-14-3">收起讲解</button></div><ol id="notes-14-3">
+<li><strong>遇到少了一项的加法</strong>　加号后还欠一个操作数，眼前却是分号。当前状态既不能把分号当操作数，也没有能完成加法的归约。</li>
+<li><strong>撤回未完成的语句</strong>　从栈顶开始撤回加号、表达式、等号和名字，同时弹掉对应状态。输入没动，分号仍然在最前面。</li>
+<li><strong>插入恢复符号</strong>　在能够开始一条新语句的位置，分析器提供一个虚拟的 error。它没有对应的源字符，不会吃掉分号。</li>
+<li><strong>移进分号</strong>　恢复规则恰好需要分号。取走它以后，眼前变成下一条赋值左边的名字 y，这个名字必须保留。</li>
+<li><strong>把错误语句归入列表</strong>　先把 error 和分号归约为带错误标记的语句，再把它接进列表。分析器现在可以单独检查后面的赋值。</li>
+</ol>
+</div></section>
 <section id="s4" data-label="14.4 何时应该停止猜测"><h2>14.4 何时应该停止猜测</h2>
 <p>短语层恢复可以试一次插入、删除或替换，模拟几步检查候选能否接着读。还可以为常见错误单列产生式，直接给出有针对性的提示。更大范围的办法是对整句的编辑代价求最小值。开头的两个候选已经说明，最小代价仍可能平局，且平局的解释可能影响实际计算。</p>
 <p>工程上还要给恢复一个终止条件。考虑栈顶要 <code>]</code>、当前为 <code>)</code>。若报告一次后既不弹栈也不读输入，下一轮会在同一位置重复。可给每个输入位置分配有限次虚拟修复机会。预算耗尽后，必须消费一项、严格退回一个更外层且尚未尝试的恢复点，或终止该分析。到 EOF 不能再靠跳过前进，若也找不到可用的外层就报告未完成结构并停止。连续跳过时可合并同一处的连锁诊断，恢复到稳定位置后再报告独立问题。</p>

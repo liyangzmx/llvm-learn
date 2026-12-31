@@ -97,7 +97,7 @@
 1 --ε--&gt; 8       8 --ε--&gt; 6,9
 6 --ε--&gt; 2,4     3 --ε--&gt; 7       5 --ε--&gt; 7
 7 --ε--&gt; 6,9</code></pre></div>
-<p><button id="fig-10" class="plate" type="button" data-zoom aria-label="放大插图 · 沿字符边消耗一个字符，沿虚线走空转移"><img width="880" height="416" src="assets/images/08-thompson.svg" alt="沿字符边消耗一个字符，沿虚线走空转移"><span><b>图 21</b>从 a 出发，继续读任意多个 b 或 c<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-10" class="plate" type="button" data-zoom aria-label="放大插图 · 沿字符边消耗一个字符，沿虚线走空转移"><img width="880" height="416" src="assets/images/08-thompson.svg" alt="沿字符边消耗一个字符，沿虚线走空转移"><span><b>图 31</b>从 a 出发，继续读任意多个 b 或 c<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>初态 0，唯一终态 9。读 a 前只有 0，读完 a 先得到 1，然后顺空边依次得到 8、6、9、2、4。9 已在其中，说明可以当场结束。若继续读 b，旧集合中只有 2 能接，先到 3，再到 7、6、9、2、4。请暂时遮住最后两行，自己算一次 c。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -251,7 +251,7 @@
 <section id="s4" data-label="8.4 为什么要保存上一次成功的位置"><h2>8.4 为什么要保存上一次成功的位置</h2>
 <p>遇到死边时只退一个字符还不够。沿用第 6 章数字规则，试读 <code>12e+x</code>。到 <code>12</code> 时 INT 成功，接着 e 和加号都能沿指数规则走，但还没见必需的数字。最后 x 使尝试失败，最近的成功处离当前试读位置已经有两格。若其余规则允许字母和加号，按本章规则可继续交出 ID(e)、PLUS、ID(x)。完整 C 的预处理数字规则不同，不能用此例推断它的诊断。</p>
 <p>下图将两个位置分开标出。试探停在 x 之前，返回的整数却必须在 e 之前截断。请用手遮住后半段，检查下一轮还应当看到哪些字符。</p>
-<p><button id="fig-11" class="plate" type="button" data-zoom aria-label="放大插图 · 试读 12e+x 时，游标到达位置 4，最近的成功位置仍为 2，分词结束后回退两格。"><img width="880" height="452" src="assets/images/08-last-accept.svg" alt="试读 12e+x 时，游标到达位置 4，最近的成功位置仍为 2，分词结束后回退两格。"><span><b>图 22</b>试探游标与最后的接受边界<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-11" class="plate" type="button" data-zoom aria-label="放大插图 · 试读 12e+x 时，游标到达位置 4，最近的成功位置仍为 2，分词结束后回退两格。"><img width="880" height="452" src="assets/images/08-last-accept.svg" alt="试读 12e+x 时，游标到达位置 4，最近的成功位置仍为 2，分词结束后回退两格。"><span><b>图 32</b>试探游标与最后的接受边界<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>下面是允许任意长度回退的教学伪代码。用 <code>p</code> 保存已经交给调用者的边界，<code>j</code> 负责试探。假定普通规则不接受空串，<code>fail</code> 表示再无成功可能。</p>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>scan_one():
     if p == length: return END

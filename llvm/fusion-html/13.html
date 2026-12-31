@@ -10,6 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
+<script defer src="assets/draw.js"></script>
 <script defer src="assets/demos/13.js"></script>
 </head>
 <body>
@@ -26,7 +27,7 @@
     <div class="chapter-head"><a href="index.html#p2"><i data-i="back" aria-hidden="true"></i>第二篇　从字符到语法结构</a>
     <h1><span>第 13 章</span>LR、SLR、LR(1) 与 LALR</h1>
     <p>怎样根据状态判定移进还是归约？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-
+    <script id="walk-data" type="application/json">[{"id":"13-1","title":"从一个项目补到五个","steps":[["写起始项目","E′ → · E","还没读入符号，圆点在 E 前面。要知道怎样认出 E，得把所有可以开始 E 的规则一并列出来。"],["加入两条 E 规则","现在有 3 个项目","E 能从 E 减 T 开始，也能直接取 T。第一条又要求补 E 的规则，但它们已经列过，不必重复抄写。"],["继续展开 T","闭包共有 5 个项目","第二条 E 规则要求认识 T。加进 T 的两条起始项目，新的点后面只有已处理过的 T 或终结符 v，可以停下。"],["挑出能接 T 的行","只有两处 · T","逐行只看紧挨圆点的一个符号。第一条 E 规则虽然末尾也有 T，当前却要先等 E，不能跟着一起走。"],["沿 T 前进一步","I2 中保留两个项目","两个圆点各自越过一个 T。一处到达右端，另一处遇到乘号，都不需要再展开。于是得到完整的新状态。"]],"frames":[[["text",39,21,"I0",19,"teal"],["box",202,32,154,42,"E′ → · E",true,18],["arrow",223,114,223,56,true],["text",223,139,"圆点右侧是 E",17,"teal"],["text",200,278,"先找所有左部为 E 的规则",17,"muted"]],[["text",39,21,"I0",19,"teal"],["box",202,32,154,42,"E′ → · E",false,18],["arrow",178,55,106,81,true,true],["arrow",227,55,286,81,true,true],["box",102,104,173,42,"E → · E − T",true],["box",299,104,167,42,"E → · T",true],["text",200,278,"虚线箭头表示补入起始项目",17,"muted"]],[["text",39,21,"I0",19,"teal"],["box",202,32,154,42,"E′ → · E",false,18],["arrow",178,55,106,81,false,true],["arrow",227,55,286,81,false,true],["box",102,104,173,42,"E → · E − T",false],["box",299,104,167,42,"E → · T",false],["arrow",250,127,127,158,true,true],["arrow",299,127,299,158,true,true],["box",102,181,173,42,"T → · T * v",true],["box",299,181,167,42,"T → · v",true],["text",200,278,"虚线箭头表示补入起始项目",17,"muted"]],[["text",39,21,"I0",19,"teal"],["box",202,32,154,42,"E′ → · E",false,18],["arrow",178,55,106,81,false,true],["arrow",227,55,286,81,false,true],["box",102,104,173,42,"E → · E − T",false],["box",299,104,167,42,"E → · T",true],["arrow",250,127,127,158,false,true],["arrow",299,127,299,158,false,true],["box",102,181,173,42,"T → · T * v",true],["box",299,181,167,42,"T → · v",false],["text",200,278,"选中两行，准备沿 T 前进",17,"muted"]],[["text",39,21,"I0",19,"teal"],["box",202,32,154,42,"E′ → · E",false,18],["arrow",178,55,106,81,false,true],["arrow",227,55,286,81,false,true],["box",102,104,173,42,"E → · E − T",false],["box",299,104,167,42,"E → · T",false],["arrow",250,127,127,158,false,true],["arrow",299,127,299,158,false,true],["box",102,181,173,42,"T → · T * v",false],["box",299,181,167,42,"T → · v",false],["line",16,223,383,223],["text",64,249,"I2",19,"teal"],["text",225,249,"越过 T，圆点右移",17,"teal"],["box",102,298,173,44,"T → T · * v",true],["box",299,298,167,44,"E → T ·",true]]]},{"id":"13-5","title":"同一枚等号来自哪条路","steps":[["读到第一个名字","两边的 id 都能成为 L","左边直接读到名字，右边先移进了一个星号。先按同一条规则把名字变成 L，等号暂时留在输入中。"],["左边可以接等号","S → L · = R","左边从起点认出了 L，赋值规则已经在等号前面。另一种把这个 L 当成整个右值的读法只允许在末尾完成。"],["右边的星号还在等","L → * · R","星号后面需要一个 R。先把刚认出的 L 归约为 R，此时等号还没动。这解释了全局 FOLLOW 里为什么会有等号。"],["先把解引用做完","* R 归约成 L","连同开头保留的星号一起归约，右边现在也形成完整的赋值左部。到这一步才轮到外面的等号。"],["分别决定何时移进","两路最终都移进等号","若只看全局后继，就容易把内层允许的归约也填到左边。保留当前项目的向前看，才能在左边直接移进。"]],"frames":[[["text",103,21,"id = id",18],["box",103,67,166,44,"L",true,18],["text",297,21,"* id = id",18],["box",297,67,166,44,"* L",true,18]],[["text",103,21,"id = id",18],["box",103,67,166,44,"L",false,18],["text",297,21,"* id = id",18],["box",297,67,166,44,"* L",false,18],["arrow",103,92,103,132,true],["box",103,161,169,54,"已有左部 L\n可接等号",true]],[["text",103,21,"id = id",18],["box",103,67,166,44,"L",false,18],["text",297,21,"* id = id",18],["box",297,67,166,44,"* L",false,18],["arrow",103,92,103,132,false],["box",103,161,169,54,"已有左部 L\n可接等号",false],["arrow",297,92,297,125,true],["box",297,149,166,44,"* R",true,18]],[["text",103,21,"id = id",18],["box",103,67,166,44,"L",false,18],["text",297,21,"* id = id",18],["box",297,67,166,44,"* L",false,18],["arrow",103,92,103,132,false],["box",103,161,169,54,"已有左部 L\n可接等号",false],["arrow",297,92,297,125,false],["box",297,149,166,44,"* R",false,18],["arrow",297,173,297,209,true],["box",297,234,166,46,"得到外层 L",true]],[["text",103,21,"id = id",18],["box",103,67,166,44,"L",false,18],["text",297,21,"* id = id",18],["box",297,67,166,44,"* L",false,18],["arrow",103,92,103,132,false],["box",103,161,169,54,"已有左部 L\n可接等号",false],["arrow",297,92,297,125,false],["box",297,149,166,44,"* R",false,18],["arrow",297,173,297,209,false],["box",297,234,166,46,"得到外层 L",false],["arrow",103,191,103,284,true],["arrow",297,259,297,284,true],["box",103,307,166,40,"L =",true,18],["box",297,307,166,40,"L =",true,18]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-13-1"><i data-i="list" aria-hidden="true"></i>从一个项目补到五个</a><a href="#walk-13-5"><i data-i="list" aria-hidden="true"></i>同一枚等号来自哪条路</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">13.1 圆点把一条规则切成已见与待见</a><a href="#s2" class="">13.2 把所有可达状态列全</a><a href="#s3" class="">13.3 SLR 用全局 FOLLOW 过滤</a><a href="#s4" class="">13.4 归约时为什么要弹出状态</a><a href="#demo" class="demo-link">演示 · 跟着 LR 分析栈查表</a><a href="#s5" class="">13.5 SLR 看得太宽时</a><a href="#s6" class="">13.6 LALR 合并了什么，又可能失去什么</a><a href="#s7" class="">13.7 生成器怎样按优先级裁决一格</a><a href="#s8" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>上章两次遇到同一栈顶 <code>E - T</code>，一次要移进乘号，一次要归约减法。我们知道答案，因为眼睛能扫过整行，脑中已经有了乘法优先的约定。现在要让程序只看一个状态编号和下一个输入符号也能做出正确决定。这个编号里究竟藏了什么？</p>
@@ -82,7 +83,18 @@
     T  → · v</code></pre></div>
 <p>从某一集合 I 沿符号 X 前进，把所有圆点紧靠 X 左侧的项目向右挪一位，再求闭包，所得集合记作 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">GOTO</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>I</mi><mo separator="true">,</mo><mi>X</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{GOTO}(I,X)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">GOTO</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mclose">)</span></span></span></span>。初态沿 T 前进，第三、第四行都能走，因此新状态中既有 <code>E → T ·</code>，又有 <code>T → T · * v</code>。若只取第一个命中项，乘法就会无故消失。</p>
 <p>把这一步同<a href="07.html">第 7 章对状态集合做转移</a>对照。先选中能沿 T 走的项目，只有这两条能把圆点移过去。接着看新的点后面有什么。第一条的点已在末尾，第二条后面是乘号。两条都没有让我们继续展开的非终结符，所以这次求闭包不再添加项目。倘若把 I0 中另三条原样也带过去，就会错误地声称刚认出一个 T 之后，还能紧跟一个 v 开始新的因子。</p>
-</section>
+<div class="walk" id="walk-13-1">
+<h3>从一个项目补到五个</h3>
+<p>先写起点，再用圆点后面的字母决定要补哪些规则。上面的框里画闭包，下面画沿 T 前进后留下的项目。注意补项目和移圆点发生在不同的时刻。</p>
+<p><button id="map-13-1" class="plate" type="button" data-zoom aria-label="放大插图 · 从一个项目补到五个"><img width="760" height="404" src="assets/images/13-walk-1.svg" alt="从一个项目补到五个"><span><b>图 46</b>从一个项目补到五个<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="13-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-13-1">收起讲解</button></div><ol id="notes-13-1">
+<li><strong>写起始项目</strong>　还没读入符号，圆点在 E 前面。要知道怎样认出 E，得把所有可以开始 E 的规则一并列出来。</li>
+<li><strong>加入两条 E 规则</strong>　E 能从 E 减 T 开始，也能直接取 T。第一条又要求补 E 的规则，但它们已经列过，不必重复抄写。</li>
+<li><strong>继续展开 T</strong>　第二条 E 规则要求认识 T。加进 T 的两条起始项目，新的点后面只有已处理过的 T 或终结符 v，可以停下。</li>
+<li><strong>挑出能接 T 的行</strong>　逐行只看紧挨圆点的一个符号。第一条 E 规则虽然末尾也有 T，当前却要先等 E，不能跟着一起走。</li>
+<li><strong>沿 T 前进一步</strong>　两个圆点各自越过一个 T。一处到达右端，另一处遇到乘号，都不需要再展开。于是得到完整的新状态。</li>
+</ol>
+</div></section>
 <section id="s2" data-label="13.2 把所有可达状态列全"><h2>13.2 把所有可达状态列全</h2>
 <p>按出现顺序给不同集合编号。看过 I0 后，先求 E、T、v 三个目标，再逐个处理新状态。</p>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>I1  E' → E ·                  I2  E → T ·
@@ -98,7 +110,7 @@ I5  T → T * · v               I6  E → E - T ·
 I7  T → T * v ·</code></pre></div>
 <p>I1 经减号到 I4。I4 的点后需要 T，闭包添了两个项目。沿 T 前进得到 I6，沿 v 前进却回到已经存在的 I3。I2 与 I6 都可以经乘号到 I5，再经 v 到 I7。到此已列完所有点后有符号的项目，构造闭合。项目总数有限，集合也有限。和第 7 章相似，可以按集合去重，但这里边上还允许出现非终结符，归约后会用到这些边。</p>
 <p>沿图从 I0 分别走 <code>T</code> 和 <code>E - T</code>，两次都会到达既能结束一条规则、又有乘号出边的状态。再沿乘号走一步，两条路线就汇合了。</p>
-<p><button id="fig-17" class="plate" type="button" data-zoom aria-label="放大插图 · 八个 LR 项目集的转移。I2、I6 都能移进乘号进入 I5，随后读 v 到 I7。"><img width="880" height="526" src="assets/images/13-items.svg" alt="八个 LR 项目集的转移。I2、I6 都能移进乘号进入 I5，随后读 v 到 I7。"><span><b>图 28</b>八个 LR 项目集之间的全部非空转移<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-17" class="plate" type="button" data-zoom aria-label="放大插图 · 八个 LR 项目集的转移。I2、I6 都能移进乘号进入 I5，随后读 v 到 I7。"><img width="880" height="526" src="assets/images/13-items.svg" alt="八个 LR 项目集的转移。I2、I6 都能移进乘号进入 I5，随后读 v 到 I7。"><span><b>图 47</b>八个 LR 项目集之间的全部非空转移<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>LR(0) 若看见完成项目就对所有输入列要求归约，I2 的乘号列同时又要求移进。I6 也一样。问题可以问得更准确些。若此时把 T 当成整个 E，文法里真的有紧跟在 E 后面的乘号吗？</p>
 </section>
 <section id="s3" data-label="13.3 SLR 用全局 FOLLOW 过滤"><h2>13.3 SLR 用全局 FOLLOW 过滤</h2>
@@ -297,7 +309,7 @@ I7  T → T * v ·</code></pre></div>
 <p>第一次认出的项在表达式开头，下一步也许能把它当成整个 E。第二次认出的项在减号之后，前面还带着一个 E 和减号。两条路径末尾都是 v，都曾走到 3，只有压在下面的状态还记得来路。若每次移进只覆盖一个记录当前状态的变量，走到这里就找不回区别了。</p>
 <p>再回到本节开头的手算表，看栈顶为 7、动作是 r3 的那一行。规则 3 的右部是 <code>T * v</code>，弹掉三对符号与状态，恢复到状态 4。现在沿 T 查 GOTO(4,T)，得到 6。若从原栈顶 7 查 T，表格是空的。归约替换了路径的最后一段，必须先回到那一段的<strong>起点</strong>，才有资格沿缩成的左部重新走一条边。空产生式恰好弹零对。实际只存状态号也能完成控制，另用平行的值栈保存语义结果。</p>
 <p>同一件事也能沿自动机的路径来读。先用手挡住图中上排路径里状态 4 右边的部分，再从状态 4 沿 T 走一步，核对得到的下排路径。</p>
-<p><button id="fig-18" class="plate" type="button" data-zoom aria-label="放大插图 · 归约前的状态序列为 0、1、4、6、5、7。去掉三对符号和状态，从 4 沿 T 到 6，保留前缀 0、1、4。"><img width="880" height="424" src="assets/images/13-pop.svg" alt="归约前的状态序列为 0、1、4、6、5、7。去掉三对符号和状态，从 4 沿 T 到 6，保留前缀 0、1、4。"><span><b>图 29</b>归约要从旧路径的起点查 GOTO<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-18" class="plate" type="button" data-zoom aria-label="放大插图 · 归约前的状态序列为 0、1、4、6、5、7。去掉三对符号和状态，从 4 沿 T 到 6，保留前缀 0、1、4。"><img width="880" height="424" src="assets/images/13-pop.svg" alt="归约前的状态序列为 0、1、4、6、5、7。去掉三对符号和状态，从 4 沿 T 到 6，保留前缀 0、1、4。"><span><b>图 48</b>归约要从旧路径的起点查 GOTO<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若把状态栈旁边的树也画出来，弹出乘法的三对符号和状态时，原来 T 和 v 代表的两棵子树还得留下。它们将成为新乘法节点的两个孩子。到<a href="15.html">第 15 章构造抽象语法树</a>时，可以用这个例子检查归约前后是否弄反了左右操作数。</p>
 <div id="demo" class="demo"></div></section>
 <section id="s5" data-label="13.5 SLR 看得太宽时"><h2>13.5 SLR 看得太宽时</h2>
@@ -318,7 +330,18 @@ R → L ·</code></pre></div>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>[S → L · = R, $]
 [R → L ·,     $]</code></pre></div>
 <p>第二项只在结束列归约，冲突解除。再从初态沿星号前进，<code>L → * · R</code> 有等号和结束两种来源，才会给内部 R 传入两种可能。相同文法符号在不同路径上带着不同的允许后继，正是精度提升的来源。</p>
-</section>
+<div class="walk" id="walk-13-5">
+<h3>同一枚等号来自哪条路</h3>
+<p>把 id=id 和 *id=id 同时停在等号前。两条路径都认出了一个名字，为什么其中一条还得把 L 归约成 R？沿箭头把星号等候的部分圈出来。</p>
+<p><button id="map-13-5" class="plate" type="button" data-zoom aria-label="放大插图 · 同一枚等号来自哪条路"><img width="760" height="404" src="assets/images/13-walk-5.svg" alt="同一枚等号来自哪条路"><span><b>图 49</b>同一枚等号来自哪条路<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="13-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-13-5">收起讲解</button></div><ol id="notes-13-5">
+<li><strong>读到第一个名字</strong>　左边直接读到名字，右边先移进了一个星号。先按同一条规则把名字变成 L，等号暂时留在输入中。</li>
+<li><strong>左边可以接等号</strong>　左边从起点认出了 L，赋值规则已经在等号前面。另一种把这个 L 当成整个右值的读法只允许在末尾完成。</li>
+<li><strong>右边的星号还在等</strong>　星号后面需要一个 R。先把刚认出的 L 归约为 R，此时等号还没动。这解释了全局 FOLLOW 里为什么会有等号。</li>
+<li><strong>先把解引用做完</strong>　连同开头保留的星号一起归约，右边现在也形成完整的赋值左部。到这一步才轮到外面的等号。</li>
+<li><strong>分别决定何时移进</strong>　若只看全局后继，就容易把内层允许的归约也填到左边。保留当前项目的向前看，才能在左边直接移进。</li>
+</ol>
+</div></section>
 <section id="s6" data-label="13.6 LALR 合并了什么，又可能失去什么"><h2>13.6 LALR 合并了什么，又可能失去什么</h2>
 <p>把 LR(1) 项目中的向前看擦掉，得到对应的 LR(0) 部分。若两个规范状态擦掉向前看后项目集合相同，LALR 可把对应项目合并，向前看取并集，转移指向合并后的状态。教材中也常按相同的核项目来识别这些状态，闭包由核决定。这样常能显著缩小表，代价是忘记某个向前看原先来自哪条路径。</p>
 <p>看一个不能随便合并的文法。</p>
@@ -354,7 +377,7 @@ B → c</code></pre></div>
 <p>不妨暂时只保留表中的 d 列，把问题改成“下一项是 d，刚才的 c 该还原成谁”。读过 ac 时，若还原成 A，就能按 <code>a A d</code> 收尾。读过 bc 时，只有还原成 B 才能按 <code>b B d</code> 收尾。把两行压在一起，知道 A、B 都可能出现，却不知道这一次究竟从哪一行来。和前面的 SLR 例子相比，这里精度损失发生得更晚，单独建好两个状态时答案原本是清楚的。</p>
 <p>第一行是因为 a 后若选 A，必须再看见 d。若选 B，则必须再看见 e。第二行恰好反过来。两行的无向前看项目都是 <code>A → c ·</code> 与 <code>B → c ·</code>。分别保存时，下一字符唯一确定归约。合并以后，在 d 和 e 上各有两个归约。四个句子 <code>acd</code>、<code>ace</code>、<code>bce</code>、<code>bcd</code> 原本都只有一种选择。冲突来自合并丢掉了“前缀与后继的对应关系”。</p>
 <p>在合并图上，只盯着逗号右边的 d。左上它属于 A，右上它属于 B。汇到下方以后，状态里已经找不到它曾经跟哪个前缀配对的证据。</p>
-<p><button id="fig-19" class="plate" type="button" data-zoom aria-label="放大插图 · 前缀 ac 与 bc 各自只在一条完成项目中带 d，合并后 A 和 B 在 d、e 两列都要求归约。"><img width="880" height="435" src="assets/images/13-merge.svg" alt="前缀 ac 与 bc 各自只在一条完成项目中带 d，合并后 A 和 B 在 d、e 两列都要求归约。"><span><b>图 30</b>相同核心的两个 LR 状态为何不能在此合并<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-19" class="plate" type="button" data-zoom aria-label="放大插图 · 前缀 ac 与 bc 各自只在一条完成项目中带 d，合并后 A 和 B 在 d、e 两列都要求归约。"><img width="880" height="435" src="assets/images/13-merge.svg" alt="前缀 ac 与 bc 各自只在一条完成项目中带 d，合并后 A 和 B 在 d、e 两列都要求归约。"><span><b>图 50</b>相同核心的两个 LR 状态为何不能在此合并<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若规范 LR(1) 表本来无冲突，这样的同核合并为何不会新造移进／归约冲突？决定能否移进某符号的点后位置在同核状态中相同。合并后若某列同时有移进和归约，提供那个归约的原状态中也早已有同一移进，违背前提。归约／归约就没有这个保证，两项可分别从不同原状态带入同一后继。</p>
 <p>归纳起来，LR(0) 在完成时不分后继，SLR 用非终结符的全局后继，规范 LR(1) 在各项目中保留具体后继，LALR 对相同核心重新合并。遇到冲突，先把格子中的两条要求分别追溯到项目和后继来源，再判断是文法本身、方法的精度，还是有意交给优先级声明的选择。</p>
 </section>

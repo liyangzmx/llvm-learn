@@ -10,6 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
+<script defer src="assets/draw.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -25,7 +26,7 @@
     <div class="chapter-head"><a href="index.html#p1"><i data-i="back" aria-hidden="true"></i>第一篇　走进编译器</a>
     <h1><span>第 4 章</span>编译器的历史、设计目标与现代架构</h1>
     <p>为什么有些优化要等到链接时才做？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-
+    <script id="walk-data" type="application/json">[{"id":"04-1","title":"两种算法会读到同一地址吗","steps":[["从首元素起步","4096 + 4 × 0 = 4096","下标为零时偏移也为零。右边还没有上一次的位置可以利用，因此先把首地址保存下来。"],["走一个元素","4096 + 4 = 4100","左边把下标 1 乘以 4，右边直接把保存的地址增加 4。两种办法刚好都走过一个整数。"],["换成下标二","4100 + 4 = 4104","左边从首地址跳过八个字节。右边从上一次的 4100 再往前四个字节，仍停在相同的位置。"],["检查最后一次读","4104 + 4 = 4108","最后一次取数的位置也相同。若改用地址递增，还得保留停止条件，不能在四个元素之外再取一次数。"]],"frames":[[["text",93,22,"每次从头算",17],["text",307,22,"从上次接着算",17],["box",93,69,165,50,"4096 + 4 × 0\n4096",true],["text",200,79,"=",20,"teal"],["box",307,69,165,50,"起点\n4096",true]],[["text",93,22,"每次从头算",17],["text",307,22,"从上次接着算",17],["box",93,69,165,50,"4096 + 4 × 0\n4096",false],["text",200,79,"=",20,"teal"],["box",307,69,165,50,"起点\n4096",false],["arrow",307,96,307,119,true],["box",93,147,165,50,"4096 + 4 × 1\n4100",true],["text",200,157,"=",20,"teal"],["box",307,147,165,50,"4096 + 4\n4100",true]],[["text",93,22,"每次从头算",17],["text",307,22,"从上次接着算",17],["box",93,69,165,50,"4096 + 4 × 0\n4096",false],["text",200,79,"=",20,"teal"],["box",307,69,165,50,"起点\n4096",false],["arrow",307,96,307,119,false],["box",93,147,165,50,"4096 + 4 × 1\n4100",false],["text",200,157,"=",20,"teal"],["box",307,147,165,50,"4096 + 4\n4100",false],["arrow",307,174,307,197,true],["box",93,225,165,50,"4096 + 4 × 2\n4104",true],["text",200,235,"=",20,"teal"],["box",307,225,165,50,"4100 + 4\n4104",true]],[["text",93,22,"每次从头算",17],["text",307,22,"从上次接着算",17],["box",93,69,165,50,"4096 + 4 × 0\n4096",false],["text",200,79,"=",20,"teal"],["box",307,69,165,50,"起点\n4096",false],["arrow",307,96,307,119,false],["box",93,147,165,50,"4096 + 4 × 1\n4100",false],["text",200,157,"=",20,"teal"],["box",307,147,165,50,"4096 + 4\n4100",false],["arrow",307,174,307,197,false],["box",93,225,165,50,"4096 + 4 × 2\n4104",false],["text",200,235,"=",20,"teal"],["box",307,225,165,50,"4100 + 4\n4104",false],["arrow",307,252,307,275,true],["box",93,303,165,50,"4096 + 4 × 3\n4108",true],["text",200,313,"=",20,"teal"],["box",307,303,165,50,"4104 + 4\n4108",true]]]},{"id":"04-2","title":"把两份文件里的已知数接起来","steps":[["先读调用处","n × width()","单独读 two.c，只知道 width 返回一个整数。即使函数名让人想到宽度，也无法从名字推出那个整数。"],["取得函数定义","width() 返回 4","看到了 one.c 中的定义，并已确认这次调用会执行它。函数体只返回 4，可以把这个数带回调用处。"],["替换已知的数","bytes(n) 返回 n × 4","乘法的一边已经确定，另一边还要等待具体的参数。任意传入的 n 并不都等于 3。"],["再看外面的调用","bytes(3) 得 12","若还能看到调用者给出的 3，并且能确认它调用这份 bytes，乘法两边的数就都知道了。"]],"frames":[[["box",108,45,187,62,"two.c\nn × width()",true]],[["box",108,45,187,62,"two.c\nn × width()",false],["box",304,45,163,62,"one.c\n返回 4",true]],[["box",108,45,187,62,"two.c\nn × width()",false],["box",304,45,163,62,"one.c\n返回 4",false],["arrow",304,78,229,147,true],["text",290,117,"4",18,"accent"],["arrow",108,78,170,147,true],["box",200,178,165,56,"bytes(n)\nn × 4",true]],[["box",108,45,187,62,"two.c\nn × width()",false],["box",304,45,163,62,"one.c\n返回 4",false],["arrow",304,78,229,147,false],["text",290,117,"4",18,"accent"],["arrow",108,78,170,147,false],["box",200,178,165,56,"bytes(n)\nn × 4",false],["box",86,283,149,46,"bytes(3)",true],["arrow",162,283,209,283,true],["arrow",243,208,280,257,true],["box",299,283,175,46,"3 × 4 = 12",true]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-04-1"><i data-i="list" aria-hidden="true"></i>两种算法会读到同一地址吗</a><a href="#walk-04-2"><i data-i="list" aria-hidden="true"></i>把两份文件里的已知数接起来</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">4.1 从两份论文里找设计约束</a><a href="#s2" class="">4.2 一个跨文件的例子</a><a href="#s3" class="">4.3 编译时间也要记账</a><a href="#s4" class="">4.4 怎样阅读一条现代流水线</a><a href="#s5" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>假设有人给你一台速度还不错的计算机和一群每天写数值程序的人。他想买一种自动翻译系统。你要怎样证明这项投资值得？只演示一行公式能得到正确数值，程序员会继续追问，写程序少花的时间会不会被机器多跑的时间全部抵消？</p>
@@ -37,7 +38,17 @@
 <p>能不能顺便把下标也丢掉？原来用 i 和 n 判断何时结束，若现在只剩当前地址，至少还得知道还有几个元素，或者在允许的前提下算出一个停止地址。每轮省下的乘法、为停止条件多做的准备、要保留的值都要计入比较。<a href="37.html">第 37 章的循环优化</a>把这道选择题放回完整的循环里解。</p>
 <p>到了 2004 年，Lattner 与 Adve 在 <a href="https://www.llvm.org/pubs/2004-01-30-CGO-LLVM.html">LLVM 的 CGO 论文</a>里讨论另一种约束。一个程序的不同信息会在编译、链接和运行等不同时刻出现。若过早只留下机器指令，之后想判断值的类型、来源和控制关系就更费力。保持一种可分析、又能表达较低层操作的中间表示，便有机会在更多时刻做变换。</p>
 <p>两份论文相隔近半个世纪，问题仍能在今天的 C 程序里相遇。为了加快一段循环，编译器既需要从源码保留有用事实，又得知道在目标机上这样改值不值得。</p>
-</section>
+<div class="walk" id="walk-04-1">
+<h3>两种算法会读到同一地址吗</h3>
+<p>假定首地址为 4096，每个整数占四字节。左边每次都从下标重新算，右边保存刚用过的地址再加四。先算出下一行，再检查两栏是否相同。</p>
+<p><button id="map-04-1" class="plate" type="button" data-zoom aria-label="放大插图 · 两种算法会读到同一地址吗"><img width="760" height="404" src="assets/images/04-walk-1.svg" alt="两种算法会读到同一地址吗"><span><b>图 10</b>两种算法会读到同一地址吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="04-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-04-1">收起讲解</button></div><ol id="notes-04-1">
+<li><strong>从首元素起步</strong>　下标为零时偏移也为零。右边还没有上一次的位置可以利用，因此先把首地址保存下来。</li>
+<li><strong>走一个元素</strong>　左边把下标 1 乘以 4，右边直接把保存的地址增加 4。两种办法刚好都走过一个整数。</li>
+<li><strong>换成下标二</strong>　左边从首地址跳过八个字节。右边从上一次的 4100 再往前四个字节，仍停在相同的位置。</li>
+<li><strong>检查最后一次读</strong>　最后一次取数的位置也相同。若改用地址递增，还得保留停止条件，不能在四个元素之外再取一次数。</li>
+</ol>
+</div></section>
 <section id="s2" data-label="4.2 一个跨文件的例子"><h2>4.2 一个跨文件的例子</h2>
 <p>先分清三种“见过”。读过函数声明，可以知道怎样调用它。读过函数定义，可以知道这一份实现做了什么。查清最终的连接关系，才能确认这一次调用会到哪一份实现。把一个 C 源文件连同它展开的头文件等一起预处理，在这里可以把得到的整份内容看作一个翻译单元。平常逐个文件编译时，处理第一份的过程用不着同时读完第二份。</p>
 <p>假设两个翻译单元的代码如下，各自都能通过编译。</p>
@@ -49,7 +60,17 @@
 <p>单独编译 two.c 时，声明只说明 width 无参数、返回 int。函数名听起来像一个常量，也完全可能读配置、计数或输出日志。编译器必须保留这种可能性。若链接时能看到唯一定义、确定调用绑定到这一实现，并知道定义不产生其他可观察效果，就能把调用换为 4，把函数体变成 <code>return n * 4;</code>。这解释了链接时优化 LTO 为什么需要比符号名更多的信息。</p>
 <p>再加一个限制。平台若允许某些导出符号在装载时被别的实现替换，磁盘上能读到函数体也未必足以证明调用指向它。<strong>知道一个函数体和证明一次调用会执行它，是不同的两步。</strong> 第 39、49、50 章将从不同方向补全这个例子。</p>
 <p>可以把 n 取成 3 逐步核对。按给出的定义，调用先得到 4，乘法得到 12。若把这份函数体直接放进调用处，原来由调用提供的数现在已经写在眼前，才有机会在编译时把一部分计算做完。单独编译 bytes 时仍不知道未来传入的 n，只能把式子化到 n 乘 4。若另一处恰好又写着 <code>bytes(3)</code>，并且同样能确认定义与调用的对应关系，才可能继续化到 12。在这个例子中，4 从被调用者传回来，3 从调用者传进去。<a href="39.html">第 39 章的过程间分析</a>会沿着这两个方向收集信息。</p>
-</section>
+<div class="walk" id="walk-04-2">
+<h3>把两份文件里的已知数接起来</h3>
+<p>假设 width 的定义唯一，调用一定到这里，也没有必须保留的副作用。沿着图找出 4 从哪里来、3 从哪里来，看看编译器什么时候才有足够信息算出 12。</p>
+<p><button id="map-04-2" class="plate" type="button" data-zoom aria-label="放大插图 · 把两份文件里的已知数接起来"><img width="760" height="404" src="assets/images/04-walk-2.svg" alt="把两份文件里的已知数接起来"><span><b>图 11</b>把两份文件里的已知数接起来<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="04-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-04-2">收起讲解</button></div><ol id="notes-04-2">
+<li><strong>先读调用处</strong>　单独读 two.c，只知道 width 返回一个整数。即使函数名让人想到宽度，也无法从名字推出那个整数。</li>
+<li><strong>取得函数定义</strong>　看到了 one.c 中的定义，并已确认这次调用会执行它。函数体只返回 4，可以把这个数带回调用处。</li>
+<li><strong>替换已知的数</strong>　乘法的一边已经确定，另一边还要等待具体的参数。任意传入的 n 并不都等于 3。</li>
+<li><strong>再看外面的调用</strong>　若还能看到调用者给出的 3，并且能确认它调用这份 bytes，乘法两边的数就都知道了。</li>
+</ol>
+</div></section>
 <section id="s3" data-label="4.3 编译时间也要记账"><h2>4.3 编译时间也要记账</h2>
 <p>假设一个面向固定任务的程序只有两种构建选择，暂时忽略磁盘和启动开销。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -75,7 +96,7 @@
 </table></div>
 <p>暂时不列式子。深入优化先多花 18 秒，换成毫秒就是 18000。每运行一次能少花 30 毫秒。跑完 10 次才省下 300 毫秒，100 次省下 3000 毫秒，600 次刚好省下 18000 毫秒。此时两种选择打平。再跑一次，才第一次在累计时间上占优。看图时从两条线的起点读编译成本，从同样向右挪一格时各自升高多少读每次运行的成本。</p>
 <p>构建一次后运行 r 次，两个总时间分别为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>0.12</mn><mi>r</mi></mrow><annotation encoding="application/x-tex">2+0.12r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.12</span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span> 秒和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>+</mo><mn>0.09</mn><mi>r</mi></mrow><annotation encoding="application/x-tex">20+0.09r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.09</span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span> 秒。后者更小要求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><mo>&lt;</mo><mn>0.03</mn><mi>r</mi></mrow><annotation encoding="application/x-tex">18\lt 0.03r</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">18</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.03</span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span>，即 r 大于 600。恰好执行 600 次时都耗时 74 秒。若每改一行就重新构建再测一次，第二套方案吃亏。若分发同一份程序执行百万次，收益就可观了。这些数字是为了推理而设，不能当作某个优化等级的跑分。</p>
-<p><button id="fig-04" class="plate" type="button" data-zoom aria-label="放大插图 · 两条累计成本线相交于运行 600 次、累计 74 秒的位置"><img width="880" height="484" src="assets/images/04-cost.svg" alt="两条累计成本线相交于运行 600 次、累计 74 秒的位置"><span><b>图 04</b>两种编译策略在六百次时持平<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-04" class="plate" type="button" data-zoom aria-label="放大插图 · 两条累计成本线相交于运行 600 次、累计 74 秒的位置"><img width="880" height="484" src="assets/images/04-cost.svg" alt="两条累计成本线相交于运行 600 次、累计 74 秒的位置"><span><b>图 12</b>两种编译策略在六百次时持平<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>提前编译 AOT 能把较多工作移到发布之前。即时编译 JIT 可以依据运行时见到的信息选择值得投入的热点，却要把编译延迟和代码内存计入成本。也可以提前用一批代表性输入收集剖面，再据此生成下一版程序。训练时某条路径占 99%，只说明它过去常被选中，仍要保留输入走另一条路径时的正确结果。</p>
 </section>
 <section id="s4" data-label="4.4 怎样阅读一条现代流水线"><h2>4.4 怎样阅读一条现代流水线</h2>

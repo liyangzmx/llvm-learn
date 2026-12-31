@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v09-1p-title v09-1p-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v09-1p-title">第一个左括号在哪里闭合</title>
+<desc id="v09-1p-desc">在左端从零开始，尚未闭合 0 对。连续打开两层，0 → 1 → 2。先关掉里面一层，第 3 项后还剩 1。第一次回到零，第 1 项与第 4 项配对。处理后面的部分，余下第 5、6 项也是 ()。</desc>
+<defs><marker id="v09-1p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v09-1p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="720">第一个左括号在哪里闭合</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="640">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="200" y="20" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="540">等着闭合的层数</text>
+<text x="18" y="204" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">0</text>
+<path d="M40 204L382 204" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="18" y="135" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">1</text>
+<path d="M40 135L382 135" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="18" y="66" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="540">2</text>
+<path d="M40 66L382 66" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<circle cx="54" cy="204" r="7" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><path d="M54 204L105 135" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="105" cy="135" r="7" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><path d="M105 135L156 66" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="156" cy="66" r="7" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><path d="M156 66L207 135" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="207" cy="135" r="7" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><path d="M207 135L258 204" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="258" cy="204" r="7" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><path d="M258 204L309 135" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="309" cy="135" r="7" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><path d="M309 135L360 204" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="360" cy="204" r="7" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><text x="54" y="245" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="540">起点</text>
+<rect x="84.5" y="227" width="41" height="36" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="105" y="245" dy=".34em" style="fill:#b84314" font-size="20" text-anchor="middle" font-weight="720">(</text>
+<rect x="135.5" y="227" width="41" height="36" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="156" y="245" dy=".34em" style="fill:#b84314" font-size="20" text-anchor="middle" font-weight="720">(</text>
+<rect x="186.5" y="227" width="41" height="36" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="207" y="245" dy=".34em" style="fill:#b84314" font-size="20" text-anchor="middle" font-weight="720">)</text>
+<rect x="237.5" y="227" width="41" height="36" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="258" y="245" dy=".34em" style="fill:#b84314" font-size="20" text-anchor="middle" font-weight="720">)</text>
+<rect x="288.5" y="227" width="41" height="36" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="309" y="245" dy=".34em" style="fill:#b84314" font-size="20" text-anchor="middle" font-weight="720">(</text>
+<rect x="339.5" y="227" width="41" height="36" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="360" y="245" dy=".34em" style="fill:#b84314" font-size="20" text-anchor="middle" font-weight="720">)</text>
+<path d="M134 268V305H229V268" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="181" y="285" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="540">里面的 S</text>
+<text x="181" y="322" dy=".34em" style="fill:#4f6372" font-size="15" text-anchor="middle" font-weight="540">第 1 项和第 4 项配对</text>
+<path d="M291 268V305H378V268" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="334" y="285" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="540">后面的 S</text>
+</g>
+<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">1</text>
+<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">在左端从零开始</text>
+<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">尚未闭合 0 对</text>
+<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">2</text>
+<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">连续打开两层</text>
+<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">0 → 1 → 2</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">3</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">先关掉里面一层</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">第 3 项后还剩 1</text>
+<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">4</text>
+<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">第一次回到零</text>
+<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">第 1 项与第 4 项配对</text>
+<rect x="443" y="325.6" width="303" height="62.400000000000006" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="700">5</text>
+<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="600">处理后面的部分</text>
+<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="710">余下第 5、6 项也是 ()</text>
+</svg>
