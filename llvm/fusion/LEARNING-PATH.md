@@ -170,3 +170,128 @@ clang -target aarch64-unknown-linux-gnu -std=c11 -O1 -S -emit-llvm examples/bind
 - **想理解后端。** 从[第 40 章](07-code-generation/40.md)先认机器模型。读到活跃性可退回[第 27 章](05-program-analysis/27.md)，读到复制与 φ 退回[第 33 章](05-program-analysis/33.md)，读到栈槽退回[第 23 章](04-ir-and-runtime/23.md)。最后对照 [MIR](examples/aarch64/sum.mir)、[汇编](examples/aarch64/sum.s)和[反汇编](examples/aarch64/sum.dump)。
 
 遇到同一概念的另一种中文译法，可从[术语表](GLOSSARY.md)查到本书的用词。要追问一幅原图为什么重新画过，可从[校勘记录](review/README.md)查到原文和复算依据。
+
+## 计数器停在 52，函数为什么返回 68
+
+第四篇读完，先不要翻到下一篇。我们刚学了六种看程序的办法，现在把它们用在同一个地方。准备一张纸，左边写「共用的计数器」，右边写「各层欠着的加法」。不用安装 LLVM 也能完成前四步。
+
+### 第一步，先猜每次调用交回哪个数
+
+有四张卡 A、B、C、D，每张有一个数 value 和一个计数 count。只有两者都大于零时，才把 value 加一再平方，存入同一个计数器。count 只管这张卡是否有效。每次存入后，记录员把**更新后的总数**抄到纸条上交回来。函数要把收到的所有纸条上的数加起来。
+
+| 下标 | 卡 | value | count |
+|---:|---|---:|---:|
+| 0 | A | 3 | 1 |
+| 1 | B | −2 | 1 |
+| 2 | C | 4 | 0 |
+| 3 | D | 5 | 1 |
+
+假设计数器从 0 开始。只看 A，存入 4 乘 4 得到的 16。此时存入量、计数器和交回的纸条恰好都是 16。**找一个能把这三个概念分开的时刻。** 试完再看代码。
+
+下面的三个结构体来自[头文件](examples/visit.h)。Item 就是[第 22 章](04-ir-and-runtime/22.md)的记录。Counter 是总数与调用次数。Action 里有两根指针，run 指向一段能接受计数器地址和整数的代码，env 指向它应该操作的那一份数据。先把 `action->run(action->env, delta)` 读成 `deposit(&counter, delta)`。两个写法在本次绑定下做相同的事。
+
+```c
+struct Item { char tag; int value; short count; };
+struct Counter { int total; int calls; };
+struct Action {
+    int (*run)(struct Counter *, int);
+    struct Counter *env;
+};
+```
+
+再看[两个函数](examples/visit.c)。练习限定起始下标 0，n 在 0 到 4 之间，正长度时有 n 项可读。计数器的初值为 0 或 10，calls 从 0 开始。沿用表中的小整数或测试文件中的输入，保证每一步都能用 int 表示。数组、动作和计数器分开存放，调用期间一直有效，只有计数器会被修改。
+
+```c
+int deposit(struct Counter *c, int delta) {
+    c->calls += 1;
+    c->total += delta;
+    return c->total;
+}
+
+int visit(const struct Item *a, int i, int n, const struct Action *action) {
+    if (i >= n) return 0;
+    int here = 0;
+    if (a[i].value > 0 && a[i].count > 0) {
+        int delta = (a[i].value + 1) * (a[i].value + 1);
+        here = action->run(action->env, delta);
+    }
+    int rest = visit(a, i + 1, n, action);
+    return here + rest;
+}
+```
+
+### 第二步，去程只填 here
+
+把[第 21 章](04-ir-and-runtime/21.md)的短路规则用在 B 上。读到 −2 就知道条件失败，右边的 count 不必读取。换到 C，先读到 4，右边必须再看一眼，才发现 count 为零。两次都留下 here 为 0，做的工作却不同。到 D 时存入 36，交回的纸条写着 52。刚才那道问题可以回答了。
+
+| 进入时的 i | 条件用到的字段值 | 这次存入 | 共用的 total | 本层留给回程的 here |
+|---:|---|---:|---:|---:|
+| 0 | 3，1 | 16 | 16 | 16 |
+| 1 | −2，跳过右边 | 无调用 | 16 | 0 |
+| 2 | 4，0 | 无调用 | 16 | 0 |
+| 3 | 5，1 | 36 | 52 | 52 |
+| 4 | 入口就返回 | 无调用 | 52 | 没有走到声明 |
+
+拿[第 19 章](04-ir-and-runtime/19.md)的办法标地址。按书里的 AArch64 布局，假定首地址是 4096，每项 12 字节。D 的起点为 4096 加 36 得 4132，value 与 count 的地址各为 4136、4140。只算到 4132 还得不到 5。B 的 count 在 4116，轮到 B 时可以在表上划掉这次条件读取。尾后位置 4144 绝不能被当作第五项来读。
+
+### 第三步，回程只做加法
+
+按[第 23 章](04-ir-and-runtime/23.md)的办法，把每个没做完的调用单独写一行。到 i 等于 4 时，递归不再向下。它把 0 送给 i 等于 3 的那一层，正好填上第一个 rest。
+
+| 回到哪一层 | 本层先前写下的 here | 下一层交回的 rest | 这一层交给上面的数 |
+|---|---:|---:|---:|
+| D | 52 | 0 | 52 |
+| C | 0 | 52 | 52 |
+| B | 0 | 52 | 52 |
+| A | 16 | 52 | 68 |
+
+左边纸上的 total 停在 52，回程从头到尾没再调用一次 deposit。右边纸上 A 留下的 16 在 D 返回后仍然有用。若把所有 here 都改成同一个可写的格子，D 会把 A 的 16 覆盖掉。若每次都给 deposit 一份从零开始的副本，A 和 D 又只会拿到 16、36。一个错误让该分开的值共用，另一个错误让该共用的状态分开。
+
+[第 24 章](04-ir-and-runtime/24.md)要求我们说清环境来自哪里。看[测试入口](examples/check_visit.c)中的 `struct Counter counter = {start, 0};` 和 `const struct Action action = {deposit, &counter};`。每次递归都把同一根 action 指针交下去。check 在整个递归完成以后才返回，所以此处可使用它的局部对象。若想把 action 带到 check 返回以后再调用，单独复制两个指针并不能延长 counter 的生存期。
+
+### 第四步，挑一个能戳破错误答案的新输入
+
+把初值换成 10。先别改最后的 68，先在两张纸条上各加 10。它们变成 26、62，纸条的和为 88。只给最后的答案加 10 会得到 78，那会漏掉第一张纸条里的初值。
+
+再把两张有效卡交换位置，初值改回 0。D 先存入 36，拿走 36。A 后存入 16，拿走 52。两张纸条的和仍是 88，这一次左边的总数却只有 52。只对比函数返回值，连这两场试验都分不开。
+
+能否一次算出任意多张纸条的和？设共有 m 次存入，初值为 b，第 j 次存入的量为 $`d_j`$，这里 j 从 1 数到 m，第 j 张纸条上的数记作 $`r_j`$。写三张纸条就够看见规律。
+
+```math
+\begin{aligned}
+r_1 &= b+d_1 \\ r_2 &= b+d_1+d_2 \\ r_3 &= b+d_1+d_2+d_3
+\end{aligned}
+```
+
+竖着数，初值出现 m 次。第 j 次存入从第 j 张一直跟到第 m 张，一共出现 $`m-j+1`$ 次。把纸条上的数加起来得到函数的返回值 R。
+
+```math
+R=m b+\sum_{j=1}^{m}(m-j+1)d_j .
+```
+
+用原来的两次存入代入，得到两倍初值加两倍 16 再加 36。没有有效卡时 m 为 0，空和按 0 计，函数返回 0，计数器却保留初值。测试程序用这条按列计数的公式核对逐层递归，还单独检查调用次数和最终总数。源码中每项最多调用一次 deposit，n 项加上一次基例，有 n+1 次 visit。按每层工作量有固定上界的模型，时间随 n 线性增长。若保留直接递归，每层尚未完成的加法也占用线性空间。
+
+### 第五步，在真正的 LLVM 输出里圈出四处证据
+
+先在本地的 `llvm/fusion` 或 `llvm/fusion-html` 下运行。普通 C 编译器就能完成这一步。
+
+```sh
+cc -std=c11 -O2 examples/visit.c examples/check_visit.c -o check-visit
+./check-visit
+```
+
+在本次测试机器上，首行的结构体大小、两个字段偏移分别为 12、4、8。接着看到两行结果。最后一行报告另外枚举的 22,222 组试验通过。
+
+```text
+start=0  calls=2  total=52  result=68
+start=10  calls=2  total=62  result=88
+```
+
+下面用 Clang、opt 和 llc 18.1.8，以 AArch64 为目标。先把局部变量提升到寄存器形式，得到[消除重复计算前的 IR](examples/aarch64/visit-before.ll)，再运行 `early-cse` 得到[消除后的 IR](examples/aarch64/visit.ll)。从 `define dso_local i32 @visit` 开始读。
+
+1. **哪条边跳过 count？** 在 `if.end` 里，`%0` 是 value，`%cmp1` 判断它是否为正。假边直达 `if.end14`，跳过 `land.lhs.true` 里的 `load i16`。因此 B 和 C 虽然都带来 0，却从两条不同的边进入。找出 `%here.0 = phi` 后配着 0 的两个块名。
+2. **为什么乘法左右出现同一个名字？** [第 20 章](04-ir-and-runtime/20.md)把相同的子表达式画成一个节点。原先 `if.then6` 中两次取 value 后分别加一，得到 `%add` 与 `%add13`。沿能到达这里的每一条路，先前读到的 `%0` 一定存在，这一路还没有可能改写它的调用。消除以后剩下 `%add = add nsw i32 %0, 1` 和 `%mul = mul nsw i32 %add, %add`。保留下来的加法仍然只在两关都通过时执行。
+3. **同一条 call 怎样接到不同数据？** 在消除后的 `if.then6`，`%2` 是取出的函数指针，`%3` 是取出的环境指针。`call i32 %2` 把 `%3` 和 `%mul` 交出去。对照[汇编](examples/aarch64/visit.s)里 `blr x8` 前的指令。x8 给出去向，x0 给出环境，w1 装本次存入的数。把运行顺序换成先递归再调用，即使总数不变，纸条上的数也可能变。
+4. **A 的 16 在哪里等 D？** 这份 `llc -O0` 输出在 `bl visit` 之前用 `str w9, [sp, #12]` 存下 here，回来用 `ldr w8, [sp, #12]` 取回，再加上 w0 交回的 rest。每次进入 visit 都有 `sub sp, sp, #80`。若入口 SP 是 8192，第一层的槽在 8112 加 12 即 8124，第二层在 8032 加 12 即 8044。同样写着偏移 12，实际各有一格。这里连基例也先分配 80 字节，再判断是否直接返回。编译选项改变以后，不要靠背偏移寻找 here。
+
+最后合上本节，给 `visit` 的每个块写一张卡，画出两条带着 0 进入 `if.end14` 的边。到[第 25 章](05-program-analysis/25.md)再判断哪几条属于同一个函数内的控制流边，哪几处只是碰到了函数调用。

@@ -144,6 +144,17 @@ async function test(page){
       finish(answers[i].join('、'))
     }
   })
+  await exercise(page,'guide',()=>{
+    const {setup,go,finish,check,get}=window.labTest
+    for(const seed of [0,10])for(const [mode,[calls,total,result]] of Object.entries({
+      normal:[2,52,68],swap:[2,52,88],extra:[3,77,134],skip:[0,0,0]
+    })){
+      setup(seed,mode)
+      for(let k=0;k<14;k++)go('next')
+      check(get('.bench-picture').innerText.includes('存入 '+calls+' 次'),'deposit count')
+      finish('total = '+(total+seed)+'，返回 '+(result+seed*calls))
+    }
+  })
 }
 module.exports=test
 if(require.main===module)(async()=>{

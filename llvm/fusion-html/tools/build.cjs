@@ -160,6 +160,7 @@ const labs={
   '22':{section:'s3',id:'layout',short:'摆放结构体字段',label:'把字段放进字节格',template:'steps'},
   '23':{section:'s2',id:'frames',short:'递归拆栈',label:'搭好栈帧，再逐层返回',template:'steps'},
   '24':{section:'s3',id:'closures',short:'闭包和共享环境',label:'谁在使用同一份计数器？',template:'steps'},
+  guide:{section:'s7',id:'visit',label:'去程存入，回程相加',template:'steps'},
   '44':{section:'s0',id:'assign',short:'分配寄存器',label:'自己分配寄存器',template:'register'}
 }
 function article(item){
@@ -275,7 +276,7 @@ const library=`<section class="walk-list" id="walks"><h2>逐步图解</h2><p>点
 const practiceLinks=chapters.filter(c=>labs[c.id]).map(c=>{
   const {id,label,short}=labs[c.id]
   return `<a href="${c.href}#${id}">${c.id}　${short||label}</a>`
-}).join('')
+}).join('')+'<a href="guide.html#visit">综合　递归计数器</a>'
 write('demos.html',frame('互动演示',`<div class="wrap">${lead('互动演示','选一幅图进入放映。左右滑动或按方向键逐步推演，空格键控制播放，Esc 返回正文。还可以<a href="#walks">按篇找逐步图解</a>。下面几项可以自己动手做。')}<nav class="practice-links" aria-label="动手练习">${practiceLinks}</nav><div class="tiles">${demoCards}</div>${library}</div>`,'demos'))
 const gallery=illustrations.map(i=>`<figure data-ch="${i.chapter}"><button type="button" data-zoom aria-label="放大 · ${i.title}"><img loading="lazy" src="${i.url}" alt="${esc(i.alt)}"></button><figcaption><a href="${specials[i.file]}#${i.anchor}">${i.chapter==='lab'?'实验':'第 '+Number(i.chapter)+' 章'}　${i.title} ${icon('next')}</a></figcaption></figure>`).join('\n')
 write('figures.html',frame('插图册',`<div class="wrap">${lead('插图册','点图放大查看，点图名回到对应段落。')}

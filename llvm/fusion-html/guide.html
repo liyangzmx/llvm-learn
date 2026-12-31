@@ -10,6 +10,8 @@
 <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
+<script defer src="assets/steps.js"></script>
+<script defer src="assets/visit.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -26,7 +28,7 @@
     <h1>学习路线</h1>
     </div>
 
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a></details>
     <article><section id="s0" data-label="第一次来，先做一次不用装工具的实验"><h2>第一次来，先做一次不用装工具的实验</h2>
 <p>打开 <a href="examples/sum.c">C 函数</a>，把 3、−2、0、5 抄在纸上。按 <a href="01.html">第 1 章</a> 记录每次读数组之前的 i 和 sum。再读 <a href="03.html">第 3 章</a>，把 x=−2 这一轮走到返回，指出为什么没有执行加法。最后翻到<a href="lab.html">真实汇编的逐条解释</a>，看负数怎样变成零。</p>
 <p>能分别说清楚“为什么没有越界”“为什么负数没有被加入”“为什么汇编中仍有跳转”，就已经走完了从程序约束到机器表示的一小圈。</p>
@@ -367,10 +369,207 @@ clang -target aarch64-unknown-linux-gnu -std=c11 -O1 -S -emit-llvm examples/bind
 <li><strong>想理解后端。</strong> 从<a href="40.html">第 40 章</a>先认机器模型。读到活跃性可退回<a href="27.html">第 27 章</a>，读到复制与 φ 退回<a href="33.html">第 33 章</a>，读到栈槽退回<a href="23.html">第 23 章</a>。最后对照 <a href="examples/aarch64/sum.mir">MIR</a>、<a href="examples/aarch64/sum.s">汇编</a>和<a href="examples/aarch64/sum.dump">反汇编</a>。</li>
 </ul>
 <p>遇到同一概念的另一种中文译法，可从<a href="glossary.html">术语表</a>查到本书的用词。要追问一幅原图为什么重新画过，可从<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录</a>查到原文和复算依据。</p>
-</section></article>
+</section>
+<section id="s7" data-label="计数器停在 52，函数为什么返回 68"><h2>计数器停在 52，函数为什么返回 68</h2>
+<p>第四篇读完，先不要翻到下一篇。我们刚学了六种看程序的办法，现在把它们用在同一个地方。准备一张纸，左边写「共用的计数器」，右边写「各层欠着的加法」。不用安装 LLVM 也能完成前四步。</p>
+<h3>第一步，先猜每次调用交回哪个数</h3>
+<p>有四张卡 A、B、C、D，每张有一个数 value 和一个计数 count。只有两者都大于零时，才把 value 加一再平方，存入同一个计数器。count 只管这张卡是否有效。每次存入后，记录员把<strong>更新后的总数</strong>抄到纸条上交回来。函数要把收到的所有纸条上的数加起来。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">下标</th>
+<th>卡</th>
+<th style="text-align:right">value</th>
+<th style="text-align:right">count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td>A</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td>B</td>
+<td style="text-align:right">−2</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>C</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>D</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>假设计数器从 0 开始。只看 A，存入 4 乘 4 得到的 16。此时存入量、计数器和交回的纸条恰好都是 16。<strong>找一个能把这三个概念分开的时刻。</strong> 试完再看代码。</p>
+<p>下面的三个结构体来自<a href="examples/visit.h">头文件</a>。Item 就是<a href="22.html">第 22 章</a>的记录。Counter 是总数与调用次数。Action 里有两根指针，run 指向一段能接受计数器地址和整数的代码，env 指向它应该操作的那一份数据。先把 <code>action-&gt;run(action-&gt;env, delta)</code> 读成 <code>deposit(&amp;counter, delta)</code>。两个写法在本次绑定下做相同的事。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Item</span> {</span> <span class="hljs-type">char</span> tag; <span class="hljs-type">int</span> value; <span class="hljs-type">short</span> count; };
+<span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Counter</span> {</span> <span class="hljs-type">int</span> total; <span class="hljs-type">int</span> calls; };
+<span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Action</span> {</span>
+    <span class="hljs-type">int</span> (*run)(<span class="hljs-keyword">struct</span> Counter *, <span class="hljs-type">int</span>);
+    <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">Counter</span> *<span class="hljs-title">env</span>;</span>
+};</code></pre></div>
+<p>再看<a href="examples/visit.c">两个函数</a>。练习限定起始下标 0，n 在 0 到 4 之间，正长度时有 n 项可读。计数器的初值为 0 或 10，calls 从 0 开始。沿用表中的小整数或测试文件中的输入，保证每一步都能用 int 表示。数组、动作和计数器分开存放，调用期间一直有效，只有计数器会被修改。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">deposit</span><span class="hljs-params">(<span class="hljs-keyword">struct</span> Counter *c, <span class="hljs-type">int</span> delta)</span> {
+    c-&gt;calls += <span class="hljs-number">1</span>;
+    c-&gt;total += delta;
+    <span class="hljs-keyword">return</span> c-&gt;total;
+}
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">visit</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-keyword">struct</span> Item *a, <span class="hljs-type">int</span> i, <span class="hljs-type">int</span> n, <span class="hljs-type">const</span> <span class="hljs-keyword">struct</span> Action *action)</span> {
+    <span class="hljs-keyword">if</span> (i &gt;= n) <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+    <span class="hljs-type">int</span> here = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">if</span> (a[i].value &gt; <span class="hljs-number">0</span> &amp;&amp; a[i].count &gt; <span class="hljs-number">0</span>) {
+        <span class="hljs-type">int</span> delta = (a[i].value + <span class="hljs-number">1</span>) * (a[i].value + <span class="hljs-number">1</span>);
+        here = action-&gt;run(action-&gt;env, delta);
+    }
+    <span class="hljs-type">int</span> rest = visit(a, i + <span class="hljs-number">1</span>, n, action);
+    <span class="hljs-keyword">return</span> here + rest;
+}</code></pre></div>
+<h3>第二步，去程只填 here</h3>
+<p>把<a href="21.html">第 21 章</a>的短路规则用在 B 上。读到 −2 就知道条件失败，右边的 count 不必读取。换到 C，先读到 4，右边必须再看一眼，才发现 count 为零。两次都留下 here 为 0，做的工作却不同。到 D 时存入 36，交回的纸条写着 52。刚才那道问题可以回答了。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">进入时的 i</th>
+<th>条件用到的字段值</th>
+<th style="text-align:right">这次存入</th>
+<th style="text-align:right">共用的 total</th>
+<th style="text-align:right">本层留给回程的 here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td>3，1</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td>−2，跳过右边</td>
+<td style="text-align:right">无调用</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>4，0</td>
+<td style="text-align:right">无调用</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>5，1</td>
+<td style="text-align:right">36</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">52</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>入口就返回</td>
+<td style="text-align:right">无调用</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">没有走到声明</td>
+</tr>
+</tbody>
+</table></div>
+<p>拿<a href="19.html">第 19 章</a>的办法标地址。按书里的 AArch64 布局，假定首地址是 4096，每项 12 字节。D 的起点为 4096 加 36 得 4132，value 与 count 的地址各为 4136、4140。只算到 4132 还得不到 5。B 的 count 在 4116，轮到 B 时可以在表上划掉这次条件读取。尾后位置 4144 绝不能被当作第五项来读。</p>
+<h3>第三步，回程只做加法</h3>
+<p>按<a href="23.html">第 23 章</a>的办法，把每个没做完的调用单独写一行。到 i 等于 4 时，递归不再向下。它把 0 送给 i 等于 3 的那一层，正好填上第一个 rest。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>回到哪一层</th>
+<th style="text-align:right">本层先前写下的 here</th>
+<th style="text-align:right">下一层交回的 rest</th>
+<th style="text-align:right">这一层交给上面的数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">52</td>
+</tr>
+<tr>
+<td>C</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">52</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">52</td>
+</tr>
+<tr>
+<td>A</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">68</td>
+</tr>
+</tbody>
+</table></div>
+<p>左边纸上的 total 停在 52，回程从头到尾没再调用一次 deposit。右边纸上 A 留下的 16 在 D 返回后仍然有用。若把所有 here 都改成同一个可写的格子，D 会把 A 的 16 覆盖掉。若每次都给 deposit 一份从零开始的副本，A 和 D 又只会拿到 16、36。一个错误让该分开的值共用，另一个错误让该共用的状态分开。</p>
+<p><a href="24.html">第 24 章</a>要求我们说清环境来自哪里。看<a href="examples/check_visit.c">测试入口</a>中的 <code>struct Counter counter = {start, 0};</code> 和 <code>const struct Action action = {deposit, &amp;counter};</code>。每次递归都把同一根 action 指针交下去。check 在整个递归完成以后才返回，所以此处可使用它的局部对象。若想把 action 带到 check 返回以后再调用，单独复制两个指针并不能延长 counter 的生存期。</p>
+<h3>第四步，挑一个能戳破错误答案的新输入</h3>
+<p>把初值换成 10。先别改最后的 68，先在两张纸条上各加 10。它们变成 26、62，纸条的和为 88。只给最后的答案加 10 会得到 78，那会漏掉第一张纸条里的初值。</p>
+<p>再把两张有效卡交换位置，初值改回 0。D 先存入 36，拿走 36。A 后存入 16，拿走 52。两张纸条的和仍是 88，这一次左边的总数却只有 52。只对比函数返回值，连这两场试验都分不开。</p>
+<p>能否一次算出任意多张纸条的和？设共有 m 次存入，初值为 b，第 j 次存入的量为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">d_j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9805em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>，这里 j 从 1 数到 m，第 j 张纸条上的数记作 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">r_j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>。写三张纸条就够看见规律。</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>r</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>b</mi><mo>+</mo><msub><mi>d</mi><mn>1</mn></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>r</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>b</mi><mo>+</mo><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><msub><mi>d</mi><mn>2</mn></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>r</mi><mn>3</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>b</mi><mo>+</mo><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><msub><mi>d</mi><mn>2</mn></msub><mo>+</mo><msub><mi>d</mi><mn>3</mn></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+r_1 &amp;= b+d_1 \\ r_2 &amp;= b+d_1+d_2 \\ r_3 &amp;= b+d_1+d_2+d_3
+\end{aligned}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:4.5em;vertical-align:-2em;"></span><span class="mord"><span class="mtable"><span class="col-align-r"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.5em;"><span style="top:-4.66em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.16em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-1.66em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2em;"><span></span></span></span></span></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:2.5em;"><span style="top:-4.66em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.16em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-1.66em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2em;"><span></span></span></span></span></span></span></span></span></span></span></span></div>
+<p>竖着数，初值出现 m 次。第 j 次存入从第 j 张一直跟到第 m 张，一共出现 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>−</mo><mi>j</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m-j+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 次。把纸条上的数加起来得到函数的返回值 R。</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>R</mi><mo>=</mo><mi>m</mi><mi>b</mi><mo>+</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><mo stretchy="false">(</mo><mi>m</mi><mo>−</mo><mi>j</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><msub><mi>d</mi><mi>j</mi></msub><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">R=m b+\sum_{j=1}^{m}(m-j+1)d_j .</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">mb</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:3.0652em;vertical-align:-1.4138em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6514em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.4138em;"><span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05724em;">j</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mord">.</span></span></span></span></span></div>
+<p>用原来的两次存入代入，得到两倍初值加两倍 16 再加 36。没有有效卡时 m 为 0，空和按 0 计，函数返回 0，计数器却保留初值。测试程序用这条按列计数的公式核对逐层递归，还单独检查调用次数和最终总数。源码中每项最多调用一次 deposit，n 项加上一次基例，有 n+1 次 visit。按每层工作量有固定上界的模型，时间随 n 线性增长。若保留直接递归，每层尚未完成的加法也占用线性空间。</p>
+<h3>第五步，在真正的 LLVM 输出里圈出四处证据</h3>
+<p>先在本地的 <code>llvm/fusion</code> 或 <code>llvm/fusion-html</code> 下运行。普通 C 编译器就能完成这一步。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>cc -std=c11 -O2 examples/visit.c examples/check_visit.c -o check-visit
+./check-visit</code></pre></div>
+<p>在本次测试机器上，首行的结构体大小、两个字段偏移分别为 12、4、8。接着看到两行结果。最后一行报告另外枚举的 22,222 组试验通过。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>start=0  calls=2  total=52  result=68
+start=10  calls=2  total=62  result=88</code></pre></div>
+<p>下面用 Clang、opt 和 llc 18.1.8，以 AArch64 为目标。先把局部变量提升到寄存器形式，得到<a href="examples/aarch64/visit-before.ll">消除重复计算前的 IR</a>，再运行 <code>early-cse</code> 得到<a href="examples/aarch64/visit.ll">消除后的 IR</a>。从 <code>define dso_local i32 @visit</code> 开始读。</p>
+<ol>
+<li><strong>哪条边跳过 count？</strong> 在 <code>if.end</code> 里，<code>%0</code> 是 value，<code>%cmp1</code> 判断它是否为正。假边直达 <code>if.end14</code>，跳过 <code>land.lhs.true</code> 里的 <code>load i16</code>。因此 B 和 C 虽然都带来 0，却从两条不同的边进入。找出 <code>%here.0 = phi</code> 后配着 0 的两个块名。</li>
+<li><strong>为什么乘法左右出现同一个名字？</strong> <a href="20.html">第 20 章</a>把相同的子表达式画成一个节点。原先 <code>if.then6</code> 中两次取 value 后分别加一，得到 <code>%add</code> 与 <code>%add13</code>。沿能到达这里的每一条路，先前读到的 <code>%0</code> 一定存在，这一路还没有可能改写它的调用。消除以后剩下 <code>%add = add nsw i32 %0, 1</code> 和 <code>%mul = mul nsw i32 %add, %add</code>。保留下来的加法仍然只在两关都通过时执行。</li>
+<li><strong>同一条 call 怎样接到不同数据？</strong> 在消除后的 <code>if.then6</code>，<code>%2</code> 是取出的函数指针，<code>%3</code> 是取出的环境指针。<code>call i32 %2</code> 把 <code>%3</code> 和 <code>%mul</code> 交出去。对照<a href="examples/aarch64/visit.s">汇编</a>里 <code>blr x8</code> 前的指令。x8 给出去向，x0 给出环境，w1 装本次存入的数。把运行顺序换成先递归再调用，即使总数不变，纸条上的数也可能变。</li>
+<li><strong>A 的 16 在哪里等 D？</strong> 这份 <code>llc -O0</code> 输出在 <code>bl visit</code> 之前用 <code>str w9, [sp, #12]</code> 存下 here，回来用 <code>ldr w8, [sp, #12]</code> 取回，再加上 w0 交回的 rest。每次进入 visit 都有 <code>sub sp, sp, #80</code>。若入口 SP 是 8192，第一层的槽在 8112 加 12 即 8124，第二层在 8032 加 12 即 8044。同样写着偏移 12，实际各有一格。这里连基例也先分配 80 字节，再判断是否直接返回。编译选项改变以后，不要靠背偏移寻找 here。</li>
+</ol>
+<p>最后合上本节，给 <code>visit</code> 的每个块写一张卡，画出两条带着 0 进入 <code>if.end14</code> 的边。到<a href="25.html">第 25 章</a>再判断哪几条属于同一个函数内的控制流边，哪几处只是碰到了函数调用。</p>
+</section><div class="trial practice workbench" id="visit" role="group" aria-labelledby="visit-heading" hidden>
+  <h3 id="visit-heading">去程存入，回程相加</h3>
+  <div class="bench-setup"></div>
+  <div class="bench-picture"></div>
+  <div class="bench-question" aria-live="polite" aria-atomic="true">
+    <span class="bench-index"></span><span class="practice-task"></span>
+  </div>
+  <div class="practice-choices"></div>
+  <div class="practice-note" role="status"></div>
+  <div class="order-actions">
+    <button type="button" data-trial="reset">重来</button>
+    <button type="button" data-trial="prev">上一步</button>
+    <button type="button" data-trial="hint">提示</button>
+  </div>
+</div>
+</article>
 
     </div>
-    <aside><b>本页目录</b><nav><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a></nav>
+    <aside><b>本页目录</b><nav><a href="#s0" class="">第一次来，先做一次不用装工具的实验</a><a href="#s1" class="">隔了很久再学，从一行加法接回来</a><a href="#s2" class="">一枚右方括号，怎样把结果从 8 变成 6</a><a href="#s3" class="">三次写着 a[i][1]，为什么最后还要再读一次</a><a href="#s4" class="">只追一个问题，寄存器究竟怎么分</a><a href="#s5" class="">系统学习</a><a href="#s6" class="">带着问题回读</a><a href="#s7" class="">计数器停在 52，函数为什么返回 68</a><a href="#visit" class="">试一试 · 去程存入，回程相加</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/LEARNING-PATH.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
