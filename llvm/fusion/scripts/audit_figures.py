@@ -106,6 +106,7 @@ def records(images, figures_only=False):
             require(key in images and key not in rows, key + ' 重复或不存在')
             require(kind in KINDS and tables == (kind == '表'), key + ' 类别或分文件错误')
             require(level in LEVELS and meaning.strip() and check.strip(), key)
+            require(all(v == v.strip() for v in fields), key + ' 字段边界有空白')
             links = refs.split(',') if refs != '-' else []
             require(links or level in ('缺口', '待核', '取舍'), key + ' 缺少证据')
             require(len(set(links)) == len(links), key + ' 重复引用')
@@ -120,9 +121,9 @@ def records(images, figures_only=False):
                 require(any('-' in x and not x.startswith('@') for x in links), key + ' 缺图')
             rows[key] = [key, kind, level, links, meaning, check, *images[key]]
     missing = [k for k in images if k not in rows]
-    if figures_only:
-        require(Counter(k[0] for k in missing) == {'龙': 70, '虎': 15, '码': 70},
-                '余下项目与逐书确认的表项数量不符')
+    tables = missing if figures_only else [k for k, row in rows.items() if row[1] == '表']
+    require(Counter(k[0] for k in tables) == {'龙': 70, '虎': 15, '码': 70},
+            '表项数量与逐书核查结果不符')
     require(figures_only or not missing, f'缺 {len(missing)} 项 {missing[:10]}')
     return [rows[k] for k in images if k in rows], missing
 
@@ -143,7 +144,7 @@ def report(title, rows):
             if previous:
                 lines.append('')
             previous = key[:3]
-            lines += [f'## {BOOKS[key[0]][1]} · 第 {int(key[1:3])} 章', '',
+            lines += [f'## {BOOKS[key[0]][1]} 第 {int(key[1:3])} 章', '',
                       '| 原图与原文 | 类别 | 判定 | 原图表达的关系 | 对照结果 | 《指南》证据 |',
                       '|---|---|---|---|---|---|']
         targets = '、'.join(f'[{md(evidence(k)[0])}]({evidence(k)[1]})' for k in links)
@@ -174,7 +175,7 @@ def publish(rows, missing):
     documents['follow-up.md'] = report('需要补讲或查原版的项目', investigate)
     lines = ['# 三本书的原图语义核查', '',
              '[原图总账](../README.md) · [离线对照页](index.html) · [缺口与待核清单](follow-up.md) · [教材插图](../../../FIGURE-GUIDE.md) · [从一条指令读到 LLVM 源码](llvm.md)', '',
-             summary + ' 先核原理图和其他非表材料，再核表项。点书名查看逐项记录。下载仓库后用浏览器打开同目录的 index.html，'
+             summary + '先核原理图和其他非表材料，再核表项。点书名查看逐项记录。下载仓库后用浏览器打开同目录的 index.html，'
              '可按来源、类别和判定筛选，点原图放大，点证据读正文或播放演示。GitHub 直接阅读下方的分书清单即可。', '',
              '## 按原书查', '']
     lines += distribution([(f'[{BOOKS[b][1]}]({BOOKS[b][0]}.md)', items) for b, items in groups.items()]
@@ -186,6 +187,12 @@ def publish(rows, missing):
             lines += ['', '### ' + ('原理图' if kind == '图' else '表项') + '分书统计', '']
             lines += distribution([(BOOKS[b][1], [r for r in items if r[1] == kind])
                                    for b, items in groups.items()])
+    if not missing:
+        lines += ['', '## 图与表放在一起复算', '',
+                  '- **一个不该消失的定义。** [码03-020 与 021](llvm-codegen.md#llvm-codegen-第-3-章) 中，B 只改 i、j，定义 a 的 s3 仍然有效，原表首轮少写了一项。可以对读校订稿中的[到达定值](../../../../inside-llvm-codegen/inside-llvm-codegen-ch3.md#L530)、[先用后定义](../../../../inside-llvm-codegen/inside-llvm-codegen-ch3.md#L470)和[常量传播](../../../../inside-llvm-codegen/inside-llvm-codegen-ch3.md#L622)。',
+                  '- **一条被颜色藏起来的依赖。** [龙10-024](dragon.md#龙书-第-10-章) 的资源格近白。把例 10.22 和龙10-029 至 034 的六次试排放在一起，才看出 c 要占第一种资源。重画时应加标记，不能单靠底色。',
+                  '- **一条方向容易读反的公式。** [码08-079](llvm-codegen.md#llvm-codegen-第-8-章) 的最晚调度时间仍对前驱取最大。沿一条依赖边倒推，后继给出上界。要同时满足所有后继，需在这些上界中取最小，见[校订稿](../../../../inside-llvm-codegen/inside-llvm-codegen-ch8.md#L884)和[第 56 章](../../../10-advanced-optimization/56.md)。',
+                  '- **一次换版本后的复算。** [码10-068](llvm-codegen.md#llvm-codegen-第-10-章) 中 Fast、Basic、Greedy、PBQP 的静态指令数分别为 73、58、60、58。[第 46 章](../../../07-code-generation/46.md#L368) 的 LLVM 18.1.8 实验得到 67、53、56、53。两组结果都保留在核查记录中，静态条数不能单独说明运行速度。']
     lines += ['', '## 判定口径', '',
               '- 单位是原文中的一处位图引用。图含关系图、状态图、布局和流程等。表按承载的数据分类，含续表、表内单元格和调度快照。公式、代码、工具界面和零碎裁片另计。完整的文本表格不属于这份位图清单。',
               '- 逐项看图与上下文，再检查《指南》是否保留决定结果的边、顺序、数值关系、约束或反例。允许改用更小的例子和另一套符号。证据可以散布在几章。原图有疑点时以对照栏为准。',
