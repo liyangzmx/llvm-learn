@@ -163,6 +163,11 @@ const labs={
   guide:{section:'s7',id:'visit',label:'去程存入，回程相加',template:'steps'},
   '44':{section:'s0',id:'assign',short:'分配寄存器',label:'自己分配寄存器',template:'register'}
 }
+for(const [number,sec,id,short,label] of require('./labs.cjs')){
+  const k=String(number).padStart(2,'0')
+  assert.ok(!labs[k]&&chapters.some(c=>c.id===k)&&fs.existsSync(path.join(out,'assets/labs',id+'.js')),id)
+  labs[k]={id,section:'s'+sec,short,label,template:'steps',interactive:true}
+}
 function article(item){
   const {file,id,part,title,href,demo}=item, chapter=!!part
   const source=read(file),lab=labs[id]
@@ -218,7 +223,8 @@ function article(item){
   if(lab){
     assert.ok(blocks.includes('id="'+lab.id+'"'),file+' lab')
     if(lab.template==='steps')scripts.push('assets/steps.js')
-    if(!lab.template||lab.template==='steps')scripts.push('assets/'+lab.id+'.js')
+    if(lab.interactive)scripts.push('assets/labs/paper.js','assets/labs/'+lab.id+'.js')
+    else if(!lab.template||lab.template==='steps')scripts.push('assets/'+lab.id+'.js')
   }
   if(demo)scripts.push('assets/demos/'+id+'.js')
   write(href,frame((chapter?`第 ${+id} 章　`:'')+title,body,chapter?'book':id,scripts))
@@ -273,11 +279,17 @@ const directory=parts.map(p=>{
   ).join('')}</details>`
 }).join('')
 const library=`<section class="walk-list" id="walks"><h2>逐步图解</h2><p>点图名回到正文，点步数开始放映。共 ${walks.size} 幅。</p>${directory}</section>`
-const practiceLinks=chapters.filter(c=>labs[c.id]).map(c=>{
-  const {id,label,short}=labs[c.id]
-  return `<a href="${c.href}#${id}">${c.id}　${short||label}</a>`
-}).join('')+'<a href="guide.html#visit">综合　递归计数器</a>'
-write('demos.html',frame('互动演示',`<div class="wrap">${lead('互动演示','选一幅图进入放映。左右滑动或按方向键逐步推演，空格键控制播放，Esc 返回正文。还可以<a href="#walks">按篇找逐步图解</a>。下面几项可以自己动手做。')}<nav class="practice-links" aria-label="动手练习">${practiceLinks}</nav><div class="tiles">${demoCards}</div>${library}</div>`,'demos'))
+const practiceLinks=parts.map(part=>{
+  const active=part.chapters.filter(c=>labs[c.id])
+  if(!active.length)return ''
+  const items=active.map(c=>{
+    const {id,label,short}=labs[c.id]
+    return `<a href="${c.href}#${id}"><b>${c.id}</b> ${short||label}</a>`
+  }).join('')
+  return `<details><summary>${part.num}　${part.title}<span>${active.length} 项</span></summary><nav class="practice-links" aria-label="${part.num}">${items}</nav></details>`
+}).join('')
+const practices=`<section class="practice-index" id="practice"><h2>动手练习</h2><p>按篇选题，试着自己填一步。想看完整推演，可从<a href="guide.html#visit">递归计数器</a>开始。</p>${practiceLinks}</section>`
+write('demos.html',frame('互动演示',`<div class="wrap">${lead('互动演示','左右滑动或按方向键逐步推演，空格键控制播放，Esc 返回正文。也可以直接看<a href="#cases">多案例演示</a>或按篇查找<a href="#walks">逐步图解</a>。')}${practices}<h2 id="cases">多案例演示</h2><div class="tiles">${demoCards}</div>${library}</div>`,'demos'))
 const gallery=illustrations.map(i=>`<figure data-ch="${i.chapter}"><button type="button" data-zoom aria-label="放大 · ${i.title}"><img loading="lazy" src="${i.url}" alt="${esc(i.alt)}"></button><figcaption><a href="${specials[i.file]}#${i.anchor}">${i.chapter==='lab'?'实验':'第 '+Number(i.chapter)+' 章'}　${i.title} ${icon('next')}</a></figcaption></figure>`).join('\n')
 write('figures.html',frame('插图册',`<div class="wrap">${lead('插图册','点图放大查看，点图名回到对应段落。')}
 <div class="gallery-tools"><input type="search" placeholder="搜索章号或图名" aria-label="搜索章号或图名"><label><input type="checkbox"> 灰度预览</label><output>${illustrations.length} 幅</output><button data-print>打印选图</button></div><div class="gallery">${gallery}</div></div>`,'figures'))

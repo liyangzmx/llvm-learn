@@ -29,16 +29,38 @@ window.stepLab=(id,settings,trace,keep=0)=>{
     hint.disabled=done
     message(done?'ok':'ready',explain)
     if(!done){
+      const multi=Array.isArray(answer),selected=new Set()
       for(const [key,text,why] of choices){
         const b=document.createElement('button')
         b.type='button'
         b.dataset.response=key
         b.textContent=text
+        if(multi)b.setAttribute('aria-pressed','false')
         b.onclick=()=>{
+          if(multi){
+            if(selected.has(key))selected.delete(key)
+            else selected.add(key)
+            b.setAttribute('aria-pressed',String(selected.has(key)))
+            message('ready',explain)
+            return
+          }
           if(key===answer)show(n+1,document.activeElement===b)
           else message('wrong',why||help)
         }
         buttons.append(b)
+      }
+      if(multi){
+        const ok=document.createElement('button')
+        ok.type='button'
+        ok.dataset.verify=''
+        ok.textContent='核对'
+        ok.onclick=()=>{
+          const extra=choices.find(([k])=>selected.has(k)&&!answer.includes(k))
+          if(extra)message('wrong',extra[2]||'请重新检查「'+extra[1]+'」。'+help)
+          else if(selected.size<answer.length)message('wrong','还少选了 '+(answer.length-selected.size)+' 项。'+help)
+          else show(n+1,document.activeElement===ok)
+        }
+        buttons.append(ok)
       }
     }
     hint.onclick=()=>message('hint',help)

@@ -1,0 +1,126 @@
+// Test each set of inputs offline. First generate a trace without a DOM,
+// then replay it through the actual controls. The fixtures below are hand
+// computed checkpoints, independent of the traces produced by each lesson.
+const assert=require('node:assert/strict')
+const {readFileSync}=require('node:fs'),{join}=require('node:path')
+const {pathToFileURL}=require('node:url'),vm=require('node:vm')
+const registry=require('./labs.cjs')
+const root=join(__dirname,'..')
+const read=id=>readFileSync(join(root,'assets/labs',id+'.js'),'utf8')
+const checks={
+  blocks:[['L','6 块，7 条边','134679'],['X','5 块，6 条边','13469']],
+  facts:[['3/both','5、8','d1d2'],['6/both','可能数值','d1d2']],
+  liveness:[['xz/x','{a, b, c}','abx'],['z/b','{a, b, c}','ab']],
+  lattice:[['infer/0','不动点','x'],['swap/1','长度为 2','y']],
+  worklist:[['HLX/s','共取出 6 次','in']],
+  dominate:[['T','严格支配 2 个块','EHX'],['P','严格支配 0 个块','EHTLX']],
+  natural:[['normal','含 4 个块','yes'],['side','不支配','no']],
+  'phi-edge':[['main','返回 8','E'],['empty','返回 0','E']],
+  copies:[['cycle/0','8、5、3','save'],['swap/1','8、3','save']],
+}
+function cases(id){
+  let list=[]
+  const context=vm.createContext({window:{stepLab(name,fields,build){
+    assert.equal(name,id)
+    const combos=fields.reduce((a,[,opts])=>a.flatMap(p=>opts.map(([k])=>[...p,String(k)])),[[]])
+    for(const input of combos){
+      const frames=build(...input)
+      assert.ok(frames.length>=2,id)
+      const finish=frames.pop()
+      assert.ok(finish.ask&&finish.explain&&!finish.answer)
+      for(const f of [...frames,finish]){
+        assert.ok(f.board&&!/undefined|NaN|\[object Object\]/.test(f.board),id+' '+input+' '+f.board)
+      }
+      const answers=frames.map(f=>{
+        const values=f.choices.map(([key])=>String(key))
+        assert.equal(new Set(values).size,values.length,id+' duplicate choices '+values)
+        const selected=[].concat(f.answer)
+        assert.ok(f.ask&&f.hint&&f.explain&&selected.every(key=>f.choices.some(o=>o[0]===key)),id+' '+input+' '+f.ask)
+        return Array.isArray(f.answer)?selected.map(String):String(f.answer)
+      })
+      list.push({input,answers,title:finish.ask,end:finish.ask+finish.explain+finish.board})
+    }
+  }}})
+  for(const script of ['paper',id])vm.runInContext(read(script),context,{filename:script+'.js',timeout:3000})
+  assert.ok(list.length>1,id+' inputs')
+  assert.ok(checks[id],id+' missing checkpoints')
+  for(const [key,substring,first] of checks[id]){
+    const c=list.find(c=>c.input.join('/')===key)
+    assert.ok(c&&c.end.includes(substring),id+' '+key+' '+c?.title+' expected '+substring)
+    if(first!==undefined)assert.equal([].concat(c.answers[0]).join(''),first,id+' '+key)
+  }
+  return list
+}
+async function test(page,ids=[]){
+  let chapters=0,inputs=0,decisions=0
+  for(const [n,,id] of registry){
+    if(ids.length&&!ids.includes(String(n)))continue
+    const plans=cases(id),file=String(n).padStart(2,'0')+'.html'
+    inputs+=plans.length
+    decisions+=plans.reduce((v,p)=>v+p.answers.length,0)
+    chapters++
+    if(!page)continue
+    await page.goto(pathToFileURL(join(root,file)).href)
+    for(const width of [320,390,744,834,1194,1440]){
+      await page.setViewport({width,height:844})
+      await page.evaluate(async({id,plans})=>{
+        await document.fonts.ready
+        const lab=document.getElementById(id),get=s=>lab.querySelector(s),all=s=>[...lab.querySelectorAll(s)]
+        const state=()=>get('.practice-note').dataset.state
+        const check=(ok,msg)=>{if(!ok)throw Error(id+' '+innerWidth+' '+msg+' '+lab.innerText.slice(0,360))}
+        const action=k=>get('[data-trial="'+k+'"]')
+        const answer=a=>get('[data-response="'+a+'"]')
+        const screen=()=>get('.bench-picture').innerHTML
+        function fit(){
+          for(const e of [lab,...all('button, .bench-picture,.bench-row,.bench-cell')]){
+            check(e.scrollWidth<=e.clientWidth+1,'overflow '+e.className+' '+e.innerText.slice(0,40))
+          }
+        }
+        for(const {input,answers,title} of plans){
+          all('select').forEach((el,j)=>{el.value=input[j];el.dispatchEvent(new Event('change'))})
+          check(!lab.hidden&&action('prev').disabled&&state()==='ready','initial state')
+          action('hint').click()
+          check(state()==='hint','hint')
+          let before
+          for(const expected of answers){
+            fit()
+            before=screen()
+            const multi=Array.isArray(expected)
+            if(multi){
+              const submit=get('[data-verify]')
+              if(!expected.length)all('[data-response]')[0].click()
+              submit.click()
+              check(state()==='wrong'&&before===screen(),'wrong set')
+              if(!expected.length)all('[data-response]')[0].click()
+              for(const k of expected)answer(k).click()
+              fit()
+              submit.click()
+            }else{
+              const wrong=all('[data-response]').find(e=>e.dataset.response!==expected)
+              if(wrong){
+                wrong.click()
+                check(state()==='wrong'&&screen()===before,'wrong answer')
+              }
+              answer(expected).click()
+            }
+            check(state()!=='wrong','valid response '+expected)
+          }
+          fit()
+          check(state()==='ok'&&get('.practice-task').textContent===title,'final')
+          action('prev').click()
+          check(state()==='ready'&&screen()===before,'undo')
+          action('reset').click()
+          check(action('prev').disabled,'reset')
+        }
+      },{id,plans})
+    }
+  }
+  console.log({chapters,inputs,decisions,widths:page?6:0})
+}
+module.exports=test
+if(require.main===module)(async()=>{
+  const ids=process.argv.slice(2)
+  if(!process.env.CHROME)return test(null,ids)
+  const browser=await require('puppeteer-core').launch({executablePath:process.env.CHROME})
+  try{await test(await browser.newPage(),ids)}finally{await browser.close()}
+})()

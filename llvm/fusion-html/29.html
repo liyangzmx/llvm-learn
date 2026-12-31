@@ -11,6 +11,9 @@
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
 <script defer src="assets/draw.js"></script>
+<script defer src="assets/steps.js"></script>
+<script defer src="assets/labs/paper.js"></script>
+<script defer src="assets/labs/worklist.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -27,7 +30,7 @@
     <h1><span>第 29 章</span>数据流方程的迭代求解</h1>
     <p>改变访问顺序为什么能省去重复工作？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
     <script id="walk-data" type="application/json">[{"id":"29-3","title":"返回语句改了，旧的 s 怎么还在","steps":[["题目改变前","X 返回 s","只追踪 s 这一位。原先 X 要读 s，H 可以去 X，L 又能回到 H，所以三个入口都必须留着它。"],["先重算 X","X 返回 0，需求消失","把返回语句改成常数零，X 当地不再需要 s。这时先只更新 X，另外两个块里还有上次计算的结果。"],["再重算 H","H 从 L 收回 s","H 有两个后继。X 虽然已经清空，L 却仍声称需要 s，合并时只要有一路需要，H 就会留下这一位。"],["轮到 L","L 又从 H 收回 s","L 的后继是 H，旧需求刚好又传回来。两个块互相提供证据，多算几轮也没法把这份旧记录消掉。"],["清空后从头求解","最小解中三处都无 s","重新从空记录出发，三个块都不会主动产生 s。两张表都能满足更新规则，只有下方那张给出了最小解。"]],"frames":[[["text",200,21,"箭头表示需求传回的方向",16,"muted"],["text",200,54,"原来的表",16],["box",60,104,92,60,"X\n要 s",true],["box",200,104,92,60,"H\n要 s",false],["box",340,104,92,60,"L\n要 s",false],["arrow",107,104,153,104,false],["path","M294 90 H247",false],["path","M247 118 H294",false],["text",200,155,"起点是 X 的返回语句",15,"muted"]],[["text",200,21,"箭头表示需求传回的方向",16,"muted"],["text",200,54,"从旧表接着算",16],["box",60,104,92,60,"X\n无",true],["box",200,104,92,60,"H\n要 s",false],["box",340,104,92,60,"L\n要 s",false],["arrow",107,104,153,104,true],["path","M294 90 H247",false],["path","M247 118 H294",false],["text",200,155,"仅靠 H 和 L 互相传递",15,"muted"]],[["text",200,21,"箭头表示需求传回的方向",16,"muted"],["text",200,54,"从旧表接着算",16],["box",60,104,92,60,"X\n无",false],["box",200,104,92,60,"H\n要 s",true],["box",340,104,92,60,"L\n要 s",false],["arrow",107,104,153,104,false],["path","M294 90 H247",true],["path","M247 118 H294",false],["text",200,155,"仅靠 H 和 L 互相传递",15,"muted"]],[["text",200,21,"箭头表示需求传回的方向",16,"muted"],["text",200,54,"从旧表接着算",16],["box",60,104,92,60,"X\n无",false],["box",200,104,92,60,"H\n要 s",false],["box",340,104,92,60,"L\n要 s",true],["arrow",107,104,153,104,false],["path","M294 90 H247",false],["path","M247 118 H294",true],["text",200,155,"仅靠 H 和 L 互相传递",15,"muted"]],[["text",200,21,"箭头表示需求传回的方向",16,"muted"],["text",200,54,"从旧表接着算",16],["box",60,104,92,60,"X\n无",false],["box",200,104,92,60,"H\n要 s",false],["box",340,104,92,60,"L\n要 s",false],["arrow",107,104,153,104,false],["path","M294 90 H247",false],["path","M247 118 H294",false],["text",200,155,"仅靠 H 和 L 互相传递",15,"muted"],["text",200,207,"清空后再算",16],["box",60,257,92,60,"X\n无",true],["box",200,257,92,60,"H\n无",true],["box",340,257,92,60,"L\n无",true],["arrow",107,257,153,257,false],["path","M294 243 H247",false],["path","M247 271 H294",false],["text",200,308,"没有读取能产生 s",15,"teal"]]]},{"id":"29-5","title":"把一片菱形区域压成一条规则","steps":[["进入区域","输入 {1,4}","把一和四分别当作先前给 x 和 y 写值的位置。每处理一次赋值，先看写的是谁，再决定去掉哪一个编号。"],["经过共同的 A","x 换成 2，留下 {2,4}","无论选哪一条路都要先过 A。所以原来的编号一从这里消失，编号四仍能跟着两条路走。"],["各走一个分支","B 得 {3,4}，C 得 {2,5}","B 只改写 x，原先的四还在。C 只改写 y，留下的是二。两边各从 A 的同一份出口开始计算。"],["在 D 取并集","得到 {2,3,4,5}","二和三各有一路能到，四和五也是如此。写 x 的旧编号一却没有任何一路能绕开 A，所以不能回来。"],["去掉输入中的 4","输入 {1} 得 {2,3,5}","重算右侧这一列。二、三、五由区域内部产生，四只能从输入带进来。换一份输入就能看出摘要依赖了什么。"]],"frames":[[["box",200,37,136,44,"输入 {1,4}",true]],[["box",200,37,136,44,"输入 {1,4}",false],["arrow",200,60,200,83],["box",200,104,138,40,"A  {2,4}",true]],[["box",200,37,136,44,"输入 {1,4}",false],["arrow",200,60,200,83],["box",200,104,138,40,"A  {2,4}",false],["arrow",180,125,154,156],["box",154,190,83,62,"B\n{3,4}",true],["arrow",220,125,246,156],["box",246,190,83,62,"C\n{2,5}",true]],[["box",200,37,136,44,"输入 {1,4}",false],["arrow",200,60,200,83],["box",200,104,138,40,"A  {2,4}",false],["arrow",180,125,154,156],["box",154,190,83,62,"B\n{3,4}",false],["arrow",154,222,180,252],["arrow",220,125,246,156],["box",246,190,83,62,"C\n{2,5}",false],["arrow",246,222,220,252],["box",200,278,174,49,"D  {2,3,4,5}",true]],[["box",105,37,136,44,"输入 {1,4}",false],["arrow",105,60,105,83],["box",105,104,138,40,"A  {2,4}",false],["arrow",85,125,59,156],["box",59,190,83,62,"B\n{3,4}",false],["arrow",59,222,85,252],["arrow",125,125,151,156],["box",151,190,83,62,"C\n{2,5}",false],["arrow",151,222,125,252],["box",105,278,174,49,"D  {2,3,4,5}",false],["line",200,11,200,305,false,true],["box",295,37,136,44,"输入 {1}",false],["arrow",295,60,295,83],["box",295,104,138,40,"A  {2}",false],["arrow",275,125,249,156],["box",249,190,83,62,"B\n{3}",false],["arrow",249,222,275,252],["arrow",315,125,341,156],["box",341,190,83,62,"C\n{2,5}",false],["arrow",341,222,315,252],["box",295,278,174,49,"D  {2,3,5}",true],["text",200,322,"只有 B 能带入旧的 4",15,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-29-3"><i data-i="list" aria-hidden="true"></i>返回语句改了，旧的 s 怎么还在</a><a href="#walk-29-5"><i data-i="list" aria-hidden="true"></i>把一片菱形区域压成一条规则</a></details>
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">29.1 找到真正依赖旧答案的人</a><a href="#s2" class="">29.2 六次出队，看清谁叫醒了谁</a><a href="#s3" class="">29.3 队列空了为何能放心</a><a href="#s4" class="">29.4 位向量与稀疏依赖</a><a href="#s5" class="">29.5 进阶　算到稳定是否就和逐路径分析一样</a><a href="#s6" class="">29.6 练习</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">29.1 找到真正依赖旧答案的人</a><a href="#s2" class="">29.2 六次出队，看清谁叫醒了谁</a><a href="#worklist" class="">试一试 · 入口改变时，谁该重新排队？</a><a href="#s3" class="">29.3 队列空了为何能放心</a><a href="#s4" class="">29.4 位向量与稀疏依赖</a><a href="#s5" class="">29.5 进阶　算到稳定是否就和逐路径分析一样</a><a href="#s6" class="">29.6 练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>第 27 章最后的三块循环花了四轮确认活跃性。若程序有两千个块，而刚刚只有一个块的入口发生变化，有必要把两千个块全部重算一次吗？</p>
 </section>
@@ -99,7 +102,7 @@
 </tbody>
 </table></div>
 <p>用手指盖住右半边，试着补出出队后的队列。左端带底色的方格是本次处理的块。</p>
-<p><button id="fig-41" class="plate" type="button" data-zoom aria-label="放大插图 · H、L、X 首次依次出队。L 把 H 重新排队，X 发现 H 已在队内。H、L、H 再出队一次便求得稳定解。"><img width="880" height="528" src="assets/images/29-queue.svg" alt="H、L、X 首次依次出队。L 把 H 重新排队，X 发现 H 已在队内。H、L、H 再出队一次便求得稳定解。"><span><b>图 193</b>工作表如何避免重复排队<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-41" class="plate" type="button" data-zoom aria-label="放大插图 · H、L、X 首次依次出队。L 把 H 重新排队，X 发现 H 已在队内。H、L、H 再出队一次便求得稳定解。"><img width="880" height="528" src="assets/images/29-queue.svg" alt="H、L、X 首次依次出队。L 把 H 重新排队，X 发现 H 已在队内。H、L、H 再出队一次便求得稳定解。"><span><b>图 205</b>工作表如何避免重复排队<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <h3>H 没收到第二张纸条，会不会漏掉 s</h3>
 <p>单看第三次出队前后的变化。此时 H 已经排在 X 后面。H 上一次求值时，出口还没收到来自任何后继的需求，自己只报告了 i、n。现在把已知入口表抄一遍。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -138,7 +141,22 @@
 </table></div>
 <p>从第二行到第三行，H 要沿图上的出边查询后继入口。它的后继是 L、X，这两格合起来已经有 i、n、s。H 自己也读 i、n，不覆盖任何值，所以入口收齐三项。若在 H 排队时就封存一份后继的旧答案，后来又因为 H 已在队而拒收新消息，就真会漏掉 s。只排块名、取出后再查表，两个动作要配合使用。</p>
 <p>第二次出队就能看到 n，因为 H 的新答案已经写回。若先处理 X，再 H、L，H 可以更早取得 s。一般向前问题倾向按深度优先搜索的逆后序处理，向后问题可在反向图做类似安排。无环图按依赖的拓扑次序只需计算一遍。循环内再好的排序也不能总免去重算。</p>
-</section>
+</section><div class="trial practice workbench" id="worklist" role="group" aria-labelledby="worklist-heading" hidden>
+  <h3 id="worklist-heading">入口改变时，谁该重新排队？</h3>
+  <div class="bench-setup"></div>
+  <div class="bench-picture"></div>
+  <div class="bench-question" aria-live="polite" aria-atomic="true">
+    <span class="bench-index"></span><span class="practice-task"></span>
+  </div>
+  <div class="practice-choices"></div>
+  <div class="practice-note" role="status"></div>
+  <div class="order-actions">
+    <button type="button" data-trial="reset">重来</button>
+    <button type="button" data-trial="prev">上一步</button>
+    <button type="button" data-trial="hint">提示</button>
+  </div>
+</div>
+
 <section id="s3" data-label="29.3 队列空了为何能放心"><h2>29.3 队列空了为何能放心</h2>
 <p><strong>没有漏算。</strong> 初始每条方程至少安排一次。某个输入改变时，一切依赖它的块若尚未排队就会入队。因此一个块的最后一次求值之后，若还有依赖变化，就不可能在未经重算的情况下清空队列。</p>
 <p><strong>确实能停。</strong> 从空集开始，每次重算时，后继的各项都不小于上次读取的值。由传递单调性，结果也不会减少。b 个块各有 m 个变量位，变化总次数不超过 bm。每次变化最多通知自身入度个前驱，若图有 e 条边，通知总数最多 em，外加初始的 b 项。这个上界统计的是通知次数，不能当作总机器指令数，因为一次出队还需合并许多后继和位向量。</p>
@@ -149,7 +167,7 @@
 <div class="walk" id="walk-29-3">
 <h3>返回语句改了，旧的 s 怎么还在</h3>
 <p>把唯一读取 s 的地方换成返回常数零。先保留旧表，顺着需求传回的方向重算。再清空这一位从头开始，对照两次停下来的结果，追查究竟谁还需要 s。</p>
-<p><button id="map-29-3" class="plate" type="button" data-zoom aria-label="放大插图 · 返回语句改了，旧的 s 怎么还在"><img width="760" height="404" src="assets/images/29-walk-3.svg" alt="返回语句改了，旧的 s 怎么还在"><span><b>图 194</b>返回语句改了，旧的 s 怎么还在<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-29-3" class="plate" type="button" data-zoom aria-label="放大插图 · 返回语句改了，旧的 s 怎么还在"><img width="760" height="404" src="assets/images/29-walk-3.svg" alt="返回语句改了，旧的 s 怎么还在"><span><b>图 206</b>返回语句改了，旧的 s 怎么还在<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="29-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-29-3">收起讲解</button></div><ol id="notes-29-3">
 <li><strong>题目改变前</strong>　只追踪 s 这一位。原先 X 要读 s，H 可以去 X，L 又能回到 H，所以三个入口都必须留着它。</li>
 <li><strong>先重算 X</strong>　把返回语句改成常数零，X 当地不再需要 s。这时先只更新 X，另外两个块里还有上次计算的结果。</li>
@@ -167,7 +185,7 @@
 <p>两条路分别赋 <code>(x,y)=(2,3)</code> 和 <code>(3,2)</code>，汇合之后计算 <code>z=x+y</code>。若分别计算再合并，z 总为 5。若先对 x、y 各自做常量合并，二者均已无法保证是某个确定常量，再做加法也得不到 5。</p>
 <p>把两份配对写在两张纸上，一张写 2、3，另一张写 3、2。沿中线剪开，左半张收成一叠，右半张收成另一叠。从两叠里各抽一张，居然可以拼出 2、2，或是 3、3。前者加起来是 4，后者是 6，原程序都做不到。即使把每个变量的两个可能值记得分毫不差，只要不记录来自哪一对，便无法排除这些额外组合。</p>
 <p>两边的输入完全相同。试着在右图的中间一行恢复两条路径的配对，看看是哪一步让这件事变得不可能。</p>
-<p><button id="fig-42" class="plate" type="button" data-zoom aria-label="放大插图 · 两条路径上的有序对分别是 2、3 和 3、2。先分别求和都能得到 5，先逐变量汇合却会丢失常量和。"><img width="880" height="470" src="assets/images/29-pathloss.svg" alt="两条路径上的有序对分别是 2、3 和 3、2。先分别求和都能得到 5，先逐变量汇合却会丢失常量和。"><span><b>图 195</b>提前汇合会丢失 x 和 y 的关联<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-42" class="plate" type="button" data-zoom aria-label="放大插图 · 两条路径上的有序对分别是 2、3 和 3、2。先分别求和都能得到 5，先逐变量汇合却会丢失常量和。"><img width="880" height="470" src="assets/images/29-pathloss.svg" alt="两条路径上的有序对分别是 2、3 和 3、2。先分别求和都能得到 5，先逐变量汇合却会丢失常量和。"><span><b>图 207</b>提前汇合会丢失 x 和 y 的关联<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>记汇合为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>⊔</mo></mrow><annotation encoding="application/x-tex">\sqcup</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5556em;"></span><span class="mord">⊔</span></span></span></span>，传递为 f。逐路径传播后汇合称为 MOP。先在节点汇合再迭代到指定极值解称为 MFP。单调性只允许我们推得</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>⊔</mo><mi>f</mi><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo><mo>⊑</mo><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo>⊔</mo><mi>b</mi><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">f(a)\sqcup f(b)\sqsubseteq f(a\sqcup b).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊔</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊑</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊔</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
 <p>理由是 a 和 b 都不大于它们的上确界，因此右边是左边两个项的一个共同上界。若 f 对汇合满足分配律，上式为等号。在有限格、只考虑入口可达块、正确处理边界的经典框架里，可以把每次传递向路径内部展开，有限轮覆盖有限长度的路径，稳定后便得到所有路径的合并。即使两者相等，静态路径仍可能不可执行。</p>
@@ -232,7 +250,7 @@ f_{AC}(S)=\{2,5\}\cup(S\setminus (X\cup Y)).</annotation></semantics></math></sp
 <div class="walk" id="walk-29-5">
 <h3>把一片菱形区域压成一条规则</h3>
 <p>把写 x 的编号一、二、三和写 y 的编号四、五分开。带着一和四进入区域，每当某个变量被重新写入，只替换它自己的旧编号。最后再用少一项的输入验证。</p>
-<p><button id="map-29-5" class="plate" type="button" data-zoom aria-label="放大插图 · 把一片菱形区域压成一条规则"><img width="760" height="404" src="assets/images/29-walk-5.svg" alt="把一片菱形区域压成一条规则"><span><b>图 196</b>把一片菱形区域压成一条规则<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-29-5" class="plate" type="button" data-zoom aria-label="放大插图 · 把一片菱形区域压成一条规则"><img width="760" height="404" src="assets/images/29-walk-5.svg" alt="把一片菱形区域压成一条规则"><span><b>图 208</b>把一片菱形区域压成一条规则<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="29-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-29-5">收起讲解</button></div><ol id="notes-29-5">
 <li><strong>进入区域</strong>　把一和四分别当作先前给 x 和 y 写值的位置。每处理一次赋值，先看写的是谁，再决定去掉哪一个编号。</li>
 <li><strong>经过共同的 A</strong>　无论选哪一条路都要先过 A。所以原来的编号一从这里消失，编号四仍能跟着两条路走。</li>
@@ -259,7 +277,7 @@ f_{AC}(S)=\{2,5\}\cup(S\setminus (X\cup Y)).</annotation></semantics></math></sp
 </section></article>
     <nav class="pager"><a href="28.html"><small>上一章 · 第 28 章</small><strong>偏序、格、半格与不动点</strong></a><a href="30.html"><small>下一章 · 第 30 章</small><strong>支配关系与支配树</strong></a></nav>
     </div>
-    <aside><b>本章目录</b><nav><a href="#s1" class="">29.1 找到真正依赖旧答案的人</a><a href="#s2" class="">29.2 六次出队，看清谁叫醒了谁</a><a href="#s3" class="">29.3 队列空了为何能放心</a><a href="#s4" class="">29.4 位向量与稀疏依赖</a><a href="#s5" class="">29.5 进阶　算到稳定是否就和逐路径分析一样</a><a href="#s6" class="">29.6 练习</a></nav>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">29.1 找到真正依赖旧答案的人</a><a href="#s2" class="">29.2 六次出队，看清谁叫醒了谁</a><a href="#worklist" class="">试一试 · 入口改变时，谁该重新排队？</a><a href="#s3" class="">29.3 队列空了为何能放心</a><a href="#s4" class="">29.4 位向量与稀疏依赖</a><a href="#s5" class="">29.5 进阶　算到稳定是否就和逐路径分析一样</a><a href="#s6" class="">29.6 练习</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/05-program-analysis/29.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>

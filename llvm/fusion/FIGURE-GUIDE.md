@@ -224,15 +224,27 @@
 | 返回 | 打开插图 | 读图要点 |
 |---|---|---|
 | [25](05-program-analysis/25.md) | [从第 5 行走回第 3 行](assets/25-walk-1.svg) | 找出两个去处，第 5 行检查 v ≤ 0。第一项是正数，5 → 6，和变成 3。走过步进，6 → 7 → 8。无条件转回，8 → 3，1 ≥ 4 不成立。再看第二项，5 → 7，和仍是 3。 |
+| [25](05-program-analysis/25.md) | [沿同一条边走来，值能否不同](assets/25-walk-deep-feasible.svg) | 先检查长度，两边都去 4。交给判断，下一行都是 5。分头走，去 6 或去 7。等左边做完加法，都将执行 7。再回到测试，下标都为 1。 |
 | [25](05-program-analysis/25.md) | [同一行可因为两条规则成为块首](assets/25-leaders.svg) | 指令 1 是入口，3、7、9 是跳转目标，4、6、9 在转移指令之后。去重后九行代码划成六个基本块。 |
 | [25](05-program-analysis/25.md) | [正数求和的控制流图](assets/25-sum.svg) | 入口初始化，循环头检查边界，通过后读元素，仅正数更新和。两条路径都递增下标，失败则返回。 |
+| [25](05-program-analysis/25.md) | [从入口开始涂色，哪一块始终空着](assets/25-walk-deep-unseen.svg) | 放入入口，只发现 S。检查 S，添入 J。检查 J，添入 V。检查 V，待查栏清空。 |
 | [25](05-program-analysis/25.md) | [把五次长度检查铺成五行](assets/25-walk-3.svg) | 第 0 项，0 + 3 = 3。第 1 项，−2 使 T 直接去 L。第 2 项，0 也跳过 P。第 3 项，3 + 5 = 8。第 5 次到 H，i = 4，H → X。 |
+| [25](05-program-analysis/25.md) | [搬动 P 以后重接三条边](assets/25-walk-deep-splice.svg) | 只搬块会出错，L 紧跟 T。改成正时跳走，正数去 P。保住回去的边，L 去 H。找回加法后的去处，P 必须跳回 L。 |
+| [25](05-program-analysis/25.md) | [在七个块里找出原来的 L](assets/25-walk-deep-fold.svg) | 先找到读取，从 for.body 分出去。沿正数走，经过 if.then。沿非正数走，跳过 if.then。继续步进，从 if.end 去 for.inc。抹掉框内一根边，七块八边变六块七边。 |
+| [26](05-program-analysis/26.md) | [把没写过也当成一条记录](assets/26-walk-deep-unwritten.svg) | 刚声明 t，入口带着 d0。走过真路，写入后只剩 d1。另走一次假路，没有写，保留 d0。在读点取并，d0 仍然在场。若假路也写零，d2 换掉 d0。 |
 | [26](05-program-analysis/26.md) | [哪一张检查记录能保证安全](assets/26-walk-1.svg) | 收下左路的记录，左路只有甲。收下右路的记录，右路有甲、乙。按列取并集，至少一路有甲、乙。按列取交集，共同保证只剩甲。拿边界值复核，下标 4，长度 4。 |
 | [26](05-program-analysis/26.md) | [同一条边，信息能向两个方向传递](assets/26-direction.svg) | 向前从定义追踪到 U，向后从 U 追踪对 t 的需求。经过 B 时旧 t 会被重新赋值截断，A 直达 U 的路径仍保留这份需求。 |
+| [26](05-program-analysis/26.md) | [读写的次序倒过来走一遍](assets/26-walk-deep-reverse.svg) | 从 U 退一步，返回前要 t。经 B 返回，旧 t 不用保留。补上直达的路，A 末尾仍要 t。经过测试，再添 c。经过第一次赋值，入口要 x 和 c。 |
 | [26](05-program-analysis/26.md) | [能把两条真边连在一起吗](assets/26-walk-3.svg) | 第一处判断，写 x 需要 c 非零。第二处判断，读 x 需要 c 为零。代入非零，写 x，跳过读 x。代入零，不写 x，读旧 x。把两种结果并排看，没有先写再读的执行。 |
+| [26](05-program-analysis/26.md) | [四个和里，哪两个有共同来路](assets/26-walk-deep-pairs.svg) | 先算左路，2 和 8 得到 10。再算右路，7 和 3 也得到 10。擦掉配对，有了 2 和 3 的组合。填满最后一格，又多一个 15。 |
+| [26](05-program-analysis/26.md) | [消息回到 H 要等到哪一遍](assets/26-walk-deep-lap.svg) | 第一遍到 H，只收到 E 的 d0。第一遍过 W、L，回边有了 d1。第一遍到 U，读点只收 d0。第二遍再过 H，合起 d0 与 d1。更新两个去向，U 得两项，W 留一项。第三遍复查，四处都没有变动。 |
 | [27](05-program-analysis/27.md) | [给每一次写入贴上编号](assets/27-walk-1.svg) | 在 A 写入 x，A 出口 {1}。经过 B 再写 x，{1} 去掉 1，加入 2。换到 C 写 y，C 出口 {1,3}。在 D 汇合，D 入口 {1,2,3}。最后写 z，D 出口 {1,2,3,4}。 |
+| [27](05-program-analysis/27.md) | [合并以后还能认出同一次执行吗](assets/27-walk-deep-bits.svg) | 沿 B 走，只留下第二个编号。改走 C，留下第一、三个编号。逐列取并，前三列都亮。写完 z，第四列也亮。只看 x，对应位置为一和二。 |
+| [27](05-program-analysis/27.md) | [退过一条写，补回哪些读](assets/27-walk-deep-reverse.svg) | 退过返回，需要 r。退过 r 的定义，需要 u、v。退过 v 的定义，需要 x、y、u。退过 x 的定义，需要 y、u。退到最前，需要 x、y。 |
 | [27](05-program-analysis/27.md) | [两个寄存器怎样保住三份值](assets/27-walk-2.svg) | 查看入口，R0 是 6，R1 是 2。备份 x，栈槽 ← R0。腾出位置给 b，R0 ← 3。计算 z，R1 ← 2 + 3 = 5。读回 x，R0 ← 栈槽中的 6。求返回值，R0 ← 6 + 5 = 11。 |
+| [27](05-program-analysis/27.md) | [在改写过 a 的那一路补回结果](assets/27-walk-deep-refresh.svg) | 分路前保存，t 和 x 都是 5。真路改 x，x 为 6，t 仍为 5。假路先算 y，y 和 t 都为 5。假路再改 a，旧的 5 已失效。改写后重算，t 换成 11。到 D 读 t，分别返回 11 和 16。 |
 | [27](05-program-analysis/27.md) | [同步更新时，每一轮只能沿边多传一步](assets/27-live.svg) | 在同步迭代中，返回值 s 的需求先出现在 X，然后传到 H，第三轮抵达 L，第四轮复查没有变化。 |
+| [27](05-program-analysis/27.md) | [让 L 的一次写逐轮传到出口](assets/27-walk-deep-break.svg) | 先作猜测，四个出口暂记 1。查本地写入，L 首先变为 0。查回边，H 变为 0。查退出路径，X 变为 0。完整再算一次，仅 E 保留 1。 |
 | [28](05-program-analysis/28.md) | [两个元素的幂集与一次不动点迭代](assets/28-powerset.svg) | 包含关系给出四个点。迭代从空集经过只含 x 的集合到达全集，再做一步仍为全集。 |
 | [28](05-program-analysis/28.md) | [怎样找出刚好够用的上界](assets/28-walk-3.svg) | 摆出两份请求，左路 {x}，右路 {y}。给左路补一项，{x,y} 或 {x,z}。给右路补一项，{x,y} 或 {y,z}。再试更大的集合，{x,y,z} 也是上界。挑出最小上界，留下 {x,y}。 |
 | [28](05-program-analysis/28.md) | [删掉 x，为什么仍然单调](assets/28-walk-4.svg) | 先比较输入，{x} 包含于 {x,y}。两边同时删 x，空集包含于 {y}。两边同时加入 z，{z} 包含于 {y,z}。换一条规则，只有缺 x 才加入 z。找出反例，{z} 不包含于 {x}。 |

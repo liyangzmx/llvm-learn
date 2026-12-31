@@ -116,7 +116,7 @@
 </tbody>
 </table></div>
 <p>比较两张图时，先在左图找一条绕开 A 到达 J 的路，再试着在右图重复一次。消失的这条路正是旧分析结果失效的原因。</p>
-<p><button id="fig-86" class="plate" type="button" data-zoom aria-label="放大插图 · 删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><img width="880" height="460" src="assets/images/59-invalidate.svg" alt="删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><span><b>图 298</b>删除一条分支后刷新支配信息<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-86" class="plate" type="button" data-zoom aria-label="放大插图 · 删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><img width="880" height="460" src="assets/images/59-invalidate.svg" alt="删掉分支 B 前后汇合块 J 的直接支配者由 E 变为 A"><span><b>图 310</b>删除一条分支后刷新支配信息<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>“这个分析必须有”“已有就用”“本次修改以后它仍有效”是三个声明。第一个要求没有时先计算，第二个允许缺席，第三个承诺结果没有过期。若凭空作出第三项承诺，旧事实可能让下一遍错误地移动代码。反之每做一件小事就把所有分析丢弃，虽较保守，编译开销也可能很大。</p>
 <p>把这件事缩成一次具体的安全检查。优化器想在 J 中直接使用 A 刚定义的值。沿旧图从 E 走 B 也能到 J，根本没经过 A，所以不能这样改。删掉 B 以后，再沿新图试走一次，所有到 J 的路径都必须经过 A。若仍查旧支配树，这次会错失机会。反过来，若已经按新图记下 A 支配 J，后来又增加一条绕开 A 的路，继续沿用那条结论就可能读到没有定义的值。回看<a href="30.html">第 30 章的支配定义</a>，关键的“每条路径”始终指眼下这份程序。</p>
 <p>作用范围同样重要。循环遍处理单个循环，函数遍能看见整个函数，模块遍能看见一组定义。涉及相互递归函数时，可以按调用图强连通分量一起处理。适配器负责从较大范围遍历到较小范围。先对函数 F 做完甲、乙两遍再处理 G，与先对所有函数做甲再做乙，可能有不同的缓存局部性，若甲乙依赖跨函数信息，还要重新核实顺序。</p>
@@ -135,7 +135,7 @@
 <div class="walk" id="walk-59-3">
 <h3>一处调用怎样一步步化成常量</h3>
 <p>只研究调用者里给定四个常量的那一次求和。先假设只见声明，接着逐步补足定义、数组内容和循环次数，看看每一步新能确定什么。</p>
-<p><button id="map-59-3" class="plate" type="button" data-zoom aria-label="放大插图 · 一处调用怎样一步步化成常量"><img width="760" height="404" src="assets/images/59-walk-3.svg" alt="一处调用怎样一步步化成常量"><span><b>图 299</b>一处调用怎样一步步化成常量<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-59-3" class="plate" type="button" data-zoom aria-label="放大插图 · 一处调用怎样一步步化成常量"><img width="760" height="404" src="assets/images/59-walk-3.svg" alt="一处调用怎样一步步化成常量"><span><b>图 311</b>一处调用怎样一步步化成常量<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="59-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-59-3">收起讲解</button></div><ol id="notes-59-3">
 <li><strong>先挡住函数体</strong>　调用者看得见四个初值，仍不知道被调函数怎样使用它们。仅凭函数名不能把调用直接改成 8。</li>
 <li><strong>看见定义并内联</strong>　确认会执行的定义，把调用展开到这里。长度 4 现在和循环测试出现在一起，可以确定执行四轮。</li>
@@ -153,7 +153,7 @@
 <div class="walk" id="walk-59-4">
 <h3>多少次调用能抵回编译成本</h3>
 <p>先为一次即时编译付出 2 毫秒。每次真正用上专门版本可省 50 纳秒，暂不算入口检查。读图时先数能走这条路的次数，再扣掉编译时间。</p>
-<p><button id="map-59-4" class="plate" type="button" data-zoom aria-label="放大插图 · 多少次调用能抵回编译成本"><img width="760" height="404" src="assets/images/59-walk-4.svg" alt="多少次调用能抵回编译成本"><span><b>图 300</b>多少次调用能抵回编译成本<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-59-4" class="plate" type="button" data-zoom aria-label="放大插图 · 多少次调用能抵回编译成本"><img width="760" height="404" src="assets/images/59-walk-4.svg" alt="多少次调用能抵回编译成本"><span><b>图 312</b>多少次调用能抵回编译成本<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="59-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-59-4">收起讲解</button></div><ol id="notes-59-4">
 <li><strong>先换单位</strong>　把编译付出的时间和每次能省的时间换成相同单位。一次花出去的成本，得靠后面很多次调用慢慢抵回。</li>
 <li><strong>先跑两万次</strong>　两万乘五十纳秒是一百万纳秒，折合一毫秒。扣掉一开始的两毫秒，眼下仍然亏一毫秒。</li>

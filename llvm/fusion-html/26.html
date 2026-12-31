@@ -11,6 +11,9 @@
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
 <script defer src="assets/draw.js"></script>
+<script defer src="assets/steps.js"></script>
+<script defer src="assets/labs/paper.js"></script>
+<script defer src="assets/labs/facts.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -26,8 +29,8 @@
     <div class="chapter-head"><a href="index.html#p5"><i data-i="back" aria-hidden="true"></i>第五篇　编译器如何分析程序</a>
     <h1><span>第 26 章</span>数据流分析的基本思想</h1>
     <p>沿边传播的事实从哪来，到哪去？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"26-1","title":"哪一张检查记录能保证安全","steps":[["收下左路的记录","左路只有甲","甲表示下标非负。左路没有检查它是否小于数组长度，因此乙先留空，留空并不表示乙一定为假。"],["收下右路的记录","右路有甲、乙","右路所做的两项检查都已通过。假设到汇合点之前，数组长度和下标都没有被改写过。"],["按列取并集","至少一路有甲、乙","只要一列里出现过勾，便把它抄到并集。乙也留下了，因为右路曾经保证这一项成立。"],["按列取交集","共同保证只剩甲","这次每列都要找齐两个勾。左路没有提供上界的保证，汇合点就不能根据交集删去上界检查。"],["拿边界值复核","下标 4，长度 4","从左路来，四非负却没有小于四。若拿并集中的乙当作共同保证，这个越界下标就会被放过去。"]],"frames":[[["text",181,32,"甲  i ≥ 0",17],["text",317,32,"乙  i \u003c n",17],["text",57,77,"左路",17,"accent"],["box",181,77,112,40,"✓",true,20],["box",317,77,112,40,"—",false,20]],[["text",181,32,"甲  i ≥ 0",17],["text",317,32,"乙  i \u003c n",17],["text",57,77,"左路",17,"ink"],["box",181,77,112,40,"✓",false,20],["box",317,77,112,40,"—",false,20],["text",57,134,"右路",17,"accent"],["box",181,134,112,40,"✓",true,20],["box",317,134,112,40,"✓",true,20]],[["text",181,32,"甲  i ≥ 0",17],["text",317,32,"乙  i \u003c n",17],["text",57,77,"左路",17,"ink"],["box",181,77,112,40,"✓",false,20],["box",317,77,112,40,"—",false,20],["text",57,134,"右路",17,"ink"],["box",181,134,112,40,"✓",false,20],["box",317,134,112,40,"✓",false,20],["text",57,191,"并集",17,"accent"],["box",181,191,112,40,"✓",true,20],["box",317,191,112,40,"✓",true,20],["line",18,162,382,162]],[["text",181,32,"甲  i ≥ 0",17],["text",317,32,"乙  i \u003c n",17],["text",57,77,"左路",17,"ink"],["box",181,77,112,40,"✓",false,20],["box",317,77,112,40,"—",false,20],["text",57,134,"右路",17,"ink"],["box",181,134,112,40,"✓",false,20],["box",317,134,112,40,"✓",false,20],["text",57,191,"并集",17,"ink"],["box",181,191,112,40,"✓",false,20],["box",317,191,112,40,"✓",false,20],["text",57,248,"交集",17,"accent"],["box",181,248,112,40,"✓",true,20],["box",317,248,112,40,"—",false,20],["line",18,162,382,162]],[["text",181,32,"甲  i ≥ 0",17],["text",317,32,"乙  i \u003c n",17],["text",57,77,"左路",17,"ink"],["box",181,77,112,40,"✓",false,20],["box",317,77,112,40,"—",false,20],["text",57,134,"右路",17,"ink"],["box",181,134,112,40,"✓",false,20],["box",317,134,112,40,"✓",false,20],["text",57,191,"并集",17,"ink"],["box",181,191,112,40,"✓",false,20],["box",317,191,112,40,"✓",false,20],["text",57,248,"交集",17,"ink"],["box",181,248,112,40,"✓",false,20],["box",317,248,112,40,"—",false,20],["line",18,162,382,162],["text",57,303,"左路试值",16],["box",181,303,112,44,"4 ≥ 0  真"],["box",317,303,112,44,"4 \u003c 4  假",true]]]},{"id":"26-3","title":"能把两条真边连在一起吗","steps":[["第一处判断","写 x 需要 c 非零","第一个条件直接测试 c。真时给 x 写一，假时保留原来的 x，无论哪一种都还要进行第二次判断。"],["第二处判断","读 x 需要 c 为零","取反会交换真假。若要进入给 y 赋值的语句，原来的 c 就必须为零，恰好和第一处要求相反。"],["代入非零","写 x，跳过读 x","令 c 为一，第一处会执行写入，第二处的取反条件却为假。沿这条路径找不到第二次判断后的读取。"],["代入零","不写 x，读旧 x","令 c 为零，第二处确实需要读取 x。这次第一处没有写入，读到的只会是进入这段代码前的旧值。"],["把两种结果并排看","没有先写再读的执行","两条判断各自都有真路，却找不到同时满足它们的输入。只按图上的边收集可能性，这一项就可能多报。"]],"frames":[[["text",105,27,"c = 1",18,"ink"],["box",105,78,164,49,"写 x = 1",true],["text",295,27,"c = 0",18,"ink"],["box",295,78,164,49,"跳过写入",false]],[["text",105,27,"c = 1",18,"ink"],["box",105,78,164,49,"写 x = 1",false],["arrow",105,104,105,144,false],["box",105,170,164,49,"!c 为假",false],["arrow",105,196,105,231,false],["box",105,257,164,49,"跳过读取",false],["text",295,27,"c = 0",18,"ink"],["box",295,78,164,49,"跳过写入",false],["arrow",295,104,295,144,false],["box",295,170,164,49,"!c 为真",false],["arrow",295,196,295,231,false],["box",295,257,164,49,"y 读旧 x",true]],[["text",105,27,"c = 1",18,"accent"],["box",105,78,164,49,"写 x = 1",true],["arrow",105,104,105,144,true],["box",105,170,164,49,"!c 为假",true],["arrow",105,196,105,231,true],["box",105,257,164,49,"跳过读取",true],["text",295,27,"c = 0",18,"ink"],["box",295,78,164,49,"跳过写入",false],["arrow",295,104,295,144,false],["box",295,170,164,49,"!c 为真",false],["arrow",295,196,295,231,false],["box",295,257,164,49,"y 读旧 x",false]],[["text",105,27,"c = 1",18,"ink"],["box",105,78,164,49,"写 x = 1",false],["arrow",105,104,105,144,false],["box",105,170,164,49,"!c 为假",false],["arrow",105,196,105,231,false],["box",105,257,164,49,"跳过读取",false],["text",295,27,"c = 0",18,"accent"],["box",295,78,164,49,"跳过写入",true],["arrow",295,104,295,144,true],["box",295,170,164,49,"!c 为真",true],["arrow",295,196,295,231,true],["box",295,257,164,49,"y 读旧 x",true]],[["text",105,27,"c = 1",18,"ink"],["box",105,78,164,49,"写 x = 1",false],["arrow",105,104,105,144,false],["box",105,170,164,49,"!c 为假",false],["arrow",105,196,105,231,false],["box",105,257,164,49,"跳过读取",false],["text",295,27,"c = 0",18,"ink"],["box",295,78,164,49,"跳过写入",false],["arrow",295,104,295,144,false],["box",295,170,164,49,"!c 为真",false],["arrow",295,196,295,231,false],["box",295,257,164,49,"y 读旧 x",false],["text",200,313,"左边没有读，右边没有写",17,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-26-1"><i data-i="list" aria-hidden="true"></i>哪一张检查记录能保证安全</a><a href="#walk-26-3"><i data-i="list" aria-hidden="true"></i>能把两条真边连在一起吗</a></details>
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">26.1 先把问题说成一句能判断真假的话</a><a href="#s2" class="">26.2 在块的两端各放一张纸</a><a href="#s3" class="">26.3 保守会损失什么</a><a href="#s4" class="">26.4 回到循环</a><a href="#s5" class="">26.5 练习</a></details>
+    <script id="walk-data" type="application/json">[{"id":"26-deep-unwritten","title":"把没写过也当成一条记录","steps":[["刚声明 t","入口带着 d0","每次进函数都发一个表示未写过的标记。纸上只记经历，格子里仍没有可供读取的整数。"],["走过真路","写入后只剩 d1","给 t 写入 x 加一时，原来表示尚未写过的标记在这条路上失效。"],["另走一次假路","没有写，保留 d0","令 c 为零，从入口直接绕过写入。真路上撕掉的纸不影响假路。"],["在读点取并","d0 仍然在场","把两条路上出现的编号各写一次。找到了 d1 还要接着查 d0，后者给出一条需要诊断的路。"],["若假路也写零","d2 换掉 d0","下面另算修复版。真路照旧，假路写入整数零，汇合后只会看到两次真正的赋值。"]],"frames":[[["box",200,32,156,42,"入口   d0",true,18]],[["box",200,32,156,42,"入口   d0",false,18],["arrow",164,55,92,98,true],["text",81,76,"真",16,"muted"],["box",92,123,154,44,"写入   d1",true,17]],[["box",200,32,156,42,"入口   d0",false,18],["arrow",164,55,92,98,false],["text",81,76,"真",16,"muted"],["box",92,123,154,44,"写入   d1",false,17],["arrow",236,55,308,98,true],["text",319,76,"假",16,"muted"],["box",308,123,154,44,"未写   d0",true,17]],[["box",200,32,156,42,"入口   d0",false,18],["arrow",164,55,92,98,false],["text",81,76,"真",16,"muted"],["box",92,123,154,44,"写入   d1",false,17],["arrow",92,147,164,188,true],["arrow",236,55,308,98,false],["text",319,76,"假",16,"muted"],["box",308,123,154,44,"未写   d0",false,17],["arrow",308,147,236,188,true],["box",200,214,207,46,"U   { d0, d1 }",true,18]],[["box",200,32,156,42,"入口   d0",false,18],["arrow",164,55,92,98,false],["text",81,76,"真",16,"muted"],["box",92,123,154,44,"写入   d1",false,17],["arrow",92,147,164,188,false],["arrow",236,55,308,98,false],["text",319,76,"假",16,"muted"],["box",308,123,154,44,"未写   d0",false,17],["arrow",308,147,236,188,false],["box",200,214,207,46,"U   { d0, d1 }",false,18],["line",16,256,384,256,false,true],["box",99,296,161,48,"假路写零   d2",true],["arrow",182,296,216,296,true],["box",301,296,164,48,"U   { d1, d2 }",true]]]},{"id":"26-1","title":"哪一张检查记录能保证安全","steps":[["收下左路的记录","左路只有甲","甲表示下标非负。左路没有检查它是否小于数组长度，因此乙先留空，留空并不表示乙一定为假。"],["收下右路的记录","右路有甲、乙","右路所做的两项检查都已通过。假设到汇合点之前，数组长度和下标都没有被改写过。"],["按列取并集","至少一路有甲、乙","只要一列里出现过勾，便把它抄到并集。乙也留下了，因为右路曾经保证这一项成立。"],["按列取交集","共同保证只剩甲","这次每列都要找齐两个勾。左路没有提供上界的保证，汇合点就不能根据交集删去上界检查。"],["拿边界值复核","下标 4，长度 4","从左路来，四非负却没有小于四。若拿并集中的乙当作共同保证，这个越界下标就会被放过去。"]],"frames":[[["text",181,32,"甲  i ≥ 0",17],["text",317,32,"乙  i \u003c n",17],["text",57,77,"左路",17,"accent"],["box",181,77,112,40,"✓",true,20],["box",317,77,112,40,"—",false,20]],[["text",181,32,"甲  i ≥ 0",17],["text",317,32,"乙  i \u003c n",17],["text",57,77,"左路",17,"ink"],["box",181,77,112,40,"✓",false,20],["box",317,77,112,40,"—",false,20],["text",57,134,"右路",17,"accent"],["box",181,134,112,40,"✓",true,20],["box",317,134,112,40,"✓",true,20]],[["text",181,32,"甲  i ≥ 0",17],["text",317,32,"乙  i \u003c n",17],["text",57,77,"左路",17,"ink"],["box",181,77,112,40,"✓",false,20],["box",317,77,112,40,"—",false,20],["text",57,134,"右路",17,"ink"],["box",181,134,112,40,"✓",false,20],["box",317,134,112,40,"✓",false,20],["text",57,191,"并集",17,"accent"],["box",181,191,112,40,"✓",true,20],["box",317,191,112,40,"✓",true,20],["line",18,162,382,162]],[["text",181,32,"甲  i ≥ 0",17],["text",317,32,"乙  i \u003c n",17],["text",57,77,"左路",17,"ink"],["box",181,77,112,40,"✓",false,20],["box",317,77,112,40,"—",false,20],["text",57,134,"右路",17,"ink"],["box",181,134,112,40,"✓",false,20],["box",317,134,112,40,"✓",false,20],["text",57,191,"并集",17,"ink"],["box",181,191,112,40,"✓",false,20],["box",317,191,112,40,"✓",false,20],["text",57,248,"交集",17,"accent"],["box",181,248,112,40,"✓",true,20],["box",317,248,112,40,"—",false,20],["line",18,162,382,162]],[["text",181,32,"甲  i ≥ 0",17],["text",317,32,"乙  i \u003c n",17],["text",57,77,"左路",17,"ink"],["box",181,77,112,40,"✓",false,20],["box",317,77,112,40,"—",false,20],["text",57,134,"右路",17,"ink"],["box",181,134,112,40,"✓",false,20],["box",317,134,112,40,"✓",false,20],["text",57,191,"并集",17,"ink"],["box",181,191,112,40,"✓",false,20],["box",317,191,112,40,"✓",false,20],["text",57,248,"交集",17,"ink"],["box",181,248,112,40,"✓",false,20],["box",317,248,112,40,"—",false,20],["line",18,162,382,162],["text",57,303,"左路试值",16],["box",181,303,112,44,"4 ≥ 0  真"],["box",317,303,112,44,"4 \u003c 4  假",true]]]},{"id":"26-deep-reverse","title":"读写的次序倒过来走一遍","steps":[["从 U 退一步","返回前要 t","返回后没有对这份局部 t 的需求。要形成返回值，必须在 U 内读到它。"],["经 B 返回","旧 t 不用保留","B 直接给 t 写常数。U 的需要到这里已经解决，因此在 B 入口交出空集。"],["补上直达的路","A 末尾仍要 t","绕过 B 时，U 的需求沿右侧虚线直接返回。取并集，保留那一个 t。"],["经过测试","再添 c","现在已经在 A 的内部，测试还没读 c。为了能走出这一步，t 和 c 都得留下。"],["经过第一次赋值","入口要 x 和 c","先去掉马上就要重写的 t，再加上给右侧加法供数的 x，留下 c 原有的需求。"]],"frames":[[["text",56,36,"A  写 t",17,"ink"],["text",56,102,"测试 c",17,"ink"],["text",56,168,"A  末尾",17,"ink"],["text",56,234,"B  写 7",17,"ink"],["text",56,300,"U  读 t",17,"accent"],["box",189,300,135,41,"{ t }",true,18]],[["text",56,36,"A  写 t",17,"ink"],["text",56,102,"测试 c",17,"ink"],["text",56,168,"A  末尾",17,"ink"],["text",56,234,"B  写 7",17,"accent"],["box",189,234,135,41,"∅",true,18],["arrow",189,277,189,257,true],["text",56,300,"U  读 t",17,"ink"],["box",189,300,135,41,"{ t }",false,18]],[["text",56,36,"A  写 t",17,"ink"],["text",56,102,"测试 c",17,"ink"],["text",56,168,"A  末尾",17,"accent"],["box",189,168,135,41,"{ t }",true,18],["arrow",189,211,189,191,true],["text",56,234,"B  写 7",17,"ink"],["box",189,234,135,41,"∅",false,18],["arrow",189,277,189,257,false],["text",56,300,"U  读 t",17,"ink"],["box",189,300,135,41,"{ t }",false,18],["path","M259 300H318V168H259",true,true],["text",353,235,"直达",16,"teal"]],[["text",56,36,"A  写 t",17,"ink"],["text",56,102,"测试 c",17,"accent"],["box",189,102,135,41,"{ t, c }",true,18],["arrow",189,145,189,125,true],["text",56,168,"A  末尾",17,"ink"],["box",189,168,135,41,"{ t }",false,18],["arrow",189,211,189,191,false],["text",56,234,"B  写 7",17,"ink"],["box",189,234,135,41,"∅",false,18],["arrow",189,277,189,257,false],["text",56,300,"U  读 t",17,"ink"],["box",189,300,135,41,"{ t }",false,18],["path","M259 300H318V168H259",false,true],["text",353,235,"直达",16,"teal"]],[["text",56,36,"A  写 t",17,"accent"],["box",189,36,135,41,"{ x, c }",true,18],["arrow",189,79,189,59,true],["text",56,102,"测试 c",17,"ink"],["box",189,102,135,41,"{ t, c }",false,18],["arrow",189,145,189,125,false],["text",56,168,"A  末尾",17,"ink"],["box",189,168,135,41,"{ t }",false,18],["arrow",189,211,189,191,false],["text",56,234,"B  写 7",17,"ink"],["box",189,234,135,41,"∅",false,18],["arrow",189,277,189,257,false],["text",56,300,"U  读 t",17,"ink"],["box",189,300,135,41,"{ t }",false,18],["path","M259 300H318V168H259",false,true],["text",353,235,"直达",16,"teal"]]]},{"id":"26-3","title":"能把两条真边连在一起吗","steps":[["第一处判断","写 x 需要 c 非零","第一个条件直接测试 c。真时给 x 写一，假时保留原来的 x，无论哪一种都还要进行第二次判断。"],["第二处判断","读 x 需要 c 为零","取反会交换真假。若要进入给 y 赋值的语句，原来的 c 就必须为零，恰好和第一处要求相反。"],["代入非零","写 x，跳过读 x","令 c 为一，第一处会执行写入，第二处的取反条件却为假。沿这条路径找不到第二次判断后的读取。"],["代入零","不写 x，读旧 x","令 c 为零，第二处确实需要读取 x。这次第一处没有写入，读到的只会是进入这段代码前的旧值。"],["把两种结果并排看","没有先写再读的执行","两条判断各自都有真路，却找不到同时满足它们的输入。只按图上的边收集可能性，这一项就可能多报。"]],"frames":[[["text",105,27,"c = 1",18,"ink"],["box",105,78,164,49,"写 x = 1",true],["text",295,27,"c = 0",18,"ink"],["box",295,78,164,49,"跳过写入",false]],[["text",105,27,"c = 1",18,"ink"],["box",105,78,164,49,"写 x = 1",false],["arrow",105,104,105,144,false],["box",105,170,164,49,"!c 为假",false],["arrow",105,196,105,231,false],["box",105,257,164,49,"跳过读取",false],["text",295,27,"c = 0",18,"ink"],["box",295,78,164,49,"跳过写入",false],["arrow",295,104,295,144,false],["box",295,170,164,49,"!c 为真",false],["arrow",295,196,295,231,false],["box",295,257,164,49,"y 读旧 x",true]],[["text",105,27,"c = 1",18,"accent"],["box",105,78,164,49,"写 x = 1",true],["arrow",105,104,105,144,true],["box",105,170,164,49,"!c 为假",true],["arrow",105,196,105,231,true],["box",105,257,164,49,"跳过读取",true],["text",295,27,"c = 0",18,"ink"],["box",295,78,164,49,"跳过写入",false],["arrow",295,104,295,144,false],["box",295,170,164,49,"!c 为真",false],["arrow",295,196,295,231,false],["box",295,257,164,49,"y 读旧 x",false]],[["text",105,27,"c = 1",18,"ink"],["box",105,78,164,49,"写 x = 1",false],["arrow",105,104,105,144,false],["box",105,170,164,49,"!c 为假",false],["arrow",105,196,105,231,false],["box",105,257,164,49,"跳过读取",false],["text",295,27,"c = 0",18,"accent"],["box",295,78,164,49,"跳过写入",true],["arrow",295,104,295,144,true],["box",295,170,164,49,"!c 为真",true],["arrow",295,196,295,231,true],["box",295,257,164,49,"y 读旧 x",true]],[["text",105,27,"c = 1",18,"ink"],["box",105,78,164,49,"写 x = 1",false],["arrow",105,104,105,144,false],["box",105,170,164,49,"!c 为假",false],["arrow",105,196,105,231,false],["box",105,257,164,49,"跳过读取",false],["text",295,27,"c = 0",18,"ink"],["box",295,78,164,49,"跳过写入",false],["arrow",295,104,295,144,false],["box",295,170,164,49,"!c 为真",false],["arrow",295,196,295,231,false],["box",295,257,164,49,"y 读旧 x",false],["text",200,313,"左边没有读，右边没有写",17,"teal"]]]},{"id":"26-deep-pairs","title":"四个和里，哪两个有共同来路","steps":[["先算左路","2 和 8 得到 10","从行头的 2 横着找，只有 8 是同一条路上的加数。先填左上角。"],["再算右路","7 和 3 也得到 10","找到另一个有路径支持的格子。两次求和都得到 10，到这里可以停下来比较两个返回值。"],["擦掉配对","有了 2 和 3 的组合","分开抄名单后，2 可以与右路提供的 3 一起用。它们的和是 5，却找不到共同的输入。"],["填满最后一格","又多一个 15","同理，7 和 8 来自两条不同的路。若要恢复真实结果，需要连同来路一起记下加数。"]],"frames":[[["text",54,37,"x / y",17],["text",164,37,"8",20],["text",306,37,"3",20],["line",97,14,97,244,false],["line",19,68,379,68,false],["text",54,112,2,20],["box",164,112,118,55,"左路  10",true,17],["text",54,200,7,20],["box",200,292,320,46,"沿路算   {10}",true,18]],[["text",54,37,"x / y",17],["text",164,37,"8",20],["text",306,37,"3",20],["line",97,14,97,244,false],["line",19,68,379,68,false],["text",54,112,2,20],["box",164,112,118,55,"左路  10",false,17],["text",54,200,7,20],["box",306,200,118,55,"右路  10",true,17],["box",200,292,320,46,"沿路算   {10}",true,18]],[["text",54,37,"x / y",17],["text",164,37,"8",20],["text",306,37,"3",20],["line",97,14,97,244,false],["line",19,68,379,68,false],["text",54,112,2,20],["box",164,112,118,55,"左路  10",false,17],["box",306,112,118,55,"异路  5",true,17],["text",54,200,7,20],["box",306,200,118,55,"右路  10",false,17],["box",200,292,320,46,"拆开算   {5, 10}",true,18]],[["text",54,37,"x / y",17],["text",164,37,"8",20],["text",306,37,"3",20],["line",97,14,97,244,false],["line",19,68,379,68,false],["text",54,112,2,20],["box",164,112,118,55,"左路  10",false,17],["box",306,112,118,55,"异路  5",false,17],["text",54,200,7,20],["box",164,200,118,55,"异路  15",true,17],["box",306,200,118,55,"右路  10",false,17],["box",200,292,320,46,"拆开算   {5, 10, 15}",true,18]]]},{"id":"26-deep-lap","title":"消息回到 H 要等到哪一遍","steps":[["第一遍到 H","只收到 E 的 d0","先处理入口。此时回来的消息还没有算好，H 先保存一份从未写入的记录。"],["第一遍过 W、L","回边有了 d1","W 用自己的赋值替换进来的编号，L 不改 t。回边把 d1 送向已经处理过的 H。"],["第一遍到 U","读点只收 d0","这一遍虽然已经计算了 L，但 U 只能看 H 当前给出的内容。切勿按处理次序再添一条边。"],["第二遍再过 H","合起 d0 与 d1","入口那条边一直都在，回边也有了自己的贡献。两者合起来，一同送给两个后继。"],["更新两个去向","U 得两项，W 留一项","W 一写就只剩 d1，L 也照旧。U 可以看见 H 当前收集到的两种来源。"],["第三遍复查","四处都没有变动","再查一次 H 的两条入边和每个块自己的读写动作。现在整张表都满足传递关系。"]],"frames":[[["box",166,27,120,39,"E   d0",true],["arrow",166,49,166,78,true],["box",166,102,147,44,"H   d0",true,17]],[["box",166,27,120,39,"E   d0",false],["arrow",166,49,166,78,false],["box",166,102,147,44,"H   d0",false,17],["arrow",166,126,166,165,true],["box",166,189,120,44,"W   d1",true,17],["arrow",166,213,166,252,true],["box",166,276,120,44,"L   d1",true,17],["path","M104 276H42V102H90",false,true],["text",67,188,"d1",16,"teal"]],[["box",166,27,120,39,"E   d0",false],["arrow",166,49,166,78,false],["box",166,102,147,44,"H   d0",false,17],["arrow",166,126,166,165,false],["box",166,189,120,44,"W   d1",false,17],["arrow",166,213,166,252,false],["box",166,276,120,44,"L   d1",false,17],["path","M104 276H42V102H90",false,true],["text",67,188,"d1",16,"teal"],["arrow",241,102,270,102,true],["box",331,102,118,44,"U  d0",true],["text",331,176,"当前遍数",15,"muted"],["box",331,224,75,42,1,true,20]],[["box",166,27,120,39,"E   d0",false],["arrow",166,49,166,78,true],["box",166,102,147,44,"H   d0, d1",true,17],["arrow",166,126,166,165,false],["box",166,189,120,44,"W   d1",false,17],["arrow",166,213,166,252,false],["box",166,276,120,44,"L   d1",false,17],["path","M104 276H42V102H90",true,true],["text",67,188,"d1",16,"teal"],["arrow",241,102,270,102,false],["box",331,102,118,44,"U  d0",false],["text",331,176,"当前遍数",15,"muted"],["box",331,224,75,42,2,true,20]],[["box",166,27,120,39,"E   d0",false],["arrow",166,49,166,78,false],["box",166,102,147,44,"H   d0, d1",false,17],["arrow",166,126,166,165,true],["box",166,189,120,44,"W   d1",true,17],["arrow",166,213,166,252,true],["box",166,276,120,44,"L   d1",false,17],["path","M104 276H42V102H90",false,true],["text",67,188,"d1",16,"teal"],["arrow",241,102,270,102,true],["box",331,102,118,44,"U  d0, d1",true],["text",331,176,"当前遍数",15,"muted"],["box",331,224,75,42,2,true,20]],[["box",166,27,120,39,"E   d0",false],["arrow",166,49,166,78,false],["box",166,102,147,44,"H   d0, d1",true,17],["arrow",166,126,166,165,false],["box",166,189,120,44,"W   d1",true,17],["arrow",166,213,166,252,false],["box",166,276,120,44,"L   d1",true,17],["path","M104 276H42V102H90",false,true],["text",67,188,"d1",16,"teal"],["arrow",241,102,270,102,false],["box",331,102,118,44,"U  d0, d1",true],["text",331,176,"当前遍数",15,"muted"],["box",331,224,75,42,3,true,20]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-26-deep-unwritten"><i data-i="list" aria-hidden="true"></i>把没写过也当成一条记录</a><a href="#walk-26-1"><i data-i="list" aria-hidden="true"></i>哪一张检查记录能保证安全</a><a href="#walk-26-deep-reverse"><i data-i="list" aria-hidden="true"></i>读写的次序倒过来走一遍</a><a href="#walk-26-3"><i data-i="list" aria-hidden="true"></i>能把两条真边连在一起吗</a><a href="#walk-26-deep-pairs"><i data-i="list" aria-hidden="true"></i>四个和里，哪两个有共同来路</a><a href="#walk-26-deep-lap"><i data-i="list" aria-hidden="true"></i>消息回到 H 要等到哪一遍</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">26.1 先把问题说成一句能判断真假的话</a><a href="#s2" class="">26.2 在块的两端各放一张纸</a><a href="#facts" class="">试一试 · 把两条来路的证据合起来</a><a href="#s3" class="">26.3 保守会损失什么</a><a href="#s4" class="">26.4 回到循环</a><a href="#s5" class="">26.5 练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>在第 25 章的 T 块末尾，若处理器正缺一个寄存器，能否丢掉 v？沿 T→L 走，答案是能，因为下轮重新读取数组。沿 T→P 走，答案却是不能，累加还要用这次读到的值。在跳转结果揭晓之前，编译器得替两种情况都做好准备。</p>
 <p>这类问题的共同点是，<strong>某个位置的答案取决于其他位置的事实怎样沿控制边传过来</strong>。收集并求解这些关系称为数据流分析（data-flow analysis）。</p>
@@ -73,6 +76,64 @@
 </tbody>
 </table></div>
 <p>第一行跟踪的是<strong>定义的身份</strong>。即使 x 恰为 6，两边算出的数值相同，d1 与 d2 仍是两条定义。第二行跟踪的是<strong>值的性质</strong>，不能仅凭一条路径把 t 替换成 7。第三行看的是下一步读写，根本不必知道 t 从哪里来。</p>
+<h3>如果某条路根本没写过 t</h3>
+<p>把 d1 挪到条件里面，撤掉 d2。暂且别运行，替编译器检查最后一句。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">suspect</span><span class="hljs-params">(<span class="hljs-type">int</span> x, <span class="hljs-type">int</span> c)</span> {
+    <span class="hljs-type">int</span> t;
+    <span class="hljs-keyword">if</span> (c) t = x + <span class="hljs-number">1</span>;      <span class="hljs-comment">// d1</span>
+    <span class="hljs-keyword">return</span> t + <span class="hljs-number">1</span>;          <span class="hljs-comment">// U</span>
+}</code></pre></div>
+<p>在空白纸上给 t 画个格子。执行 <code>int t;</code> 时画框，不往框里填数。令 x 为 3、c 为 1，走完赋值，格子里有 4，读一次就可以得出 5。现在另取一张白纸，令 c 为 0。沿着假路走到 U，把笔停在读取 t 之前。还有画框以后填入的数可供读取吗？</p>
+<p>不少人会说可以试几遍，看没写时通常得到什么。在这段 C 代码里，读取这样一个未初始化的自动变量会引发未定义行为。到这一步就不能靠 C 语言的规则继续预测返回值。这里要在读之前找出问题，纸上第二次推演到此为止。只要有一组满足前提的输入使我们走到这个危险的位置，就值得指出来。</p>
+<p>先试一种看似忠实的记法。曾写过 d1 的路交一张写着 d1 的纸，从未写过的路交白纸。把两张纸上的编号都抄到一处，只有 d1。再看另一份程序，把 <code>if (c)</code> 去掉，让 d1 无条件执行，得到的名单竟也只有 d1。<strong>原来不同的两个问题被这份名单混在了一起。</strong> 从名单能说的是「凡是找到来源，来源就是 d1」。要说「不管怎样走都找得到来源」，还缺一条信息。</p>
+<p>给每次进入函数时尚未赋值的 t 发一个专用标记 d0。把它当作可被覆盖的旧记录，与其他编号一起传。遇见一次肯定对 t 的写入，擦掉 t 先前的记录，换成本次写入的编号。若一路走来只做过测试，就照抄进来时的记录。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>走到哪里</th>
+<th>c 为零的记录</th>
+<th>c 非零的记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>刚画好 t 的格子</td>
+<td>d0</td>
+<td>d0</td>
+</tr>
+<tr>
+<td>刚作出分支决定</td>
+<td>d0</td>
+<td>d0</td>
+</tr>
+<tr>
+<td>到 U 前</td>
+<td>d0</td>
+<td>d1</td>
+</tr>
+<tr>
+<td>抄出两列出现过的编号</td>
+<td>d0、d1</td>
+<td>同一张名单</td>
+</tr>
+</tbody>
+</table></div>
+<p>看第三行右格。走到 d1 以前只有 d0，写入已经完成，若现在还保留 d0，连必经 d1 的程序也会收到误报。第三行左格没有经过任何写入，若擅自删掉 d0，恰好丢失了一次危险读的证据。标记 d0 不占用程序的一个整数值，和把局部变量初始化为 0 有很大区别。真写了 0 的程序抵达 U 后可以安全地计算出 1。</p>
+<div class="walk" id="walk-26-deep-unwritten">
+<h3>把没写过也当成一条记录</h3>
+<p>从入口带一张写着 d0 的纸走到读点。先看哪条路会撕掉它，再把还留在手里的纸收齐。下面一行供修复程序后对照。</p>
+<p><button id="map-26-deep-unwritten" class="plate" type="button" data-zoom aria-label="放大插图 · 把没写过也当成一条记录"><img width="760" height="404" src="assets/images/26-walk-deep-unwritten.svg" alt="把没写过也当成一条记录"><span><b>图 187</b>把没写过也当成一条记录<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="26-deep-unwritten"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-26-deep-unwritten">收起讲解</button></div><ol id="notes-26-deep-unwritten">
+<li><strong>刚声明 t</strong>　每次进函数都发一个表示未写过的标记。纸上只记经历，格子里仍没有可供读取的整数。</li>
+<li><strong>走过真路</strong>　给 t 写入 x 加一时，原来表示尚未写过的标记在这条路上失效。</li>
+<li><strong>另走一次假路</strong>　令 c 为零，从入口直接绕过写入。真路上撕掉的纸不影响假路。</li>
+<li><strong>在读点取并</strong>　把两条路上出现的编号各写一次。找到了 d1 还要接着查 d0，后者给出一条需要诊断的路。</li>
+<li><strong>若假路也写零</strong>　下面另算修复版。真路照旧，假路写入整数零，汇合后只会看到两次真正的赋值。</li>
+</ol>
+</div>
+<h3>只想知道有没有初始化，能少记一点吗</h3>
+<p>可以。把所有真正写过 t 的编号压成一个符号「写过」，另保留「没写过」。两者并存表示两种路都还要考虑。再往前省一步，专门问「是否保证已写过」，从入口的否出发，经过完整赋值就改成是，到汇合处要求所有到达的来路都交来是。对这个没有别名、只有直接赋值和跳转的例子，两种办法作出的安全决定会相同。要找是哪几条赋值需要改动，压缩后的答案就帮不上多少忙了。</p>
+<p>还要给「没人能走到」留个位置。设某个块在一次改写后断掉了所有来自函数入口的路，里面恰好有 <code>t = 6;</code>，末尾又跳到 U。如果一律让这种块也发出新的编号，就会把一次不存在的写入算进去。可以先从函数入口沿边作记号，只给能走到的块制表。若同时在推算哪些边可走，就用单独的可达标志控制是否把结果送出。于是有三件事能说清了。还没收到任何路径，走了一条什么也没写的路径，走了一条确实写过零的路径，各有各的表示。</p>
 <h3>怎样把两张记录合成一张</h3>
 <p>用大括号收集事实，就得到一个集合。同一事实列两次和列一次含义相同，列举顺序也无关紧要。下面另拿两个已经检查过的条件「下标非负」「下标小于长度」，分别简称甲、乙。左路只检查过甲且通过，右路两项都已通过。假定从检查处到汇合处下标和长度都没有改变。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -138,7 +199,7 @@
 <div class="walk" id="walk-26-1">
 <h3>哪一张检查记录能保证安全</h3>
 <p>给下标的两个条件各开一列。两条来路都做过下界检查，只有右路查过上界。先按至少一路有记录来合并，再改成两路都有，看看哪一个勾消失了。</p>
-<p><button id="map-26-1" class="plate" type="button" data-zoom aria-label="放大插图 · 哪一张检查记录能保证安全"><img width="760" height="404" src="assets/images/26-walk-1.svg" alt="哪一张检查记录能保证安全"><span><b>图 183</b>哪一张检查记录能保证安全<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-26-1" class="plate" type="button" data-zoom aria-label="放大插图 · 哪一张检查记录能保证安全"><img width="760" height="404" src="assets/images/26-walk-1.svg" alt="哪一张检查记录能保证安全"><span><b>图 188</b>哪一张检查记录能保证安全<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="26-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-26-1">收起讲解</button></div><ol id="notes-26-1">
 <li><strong>收下左路的记录</strong>　甲表示下标非负。左路没有检查它是否小于数组长度，因此乙先留空，留空并不表示乙一定为假。</li>
 <li><strong>收下右路的记录</strong>　右路所做的两项检查都已通过。假设到汇合点之前，数组长度和下标都没有被改写过。</li>
@@ -146,7 +207,15 @@
 <li><strong>按列取交集</strong>　这次每列都要找齐两个勾。左路没有提供上界的保证，汇合点就不能根据交集删去上界检查。</li>
 <li><strong>拿边界值复核</strong>　从左路来，四非负却没有小于四。若拿并集中的乙当作共同保证，这个越界下标就会被放过去。</li>
 </ol>
-</div></section>
+</div>
+<h3>把检查挪到边上，结论会变吗</h3>
+<p>设 n 是非负的 int，a 指向长度为 n 的普通 int 数组。允许 n 为零时不提供数组，代码也必须完全跳过读取。先看这段函数的主体。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">if</span> (i &lt; <span class="hljs-number">0</span>)  <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+<span class="hljs-keyword">if</span> (i &gt;= n) <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+<span class="hljs-keyword">return</span> a[i];</code></pre></div>
+<p>第一条比较做完，结果仍在分支指令手里。若用一句「这里已经检查过」替代比较的真假，就会让负下标的出边也带上「非负」。在纸上沿箭头移动一次才写下结论。第一条真边带着「负」直接退出，第一条假边才能把甲送到第二次比较。第二条假边再给它添上乙。因此到读取那一行时必有两项，n 为零时连一组能沿两条假边走到底的 i 都没有。</p>
+<p>试把第二个 <code>return 0;</code> 改成 <code>i = 0;</code>。原先退场的一条路又回来了。改写之前它知道 i 至少为 n，改写之后这个关于旧 i 的结论已经过时。新 i 肯定非负，但它小于 n 吗？拿 n 为零、原 i 也为零就会沿这条路越界。如果函数只接受 n 严格大于零，新赋值又能重新建立乙。这说明在块里遇到改写，得先分清某条事实依赖的量，再决定擦掉哪些、能否另外推出新的。比较的真假还可以通过在两条边上各加一个只记录条件的小块来表示。这样接下来要学的块间算法也能处理它。</p>
+</section>
 <section id="s2" data-label="26.2 在块的两端各放一张纸"><h2>26.2 在块的两端各放一张纸</h2>
 <p>写 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">IN[B]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span></span></span></span> 表示刚进入 B 时的事实，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">OUT[B]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span></span></span></span> 表示刚离开时的事实。入口和出口永远按控制流命名。逆向分析只是先知道后者，再求前者。</p>
 <p>把 choose 分成 A（d1 和测试）、B（d2）、U（返回）。有三条边 A→B、A→U、B→U。只询问局部变量 t 的到达定值，函数开头没有 t 的定义。</p>
@@ -182,14 +251,95 @@
 </table></div>
 <p>最后一行的并集并不声称一次执行中两个赋值都生效。它概括了多次可能执行。在真实输入到来之前，这张表已经能告诉优化器，不能仅看紧靠 U 的那条赋值。</p>
 <p>先用左图跟着 d1 和 d2 前进，再从右图的 U 沿两条路返回。B 要写入常量 7，不需要读旧 t，因此只有绕开 B 的路能把这份需求送回 A。</p>
-<p><button id="fig-37" class="plate" type="button" data-zoom aria-label="放大插图 · 向前从定义追踪到 U，向后从 U 追踪对 t 的需求。经过 B 时旧 t 会被重新赋值截断，A 直达 U 的路径仍保留这份需求。"><img width="880" height="500" src="assets/images/26-direction.svg" alt="向前从定义追踪到 U，向后从 U 追踪对 t 的需求。经过 B 时旧 t 会被重新赋值截断，A 直达 U 的路径仍保留这份需求。"><span><b>图 184</b>同一条边，信息能向两个方向传递<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-37" class="plate" type="button" data-zoom aria-label="放大插图 · 向前从定义追踪到 U，向后从 U 追踪对 t 的需求。经过 B 时旧 t 会被重新赋值截断，A 直达 U 的路径仍保留这份需求。"><img width="880" height="500" src="assets/images/26-direction.svg" alt="向前从定义追踪到 U，向后从 U 追踪对 t 的需求。经过 B 时旧 t 会被重新赋值截断，A 直达 U 的路径仍保留这份需求。"><span><b>图 189</b>同一条边，信息能向两个方向传递<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>把合并称为 merge，把穿过一个块时事实的变化称为传递函数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">f_B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>。在向前问题中先汇合前驱出口，再穿过本块。</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><msub><mrow><mi mathvariant="normal">merge</mi><mo>⁡</mo></mrow><mrow><mi>P</mi><mo>∈</mo><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></msub><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>P</mi><mo stretchy="false">]</mo><mo separator="true">,</mo><mspace width="2em"/><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><msub><mi>f</mi><mi>B</mi></msub><mo stretchy="false">(</mo><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">IN[B]=\operatorname{merge}_{P\in pred(B)}OUT[P],
 \qquad OUT[B]=f_B(IN[B]).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1691em;vertical-align:-0.4191em;"></span><span class="mop"><span class="mop"><span class="mord mathrm">merge</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2809em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight">p</span><span class="mord mathnormal mtight">re</span><span class="mord mathnormal mtight">d</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span><span class="mclose mtight">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4191em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mclose">]</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mord mathnormal" style="margin-right:0.10903em;">U</span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mopen">[</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">])</span><span class="mord">.</span></span></span></span></span></div>
 <p>把第一条公式念给自己听。先选定一个块 B，<code>pred(B)</code> 是所有能一步走到它的块。下标 P 每次取其中一个块名，从表中找出那一行的 OUT。把找出的各行按题意合起来，放到 B 的 IN。第二条公式再把这份入口记录交给 B 自己处理。例如选择 U，要取的是 A 的出口和 B 的出口，不能拿 A 的入口来代替。若误用了 A 的入口，就会丢掉恰好在 A 中生成的 d1。</p>
 <p>在向后问题中从所有后继入口汇合，再把本块从后向前走一遍。比如 B 会重写 t，U 需要的新 t 不能因此变成对 B 之前旧 t 的需求。</p>
 <p>现在只追问 t 在 A 结尾还要不要保存。把 U 换成一句话「请把 t 给我」。沿 A→U 直接走，这个要求原样交到 A 手里。沿 A→B→U 走，B 自己就能给出 7，传到 A 的要求为空。两条路合并时，用并集保住第一路的要求。<a href="44.html">第 44 章给变量分配寄存器</a>时，这意味着在 A 的分支尚未选定前，不能无条件把装着 t 的寄存器改作他用，除非还有办法从别处找回原值。</p>
-</section>
+<h3>用同一支铅笔从两头算</h3>
+<p>把纸横着放，写三行，依次是 A、B、U。每行中间写块内的语句，左侧写 IN，右侧写 OUT。这一次让纸上的集合收集变量名，连 x 和 c 一起算。若让执行从某个位置继续，存在一条路在重写某变量前先读取它，便说这个位置上该变量活跃。只考察本函数的局部名字，返回以后没有外界能再读这些局部格子。所以 U 右边先写空集。返回值本身的计算仍在 U 内，要处理完那次读取才算离开。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>逆着处理到的地方</th>
+<th>处理前手里的需求</th>
+<th>这一步做什么</th>
+<th>处理后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U 的 <code>return t + 1</code></td>
+<td>空集</td>
+<td>要读 t</td>
+<td>{t}</td>
+</tr>
+<tr>
+<td>B 的 <code>t = 7</code></td>
+<td>{t}</td>
+<td>写 t，右侧不读变量</td>
+<td>空集</td>
+</tr>
+<tr>
+<td>A 的出口</td>
+<td>两个后继各有一张纸</td>
+<td>合起空集与 {t}</td>
+<td>{t}</td>
+</tr>
+<tr>
+<td>A 的测试</td>
+<td>{t}</td>
+<td>要读 c</td>
+<td>{t,c}</td>
+</tr>
+<tr>
+<td>A 的 <code>t = x + 1</code></td>
+<td>{t,c}</td>
+<td>去掉 t 再加上 x</td>
+<td>{c,x}</td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一行值得停一下。顺着时间，先读出 x，计算，加一，再写 t。倒着时间，笔尖先碰到写 t 的动作，所以先删 t。再倒到读取 x 的动作，才添 x。若遇见 <code>t = t + 1</code>，次序一次也不能错。假设这条语句右边正写着 {t}，先删后添得到 {t}。先添后删会得到空集，恰好把旧 t 的一次真实读取漏掉了。</p>
+<p>再把第一行改成 <code>return 1;</code>。U 入口就空了，逆过 B 仍空，A 末尾也空，A 入口却还是 {c,x}。为什么返回值已经跟 x 脱开了，纸上还有 x？只要 <code>t = x + 1</code> 保留在程序里，它就有读 x 的动作。分析是在回答当前代码里是否有读。若进一步证明这次计算没有必须保留的效果，在本例给定的无溢出前提下把它删掉，下一次分析才会看见 x 的需求消失。类似地，测试还会读 c，直到连同两条无用分支一起简化掉。</p>
+<div class="walk" id="walk-26-deep-reverse">
+<h3>读写的次序倒过来走一遍</h3>
+<p>上方保留实际代码的先后次序，沿向上的箭头把后面的需要逐步送回。两条路要在 A 的末尾相遇。</p>
+<p><button id="map-26-deep-reverse" class="plate" type="button" data-zoom aria-label="放大插图 · 读写的次序倒过来走一遍"><img width="760" height="404" src="assets/images/26-walk-deep-reverse.svg" alt="读写的次序倒过来走一遍"><span><b>图 190</b>读写的次序倒过来走一遍<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="26-deep-reverse"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-26-deep-reverse">收起讲解</button></div><ol id="notes-26-deep-reverse">
+<li><strong>从 U 退一步</strong>　返回后没有对这份局部 t 的需求。要形成返回值，必须在 U 内读到它。</li>
+<li><strong>经 B 返回</strong>　B 直接给 t 写常数。U 的需要到这里已经解决，因此在 B 入口交出空集。</li>
+<li><strong>补上直达的路</strong>　绕过 B 时，U 的需求沿右侧虚线直接返回。取并集，保留那一个 t。</li>
+<li><strong>经过测试</strong>　现在已经在 A 的内部，测试还没读 c。为了能走出这一步，t 和 c 都得留下。</li>
+<li><strong>经过第一次赋值</strong>　先去掉马上就要重写的 t，再加上给右侧加法供数的 x，留下 c 原有的需求。</li>
+</ol>
+</div>
+<h3>把任意长的一段直线折成两栏</h3>
+<p>每次后继的需求变化，都要把一百条语句重走一遍吗？仍从逆扫的实际动作出发。给每个变量单开一列，先走正向，只找这个变量在块里第一次被读或被写的地方。对 <code>t = t + 1</code> 要把右侧的读排在左侧的写前面。</p>
+<ul>
+<li>首次接触是读，旧值的需求已经在块里得到见证，块外的需求怎样变都要在入口填它。</li>
+<li>首次接触是一次完整覆盖，块外的需求走不回这个旧值。若块内以后要读，也是读取新值。</li>
+<li>从头到尾没提它，后面若需要就原样传回，后面不需要就不加它。</li>
+</ul>
+<p>这三种情形恰好穷尽了本例中的直接读写。把第一类记在一栏，块内所有被写的名字记在另一栏。算入口时先从出口名单里去掉第二栏，再添回第一栏。两栏可以重叠，先读后写的名字就在两栏里。原来很长的一次逆扫如今只要做两次集合运算。第 27 章会给这两栏正式命名。若中间有可能提前退出的调用，先请第 25 章把离开的边画全，再说哪些操作一定会执行。</p>
+</section><div class="trial practice workbench" id="facts" role="group" aria-labelledby="facts-heading" hidden>
+  <h3 id="facts-heading">把两条来路的证据合起来</h3>
+  <div class="bench-setup"></div>
+  <div class="bench-picture"></div>
+  <div class="bench-question" aria-live="polite" aria-atomic="true">
+    <span class="bench-index"></span><span class="practice-task"></span>
+  </div>
+  <div class="practice-choices"></div>
+  <div class="practice-note" role="status"></div>
+  <div class="order-actions">
+    <button type="button" data-trial="reset">重来</button>
+    <button type="button" data-trial="prev">上一步</button>
+    <button type="button" data-trial="hint">提示</button>
+  </div>
+</div>
+
 <section id="s3" data-label="26.3 保守会损失什么"><h2>26.3 保守会损失什么</h2>
 <p>若静态图中有路径，是否总能选到某个输入走通？读下面的 C 片段。假设 c 是不变的局部参数，x、y 已初始化。</p>
 <div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">if</span> (c) x = <span class="hljs-number">1</span>;
@@ -200,7 +350,7 @@
 <div class="walk" id="walk-26-3">
 <h3>能把两条真边连在一起吗</h3>
 <p>给两次判断用同一份 c，途中不改它。先画出单看控制边似乎能走的路，再代入零和非零，分别检查写 x 和读 x 的两条语句能否在一次运行里相遇。</p>
-<p><button id="map-26-3" class="plate" type="button" data-zoom aria-label="放大插图 · 能把两条真边连在一起吗"><img width="760" height="404" src="assets/images/26-walk-3.svg" alt="能把两条真边连在一起吗"><span><b>图 185</b>能把两条真边连在一起吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-26-3" class="plate" type="button" data-zoom aria-label="放大插图 · 能把两条真边连在一起吗"><img width="760" height="404" src="assets/images/26-walk-3.svg" alt="能把两条真边连在一起吗"><span><b>图 191</b>能把两条真边连在一起吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="26-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-26-3">收起讲解</button></div><ol id="notes-26-3">
 <li><strong>第一处判断</strong>　第一个条件直接测试 c。真时给 x 写一，假时保留原来的 x，无论哪一种都还要进行第二次判断。</li>
 <li><strong>第二处判断</strong>　取反会交换真假。若要进入给 y 赋值的语句，原来的 c 就必须为零，恰好和第一处要求相反。</li>
@@ -208,15 +358,237 @@
 <li><strong>代入零</strong>　令 c 为零，第二处确实需要读取 x。这次第一处没有写入，读到的只会是进入这段代码前的旧值。</li>
 <li><strong>把两种结果并排看</strong>　两条判断各自都有真路，却找不到同时满足它们的输入。只按图上的边收集可能性，这一项就可能多报。</li>
 </ol>
-</div></section>
+</div>
+<h3>给一条可疑路径写出它对输入的要求</h3>
+<p>先只跟踪 x。进入片段时旧定义叫作 a，第一处赋值叫作 b。把第一处汇合改画成两格小表，每个编号多带一个条件。在第二个条件的真边上再补一列。这里的「且」要求两句话在同一次调用中一起成立。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>跳到第二个测试时的来源</th>
+<th>从哪里来</th>
+<th>再走到读 x 的要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>c 为零</td>
+<td>c 为零且 c 为零</td>
+</tr>
+<tr>
+<td>b</td>
+<td>c 非零</td>
+<td>c 非零且 c 为零</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一行两句话重复，删去一句并不改变可取的输入。第二行无解，可以排除 b。若现在拿走第二列，只看 {a,b}，后面的测试并不能告诉我们该删哪一个编号。多记一个条件在这道题上确实买到了精度。</p>
+<p>把第二处判断单独改为 <code>if (c != 1)</code>，试问此刻还能划掉第二行吗？先前选的 c 等于零、一两组输入分别绕开 b、绕开读，两次运行都没让 b 和读相遇。换 c 为 2 就两者都有了。非零的整数并不只含 1。要仍然分组，可以把整型输入分为零、一、其他三组，每组内两次比较才各自保持同一真假。这样的分组越多，每个块上要保留的记录就越多。先想清希望消除的那一次误报来自哪条关系，再决定愿意保存多少区分，常能省下无关变量的分析开销。</p>
+<h3>各记一张表，怎么连加法也算不准了</h3>
+<p>有些损失甚至不需要不可行的控制路径。换一段每条路都走得通的 C 代码，函数的形参仍为 c。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> x, y;
+<span class="hljs-keyword">if</span> (c) { x = <span class="hljs-number">2</span>; y = <span class="hljs-number">8</span>; }
+<span class="hljs-keyword">else</span>   { x = <span class="hljs-number">7</span>; y = <span class="hljs-number">3</span>; }
+<span class="hljs-keyword">return</span> x + y;</code></pre></div>
+<p>先各走一路，给两项加数画一条连线。左路的 2 连 8，右路的 7 连 3。算完再收集返回值，名单只有 10。现在把连线擦掉，x 的候选是 2、7，y 的候选是 8、3。任取两个候选相加，把结果放进四格表。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>x 取值</th>
+<th>y 取 8</th>
+<th>y 取 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>10，左路</td>
+<td>5，无此搭配</td>
+</tr>
+<tr>
+<td>7</td>
+<td>15，无此搭配</td>
+<td>10，右路</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一个凭空多出来的结果 5 有来历可查。它的两个加数分别来自两次互不相同的执行。从合并过的那两张单变量表里再也查不到这一点。即使把刚才的分析重复一百遍，只要每轮一到汇合处就抹去配对信息，结果也不会改进。这里已经有了两种不同的精度损失。一种发生在把两次判断当作不相关时，另一种发生在把两个变量当作可以自由搭配时。</p>
+<p>若优化器只想判断能否把返回表达式换成常数，可以给两条分支各添一列「当前 x+y」，都写 10。汇合时检查两列是否相同，花费比记下所有变量的所有配对要小。不过这种办法也有义务。若汇合前左路再执行一次 <code>y++</code>，左路那一列就得改成 11，或保守地记为不知道。把这项检查遗漏，分析比刚才精确的假象就会变成一次实际的错编。另一种做法是调整分析次序，把求和分别放到两个来路上分析，再合并结果。要是真把程序中的运算也跟着移动，还要另证不会引入额外执行和副作用。</p>
+<div class="walk" id="walk-26-deep-pairs">
+<h3>四个和里，哪两个有共同来路</h3>
+<p>方格上方放 y，左侧放 x。先按原来的配对填格，再试一试只凭两个单独的候选名单能否恢复连线。</p>
+<p><button id="map-26-deep-pairs" class="plate" type="button" data-zoom aria-label="放大插图 · 四个和里，哪两个有共同来路"><img width="760" height="404" src="assets/images/26-walk-deep-pairs.svg" alt="四个和里，哪两个有共同来路"><span><b>图 192</b>四个和里，哪两个有共同来路<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="26-deep-pairs"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-26-deep-pairs">收起讲解</button></div><ol id="notes-26-deep-pairs">
+<li><strong>先算左路</strong>　从行头的 2 横着找，只有 8 是同一条路上的加数。先填左上角。</li>
+<li><strong>再算右路</strong>　找到另一个有路径支持的格子。两次求和都得到 10，到这里可以停下来比较两个返回值。</li>
+<li><strong>擦掉配对</strong>　分开抄名单后，2 可以与右路提供的 3 一起用。它们的和是 5，却找不到共同的输入。</li>
+<li><strong>填满最后一格</strong>　同理，7 和 8 来自两条不同的路。若要恢复真实结果，需要连同来路一起记下加数。</li>
+</ol>
+</div>
+<h3>从输入找见证，还是从报告找反例</h3>
+<p>检查一份可能性报告，可以先写出一条具体执行，逐句算出它的事实。若报告漏掉其中一个，已经抓到了错误。反过来，报告中有一个你试了十次也没看到的编号，光凭这十次试验还不能断定它多报。上面的两个 c 条件只把输入划成零与非零两类，穷尽这两类才可以断言某种组合绝不出现。检查一份保证则反过来找破绽，构造一条达到该点却不满足它的执行就足够了。</p>
+<p>给可能性表的可靠性写一个简短证明。先沿一条具体执行看。起点有入口事实，假定某步开始前，表里已经包含这次执行携带的真实记录。若本步重写 t，传递动作补上这次写的编号。若不写，原编号仍在。走进下一个块时取并集，刚才的编号不会丢。于是对任意有限步数，真实记录都还在表中。这里用到的前提是最终的表已经把每条控制边的贡献算进去，写操作识别无误。对指针间接写入，若只知道它也许覆盖 t，就不能一笔删光 t 的旧记录。<a href="38.html">第 38 章</a>会用两种指向分别演算。</p>
+</section>
 <section id="s4" data-label="26.4 回到循环"><h2>26.4 回到循环</h2>
 <p>正数求和中的 H 同时接受 E 和 L 的信息。想先算 H 就得知道 L，想先算 L 又得穿过 H。一条直线的处理顺序不再存在。可以先给未知答案一个起点，再反复沿边更新，直到所有局部关系同时成立。下一章先算具体集合，再讨论为何这样做有效。</p>
+<h3>同一行代码在第二轮会读到谁</h3>
+<p>把循环缩到只看一个变量 t。为了直接对照入口标记，代码先按教学伪代码读，发现未写就停下报告。n 是非负整数，按普通整数算。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>E   i = 0                       转 H
+H   若 i &lt; n 转 W，否则转 U
+W   t = i        (d1)            转 L
+L   i = i + 1                   转 H
+U   读 t</code></pre></div>
+<p>n 为零时，E、H、U 各走一次。n 为一时，H 走两次，第一次身上带着 d0，第二次带着 d1。若 n 为二呢？第二次经过 W 时写的是 1，第一次写的是 0。两次都由同一行执行，所以记录仍写 d1。给语句编号的好处正在这里。任凭循环执行多少轮，本题只有两种编号需要存。</p>
+<p>按 E、H、W、L、U 的次序过一遍表，每算出一项就立刻可用。E 把 d0 交给 H，暂时还没收到 L 的消息。H 这次先向两边发 d0，W 将它换成 d1，L 不动它。虽然 U 排在 L 后面，U 的前驱却只有 H，因此它这次只能抄到 d0。到第二遍再算 H，来自 E 的 d0 和来自 L 的 d1 齐了。两项都送往 W 和 U。经过 W 的两项归并成一项 d1，经 L 回来仍是 d1。第三遍所有格子不再变化。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>每遍结束</th>
+<th>H 入口</th>
+<th>W 出口</th>
+<th>L 出口</th>
+<th>U 入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一遍</td>
+<td>{d0}</td>
+<td>{d1}</td>
+<td>{d1}</td>
+<td>{d0}</td>
+</tr>
+<tr>
+<td>第二遍</td>
+<td>{d0,d1}</td>
+<td>{d1}</td>
+<td>{d1}</td>
+<td>{d0,d1}</td>
+</tr>
+<tr>
+<td>第三遍</td>
+<td>{d0,d1}</td>
+<td>{d1}</td>
+<td>{d1}</td>
+<td>{d0,d1}</td>
+</tr>
+</tbody>
+</table></div>
+<div class="walk" id="walk-26-deep-lap">
+<h3>消息回到 H 要等到哪一遍</h3>
+<p>沿 E、H、W、L、U 依次计算。右边的 U 只从 H 抄，留意左侧回来的箭头何时会改变右边的答案。</p>
+<p><button id="map-26-deep-lap" class="plate" type="button" data-zoom aria-label="放大插图 · 消息回到 H 要等到哪一遍"><img width="760" height="404" src="assets/images/26-walk-deep-lap.svg" alt="消息回到 H 要等到哪一遍"><span><b>图 193</b>消息回到 H 要等到哪一遍<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="26-deep-lap"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-26-deep-lap">收起讲解</button></div><ol id="notes-26-deep-lap">
+<li><strong>第一遍到 H</strong>　先处理入口。此时回来的消息还没有算好，H 先保存一份从未写入的记录。</li>
+<li><strong>第一遍过 W、L</strong>　W 用自己的赋值替换进来的编号，L 不改 t。回边把 d1 送向已经处理过的 H。</li>
+<li><strong>第一遍到 U</strong>　这一遍虽然已经计算了 L，但 U 只能看 H 当前给出的内容。切勿按处理次序再添一条边。</li>
+<li><strong>第二遍再过 H</strong>　入口那条边一直都在，回边也有了自己的贡献。两者合起来，一同送给两个后继。</li>
+<li><strong>更新两个去向</strong>　W 一写就只剩 d1，L 也照旧。U 可以看见 H 当前收集到的两种来源。</li>
+<li><strong>第三遍复查</strong>　再查一次 H 的两条入边和每个块自己的读写动作。现在整张表都满足传递关系。</li>
+</ol>
+</div>
+<h3>究竟要过多少遍</h3>
+<p>最后一遍没有新增事实，却有用处。查看表里任意一条边，接收者都已经考虑了发送者目前的记录。结合上节沿一次执行的证明，这就足以保证不漏。若规定先算一遍就停，拿 n 为一代入即可推翻第一遍的结果。程序一次循环的次数和分析器更新表的遍数之间没有这种对应关系。</p>
+<p>也能反过来说明这张表里的编号都找得到图上的来源。入口 d0 来自 E，W 处的 d1 来自一次可达写入。其余编号都是前驱已经有的编号沿一条边复制过来。每次复制都能把那条已有的图上路径再接长一步。这个例子还可以各用零和一作输入见证。对于两个相反的 c 测试，我们只能把证据追到一条图上路径，最后一步未必能找到真实输入。</p>
+<p>估算这套笨办法的成本。设有 b 个可达块、e 条边、k 种候选编号。只保存各块出口，入口每次从前驱临时算出。初值为空，入口边界固定。在这类取并和固定覆盖的规则下，给一个块多送几个编号，原先能穿过去的编号不会因此消失。原先被覆盖的也照旧被覆盖。因而每个出口的每个编号从无到有至多一次，全表至多新增 bk 次。只要一整遍有变化，就至少用掉其中一次，另加最后一遍确认。初始可达性在这里已单独算好。</p>
+<p>若名单用 k 格标记，查一条边要逐格合并，每块用预先整理的覆盖与生成记录逐格处理一次。一整遍约做与 <code>(e+b)k</code> 成正比的格子工作，出口表占 bk 格。用 <code>bk+1</code> 去乘一遍的代价是很宽松的上界，常常许多格同一遍就填好。若只改了 L，能不能先问谁会读 L 的出口？这个节省整遍扫描的问题留给<a href="29.html">第 29 章</a>。</p>
+<h3>让 C 帮我们检查第三遍</h3>
+<p>拿三盏灯来装一张名单。最右边的灯对应 d0，亮起来记作二进制 001。中间一盏对应 d1，记作 010。最左一盏留给另一条真的写入 d2。每盏灯只有亮和灭两种状态，这正合适用一个无符号整数的三个位表示。先做一道小题。甲手里有 d0 和 d2，乙有 d1 和 d2，合起来怎么只留下一个 d2？</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>运算</th>
+<th>d2</th>
+<th>d1</th>
+<th>d0</th>
+<th>当十进制读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>甲</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>乙</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>6</td>
+</tr>
+<tr>
+<td>逐位或</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>7</td>
+</tr>
+<tr>
+<td>逐位与</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<p>一列一列作「或」，有亮就亮，两个都亮仍然亮一次。C 里写 <code>a | b</code>。作「与」要两个都亮才亮，写 <code>a &amp; b</code>。别用逻辑或 <code>||</code>，它只问两个整数有没有至少一个非零，5 和 6 作逻辑或只会得到整数 1。也别直接相加，5 加 6 得 11，最高位的进位甚至创造了一盏根本不存在的灯。</p>
+<p>下面这份可单独保存的 C 程序只做分析，无须调用前面的危险程序。h、w、l、u 存四个块的出口。为便于直接检查，把名次固定成 H、W、L、U。没有读写 t 的 H、L、U 的入口与出口相同。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+
+<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> {
+    <span class="hljs-class"><span class="hljs-keyword">enum</span> {</span> d0 = <span class="hljs-number">1</span>, d1 = <span class="hljs-number">2</span>, d2 = <span class="hljs-number">4</span> };
+    <span class="hljs-type">unsigned</span> e = d0, h = <span class="hljs-number">0</span>, w = <span class="hljs-number">0</span>, l = <span class="hljs-number">0</span>, u = <span class="hljs-number">0</span>;
+    <span class="hljs-type">unsigned</span> round = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (;;) {
+        <span class="hljs-type">unsigned</span> oh = h, ow = w, ol = l, ou = u;
+        h = e | l;
+        w = d1;
+        l = w;
+        u = h;
+        <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%u  %u %u %u %u\n&quot;</span>, ++round, h, w, l, u);
+        <span class="hljs-keyword">if</span> (h == oh &amp;&amp; w == ow &amp;&amp; l == ol &amp;&amp; u == ou) <span class="hljs-keyword">break</span>;
+    }
+    <span class="hljs-keyword">if</span> (u &amp; d0) <span class="hljs-built_in">puts</span>(<span class="hljs-string">&quot;check t&quot;</span>);
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre></div>
+<p>第一遍应打印 <code>1  1 2 2 1</code>。开头那个 1 是遍数，末尾的 1 表示 d0 在 U 亮着。第二遍为 <code>2  3 2 2 3</code>，第三遍除遍数外照旧。最后 <code>3 &amp; 1</code> 等于 1，提示去查 t。试把 <code>e = d0</code> 改成 <code>e = d2</code>，第二遍的 h 就应变成 6。分析器甚至不知道 d2 究竟写了什么数，仍然能判断是否该发出这条提示。</p>
+<p>有两个细节容易让这段小程序在移用时出错。第一，<code>w = d1</code> 敢把整个数都重写，是因为名单只管 t，且 W 确知可达。若还用高位记别的变量，必须先屏蔽掉低三位再补 d1，例如写 <code>w = (h &amp; ~7u) | d1;</code>。这里 <code>7u</code> 的低三位全为一，对它按位取反得到低三位为零、其余位为一的掩码。让 h 为 13，先去掉低三位剩 8，再补 2 得 10，属于别人的那一盏灯一直没灭。</p>
+<p>第二，迭代更新和程序执行可以用同样的 <code>for</code> 语法，却有各自的停止依据。手工删掉比较里的 h、w、l 只查 u，在这张小图上碰巧看不出区别。若在 L 回 H 的边上再插入两个只转交记录的块，并且每遍先算靠 H 的那个、后算靠 L 的那个，记录就会在路上多停一遍。第一遍 U 得 d0，第二遍算 H 的时候仍没等到 d1，U 就与上一遍相同了。此时靠 H 的新块刚收到消息，第三遍才能送进 H。只查最终读点会提前停止，一定要确认表内其余地方没有尚未传过去的变化。</p>
+<h3>在 LLVM 18.1.8 中把 d1 和 d2 找回来</h3>
+<p>回到本章开头每条路都写过 t 的 choose。将那一小段完整的 C 函数存为临时文件 <code>choose.c</code>，在同一目录运行下面两条命令。给局部名字留下注记，关闭阻止后续优化的 optnone 属性，第二条命令只要求把适合提升的局部槽转成值。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang -O0 -Xclang -disable-O0-optnone -fno-discard-value-names \
+  -S -emit-llvm choose.c -o choose.ll
+opt -S -passes=mem2reg choose.ll -o choose-values.ll</code></pre></div>
+<p>在本书这次 arm64 macOS 实验中，从第一份输出按出现次序摘出与 <code>%t</code> 有关的四行。先别急着顺着文本往下读，把每行写回原来的块。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-comment">; entry</span>
+<span class="hljs-variable">%t</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">alloca</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+<span class="hljs-keyword">store</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%add</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%t</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+<span class="hljs-comment">; if.then</span>
+<span class="hljs-keyword">store</span> <span class="hljs-type">i32</span> <span class="hljs-number">7</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%t</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span>
+<span class="hljs-comment">; if.end</span>
+<span class="hljs-variable">%2</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">load</span> <span class="hljs-type">i32</span><span class="hljs-punctuation">,</span> <span class="hljs-type">ptr</span> <span class="hljs-variable">%t</span><span class="hljs-punctuation">,</span> <span class="hljs-keyword">align</span> <span class="hljs-number">4</span></code></pre></div>
+<p><code>alloca</code> 给出位置。第一次 <code>store</code> 写入加法的结果，第二次写入常数，分别对应 d1、d2。<code>load</code> 对应 U 所做的读。若只沿文件行号往回找，会在常数 7 那里停下。打开 entry 的末行，检查它能否直接跳到 if.end。正是这条边让第一次写也有机会提供数据。第二份输出里改为直接点名来源。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-variable">%t.0</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">phi</span> <span class="hljs-type">i32</span> [ <span class="hljs-number">7</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%if.then</span> ]<span class="hljs-punctuation">,</span> [ <span class="hljs-variable">%add</span><span class="hljs-punctuation">,</span> <span class="hljs-variable">%entry</span> ]
+<span class="hljs-variable">%add1</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">add</span> <span class="hljs-keyword">nsw</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%t.0</span><span class="hljs-punctuation">,</span> <span class="hljs-number">1</span>
+<span class="hljs-keyword">ret</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%add1</span></code></pre></div>
+<p>沿假路进来，找到写着 <code>%entry</code> 的那对方括号，取 <code>%add</code>。沿真路进来，取 7。尝试把输入 x 设为 6，这两栏都能提供 7，仍能看出它们各自从哪条边来。我们的集合回答「可能有哪些来源」，这里把使用哪一个来源的条件也保留了。<a href="32.html">第 32 章</a>将专门研究这种写法。单凭两份输出看不出工具内部有没有建立本章这张表，更不能指望在有未定义行为的反例上看到一条名为 d0 的指令。</p>
 </section>
 <section id="s5" data-label="26.5 练习"><h2>26.5 练习</h2>
 <ol>
 <li><strong>基础</strong>　「此处的指针是否可能指向 a」应当采用哪种量词？「读它一定不会越界」呢？</li>
 <li><strong>演算</strong>　把 choose 的 B 改成 <code>t = t + 2</code>，d2 仍为赋值编号。B 的出口定值与入口活跃性各有什么变化？</li>
 <li><strong>分析</strong>　在两个条件之间插入 <code>c = !c</code>，上节的不可行路径还不可行吗？</li>
+<li><strong>诊断</strong>　给 suspect 添加 <code>else t = 0;</code>，编号 d2。重写两条来路及汇合处的记录。为什么输入 x 为 3、c 为 0 时这次能算出返回值？</li>
+<li><strong>次序</strong>　块内依次执行 <code>u = t; t = 7; v = u;</code>，出口只需要 t、v。逆扫到每条赋值以前，手上各有哪些名字？</li>
+<li><strong>边界</strong>　在两次检查的例子里，把第二条改为 <code>if (i &gt; n) return 0;</code>。假边现在能给出什么？找一个非空数组的反例。</li>
+<li><strong>方向</strong>　从点 P 出发分两路，左路直接算 <code>x+y</code>，右路先令 <code>x = 0</code> 再算 <code>x+y</code>，两路都退出。P 处的 x 是否活跃？是否保证接下来一定用 P 处的原操作数计算这道加法？</li>
+<li><strong>精度</strong>　在配对例子的右路把 y 改成 4。分别给出沿路求和与先分开合并再求和的可能结果。能否据此把和替换成 10？</li>
+<li><strong>循环</strong>　把 E 改成 <code>i = 0; t = 9;</code>，后一个写入编号 d2。求稳定时 H 入口和 W 出口。若分析只知道 n 非负，能把 U 的读换成常数 9 吗？</li>
+<li><strong>设计</strong>　现在有两个局部变量 t、u，程序只在真路写 t，只在假路写 u，最后依次读两者。怎样扩充入口标记并在汇合处报告？这张表还能否回答「有没有一路两个都没写」？</li>
 </ol>
 <details>
 <summary>解答与检查思路</summary>
@@ -224,13 +596,20 @@
 <li>指向 a 只要一个见证。保证不越界则需所有可能访问都安全，包含不同的对象与偏移。</li>
 <li>B 出口仍只有 d2，旧定义被覆盖。B 在覆盖前先读 t，所以旧 t 在 B 入口变为活跃。一个赋值可以同时影响两种方向的信息。</li>
 <li>若最初 c 非零，第一次赋值执行，翻转后 c 为 0，第二个条件也成立。把两个不同程序点上的 c 无条件看作同一个值，会错误排除可行路径。</li>
+<li>真路从 d0 到 d1，假路从 d0 到 d2。两路的写入都覆盖原记录，汇合收集 {d1,d2}，不再含 d0。c 为零时走到 d2，那里真写了整数 0，所以 U 的加法为 0 加 1，返回 1。若仍然只给假路交白纸，便无法区别这次修复和原来的错误程序。</li>
+<li>从 {t,v} 开始，逆过最后一句删 v 加 u，得 {t,u}。中间一句删 t，无须添常数，得 {u}。第一句删 u 加 t，得 {t}。入口的 t 和出口的 t 同名，入口那份通过 u 供给 v，出口那份由常数赋值重新提供。</li>
+<li>假边只能给出 i 小于或等于 n。长度为 1、i 为 1 时，第一条检查放行，第二次比较 <code>1 &gt; 1</code> 也为假。合法下标只有 0，读取下标 1 已出界。这个反例还能检查你有没有误把「通过测试」当成「通过了所需的测试」。</li>
+<li>左路在覆盖前读 x，给向后的可能性问题一个见证，故活跃。右路对同一表达式文本用的却是新 x，原操作数的预期计算在此中断。向后的保证性问题需两路都同意，故无此保证。即使碰巧旧 x 也为零，结构上的覆盖仍在。</li>
+<li>真实配对为 (2,8) 和 (7,4)，得到 {10,11}。擦掉连线后另添 (2,4) 与 (7,8)，得到 {6,10,11,15}。只用真实右路就能否决常量替换，完全不必依赖分析多列出的两个数。</li>
+<li>第一次 H 接到 d2，W 唯一一次静态赋值将它换成 d1。第二次 H 收到 {d2,d1}，W 再次只发 d1，之后不变。取 n 为零读 9，取 n 为一读 0。单凭非负约束无法排除后一次，故不能替换。</li>
+<li>入口分别记 t0 和 u0。真路发 {t1,u0}，假路发 {t0,u1}，汇合表含四项。检查两个读各自的前提，分别可指出假路漏写 t、真路漏写 u，诊断时可独立检查每次读而不去执行错误程序。只看合并表，t0 与 u0 是否同路已无法恢复。若另一个程序一路全写、一路都没写，也会交来这四个编号。要回答共同漏写的问题，可保留两条路的成对记录。</li>
 </ol>
 </details>
 <p><strong>对读</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/02-%E9%AB%98%E7%BA%A7%E4%B8%BB%E9%A2%98/%E7%AC%AC17%E7%AB%A0-%E6%95%B0%E6%8D%AE%E6%B5%81%E5%88%86%E6%9E%90.md">虎书 17.1–17.2</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch9.md">龙书 9.2</a>、<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch3.md">CodeGen 3.2</a>分别从四元式、路径和抽象框架引入分析。</p>
 </section></article>
     <nav class="pager"><a href="25.html"><small>上一章 · 第 25 章</small><strong>基本块与控制流图</strong></a><a href="27.html"><small>下一章 · 第 27 章</small><strong>到达定值、活跃变量与可用表达式</strong></a></nav>
     </div>
-    <aside><b>本章目录</b><nav><a href="#s1" class="">26.1 先把问题说成一句能判断真假的话</a><a href="#s2" class="">26.2 在块的两端各放一张纸</a><a href="#s3" class="">26.3 保守会损失什么</a><a href="#s4" class="">26.4 回到循环</a><a href="#s5" class="">26.5 练习</a></nav>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">26.1 先把问题说成一句能判断真假的话</a><a href="#s2" class="">26.2 在块的两端各放一张纸</a><a href="#facts" class="">试一试 · 把两条来路的证据合起来</a><a href="#s3" class="">26.3 保守会损失什么</a><a href="#s4" class="">26.4 回到循环</a><a href="#s5" class="">26.5 练习</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/05-program-analysis/26.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
