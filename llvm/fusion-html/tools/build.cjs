@@ -150,10 +150,11 @@ const navChapter=(c,d)=>c?`<a href="${c.href}"><small>${d} · 第 ${+c.id} 章</
 const labs={
   '01':{section:'s4',id:'read-order',label:'先查还是先读'},
   '07':{section:'s5',id:'subsets',label:'亲手填 DFA 表'},
-  '15':{section:'s4',id:'fold',label:'给语法树编结构号'},
-  '16':{section:'s2',id:'attributes',label:'排出属性求值顺序'},
-  '17':{section:'s3',id:'versions',label:'复制符号表路径'},
-  '44':{section:'s0',id:'assign',label:'自己分配寄存器',template:'register'}
+  '15':{section:'s4',id:'fold',short:'语法树编号',label:'给语法树编结构号'},
+  '16':{section:'s2',id:'attributes',short:'属性求值顺序',label:'排出属性求值顺序'},
+  '17':{section:'s3',id:'versions',short:'复制符号表',label:'复制符号表路径'},
+  '18':{section:'s5',id:'unify',short:'解类型等式',label:'动手解类型等式'},
+  '44':{section:'s0',id:'assign',short:'分配寄存器',label:'自己分配寄存器',template:'register'}
 }
 function article(item){
   const {file,id,part,title,href,demo}=item, chapter=!!part
@@ -264,8 +265,8 @@ const directory=parts.map(p=>{
 }).join('')
 const library=`<section class="walk-list" id="walks"><h2>逐步图解</h2><p>点图名回到正文，点步数开始放映。共 ${walks.size} 幅。</p>${directory}</section>`
 const practiceLinks=chapters.filter(c=>labs[c.id]).map(c=>{
-  const {id,label}=labs[c.id]
-  return `<a href="${c.href}#${id}">${c.id}　${label}</a>`
+  const {id,label,short}=labs[c.id]
+  return `<a href="${c.href}#${id}">${c.id}　${short||label}</a>`
 }).join('')
 write('demos.html',frame('互动演示',`<div class="wrap">${lead('互动演示','选一幅图进入放映。左右滑动或按方向键逐步推演，空格键控制播放，Esc 返回正文。还可以<a href="#walks">按篇找逐步图解</a>。下面几项可以自己动手做。')}<nav class="practice-links" aria-label="动手练习">${practiceLinks}</nav><div class="tiles">${demoCards}</div>${library}</div>`,'demos'))
 const gallery=illustrations.map(i=>`<figure data-ch="${i.chapter}"><button type="button" data-zoom aria-label="放大 · ${i.title}"><img loading="lazy" src="${i.url}" alt="${esc(i.alt)}"></button><figcaption><a href="${specials[i.file]}#${i.anchor}">${i.chapter==='lab'?'实验':'第 '+Number(i.chapter)+' 章'}　${i.title} ${icon('next')}</a></figcaption></figure>`).join('\n')

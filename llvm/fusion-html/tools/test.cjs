@@ -419,6 +419,56 @@ async function main(){
         }
       })
     }
+    for(const width of [320,390,744,834,1194,1440]){
+      await view(width,844);await open('18.html')
+      await p.evaluate(()=>{
+        const lab=document.getElementById('unify'),get=s=>lab.querySelector(s)
+        const eq=()=>get('.unify-equations'),known=()=>get('.unify-known').textContent
+        const result=()=>get('.practice-note').dataset.state
+        const check=(ok,why)=>{if(!ok)throw Error('Unification '+why+' at '+innerWidth+' '+eq().textContent)}
+        const choose=i=>eq().children[i].click()
+        const action=name=>get('[data-trial='+name+']').click()
+        const go=rule=>{
+          get('[data-rule='+rule+']').click()
+          check(lab.scrollWidth<=lab.clientWidth+1,'overflow')
+        }
+        const change=value=>{
+          get('select').value=value
+          get('select').dispatchEvent(new Event('change'))
+          check(!lab.hidden&&get('[data-trial=prev]').disabled,'mount')
+        }
+        change('read')
+        go('drop')
+        check(result()==='wrong'&&eq().children.length===2,'reject wrong action')
+        action('hint')
+        go('bind');go('bind')
+        check(known()==='α ↦ P(I)β ↦ I'&&result()==='ok','update previous')
+        action('prev')
+        check(known()==='α ↦ P(β)'&&eq().textContent==='β = I','undo')
+        action('reset')
+        choose(1);go('bind')
+        check(eq().textContent==='α = P(I)','update pending')
+        go('bind')
+        check(known()==='β ↦ Iα ↦ P(I)'&&result()==='ok','reverse order')
+        for(const order of [0,1]){
+          change('cycle');choose(order);go('bind')
+          check(eq().textContent===(order?'α = P(α)':'β = P(β)'),'indirect occurrence')
+          go('bind');check(result()==='wrong','no recursive binding')
+          go('occurs');check(result()==='reject','occurs check')
+          action('prev');check(!get('.practice-choices').hidden,'undo failure')
+          change('peel')
+          if(order){choose(1);go('bind');go('peel')}
+          else{go('peel');go('bind')}
+          go('clash');check(result()==='reject','constructors clash')
+          change('free');choose(order);go('bind');go('drop')
+          check(result()==='ok'&&get('.unify-known').children.length===1,'free variable')
+        }
+        for(const [first,second] of [[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]]){
+          change('chain');choose(first);go('bind');choose(second);go('bind');go('bind')
+          check(result()==='ok'&&known().includes('γ ↦ P(P(I))')&&known().includes('α ↦ P(I)')&&known().includes('β ↦ I'),'chain')
+        }
+      })
+    }
     await view(390,844);await open('44.html')
     const outcomes=await p.evaluate(()=>{
       const task=document.querySelector('#assign')

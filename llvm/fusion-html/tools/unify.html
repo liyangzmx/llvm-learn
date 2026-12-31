@@ -1,0 +1,38 @@
+<div class="trial practice" id="unify" role="group" aria-labelledby="unify-title" hidden>
+  <h3 id="unify-title">动手解一组类型等式</h3>
+  <label>题目
+    <select aria-label="选择类型等式组">
+      <option value="read">解引用后加一</option>
+      <option value="cycle">解引用后要求同型</option>
+      <option value="peel">指针的内部也要相等</option>
+      <option value="chain">再加一层指针</option>
+      <option value="free">只要求两者同型</option>
+    </select>
+  </label>
+  <div class="unify-key">I 是整数，P 包一层指针。α、β、γ 是待定类型。</div>
+  <div class="unify-original"></div>
+  <div class="unify-work">
+    <div>
+      <strong>待办 · 点选一条</strong>
+      <div class="unify-equations" role="group" aria-label="尚待处理的等式"></div>
+    </div>
+    <div>
+      <strong>已记录的替换</strong>
+      <div class="unify-known"></div>
+    </div>
+  </div>
+  <div class="practice-task" aria-live="polite"></div>
+  <div class="practice-choices" role="group" aria-label="选择对当前等式的操作">
+    <button type="button" data-rule="bind">登记并代换</button>
+    <button type="button" data-rule="peel">两侧去掉 P</button>
+    <button type="button" data-rule="drop">划去恒等式</button>
+    <button type="button" data-rule="occurs">出现检查失败</button>
+    <button type="button" data-rule="clash">外层类型冲突</button>
+  </div>
+  <div class="practice-note" role="status" aria-atomic="true"></div>
+  <div class="order-actions">
+    <button type="button" data-trial="reset">重来</button>
+    <button type="button" data-trial="prev">撤回</button>
+    <button type="button" data-trial="hint">提示</button>
+  </div>
+</div>

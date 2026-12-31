@@ -303,7 +303,11 @@ mark{background:var(--tint);color:var(--accent)}
 .practice-choices button,.practice-links a{min-height:44px;padding:6px 10px;border-radius:6px;color:var(--teal);background:var(--panel);border:1px solid var(--rule);font-size:15px}
 .practice-choices button:hover,.practice-links a:hover{border-color:var(--accent);color:var(--accent)}
 .practice-note{min-height:3.3em;margin:10px 0;color:var(--muted)}
-.practice-links{margin:-16px 0 24px}
+.practice-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(182px,1fr));margin:-16px 0 24px}
+@media(max-width:470px){
+ .practice-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .practice-links a{font-size:14px;padding:6px}
+}
 .practice-links a{display:flex;align-items:center}
 #fold svg{display:block;width:100%;max-width:442px;margin:5px auto}
 .fold-source{display:flex;max-width:442px;margin:12px auto 0;gap:2px;font:600 18px/1.5 var(--mono);text-align:center}
@@ -375,6 +379,22 @@ mark{background:var(--tint);color:var(--accent)}
 #versions .practice-note[data-state=error]{border-color:var(--accent);color:var(--accent)}
 #versions .practice-note[data-state=ok]{border-color:var(--teal);color:var(--teal)}
 #versions .order-actions{flex-wrap:wrap}
+.unify-key,.unify-original{margin:10px 0;font-size:15px}
+.unify-key{color:var(--muted)}
+.unify-work{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.unify-work>div{min-width:0;text-align:center;padding:8px 4px;background:var(--panel);border-radius:6px}
+.unify-work strong{font-size:15px}
+.unify-equations,.unify-known{display:grid;gap:5px;margin-top:6px;line-height:44px}
+.unify-equations button,.unify-known div{font:16px/1.5 var(--mono);min-height:44px;display:grid;place-items:center;letter-spacing:0}
+.unify-equations button{background:var(--paper);border:2px solid var(--rule);border-radius:5px}
+.unify-equations [aria-pressed=true]{font-weight:bold;color:var(--accent);border-color:currentColor;background:var(--tint)}
+#unify .practice-note{border-left:3px solid var(--teal);padding-left:10px}
+#unify .practice-note:is([data-state=wrong],[data-state=reject]){border-left:3px dashed var(--accent);color:var(--accent)}
+@media(max-width:480px){
+ .unify-equations button,.unify-known div,.unify-work strong{font-size:14px}
+ #unify select{max-width:100%}
+ #unify .practice-choices button{font-size:14px;padding:6px 8px}
+}
 .trial-options,.trial-options label{display:flex;align-items:center;flex-wrap:wrap}
 .trial-options{gap:0 14px;color:var(--muted)}
 .trial-options label{min-height:44px;gap:6px;color:var(--ink);cursor:pointer}
