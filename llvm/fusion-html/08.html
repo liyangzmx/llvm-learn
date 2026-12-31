@@ -941,7 +941,7 @@
 <p>可以在书的根目录运行以下命令，观察 LLVM 项目的 C 前端 Clang 向后续阶段提供哪些词法单元。先查版本，以便比较不同环境的输出。</p>
 <div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang --version
 clang -std=c11 -Xclang -dump-tokens -fsyntax-only examples/sum.c</code></pre></div>
-<p>下表摘录本地 Apple Clang 17.0.0 的结果，省去路径和行首和空白标志，只保留能用手指在文件里核对的部分。位置从第 1 行、第 1 列开始数。第 4 行的两个加号占据第 28、29 列，下一项果然从第 30 列开始。第 6 行只看见一个加号。</p>
+<p>下表摘录本地 Clang 18.1.8 的结果，省去路径、行首标志和空白标志，只保留能用手指在文件里核对的部分。位置从第 1 行、第 1 列开始数。第 4 行的两个加号占据第 28、29 列，下一项果然从第 30 列开始。第 6 行只看见一个加号。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>

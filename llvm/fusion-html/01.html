@@ -108,7 +108,7 @@
 </table></div>
 <p><button id="fig-01" class="plate" type="button" data-zoom aria-label="放大插图 · 从左向右读，四轮处理正数的过程在第五次检查时结束"><img width="880" height="388" src="assets/images/01-trace.svg" alt="从左向右读，四轮处理正数的过程在第五次检查时结束"><span><b>图 01</b>四次取数与五次检查<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>最后一行值得特意写出来。条件被检查了五次，数组只有四个元素。若先去读 <code>a[i]</code>，再判断下标，最后一次就可能越界。C 代码只差一个顺序，机器执行的合法性已经变了。</p>
-<p>给第 i 行的入口写一句始终为真的话。此时 sum 恰好是前 i 个元素中正数的和。起初没有处理任何元素，空和为 0。第 i 个元素若为正，就把它加进已有结果，否则保持原值。两种情形都恰好得到前 i+1 个元素的答案。i 每次加一，最终到达 n。这个在每次回到循环头时成立的命题叫<strong>循环不变式</strong>。后面我们将反复用它判断机器程序是否忠实于原意。</p>
+<p>给表中 i 取当前值的那一行写一句始终为真的话。此时 sum 恰好是前 i 个元素中正数的和。起初没有处理任何元素，空和为 0。在 i 小于 n 时，下标为 i 的元素（按次序数是第 i+1 个）若为正，就把它加进已有结果，否则保持原值。两种情形都恰好得到前 i+1 个元素的答案。i 每次加一，最终到达 n。这个在每次回到循环头时成立的命题叫<strong>循环不变式</strong>。后面我们将反复用它判断机器程序是否忠实于原意。</p>
 <p>可以用不变式反查表中的一个格子。i 为 3 时，先用手挡住下标 3 及其后的内容。露出来的是 3、−2、0，正数只有 3，所以这一行的入口应当填 3。若填了 8，就把尚未处理的 5 提前算了进去。到<a href="25.html">第 25 章画控制流图</a>时，初次进入和做完一轮返回都会走到同一个判断处。上面这句话对两种来路都要成立。</p>
 <div class="walk" id="walk-01-deep-prefix">
 <h3>哪一刻才能把和与下标放在一起核对</h3>
@@ -384,7 +384,7 @@ check.o    U _sumPositive</code></pre></div>
 <p>两件事可以接力。先把 C 翻译成纸面指令，再由解释器运行这些指令。也可以继续把纸面指令翻译成处理器听得懂的机器指令，再交给处理器运行。比较这两条路时要问清，某一步收到的是程序文本、一种中间表示，还是本次要处理的数组。能拿到一种中间表示的编译器就已经完成了一次翻译，后面还可以接另一个翻译阶段。这给<a href="02.html">第 2 章</a>留下了一个具体问题，中间表示至少得保存什么，才能保证 −2 仍走正确的路？</p>
 </section>
 <section id="s4" data-label="1.4 哪些变化是允许的"><h2>1.4 哪些变化是允许的</h2>
-<p>若把 I 换成每次前进四个字节的指针，纸上机器里便不必每轮乘以 4。能不能这么做？先证明每轮读的位置仍是原来的第 i 个元素，再检查空数组时是否凭空做了无效指针运算，最后看整数运算是否超出规定范围。<strong>编译的难处往往落在“对所有合法输入”这几个字上。</strong> 一次得到 8 只能说明一个用例通过了。</p>
+<p>若把 I 换成每次前进四个字节的指针，纸上机器里便不必每轮乘以 4。能不能这么做？先证明每轮读的位置仍是原来下标为 i 的元素，再检查空数组时是否凭空做了无效指针运算，最后看整数运算是否超出规定范围。<strong>编译的难处往往落在“对所有合法输入”这几个字上。</strong> 一次得到 8 只能说明一个用例通过了。</p>
 <h3>换成指针，还缺一个数</h3>
 <p>从纸上把 I 擦掉，在留下的位置写一个指针 p，让它指向下一项。先想想何时退出。假如 p 此刻指向 −2，这能告诉你数组还有多长吗？数组可能到这里就结束，也可能接着还有一千项。原先 I 身兼两职，既用来找地址，又与 n 一道告诉我们还剩多少。让 p 接手第一件事之后，还要给第二件事找个去处。</p>
 <p>本节的 p 是指针，上一节计步时用来表示正数个数的字母 p 已经用完了。留一个整数 left 表示剩余的元素个数。开始时有 n 个，每处理一项就减一。先看<a href="examples/sum_cursor.c">指针版 C 函数</a>。为了能把两份程序放在同一个实验目录里，我们把这一版叫作 <code>sumCursor</code>。</p>
@@ -528,7 +528,7 @@ check.o    U _sumPositive</code></pre></div>
 <p>第一项 1 容易漏掉。长度为 0 的输入有一种，就是空序列。这里枚举的是元素序列。测试程序还特地另用空指针配长度 0 调了一次，连同开头那组样例和整数边界值，一共另有三次固定检查。</p>
 <p>怎样从一个编号得出数组？看长度 3 的编号 38。先用 38 除以 5，商 7、余 3，把余数减 2，第一项得 1。再用 7 除以 5，商 1、余 2，第二项得 0。最后用 1 除以 5，商 0、余 1，第三项得 −1。结果应为 1。反过来，把三个余数分别乘以 1、5、25，<code>3 + 2 × 5 + 1 × 25</code> 仍是 38。这就是把五进制各位逐个取出，低位放在较小的下标。</p>
 <p>小数值组用另一种算式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mo stretchy="false">∣</mo><mi>x</mi><mo stretchy="false">∣</mo><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(x+\lvert x\rvert)/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">∣</span><span class="mord mathnormal">x</span><span class="mclose">∣)</span><span class="mord">/2</span></span></span></span> 核对每项贡献。正数时分子是 2x，负数时恰好抵消。此处只让 x 取刚才五个数。若直接搬到所有 <code>int</code> 上，最大正数翻倍就可能超出范围。边界用例单独写出期望，避开了这个问题。</p>
-<p>在教材目录执行 <code>sh scripts/check_intro.sh</code>，可以让同一个测试入口在两个优化等级分别调用两份函数。无需工具也可以自己设计第 19,532 个检查。比如只对长度 7 才把循环上界少写一格的错误，能逃过所有这些小数组。想一想，怎样安排第七项才会让返回值暴露它？</p>
+<p>在教材目录执行 <code>sh scripts/check_intro.sh</code>，可以让同一个测试入口在两个优化等级分别调用两份函数。无需工具也可以自己设计第 19,532 个枚举样例。比如只对长度 7 才把循环上界少写一格的错误，能逃过所有这些小数组。想一想，怎样安排第七项才会让返回值暴露它？</p>
 </section><div id="read-order" class="trial" role="group" aria-labelledby="order-title" hidden>
   <h3 id="order-title">先查长度，还是先读一项？</h3>
   <div class="trial-options">

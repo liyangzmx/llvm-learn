@@ -26,7 +26,7 @@
     <div class="chapter-head"><a href="index.html#p2"><i data-i="back" aria-hidden="true"></i>第二篇　从字符到语法结构</a>
     <h1><span>第 12 章</span>自底向上分析与移进、归约</h1>
     <p>栈顶的一段符号何时才是句柄？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"12-1","title":"把最右推导一行一行倒过来","steps":[["找到最晚出现的 v","v → F 用规则 6","正向推导最后才把最左边的因子换成 v。倒推时先撤销这一处，右边的乘法部分原封不动。"],["把左端提升为 E","依次用 4、2","把左端的 F 缩回 T，再把 T 缩回 E。现在已恢复到左边为表达式、右边还有两个操作数的那一行。"],["还原中间的项","依次用 6、4","第二个 v 先成为因子，再成为项。这次右边还有乘号，先保留 T，不能把整个减法抢先缩回去。"],["乘法先归约","依次用 6、3","最后一个 v 变成 F 后，乘号两侧已经是 T 和 F，可以合成一个新的 T。此时右边的乘积才完整。"],["回到树根","E − T → E 用规则 1","最后用规则一把减法合成整个表达式。沿图从上向下读规则号，就恢复了生成原句的最右推导。"]],"frames":[[["text",303,20,"向上归约",16,"teal"],["box",122,316,208,30,"v − v * v",false,16],["box",122,279.5,208,30,"F − v * v",true,16],["arrow",248,311.5,248,283.5,true],["text",304,297.5,"规则 6",15,"accent"]],[["text",303,20,"向上归约",16,"teal"],["box",122,316,208,30,"v − v * v",false,16],["box",122,279.5,208,30,"F − v * v",false,16],["arrow",248,311.5,248,283.5,false],["text",304,297.5,"规则 6",15,"ink"],["box",122,243,208,30,"T − v * v",false,16],["arrow",248,275,248,247,false],["text",304,261,"规则 4",15,"ink"],["box",122,206.5,208,30,"E − v * v",true,16],["arrow",248,238.5,248,210.5,true],["text",304,224.5,"规则 2",15,"accent"]],[["text",303,20,"向上归约",16,"teal"],["box",122,316,208,30,"v − v * v",false,16],["box",122,279.5,208,30,"F − v * v",false,16],["arrow",248,311.5,248,283.5,false],["text",304,297.5,"规则 6",15,"ink"],["box",122,243,208,30,"T − v * v",false,16],["arrow",248,275,248,247,false],["text",304,261,"规则 4",15,"ink"],["box",122,206.5,208,30,"E − v * v",false,16],["arrow",248,238.5,248,210.5,false],["text",304,224.5,"规则 2",15,"ink"],["box",122,170,208,30,"E − F * v",false,16],["arrow",248,202,248,174,false],["text",304,188,"规则 6",15,"ink"],["box",122,133.5,208,30,"E − T * v",true,16],["arrow",248,165.5,248,137.5,true],["text",304,151.5,"规则 4",15,"accent"]],[["text",303,20,"向上归约",16,"teal"],["box",122,316,208,30,"v − v * v",false,16],["box",122,279.5,208,30,"F − v * v",false,16],["arrow",248,311.5,248,283.5,false],["text",304,297.5,"规则 6",15,"ink"],["box",122,243,208,30,"T − v * v",false,16],["arrow",248,275,248,247,false],["text",304,261,"规则 4",15,"ink"],["box",122,206.5,208,30,"E − v * v",false,16],["arrow",248,238.5,248,210.5,false],["text",304,224.5,"规则 2",15,"ink"],["box",122,170,208,30,"E − F * v",false,16],["arrow",248,202,248,174,false],["text",304,188,"规则 6",15,"ink"],["box",122,133.5,208,30,"E − T * v",false,16],["arrow",248,165.5,248,137.5,false],["text",304,151.5,"规则 4",15,"ink"],["box",122,97,208,30,"E − T * F",false,16],["arrow",248,129,248,101,false],["text",304,115,"规则 6",15,"ink"],["box",122,60.5,208,30,"E − T",true,16],["arrow",248,92.5,248,64.5,true],["text",304,78.5,"规则 3",15,"accent"]],[["text",303,20,"向上归约",16,"teal"],["box",122,316,208,30,"v − v * v",false,16],["box",122,279.5,208,30,"F − v * v",false,16],["arrow",248,311.5,248,283.5,false],["text",304,297.5,"规则 6",15,"ink"],["box",122,243,208,30,"T − v * v",false,16],["arrow",248,275,248,247,false],["text",304,261,"规则 4",15,"ink"],["box",122,206.5,208,30,"E − v * v",false,16],["arrow",248,238.5,248,210.5,false],["text",304,224.5,"规则 2",15,"ink"],["box",122,170,208,30,"E − F * v",false,16],["arrow",248,202,248,174,false],["text",304,188,"规则 6",15,"ink"],["box",122,133.5,208,30,"E − T * v",false,16],["arrow",248,165.5,248,137.5,false],["text",304,151.5,"规则 4",15,"ink"],["box",122,97,208,30,"E − T * F",false,16],["arrow",248,129,248,101,false],["text",304,115,"规则 6",15,"ink"],["box",122,60.5,208,30,"E − T",false,16],["arrow",248,92.5,248,64.5,false],["text",304,78.5,"规则 3",15,"ink"],["box",122,24,208,30,"E",true,16],["arrow",248,56,248,28,true],["text",304,42,"规则 1",15,"accent"]]]},{"id":"12-4","title":"同一处冲突能算出两个数","steps":[["停在第二个减号前","已识别 9 − 5","栈上已有 E、减号和 E，下一项也是减号。只用这条二义的减法规则，还不能排除任意一种动作。"],["左边先归约","9 − 5 得 4","先把已经完成的减法缩成一个 E。接下来减去最后的 2 时，左边拿到的就是这个整体。"],["右边先移进","5 − 2 得 3","换一种走法，先取走第二个减号和最后一个操作数，先把右边的减法缩回 E，得到的数是 3。"],["比较两个根","左结合得 2，右结合得 6","同样三个叶子，第一棵用 4 减 2，第二棵用 9 减 3。若要求减法左结合，就选先归约的做法。"]],"frames":[[["box",110,30,180,39,"栈中   E − E",true],["box",299,30,152,39,"输入   − v $",true]],[["box",110,30,180,39,"栈中   E − E",false],["box",299,30,152,39,"输入   − v $",false],["text",101,78,"先归约",17],["dot",71,193,19,"−",true,false,20],["arrow",62,211,40,244,true],["arrow",80,211,102,244,true],["dot",39,264,18,"9",true],["dot",103,264,18,"5",true],["text",101,312,"9 − 5 = 4",18,"teal"]],[["box",110,30,180,39,"栈中   E − E",false],["box",299,30,152,39,"输入   − v $",false],["text",101,78,"先归约",17],["dot",71,193,19,"−",false,false,20],["arrow",62,211,40,244,false],["arrow",80,211,102,244,false],["dot",39,264,18,"9",false],["dot",103,264,18,"5",false],["text",101,312,"9 − 5 = 4",18,"teal"],["text",299,78,"先移进",17],["dot",329,193,19,"−",true,false,20],["arrow",320,211,298,244,true],["arrow",338,211,360,244,true],["dot",297,264,18,"5",true],["dot",361,264,18,"2",true],["text",299,312,"5 − 2 = 3",18,"teal"]],[["box",110,30,180,39,"栈中   E − E",false],["box",299,30,152,39,"输入   − v $",false],["text",101,78,"先归约",17],["dot",101,120,19,"−",true,false,20],["arrow",93,139,71,172,true],["arrow",115,134,164,244,true],["dot",71,193,19,"−",false,false,20],["arrow",62,211,40,244,false],["arrow",80,211,102,244,false],["dot",39,264,18,"9",false],["dot",103,264,18,"5",false],["dot",164,264,18,"2"],["text",101,312,"4 − 2 = 2",18,"teal"],["text",299,78,"先移进",17],["dot",299,120,19,"−",true,false,20],["arrow",307,139,329,172,true],["arrow",285,134,236,244,true],["dot",329,193,19,"−",false,false,20],["arrow",320,211,298,244,false],["arrow",338,211,360,244,false],["dot",297,264,18,"5",false],["dot",361,264,18,"2",false],["dot",236,264,18,"9"],["text",299,312,"9 − 3 = 6",18,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-12-1"><i data-i="list" aria-hidden="true"></i>把最右推导一行一行倒过来</a><a href="#walk-12-4"><i data-i="list" aria-hidden="true"></i>同一处冲突能算出两个数</a></details>
+    <script id="walk-data" type="application/json">[{"id":"12-1","title":"把最右推导一行一行倒过来","steps":[["找到最晚出现的 v","v → F 用规则 6","正向推导最后才把最左边的因子换成 v。倒推时先撤销这一处，右边的乘法部分原封不动。"],["把左端提升为 E","依次用 4、2","把左端的 F 缩回 T，再把 T 缩回 E。现在已恢复到左边为表达式、右边还有两个操作数的那一行。"],["还原中间的项","依次用 6、4","第二个 v 先成为因子，再成为项。这次右边还有乘号，先保留 T，不能把整个减法抢先缩回去。"],["乘法先归约","依次用 6、3","最后一个 v 变成 F 后，乘号两侧已经是 T 和 F，可以合成一个新的 T。此时右边的乘积才完整。"],["回到树根","E − T → E 用规则 1","最后用规则一把减法合成整个表达式。沿图从上向下读规则号，就恢复了生成原句的最右推导。"]],"frames":[[["text",303,20,"向上归约",16,"teal"],["box",122,316,208,30,"v − v * v",false,16],["box",122,279.5,208,30,"F − v * v",true,16],["arrow",248,311.5,248,283.5,true],["text",304,297.5,"规则 6",15,"accent"]],[["text",303,20,"向上归约",16,"teal"],["box",122,316,208,30,"v − v * v",false,16],["box",122,279.5,208,30,"F − v * v",false,16],["arrow",248,311.5,248,283.5,false],["text",304,297.5,"规则 6",15,"ink"],["box",122,243,208,30,"T − v * v",false,16],["arrow",248,275,248,247,false],["text",304,261,"规则 4",15,"ink"],["box",122,206.5,208,30,"E − v * v",true,16],["arrow",248,238.5,248,210.5,true],["text",304,224.5,"规则 2",15,"accent"]],[["text",303,20,"向上归约",16,"teal"],["box",122,316,208,30,"v − v * v",false,16],["box",122,279.5,208,30,"F − v * v",false,16],["arrow",248,311.5,248,283.5,false],["text",304,297.5,"规则 6",15,"ink"],["box",122,243,208,30,"T − v * v",false,16],["arrow",248,275,248,247,false],["text",304,261,"规则 4",15,"ink"],["box",122,206.5,208,30,"E − v * v",false,16],["arrow",248,238.5,248,210.5,false],["text",304,224.5,"规则 2",15,"ink"],["box",122,170,208,30,"E − F * v",false,16],["arrow",248,202,248,174,false],["text",304,188,"规则 6",15,"ink"],["box",122,133.5,208,30,"E − T * v",true,16],["arrow",248,165.5,248,137.5,true],["text",304,151.5,"规则 4",15,"accent"]],[["text",303,20,"向上归约",16,"teal"],["box",122,316,208,30,"v − v * v",false,16],["box",122,279.5,208,30,"F − v * v",false,16],["arrow",248,311.5,248,283.5,false],["text",304,297.5,"规则 6",15,"ink"],["box",122,243,208,30,"T − v * v",false,16],["arrow",248,275,248,247,false],["text",304,261,"规则 4",15,"ink"],["box",122,206.5,208,30,"E − v * v",false,16],["arrow",248,238.5,248,210.5,false],["text",304,224.5,"规则 2",15,"ink"],["box",122,170,208,30,"E − F * v",false,16],["arrow",248,202,248,174,false],["text",304,188,"规则 6",15,"ink"],["box",122,133.5,208,30,"E − T * v",false,16],["arrow",248,165.5,248,137.5,false],["text",304,151.5,"规则 4",15,"ink"],["box",122,97,208,30,"E − T * F",false,16],["arrow",248,129,248,101,false],["text",304,115,"规则 6",15,"ink"],["box",122,60.5,208,30,"E − T",true,16],["arrow",248,92.5,248,64.5,true],["text",304,78.5,"规则 3",15,"accent"]],[["text",303,20,"向上归约",16,"teal"],["box",122,316,208,30,"v − v * v",false,16],["box",122,279.5,208,30,"F − v * v",false,16],["arrow",248,311.5,248,283.5,false],["text",304,297.5,"规则 6",15,"ink"],["box",122,243,208,30,"T − v * v",false,16],["arrow",248,275,248,247,false],["text",304,261,"规则 4",15,"ink"],["box",122,206.5,208,30,"E − v * v",false,16],["arrow",248,238.5,248,210.5,false],["text",304,224.5,"规则 2",15,"ink"],["box",122,170,208,30,"E − F * v",false,16],["arrow",248,202,248,174,false],["text",304,188,"规则 6",15,"ink"],["box",122,133.5,208,30,"E − T * v",false,16],["arrow",248,165.5,248,137.5,false],["text",304,151.5,"规则 4",15,"ink"],["box",122,97,208,30,"E − T * F",false,16],["arrow",248,129,248,101,false],["text",304,115,"规则 6",15,"ink"],["box",122,60.5,208,30,"E − T",false,16],["arrow",248,92.5,248,64.5,false],["text",304,78.5,"规则 3",15,"ink"],["box",122,24,208,30,"E",true,16],["arrow",248,56,248,28,true],["text",304,42,"规则 1",15,"accent"]]]},{"id":"12-deep-stack","title":"括号归约时，七个已读词去了哪里","steps":[["先读完数字二","已读 6，下一项是 )","数字二已经归约为 T。最右三张卡片拼成内部减法，右括号还在输入一侧，此刻不能连它一起拿走。"],["归约内部减法","7 − 2 = 5，已读 6","先从右端取二，再取减号和七。按它们原先的左右次序相减，把结果五放回 E，已读数量没有增加。"],["把右括号移进来","已读 7，下一项是 *","到这一步才能越过右括号。它独占一张卡片，没有整数值，却和左括号一起占了规则五所需的两个位置。"],["把三个符号收成一格","( E ) → F，再得 T","先取中间那张卡片的数字五交给 F，再由 F 归约成 T。两次归约期间，箭头始终停在乘号上。"],["补齐乘法的右边","已读 9，栈顶 F 带 3","移进乘号和最后一个数，把三归约成因子。输入到此结束，栈上仍有外面的减法和里面的乘法两件事。"],["乘法完成再做减法","5 × 3 = 15，23 − 15 = 8","栈顶三格归约成值为十五的项。最早留在栈底的二十三直到最后才参与减法，得到八并接受。"]],"frames":[[["text",14,20,"已读 6 项",16,"teal","start"],["arrow",255,12,255,39,true],["box",27,59,34,36,"23",false,16],["box",65,59,34,36,"−",false,16],["box",103,59,34,36,"(",false,16],["box",141,59,34,36,"7",false,16],["box",179,59,34,36,"−",false,16],["box",217,59,34,36,"2",false,16],["box",255,59,34,36,")",true,16],["box",293,59,34,36,"*",false,16],["box",331,59,34,36,"3",false,16],["box",369,59,34,36,"结束",false,13],["text",14,106,"栈底",15,"muted","start"],["text",387,106,"栈顶在右",15,"muted","end"],["line",65,106,304,106,false,true],["box",40,161,58,64,"E\n23",false,17],["box",104,161,58,64,"−",false,17],["box",168,161,58,64,"(",false,17],["box",232,161,58,64,"E\n7",true,17],["box",296,161,58,64,"−",true,17],["box",360,161,58,64,"T\n2",true,17],["line",12,210,388,210,false,true],["text",200,239,"最右三格    E  −  T",17,"ink"],["box",200,293,276,46,"7 与 2 等待相减",true,17]],[["text",14,20,"已读 6 项",16,"teal","start"],["arrow",255,12,255,39,true],["box",27,59,34,36,"23",false,16],["box",65,59,34,36,"−",false,16],["box",103,59,34,36,"(",false,16],["box",141,59,34,36,"7",false,16],["box",179,59,34,36,"−",false,16],["box",217,59,34,36,"2",false,16],["box",255,59,34,36,")",true,16],["box",293,59,34,36,"*",false,16],["box",331,59,34,36,"3",false,16],["box",369,59,34,36,"结束",false,13],["text",14,106,"栈底",15,"muted","start"],["text",387,106,"栈顶在右",15,"muted","end"],["line",65,106,304,106,false,true],["box",40,161,58,64,"E\n23",false,17],["box",104,161,58,64,"−",false,17],["box",168,161,58,64,"(",false,17],["box",232,161,58,64,"E\n5",true,17],["line",12,210,388,210,false,true],["text",200,239,"内部减法收成一个 E",17,"ink"],["box",200,293,276,46,"7 − 2 = 5",true,17]],[["text",14,20,"已读 7 项",16,"teal","start"],["arrow",293,12,293,39,true],["box",27,59,34,36,"23",false,16],["box",65,59,34,36,"−",false,16],["box",103,59,34,36,"(",false,16],["box",141,59,34,36,"7",false,16],["box",179,59,34,36,"−",false,16],["box",217,59,34,36,"2",false,16],["box",255,59,34,36,")",false,16],["box",293,59,34,36,"*",true,16],["box",331,59,34,36,"3",false,16],["box",369,59,34,36,"结束",false,13],["text",14,106,"栈底",15,"muted","start"],["text",387,106,"栈顶在右",15,"muted","end"],["line",65,106,304,106,false,true],["box",40,161,58,64,"E\n23",false,17],["box",104,161,58,64,"−",false,17],["box",168,161,58,64,"(",false,17],["box",232,161,58,64,"E\n5",false,17],["box",296,161,58,64,")",true,17],["line",12,210,388,210,false,true],["text",200,239,"最右三格    (  E  )",17,"ink"],["box",200,293,276,46,"中间的 5 要留下",true,17]],[["text",14,20,"已读 7 项",16,"teal","start"],["arrow",293,12,293,39,true],["box",27,59,34,36,"23",false,16],["box",65,59,34,36,"−",false,16],["box",103,59,34,36,"(",false,16],["box",141,59,34,36,"7",false,16],["box",179,59,34,36,"−",false,16],["box",217,59,34,36,"2",false,16],["box",255,59,34,36,")",false,16],["box",293,59,34,36,"*",true,16],["box",331,59,34,36,"3",false,16],["box",369,59,34,36,"结束",false,13],["text",14,106,"栈底",15,"muted","start"],["text",387,106,"栈顶在右",15,"muted","end"],["line",65,106,304,106,false,true],["box",40,161,58,64,"E\n23",false,17],["box",104,161,58,64,"−",false,17],["box",168,161,58,64,"T\n5",true,17],["line",12,210,388,210,false,true],["text",200,239,"五从 E 交给 F，再交给 T",17,"ink"],["box",200,293,276,46,"已读项数仍是 7",true,17]],[["text",14,20,"已读 9 项",16,"teal","start"],["arrow",369,12,369,39,true],["box",27,59,34,36,"23",false,16],["box",65,59,34,36,"−",false,16],["box",103,59,34,36,"(",false,16],["box",141,59,34,36,"7",false,16],["box",179,59,34,36,"−",false,16],["box",217,59,34,36,"2",false,16],["box",255,59,34,36,")",false,16],["box",293,59,34,36,"*",false,16],["box",331,59,34,36,"3",false,16],["box",369,59,34,36,"结束",true,13],["text",14,106,"栈底",15,"muted","start"],["text",387,106,"栈顶在右",15,"muted","end"],["line",65,106,304,106,false,true],["box",40,161,58,64,"E\n23",false,17],["box",104,161,58,64,"−",false,17],["box",168,161,58,64,"T\n5",false,17],["box",232,161,58,64,"*",true,17],["box",296,161,58,64,"F\n3",true,17],["line",12,210,388,210,false,true],["text",200,239,"乘号两侧已经备好 T 和 F",17,"ink"],["box",200,293,276,46,"先算乘法，保留左端的 23",true,17]],[["text",14,20,"已读 9 项",16,"teal","start"],["arrow",369,12,369,39,true],["box",27,59,34,36,"23",false,16],["box",65,59,34,36,"−",false,16],["box",103,59,34,36,"(",false,16],["box",141,59,34,36,"7",false,16],["box",179,59,34,36,"−",false,16],["box",217,59,34,36,"2",false,16],["box",255,59,34,36,")",false,16],["box",293,59,34,36,"*",false,16],["box",331,59,34,36,"3",false,16],["box",369,59,34,36,"结束",true,13],["text",14,106,"栈底",15,"muted","start"],["text",387,106,"栈顶在右",15,"muted","end"],["line",65,106,304,106,false,true],["box",40,161,58,64,"E\n8",true,17],["text",236,161,"只剩一个完整的 E",17,"teal"],["line",12,210,388,210,false,true],["box",84,268,135,54,"5 × 3 = 15",false,17],["arrow",154,268,208,268,true],["box",296,268,170,54,"23 − 15 = 8",true,17]]]},{"id":"12-deep-empty","title":"不移动输入，怎样在栈上补出 A 和 B","steps":[["留出起点","0 个符号，1 个状态","起点 q0 没有对应的文法符号。先把它单独留在最左边，之后每增加一个符号才附上一个新状态。"],["移进小写 a","q0 → q1，已读 1 项","取走第一项，指针移到 b。当前尚未得到完整的右部，a 和 b 之间还有两个要完成的结构。"],["先补 A","q1 → q2，仍只读 1 项","A 的右部是空串，弹零对就从 q1 查到 q2，把 A 和 q2 放上去。b 留在原处，还没有移进。"],["再补 B","q2 → q3，仍只读 1 项","这一回栈顶状态已经变成 q2，轮到把 B 及其到达状态压入。输入没有变化，栈上已有三个符号。"],["现在才能移进 b","q3 → q4，已读 2 项","两张空归约产生的卡片都已就位。移进 b 之后，四张符号卡按顺序恰好拼成 S 的整个右部。"],["从起点接回 S","弹 4 对，q0 → q5","拿走四对符号和状态，仍留下最左边的起点。查出从 q0 沿 S 到 q5，压好这一对，看到结束就接受。"]],"frames":[[["text",15,59,"输入",16,"muted","start"],["box",124,59,66,36,"a",true],["box",211,59,66,36,"b",false],["box",298,59,66,36,"结束",false],["arrow",124,10,124,39,true],["line",10,94,390,94,false,true],["text",200,114,"规则    S → a A B b",17],["box",43,169,60,44,"q0",true,16],["text",200,236,"已读 0 项     栈上 0 个符号",16,"teal"],["box",200,289,252,46,"保留起点",true,16]],[["text",15,59,"输入",16,"muted","start"],["box",124,59,66,36,"a",false],["box",211,59,66,36,"b",true],["box",298,59,66,36,"结束",false],["arrow",211,10,211,39,true],["line",10,94,390,94,false,true],["text",200,114,"规则    S → a A B b",17],["box",43,169,60,44,"q0",false,16],["arrow",74,169,89,169,true],["box",121,169,59,62,"a\nq1",true,16],["text",200,236,"已读 1 项     栈上 1 个符号",16,"teal"],["box",200,289,252,46,"等待 A，再等 B",true,16]],[["text",15,59,"输入",16,"muted","start"],["box",124,59,66,36,"a",false],["box",211,59,66,36,"b",true],["box",298,59,66,36,"结束",false],["arrow",211,10,211,39,true],["line",10,94,390,94,false,true],["text",200,114,"规则    S → a A B b",17],["box",43,169,60,44,"q0",false,16],["arrow",74,169,89,169,false],["box",121,169,59,62,"a\nq1",false,16],["arrow",152,169,167,169,true],["box",199,169,59,62,"A\nq2",true,16],["text",200,236,"已读 1 项     栈上 2 个符号",16,"teal"],["box",200,289,252,46,"A 占 [1,1)，不读 b",true,16]],[["text",15,59,"输入",16,"muted","start"],["box",124,59,66,36,"a",false],["box",211,59,66,36,"b",true],["box",298,59,66,36,"结束",false],["arrow",211,10,211,39,true],["line",10,94,390,94,false,true],["text",200,114,"规则    S → a A B b",17],["box",43,169,60,44,"q0",false,16],["arrow",74,169,89,169,false],["box",121,169,59,62,"a\nq1",false,16],["arrow",152,169,167,169,false],["box",199,169,59,62,"A\nq2",false,16],["arrow",230,169,245,169,true],["box",277,169,59,62,"B\nq3",true,16],["text",200,236,"已读 1 项     栈上 3 个符号",16,"teal"],["box",200,289,252,46,"B 也占 [1,1)，不读 b",true,16]],[["text",15,59,"输入",16,"muted","start"],["box",124,59,66,36,"a",false],["box",211,59,66,36,"b",false],["box",298,59,66,36,"结束",true],["arrow",298,10,298,39,true],["line",10,94,390,94,false,true],["text",200,114,"规则    S → a A B b",17],["box",43,169,60,44,"q0",false,16],["arrow",74,169,89,169,false],["box",121,169,59,62,"a\nq1",false,16],["arrow",152,169,167,169,false],["box",199,169,59,62,"A\nq2",false,16],["arrow",230,169,245,169,false],["box",277,169,59,62,"B\nq3",false,16],["arrow",308,169,323,169,true],["box",355,169,59,62,"b\nq4",true,16],["text",200,236,"已读 2 项     栈上 4 个符号",16,"teal"],["box",200,289,252,46,"b 占 [1,2)，右部齐全",true,16]],[["text",15,59,"输入",16,"muted","start"],["box",124,59,66,36,"a",false],["box",211,59,66,36,"b",false],["box",298,59,66,36,"结束",true],["arrow",298,10,298,39,true],["line",10,94,390,94,false,true],["text",200,114,"规则    S → a A B b",17],["box",43,169,60,44,"q0",false,16],["arrow",74,169,89,169,false],["box",121,169,59,62,"a\nq1",false,16],["arrow",152,169,167,169,false],["box",199,169,59,62,"A\nq2",false,16],["arrow",230,169,245,169,false],["box",277,169,59,62,"B\nq3",false,16],["arrow",308,169,323,169,false],["box",355,169,59,62,"b\nq4",false,16],["line",91,215,385,215,true],["text",238,235,"四对全部弹出",16,"accent"],["arrow",43,193,43,263,true],["box",43,288,60,44,"q0"],["arrow",75,288,90,288,true],["box",121,288,59,62,"S\nq5",true],["text",264,288,"已读完，可以接受",16,"teal"]]]},{"id":"12-4","title":"同一处冲突能算出两个数","steps":[["停在第二个减号前","已识别 9 − 5","栈上已有 E、减号和 E，下一项也是减号。只用这条二义的减法规则，还不能排除任意一种动作。"],["左边先归约","9 − 5 得 4","先把已经完成的减法缩成一个 E。接下来减去最后的 2 时，左边拿到的就是这个整体。"],["右边先移进","5 − 2 得 3","换一种走法，先取走第二个减号和最后一个操作数，先把右边的减法缩回 E，得到的数是 3。"],["比较两个根","左结合得 2，右结合得 6","同样三个叶子，第一棵用 4 减 2，第二棵用 9 减 3。若要求减法左结合，就选先归约的做法。"]],"frames":[[["box",110,30,180,39,"栈中   E − E",true],["box",299,30,152,39,"输入   − v $",true]],[["box",110,30,180,39,"栈中   E − E",false],["box",299,30,152,39,"输入   − v $",false],["text",101,78,"先归约",17],["dot",71,193,19,"−",true,false,20],["arrow",62,211,40,244,true],["arrow",80,211,102,244,true],["dot",39,264,18,"9",true],["dot",103,264,18,"5",true],["text",101,312,"9 − 5 = 4",18,"teal"]],[["box",110,30,180,39,"栈中   E − E",false],["box",299,30,152,39,"输入   − v $",false],["text",101,78,"先归约",17],["dot",71,193,19,"−",false,false,20],["arrow",62,211,40,244,false],["arrow",80,211,102,244,false],["dot",39,264,18,"9",false],["dot",103,264,18,"5",false],["text",101,312,"9 − 5 = 4",18,"teal"],["text",299,78,"先移进",17],["dot",329,193,19,"−",true,false,20],["arrow",320,211,298,244,true],["arrow",338,211,360,244,true],["dot",297,264,18,"5",true],["dot",361,264,18,"2",true],["text",299,312,"5 − 2 = 3",18,"teal"]],[["box",110,30,180,39,"栈中   E − E",false],["box",299,30,152,39,"输入   − v $",false],["text",101,78,"先归约",17],["dot",101,120,19,"−",true,false,20],["arrow",93,139,71,172,true],["arrow",115,134,164,244,true],["dot",71,193,19,"−",false,false,20],["arrow",62,211,40,244,false],["arrow",80,211,102,244,false],["dot",39,264,18,"9",false],["dot",103,264,18,"5",false],["dot",164,264,18,"2"],["text",101,312,"4 − 2 = 2",18,"teal"],["text",299,78,"先移进",17],["dot",299,120,19,"−",true,false,20],["arrow",307,139,329,172,true],["arrow",285,134,236,244,true],["dot",329,193,19,"−",false,false,20],["arrow",320,211,298,244,false],["arrow",338,211,360,244,false],["dot",297,264,18,"5",false],["dot",361,264,18,"2",false],["dot",236,264,18,"9"],["text",299,312,"9 − 3 = 6",18,"teal"]]]},{"id":"12-deep-follow","title":"同样看见 b，开头的 p 能改变决定吗","steps":[["看两条不同的开头","v 后是 b，pv 后也是 b","两次都已移进 v，眼下看见的都是 b。右边比左边多读过一个 p，先让它留在栈底。"],["照全局后继试选","A 和 B 后面都能有 b","带 p 的分支允许 A 后面接 b，另一条规则允许 B 后面接 b。光看后继还不能区分场合。"],["检查没有 p 的一边","A b 不通，B b 能归约","把 v 换成 A 后，若想接 b 就还缺开头的 p。换成 B，接上 b 后恰好满足一条完整的规则。"],["检查已经有 p 的一边","p A b 能归约，p B b 不通","换成右边的历史，p 就在栈底。它使前一种方案正好完整，反倒没有任何规则允许 p 后面接 B 和 b。"],["核对两份结果","vb 选 B，pvb 选 A","两边分别只有一条路能得到 S。要查出多余建议的来源，得同时查看前面的 p 和后面那个 b。"]],"frames":[[["text",200,20,"S → A a   或   B b   或   p A b",16,"teal"],["line",200,46,200,328,false,true],["box",104,75,147,44,"v  │  b",true,18],["text",104,151,"没有 p",17],["text",104,213,"能用哪条归约？",16,"teal"],["box",296,75,147,44,"p v  │  b",true,18],["text",296,151,"有 p",17],["text",296,213,"能用哪条归约？",16,"teal"]],[["text",200,20,"S → A a   或   B b   或   p A b",16,"teal"],["line",200,46,200,328,false,true],["box",104,75,147,44,"v  │  b",false,18],["arrow",87,99,59,138,true],["box",59,161,80,42,"A b",false,16],["text",59,220,"待查",15,"muted"],["arrow",121,99,149,138,true],["box",149,161,80,42,"B b",false,16],["text",149,220,"待查",15,"muted"],["box",296,75,147,44,"p v  │  b",false,18],["arrow",279,99,251,138,true],["box",251,161,80,42,"p A b",false,16],["text",251,220,"待查",15,"muted"],["arrow",313,99,341,138,true],["box",341,161,80,42,"p B b",false,16],["text",341,220,"待查",15,"muted"]],[["text",200,20,"S → A a   或   B b   或   p A b",16,"teal"],["line",200,46,200,328,false,true],["box",104,75,147,44,"v  │  b",false,18],["arrow",87,99,59,138,false],["box",59,161,80,42,"A b",false,16],["line",50,211,68,229,true],["line",68,211,50,229,true],["text",59,251,"缺 p",14,"muted"],["arrow",121,99,149,138,true],["box",149,161,80,42,"B b",true,16],["arrow",149,185,149,208,true],["dot",149,232,22,"S",true,true,17],["box",296,75,147,44,"p v  │  b",false,18],["arrow",279,99,251,138,false],["box",251,161,80,42,"p A b",false,16],["text",251,220,"待查",15,"muted"],["arrow",313,99,341,138,false],["box",341,161,80,42,"p B b",false,16],["text",341,220,"待查",15,"muted"]],[["text",200,20,"S → A a   或   B b   或   p A b",16,"teal"],["line",200,46,200,328,false,true],["box",104,75,147,44,"v  │  b",false,18],["arrow",87,99,59,138,false],["box",59,161,80,42,"A b",false,16],["line",50,211,68,229,true],["line",68,211,50,229,true],["text",59,251,"缺 p",14,"muted"],["arrow",121,99,149,138,true],["box",149,161,80,42,"B b",true,16],["arrow",149,185,149,208,true],["dot",149,232,22,"S",true,true,17],["box",296,75,147,44,"p v  │  b",false,18],["arrow",279,99,251,138,true],["box",251,161,80,42,"p A b",true,16],["arrow",251,185,251,208,true],["dot",251,232,22,"S",true,true,17],["arrow",313,99,341,138,false],["box",341,161,80,42,"p B b",false,16],["line",332,211,350,229,true],["line",350,211,332,229,true],["text",341,251,"多出 p",14,"muted"]],[["text",200,20,"S → A a   或   B b   或   p A b",16,"teal"],["line",200,46,200,328,false,true],["box",104,75,147,44,"v  │  b",false,18],["arrow",87,99,59,138,false],["box",59,161,80,42,"A b",false,16],["line",50,211,68,229,true],["line",68,211,50,229,true],["text",59,251,"缺 p",14,"muted"],["arrow",121,99,149,138,true],["box",149,161,80,42,"B b",true,16],["arrow",149,185,149,208,true],["dot",149,232,22,"S",true,true,17],["box",104,301,150,42,"v b  选 B",true,16],["box",296,75,147,44,"p v  │  b",false,18],["arrow",279,99,251,138,true],["box",251,161,80,42,"p A b",true,16],["arrow",251,185,251,208,true],["dot",251,232,22,"S",true,true,17],["arrow",313,99,341,138,false],["box",341,161,80,42,"p B b",false,16],["line",332,211,350,229,true],["line",350,211,332,229,true],["text",341,251,"多出 p",14,"muted"],["box",296,301,150,42,"p v b  选 A",true,16]]]}]</script><details class="walk-index"><summary>逐步图解 · 5 幅</summary><a href="#walk-12-1"><i data-i="list" aria-hidden="true"></i>把最右推导一行一行倒过来</a><a href="#walk-12-deep-stack"><i data-i="list" aria-hidden="true"></i>括号归约时，七个已读词去了哪里</a><a href="#walk-12-deep-empty"><i data-i="list" aria-hidden="true"></i>不移动输入，怎样在栈上补出 A 和 B</a><a href="#walk-12-4"><i data-i="list" aria-hidden="true"></i>同一处冲突能算出两个数</a><a href="#walk-12-deep-follow"><i data-i="list" aria-hidden="true"></i>同样看见 b，开头的 p 能改变决定吗</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">12.1 反向读一条推导</a><a href="#s2" class="">12.2 为什么“看起来像右部”还不够</a><a href="#s3" class="">12.3 句柄为什么能在栈顶找到</a><a href="#s4" class="">12.4 两种冲突出在哪里</a><a href="#s5" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>给你 <code>v-v*v</code> 和一支笔。先把每个 v 圈成因子，再把两个因子的乘积圈成项，最后把减法圈成整个表达式。这是从叶子往根长树的想法。若同时限制只能从左到右看输入，就会遇到一个微妙的时刻。刚读过第二个 v，纸上已经有一个看似完整的减法，下一项恰是乘号。此时能圈掉减法吗？</p>
@@ -39,6 +39,41 @@
 4  T → F
 5  F → ( E )
 6  F → v</code></pre></div>
+<h3>先给一枚 v 找到它的三个身份</h3>
+<p>在计算器上输入 <code>23</code>，屏幕上有两个数字字符。按<a href="05.html">第 5 章的分词方法</a>，两个字符合起来是一个整数词素。为专心看结构，本章把整个整数当作一项 v。以后在栈上看见带着 23 的 v，它只占一个文法符号的位置。数字 23 是这一次出现时带来的数据，换成 7 不影响我们查哪一条规则。</p>
+<p>最短的例子只交给分析器这一个 v。先从 E 写到终结符，再把每一行上下对照。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>从上到下生成句子</th>
+<th>这层在说什么</th>
+<th>从下到上恢复结构</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>完整表达式</td>
+<td>已经复原到根</td>
+</tr>
+<tr>
+<td>T</td>
+<td>整个表达式只有一个项</td>
+<td>用规则 2 把 T 换回 E</td>
+</tr>
+<tr>
+<td>F</td>
+<td>这个项只有一个因子</td>
+<td>用规则 4 把 F 换回 T</td>
+</tr>
+<tr>
+<td>v</td>
+<td>因子恰好是一个操作数</td>
+<td>用规则 6 把 v 换回 F</td>
+</tr>
+</tbody>
+</table></div>
+<p>为什么同一项要换三个名字？例如下一项是乘号，左边的乘法部分应当长成 T，后面能接 <code>* F</code>。若下一项是减号，减号的左侧则必须已经是 E。F、T、E 是文法规定的三个结构位置，带着同一个整数不代表它们能出现在同一种环境中。往上恢复时，中间有几步都只把一格换成另一格，已经做了工作，纸条的总张数却没有减少。</p>
 <p>从 E 出发，每一步替换最右边的非终结符。下表保留行号，便于从底往上核对。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -111,7 +146,49 @@
 <li><strong>乘法先归约</strong>　最后一个 v 变成 F 后，乘号两侧已经是 T 和 F，可以合成一个新的 T。此时右边的乘积才完整。</li>
 <li><strong>回到树根</strong>　最后用规则一把减法合成整个表达式。沿图从上向下读规则号，就恢复了生成原句的最右推导。</li>
 </ol>
-</div></section>
+</div>
+<h3>两个相同的字母，为什么不能随便圈一个</h3>
+<p>把刚才的定义放大。还有一点容易在反向阅读时丢失。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> 表示暂时不改的左段，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> 表示本次规则的右部，w 表示右边保留的终结符串。符号 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi></mrow><annotation encoding="application/x-tex">\mathrm{rm}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord"><span class="mord mathrm">rm</span></span></span></span></span> 取自 rightmost，要求每次都展开最右边的非终结符。要为一次归约找证据，得能写出这样的<strong>正向</strong>过程。</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>S</mi><msubsup><mo>⇒</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi></mrow><mo>∗</mo></msubsup><mi>α</mi><mi>A</mi><mi>w</mi><msub><mo>⇒</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi></mrow></msub><mi>α</mi><mi>β</mi><mi>w</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">S\Rightarrow_{\mathrm{rm}}^* \alpha A w
+ \Rightarrow_{\mathrm{rm}} \alpha\beta w.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9857em;vertical-align:-0.247em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel">⇒</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7387em;"><span style="top:-2.453em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">rm</span></span></span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∗</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mord mathnormal">A</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel">⇒</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">rm</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mord mathnormal" style="margin-right:0.02691em;">βw</span><span class="mord">.</span></span></span></span></span></div>
+<p>最后一步决定反向要恢复的父节点，前半段说明这个父节点确实能在这里出现。只核对最后一步，会把许多无法从起点生成的东西也当作答案。只核对最后一个字符，又会漏掉这一步实际发生的位置。这里的 S 指所用文法的开始符号，换回本章的表达式文法就是 E。</p>
+<p>暂时只用三条规则，<code>S → A B</code>、<code>A → x</code>、<code>B → x</code>。给分析器两个完全一样的 x。知道 x 可以成为 A，也可以成为 B，便有两个位置、每个位置两种改法，看起来有四次尝试。先列出唯一的最右推导。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>S ⇒ A B ⇒ A x ⇒ x x</code></pre></div>
+<p>倒推的第一步只能回到 <code>A x</code>。把另外三种想法都写下来，看看失败的原因有何不同。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>选中的位置和左部</th>
+<th>替换后</th>
+<th>为什么能走或走不通</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一个 x 还原为 A</td>
+<td><code>A x</code></td>
+<td>正是最右推导的上一行</td>
+</tr>
+<tr>
+<td>第一个 x 还原为 B</td>
+<td><code>B x</code></td>
+<td>S 的第一个孩子只能是 A，那里不会出现 B</td>
+</tr>
+<tr>
+<td>第二个 x 还原为 A</td>
+<td><code>x A</code></td>
+<td>S 的第二个孩子只能是 B，那里不会出现 A</td>
+</tr>
+<tr>
+<td>第二个 x 还原为 B</td>
+<td><code>x B</code></td>
+<td>确实能从 S 推出，但得到它要先展开左边的 A</td>
+</tr>
+</tbody>
+</table></div>
+<p>第四行最值得试。沿 <code>S ⇒ A B ⇒ x B ⇒ x x</code> 走，句子相同，分析树也相同。可从 <code>A B</code> 到 <code>x B</code> 时右边还有一个 B 等着展开，违反了最右推导的约定。因此 <code>x B</code> 是句型，却不是这套文法的右句型。若倒过来先恢复右边的 B，再想从输入左边找 A，就很难始终把要替换的东西留在栈顶。选定推导顺序，正是为了让读入方向和存取位置配合起来。</p>
+<p>再回头看第 12.1 节大表从第 3 行回到第 2 行的那一步。按规则 6 恢复最后一个 v，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> 为 <code>E - T *</code>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> 为 v，w 为空串。恢复出 F 以后，下一步按规则 3 把 <code>T * F</code> 收回 T。这时 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span></span></span></span> 缩成 <code>E -</code>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> 变为三格。句柄的左端可以绕回更早读过的位置，右端仍落在我们手边。</p>
+</section>
 <section id="s2" data-label="12.2 为什么“看起来像右部”还不够"><h2>12.2 为什么“看起来像右部”还不够</h2>
 <p>在第 3 行，<code>E - T</code> 与规则 1 右部完全相同。若把它换回 E，会得到 <code>E * v</code>。试着沿规则找出某个产生式使裸露的 E 左边界之后紧跟乘号。唯一引入乘号的是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>→</mo><mi>T</mi><mo>∗</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">T\to T*F</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span></span></span></span>，其左侧需要 T。T 及其下层 F 不能无括号地产出 E。于是 <code>E * v</code> 无法出现在这套文法的推导里。原来的 <code>E - T</code> 只是一个碰巧相同的子串，真正该先长起来的是乘法。必须把“哪里可以匹配”同“此处应该匹配”分开。</p>
 <p>现在改用一条从左往右增长的栈，<strong>本章栈顶写在右边</strong>。输入中移出一个词法单元、放到栈顶，叫移进（shift，也常译移入）。归约只改栈，弹出右部，压回左部，不消耗输入。栈上保存已经识别的结构，右边输入保留尚未处理的终结符。</p>
@@ -206,11 +283,332 @@
 <p><button id="fig-16" class="plate" type="button" data-zoom aria-label="放大插图 · 乘号前先移进乘号和 v，接着把 v 归约成 F，把乘法归约成 T，最后才归约减法。"><img width="880" height="488" src="assets/images/12-handle.svg" alt="乘号前先移进乘号和 v，接着把 v 归约成 F，把乘法归约成 T，最后才归约减法。"><span><b>图 86</b>相同栈顶如何作两种决定<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>两次出现 <code>E - T</code> 的栈，一次移进、一次归约。差别来自栈外仍有的输入。若 v 的值依次是 9、5、2，归约 3 时才把 5 与 2 组合成 10，归约 1 时拿到 9 与 10，最后得到 −1。无须先建立一棵完整的推导树才能算这个例子。</p>
 <p>数字被替换为 F 和 T 后，还能找回它原来的值吗？可以在符号旁边另写一列。把 v 换成 F 时抄下 5，再换成 T 时也保留 5。到乘法归约时，右边的 F 已经带着 2，于是新 T 旁边填 10。若只希望检查语法，这一列可以省掉。<a href="16.html">第 16 章的综合属性</a>会说明怎样把这些随归约传上去的信息换成类型或树节点。</p>
+<h3>把右括号放回输入，做一次完整的值栈跟踪</h3>
+<p>给自己一道能检验规则 5 的题。把输入写成 <code>23 - (7 - 2) * 3</code>。先别按计算器，先在九个词法单元下面画格。23 虽有两个字符，它的格子和 7 一样宽。括号、减号和乘号各占一格。第九格后面还要能看见输入结束的信号，本章用 <code>$</code> 表示，沿用前表的约定，不把它算进这九格。</p>
+<p>在每一张栈卡片上方写文法符号，下方留一处存值。比如 <code>F7</code> 表示符号是 F，携带的数是 7。<code>T14</code> 也只占一张卡片。标点的值空着，位置仍要留，因为用到产生式右部的长度时它们也算一格。下面的“已读”专指有多少个词法单元已经移进。可以看下一项做决定，光看一眼不改变这个数。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>完成的动作</th>
+<th>动作后的栈，顶在右</th>
+<th style="text-align:right">已读</th>
+<th>下一项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>尚未开始</td>
+<td>空</td>
+<td style="text-align:right">0</td>
+<td><code>23</code></td>
+</tr>
+<tr>
+<td>移进 23</td>
+<td><code>v23</code></td>
+<td style="text-align:right">1</td>
+<td><code>-</code></td>
+</tr>
+<tr>
+<td>依次归约 6、4、2</td>
+<td><code>E23</code></td>
+<td style="text-align:right">1</td>
+<td><code>-</code></td>
+</tr>
+<tr>
+<td>移进减号与左括号</td>
+<td><code>E23 - (</code></td>
+<td style="text-align:right">3</td>
+<td><code>7</code></td>
+</tr>
+<tr>
+<td>移进 7，归约 6、4、2</td>
+<td><code>E23 - ( E7</code></td>
+<td style="text-align:right">4</td>
+<td><code>-</code></td>
+</tr>
+<tr>
+<td>移进减号与 2</td>
+<td><code>E23 - ( E7 - v2</code></td>
+<td style="text-align:right">6</td>
+<td><code>)</code></td>
+</tr>
+<tr>
+<td>归约 6、4</td>
+<td><code>E23 - ( E7 - T2</code></td>
+<td style="text-align:right">6</td>
+<td><code>)</code></td>
+</tr>
+<tr>
+<td>归约 1，完成内部减法</td>
+<td><code>E23 - ( E5</code></td>
+<td style="text-align:right">6</td>
+<td><code>)</code></td>
+</tr>
+<tr>
+<td>移进右括号</td>
+<td><code>E23 - ( E5 )</code></td>
+<td style="text-align:right">7</td>
+<td><code>*</code></td>
+</tr>
+<tr>
+<td>归约 5</td>
+<td><code>E23 - F5</code></td>
+<td style="text-align:right">7</td>
+<td><code>*</code></td>
+</tr>
+<tr>
+<td>归约 4</td>
+<td><code>E23 - T5</code></td>
+<td style="text-align:right">7</td>
+<td><code>*</code></td>
+</tr>
+<tr>
+<td>移进乘号与 3</td>
+<td><code>E23 - T5 * v3</code></td>
+<td style="text-align:right">9</td>
+<td><code>$</code></td>
+</tr>
+<tr>
+<td>归约 6</td>
+<td><code>E23 - T5 * F3</code></td>
+<td style="text-align:right">9</td>
+<td><code>$</code></td>
+</tr>
+<tr>
+<td>归约 3</td>
+<td><code>E23 - T15</code></td>
+<td style="text-align:right">9</td>
+<td><code>$</code></td>
+</tr>
+<tr>
+<td>归约 1</td>
+<td><code>E8</code></td>
+<td style="text-align:right">9</td>
+<td><code>$</code></td>
+</tr>
+<tr>
+<td>接受</td>
+<td><code>E8</code></td>
+<td style="text-align:right">9</td>
+<td><code>$</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>先把第六项移进之后的三行盖住，只露出 <code>E23 - ( E7 - v2</code>。归约 6 把 v2 换成 F2，归约 4 再换成 T2。这两步都不碰左边的 E7，也没有移进右括号。眼前是右括号，内部的项没有后续乘法，<code>E7 - T2</code> 可以收成 E5。此时最下面的 23 会参与计算吗？不会。栈顶往左数三格恰好停在 E7，左括号和更早的卡片原样留下。</p>
+<p>再把下一行的右括号移进来。现在要找的是左括号、E、右括号这三张卡片，它们作为一个整体才能换成 F。用规则 5 时取正中间的数 5。即使它的数值没有变化，归约前后能够参加的组合却变了。原先只能看到一个被括号包起来的完整表达式，现在得到了能参加外面乘法的因子。</p>
+<p>最后把手指停在已读为 9 的第一行。有些初学者看到数字都用完了，便把栈顶的 3 交出去。此刻还欠一次从操作数到因子的转换、一次乘法、一次外层减法。从 3 到 15 再到 8，三个数分别属于三个不同大小的范围。结束信号只表示不会再移进正常词法单元，能否接受还要看分析器有没有完成整个起点要求。</p>
+<div class="walk" id="walk-12-deep-stack">
+<h3>括号归约时，七个已读词去了哪里</h3>
+<p>顶上九格是整条输入，箭头指向还没移进的第一项。下面的卡片从左到右排成栈，每张上面写文法符号，下面写数值。注意括号归约前后箭头的位置。</p>
+<p><button id="map-12-deep-stack" class="plate" type="button" data-zoom aria-label="放大插图 · 括号归约时，七个已读词去了哪里"><img width="760" height="404" src="assets/images/12-walk-deep-stack.svg" alt="括号归约时，七个已读词去了哪里"><span><b>图 87</b>括号归约时，七个已读词去了哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="12-deep-stack"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-12-deep-stack">收起讲解</button></div><ol id="notes-12-deep-stack">
+<li><strong>先读完数字二</strong>　数字二已经归约为 T。最右三张卡片拼成内部减法，右括号还在输入一侧，此刻不能连它一起拿走。</li>
+<li><strong>归约内部减法</strong>　先从右端取二，再取减号和七。按它们原先的左右次序相减，把结果五放回 E，已读数量没有增加。</li>
+<li><strong>把右括号移进来</strong>　到这一步才能越过右括号。它独占一张卡片，没有整数值，却和左括号一起占了规则五所需的两个位置。</li>
+<li><strong>把三个符号收成一格</strong>　先取中间那张卡片的数字五交给 F，再由 F 归约成 T。两次归约期间，箭头始终停在乘号上。</li>
+<li><strong>补齐乘法的右边</strong>　移进乘号和最后一个数，把三归约成因子。输入到此结束，栈上仍有外面的减法和里面的乘法两件事。</li>
+<li><strong>乘法完成再做减法</strong>　栈顶三格归约成值为十五的项。最早留在栈底的二十三直到最后才参与减法，得到八并接受。</li>
+</ol>
+</div>
+<h3>弹栈的先后会把减法颠倒吗</h3>
+<p>在 <code>E7 - T2</code> 上实际做一次出栈。第一张拿到的是 T2，第二张是减号，第三张才是 E7。若随手把先拿到的数写在减号左侧，就算成了 2 减 7。乘法恰好交换两边也一样，单测乘法发现不了这个错误。下面用教学伪代码说明怎样保留操作数的位置，假定开始前已查明应该用规则 1。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>right = pop()
+op    = pop()
+left  = pop()
+push(E, left.value - right.value)</code></pre></div>
+<p>这段代码只示意符号和值的变化。若需要语法树，可以把最后一行的整数相减改为“建一个减法节点，依次接上左树与右树”。这样即使后面不再有原来的三张卡片，仍能沿着新节点找到两个孩子。<a href="15.html">第 15 章</a>里两个孩子各有自己的位置和来源，次序弄反就变成了另一棵树。</p>
+<p>还有一种检查方法。每张卡片除了值，再写一段它负责的输入范围。从 0 起给词法单元编号，右端不包括在内。E7、减号、T2 的范围依次为 <code>[3,4)</code>、<code>[4,5)</code>、<code>[5,6)</code>。归约后 E5 的范围是 <code>[3,6)</code>，加上左右括号再归约，F5 负责 <code>[2,7)</code>。这些区间恰好首尾相接，没有漏项，也没有一格被算到两棵并排的小树里。用<a href="09.html">第 9 章从叶子读回输入</a>的办法，可以逐行验证，展开所有栈卡片上的小树，再接上未读部分，总能读回同一句话。这和把栈上符号直接接到输入前得到一个会变化的右句型，是两种不同的检查。</p>
+<h3>归约次数能不能在动手之前算出来</h3>
+<p>只研究本章这六条表达式规则，并假设输入合法。先数四种东西。v 出现 m 次，减号出现 d 次，乘号出现 t 次，成对的圆括号有 p 对。输入的词法单元总数为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>m</mi><mo>+</mo><mi>d</mi><mo>+</mo><mi>t</mi><mo>+</mo><mn>2</mn><mi>p</mi></mrow><annotation encoding="application/x-tex">n=m+d+t+2p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6984em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mord mathnormal">p</span></span></span></span>。每一项恰好移进一次，归约次数则要按树上的规则来数。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>规则</th>
+<th style="text-align:right">归约次数</th>
+<th style="text-align:right">在 <code>23 - (7 - 2) * 3</code> 中</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6，操作数成为因子</td>
+<td style="text-align:right">m</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>5，括号整体成为因子</td>
+<td style="text-align:right">p</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>1，减法</td>
+<td style="text-align:right">d</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>3，乘法</td>
+<td style="text-align:right">t</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>2，单独的项成为表达式</td>
+<td style="text-align:right"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>4，单独的因子成为项</td>
+<td style="text-align:right"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>+</mo><mn>1</mn><mo>+</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">p+1+d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span></td>
+<td style="text-align:right">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>最不容易直接数的是最后两行。先把每对括号里面看成一个单独处理的表达式，整句外面还有一个表达式，所以有 p 加一处要启动一串 E 的展开。每一处即使包含很多减号，沿着 <code>E → E - T</code> 的左孩子一直走，最终也恰好用一次 <code>E → T</code> 收住。于是规则 2 用了 p 加一次。每次这样收住都会开始一串 T 的展开，每枚减号右边又额外开始一串 T。沿 <code>T → T * F</code> 的左孩子一直走，每串也恰好用一次 <code>T → F</code> 收住。这就解释了最后一行多出来的 d。</p>
+<p>把次数加起来，归约总数为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>+</mo><mn>3</mn><mi>p</mi><mo>+</mo><mn>2</mn><mi>d</mi><mo>+</mo><mi>t</mi><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">m+3p+2d+t+2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">3</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6984em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>。代入表里四个输入数，得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">4+3+4+1+2=14</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">14</span></span></span></span>。连同九次移进和最后一次接受，若每次只作一个决定，就有二十四次决定。表格把若干连续动作合写在一行，所以不能拿行数充当步数。</p>
+<p>对于固定的这六条规则，若已建好每次都能在常数时间内决定动作的表，每次归约又只取至多三格，分析时间便随 n 线性增长。栈只会在移进时变长，最多放 n 个文法符号，另加固定的控制信息。若每次归约都把整段源文字重新抄一份，长减法链会让同一前缀反复被抄，代价另算。只存起止位置或树节点的引用能避开这笔开销。下面换了文法，连“归约不会让栈变长”这一点也要重新审查。</p>
 </section>
 <section id="s3" data-label="12.3 句柄为什么能在栈顶找到"><h2>12.3 句柄为什么能在栈顶找到</h2>
 <p>考虑某一步最右推导的逆过程 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mi>β</mi><mi>w</mi><mo>⇒</mo><mi>α</mi><mi>A</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">\alpha\beta w\Rightarrow\alpha A w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mord mathnormal" style="margin-right:0.02691em;">βw</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mord mathnormal">A</span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span>。若已移进到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> 末尾，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span> 仍在输入中，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi></mrow><annotation encoding="application/x-tex">\beta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span> 恰是栈的后缀。关键在于不越过该位置。把这一轮右句型中从左端到句柄右边界为止的任意前缀称作<strong>可行前缀</strong>。分析器的一个目标就是使栈始终是可行前缀。</p>
 <p>还要说明归约后下一轮不会要求向左倒退去找一个更早结束的句柄。看正向推导，前一步展开某个 B 后，如果该右部里还含非终结符，那么下一步一定在其右部中的最右非终结符上进行，因为 B 右侧都已是终结符。若右部全是终结符，下一步就只能去更左边展开。把这两种关系反过来，归约得到 A 后，接下来的句柄要么包含这个 A，要么在它右边。必要时继续移进，就能再次让句柄结束在栈顶。这也解释了为什么可用一个栈完成整条逆推导。如何自动辨认边界，留给第 13 章。</p>
 <p>若 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">A\to\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>，句柄长度为零，归约时弹出零项，直接压入 A。输入没有前进，栈反而增长。它只能在文法和状态确实允许时执行，不能把“空串总是一个后缀”当作无条件归约的理由。</p>
+<h3>两个空串挤在同一个空隙里</h3>
+<p>把上面的六条规则暂时放到一边。只用下面三条，输入只有 a、b 两个终结符。先在纸上把它们隔开，在中间留出足够写两张卡片的地方。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>S → a A B b
+A → ε
+B → ε</code></pre></div>
+<p>若只问“生成了哪个句子”，答案一眼就能看出是 <code>ab</code>。A 和 B 都不添字符。若问“移进 a 以后，先在栈上补出哪一个名字”，就得看最右推导究竟会怎样写。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>S ⇒ a A B b ⇒ a A b ⇒ a b</code></pre></div>
+<p>第二步先把 B 换成空串，第三步才把 A 换成空串。倒着恢复时，先撤销第三步，给 a 后面补 A。此刻得到 <code>a A b</code>，再撤销第二步，给 A 后面补 B。因此同一个输入空隙可以先后容纳两个句柄，两次归约的父节点不同，左边已经完成的结构也不同。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>这一步做完以后</th>
+<th>栈上的文法符号</th>
+<th>未读输入</th>
+<th style="text-align:right">已移进几项</th>
+<th style="text-align:right">栈高</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>开始</td>
+<td>空</td>
+<td><code>ab$</code></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>移进 a</td>
+<td><code>a</code></td>
+<td><code>b$</code></td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>按 A 的规则弹零格，压一格</td>
+<td><code>a A</code></td>
+<td><code>b$</code></td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>按 B 的规则弹零格，压一格</td>
+<td><code>a A B</code></td>
+<td><code>b$</code></td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>移进 b</td>
+<td><code>a A B b</code></td>
+<td><code>$</code></td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>按 S 的规则弹四格，压一格</td>
+<td><code>S</code></td>
+<td><code>$</code></td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>b 连着出现在三行的输入开头。若实现时把每轮循环都写成“先向扫描器再要一个词”，第一次空归约以后就会错过 b。应把眼下这个尚未移进的词保留好。只有移进才让它离开未读区，做归约还要用它来判断下一步。</p>
+<p>用上一节的区间核对。a 占 <code>[0,1)</code>，b 占 <code>[1,2)</code>。A 和 B 各占 <code>[1,1)</code>，两端相同，长度都是零。按次序把四个孩子接在一起，边界经过 0、1、1、1、2。重复出现的 1 正好表示这两处结构都已确认，输入却没跨过任何新字符。若把两张空卡片当成多余的东西扔掉，最后一步需要的四个孩子就只剩两个。</p>
+<h3>同一个 b 为什么先后要求三种动作</h3>
+<p>拿一个简单的状态名代表“已经照这条规则走到了哪里”。起点叫 q0，移进 a 后叫 q1，看见 A 已归约完成叫 q2，看见 B 也已归约完成叫 q3，移进 b 后叫 q4，从起点认完整个 S 到 q5。这些编号只供这个例子使用。先把判断依据写成表，再解释怎样恢复到正确的那一行。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>当前状态</th>
+<th>此刻看见</th>
+<th>动作</th>
+<th>动作结束时所处状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>q0</td>
+<td>a</td>
+<td>移进</td>
+<td>q1</td>
+</tr>
+<tr>
+<td>q1</td>
+<td>b</td>
+<td>把空右部归约成 A</td>
+<td>q2</td>
+</tr>
+<tr>
+<td>q2</td>
+<td>b</td>
+<td>把空右部归约成 B</td>
+<td>q3</td>
+</tr>
+<tr>
+<td>q3</td>
+<td>b</td>
+<td>移进</td>
+<td>q4</td>
+</tr>
+<tr>
+<td>q4</td>
+<td>结束</td>
+<td>归约成 S</td>
+<td>q5</td>
+</tr>
+<tr>
+<td>q5</td>
+<td>结束</td>
+<td>接受</td>
+<td>停止</td>
+</tr>
+</tbody>
+</table></div>
+<p>在 q1 那一行，A 是紧跟在 a 后面必须完成的部分。它只有一条空规则，完成它并不需要 b。把这条规则执行完，就已经走到了 q2。此刻留给 B 的问题和刚才留给 A 的问题形状一样，但要接回的位置不同。轮到 q3，才真的需要 b 本身。由此可见，光按“看见 b”写一条处理语句还不够，需要的表格要由<strong>状态和下一项</strong>共同定位。</p>
+<p>试把每一步到达的状态附在对应的符号后面，最左边额外留起点。移进 b 之后，纸上会出现</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>q0   a q1   A q2   B q3   b q4</code></pre></div>
+<p>S 的产生式右部有四个文法符号，就把最后四对“符号和到达的状态”拿走，桌上只留下 q0。从 q0 得知完成 S 应该到 q5，于是放上 <code>S q5</code>。若只按四个单独的记号去数，就会误把 A 后面的 q2 当成应当接回去的起点。更早做空归约时，右部长度为零，不弹出任何一对，直接在当时的状态上查新左部应到哪里。<a href="13.html">第 13 章</a>把按终结符决定动作的表叫 ACTION，归约后按非终结符查去处的表叫 GOTO。</p>
+<div class="walk" id="walk-12-deep-empty">
+<h3>不移动输入，怎样在栈上补出 A 和 B</h3>
+<p>输入只有小写的 a 和 b。箭头指向待移进的词或结束标记，下面每张卡片保存一个符号和到达的状态。两次空归约时，分别检查这支箭头和新增的卡片。</p>
+<p><button id="map-12-deep-empty" class="plate" type="button" data-zoom aria-label="放大插图 · 不移动输入，怎样在栈上补出 A 和 B"><img width="760" height="404" src="assets/images/12-walk-deep-empty.svg" alt="不移动输入，怎样在栈上补出 A 和 B"><span><b>图 88</b>不移动输入，怎样在栈上补出 A 和 B<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="12-deep-empty"><i data-i="play" aria-hidden="true"></i>一步步看<span>6 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-12-deep-empty">收起讲解</button></div><ol id="notes-12-deep-empty">
+<li><strong>留出起点</strong>　起点 q0 没有对应的文法符号。先把它单独留在最左边，之后每增加一个符号才附上一个新状态。</li>
+<li><strong>移进小写 a</strong>　取走第一项，指针移到 b。当前尚未得到完整的右部，a 和 b 之间还有两个要完成的结构。</li>
+<li><strong>先补 A</strong>　A 的右部是空串，弹零对就从 q1 查到 q2，把 A 和 q2 放上去。b 留在原处，还没有移进。</li>
+<li><strong>再补 B</strong>　这一回栈顶状态已经变成 q2，轮到把 B 及其到达状态压入。输入没有变化，栈上已有三个符号。</li>
+<li><strong>现在才能移进 b</strong>　两张空归约产生的卡片都已就位。移进 b 之后，四张符号卡按顺序恰好拼成 S 的整个右部。</li>
+<li><strong>从起点接回 S</strong>　拿走四对符号和状态，仍留下最左边的起点。查出从 q0 沿 S 到 q5，压好这一对，看到结束就接受。</li>
+</ol>
+</div>
+<h3>按右部长度核对栈高</h3>
+<p>把栈高也算一次，可以顺手查出有没有把结束标记当作正常字符吃掉。一次归约若右部有 k 格，先弹出 k 格，再压入一格，净变化就是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">1-k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span>。从空栈开始，若一共移进 n 项，进行了 r 次归约，第 j 次归约的右部长度记为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">k_j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9805em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>。当最后恰好只剩一个开始符号时，应有</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>n</mi><mo>+</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>r</mi></munderover><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>k</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mn>1.</mn></mrow><annotation encoding="application/x-tex">n+\sum_{j=1}^{r}(1-k_j)=1.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:3.0652em;vertical-align:-1.4138em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6514em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.02778em;">r</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.4138em;"><span></span></span></span></span></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05724em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.</span></span></span></span></span></div>
+<p>大写的求和符号把每次归约造成的增减逐一相加。刚才的三个右部长度依次为 0、0、4。代入得到 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>−</mo><mn>3</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2+1+1-3=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>。若把两个零错误地记成一，就会得到负的栈高，足以提醒我们记录有误。等式成立却不能保证每一步都对。若把 A 与 B 的次序写反，弹压的格数仍然一样，所以还要逐格检查符号是否符合规则。</p>
+<h3>可行前缀也会排除一个拼写正确的开头</h3>
+<p>试试错的走法。移进 a 以后紧跟着移进 b，栈成了 <code>ab</code>。两项拼写都对，甚至正好等于整个句子。可是第一次必须恢复的空串在 a 和 b 中间，栈顶已经在 b 后面。若现在压 A，栈会变成 <code>abA</code>，文法没有办法把 A 挪回那个空隙。只靠栈顶操作，已经错过了机会。</p>
+<p>这个小文法的最右推导只有上面三步，可以逐一列出每个句柄结束时左侧最多能留下什么。在 <code>ab</code> 中，句柄是 a 后面的空串，最远只能到 <code>a</code>。在 <code>aAb</code> 中，句柄是 A 后面的空串，最远只能到 <code>aA</code>。在 <code>aABb</code> 中，句柄是整个右部，可以一直到末尾。把这三段允许到达的范围各自取所有前缀，得到空串、<code>a</code>、<code>aA</code>、<code>aAB</code>、<code>aABb</code>。其中确实没有 <code>ab</code>。若另加一个新起点来负责接受，还会允许归约后的 S，不改变这项判断。</p>
+<p>最后问一个实现问题。输入一直停在同一项，能否据此判定分析器陷入死循环？这个例子中的两次空归约都有明确去处，尚未完成的部分从两个减少到一个，再减少到零。若在任意状态看见空规则就随便套用，自然没有这样的保证。譬如把 <code>A → A</code> 也作为一条随时可用的归约，面对栈顶 A 可以无限次把它弹掉再压回。前一节的时间估算依靠那六条规则的具体结构。要换文法或加上新的语义动作，先检查有没有不消耗输入却能反复回到原状的选择。</p>
 </section>
 <section id="s4" data-label="12.4 两种冲突出在哪里"><h2>12.4 两种冲突出在哪里</h2>
 <p>若同一格动作既要求把下一项移进，又要求立刻归约，就有移进／归约冲突。取二义文法 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>→</mo><mi>E</mi><mo>−</mo><mi>E</mi><mo>∣</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">E\to E-E\mid v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span></span></span></span>。栈为 <code>E - E</code>、输入还剩 <code>-v$</code> 时，先归约得到左结合，先移进并让右侧长成一棵树得到右结合。可以改文法，也可以在分析器生成工具中明确规定相同优先级下按左结合先归约。这个约定提供了额外知识，原有文法本身仍允许两棵树。</p>
@@ -218,26 +616,170 @@
 <div class="walk" id="walk-12-4">
 <h3>同一处冲突能算出两个数</h3>
 <p>这里故意改用允许二义的减法文法。把三个 v 的值依次换成 9、5、2，遇到第二个减号时暂停。先归约和先移进分别会留下哪两棵树？</p>
-<p><button id="map-12-4" class="plate" type="button" data-zoom aria-label="放大插图 · 同一处冲突能算出两个数"><img width="760" height="404" src="assets/images/12-walk-4.svg" alt="同一处冲突能算出两个数"><span><b>图 87</b>同一处冲突能算出两个数<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-12-4" class="plate" type="button" data-zoom aria-label="放大插图 · 同一处冲突能算出两个数"><img width="760" height="404" src="assets/images/12-walk-4.svg" alt="同一处冲突能算出两个数"><span><b>图 89</b>同一处冲突能算出两个数<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="12-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-12-4">收起讲解</button></div><ol id="notes-12-4">
 <li><strong>停在第二个减号前</strong>　栈上已有 E、减号和 E，下一项也是减号。只用这条二义的减法规则，还不能排除任意一种动作。</li>
 <li><strong>左边先归约</strong>　先把已经完成的减法缩成一个 E。接下来减去最后的 2 时，左边拿到的就是这个整体。</li>
 <li><strong>右边先移进</strong>　换一种走法，先取走第二个减号和最后一个操作数，先把右边的减法缩回 E，得到的数是 3。</li>
 <li><strong>比较两个根</strong>　同样三个叶子，第一棵用 4 减 2，第二棵用 9 减 3。若要求减法左结合，就选先归约的做法。</li>
 </ol>
-</div></section>
+</div>
+<h3>同一格里有两个建议，句子就一定有两棵树吗</h3>
+<p>前面的两个冲突例子都能交出两棵树。现在看一个只有三个句子的文法。小写 a、b、p、v 都是终结符。这次 v 只是一个字母，不带数值。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>S → A a | B b | p A b
+A → v
+B → v</code></pre></div>
+<p>请先独立枚举所有句子。第一支只能交出 <code>va</code>，第二支只能交出 <code>vb</code>，第三支只能交出 <code>pvb</code>。三支的结果互不相同，A 和 B 各只有一条规则。于是每个句子恰有一棵树。这个结论完全不用借助任何程序。</p>
+<p>现在尝试替分析器做一张过于简略的表。看到栈顶 v，可以把它归约成 A，也可以归约成 B。照<a href="11.html">第 11 章</a>学到的方法，找一下文法里可能紧跟在这两个名字后面的终结符。第一支给 A 一个 a，第三支又给 A 一个 b，第二支给 B 一个 b。因此</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">FOLLOW</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">}</mo><mo separator="true">,</mo><mspace width="2em"/><mi mathvariant="normal">FOLLOW</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>b</mi><mo stretchy="false">}</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\operatorname{FOLLOW}(A)=\{a,b\},\qquad
+\operatorname{FOLLOW}(B)=\{b\}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm" style="margin-right:0.01389em;">FOLLOW</span></span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">}</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mord mathrm" style="margin-right:0.01389em;">FOLLOW</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">b</span><span class="mclose">}</span><span class="mord">.</span></span></span></span></span></div>
+<p>想法是“只要下一项在候选左部的 FOLLOW 集合里，就建议用这条归约”。对 <code>va</code>，先移进 v，看见 a，只有 A 被推荐，确实正确。对 <code>vb</code>，同样先移进 v，眼前变成 b，这次 A、B 两条归约都有人推荐。把栈上和输入里尚未确认的字母接起来试。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>已移进的内容</th>
+<th>下一项</th>
+<th>把最后一枚 v 当作 A</th>
+<th>把最后一枚 v 当作 B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>v</code></td>
+<td>a</td>
+<td><code>A a</code> 能归到 S</td>
+<td><code>B a</code> 找不到规则</td>
+</tr>
+<tr>
+<td><code>v</code></td>
+<td>b</td>
+<td><code>A b</code> 缺少开头的 p</td>
+<td><code>B b</code> 能归到 S</td>
+</tr>
+<tr>
+<td><code>p v</code></td>
+<td>b</td>
+<td><code>p A b</code> 能归到 S</td>
+<td><code>p B b</code> 找不到规则</td>
+</tr>
+</tbody>
+</table></div>
+<p>第二行和第三行只差一枚早已移进的 p。全局 FOLLOW 能告诉我们有些场合 A 后面允许 b，却没记下这个 b 是在前面有 p 的那条路上才出现的。把第三行的许可借给第二行，就凭空多出一项建议。若分析器能把到达 v 的不同来路和各自允许的后继一起保留，第二行就只会选 B，第三行只会选 A。</p>
+<p>这件事和判断一个句子有两棵树的证据强度不同。冲突发生在决定动作的某个格子里。要证明二义，得让两个选择各自继续走到接受，且得出不同的树。譬如把 <code>vb</code> 的 v 归成 A 以后，连 S 都到不了，这条失败的路不能算作第二棵成功的树。后面比较几种 LR 方法时，可以一直带着这一问，表里多出来的建议到底从哪里来的？</p>
+<div class="walk" id="walk-12-deep-follow">
+<h3>同样看见 b，开头的 p 能改变决定吗</h3>
+<p>两条输入都以 v 和 b 收尾。图里的分隔线标出栈和未读部分。把 v 归约成 A、B 分别试一次，再去对照起点 S 允许的三种形状。</p>
+<p><button id="map-12-deep-follow" class="plate" type="button" data-zoom aria-label="放大插图 · 同样看见 b，开头的 p 能改变决定吗"><img width="760" height="404" src="assets/images/12-walk-deep-follow.svg" alt="同样看见 b，开头的 p 能改变决定吗"><span><b>图 90</b>同样看见 b，开头的 p 能改变决定吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="12-deep-follow"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-12-deep-follow">收起讲解</button></div><ol id="notes-12-deep-follow">
+<li><strong>看两条不同的开头</strong>　两次都已移进 v，眼下看见的都是 b。右边比左边多读过一个 p，先让它留在栈底。</li>
+<li><strong>照全局后继试选</strong>　带 p 的分支允许 A 后面接 b，另一条规则允许 B 后面接 b。光看后继还不能区分场合。</li>
+<li><strong>检查没有 p 的一边</strong>　把 v 换成 A 后，若想接 b 就还缺开头的 p。换成 B，接上 b 后恰好满足一条完整的规则。</li>
+<li><strong>检查已经有 p 的一边</strong>　换成右边的历史，p 就在栈底。它使前一种方案正好完整，反倒没有任何规则允许 p 后面接 B 和 b。</li>
+<li><strong>核对两份结果</strong>　两边分别只有一条路能得到 S。要查出多余建议的来源，得同时查看前面的 p 和后面那个 b。</li>
+</ol>
+</div>
+<h3>没有动作，还要查输入从哪里开始变坏</h3>
+<p>拿回第 12.2 节那条式子，只删掉右括号。令 <code>23 - (7 - 2 * 3</code> 后面直接结束。读到乘号时，分析器有理由继续走，括号里的减法完全可以等里面的乘法先做完。把乘积 6 收进 T，再做内部的减法，栈上会留下 <code>E23 - ( E1</code>。现在既没等来右括号，也没法把那枚左括号扔掉。没有完成整个表达式所需的动作。</p>
+<p>若只在发现失败的地方补上一枚右括号，内部就等于 1，外层得到 22。若实际漏掉的括号在 2 后面，应该先算 7 减 2，外层答案是 8。这两种候选只需插入一项。仅从“少一枚右括号”还无法知道使用者想要哪个程序。错误出现的位置、分析器确认走不下去的位置、建议放置修补的位置可能互不相同。<a href="14.html">第 14 章</a>会继续用这些区别衡量恢复方案。</p>
+<h3>在 Clang 中分开观察分词、诊断与数值</h3>
+<p>把上面的错误输入放进一行完整的 C 函数，先要求前端只做检查。这里用一对单引号把源程序交给终端中的 <code>printf</code>，最后的短横线让 Clang 从标准输入读入。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;int f(void) { return 23 - (7 - 2 * 3; }\n&#x27;</span> | clang -std=c11 -x c -fsyntax-only -</code></pre></div>
+<p>用 Clang 18.1.8 运行，第一行第 37 列，也就是分号所在的位置，给出 <code>expected ')'</code>。同时第 27 列的左括号处给出 <code>to match this '('</code> 的提示。分号本身是合法标点，读到这里才发现当前还欠着一枚右括号。前端还能把读者带回打开这层结构的位置。若分析器只存一个“层数还有一”的数字，就丢掉了后面那条提示所需要的位置。</p>
+<p>把两个可行的补法各写成一个函数，存为 <code>close.c</code>。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">early</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> { <span class="hljs-keyword">return</span> <span class="hljs-number">23</span> - (<span class="hljs-number">7</span> - <span class="hljs-number">2</span>) * <span class="hljs-number">3</span>; }
+<span class="hljs-type">int</span> <span class="hljs-title function_">late</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span>  { <span class="hljs-keyword">return</span> <span class="hljs-number">23</span> - (<span class="hljs-number">7</span> - <span class="hljs-number">2</span> * <span class="hljs-number">3</span>); }</code></pre></div>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>clang -std=c11 -Xclang -dump-tokens -fsyntax-only close.c
+clang -std=c11 -O2 -S -emit-llvm close.c -o -</code></pre></div>
+<p>先在第一份输出中找 <code>return</code> 到分号之间的词。把两行中最有区别的四项摘出来。再看第二份输出的返回指令。仍用同一版 Clang，在 arm64 macOS 目标上得到下表，数字前的种类名 <code>numeric_constant</code> 已略去。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>函数</th>
+<th>从数字 2 起的四项</th>
+<th>优化后返回指令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>early</td>
+<td><code>2</code>、<code>r_paren</code>、<code>star</code>、<code>3</code></td>
+<td><code>ret i32 8</code></td>
+</tr>
+<tr>
+<td>late</td>
+<td><code>2</code>、<code>star</code>、<code>3</code>、<code>r_paren</code></td>
+<td><code>ret i32 22</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>r_paren</code> 表示右圆括号，<code>star</code> 表示星号。再往前找，开头的 23 确实作为一个数出现。两个函数的整数全是常量，因此在这里可以把结果算到只剩一条返回指令。这些输出能核对我们手算时使用的词、出错位置和结果。它们没有列出分析过程中的移进和归约，不能据此宣称 Clang 执行了本章的这张教学表。</p>
+</section>
 <section id="s5" data-label="练习"><h2>练习</h2>
 <ol>
-<li><strong>基础。</strong> 在 12.2 表里一共消费几个输入项，发生几次归约？为什么两数不同？</li>
-<li><strong>手算。</strong> 用同一文法分析 <code>v-v-v</code>，给出归约编号并判断结合方向。</li>
-<li><strong>迁移。</strong> 对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mi>a</mi><mi>A</mi><mi>b</mi><mo separator="true">,</mo><mtext> </mtext><mi>A</mi><mo>→</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">S\to aAb,\ A\to\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal">A</span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>，从空栈处理 <code>ab</code>。在什么时刻执行零长度归约？如果过早移进 b 会怎样？</li>
+<li>
+<p><strong>基础。</strong> 在 12.2 表里一共消费几个输入项，发生几次归约？为什么两数不同？</p>
+</li>
+<li>
+<p><strong>手算。</strong> 用同一文法分析 <code>v-v-v</code>，给出归约编号并判断结合方向。</p>
+</li>
+<li>
+<p><strong>迁移。</strong> 对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mi>a</mi><mi>A</mi><mi>b</mi><mo separator="true">,</mo><mtext> </mtext><mi>A</mi><mo>→</mo><mi>ϵ</mi></mrow><annotation encoding="application/x-tex">S\to aAb,\ A\to\epsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal">A</span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ϵ</span></span></span></span>，从空栈处理 <code>ab</code>。在什么时刻执行零长度归约？如果过早移进 b 会怎样？</p>
+</li>
+<li>
+<p><strong>辨认。</strong> 文法为 <code>S → A B</code>、<code>A → x</code>、<code>B → x</code>。把 <code>xx</code> 的首项移进后，若再移进第二个 x 才打算归约，栈顶还能找到第一次应归约的句柄吗？给出正确动作次序。</p>
+</li>
+<li>
+<p><strong>跟踪。</strong> 用第 12.1 节的规则分析 <code>4 * (9 - 6)</code>，按时间顺序只记归约编号。再用次数公式核对，并说明右括号移进时，栈上哪几项已带有整数？</p>
+</li>
+<li>
+<p><strong>区间。</strong> 在第 12.2 节九项输入中，写出乘法归约前的三个孩子各自覆盖的区间，给出归约后 T 和最终 E 的区间。若实现直接沿用左孩子的区间，哪一处检查会失败？</p>
+</li>
+<li>
+<p><strong>空串。</strong> 对 <code>S → a A B b</code>、<code>A → ε</code>、<code>B → ε</code>，起点状态为 q0。刚把 B 压上去时，符号数、状态数、已移进项数各是多少？若下一项是 b，完成 S 后还剩几个状态？</p>
+</li>
+<li>
+<p><strong>变式。</strong> 保留上一题的 S，把另两条改成 <code>A → x</code> 或空串、<code>B → y</code> 或空串。分别处理 <code>ayb</code> 和 <code>axb</code>。空归约各发生在第几项之后，眼前的词是什么？</p>
+</li>
+<li>
+<p><strong>判断。</strong> 第 12.4 节只有三个句子的文法再给 S 添一支 <code>p B b</code>。哪些输入现在确有两棵分析树？写出两条最右推导。原来针对 <code>vb</code> 的冲突能否用同样办法证明二义？</p>
+</li>
+<li>
+<p><strong>比较。</strong> 用本章六条规则处理 <code>v*v*v*v</code> 和 <code>v*(v*(v*v))</code>。只数栈上的文法符号，找出各自最高时的栈形，再算归约次数。两个结果能否由操作数个数单独决定？</p>
+</li>
 </ol>
 <details>
 <summary>展开解答</summary>
 <ol>
-<li>五个输入项各移进一次，归约八次。一个 v 可以经 F、T、E 连续归约，归约不额外读取字符。结束标记用来判断接受。</li>
-<li>第一个 v 依次用 6、4、2。移进减号和第二个 v 后用 6、4。向前看又是减号，此时用 1 先归约出 E。再移进减号及最后一个 v，用 6、4、1。结果是 <code>(v-v)-v</code>。</li>
-<li>移进 a，看到 b 时先零长度归约，栈从 a 变成 aA，再移进 b，按 S 的规则归约。如果先移进 b，栈会是 ab，只能在 b 后面补空串，无法把 A 插回所需位置。</li>
+<li>
+<p>五个输入项各移进一次，归约八次。一个 v 可以经 F、T、E 连续归约，归约不额外读取字符。结束标记用来判断接受。</p>
+</li>
+<li>
+<p>第一个 v 依次用 6、4、2。移进减号和第二个 v 后用 6、4。向前看又是减号，此时用 1 先归约出 E。再移进减号及最后一个 v，用 6、4、1。结果是 <code>(v-v)-v</code>。</p>
+</li>
+<li>
+<p>移进 a，看到 b 时先零长度归约，栈从 a 变成 aA，再移进 b，按 S 的规则归约。如果先移进 b，栈会是 ab，只能在 b 后面补空串，无法把 A 插回所需位置。</p>
+</li>
+<li>
+<p>最右推导的最后一步是 <code>A x ⇒ x x</code>。第一次应归约的句柄在第一项上。两项全移进时它在栈顶下面，单格归约只能碰第二项。正确走法是移进首个 x，归约成 A，再移进第二个 x，归约成 B。此刻从左到右是 <code>A B</code>，再弹两格压 S，看到结束标记就能接受。</p>
+</li>
+<li>
+<p>第一个数用 6、4，乘号前停在 T。括号里第一个数用 6、4、2，第二个数用 6、4，再用 1 得到 E3。移进右括号时栈为 <code>T4 * ( E3 )</code>，数值在 T 与 E 上。接着按 5 得 F3，按 3 得 T12，按 2 得 E12。总序列为 <code>6 4 6 4 2 6 4 1 5 3 2</code>。三次出现 v，一对括号，一减一乘，公式给 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">3+3+2+1+2=11</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">11</span></span></span></span>，相符。</p>
+</li>
+<li>
+<p>乘法的左 T 包括整段 <code>(7 - 2)</code>，是 <code>[2,7)</code>。星号是 <code>[7,8)</code>，右因子 3 是 <code>[8,9)</code>。合起来应为 <code>[2,9)</code>。外边的 E23 和减号各占开头一格，最终 E 得 <code>[0,9)</code>。若乘法只沿用左孩子的范围，已读九项时栈上各区间的并仍只到边界 7，最后两项无法从卡片的范围中找回。</p>
+</li>
+<li>
+<p>纸上依次为 <code>q0 a q1 A q2 B q3</code>。符号有三个，状态有四个，真正移进的只有 a。再把 b 和 q4 压上去，先有五个状态。按 S 归约弹四对，回到 q0，再压 S 和 q5。留下两个状态，最初额外的一个状态始终还在。</p>
+</li>
+<li>
+<p><code>ayb</code> 移进第一项 a 就看见 y。A 若取 x 便无法匹配，因此在已读一项时归约空串为 A。再移进 y 归约成 B，最后移进 b，收成 S。<code>axb</code> 在 a 后面先看见 x，移进并归成 A。此时已读两项，眼前是 b，B 才用空串。两次都在同一条 S 规则内工作，零长度句柄所在的输入边界却随输入而变。</p>
+</li>
+<li>
+<p><code>pvb</code> 现在既可由 <code>S ⇒ p A b ⇒ p v b</code> 得到，又可由 <code>S ⇒ p B b ⇒ p v b</code> 得到。第二步都只剩一个非终结符可展开，符合最右约定，两棵树的中间孩子不同。<code>va</code> 和 <code>vb</code> 的根仍各有唯一选择。尤其 <code>vb</code> 开头没有 p，新增的分支无法用于它。不能因另一个句子有二义就推断这个句子也有。</p>
+</li>
+<li>
+<p>平铺的乘法每拿到一个新的右因子就能归约，最高是 <code>T * v</code> 或 <code>T * F</code> 三格，四个操作数和三个乘号一共要 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">4+3+2=9</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9</span></span></span></span> 次归约。嵌套的版本在最后一个 v 进栈时是 <code>T * ( T * ( T * v</code>，共九格。最内层乘法完成后栈高降到七，即使再移进右括号也只到八。随后每收完一层，栈会继续缩短。多了两对括号，归约次数变为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mo>+</mo><mn>3</mn><mo>×</mo><mn>2</mn><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">9+3\times2=15</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15</span></span></span></span>。相同的四个操作数既不能确定最高栈高，也不能确定归约次数。</p>
+</li>
 </ol>
 </details>
 <p><strong>来源</strong>　<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/compiler-loong/origin/compiler-loong-ch4.md">龙书第 4 章，4.5–4.6 节</a>给出句柄和可行前缀的定义。<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/TigerBook-Chinese/01-%E7%BC%96%E8%AF%91%E5%9F%BA%E7%A1%80/%E7%AC%AC3%E7%AB%A0-%E8%AF%AD%E6%B3%95%E5%88%86%E6%9E%90.md">虎书第 3 章</a>说明移进、归约、冲突和优先级选择。</p>

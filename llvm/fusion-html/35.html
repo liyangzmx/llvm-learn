@@ -104,7 +104,7 @@
 <div class="walk" id="walk-35-1">
 <h3>让一个值号沿着三次运算传下去</h3>
 <p>先给 a、b、常量 1 分配编号，再代入整数 2 和 3。方框上半写值号，下半写这次运行的数。留意第 4 行出现的新值和 b 一样大，它们能共用编号吗？</p>
-<p><button id="map-35-1" class="plate" type="button" data-zoom aria-label="放大插图 · 让一个值号沿着三次运算传下去"><img width="760" height="404" src="assets/images/35-walk-1.svg" alt="让一个值号沿着三次运算传下去"><span><b>图 165</b>让一个值号沿着三次运算传下去<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-35-1" class="plate" type="button" data-zoom aria-label="放大插图 · 让一个值号沿着三次运算传下去"><img width="760" height="404" src="assets/images/35-walk-1.svg" alt="让一个值号沿着三次运算传下去"><span><b>图 174</b>让一个值号沿着三次运算传下去<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="35-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-1">收起讲解</button></div><ol id="notes-35-1">
 <li><strong>登记三个来源</strong>　值号只用来标识计算结果。把输入 a 和 b 分开登记，常量一另外领到三号，编号和数值从这里就不同。</li>
 <li><strong>第一次做加法</strong>　读到 a 和 b 的编号一和二，建立一条加法记录，结果领到四号。在本次运行中，四号对应的是五。</li>
@@ -153,7 +153,7 @@ z = (a + b) + y;</code></pre></div>
 </tbody>
 </table></div>
 <p>图中暂用相同名字 t 保存两条来路的结果。若采用 SSA，则应在 D 用 φ 读取各自的版本。试着分别沿真、假两条路线计算次数。</p>
-<p><button id="fig-50" class="plate" type="button" data-zoom aria-label="放大插图 · 改写之前真路径在 B 与 D 计算两次 a 加 b。改写后 B、C 分别准备临时值 t，D 只读取 t，两条路各算一次。"><img width="880" height="540" src="assets/images/35-pre.svg" alt="改写之前真路径在 B 与 D 计算两次 a 加 b。改写后 B、C 分别准备临时值 t，D 只读取 t，两条路各算一次。"><span><b>图 166</b>两条路都算过，汇合后就能直接复用<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-50" class="plate" type="button" data-zoom aria-label="放大插图 · 改写之前真路径在 B 与 D 计算两次 a 加 b。改写后 B、C 分别准备临时值 t，D 只读取 t，两条路各算一次。"><img width="880" height="540" src="assets/images/35-pre.svg" alt="改写之前真路径在 B 与 D 计算两次 a 加 b。改写后 B、C 分别准备临时值 t，D 只读取 t，两条路各算一次。"><span><b>图 175</b>两条路都算过，汇合后就能直接复用<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>也可以在分支前统一求值，这里的算术允许这样做。但若两条路都很长，早早定义的 u 可能占用寄存器很久。若假路另有早退路径，则在错误位置补算还会给早退增添工作。</p>
 <p><strong>懒惰代码移动</strong>要同时处理这些要求。先从使用向后计算「预期执行」的表达式，即每条后续路径都会在改写操作数前计算它。对有限无环区域，可以写成</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mi>N</mi><mi>T</mi><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><munder><mo>⋂</mo><mrow><mi>S</mi><mo>∈</mo><mi>s</mi><mi>u</mi><mi>c</mi><mi>c</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></munder><mi>A</mi><mi>N</mi><mi>T</mi><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>S</mi><mo stretchy="false">]</mo><mo separator="true">,</mo><mspace width="1em"/><mi>A</mi><mi>N</mi><mi>T</mi><mi>I</mi><mi>N</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><mi>A</mi><mi>N</mi><mi>T</mi><mi>L</mi><mi>O</mi><mi>C</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>∪</mo><mo stretchy="false">(</mo><mi>A</mi><mi>N</mi><mi>T</mi><mi>O</mi><mi>U</mi><mi>T</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo>∖</mo><mi>K</mi><mi>I</mi><mi>L</mi><mi>L</mi><mo stretchy="false">[</mo><mi>B</mi><mo stretchy="false">]</mo><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">ANTOUT[B]=\bigcap_{S\in succ(B)} ANTIN[S],
@@ -247,7 +247,7 @@ l0,-144c-2,-159.3,-10,-310.7,-24,-454c-53.3,-528,-210,-949.7,
 <div class="walk" id="walk-35-3">
 <h3>块 C 不用这个和，为何还要补算</h3>
 <p>跟着加法请求从 A 出发。让 B 立即用和来求平方，C 只给 y 写零，最后 D 两条路都用这个和。留意 C 自己可以推迟的请求为什么不能越过 D 的入口。</p>
-<p><button id="map-35-3" class="plate" type="button" data-zoom aria-label="放大插图 · 块 C 不用这个和，为何还要补算"><img width="760" height="404" src="assets/images/35-walk-3.svg" alt="块 C 不用这个和，为何还要补算"><span><b>图 167</b>块 C 不用这个和，为何还要补算<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-35-3" class="plate" type="button" data-zoom aria-label="放大插图 · 块 C 不用这个和，为何还要补算"><img width="760" height="404" src="assets/images/35-walk-3.svg" alt="块 C 不用这个和，为何还要补算"><span><b>图 176</b>块 C 不用这个和，为何还要补算<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="35-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-35-3">收起讲解</button></div><ol id="notes-35-3">
 <li><strong>把请求放在 A</strong>　两条路迟早都要计算 a 加 b，A 可以发出请求。它自己只做判断，尚未读取这个和，允许继续往后推。</li>
 <li><strong>真路在 B 停下</strong>　B 准备计算平方，必须先得到加法的结果。因此这份请求不能再推迟到 B 之后，出口写零。</li>

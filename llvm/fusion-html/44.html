@@ -101,7 +101,7 @@
 <div class="walk" id="walk-44-1">
 <h3>倒着读三条指令，找出入口要带的值</h3>
 <p>从最下面的出口开始往上推。每越过一条指令，先拿掉它刚产生的名字，再补回它要读取的名字。右边一列写的都是两条指令之间的需要。</p>
-<p><button id="map-44-1" class="plate" type="button" data-zoom aria-label="放大插图 · 倒着读三条指令，找出入口要带的值"><img width="760" height="404" src="assets/images/44-walk-1.svg" alt="倒着读三条指令，找出入口要带的值"><span><b>图 195</b>倒着读三条指令，找出入口要带的值<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-44-1" class="plate" type="button" data-zoom aria-label="放大插图 · 倒着读三条指令，找出入口要带的值"><img width="760" height="404" src="assets/images/44-walk-1.svg" alt="倒着读三条指令，找出入口要带的值"><span><b>图 204</b>倒着读三条指令，找出入口要带的值<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="44-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-44-1">收起讲解</button></div><ol id="notes-44-1">
 <li><strong>先看后面的要求</strong>　下一块要带走和与新地址，不能把这里当作所有名字都用完了。先把 t 和 q 放在出口。</li>
 <li><strong>退过地址更新</strong>　要得到 q，执行这条指令前得有 p。t 在这一条里既不产生也不消耗，继续留在清单里。</li>
@@ -157,7 +157,7 @@
 </tbody>
 </table></div>
 <p>试着把右图中 p 的每条边指回左边某一行。p 与 t 的冲突出现在复制以后，此时 s 和 v 已经退场。</p>
-<p><button id="fig-62" class="plate" type="button" data-zoom aria-label="放大插图 · 四个程序位置的活跃值和对应的六点冲突图"><img width="880" height="482" src="assets/images/44-interference.svg" alt="四个程序位置的活跃值和对应的六点冲突图"><span><b>图 196</b>逆扫定义得到冲突边<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-62" class="plate" type="button" data-zoom aria-label="放大插图 · 四个程序位置的活跃值和对应的六点冲突图"><img width="880" height="482" src="assets/images/44-interference.svg" alt="四个程序位置的活跃值和对应的六点冲突图"><span><b>图 205</b>逆扫定义得到冲突边<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>从上往下核对实物。R0 加 R1 的结果覆盖 R0。复制两端本来就在 R0，机器可以不动。最后 R2 增加 4，交给下一块的是 R0 与 R2。三只寄存器已经够用。p 有四个邻居不等于 p 在某一瞬间必须同时跟四个别的值共存，因为邻居可能出现在不同时段。</p>
 <h3>对着 LLVM 的两份输出找寄存器</h3>
 <p>刚才的 R0、R1、R2 是我们自己选的。真正的编译器给同一个 C 循环选了什么？翻到 LLVM 18.1.8 输出的<a href="examples/aarch64/sum.before-ra-rewrite.mir">改写前</a>和<a href="examples/aarch64/sum.after-ra-rewrite.mir">改写后</a>两份机器中间表示（MIR）。在文件末尾找 <code>bb.4</code>。这些机器指令中，百分号紧接数字表示虚拟寄存器，美元符号开头的是目标寄存器。下面逐行对照，省略类型和指令标记，只列本次要追踪的操作数。</p>
@@ -208,7 +208,7 @@
 <div class="walk" id="walk-44-4">
 <h3>走哪一条边，带哪一份和</h3>
 <p>站在汇合块往回看，t 可能来自两个名字。把两条入口边分开追一遍，看看旧地址 p 为什么两边都要带，新和 u 却只沿其中一条边送来。</p>
-<p><button id="map-44-4" class="plate" type="button" data-zoom aria-label="放大插图 · 走哪一条边，带哪一份和"><img width="760" height="404" src="assets/images/44-walk-4.svg" alt="走哪一条边，带哪一份和"><span><b>图 197</b>走哪一条边，带哪一份和<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-44-4" class="plate" type="button" data-zoom aria-label="放大插图 · 走哪一条边，带哪一份和"><img width="760" height="404" src="assets/images/44-walk-4.svg" alt="走哪一条边，带哪一份和"><span><b>图 206</b>走哪一条边，带哪一份和<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="44-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-44-4">收起讲解</button></div><ol id="notes-44-4">
 <li><strong>从汇合以后开始</strong>　先站在刚执行完 φ 的位置，写下接下来要用的值。t 已经由 φ 产生，地址 p 早已存在，还得继续用。</li>
 <li><strong>跨回正数一边</strong>　正数一侧算出了新和 u。沿这条边回推，用 u 取代刚才的 t，地址 p 在这里照旧保留。</li>

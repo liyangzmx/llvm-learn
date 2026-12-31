@@ -707,7 +707,7 @@ K → v R | ε</code></pre></div>
 <p>把下面一行 C 输入交给 LLVM 项目的 Clang 前端。选项 <code>-x c</code> 指明语言，末尾的短横线让工具从标准输入拿这段代码。沿输出的缩进找 <code>ReturnStmt</code> 下面的 <code>BinaryOperator</code>，每找到一次就记下它做什么运算。下面命令可以在常见的类 Unix 终端运行。</p>
 <div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;%s\n&#x27;</span> <span class="hljs-string">&#x27;int probe(void) { return (9-5)*2; }&#x27;</span> |
   clang -std=c11 -x c -fsyntax-only -Xclang -ast-dump -</code></pre></div>
-<p>以下三行是把返回表达式逐个替换后，在本地 Apple Clang 17.0.0 的输出里核对的结构。表格省去地址、源码位置和整数类型，算术结果是按照树手算的。</p>
+<p>以下三行是把返回表达式逐个替换后，在本地 Clang 18.1.8 的输出里核对的结构。表格省去地址、源码位置和整数类型，算术结果是按照树手算的。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
