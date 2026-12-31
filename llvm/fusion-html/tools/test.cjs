@@ -4,7 +4,7 @@ const {pathToFileURL,fileURLToPath}=require('node:url')
 const root=path.resolve(__dirname,'..')
 const pages=fs.readdirSync(root).filter(f=>f.endsWith('.html')).sort()
 const chapterFiles=pages.filter(f=>/^\d\d\.html$/.test(f))
-const totals={pages:pages.length,chapters:chapterFiles.length,math:0,figures:0,cases:0,steps:0,slides:0,demos:0,walks:0,frames:0}
+const totals={pages:pages.length,chapters:chapterFiles.length,math:0,exercises:0,figures:0,cases:0,steps:0,slides:0,demos:0,walks:0,frames:0}
 const failures=[], anchors=new Map(),links=[]
 const pub=file=>pathToFileURL(path.join(root,file)).href
 async function main(){
@@ -51,6 +51,15 @@ async function main(){
           m=>(m[1]||m[2]).trimEnd())
         assert.deepEqual(result.math,tex,f+' TeX')
         const summary=await p.evaluate(()=>{
+          const questions=Array.from(document.querySelectorAll('article [data-solve]'))
+          const answers=document.querySelectorAll('article section > details > ol > li')
+          if(!questions.length||answers.length!==questions.length)throw Error('Unpaired exercise')
+          for(const [i,b] of questions.entries()){
+            b.click()
+            if(b.nextElementSibling.innerHTML!==answers[i].innerHTML)throw Error('Answer '+i)
+            b.click()
+            if(b.nextElementSibling||b.getAttribute('aria-expanded')!=='false')throw Error('Fold answer')
+          }
           document.querySelector('[data-deck]').click()
           const total=+document.querySelector('[data-pick]').max
           const pages=document.querySelector('[data-page]')
@@ -61,10 +70,11 @@ async function main(){
           click('prev')
           const works=first===pages.textContent&&first!==second
           click('quit')
-          return {total,works}
+          return {total,works,count:questions.length}
         })
         assert.ok(summary.works&&summary.total>3,f)
         totals.slides+=summary.total
+        totals.exercises+=summary.count
         assert.ok(result.walks>=2,f+' needs at least two illustrated sequences')
         totals.walks+=result.walks
         if(result.walks){
@@ -188,6 +198,11 @@ async function main(){
         range.dispatchEvent(new Event('input'))
         const list=document.querySelector('.slide ol')
         if(list?.children.length===1)out.push(list.start)
+        const reveal=list?.querySelector('[data-solve]')
+        if(reveal){
+          reveal.click()
+          if(reveal.nextElementSibling.innerHTML!==document.querySelectorAll('article section > details > ol > li')[list.start-1].innerHTML)throw Error('Slide answer')
+        }
       }
       document.querySelector('#stage [data-quit]').click()
       return out

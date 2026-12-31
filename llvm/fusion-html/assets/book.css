@@ -169,6 +169,10 @@ article h3,.slide h3{font-size:1.15em;margin:1.4em 0 .8em}
 :is(article,.slide) a:hover{text-decoration-color:currentColor}
 :is(article,.slide) :not(pre)>code{border-radius:4px;color:var(--teal);padding:.1em .27em;font-size:.9em;background:var(--panel)}
 :is(article,.slide) blockquote{color:var(--muted);border-left:4px solid var(--teal);padding-left:1em}
+[data-solve]{display:block;min-height:44px;color:var(--teal);font:600 15px var(--sans)}
+[data-solve]::after{content:" ＋"}
+[data-solve][aria-expanded=true]::after{content:" −"}
+.one-answer{background:var(--panel);padding:.7em 1em;border-left:3px solid var(--teal);margin:0 0 1em}
 article strong{font-weight:680}
 article .katex,.slide .katex{font-size:1.1em;letter-spacing:normal}
 .katex{position:relative;white-space:normal;overflow-wrap:normal}
@@ -637,7 +641,7 @@ mark{background:var(--tint);color:var(--accent)}
 @media print{
  .walk-bar,.walk-index{display:none}
  .walk ol[hidden]{display:block!important}
- .trial{display:none}
+ .trial,[data-solve],.one-answer{display:none}
  :root,:root[data-theme=dark]{--paper:white;--ink:black;--panel:#f7f7f7;--muted:#333;--rule:#ccc;--accent:#444;--teal:#222;--font:11pt}
  .mast,footer,aside,.actions,.local-mobile,.demo,.pager,.gallery-tools,.listing button,.plate i,.parts,.entry,.sketch-ctrl,.pan-hint{display:none!important}
  .wrap,.reading{width:100%;display:block;margin:0}

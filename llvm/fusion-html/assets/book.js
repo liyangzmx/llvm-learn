@@ -472,6 +472,40 @@ function followLink(){
 }
 window.addEventListener('hashchange',followLink)
 window.addEventListener('DOMContentLoaded',followLink)
+// Keep the original answer key for printing, reference and script-free reading.
+// Only materialise an individual solution on request, including in a slide.
+const answerKey=$('article > section > details > ol')
+if(answerKey){
+  const section=answerKey.closest('section')
+  const questions=all(':scope > ol > li',section)
+  const answers=Array.from(answerKey.children)
+  if(questions.length===answers.length){
+    for(const [i,q] of questions.entries()){
+      const toggle=document.createElement('button')
+      toggle.type='button'
+      toggle.dataset.solve=i
+      toggle.setAttribute('aria-expanded','false')
+      toggle.textContent='查看第 '+(i+1)+' 题解答'
+      q.append(toggle)
+    }
+    document.addEventListener('click',e=>{
+      const button=e.target.closest('button[data-solve]')
+      if(!button)return
+      const n=Number(button.dataset.solve)
+      const expand=button.getAttribute('aria-expanded')!=='true'
+      button.setAttribute('aria-expanded',String(expand))
+      button.textContent=(expand?'收起':'查看')+'第 '+(n+1)+' 题解答'
+      if(!expand){
+        button.nextElementSibling.remove()
+        return
+      }
+      const solution=document.createElement('div')
+      solution.className='one-answer'
+      solution.innerHTML=answers[n].innerHTML
+      button.after(solution)
+    })
+  }
+}
 function openDeck(){
   const slides=[], title=$('.chapter-head h1').innerText.replace('\n','　')
   let section=title,buf=[],length=0
@@ -497,12 +531,19 @@ function openDeck(){
       return
     }
     // Keep the exercise number when a long set of questions or answers is projected.
-    if(el.matches('ol')&&el.children.length>1&&el.textContent.length>215){
+    if(el.matches('ol')&&el.children.length>1&&(el.textContent.length>215||el.querySelector('[data-solve]')||el===answerKey)){
       if(!(buf.length===1&&buf[0].startsWith('<h3')))flush()
       for(const [i,item] of Array.from(el.children).entries()){
         const list=el.cloneNode(false)
         list.start=el.start+i
-        list.append(item.cloneNode(true))
+        const copy=item.cloneNode(true)
+        const button=$('[data-solve]',copy)
+        if(button&&button.getAttribute('aria-expanded')==='true'){
+          button.nextElementSibling.remove()
+          button.setAttribute('aria-expanded','false')
+          button.textContent='查看第 '+(i+1)+' 题解答'
+        }
+        list.append(copy)
         buf.push(list.outerHTML)
         flush()
       }
