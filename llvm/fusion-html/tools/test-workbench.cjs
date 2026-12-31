@@ -111,6 +111,38 @@ async function test(page){
       finish('填充 '+(steps[3]-7)+' 字节')
     }
   })
+  await exercise(page,23,()=>{
+    const {setup,go,finish,lab,check}=window.labTest
+    for(const n of [0,1,2,3,4]){
+      setup(n)
+      for(let k=1;k<=n;k++){
+        go(4096-k*16)
+        go('enter')
+      }
+      check(lab.innerText.includes('已用 '+16*n+' 字节'),'watermark')
+      go('ret')
+      for(let k=1;k<=n;k++){
+        go('slots')
+        go('sum')
+      }
+      finish('triangular('+n+') = '+(n*(n+1)/2)+'，回到 M')
+    }
+  })
+  await exercise(page,24,()=>{
+    const {setup,go,finish,lab,check}=window.labTest
+    for(const [bindings,answers] of Object.entries({
+      share:[[1,2,2,10],[1,11,1,11],[0,11,1,11,1]],
+      copy:[[1,2,0,10],[1,11,0,11],[0,11,1,11,0]],
+      mixed:[[1,2,10,10],[1,11,11,11],[10,11,1,11,11]]
+    }))for(const [i,order] of ['aa','ab','ba'].entries()){
+      setup(bindings,order)
+      const key={share:'A',copy:'C',mixed:'B'}[bindings]
+      const seq=['AA'+key+'B','AB'+key+'B',key+'BAB'+key][i]
+      answers[i].forEach((v,j)=>{go(seq[j]);go(v)})
+      if(bindings!=='share')check(lab.innerText.includes('第 '+(i===2?(bindings==='copy'?5:1):3)+' 次调用'),'first difference')
+      finish(answers[i].join('、'))
+    }
+  })
 }
 module.exports=test
 if(require.main===module)(async()=>{

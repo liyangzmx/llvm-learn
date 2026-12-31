@@ -158,6 +158,8 @@ const labs={
   '20':{section:'s3',id:'numbers',short:'填写值号',label:'给每个结果找值号',template:'steps'},
   '21':{section:'s3',id:'patch',short:'回填跳转',label:'填完六个跳转再试跑',template:'steps'},
   '22':{section:'s3',id:'layout',short:'摆放结构体字段',label:'把字段放进字节格',template:'steps'},
+  '23':{section:'s2',id:'frames',short:'递归拆栈',label:'搭好栈帧，再逐层返回',template:'steps'},
+  '24':{section:'s3',id:'closures',short:'闭包和共享环境',label:'谁在使用同一份计数器？',template:'steps'},
   '44':{section:'s0',id:'assign',short:'分配寄存器',label:'自己分配寄存器',template:'register'}
 }
 function article(item){

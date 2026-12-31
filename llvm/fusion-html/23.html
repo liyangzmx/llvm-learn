@@ -11,6 +11,8 @@
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
 <script defer src="assets/draw.js"></script>
+<script defer src="assets/steps.js"></script>
+<script defer src="assets/frames.js"></script>
 <script defer src="assets/demos/23.js"></script>
 </head>
 <body>
@@ -28,7 +30,7 @@
     <h1><span>第 23 章</span>函数调用、活动记录与调用约定</h1>
     <p>递归中四份同名参数存在哪里？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
     <script id="walk-data" type="application/json">[{"id":"23-3","title":"调用回来，还找得到那个 6 吗","steps":[["记下旧值","R = 6","调用结束后还要用这个数。按约定下层函数可以自由改动 R，因此先找一个它不会使用的栈槽。"],["保留一份","栈槽 ← R","把寄存器中的六写进调用者自己的栈帧。此刻同一个数有两份，写入栈槽并不会清空寄存器。"],["下层改写 R","R = 20，A0 = 3","返回时 A0 中是三，R 却已经变成二十。若马上把两者相加，会得到二十三，栈里的备份还没派上用场。"],["取回旧值","R ← 栈槽","把栈里的六读回 R。此时二十可以被覆盖，返回的三还要参与加法，所以不能把六读进 A0。"],["把两份输入合起来","6 + 3 = 9","先保存再恢复，使加法读到原来的六和刚返回的三。若只需返回三，旧值不再有用，这两次访存就可以省去。"]],"frames":[[["text",81,28,"临时寄存器 R",16],["text",314,28,"调用者栈槽",16],["box",81,80,136,62,"6",true,23],["box",314,80,136,62,"空",false,23],["text",314,157,"返回寄存器 A0",16],["box",314,202,136,54,"待返回",false,20],["text",200,295,"下一步需要保护 R",17,"teal"]],[["text",81,28,"临时寄存器 R",16],["text",314,28,"调用者栈槽",16],["box",81,80,136,62,"6",false,23],["box",314,80,136,62,"6",true,23],["arrow",150,80,245,80,true],["text",198,61,"保存",15,"teal"],["text",314,157,"返回寄存器 A0",16],["box",314,202,136,54,"待返回",false,20],["text",200,295,"调用前已有备份",17,"teal"]],[["text",81,28,"临时寄存器 R",16],["text",314,28,"调用者栈槽",16],["box",81,80,136,62,"20",true,23],["box",314,80,136,62,"6",false,23],["text",198,80,"备份未变",15,"teal"],["text",314,157,"返回寄存器 A0",16],["box",314,202,136,54,"3",true,20],["box",100,202,175,54,"误用 20 得 23",true],["text",200,295,"旧值还在栈上",17,"teal"]],[["text",81,28,"临时寄存器 R",16],["text",314,28,"调用者栈槽",16],["box",81,80,136,62,"6",true,23],["box",314,80,136,62,"6",false,23],["arrow",245,80,150,80,true],["text",198,61,"恢复",15,"teal"],["text",314,157,"返回寄存器 A0",16],["box",314,202,136,54,"3",false,20],["text",200,295,"两个加数准备好了",17,"teal"]],[["text",81,28,"临时寄存器 R",16],["text",314,28,"调用者栈槽",16],["box",81,80,136,62,"6",false,23],["box",314,80,136,62,"6",false,23],["arrow",245,80,150,80,false],["text",198,61,"恢复",15,"teal"],["text",314,157,"返回寄存器 A0",16],["box",314,202,136,54,"3",false,20],["path","M81 112 V294 H122",true],["path","M314 230 V294 H278",true],["box",200,294,154,52,"6 + 3 = 9",true,20]]]},{"id":"23-4","title":"x0 和 w0 为什么不能分开用","steps":[["认出重叠区域","x0 = 4096，w1 = 4","图中把六十四位寄存器分成高低两半。w0 就是 x0 的低三十二位，入口时整个 x0 放着数组首址。"],["先复制指针","mov x8, x0","把完整地址复制给 x8。现在两只寄存器都能找到数组，接下来即使改写 x0，另一份地址也不会变。"],["再清零累加器","mov w0, wzr","wzr 提供零。写入 w0 后 x0 的高半也清零，于是整个 x0 变为零，x8 里的地址仍是四千零九十六。"],["沿正确地址取数","从 4096 取到 3","第一条加载从 x8 给出的地址读到三。指令还把 x8 推进四字节，为下一项准备地址四千一百。"],["试着反过来","先清零再复制会得到 0","若先写 w0 再复制 x0，送进 x8 的会是零。图中的地址 4096 已经丢失，不能再靠这两条指令找回。"]],"frames":[[["text",200,24,"入口  x0 存指针，w1 存长度 4",16],["box",111,85,176,70,"x0 高 32 位\n0",false],["box",289,85,176,70,"低 32 位 w0\n4096",true]],[["text",200,24,"入口  x0 存指针，w1 存长度 4",16],["box",111,85,176,70,"x0 高 32 位\n0",false],["box",289,85,176,70,"低 32 位 w0\n4096",false],["arrow",200,121,200,158,true],["text",105,140,"复制整个 x0",15,"teal"],["box",200,188,354,54,"x8   4096",true]],[["text",200,24,"入口  x0 存指针，w1 存长度 4",16],["box",111,85,176,70,"x0 高 32 位\n0",false],["box",289,85,176,70,"低 32 位 w0\n0",true],["text",200,140,"x8 在清零前已复制地址",15,"teal"],["box",200,188,354,54,"x8   4096",false]],[["text",200,24,"入口  x0 存指针，w1 存长度 4",16],["box",111,85,176,70,"x0 高 32 位\n0",false],["box",289,85,176,70,"低 32 位 w0\n0",false],["text",200,140,"x8 在清零前已复制地址",15,"teal"],["box",200,188,354,54,"x8   4096 → 4100",true],["arrow",200,216,200,237,true],["text",200,253,"用更新前的 4096 读出第一项 3",16,"teal"]],[["text",200,24,"入口  x0 存指针，w1 存长度 4",16],["box",111,85,176,70,"x0 高 32 位\n0",false],["box",289,85,176,70,"低 32 位 w0\n0",false],["text",200,140,"x8 在清零前已复制地址",15,"teal"],["box",200,188,354,54,"x8   4096 → 4100",false],["arrow",200,216,200,237,false],["text",200,253,"用更新前的 4096 读出第一项 3",16,"teal"],["box",200,304,354,45,"反过来做   x0 清零 → x8 收到 0",true]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-23-3"><i data-i="list" aria-hidden="true"></i>调用回来，还找得到那个 6 吗</a><a href="#walk-23-4"><i data-i="list" aria-hidden="true"></i>x0 和 w0 为什么不能分开用</a></details>
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">23.1 每次进入都欠着一次返回</a><a href="#s2" class="">23.2 设计一个能让两份代码互相调用的约定</a><a href="#demo" class="demo-link">演示 · 递归到零，为什么少一个栈帧</a><a href="#s3" class="">23.3 谁应该为跨调用存活的值付费</a><a href="#s4" class="">23.4 从教学机器到具体 ABI</a><a href="#s5" class="">练习</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">23.1 每次进入都欠着一次返回</a><a href="#s2" class="">23.2 设计一个能让两份代码互相调用的约定</a><a href="#frames" class="">试一试 · 搭好栈帧，再逐层返回</a><a href="#demo" class="demo-link">演示 · 递归到零，为什么少一个栈帧</a><a href="#s3" class="">23.3 谁应该为跨调用存活的值付费</a><a href="#s4" class="">23.4 从教学机器到具体 ABI</a><a href="#s5" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>同一个变量 n 能同时有四个值吗？把下面的函数调用一次，暂时不做内联和递归改写。输入范围取 0 到 100，避免有符号溢出。假想执行到最深处，停在第一个 return 上。</p>
 <div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> <span class="hljs-title function_">triangular</span><span class="hljs-params">(<span class="hljs-type">int</span> n)</span> {
@@ -101,7 +103,22 @@
 <p><button id="fig-33" class="plate" type="button" data-zoom aria-label="放大插图 · 三层非叶调用的栈帧和不建帧的基例"><img width="880" height="428" src="assets/images/23-stack.svg" alt="三层非叶调用的栈帧和不建帧的基例"><span><b>图 149</b>三角数递归调用中的栈<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>3 这一层把 SP 减到 4080，保存 3 和返回到外部调用者的位置，令 A0=2 再调用。2 这一层的 SP 是 4064，1 这一层是 4048。0 返回时 A0=0。最内侧有帧的那层从 4048 读回 1，从 4056 读回自己的 RA，得到结果 1 后把 SP 恢复到 4064。再做两次就能回到原来的 4096。</p>
 <p>递归调用中的返回地址有时完全相同，因为都要回到同一条 call 的下一条指令。地址相同并不表示活动相同。各自保存的 n 和当前 SP 决定这一次是在替谁继续计算。</p>
-<div id="demo" class="demo"></div></section>
+<div id="demo" class="demo"></div></section><div class="trial practice workbench" id="frames" role="group" aria-labelledby="frames-heading" hidden>
+  <h3 id="frames-heading">搭好栈帧，再逐层返回</h3>
+  <div class="bench-setup"></div>
+  <div class="bench-picture"></div>
+  <div class="bench-question" aria-live="polite" aria-atomic="true">
+    <span class="bench-index"></span><span class="practice-task"></span>
+  </div>
+  <div class="practice-choices"></div>
+  <div class="practice-note" role="status"></div>
+  <div class="order-actions">
+    <button type="button" data-trial="reset">重来</button>
+    <button type="button" data-trial="prev">上一步</button>
+    <button type="button" data-trial="hint">提示</button>
+  </div>
+</div>
+
 <section id="s3" data-label="23.3 谁应该为跨调用存活的值付费"><h2>23.3 谁应该为跨调用存活的值付费</h2>
 <p>设调用前 t 仍然有用。若 t 放在调用者保存寄存器中，调用者不能假定调用后还在，必要时自己保存。若放在被调用者保存寄存器中，任何使用该寄存器并破坏旧内容的被调用者，都应在返回前恢复原值。<strong>保存责任说的是跨边界的承诺</strong>。调用者无须为已经死亡的值付费，被调用者也无须保存自己从未改写的寄存器。</p>
 <p>试做一次寄存器分配。另设机器上有临时寄存器 R，约定被调用的函数可以自由改写它。调用前 R 里是 6，调用后还要用这个 6 加上 A0 交回的 3。若下层恰好把 R 改成 20，直接加就得到 23。正确的做法之一是调用前把 6 存到当前栈帧中留给它的槽，返回后再取回 6，保住 A0 中的 3，最后相加得到 9。</p>
@@ -152,7 +169,7 @@
 </section></article>
     <nav class="pager"><a href="22.html"><small>上一章 · 第 22 章</small><strong>数组、结构体与内存地址计算</strong></a><a href="24.html"><small>下一章 · 第 24 章</small><strong>嵌套函数、静态链与闭包</strong></a></nav>
     </div>
-    <aside><b>本章目录</b><nav><a href="#s1" class="">23.1 每次进入都欠着一次返回</a><a href="#s2" class="">23.2 设计一个能让两份代码互相调用的约定</a><a href="#demo" class="demo-link">演示 · 递归到零，为什么少一个栈帧</a><a href="#s3" class="">23.3 谁应该为跨调用存活的值付费</a><a href="#s4" class="">23.4 从教学机器到具体 ABI</a><a href="#s5" class="">练习</a></nav>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">23.1 每次进入都欠着一次返回</a><a href="#s2" class="">23.2 设计一个能让两份代码互相调用的约定</a><a href="#frames" class="">试一试 · 搭好栈帧，再逐层返回</a><a href="#demo" class="demo-link">演示 · 递归到零，为什么少一个栈帧</a><a href="#s3" class="">23.3 谁应该为跨调用存活的值付费</a><a href="#s4" class="">23.4 从教学机器到具体 ABI</a><a href="#s5" class="">练习</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/04-ir-and-runtime/23.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>

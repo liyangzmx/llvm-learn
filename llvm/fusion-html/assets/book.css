@@ -429,6 +429,7 @@ mark{background:var(--tint);color:var(--accent)}
 #layout .practice-choices{gap:4px}
 #layout .practice-choices button{padding:4px 6px}
 #layout .bench-cell[data-blank]{border-color:var(--rule)}
+#closures .bench-strip span[data-now]{padding:1px 5px;border-radius:4px;font-weight:650}
 .trial-options,.trial-options label{display:flex;align-items:center;flex-wrap:wrap}
 .trial-options{gap:0 14px;color:var(--muted)}
 .trial-options label{min-height:44px;gap:6px;color:var(--ink);cursor:pointer}

@@ -11,6 +11,8 @@
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
 <script defer src="assets/draw.js"></script>
+<script defer src="assets/steps.js"></script>
+<script defer src="assets/closures.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -27,7 +29,7 @@
     <h1><span>第 24 章</span>嵌套函数、静态链与闭包</h1>
     <p>去谁的环境寻找自由变量？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
     <script id="walk-data" type="application/json">[{"id":"24-2","title":"递归两层，父环境地址传几次","steps":[["把 x 放进外层","800 + 8 = 808","外层环境从 800 开始，x 占用偏移八处的位置。这次外层实参是七，最终应该到地址 808 读出七。"],["进入 caller","760 处存 800","caller 的词法父层就是 outer。把外层环境的起点写进链接槽，不能把 x 的值七直接当成父环境地址。"],["调用 read","720 处也存 800","两个函数在源码里同属一层。沿 caller 的链接拿到八百，把这个数交给 read，不能传自己的起点。"],["递归调用自己","再传 800","这次沿地址 720 的链接读出八百。递归增加了一层调用，源码里的父层仍然是同一份 outer 环境。"],["内层读 x","到 808 读得 7","从最内层的链接直接回到八百，再加字段偏移八。最内层只沿一次静态链，便找到了外层声明的值。"]],"frames":[[["box",122,42,202,60,"outer  起点 800\n808 处 x = 7",true]],[["box",122,42,202,60,"outer  起点 800\n808 处 x = 7",false],["box",122,117,202,54,"caller  在 760\n父层地址 800",true],["path","M224 117 H254 V60 H224",true]],[["box",122,42,202,60,"outer  起点 800\n808 处 x = 7",false],["box",122,117,202,54,"caller  在 760\n父层地址 800",false],["path","M224 117 H254 V60 H224",false],["box",122,192,202,54,"read(1) 在 720\n父层地址 800",true],["path","M224 192 H305 V42 H224",true]],[["box",122,42,202,60,"outer  起点 800\n808 处 x = 7",false],["box",122,117,202,54,"caller  在 760\n父层地址 800",false],["path","M224 117 H254 V60 H224",false],["box",122,192,202,54,"read(1) 在 720\n父层地址 800",false],["path","M224 192 H305 V42 H224",false],["box",122,267,202,54,"read(0)\n父层地址 800",true],["path","M224 267 H356 V24 H224",true]],[["box",122,42,202,60,"outer  起点 800\n808 处 x = 7",true],["box",122,117,202,54,"caller  在 760\n父层地址 800",false],["path","M224 117 H254 V60 H224",false],["box",122,192,202,54,"read(1) 在 720\n父层地址 800",false],["path","M224 192 H305 V42 H224",false],["box",122,267,202,54,"read(0)\n父层地址 800",false],["path","M224 267 H356 V24 H224",true],["text",200,319,"跟随一次链接，再加 8 字节",16,"teal"]]]},{"id":"24-3","title":"同一段加法代码，为什么得到两个和","steps":[["创建第一份","a 捕获 7","第一份结构体保存 add_env 的函数地址，也把整数七复制了进去。创建函数离开后，这份整数依然可用。"],["创建第二份","b 捕获 99","另一次调用复制九十九，代码字段却仍然指向 add_env。两份结构体可以分别带着不同的第一个参数。"],["调用第一份","apply(a,2) 得 9","先读 a 的环境字段，把七当作第一个参数，再把调用给出的二作为第二个参数，送进加法函数。"],["再调用第二份","apply(b,2) 得 101","函数使用的指令相同，调用给的二也相同。换成 b 以后第一个参数变成九十九，返回值便是一百零一。"]],"frames":[[["box",104,49,174,72,"a   add_env\n捕获 7",true],["box",200,182,250,58,"同一个 add_env\n把两个整数相加",false]],[["box",104,49,174,72,"a   add_env\n捕获 7",false],["box",296,49,174,72,"b   add_env\n捕获 99",true],["box",200,182,250,58,"同一个 add_env\n把两个整数相加",false]],[["box",104,49,174,72,"a   add_env\n捕获 7",false],["path","M104 86 V123 H142 V151",true],["text",63,105,"7 和 2",16,"teal"],["path","M142 212 V242 H104 V266",true],["box",104,292,168,50,"7 + 2 = 9",true],["box",296,49,174,72,"b   add_env\n捕获 99",false],["box",200,182,250,58,"同一个 add_env\n把两个整数相加",true]],[["box",104,49,174,72,"a   add_env\n捕获 7",false],["path","M104 86 V123 H142 V151",false],["text",63,105,"7 和 2",16,"teal"],["path","M142 212 V242 H104 V266",false],["box",104,292,168,50,"7 + 2 = 9",false],["box",296,49,174,72,"b   add_env\n捕获 99",false],["path","M296 86 V123 H258 V151",true],["text",337,105,"99 和 2",16,"teal"],["path","M258 212 V242 H296 V266",true],["box",296,292,168,50,"99 + 2 = 101",true],["box",200,182,250,58,"同一个 add_env\n把两个整数相加",true]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-24-2"><i data-i="list" aria-hidden="true"></i>递归两层，父环境地址传几次</a><a href="#walk-24-3"><i data-i="list" aria-hidden="true"></i>同一段加法代码，为什么得到两个和</a></details>
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">24.1 画两棵树就能分清的事</a><a href="#s2" class="">24.2 编译时知道走几步，运行时才知道走到哪里</a><a href="#s3" class="">24.3 outer 已经返回怎么办</a><a href="#s4" class="">24.4 逃逸意味着存放位置要再考虑一次</a><a href="#s5" class="">练习</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">24.1 画两棵树就能分清的事</a><a href="#s2" class="">24.2 编译时知道走几步，运行时才知道走到哪里</a><a href="#s3" class="">24.3 outer 已经返回怎么办</a><a href="#closures" class="">试一试 · 谁在使用同一份计数器？</a><a href="#s4" class="">24.4 逃逸意味着存放位置要再考虑一次</a><a href="#s5" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>“回到谁那里继续执行”和“去谁那里找外层变量”听起来都像是在找上一级。只要安排一次兄弟函数间的调用，就能让两个答案不同。标准 C 不允许在函数体内定义另一个普通函数。下面先用允许嵌套定义、按词法作用域绑定的伪语言制造这个问题，再用标准 C 表达解决方案。</p>
 </section>
@@ -118,7 +120,22 @@
 <li><strong>调用第一份</strong>　先读 a 的环境字段，把七当作第一个参数，再把调用给出的二作为第二个参数，送进加法函数。</li>
 <li><strong>再调用第二份</strong>　函数使用的指令相同，调用给的二也相同。换成 b 以后第一个参数变成九十九，返回值便是一百零一。</li>
 </ol>
-</div></section>
+</div></section><div class="trial practice workbench" id="closures" role="group" aria-labelledby="closures-heading" hidden>
+  <h3 id="closures-heading">谁在使用同一份计数器？</h3>
+  <div class="bench-setup"></div>
+  <div class="bench-picture"></div>
+  <div class="bench-question" aria-live="polite" aria-atomic="true">
+    <span class="bench-index"></span><span class="practice-task"></span>
+  </div>
+  <div class="practice-choices"></div>
+  <div class="practice-note" role="status"></div>
+  <div class="order-actions">
+    <button type="button" data-trial="reset">重来</button>
+    <button type="button" data-trial="prev">上一步</button>
+    <button type="button" data-trial="hint">提示</button>
+  </div>
+</div>
+
 <section id="s4" data-label="24.4 逃逸意味着存放位置要再考虑一次"><h2>24.4 逃逸意味着存放位置要再考虑一次</h2>
 <p>如果一个局部量只供当前函数使用，它可能完全留在寄存器里。被内层引用时，一种保守实现会把它放进可通过静态链寻址的帧。若保存该引用的函数值还能在外层返回后被调用，就要让需要的那部分数据存活得更久。可复制不可变值，也可提升共享环境的寿命。判断“能否超出当前活动使用”与“选用哪种存储方式”应分开，看到取地址就一律堆分配常常过于保守。</p>
 </section>
@@ -140,7 +157,7 @@
 </section></article>
     <nav class="pager"><a href="23.html"><small>上一章 · 第 23 章</small><strong>函数调用、活动记录与调用约定</strong></a><a href="25.html"><small>下一章 · 第 25 章</small><strong>基本块与控制流图</strong></a></nav>
     </div>
-    <aside><b>本章目录</b><nav><a href="#s1" class="">24.1 画两棵树就能分清的事</a><a href="#s2" class="">24.2 编译时知道走几步，运行时才知道走到哪里</a><a href="#s3" class="">24.3 outer 已经返回怎么办</a><a href="#s4" class="">24.4 逃逸意味着存放位置要再考虑一次</a><a href="#s5" class="">练习</a></nav>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">24.1 画两棵树就能分清的事</a><a href="#s2" class="">24.2 编译时知道走几步，运行时才知道走到哪里</a><a href="#s3" class="">24.3 outer 已经返回怎么办</a><a href="#closures" class="">试一试 · 谁在使用同一份计数器？</a><a href="#s4" class="">24.4 逃逸意味着存放位置要再考虑一次</a><a href="#s5" class="">练习</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/04-ir-and-runtime/24.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
