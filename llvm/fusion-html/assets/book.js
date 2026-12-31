@@ -42,16 +42,20 @@ const last=load('chapter')
 if($('#resume')&&last&&+last>=1&&+last<=59&&/^\d\d$/.test(last)){
   $('#resume').href=last+'.html'; $('#resume span').textContent='继续读第 '+Number(last)+' 章'
 }
-const sizes=[16,18,20,22]
+const sizes=[0,20,22,16,18],sizeButton=$('[data-size]')
 let size=Number(load('size'))||0
-function resize(){
-  if(sizes.includes(size))html.style.setProperty('--font',size+'px')
-  if($('[data-size] b'))$('[data-size] b').textContent=size||'A'
+function applySize(){
+  if(size&&sizes.includes(size))html.style.setProperty('--font',size+'px')
+  else html.style.removeProperty('--font')
+  if(!sizeButton)return
+  $('b',sizeButton).textContent=size||'A'
+  sizeButton.title='调节字号，当前'+(size?size+' 像素':'随窗口自动调整')
+  sizeButton.setAttribute('aria-label',sizeButton.title)
 }
-resize()
-if($('[data-size]'))$('[data-size]').onclick=()=>{
-  size=size?sizes[(sizes.indexOf(size)+1)%sizes.length]:20
-  save('size',size);resize()
+applySize()
+if(sizeButton)sizeButton.onclick=()=>{
+  size=sizes[(sizes.indexOf(size)+1)%sizes.length]
+  save('size',size);applySize()
 }
 const items=all('.parts a,aside nav a').map(a=>[a,document.getElementById(a.hash.slice(1))])
 const jump=$('#jump'),jumpButton=$('[data-jump]')
@@ -83,6 +87,7 @@ function scrollState(){
   for(const [a] of items)a.classList.toggle('active',a===current?.[0])
 }
 window.addEventListener('scroll',scrollState,{passive:true})
+window.addEventListener('resize',scrollState)
 window.addEventListener('load',scrollState)
 scrollState()
 all('.local-mobile a').forEach(a=>a.onclick=()=>a.parentNode.open=false)

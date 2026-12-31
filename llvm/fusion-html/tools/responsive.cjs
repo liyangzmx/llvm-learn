@@ -1,9 +1,10 @@
-// Offline touch layouts. Use the same local Chrome as test.cjs.
+// Offline touch and desktop layouts. Use the same local Chrome as test.cjs.
 const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path')
 const {pathToFileURL}=require('node:url')
 const root=path.resolve(__dirname,'..')
 const sizes=[[320,568],[568,320],[375,667],[667,375],[390,844],[844,390],[540,840],
-  [744,1133],[1133,744],[768,1024],[834,1194],[1194,834],[834,1210],[1210,834],[1440,900]]
+  [744,1133],[1133,744],[768,1024],[834,1194],[1194,834],[834,1210],[1210,834],
+  [1440,900],[1920,1080],[2560,1440]]
 async function main(){
   const browser=await require('puppeteer-core').launch({executablePath:process.env.CHROME})
   try{
@@ -54,6 +55,42 @@ async function main(){
       await within('#stage,.stage-top,.scene,.demo-config,.demo-ctrl,#stage button',tag)
       assert.ok(await p.$eval('#stage .scene',el=>el.clientHeight>130&&el.scrollHeight<=el.clientHeight+2),tag)
     }
+    // Keep the same page and player alive while resizing the desktop window.
+    await view(1280,900,false);await open('13');await settle()
+    await p.click('article #demo [data-next]')
+    let previous=790
+    for(const w of [1280,1440,1920,2560]){
+      await view(w,900,false);await settle()
+      const layout=await p.evaluate(()=>{
+        const rect=s=>document.querySelector(s).getBoundingClientRect()
+        const column=rect('.reading-body'),side=rect('aside')
+        return {
+          width:column.width,side:side.left>column.right&&side.right<=innerWidth,
+          text:['p','.listing','.table-wrap'].map(s=>rect('article>section>'+s).width),
+          panels:['#demo','.trial','.walk .plate','.walk-bar'].map(s=>{
+            const r=rect('article '+s)
+            return [Math.round(r.width),Math.round(r.left+r.right-column.left-column.right)]
+          }),
+          step:document.querySelector('#demo .rail input').value
+        }
+      })
+      assert.ok(layout.width>previous&&layout.side,'reading width at '+w)
+      assert.ok(layout.text.every(width=>Math.abs(width-layout.width)<1),'text at '+w)
+      assert.deepEqual(layout.panels,Array(4).fill([790,0]),'centered players at '+w)
+      assert.equal(layout.step,'2')
+      previous=layout.width
+    }
+    const font=()=>p.$eval('article',el=>parseFloat(getComputedStyle(el).fontSize))
+    const wideFont=await font()
+    await p.click('[data-size]');await p.click('[data-size]')
+    await view(960,900,false);await settle()
+    assert.equal(await font(),22)
+    assert.equal(await p.$eval('aside',el=>el.offsetWidth),0)
+    for(let i=0;i<3;i++)await p.click('[data-size]')
+    assert.equal(await p.$eval('[data-size] b',el=>el.textContent),'A')
+    assert.ok(await font()<wideFont)
+    await view(2560,900,false);await settle()
+    assert.equal(await font(),wideFont)
     await view(390,844)
     let steps=0
     for(const script of fs.readdirSync(path.join(root,'assets/demos')).filter(f=>f.endsWith('.js'))){

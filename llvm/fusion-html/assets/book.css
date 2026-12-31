@@ -30,7 +30,7 @@ i[data-i]{display:inline-flex;vertical-align:middle;flex:none;line-height:1}
 i[data-i] svg{width:1.18em;height:1.18em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 code,pre,kbd{font-family:var(--mono)}
 [hidden]{display:none!important}
-.wrap{width:min(1160px,100% - 2 * max(var(--gutter),var(--safe-x) + 10px));margin-inline:auto}
+.wrap{width:min(var(--page-limit,1160px),100% - 2 * max(var(--gutter),var(--safe-x) + 10px));margin-inline:auto}
 footer.wrap{padding-bottom:calc(28px + var(--bottom))}
 button,a,summary,select{touch-action:manipulation}
 button,a{-webkit-tap-highlight-color:transparent}
@@ -253,7 +253,6 @@ mark{background:var(--tint);color:var(--accent)}
 /* Try the register choices against changing live-out requirements. */
 .trial{border:1px solid var(--rule);border-radius:12px;padding:clamp(12px,3vw,24px);font:16px/1.65 var(--sans)}
 .trial h3{margin:0 0 6px}
-#read-order{margin:2em 0}
 .order-tape,.order-traces,.order-actions{display:flex;gap:6px}
 .order-tape{margin:18px 0 6px}
 .order-tape div{flex:1;min-width:0;text-align:center;font-weight:680;border:2px solid var(--rule);border-radius:6px;padding:5px 0;position:relative}
@@ -277,7 +276,6 @@ mark{background:var(--tint);color:var(--accent)}
  .order-traces div{padding:7px}
  #read-order [role=status]{min-height:4.95em}
 }
-#subsets{margin:2em 0}
 .subset-work{display:grid;align-items:center;grid-template-columns:1.14fr 1fr;gap:12px;margin:6px 0 16px}
 .subset-work svg{display:block;width:100%;max-width:340px;margin:auto}
 .subset-work circle{fill:var(--paper);stroke:currentColor;stroke-width:2px}
@@ -297,7 +295,7 @@ mark{background:var(--tint);color:var(--accent)}
  .subset-work svg{max-width:278px}
  #subsets .order-actions button{font-size:15px;padding:0 7px}
 }
-.practice{margin:2em 0}
+#read-order,#subsets,.practice{margin-block:2em}
 .practice select{font:16px var(--mono);background:var(--panel);padding:6px 12px;border-radius:6px;border:1px solid var(--rule);min-height:44px}
 .practice-task{font-weight:650;margin:8px 0}
 .practice-choices,.practice-links{display:flex;gap:6px;flex-wrap:wrap}
@@ -539,9 +537,12 @@ mark{background:var(--tint);color:var(--accent)}
 
 
 /* Give the reading column priority until a second column fits beside it. */
-@media(min-width:1000px){
- :root{--bar:68px;--font:18px}
- .reading{display:grid;grid-template-columns:minmax(0,790px) clamp(205px,20vw,250px);gap:clamp(36px,5vw,70px);justify-content:center;max-width:1160px;margin-top:48px}
+@media screen and (min-width:1000px){
+ :root{--bar:68px;--font:clamp(18px,13px + .35vw,20px)}
+ body:has(.reading){--page-limit:1920px}
+ .reading{display:grid;grid-template-columns:minmax(0,1fr) clamp(205px,20vw,360px);gap:clamp(36px,5vw,88px);max-width:none;margin-top:48px}
+ /* Text, tables and code reflow independently of the illustrations and players. */
+ article :is(.plate,.relation,.walk-bar,.demo,.trial){max-width:790px;margin-inline:auto}
  .toc-view{display:grid;grid-template-columns:26% 1fr;gap:5%}
  .reading aside,.parts{display:block}
  .local-mobile,.tools [data-jump]{display:none}
@@ -775,7 +776,7 @@ mark{background:var(--tint);color:var(--accent)}
 .walk-index a{border-top:1px solid var(--rule)}
 .walk{margin:1.8em 0;padding-top:1.2em;border-top:1px solid var(--rule);scroll-margin-top:10px}
 .walk h3{margin:0 0 .65em}
-.walk .plate{margin:.85em 0}
+.walk .plate{margin-block:.85em}
 .walk-bar{justify-content:space-between;gap:6px;font-size:15px}
 .walk-bar [data-watch]{background:var(--ink);color:var(--paper);padding:5px 14px;border-radius:8px;font-weight:600}
 .walk-bar [data-watch]:hover{background:var(--teal);color:var(--paper)}
