@@ -15,7 +15,9 @@
 <script defer src="assets/labs/paper.js"></script>
 <script defer src="assets/labs/pack.js"></script>
 <script defer src="assets/demo-art.js"></script>
+<script defer src="assets/demos/48-fold.js"></script>
 <script defer src="assets/demos/48.js"></script>
+<script defer src="assets/demos/48-slots.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -30,9 +32,9 @@
     <div class="reading-body">
     <div class="chapter-head"><a href="index.html#p7"><i data-i="back" aria-hidden="true"></i>第七篇　从中间表示到机器指令</a>
     <h1><span>第 48 章</span>后期优化、机器码与目标文件</h1>
-    <p>指令、布局与符号何时变成字节？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a class="lab-link" href="#pack"><i data-i="list" aria-hidden="true"></i>动手练习</a><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <p>指令、布局与符号何时变成字节？</p><div class="actions" id="demos"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a class="lab-link" href="#pack"><i data-i="list" aria-hidden="true"></i>动手练习</a><a href="#demo-fold" class="demo-link"><i data-i="play" aria-hidden="true"></i>删掉中转块，哪两条边要接回加法？</a><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>把 ADD 拼成两个字节再读回来</a><a href="#demo-slots" class="demo-link"><i data-i="play" aria-hidden="true"></i>把宽指令放到调用前后，哪几个数会变？</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
     <script id="walk-data" type="application/json">[{"id":"48-1","title":"复制留下的是哪一次写入的值","steps":[["把 5 复制给 R2","R0 = 5，R2 = 5","复制结束的这一刻两者相等。R1 还装着另一个加数 2，稍后要和保存的副本相加。"],["改写源寄存器","R0 = 6，R2 = 5","给 R0 加一以后，R2 仍装着旧值。连线要从旧 R0 画起，才能保留这份副本的来历。"],["按原指令相加","R3 = 5 + 2 = 7","沿复制原本留下的路径，第三条读取 R2 里的 5。中途给 R0 加一，不会改变这条路径。"],["试着删掉副本","误读新值，6 + 2 = 8","若在原来第三条的位置直接用 R0，就把 6 拿了过来。寄存器的名字相同，读到的值已经不同。"]],"frames":[[["box",200,33,156,45,"旧 R0 = 5"],["arrow",165,56,106,98,true],["box",99,124,158,45,"R2 副本  5",true],["text",200,313,"旧值现在有两份",16,"teal"]],[["box",200,33,156,45,"旧 R0 = 5"],["arrow",165,56,106,98,false],["box",99,124,158,45,"R2 副本  5",false],["arrow",235,56,294,98,true],["text",331,78,"加一",15,"muted"],["box",301,124,158,45,"新 R0 = 6",true],["text",200,313,"只改右边，左边仍是 5",16,"teal"]],[["box",200,33,156,45,"旧 R0 = 5"],["arrow",165,56,106,98,false],["box",99,124,158,45,"R2 副本  5",false],["arrow",235,56,294,98,false],["text",331,78,"加一",15,"muted"],["box",301,124,158,45,"新 R0 = 6",false],["arrow",99,149,99,218,false,false],["text",145,182,"加 2",16,"muted"],["box",99,246,163,49,"原结果 7",true,17],["text",200,313,"加法要沿左边走",16,"teal"]],[["box",200,33,156,45,"旧 R0 = 5"],["arrow",165,56,106,98,false],["box",99,124,158,45,"R2 副本  5",false],["arrow",235,56,294,98,false],["text",331,78,"加一",15,"muted"],["box",301,124,158,45,"新 R0 = 6",false],["arrow",99,149,99,218,false,false],["text",145,182,"加 2",16,"muted"],["box",99,246,163,49,"原结果 7",false,17],["arrow",301,149,301,218,true,true],["text",347,182,"加 2",16,"muted"],["box",301,246,163,49,"误得 8",true,17],["text",200,313,"虚线错把 6 当成旧值",16,"teal"]]]},{"id":"48-2","title":"两段相同的结尾可以省多少空间","steps":[["数出两段尾部","2 × 4 × 4 = 32 字节","每份尾部有四条指令。即使冷路径很少运行，它的四条指令仍然会占用文件里的空间。"],["只保留一段","4 × 4 = 16 字节","先检查两路到达尾部时，寄存器的用途都能对上。把热路径放在公共尾部前面，让它顺序落入。"],["接回冷路径","16 + 4 = 20 字节","冷路径不能就此断掉。按题设添一条四字节跳转，让它也能进入相同的四个收尾动作。"],["扣掉新开销","32 − 20 = 12 字节","少了一整份尾部，又添了一次跳转的位置，净少三个指令格。这里只算代码大小，执行时间要另算。"]],"frames":[[["text",200,22,"合并前 · 每格四字节",16,"muted"],["text",50,60,"H 后"],["box",126.375,60,66.75,35,"甲",false,16],["box",197.125,60,66.75,35,"乙",false,16],["box",267.875,60,66.75,35,"丙",false,16],["box",338.625,60,66.75,35,"丁",false,16],["text",50,107,"C 后"],["box",126.375,107,66.75,35,"甲",false,16],["box",197.125,107,66.75,35,"乙",false,16],["box",267.875,107,66.75,35,"丙",false,16],["box",338.625,107,66.75,35,"丁",false,16],["line",12,145,388,145,false,true],["text",200,313,"原来一共八格",16,"teal"]],[["text",200,22,"合并前 · 每格四字节",16,"muted"],["text",50,60,"H 后"],["box",126.375,60,66.75,35,"甲",false,16],["box",197.125,60,66.75,35,"乙",false,16],["box",267.875,60,66.75,35,"丙",false,16],["box",338.625,60,66.75,35,"丁",false,16],["text",50,107,"C 后"],["box",126.375,107,66.75,35,"甲",false,16],["box",197.125,107,66.75,35,"乙",false,16],["box",267.875,107,66.75,35,"丙",false,16],["box",338.625,107,66.75,35,"丁",false,16],["line",12,145,388,145,false,true],["box",53,193,78,38,"H"],["arrow",94,193,121,193,true],["box",154.875,193,61.75,36,"甲",true,16],["box",220.625,193,61.75,36,"乙",true,16],["box",286.375,193,61.75,36,"丙",true,16],["box",352.125,193,61.75,36,"丁",true,16],["text",200,313,"热路径直接进入公共尾部",16,"teal"]],[["text",200,22,"合并前 · 每格四字节",16,"muted"],["text",50,60,"H 后"],["box",126.375,60,66.75,35,"甲",false,16],["box",197.125,60,66.75,35,"乙",false,16],["box",267.875,60,66.75,35,"丙",false,16],["box",338.625,60,66.75,35,"丁",false,16],["text",50,107,"C 后"],["box",126.375,107,66.75,35,"甲",false,16],["box",197.125,107,66.75,35,"乙",false,16],["box",267.875,107,66.75,35,"丙",false,16],["box",338.625,107,66.75,35,"丁",false,16],["line",12,145,388,145,false,true],["box",53,193,78,38,"H"],["arrow",94,193,121,193,true],["box",154.875,193,61.75,36,"甲",true,16],["box",220.625,193,61.75,36,"乙",true,16],["box",286.375,193,61.75,36,"丙",true,16],["box",352.125,193,61.75,36,"丁",true,16],["box",53,254,78,38,"C"],["arrow",94,254,121,254],["box",155,254,63,36,"跳转",true],["arrow",155,234,155,214,true],["text",200,313,"冷路径用一格跳回开头",16,"teal"]],[["text",200,22,"合并前 · 每格四字节",16,"muted"],["text",50,60,"H 后"],["box",126.375,60,66.75,35,"甲",false,16],["box",197.125,60,66.75,35,"乙",false,16],["box",267.875,60,66.75,35,"丙",false,16],["box",338.625,60,66.75,35,"丁",false,16],["text",50,107,"C 后"],["box",126.375,107,66.75,35,"甲",false,16],["box",197.125,107,66.75,35,"乙",false,16],["box",267.875,107,66.75,35,"丙",false,16],["box",338.625,107,66.75,35,"丁",false,16],["line",12,145,388,145,false,true],["box",53,193,78,38,"H"],["arrow",94,193,121,193,true],["box",154.875,193,61.75,36,"甲",true,16],["box",220.625,193,61.75,36,"乙",true,16],["box",286.375,193,61.75,36,"丙",true,16],["box",352.125,193,61.75,36,"丁",true,16],["box",53,254,78,38,"C"],["arrow",94,254,121,254],["box",155,254,63,36,"跳转",true],["arrow",155,234,155,214,true],["text",200,313,"现在共五格，净省三格",16,"teal"]]]},{"id":"48-deep-pad","title":"同样删四字节，标签能移动多远","steps":[["第一段原长 30","补 2 才到 32","代码已经超过 16，下一处合格的起点在 32。"],["缩到 26","改补 6，仍到 32","空出的四个字节全部被增长的填充吸收，热块的位置没有挪动。"],["第二段原长 34","补 14 才到 48","代码刚跨过 32。即使只多出两个字节，也得让热块再等到下一处对齐点。"],["缩到 30","补 2 就到 32","原本在 48 的标签可放在 32，足足前移十六。删除的指令大小与前一种情况相同。"]],"frames":[[["text",29,22,0,16,"muted"],["line",29,42,29,320,false,true],["text",141,22,16,16,"muted"],["line",141,42,141,320,false,true],["text",253,22,32,16,"muted"],["line",253,42,253,320,false,true],["text",365,22,48,16,"muted"],["line",365,42,365,320,false,true],["box",134,72,210,35,"代码 30",true,16],["line",241,72,251,72,true,true],["line",253,54,253,90,true],["text",246,101,"补 2",15,"accent"]],[["text",29,22,0,16,"muted"],["line",29,42,29,320,false,true],["text",141,22,16,16,"muted"],["line",141,42,141,320,false,true],["text",253,22,32,16,"muted"],["line",253,42,253,320,false,true],["text",365,22,48,16,"muted"],["line",365,42,365,320,false,true],["box",134,72,210,35,"代码 30",false,16],["line",241,72,251,72,false,true],["line",253,54,253,90,false],["text",246,101,"补 2",15,"ink"],["box",120,141,182,35,"代码 26",true,16],["line",213,141,251,141,true,true],["line",253,123,253,159,true],["text",232,170,"补 6",15,"accent"]],[["text",29,22,0,16,"muted"],["line",29,42,29,320,false,true],["text",141,22,16,16,"muted"],["line",141,42,141,320,false,true],["text",253,22,32,16,"muted"],["line",253,42,253,320,false,true],["text",365,22,48,16,"muted"],["line",365,42,365,320,false,true],["box",134,72,210,35,"代码 30",false,16],["line",241,72,251,72,false,true],["line",253,54,253,90,false],["text",246,101,"补 2",15,"ink"],["box",120,141,182,35,"代码 26",false,16],["line",213,141,251,141,false,true],["line",253,123,253,159,false],["text",232,170,"补 6",15,"ink"],["box",148,210,238,35,"代码 34",true,16],["line",269,210,363,210,true,true],["line",365,192,365,228,true],["text",316,239,"补 14",15,"accent"]],[["text",29,22,0,16,"muted"],["line",29,42,29,320,false,true],["text",141,22,16,16,"muted"],["line",141,42,141,320,false,true],["text",253,22,32,16,"muted"],["line",253,42,253,320,false,true],["text",365,22,48,16,"muted"],["line",365,42,365,320,false,true],["box",134,72,210,35,"代码 30",false,16],["line",241,72,251,72,false,true],["line",253,54,253,90,false],["text",246,101,"补 2",15,"ink"],["box",120,141,182,35,"代码 26",false,16],["line",213,141,251,141,false,true],["line",253,123,253,159,false],["text",232,170,"补 6",15,"ink"],["box",148,210,238,35,"代码 34",false,16],["line",269,210,363,210,false,true],["line",365,192,365,228,false],["text",316,239,"补 14",15,"ink"],["box",134,279,210,35,"代码 30",true,16],["line",241,279,251,279,true,true],["line",253,261,253,297,true],["text",246,308,"补 2",15,"accent"]]]},{"id":"48-deep-overlap","title":"选中间一段，左右还剩什么","steps":[["标出三处起点","分别从 0、2、4 开始","每次从 A 开始读三个位置，依次得到同一个 ABA。起点不同却还可能共用位置。"],["先取中间","两侧各重叠一个 A","取到的是位置二、三、四。最左一份的末项和最右一份的首项都在其中。"],["重来取最左","占用 0 至 2","这一次先选结束最早的一段。下一份可接受的候选起点至少为三。"],["跳过起点 2","再取 4 至 6","两条被选中的短条没有共用格子。中间的位置三留在原地。"],["对比可用份数","先取左边可选两份","检查标签和机器状态都允许以后，可以把两份算入提取收益，不能把三条出现都算进去。"]],"frames":[[["text",44,23,0,15,"muted"],["box",44,64,43,41,"A",false,18],["text",96,23,1,15,"muted"],["box",96,64,43,41,"B",false,18],["text",148,23,2,15,"muted"],["box",148,64,43,41,"A",false,18],["text",200,23,3,15,"muted"],["box",200,64,43,41,"B",false,18],["text",252,23,4,15,"muted"],["box",252,64,43,41,"A",false,18],["text",304,23,5,15,"muted"],["box",304,64,43,41,"B",false,18],["text",356,23,6,15,"muted"],["box",356,64,43,41,"A",false,18],["box",96,123,147,34,"A     B     A",true,17],["box",200,172,147,34,"A     B     A",true,17],["box",304,221,147,34,"A     B     A",true,17],["line",12,251,388,251,false,true],["box",200,297,343,44,"三次出现",true,17]],[["text",44,23,0,15,"muted"],["box",44,64,43,41,"A",false,18],["text",96,23,1,15,"muted"],["box",96,64,43,41,"B",false,18],["text",148,23,2,15,"muted"],["box",148,64,43,41,"A",true,18],["text",200,23,3,15,"muted"],["box",200,64,43,41,"B",false,18],["text",252,23,4,15,"muted"],["box",252,64,43,41,"A",true,18],["text",304,23,5,15,"muted"],["box",304,64,43,41,"B",false,18],["text",356,23,6,15,"muted"],["box",356,64,43,41,"A",false,18],["line",26,123,166,123,false,true],["box",200,172,147,34,"A     B     A",true,17],["line",234,221,374,221,false,true],["line",12,251,388,251,false,true],["box",200,297,343,44,"中间一份挡住两端",true,17]],[["text",44,23,0,15,"muted"],["box",44,64,43,41,"A",false,18],["text",96,23,1,15,"muted"],["box",96,64,43,41,"B",false,18],["text",148,23,2,15,"muted"],["box",148,64,43,41,"A",false,18],["text",200,23,3,15,"muted"],["box",200,64,43,41,"B",false,18],["text",252,23,4,15,"muted"],["box",252,64,43,41,"A",false,18],["text",304,23,5,15,"muted"],["box",304,64,43,41,"B",false,18],["text",356,23,6,15,"muted"],["box",356,64,43,41,"A",false,18],["box",96,123,147,34,"A     B     A",true,17],["line",130,172,270,172,false,true],["line",234,221,374,221,false,true],["line",12,251,388,251,false,true],["box",200,297,343,44,"先选起点 0",true,17]],[["text",44,23,0,15,"muted"],["box",44,64,43,41,"A",false,18],["text",96,23,1,15,"muted"],["box",96,64,43,41,"B",false,18],["text",148,23,2,15,"muted"],["box",148,64,43,41,"A",false,18],["text",200,23,3,15,"muted"],["box",200,64,43,41,"B",false,18],["text",252,23,4,15,"muted"],["box",252,64,43,41,"A",false,18],["text",304,23,5,15,"muted"],["box",304,64,43,41,"B",false,18],["text",356,23,6,15,"muted"],["box",356,64,43,41,"A",false,18],["box",96,123,147,34,"A     B     A",true,17],["line",130,172,270,172,false,true],["box",304,221,147,34,"A     B     A",true,17],["line",12,251,388,251,false,true],["box",200,297,343,44,"再选起点 4",true,17]],[["text",44,23,0,15,"muted"],["box",44,64,43,41,"A",false,18],["text",96,23,1,15,"muted"],["box",96,64,43,41,"B",false,18],["text",148,23,2,15,"muted"],["box",148,64,43,41,"A",false,18],["text",200,23,3,15,"muted"],["box",200,64,43,41,"B",false,18],["text",252,23,4,15,"muted"],["box",252,64,43,41,"A",false,18],["text",304,23,5,15,"muted"],["box",304,64,43,41,"B",false,18],["text",356,23,6,15,"muted"],["box",356,64,43,41,"A",false,18],["box",96,123,147,34,"A     B     A",true,17],["line",130,172,270,172,false,true],["box",304,221,147,34,"A     B     A",true,17],["line",12,251,388,251,false,true],["box",200,297,343,44,"共两份，位置 3 未动",true,17]]]},{"id":"48-deep-slots","title":"挪了两个槽，哪两个数字要改","steps":[["先找两端","从 7 的下一槽看 14","原跳转的基准是槽八，跨六格到目标十四。另有一条外部调用在槽十二。"],["放入宽指令","占用槽 10 和 11","原槽十和后面的内容一起后移两格。跳转和它的下一槽在插入点以前，都没有变。"],["先追目标","原 14 变为 16","目标现在距下一槽八格。若误用旧位移六，就会落在新布局里的槽十四。"],["再追调用","原 12 变为 14","外部调用位置单独计算，节内的字节偏移等于十四乘八，得到十六进制 70。"],["回查落点","槽 8 加 8 到 16","新目标正是 exit。链接工具要找的仍是槽十四的外部调用，不应误指向这里。"]],"frames":[[["text",76,22,"原槽号",16],["text",319,22,"新槽号",16],["box",76,59,125,33,"7   跳转",true],["box",76,113,125,33,"8   基准",false],["box",76,167,125,33,"10   普通",false],["box",76,221,125,33,"12   调用",false],["box",76,275,125,33,"14   目标",true],["text",200,317,"位移 14 − 8 = 6",16,"accent"]],[["text",76,22,"原槽号",16],["text",319,22,"新槽号",16],["box",76,59,125,33,"7   跳转",false],["box",76,113,125,33,"8   基准",false],["box",76,167,125,33,"10   普通",false],["box",76,221,125,33,"12   调用",false],["box",76,275,125,33,"14   目标",false],["box",319,59,141,33,"7   跳转",false],["box",319,103,141,33,"8   基准",false],["box",319,147,141,33,"10、11   宽",true],["box",319,191,141,33,"12   普通",false],["box",319,235,141,33,"14   调用",false],["box",319,279,141,33,"16   目标",false],["arrow",142,59,246,59,false],["arrow",142,113,246,103,false],["arrow",142,167,246,191,false],["arrow",142,221,246,235,false],["arrow",142,275,246,279,false],["text",200,317,"多一条指令，多两个槽",16,"accent"]],[["text",76,22,"原槽号",16],["text",319,22,"新槽号",16],["box",76,59,125,33,"7   跳转",false],["box",76,113,125,33,"8   基准",false],["box",76,167,125,33,"10   普通",false],["box",76,221,125,33,"12   调用",false],["box",76,275,125,33,"14   目标",false],["box",319,59,141,33,"7   跳转",false],["box",319,103,141,33,"8   基准",false],["box",319,147,141,33,"10、11   宽",false],["box",319,191,141,33,"12   普通",false],["box",319,235,141,33,"14   调用",false],["box",319,279,141,33,"16   目标",true],["arrow",142,59,246,59,false],["arrow",142,113,246,103,false],["arrow",142,167,246,191,false],["arrow",142,221,246,235,false],["arrow",142,275,246,279,true],["text",200,317,"新位移 16 − 8 = 8",16,"accent"]],[["text",76,22,"原槽号",16],["text",319,22,"新槽号",16],["box",76,59,125,33,"7   跳转",false],["box",76,113,125,33,"8   基准",false],["box",76,167,125,33,"10   普通",false],["box",76,221,125,33,"12   调用",false],["box",76,275,125,33,"14   目标",false],["box",319,59,141,33,"7   跳转",false],["box",319,103,141,33,"8   基准",false],["box",319,147,141,33,"10、11   宽",false],["box",319,191,141,33,"12   普通",false],["box",319,235,141,33,"14   调用",true],["box",319,279,141,33,"16   目标",false],["arrow",142,59,246,59,false],["arrow",142,113,246,103,false],["arrow",142,167,246,191,false],["arrow",142,221,246,235,true],["arrow",142,275,246,279,false],["text",200,317,"新位置 14 × 8 = 112",16,"accent"]],[["text",76,22,"原槽号",16],["text",319,22,"新槽号",16],["box",76,59,125,33,"7   跳转",false],["box",76,113,125,33,"8   基准",false],["box",76,167,125,33,"10   普通",false],["box",76,221,125,33,"12   调用",false],["box",76,275,125,33,"14   目标",false],["box",319,59,141,33,"7   跳转",false],["box",319,103,141,33,"8   基准",false],["box",319,147,141,33,"10、11   宽",false],["box",319,191,141,33,"12   普通",false],["box",319,235,141,33,"14   调用",false],["box",319,279,141,33,"16   目标",false],["arrow",142,59,246,59,false],["arrow",142,113,246,103,false],["arrow",142,167,246,191,false],["arrow",142,221,246,235,false],["arrow",142,275,246,279,false],["text",200,317,"目标 16，调用 14",16,"accent"]]]},{"id":"48-deep-relax","title":"一条长跳怎样迫使另一条也改长","steps":[["初排两条短跳","A 的位移 127","A 正好还能使用短形式。B 从四十二出发去二百，下一步要先检查它。"],["查 B 的字段","158 太大","B 的短字段放不下这个正位移。必须改为五字节形式，比开始多占三个字节。"],["B 先改长","A 的位移变成 130","B 的基准和目标都推后三个字节，差值不变。A 的基准没有移动，P 却往后挪了三字节。"],["A 跟着改长","A 的基准变成 5","现在 A 的目标也再多出三字节。从五到一百三十五仍跨一百三十，长形式足够。"],["两条都复核","B 从 48 到 206","B 自己也被 A 往后推了三字节。重新算出的两个距离都可以用已经选好的长形式表示。"]],"frames":[[["text",59,55,"都短",16,"muted"],["box",242,34,268,36,"A    129 − 2 = 127",true,17],["box",242,77,268,36,"B    200 − 42 = 158",false,17]],[["text",59,55,"都短",16,"muted"],["box",242,34,268,36,"A    129 − 2 = 127",false,17],["box",242,77,268,36,"B    200 − 42 = 158",true,17]],[["text",59,55,"都短",16,"muted"],["box",242,34,268,36,"A    129 − 2 = 127",false,17],["box",242,77,268,36,"B    200 − 42 = 158",false,17],["line",12,112,388,112,false,true],["text",59,160,"B 长",16,"muted"],["box",242,139,268,36,"A    132 − 2 = 130",true,17],["box",242,182,268,36,"B    203 − 45 = 158",true,17]],[["text",59,55,"都短",16,"muted"],["box",242,34,268,36,"A    129 − 2 = 127",false,17],["box",242,77,268,36,"B    200 − 42 = 158",false,17],["line",12,112,388,112,false,true],["text",59,160,"B 长",16,"muted"],["box",242,139,268,36,"A    132 − 2 = 130",false,17],["box",242,182,268,36,"B    203 − 45 = 158",false,17],["line",12,217,388,217,false,true],["text",59,265,"都长",16,"muted"],["box",242,244,268,36,"A    135 − 5 = 130",true,17],["box",242,287,268,36,"B    206 − 48 = 158",false,17]],[["text",59,55,"都短",16,"muted"],["box",242,34,268,36,"A    129 − 2 = 127",false,17],["box",242,77,268,36,"B    200 − 42 = 158",false,17],["line",12,112,388,112,false,true],["text",59,160,"B 长",16,"muted"],["box",242,139,268,36,"A    132 − 2 = 130",false,17],["box",242,182,268,36,"B    203 − 45 = 158",false,17],["line",12,217,388,217,false,true],["text",59,265,"都长",16,"muted"],["box",242,244,268,36,"A    135 − 5 = 130",true,17],["box",242,287,268,36,"B    206 − 48 = 158",true,17]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-48-1"><i data-i="list" aria-hidden="true"></i>复制留下的是哪一次写入的值</a><a href="#walk-48-2"><i data-i="list" aria-hidden="true"></i>两段相同的结尾可以省多少空间</a><a href="#walk-48-deep-pad"><i data-i="list" aria-hidden="true"></i>同样删四字节，标签能移动多远</a><a href="#walk-48-deep-overlap"><i data-i="list" aria-hidden="true"></i>选中间一段，左右还剩什么</a><a href="#walk-48-deep-slots"><i data-i="list" aria-hidden="true"></i>挪了两个槽，哪两个数字要改</a><a href="#walk-48-deep-relax"><i data-i="list" aria-hidden="true"></i>一条长跳怎样迫使另一条也改长</a></details>
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">48.1 名字相同的寄存器，内容未必相同</a><a href="#s2" class="">48.2 摆放基本块也能消除跳转</a><a href="#s3" class="">48.3 怎样从一长串指令中找重复段</a><a href="#s4" class="">48.4 从位域拼成一个指令字</a><a href="#pack" class="">试一试 · 把三只寄存器写进两个字节</a><a href="#demo" class="demo-link">演示 · 把 ADD 拼成两个字节再读回来</a><a href="#s5" class="">48.5 为何已经有字节，还需要一张待修正的表</a><a href="#s6" class="">48.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">48.1 名字相同的寄存器，内容未必相同</a><a href="#s2" class="">48.2 摆放基本块也能消除跳转</a><a href="#demo-fold" class="demo-link">演示 · 删掉中转块，哪两条边要接回加法？</a><a href="#s3" class="">48.3 怎样从一长串指令中找重复段</a><a href="#s4" class="">48.4 从位域拼成一个指令字</a><a href="#pack" class="">试一试 · 把三只寄存器写进两个字节</a><a href="#demo" class="demo-link">演示 · 把 ADD 拼成两个字节再读回来</a><a href="#s5" class="">48.5 为何已经有字节，还需要一张待修正的表</a><a href="#demo-slots" class="demo-link">演示 · 把宽指令放到调用前后，哪几个数会变？</a><a href="#s6" class="">48.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p>假如寄存器已经分好，栈偏移也有了，剩下的工作似乎只是把每行指令换成几个字节。先试着删掉一条多余的复制。后面的标签会向前移，前方跳到这个标签的分支需要重新算距离，附近的对齐填充还可能吸收掉这次变化。指令、位置和编码在这里连成了一个问题。</p>
 </section>
@@ -118,6 +120,9 @@
 <p>想象教学机器有个 Z 标志，算术结果为零时写一，否则写零。有一条会更新 Z 的 <code>ADD.S R2,R2,0</code>，后面紧跟「若 Z 为一则跳转」。令进入前 Z 为零，R2 也为零。加零后整数位型的确一个没动，Z 却变成一，分支会跳。若把这条看似原地不动的加法删了，分支就会顺序往下走。把 Z 当作另一份有定义、有使用的值，沿<a href="44.html">第 44 章</a>的思路反查，分支前的 Z 是活跃的，正好抓住这次漏算。</p>
 <p>若能证明到下一次重写 Z 以前根本没有读取它，而且整数结果确实原样保留，才可能在其他限制也满足时删掉这条指令。若后面两条不同路径中有一条会读 Z，需求就会沿那一条路传回来。窥孔里只看到下一行不用，不能连同窗口外的需求也一笔抹掉。</p>
 <p>再试一种看似合理的交换。两条加法分别写不同的整数寄存器，互相也不用对方的整数结果，却都写同一组标志。后面分支只读最后一次产生的 Z。令第一条结果为零，第二条非零，原顺序不跳，交换后就跳。单列出显式的源寄存器和目的寄存器找不出这份依赖。若某一条可换成不写标志的等价形式，还要选对究竟需要保留谁的标志。</p>
+<h3>也可以回头问第一条指令能不能直接写对地方</h3>
+<p>假设教学机上的 <code>R0 ← R2 + 1</code> 产生 6，隔一条只操作 R3 的指令，接着 <code>R1 ← R0</code>。如果复制是 R0 这份结果最后也是唯一的读者，加法允许写 R1，中间也不用旧 R1，可以把第一条改成 <code>R1 ← R2 + 1</code>，划掉复制。试把中间那条改成 <code>R3 ← R1</code>，令旧 R1 为 9。原来 R3 得 9，改后只能拿到 6。向后检查副本时怕的是源变了，回头改写定义时还得防止目的位置被抢早了。若中间写了 R1，也会盖掉提前送到的 6。</p>
+<p>再考虑两条挨着的复制。第一条 <code>R1 ← R0</code> 执行后，两只寄存器里都是 6。第二条无论再做一次 <code>R1 ← R0</code>，还是反过来做 <code>R0 ← R1</code>，都可以删，前提是普通等宽复制且没有其他可观察效果。若在中间把 R1 改成 9，再试一下。第一种本来要把 R1 恢复为 6，第二种本来要把 9 送进 R0，哪条也删不得。只检查 R0 有没有被改过会同时漏掉这两个反例。</p>
 </section>
 <section id="s2" data-label="48.2 摆放基本块也能消除跳转"><h2>48.2 摆放基本块也能消除跳转</h2>
 <p>设入口 E 以 90% 概率去 H，以 10% 去 C，两边最终都返回。机器允许条件跳转的一条路径顺序落入下一个块。把 H 放在 E 后面，条件写成“若冷则跳 C”，一千次平均只有一百次执行已取分支。把 C 放在 E 后面，反过来就有九百次。两种安排仍然都执行一千次条件判断。已取次数、预测失败次数、执行的分支指令数是三种不同指标。</p>
@@ -167,6 +172,98 @@
 <h3>一份共享尾部能否接收两份不同的数</h3>
 <p>假设收尾动作第一句把 R2 加一交给返回位置，随后恢复现场退出。H 送来 R2 为 5，C 送来 R2 为 8。共享动作分别得到 6 和 9，完全可以接受。这里要求两路约好 R2 表示「应加一的数」，没有要求每次这个数都相等。若 C 把自己的 8 放在 R3，R2 中还留着旧值 5，直接接到同一尾部就会错误地返回 6。可以在 C 的连接边上添一次 R3 到 R2 的复制，前提是旧 R2 无须保留。</p>
 <p>若这次复制仍占四字节，原来省十二字节的例子只剩八字节收益。按一千次输入、C 被走一百次计算，合并后还要额外执行一百次复制和一百次跳转。若本来只剩两条四字节收尾指令，省掉一份是八字节，多出来的复制加跳转也正好八字节，按体积已不划算。更麻烦的是两路若有不同的栈调整，一路要恢复 16 字节，另一路要恢复 32 字节，连最后的返回地址都可能不在同一相对位置。先核对<a href="47.html">第 47 章</a>的栈约定，才轮得到按相同助记符数钱。</p>
+<h3>拿三种输入检查一张改过的跳转图</h3>
+<p>考虑一个很小的 C 函数。只要 a、b 中至少一个非零，就给 x 加一次 1。两个都非零时也只加一次。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">unsigned</span> <span class="hljs-title function_">finish</span><span class="hljs-params">(<span class="hljs-type">unsigned</span> x, <span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b)</span> {
+    <span class="hljs-keyword">if</span> (a) <span class="hljs-keyword">return</span> x + <span class="hljs-number">1u</span>;
+    <span class="hljs-keyword">if</span> (b) <span class="hljs-keyword">return</span> x + <span class="hljs-number">1u</span>;
+    <span class="hljs-keyword">return</span> x;
+}</code></pre></div>
+<p>在纸上把它画成六个基本块。入口 E 判断 a，真走 A，假走 B。B 判断 b，真走 C，假走 J。A 和 C 都给同一只寄存器里的 x 加一，J 只管跳转，三者最后都去 R 返回寄存器里的数。这里故意保留一个中转块，方便拆开看两次改写。<strong>顺序落入相邻块的路径也要画一条边。</strong> 机器码里找不到跳转指令，不能据此把这条路径从图中擦掉。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>块</th>
+<th>原图</th>
+<th>第一步，绕开 J</th>
+<th>第二步，共用 T</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E</td>
+<td>真到 A，假到 B</td>
+<td>真到 A，假到 B</td>
+<td>真到 T，假到 B</td>
+</tr>
+<tr>
+<td>B</td>
+<td>真到 C，假到 J</td>
+<td>真到 C，假到 R</td>
+<td>真到 T，假到 R</td>
+</tr>
+<tr>
+<td>A、C</td>
+<td>各加一，再到 R</td>
+<td>保持原样</td>
+<td>合为 T，加一再到 R</td>
+</tr>
+<tr>
+<td>J</td>
+<td>直接去 R</td>
+<td>删除</td>
+<td>已删除</td>
+</tr>
+<tr>
+<td>R</td>
+<td>返回 x</td>
+<td>返回 x</td>
+<td>返回 x</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>第一步，折叠一次跳转。</strong> 假设 B 原来的末尾是「若 b 为真则跳 C」，假时顺序落入 J。现在想把 C 紧挨着 B 放。若只删掉 J，b 为假时也会走进 C。把条件改成「若 b 为假则跳 R」，真时就顺序走进 C。对照表里的 B 行，真和假各自该做的事都保住了。若还有别的块能到 J，也要逐个检查并改接。这里假定 J 没有其他入口，地址也没被保存在别处。</p>
+<p><strong>第二步，合并相同的尾部。</strong> 把 A 和 C 的加一动作写成一份 T。先看两条原来要加一的边，E 的真边和 B 的真边都改到 T。再看剩下的边，B 的假边已经接到 R，必须绕开 T。若看到「A 最后也要去 R」就把 E 的真边直连 R，原来该执行的加法就丢了。折叠 J 时能这样做，原因恰恰是 J 里没有这条加法。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>取 x = 8</th>
+<th>原来的路线</th>
+<th>两步改完的路线</th>
+<th style="text-align:right">加一的次数</th>
+<th style="text-align:right">返回</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a 非零，b 任意</td>
+<td>E → A → R</td>
+<td>E → T → R</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">9</td>
+</tr>
+<tr>
+<td>a 为零，b 非零</td>
+<td>E → B → C → R</td>
+<td>E → B → T → R</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">9</td>
+</tr>
+<tr>
+<td>a、b 都为零</td>
+<td>E → B → J → R</td>
+<td>E → B → R</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">8</td>
+</tr>
+</tbody>
+</table></div>
+<p>为什么只列三行就够？进入第一行后不再判断 b，所以四种真假搭配只会走出三条路线。再把每行的 8 换回任意 <code>unsigned</code> 值 x，沿途做的仍然分别是一次、一次、零次无符号加法，连最大无符号数加一回到零的情形也包括了。这里能用三行证明，靠的是判断只依赖 a 和 b，各路除了约定的加法与返回都没有其他效果。</p>
+<p><strong>给中转块添一件事。</strong> 如果在 C 程序最后的 <code>return x;</code> 之前放一行 <code>++*seen;</code>，其中 <code>seen</code> 指向调用者的无符号计数器，初值为 0，会怎样？取最后一行输入。原程序返回 8，计数器变成 1。绕开这次写入也返回 8，计数器却还是 0。现在可以调整跳转的摆法，沿这条路径必须保留一次计数。把它移到大家共用的 R 也不行，前两行原本无须计数。</p>
+<p>回到<a href="examples/aarch64/visit.s">上一章的汇编</a>。找到 <code>.LBB1_5</code> 最后两行的存数与跳转，紧接着就是 <code>.LBB1_6</code>。若布局保持不变，这条到相邻块的无条件跳转可以由顺序执行代替。再往前挪一步，能连同存数一起删吗？共用的出口马上要从同一位置读出结果，漏掉写入就失去了刚算好的和。这也是检查真实机器输出的好办法，每擦去一条边，先问沿这条路本来要带什么到出口。</p>
+<h3>两个人都借道 J，删它前要改几处</h3>
+<p>让另一块 P 也能到达 J。B 在 b 为假时跳到 J，P 在 p 为真时跳到 J，J 只做 <code>jmp R</code>。先按<a href="25.html">第 25 章</a>列出 J 的前驱集合 <code>{B,P}</code>。把 B 的假边换成直接去 R，不能立刻删 J，因为 p 为真时还要经过它。再把 P 的真边从 <code>jcc J</code> 改成 <code>jcc R</code>，核对两条边的另一个出口都没变，J 才不再有入口。若 B 的假边本来是顺序落入，不能靠查找含字母 J 的跳转来找全前驱。</p>
+<p>若 R 排在 B 的正后面，B 的假边可以靠直落实现，P 的真边仍要显式跳转。若 R 不紧邻任何一个前驱，还得为原先靠直落到 J 的路径补跳转或反转条件。对只有一条直跳且没有其他用途的块，已有前驱表时逐边重接的工作随入边数线性增长。目标距离、指令长度和对齐变化要在重新布局时另算。</p>
 <h3>为什么省了一条指令，后面的标签却纹丝不动</h3>
 <p>假设从地址零开始排一段教学代码，下一热块必须放在 16 的整数倍处。前面正好排 30 字节，热块起点就是 32，中间塞两个填充字节。删掉一条四字节指令以后，前面剩 26，还要补六字节才到 32。有效指令少了四个字节，填充恰好多了四个，热块和后面的标签全没动。</p>
 <p>再让原来的长度是 34，热块原在 48。删掉同样四字节，前段变成 30，热块跑到 32，一次前移 16。把地址除以 16，若有余数就把商加一再乘回去，便是向上对齐。恰好为 32 时没有余数，不要再多加一整组。若某条分支在被删指令之前，它自己的位置不变，指向热块的距离就随上述两种情况分别少零和十六。若它也跟着热块整体移动，差值又会不同。改完布局后从两端的新位置重算，最能避免重复扣减。</p>
@@ -180,7 +277,7 @@
 <li><strong>第二段原长 34</strong>　代码刚跨过 32。即使只多出两个字节，也得让热块再等到下一处对齐点。</li>
 <li><strong>缩到 30</strong>　原本在 48 的标签可放在 32，足足前移十六。删除的指令大小与前一种情况相同。</li>
 </ol>
-</div></section>
+</div><div id="demo-fold" class="demo" data-script="48-fold"></div></section>
 <section id="s3" data-label="48.3 怎样从一长串指令中找重复段"><h2>48.3 怎样从一长串指令中找重复段</h2>
 <p>把已经确认可以比较的机器指令映成符号，差异显著的操作数也要编码。先拿短序列 <code>A B A B A</code> 练习。起点 0 和 2 的后缀为 <code>ABABA</code> 与 <code>ABA</code>，最长共同前缀长 3。若用一条调用替换每个 <code>ABA</code>，位置 2 会同时属于两次替换，无法照做。改选长度 2 的 <code>AB</code>，两次恰好不重叠。</p>
 <p>后缀树把所有后缀放进一棵前缀树，再压缩没有分叉的路径。附加仅出现一次的结束符 <code>#</code>，使一个后缀不会在另一个后缀中途结束。两条叶路径从根到分叉处共同读到的串就是共同前缀。边标签可只存原串的起止下标，避免复制每个后缀。</p>
@@ -404,6 +501,7 @@
 <p>再看真实格式的例子，改用<a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/inside-llvm-codegen/inside-llvm-codegen-ch12.md">库内保存的 BPF 反汇编</a>。编号从 0 开始，一个槽占 8 字节。第 7 槽的条件跳转目标是第 14 槽，该类指令按<strong>下一槽</strong>计算距离，于是位移为</p>
 <div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>14</mn><mo>−</mo><mo stretchy="false">(</mo><mn>7</mn><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mn>6.</mn></mrow><annotation encoding="application/x-tex">14-(7+1)=6.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">14</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6.</span></span></span></span></span></div>
 <p>小端 16 位字段写成 <code>06 00</code>。从 7 直接减会误得 7，改用字节差又会误得 48。遇到占两槽的宽立即数还要数实际槽数。第 12 槽的外部调用在对象中保留了 <code>-1</code> 占位，关联重定位的位置是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>×</mo><mn>8</mn><mo>=</mo><mn>96</mn></mrow><annotation encoding="application/x-tex">12\times8=96</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">12</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">96</span></span></span></span>，即 <code>0x60</code>。这里的字节偏移定位给链接工具，不能拿来当调用位移。</p>
+<p><strong>两项重定位，是否有两次调用？</strong> 同一份 BPF 记录还有 <code>.rel.eh_frame</code> 的一项。先读表名，再解释每个偏移。<code>.rel.text</code> 中 <code>0x60 R_BPF_64_32</code> 指向代码节里第 12 槽的外部调用。<code>.rel.eh_frame</code> 中 <code>0x1C R_BPF_64_ABS64 .text</code> 指向栈展开信息内部从 0x1c 开始的一份地址引用。它需要知道代码放在哪里，自己并不执行调用。把 0x1c 填到代码节里去找第二条调用，连八字节槽的边界都对不上。下面另做的汇编练习只用第一种记录。</p>
 <h3>在第十槽前插入一条指令，再把表算两遍</h3>
 <p>沿用原来那些槽号，先另起一张空表。把第 10 槽以后的所有旧内容整体向后推两个槽，用腾出来的位置放一条宽立即数指令。这里指的是插在原第 10 槽<strong>之前</strong>，所以旧第 10 槽本身也移动。新指令只在汇编文本中多占一行，编码却多了十六字节。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -506,6 +604,8 @@
 <p>原跳转中有两处 06。哪一处是位移？把两条第 7 槽记录上下对齐，比较常量仍为 6，唯独距指令开头两个字节的 06 变成 08。更靠后的那一个 06 才是相等测试要比的数。外部调用的八个字节自己一个也没有改，改变的是它应当出现在哪里。四个 ff 仍是这份未链接对象的占位，不能把反汇编显示的负一理解成已经确定的函数目的地。</p>
 <p>新文件的第 10 槽一行列出了十六个字节。低半的四个字节是 <code>88 77 66 55</code>，高半的四个是 <code>44 33 22 11</code>。它们分别放在两个槽的后四字节中，中间还隔着第二槽开头的四个零。下一条独立操作的编号直接来到 12。把槽 11 当作另一条可单独跳入的指令，会割断一条宽指令。计数时要认两个槽，确定合法入口时又只能认第一个槽。</p>
 <p>还有一个对照办法。把新文件中不变的 <code>call external</code> 向上移动一个单槽位置，外面的标签和条件跳转整体都不动。要是只核对跳转目标，察觉不到这次变化。重定位位置却得单独减八个字节。反过来，改变比较常量也不会自动改变调用的那个位置。</p>
+<p><strong>只给两个读数，能推回在哪儿插了几槽吗？</strong> 从最初的布局出发，只允许在原第 10 槽之前、原第 13 槽之前插入指令。现在跳转字段是 <code>09 00</code>，调用的重定位位置是 <code>0x68</code>。先别看指令，试着把多出来的槽分给两处。</p>
+<p>原位移为 6，现在为 9，两处一共插了 3 槽。调用从节内的 0x60 移到 0x68，只走了 8 字节，表明它前面只添了 1 槽。余下 2 槽都在调用之后。回查时，调用在第 13 槽，出口在第 17 槽，17 减去 8 正好是 9。还能断定后面添的是一条宽指令吗？两条单槽指令也占十六字节。这两个读数足够确定各处增加的长度，要辨认指令的条数还得看编码。</p>
 <h3>同一条调用还能有第三种地址</h3>
 <p>在本次两个文件的节表中，代码节 <code>.text</code> 都从整个文件的字节偏移 <code>0x40</code> 开始。旧节长 120 字节，正好十五槽。新节长 136 字节，正好十七槽。若用逐字节查看文件的办法找新调用，要把代码节的文件起点 0x40 与重定位记录中的节内位置 0x70 相加，得到 0xb0。这个位置上的首字节是 85。旧文件则从 0x40 加 0x60 得 0xa0。</p>
 <p>给定一个 0x70 必须先问相对于哪里。它在旧程序中是目标标签在节内的位置，在新程序中是调用在节内的位置，又与文件偏移 0x70 所指的内容不同。若整个节被链接到另一位置，节内的相对位置还能使用，运行时地址却要重新加上布局后的基准。<a href="49.html">第 49 章</a>会把符号、重定位位置和链接后的地址分别列栏，第 50 章再看装载时哪些文件字节被带进内存。</p>
@@ -517,6 +617,28 @@
 <p>同样的反向检查可用于局部跳转。新文件第七槽的节内位置是十六进制 38，文件位置便是 78。读到字段 08 00，解释为八格，先在槽号上从 8 加到 16，再乘八得到节内十六进制 80，最后加文件起点 40，得到十六进制 c0。若从这个文件位置读取一个字节，应见到目标的 95。整个过程没有用链接后的运行地址，也没有从外部函数的名字猜它会被放到哪里。</p>
 <p>机器层最后还可能有便于分析的伪指令、调试位置、栈展开说明和标签。实际编码前要展开伪指令，把可发射的操作转为具体操作码、操作数和符号表达式。LLVM 把处理汇编与机器码的这一层称为 MC。机器指令表示（MIR）里对调度有用的虚拟值关系、活跃信息和帧对象编号，到了写字节时必须已经落实或完成转换。发射层还要按顺序传递“切换到代码节”“定义这个标签”“写下这条指令”等事件。写汇编文本时可以保留符号名字，写二进制对象时则要得到位域和符号修正信息。</p>
 <p>遇到还算不出的字段先记一个修正请求（fixup）。节内布局确定后，一部分请求可以直接办完。仍需外部信息或按目标约定必须保留的部分写成目标文件里的重定位。若某条短跳转放不下位移，要尝试较长的形式并重新布局，这个过程常称为松弛。</p>
+<h3>同样位于 0x24，一条已经能跳，一条仍在等地址</h3>
+<p>从随书的 <a href="examples/aarch64/sum.dump">sum.dump</a> 中摘出 AArch64 循环的三行。地址和指令字都是十六进制。遮住最后一行的目的地址，看能否只凭 <code>54ffff81</code> 找到循环头。</p>
+<div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>14: b840450a    ldr   w10, [x8], #0x4
+20: 0b000140    add   w0, w10, w0
+24: 54ffff81    b.ne  0x14</code></pre></div>
+<p>这条条件跳转把位移放在第 23 到第 5 位，共 19 位。最低五位还包含条件等信息，先右移五位，再用掩码 <code>0x7ffff</code> 留下低十九位，得到 <code>0x7fffc</code>。它距离 2 的 19 次方 <code>0x80000</code> 还差 4，最高位又为 1，按补码读就是 −4。每格四字节，故往回走 16 字节。从<strong>这条指令自身</strong>的地址 0x24 减去 0x10，正好回到 0x14。若搬用前面 BPF 从下一槽起算的办法，会落在 0x18，跳过读取下一项的 <code>ldr</code>。</p>
+<p>现在把整段循环向后平移 0x1000 字节。新目的地 0x1014 减去新起点 0x1024，仍是 −0x10。两端在同一段中一起走，段内布局确定后就能填好这条跳转。</p>
+<p>换到<a href="49.html">第 49 章</a>的另一个文件 <code>a-main.o</code>。恰好也在节内偏移 0x24，有一条 <code>94000000</code>，旁边却多了一项 <code>R_AARCH64_CALL26 sumPositive</code>。这是从调用者去另一份文件里的函数。两端能分别搬动，眼下的零位移不能当成最终答案。</p>
+<p><strong>试填一次。</strong> 假设链接后这条 <code>bl</code> 在 0x1024，直接要去的函数在 0x1054，加数为零。相差 0x30 字节，也就是 48 字节，除以 4 得 12。<code>bl</code> 的位移占低 26 位，这一次把 12 写成十六进制 c 填进去，保留高六位的操作码，得到 <code>9400000c</code>。按小端放回内存是 <code>0c 00 00 94</code>。回读时用 0x1024 加上 12 的四倍，恰好到 0x1054。若把 48 直接写进位移栏，机器会走 192 字节。查一条修正记录时，位置告诉我们改哪条指令，类型还告诉我们按什么单位改其中哪些位。</p>
+<h3>用十六个指令字核对上章的循环</h3>
+<p>翻回<a href="47.html">第 47 章</a>的 last，暂时不信汇编写的标签。打开<a href="examples/analysis/last.arm64.dump">同一次本机实验的目标文件转储</a>，前半按四个指令字排成一行，后半才是逐行反汇编。macOS 上可在书目录用下面的命令复查。本次是 Mach-O 对象，代码在 <code>__TEXT,__text</code> 中。其他平台可以直接按随书转储算。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>work=$(<span class="hljs-built_in">mktemp</span> -d)
+clang -O0 -c examples/analysis/last.ll -o <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/last.o&quot;</span>
+otool -t <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/last.o&quot;</span>
+otool -tv <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/last.o&quot;</span></code></pre></div>
+<p>先用手盖住后半。偏移 0x20 开头的一行是 <code>6b0a012a b9000fe9 b90007e8 54ffff4b</code>。每字四字节，第四个字的地址是 <code>0x20 + 3 × 4 = 0x2c</code>。这次请自己先算出它的目的地，再看下面三步。</p>
+<ol>
+<li><strong>取字段。</strong> <code>(0x54ffff4b &gt;&gt; 5) &amp; 0x7ffff</code> 等于 <code>0x7fffa</code>。低四位是十六进制 b，指定有符号小于条件。别把条件也算进位移。</li>
+<li><strong>还原负数。</strong> 十九位的最高位为 1，减去 <code>0x80000</code>，得到 −6。六个指令间隔是 24 字节，也就是十六进制 0x18。</li>
+<li><strong>回查读者。</strong> <code>0x2c − 0x18 = 0x14</code>。现在放开后半，那里果然是 <code>ldr w8, [sp, #0xc]</code>。十六进制 c 等于十进制 12，正是上章保存下一轮 i 的位置。</li>
+</ol>
+<p>若比较为假，顺序来到 0x30。这里的无条件跳转 <code>14000001</code> 又把控制交到 0x34，那里才是从 <code>sp + 4</code> 给 w0 取答案的加载。现在可以解释为什么同一轮准备了两个数，实际却只读走一个。若进一步删去这条跳向紧邻指令的分支，出口会提前四字节。回跳的指令和它的目标都在被删指令之前，所以这条回跳的位移仍为 −6。删掉一条指令，哪些字段需要重算，得逐个比较起点与终点有没有一起移动。</p>
 <h3>一个跳转改长，为什么另一个昨天还能放下的跳转也得改</h3>
 <p>换一台按字节计算距离的教学机器。短跳占两个字节，位移从下一条起算，范围为负 128 到正 127。长跳占五字节，范围足够大。假定没有对齐填充。最初 A 在 0，跳往标签 P 的 129。B 在 40，跳往更远标签 Q 的 200。两者都先试短形式。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -574,7 +696,7 @@
 <li><strong>A 跟着改长</strong>　现在 A 的目标也再多出三字节。从五到一百三十五仍跨一百三十，长形式足够。</li>
 <li><strong>两条都复核</strong>　B 自己也被 A 往后推了三字节。重新算出的两个距离都可以用已经选好的长形式表示。</li>
 </ol>
-</div></section>
+</div><div id="demo-slots" class="demo" data-script="48-slots"></div></section>
 <section id="s6" data-label="48.6 练习"><h2>48.6 练习</h2>
 <ol>
 <li><strong>基础。</strong> 对 16 位教学指令 <code>0x16c0</code>，右移 8 位后只取低两位，得到哪个字段？</li>
@@ -608,7 +730,7 @@
 </section></article>
     <nav class="pager"><a href="47.html"><small>上一章 · 第 47 章</small><strong>栈帧布局、函数序言与尾声</strong></a><a href="49.html"><small>下一章 · 第 49 章</small><strong>汇编、符号、重定位与链接</strong></a></nav>
     </div>
-    <aside><b>本章目录</b><nav><a href="#s1" class="">48.1 名字相同的寄存器，内容未必相同</a><a href="#s2" class="">48.2 摆放基本块也能消除跳转</a><a href="#s3" class="">48.3 怎样从一长串指令中找重复段</a><a href="#s4" class="">48.4 从位域拼成一个指令字</a><a href="#pack" class="">试一试 · 把三只寄存器写进两个字节</a><a href="#demo" class="demo-link">演示 · 把 ADD 拼成两个字节再读回来</a><a href="#s5" class="">48.5 为何已经有字节，还需要一张待修正的表</a><a href="#s6" class="">48.6 练习</a><a href="#s7" class="">延伸阅读</a></nav>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">48.1 名字相同的寄存器，内容未必相同</a><a href="#s2" class="">48.2 摆放基本块也能消除跳转</a><a href="#demo-fold" class="demo-link">演示 · 删掉中转块，哪两条边要接回加法？</a><a href="#s3" class="">48.3 怎样从一长串指令中找重复段</a><a href="#s4" class="">48.4 从位域拼成一个指令字</a><a href="#pack" class="">试一试 · 把三只寄存器写进两个字节</a><a href="#demo" class="demo-link">演示 · 把 ADD 拼成两个字节再读回来</a><a href="#s5" class="">48.5 为何已经有字节，还需要一张待修正的表</a><a href="#demo-slots" class="demo-link">演示 · 把宽指令放到调用前后，哪几个数会变？</a><a href="#s6" class="">48.6 练习</a><a href="#s7" class="">延伸阅读</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/07-code-generation/48.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>

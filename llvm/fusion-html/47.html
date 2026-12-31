@@ -16,6 +16,7 @@
 <script defer src="assets/labs/frame.js"></script>
 <script defer src="assets/demo-art.js"></script>
 <script defer src="assets/demos/47.js"></script>
+<script defer src="assets/demos/47-last.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -30,9 +31,9 @@
     <div class="reading-body">
     <div class="chapter-head"><a href="index.html#p7"><i data-i="back" aria-hidden="true"></i>第七篇　从中间表示到机器指令</a>
     <h1><span>第 47 章</span>栈帧布局、函数序言与尾声</h1>
-    <p>栈上的每个偏移是怎样定下来的？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a class="lab-link" href="#frame"><i data-i="list" aria-hidden="true"></i>动手练习</a><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <p>栈上的每个偏移是怎样定下来的？</p><div class="actions" id="demos"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a class="lab-link" href="#frame"><i data-i="list" aria-hidden="true"></i>动手练习</a><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>SP 变了，原来那一格还在吗</a><a href="#demo-last" class="demo-link"><i data-i="play" aria-hidden="true"></i>跟着一次 arm64 编译走完 last</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
     <script id="walk-data" type="application/json">[{"id":"47-1","title":"同一个偏移怎样找到两份局部变量","steps":[["给外层留位置","4096 − 32 = 4064","栈向低地址增长，预留后 SP 停在外层空间的低端。高端最后一个字节是 4095。"],["写入外层变量","4064 + 16 = 4080","地址 4080 是四字节整数的开头。写入 7 以后，把它和外层 SP 的距离记作 16。"],["内层也用相同偏移","4032 + 16 = 4048","内层再申请 32 字节，自己的 SP 已经变成 4032。它写进去的 99 与外层变量隔着整整 32 字节。"],["返回时交还空间","SP 回到 4064","交还内层空间后，原来的偏移又指向 4080。外层读回 7，无须假设内层用过的字节被清零。"]],"frames":[[["text",199,17,"高地址",15,"muted"],["text",49,35,"4096",16,"muted"],["text",49,150.2,"4064",16,"muted"],["text",49,265.4,"4032",16,"muted"],["rect",94,37.19999999999999,191,111,true],["text",190,63.19999999999999,"外层 32 字节",16],["text",365,150.2,"SP",17,"accent"],["arrow",340,150.2,290,150.2,true],["text",200,313,"先减去整份空间",16,"teal"]],[["text",199,17,"高地址",15,"muted"],["text",49,35,"4096",16,"muted"],["text",49,150.2,"4064",16,"muted"],["text",49,265.4,"4032",16,"muted"],["rect",94,37.19999999999999,191,111,true],["text",190,63.19999999999999,"外层 32 字节",16],["box",190,100.19999999999999,156,35,"4080 处存 7",true],["text",365,150.2,"SP",17,"accent"],["arrow",340,150.2,290,150.2,true],["text",200,313,"外层的 7 在高处",16,"teal"]],[["text",199,17,"高地址",15,"muted"],["text",49,35,"4096",16,"muted"],["text",49,150.2,"4064",16,"muted"],["text",49,265.4,"4032",16,"muted"],["rect",94,37.19999999999999,191,111,false],["text",190,63.19999999999999,"外层 32 字节",16],["box",190,100.19999999999999,156,35,"4080 处存 7",false],["rect",94,152.39999999999998,191,111,true],["text",190,178.39999999999998,"内层 32 字节",16],["box",190,215.39999999999998,156,35,"4048 处存 99",true],["text",365,265.4,"SP",17,"accent"],["arrow",340,265.4,290,265.4,true],["text",200,313,"同一偏移，落在两个地址",16,"teal"]],[["text",199,17,"高地址",15,"muted"],["text",49,35,"4096",16,"muted"],["text",49,150.2,"4064",16,"muted"],["text",49,265.4,"4032",16,"muted"],["rect",94,37.19999999999999,191,111,true],["text",190,63.19999999999999,"外层 32 字节",16],["box",190,100.19999999999999,156,35,"4080 处存 7",true],["rect",94,152.39999999999998,191,111,false],["text",190,178.39999999999998,"已交还",16],["text",365,150.2,"SP",17,"accent"],["arrow",340,150.2,290,150.2,true],["text",200,313,"交还空间后，外层的 7 仍在",16,"teal"]]]},{"id":"47-deep-lr","title":"两次回到 640，怎样知道轮到哪一层","steps":[["先进入外层","4072 存 900","最外层要回到递归函数以外，先记住原来的九百。建好帧后当前 SP 为四千零六十四。"],["中层进入","4040 存 640","调用来自固定的一处递归调用点，回来以后要执行那条紧跟调用的指令。"],["再进内层","4008 也存 640","还是从同一个调用点进来。新的六百四十放在更低的地址，与上一份分开放。"],["内层退回","640 配 4032","从最下面一层取回去处，交还一层空间。此时用 SP 加十六找到的是中层的对象。"],["中层退回","640 配 4064","跳到的指令地址和刚才相同，SP 却再上移三十二。这一次轮到外层继续。"],["最外层退回","900 配 4096","最后才取到最早存下的九百。三个返回动作按进入的相反次序各使用一份保存记录。"]],"frames":[[["text",103,26,"保存槽与内容",16],["text",300,26,"去处与 SP",16],["box",103,81,174,48,"4072 存 900",true,17]],[["text",103,26,"保存槽与内容",16],["text",300,26,"去处与 SP",16],["box",103,81,174,48,"4072 存 900",false,17],["box",103,184,174,48,"4040 存 640",true,17],["arrow",103,107,103,158,true]],[["text",103,26,"保存槽与内容",16],["text",300,26,"去处与 SP",16],["box",103,81,174,48,"4072 存 900",false,17],["box",103,184,174,48,"4040 存 640",false,17],["arrow",103,107,103,158,false],["box",103,287,174,48,"4008 存 640",true,17],["arrow",103,210,103,261,true]],[["text",103,26,"保存槽与内容",16],["text",300,26,"去处与 SP",16],["box",103,81,174,48,"4072 存 900",false,17],["box",103,184,174,48,"4040 存 640",false,17],["arrow",103,107,103,158,false],["box",103,287,174,48,"4008 存 640",false,17],["arrow",103,210,103,261,false],["arrow",192,287,225,287,true],["box",304,287,153,48,"640，4032",true,17]],[["text",103,26,"保存槽与内容",16],["text",300,26,"去处与 SP",16],["box",103,81,174,48,"4072 存 900",false,17],["box",103,184,174,48,"4040 存 640",false,17],["arrow",103,107,103,158,false],["arrow",192,184,225,184,true],["box",304,184,153,48,"640，4064",true,17],["box",103,287,174,48,"4008 存 640",false,17],["arrow",103,210,103,261,false],["arrow",192,287,225,287,false],["box",304,287,153,48,"640，4032",false,17]],[["text",103,26,"保存槽与内容",16],["text",300,26,"去处与 SP",16],["box",103,81,174,48,"4072 存 900",false,17],["arrow",192,81,225,81,true],["box",304,81,153,48,"900，4096",true,17],["box",103,184,174,48,"4040 存 640",false,17],["arrow",103,107,103,158,false],["arrow",192,184,225,184,false],["box",304,184,153,48,"640，4064",false,17],["box",103,287,174,48,"4008 存 640",false,17],["arrow",103,210,103,261,false],["arrow",192,287,225,287,false],["box",304,287,153,48,"640，4032",false,17]]]},{"id":"47-2","title":"谁负责把 73 还给调用者","steps":[["先保存原来的 R4","内存 4080 保存 73","进入 report 时 R4 中的 73 属于调用者。栈里先留好副本，才有把这只寄存器借来用的余地。"],["求和结束后备份","R0 和 R4 都是 8","求和结果先在 R0。调用 record 时仍得用它传参，同时把另一份放在约定会保留的 R4。"],["从 record 返回","R0 未知，R4 仍是 8","调用者不能再相信 R0 里的旧内容。按本章约定，record 应交还进入它时的 R4，也就是 8。"],["先交结果再归还","R0 = 8，R4 = 73","先把 8 从 R4 交回 R0，再从自己的栈槽恢复 73。若颠倒这两步，就会误把 73 当成结果。"]],"frames":[[["text",72,23,"R0",16,"muted"],["text",200,23,"R4",16,"muted"],["text",328,23,"栈 4080",16,"muted"],["box",72,63,108,38,"数组地址",false,17],["box",200,63,108,38,"73",false,17],["box",328,63,108,38,"73",true,17],["text",200,319,"栈中替调用者保留 73",16,"teal"]],[["text",72,23,"R0",16,"muted"],["text",200,23,"R4",16,"muted"],["text",328,23,"栈 4080",16,"muted"],["box",72,63,108,38,"数组地址",false,17],["box",200,63,108,38,"73",false,17],["box",328,63,108,38,"73",false,17],["box",72,132,108,38,"8",false,17],["box",200,132,108,38,"8",true,17],["box",328,132,108,38,"73",false,17],["arrow",328,85,328,110],["text",200,319,"R4 保护本次结果 8",16,"teal"]],[["text",72,23,"R0",16,"muted"],["text",200,23,"R4",16,"muted"],["text",328,23,"栈 4080",16,"muted"],["box",72,63,108,38,"数组地址",false,17],["box",200,63,108,38,"73",false,17],["box",328,63,108,38,"73",false,17],["box",72,132,108,38,"8",false,17],["box",200,132,108,38,"8",false,17],["box",328,132,108,38,"73",false,17],["arrow",328,85,328,110],["box",72,201,108,38,"未知",false,17],["box",200,201,108,38,"8",true,17],["box",328,201,108,38,"73",false,17],["arrow",200,154,200,179],["arrow",328,154,328,179],["text",200,319,"不能依靠 R0 保管旧值",16,"teal"]],[["text",72,23,"R0",16,"muted"],["text",200,23,"R4",16,"muted"],["text",328,23,"栈 4080",16,"muted"],["box",72,63,108,38,"数组地址",false,17],["box",200,63,108,38,"73",false,17],["box",328,63,108,38,"73",false,17],["box",72,132,108,38,"8",false,17],["box",200,132,108,38,"8",false,17],["box",328,132,108,38,"73",false,17],["arrow",328,85,328,110],["box",72,201,108,38,"未知",false,17],["box",200,201,108,38,"8",false,17],["box",328,201,108,38,"73",false,17],["arrow",200,154,200,179],["arrow",328,154,328,179],["box",72,270,108,38,"8",true,17],["box",200,270,108,38,"73",false,17],["box",328,270,108,38,"已归还",false,17],["arrow",200,222,72,249,true],["arrow",328,222,200,249,true],["text",200,319,"交回 8，归还 73",16,"teal"]]]},{"id":"47-deep-pack","title":"把两个小对象放到一起，能省多少填充","steps":[["先放甲","偏移 0 用一字节","上方按原来次序填写。甲只占第一字节，但紧接的乙要等到下一个十六字节边界。"],["再放乙","从 16 开始","乙按要求对齐，放完后游标到三十二。它前面留下了十五个没用上的字节。"],["放丙和丁","原次序到 64","丙又占一字节，丁只能从四十八开始。两个空当各有十五字节。"],["让乙丁先排","两份正好到 32","下方另算一次。乙与丁的起点都符合要求，而且两者之间无需补齐。"],["甲丙挨在一起","末端 34，补到 48","把两个单字节对象放进同一个十六字节区间，最后向上补齐，帧长比第一种少十六。"]],"frames":[[["text",35,21,0,16,"muted"],["line",35,40,35,264,false,true],["text",117,21,16,16,"muted"],["line",117,40,117,264,false,true],["text",199,21,32,16,"muted"],["line",199,40,199,264,false,true],["text",281,21,48,16,"muted"],["line",281,40,281,264,false,true],["text",363,21,64,16,"muted"],["line",363,40,363,264,false,true],["line",38,63,38,115,true],["text",62,88,"甲",16,"accent"],["box",200,298,318,44,"放完甲，游标 1",true]],[["text",35,21,0,16,"muted"],["line",35,40,35,264,false,true],["text",117,21,16,16,"muted"],["line",117,40,117,264,false,true],["text",199,21,32,16,"muted"],["line",199,40,199,264,false,true],["text",281,21,48,16,"muted"],["line",281,40,281,264,false,true],["text",363,21,64,16,"muted"],["line",363,40,363,264,false,true],["line",38,63,38,115,false],["text",62,88,"甲",16,"ink"],["box",158,89,73,52,"乙",true],["box",200,298,318,44,"放完乙，游标 32",true]],[["text",35,21,0,16,"muted"],["line",35,40,35,264,false,true],["text",117,21,16,16,"muted"],["line",117,40,117,264,false,true],["text",199,21,32,16,"muted"],["line",199,40,199,264,false,true],["text",281,21,48,16,"muted"],["line",281,40,281,264,false,true],["text",363,21,64,16,"muted"],["line",363,40,363,264,false,true],["line",38,63,38,115,false],["text",62,88,"甲",16,"ink"],["box",158,89,73,52,"乙",false],["line",202,63,202,115,true],["text",226,88,"丙",16,"accent"],["box",322,89,73,52,"丁",true],["box",200,298,318,44,"上方需 64 字节",true]],[["text",35,21,0,16,"muted"],["line",35,40,35,264,false,true],["text",117,21,16,16,"muted"],["line",117,40,117,264,false,true],["text",199,21,32,16,"muted"],["line",199,40,199,264,false,true],["text",281,21,48,16,"muted"],["line",281,40,281,264,false,true],["text",363,21,64,16,"muted"],["line",363,40,363,264,false,true],["line",38,63,38,115,false],["text",62,88,"甲",16,"ink"],["box",158,89,73,52,"乙",false],["line",202,63,202,115,false],["text",226,88,"丙",16,"ink"],["box",322,89,73,52,"丁",false],["box",76,211,73,52,"乙",true],["box",158,211,73,52,"丁",true],["box",200,298,318,44,"先放乙丁，用 32 字节",true]],[["text",35,21,0,16,"muted"],["line",35,40,35,264,false,true],["text",117,21,16,16,"muted"],["line",117,40,117,264,false,true],["text",199,21,32,16,"muted"],["line",199,40,199,264,false,true],["text",281,21,48,16,"muted"],["line",281,40,281,264,false,true],["text",363,21,64,16,"muted"],["line",363,40,363,264,false,true],["line",38,63,38,115,false],["text",62,88,"甲",16,"ink"],["box",158,89,73,52,"乙",false],["line",202,63,202,115,false],["text",226,88,"丙",16,"ink"],["box",322,89,73,52,"丁",false],["box",76,211,73,52,"乙",false],["box",158,211,73,52,"丁",false],["line",202,185,202,237,true],["line",207,185,207,237,true],["text",245,211,"甲丙",16,"accent"],["box",200,298,318,44,"下方只需 48 字节",true]]]},{"id":"47-deep-rebase","title":"移动 SP，钉住地址 4080","steps":[["先放固定区","旧槽是 4064 加 16","固定区占三十二字节，SP 与 FP 暂时都在低端。旧槽从四千零八十开始。"],["申请九项","净 36，需留 48","九个四字节整数共三十六字节，若要 SP 继续十六对齐，还得再多留十二字节。"],["向下移动","新 SP 是 4016","新数组从这里起步。原来存七的那一格仍在上方同一地址。"],["从新 SP 反算","4080 减 4016 得 64","沿长线向上找旧槽。改用没有移动的 FP 时，仍然只需加十六。"],["套用旧偏移试错","加 16 到 4032","从现在的 SP 加十六只会进到新数组的第五项，和目标相差四十八字节。"]],"frames":[[["text",39,25,"4096",16,"muted"],["line",70,25,222,25,false,true],["text",39,75,"4080",16,"muted"],["line",70,75,222,75,false,true],["text",39,125,"4064",16,"muted"],["line",70,125,222,125,false,true],["box",145,75,122,34,"旧槽  7",true],["box",145,125,122,34,"FP",true],["arrow",250,125,250,75,true],["text",284,101,"16",17]],[["text",39,25,"4096",16,"muted"],["line",70,25,222,25,false,true],["text",39,75,"4080",16,"muted"],["line",70,75,222,75,false,true],["text",39,125,"4064",16,"muted"],["line",70,125,222,125,false,true],["box",145,75,122,34,"旧槽  7",false],["box",145,125,122,34,"FP",false],["arrow",250,125,250,75,false],["text",284,101,"16",17],["box",199,222,313,52,"9 × 4 = 36，补 12 到 48",true,17]],[["text",39,25,"4096",16,"muted"],["line",70,25,222,25,false,true],["text",39,75,"4080",16,"muted"],["line",70,75,222,75,false,true],["text",39,125,"4064",16,"muted"],["line",70,125,222,125,false,true],["text",39,175,"4048",16,"muted"],["line",70,175,222,175,false,true],["text",39,225,"4032",16,"muted"],["line",70,225,222,225,false,true],["text",39,275,"4016",16,"muted"],["line",70,275,222,275,false,true],["box",145,75,122,34,"旧槽  7",false],["box",145,125,122,34,"FP",false],["arrow",250,125,250,75,false],["text",284,101,"16",17],["box",145,275,122,34,"新 SP",true]],[["text",39,25,"4096",16,"muted"],["line",70,25,222,25,false,true],["text",39,75,"4080",16,"muted"],["line",70,75,222,75,false,true],["text",39,125,"4064",16,"muted"],["line",70,125,222,125,false,true],["text",39,175,"4048",16,"muted"],["line",70,175,222,175,false,true],["text",39,225,"4032",16,"muted"],["line",70,225,222,225,false,true],["text",39,275,"4016",16,"muted"],["line",70,275,222,275,false,true],["box",145,75,122,34,"旧槽  7",false],["box",145,125,122,34,"FP",false],["arrow",250,125,250,75,false],["text",284,101,"16",17],["box",145,275,122,34,"新 SP",false],["arrow",337,275,337,75,true],["text",367,175,"64",17,"accent"]],[["text",39,25,"4096",16,"muted"],["line",70,25,222,25,false,true],["text",39,75,"4080",16,"muted"],["line",70,75,222,75,false,true],["text",39,125,"4064",16,"muted"],["line",70,125,222,125,false,true],["text",39,175,"4048",16,"muted"],["line",70,175,222,175,false,true],["text",39,225,"4032",16,"muted"],["line",70,225,222,225,false,true],["text",39,275,"4016",16,"muted"],["line",70,275,222,275,false,true],["box",145,75,122,34,"旧槽  7",false],["box",145,125,122,34,"FP",false],["arrow",250,125,250,75,false],["text",284,101,"16",17],["box",145,275,122,34,"新 SP",false],["arrow",337,275,337,75,false],["text",367,175,"64",17,"accent"],["box",145,225,122,34,"下标 4",true]]]},{"id":"47-deep-round","title":"从九个元素推到汇编里的减法","steps":[["固定区先建立","x29 与 x9 取 4064","先用掉固定的三十二字节，x29 保留这个基准。下面的减法也需要一份当前 SP。"],["四倍的项数","x8 得 36","把九项按四字节一步换算成字节数。还没算上补到十六边界的额外空间。"],["加上十五","x8 得 51","从三十六往上添十五，下一步才能向低处清掉末四位而不损失所需的空间。"],["清低四位","x8 得 48","五十一除以十六余三，清掉低位正好去掉三。这次要实际减四十八字节。"],["建立动态区","x19 与 SP 取 4016","用固定区基准减四十八，所得地址交给参数寄存器。调用以后仍由 x19 找回数组。"],["回到固定区","SP 从 x29 取 4064","读完第零项就可以一起交还动态区。再从恢复的 SP 出发寻找保存槽。"]],"frames":[[["text",73,30,"x29、x9",16,"accent"],["box",254,30,239,36,"4096 − 32 = 4064",true,17]],[["text",73,30,"x29、x9",16,"ink"],["box",254,30,239,36,"4096 − 32 = 4064",false,17],["text",73,85,"x8",16,"accent"],["box",254,85,239,36,"9 × 4 = 36",true,17]],[["text",73,30,"x29、x9",16,"ink"],["box",254,30,239,36,"4096 − 32 = 4064",false,17],["text",73,85,"x8",16,"ink"],["box",254,85,239,36,"9 × 4 = 36",false,17],["text",73,140,"x8",16,"accent"],["arrow",254,105,254,120,true],["box",254,140,239,36,"36 + 15 = 51",true,17]],[["text",73,30,"x29、x9",16,"ink"],["box",254,30,239,36,"4096 − 32 = 4064",false,17],["text",73,85,"x8",16,"ink"],["box",254,85,239,36,"9 × 4 = 36",false,17],["text",73,140,"x8",16,"ink"],["arrow",254,105,254,120,false],["box",254,140,239,36,"36 + 15 = 51",false,17],["text",73,195,"x8",16,"accent"],["arrow",254,160,254,175,true],["box",254,195,239,36,"51 − 3 = 48",true,17]],[["text",73,30,"x29、x9",16,"ink"],["box",254,30,239,36,"4096 − 32 = 4064",false,17],["text",73,85,"x8",16,"ink"],["box",254,85,239,36,"9 × 4 = 36",false,17],["text",73,140,"x8",16,"ink"],["arrow",254,105,254,120,false],["box",254,140,239,36,"36 + 15 = 51",false,17],["text",73,195,"x8",16,"ink"],["arrow",254,160,254,175,false],["box",254,195,239,36,"51 − 3 = 48",false,17],["text",73,250,"x19、SP",16,"accent"],["arrow",254,215,254,230,true],["box",254,250,239,36,"4064 − 48 = 4016",true,17]],[["text",73,30,"x29、x9",16,"ink"],["box",254,30,239,36,"4096 − 32 = 4064",false,17],["text",73,85,"x8",16,"ink"],["box",254,85,239,36,"9 × 4 = 36",false,17],["text",73,140,"x8",16,"ink"],["arrow",254,105,254,120,false],["box",254,140,239,36,"36 + 15 = 51",false,17],["text",73,195,"x8",16,"ink"],["arrow",254,160,254,175,false],["box",254,195,239,36,"51 − 3 = 48",false,17],["text",73,250,"x19、SP",16,"ink"],["arrow",254,215,254,230,false],["box",254,250,239,36,"4064 − 48 = 4016",false,17],["text",73,305,"SP",16,"accent"],["box",254,305,239,36,"从 x29 取 4064",true,17]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-47-1"><i data-i="list" aria-hidden="true"></i>同一个偏移怎样找到两份局部变量</a><a href="#walk-47-deep-lr"><i data-i="list" aria-hidden="true"></i>两次回到 640，怎样知道轮到哪一层</a><a href="#walk-47-2"><i data-i="list" aria-hidden="true"></i>谁负责把 73 还给调用者</a><a href="#walk-47-deep-pack"><i data-i="list" aria-hidden="true"></i>把两个小对象放到一起，能省多少填充</a><a href="#walk-47-deep-rebase"><i data-i="list" aria-hidden="true"></i>移动 SP，钉住地址 4080</a><a href="#walk-47-deep-round"><i data-i="list" aria-hidden="true"></i>从九个元素推到汇编里的减法</a></details>
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">47.1 同一段函数代码为什么能递归调用</a><a href="#s2" class="">47.2 一个确实要跨过调用的值</a><a href="#s3" class="">47.3 逐字节排出一个较大的栈帧</a><a href="#frame" class="">试一试 · 对齐留下的空位都去了哪里？</a><a href="#s4" class="">47.4 稳定的基址从哪里来</a><a href="#demo" class="demo-link">演示 · SP 变了，原来那一格还在吗</a><a href="#s5" class="">47.5 让常走的路径少做几件事</a><a href="#s6" class="">47.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">47.1 同一段函数代码为什么能递归调用</a><a href="#s2" class="">47.2 一个确实要跨过调用的值</a><a href="#s3" class="">47.3 逐字节排出一个较大的栈帧</a><a href="#frame" class="">试一试 · 对齐留下的空位都去了哪里？</a><a href="#s4" class="">47.4 稳定的基址从哪里来</a><a href="#demo" class="demo-link">演示 · SP 变了，原来那一格还在吗</a><a href="#demo-last" class="demo-link">演示 · 跟着一次 arm64 编译走完 last</a><a href="#s5" class="">47.5 让常走的路径少做几件事</a><a href="#s6" class="">47.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p>一个函数里有 8 字节局部数组、4 字节临时槽和一只必须保存的 8 字节寄存器。它的栈帧是 20 字节吗？如果还要调用别的函数，要把返回地址放在哪里？这次从一次调用前后的寄存器和地址出发，算出每个偏移。</p>
 </section>
@@ -509,7 +510,171 @@ llc -verify-machineinstrs -stop-after=prologepilog frames.ll -o frames.mir</code
 <li><strong>建立动态区</strong>　用固定区基准减四十八，所得地址交给参数寄存器。调用以后仍由 x19 找回数组。</li>
 <li><strong>回到固定区</strong>　读完第零项就可以一起交还动态区。再从恢复的 SP 出发寻找保存槽。</li>
 </ol>
-</div><div id="demo" class="demo" data-script="47"></div></section>
+</div>
+<h3>递归返回了 52，为什么还要找回那个 16</h3>
+<p>打开随书的 <a href="examples/visit.c">visit.c</a>，先把注意力放到最后两行。前面算出的 <code>here</code> 是这一层的贡献。下一层把余下各项的贡献之和交回来，两者相加才是这一层的答案。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-type">int</span> rest = visit(a, i + <span class="hljs-number">1</span>, n, action);
+<span class="hljs-keyword">return</span> here + rest;</code></pre></div>
+<p>拿<a href="examples/check_visit.c">测试程序</a>的第一组数据，从余额 0 开始。A 的值为 3，存入 (3 + 1)² = 16，<code>deposit</code> 返回新余额 16。B 的值为负，C 的次数为零，都跳过存入，贡献各为 0。D 的值为 5，存入 36，返回新余额 52。最后还要以 i 等于 4 进入一次 <code>visit</code>，这才满足停止条件。<strong>余额是 52，函数要交回的却是两次存入后所见余额的和 68。</strong> 如果 A 只记得从下一层得到的 52，它就丢了 16。</p>
+<p>到 <a href="examples/aarch64/visit.s">AArch64 汇编</a>中找 <code>visit:</code> 和 <code>.LBB1_5:</code>。先看入口三行，再看递归调用附近的几行。两段之间省去了条件判断和计算贡献的过程。</p>
+<div class="listing"><div><span>AArch64</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">sub</span>  <span class="hljs-built_in">sp</span>, <span class="hljs-built_in">sp</span>, <span class="hljs-number">#80</span>
+<span class="hljs-symbol">stp</span>  <span class="hljs-built_in">x29</span>, <span class="hljs-built_in">x30</span>, [<span class="hljs-built_in">sp</span>, <span class="hljs-number">#64</span>]
+<span class="hljs-keyword">add</span>  <span class="hljs-built_in">x29</span>, <span class="hljs-built_in">sp</span>, <span class="hljs-number">#64</span>
+
+<span class="hljs-keyword">ldr</span>  <span class="hljs-built_in">w9</span>, [<span class="hljs-built_in">sp</span>, <span class="hljs-number">#32</span>]
+<span class="hljs-keyword">str</span>  <span class="hljs-built_in">w9</span>, [<span class="hljs-built_in">sp</span>, <span class="hljs-number">#12</span>]
+<span class="hljs-keyword">add</span>  <span class="hljs-built_in">w1</span>, <span class="hljs-built_in">w8</span>, <span class="hljs-number">#1</span>
+<span class="hljs-keyword">bl</span>   visit
+<span class="hljs-keyword">ldr</span>  <span class="hljs-built_in">w8</span>, [<span class="hljs-built_in">sp</span>, <span class="hljs-number">#12</span>]
+<span class="hljs-keyword">add</span>  <span class="hljs-built_in">w8</span>, <span class="hljs-built_in">w8</span>, <span class="hljs-built_in">w0</span>
+<span class="hljs-symbol">stur</span> <span class="hljs-built_in">w8</span>, [<span class="hljs-built_in">x29</span>, #-<span class="hljs-number">28</span>]</code></pre></div>
+<p>假定最外层入口 SP 为 4096。减去 80 后，当前 SP 为 4016。<code>stp</code> 连存两个八字节的数，旧 x29 从 4080 开始，返回地址 x30 从 4088 开始。随后 x29 才被设为 4080，成为本层的帧指针。注意这里的帧指针在靠近高地址的一端，与前面 <code>first</code> 中的摆法不同。</p>
+<p>沿 A 的路径，先前的存入操作已把 16 交给本层，代码把它暂存在 SP 加 32 处。<code>ldr</code> 取出 16 放进 w9，<code>str</code> 又把它放进 SP 加 12 的四字节槽。为什么关心第二个位置？用手指从 <code>bl visit</code> 往下找，递归回来后第一条读的就是它。下一层可以改掉 w9，返回时只须按约定把 SP 还原，把自己的答案放进 w0。这份输出有一次中转，别由此推断每个编译方案都需要两个槽。</p>
+<p>现在用一张表模拟调用栈。先遮住最右两列，<strong>从上往下</strong>填地址和保存值。再从停止层出发，<strong>从下往上</strong>把每行的返回值填进上一行的 <code>rest</code> 栏。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>本层</th>
+<th style="text-align:right">建帧后 SP</th>
+<th>SP 加 12 处保存的 <code>here</code></th>
+<th style="text-align:right">接到的 <code>rest</code></th>
+<th style="text-align:right">本层返回</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A，i = 0</td>
+<td style="text-align:right">4016</td>
+<td>地址 4028，值 16</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">68</td>
+</tr>
+<tr>
+<td>B，i = 1</td>
+<td style="text-align:right">3936</td>
+<td>地址 3948，值 0</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">52</td>
+</tr>
+<tr>
+<td>C，i = 2</td>
+<td style="text-align:right">3856</td>
+<td>地址 3868，值 0</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">52</td>
+</tr>
+<tr>
+<td>D，i = 3</td>
+<td style="text-align:right">3776</td>
+<td>地址 3788，值 52</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">52</td>
+</tr>
+<tr>
+<td>停止，i = 4</td>
+<td style="text-align:right">3696</td>
+<td>没有执行这次存取</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>最深处的五份 <code>visit</code> 栈帧共占 400 字节。入口先减 SP 才判断 i 和 n，所以连立即返回的那一层也算在内。这里仅计这五份帧，单独调用 <code>deposit</code> 时的用量另算。若把所有层的 <code>here</code> 都放进一个固定地址，D 会留下 52。回程时 D、C、B、A 将依次得到 52、104、156、208。每次加法单独看都算对了，错在四次读取拿到了同一份数。</p>
+<p><strong>再找一次 68。</strong> A 从地址 4028 读回 16，与 w0 中的 52 相加。最后的 <code>stur</code> 会把 68 写回 4028 吗？先用 x29 算一遍，再改用 SP 算一遍。</p>
+<p>两种算法给出 4080 − 28 = 4052 和 4016 + (64 − 28) = 4052。这个位置留给本层的返回值。翻到 <code>.LBB1_1</code>，停止路径也向自己帧内的同一相对位置写入 0。于是两条路径都能在 <code>.LBB1_6</code> 从 x29 减 28 处取数放进 w0，恢复 x29、x30，交还 80 字节后返回。<a href="48.html">第 48 章</a>讨论共享尾部时，记住这里两条路上的数不同，取数的办法却完全一致。</p>
+<h3>回到第 33 章，下一轮的 3 和要返回的 2 各放在哪儿</h3>
+<p>刚才需要把 16 保留到另一次调用结束。现在换一个短得多的函数，连一次调用都没有，为什么仍然可能见到栈帧？回到<a href="33.html">第 33 章</a>的计数器，先拿<a href="examples/analysis/last.ll">手写 IR</a>编一次，再读<a href="examples/analysis/last.arm64.s">这份汇编</a>。实验选用 Apple Clang 17.0.0、arm64 macOS 和 <code>-O0</code>，有意保留一些很容易追踪的搬运。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>work=$(<span class="hljs-built_in">mktemp</span> -d)
+clang -O0 -S examples/analysis/last.ll -o <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/last.s&quot;</span>
+<span class="hljs-built_in">cat</span> <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/last.s&quot;</span></code></pre></div>
+<p>假设上限为 3，调用者把它放在 w0，入口 SP 为 4096。入口的 <code>sub sp, sp, #16</code> 把 SP 减到 4080。<code>str w0, [sp, #8]</code> 保存上限，随后把 0 写进 w8 并存到 SP 加 12 的地方。现在还没有走过任何一次回边。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>从 SP 起算</th>
+<th>实际占用的字节地址</th>
+<th>第一次进循环时</th>
+<th>以后谁读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>+0</td>
+<td>4080 到 4083</td>
+<td>这份代码没有用到</td>
+<td>无</td>
+</tr>
+<tr>
+<td>+4</td>
+<td>4084 到 4087</td>
+<td>尚未写入</td>
+<td>退出块读走它作为答案</td>
+</tr>
+<tr>
+<td>+8</td>
+<td>4088 到 4091</td>
+<td>3</td>
+<td>每次比较都需要上限</td>
+</tr>
+<tr>
+<td>+12</td>
+<td>4092 到 4095</td>
+<td>0</td>
+<td>循环头把它读成本轮的 i</td>
+</tr>
+</tbody>
+</table></div>
+<p>表里先写了每个位置的用途，怎样自己从汇编认出来？遮住最后一栏，从 <code>ret</code> 向上找谁最后定义了 w0，能看到 <code>ldr w0, [sp, #4]</code>。再往上找谁写过这个位置，找到下面的第六行。右侧的注释是我们用最后一轮的具体数值填进去的。</p>
+<div class="listing"><div><span>AArch64</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">ldr</span>  <span class="hljs-built_in">w8</span>,  [<span class="hljs-built_in">sp</span>, <span class="hljs-number">#12</span>]     <span class="hljs-comment">// i = 2</span>
+<span class="hljs-keyword">ldr</span>  <span class="hljs-built_in">w10</span>, [<span class="hljs-built_in">sp</span>, <span class="hljs-number">#8</span>]      <span class="hljs-comment">// limit = 3</span>
+<span class="hljs-keyword">add</span>  <span class="hljs-built_in">w9</span>, <span class="hljs-built_in">w8</span>, <span class="hljs-number">#1</span>         <span class="hljs-comment">// next = 3</span>
+<span class="hljs-keyword">subs</span> <span class="hljs-built_in">w10</span>, <span class="hljs-built_in">w9</span>, <span class="hljs-built_in">w10</span>       <span class="hljs-comment">// 3 - 3 = 0</span>
+<span class="hljs-keyword">str</span>  <span class="hljs-built_in">w9</span>,  [<span class="hljs-built_in">sp</span>, <span class="hljs-number">#12</span>]     <span class="hljs-comment">// 3</span>
+<span class="hljs-keyword">str</span>  <span class="hljs-built_in">w8</span>,  [<span class="hljs-built_in">sp</span>, <span class="hljs-number">#4</span>]      <span class="hljs-comment">// 2</span>
+<span class="hljs-symbol">b.lt</span> LBB0_1</code></pre></div>
+<p>这里正好能用上前面四章的方法。先按<a href="42.html">第 42 章</a>找加法的两个输入，整数 1 已经写进指令，不用从另一只寄存器取。再按<a href="43.html">第 43 章</a>画依赖边。<code>subs</code> 写入差值和条件标志，<code>b.lt</code> 读后者。中间的两条存储不会改掉这些标志。若换成另一条会写标志的算术指令，即使它不碰 w8 和 w9，跳转也可能读到错误的比较结果。</p>
+<p>最后用<a href="44.html">第 44 章</a>的办法在加法后画一条竖线。w8 的 2 还没写到出口用的槽，w9 的 3 和 w10 的上限也都要拿去比较。三份用途各不相同，后两份碰巧同为 3。换成第一轮，w9 是 1，w10 还是 3，你就能看出为什么不能假定它们相等。比较读完上限以后，w10 接手差值也没关系，下一轮从 4088 重新装入上限。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">轮次</th>
+<th style="text-align:right">进入时从 4092 取</th>
+<th>比较</th>
+<th style="text-align:right">存回 4092</th>
+<th style="text-align:right">存到 4084</th>
+<th>紧接着谁来读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td>1 &lt; 3</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td>下一轮读 4092</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">1</td>
+<td>2 &lt; 3</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">1</td>
+<td>下一轮读 4092</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">2</td>
+<td>3 不小于 3</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">2</td>
+<td>出口读 4084</td>
+</tr>
+</tbody>
+</table></div>
+<p>这就是第 33 章“分别准备两路的值”在这次输出中的落点。最后一次写入的 3 没有读者，前两次写入 4084 的数也都被后一次写入盖掉了。出口把 2 装入 w0，再用 <code>add sp, sp, #16</code> 恢复 4096。假如把最后一条加载的偏移写成 12，仍然在自己的栈帧里，仍然读到了一个合法整数，测试却会得到错误的 3。</p>
+<p><strong>再数一次代价。</strong> 忽略取指，入口写两次，每轮读两次、写两次，出口读一次，本次共有 <code>2 + 3 × 4 + 1 = 15</code> 次数据访存。改成上限 1 仍要进循环一次，共七次。这里数的是这一份机器代码实际走过的读写次数。它不能证明<a href="46.html">第 46 章</a>的分配问题无解，也不能证明换个优化级别还需要栈槽。下一章可以直接从目标文件算出 <code>b.lt</code> 取真时回到了哪一行。</p>
+<div id="demo" class="demo" data-script="47"></div><div id="demo-last" class="demo" data-script="47-last"></div></section>
 <section id="s5" data-label="47.5 让常走的路径少做几件事"><h2>47.5 让常走的路径少做几件事</h2>
 <p>若 <code>report</code> 规定 n 为 0 时直接返回 0 且不记录，可以先判断 n，再让非零路径建立栈帧。以一千次调用中九百次为空为例，统一入口保存 R4、LR、出口恢复它们，每次有四次访存。把这些动作移入非空路径后，从四千次降到四百次。这类缩小保存和恢复覆盖范围的优化称为 shrink-wrapping。</p>
 <p>检查时沿每条路径看。使用 R4 或覆盖 LR 之前是否已经保存？所有离开保存区的路径是否把它们恢复？能否从一条未建立帧的边跳进统一尾声？若支持异常展开，还要在每个可展开的位置描述当前栈状态。优化不能只盯着一条正常返回的热路径。</p>
@@ -552,7 +717,7 @@ llc -verify-machineinstrs -stop-after=prologepilog frames.ll -o frames.mir</code
 </section></article>
     <nav class="pager"><a href="46.html"><small>上一章 · 第 46 章</small><strong>活跃区间、线性扫描与现代寄存器分配</strong></a><a href="48.html"><small>下一章 · 第 48 章</small><strong>后期优化、机器码与目标文件</strong></a></nav>
     </div>
-    <aside><b>本章目录</b><nav><a href="#s1" class="">47.1 同一段函数代码为什么能递归调用</a><a href="#s2" class="">47.2 一个确实要跨过调用的值</a><a href="#s3" class="">47.3 逐字节排出一个较大的栈帧</a><a href="#frame" class="">试一试 · 对齐留下的空位都去了哪里？</a><a href="#s4" class="">47.4 稳定的基址从哪里来</a><a href="#demo" class="demo-link">演示 · SP 变了，原来那一格还在吗</a><a href="#s5" class="">47.5 让常走的路径少做几件事</a><a href="#s6" class="">47.6 练习</a><a href="#s7" class="">延伸阅读</a></nav>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">47.1 同一段函数代码为什么能递归调用</a><a href="#s2" class="">47.2 一个确实要跨过调用的值</a><a href="#s3" class="">47.3 逐字节排出一个较大的栈帧</a><a href="#frame" class="">试一试 · 对齐留下的空位都去了哪里？</a><a href="#s4" class="">47.4 稳定的基址从哪里来</a><a href="#demo" class="demo-link">演示 · SP 变了，原来那一格还在吗</a><a href="#demo-last" class="demo-link">演示 · 跟着一次 arm64 编译走完 last</a><a href="#s5" class="">47.5 让常走的路径少做几件事</a><a href="#s6" class="">47.6 练习</a><a href="#s7" class="">延伸阅读</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/07-code-generation/47.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>

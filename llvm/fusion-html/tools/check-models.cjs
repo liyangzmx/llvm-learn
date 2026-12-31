@@ -102,3 +102,73 @@ for(let a=1;a<8;a++)for(let b=1;b<8;b++){
   }
 }
 assert.throws(()=>split('0 7'))
+
+// Enumerate card orders, including legal but non-adjacent call sequences.
+function* permutations(items){
+  if(!items.length){yield [];return}
+  for(const x of items)
+    for(const rest of permutations(items.filter(y=>y!==x)))yield [x,...rest]
+}
+const chain=get('42-chain').custom.run
+for(const order of permutations([...'ABCD'])){
+  const p=id=>order.indexOf(id)
+  const result=p('D')<Math.max(p('A'),p('B'))?'加法缺少输入':
+    p('C')<p('A')?'误得 14':p('C')<p('B')?'误得 13':'返回 9'
+  assert.equal(chain(order.join(' ')).steps.at(-1).title,result)
+}
+for(const order of permutations([...'kerq'])){
+  const sequence=order.join('')
+  assert.equal(chain(sequence).steps.at(-1).title,sequence.replace('q','')!=='ker'?
+    '先后颠倒':sequence.includes('ker')?'整组通过':'不能插入')
+}
+
+// Independently count definitions with at least one future user at each cut.
+const pressure=get('43-pressure').custom.run
+for(const order of permutations([8,9,10,11,12]))for(const short of [false,true]){
+  const text=order.join(' ')+(short?' +1':'')
+  const needs={8:[6,7],9:[2],10:[8,9],11:short?[8]:[8,6],12:[10,11],13:[12,2]}
+  const pos=v=>order.indexOf(v)
+  if(order.some(d=>needs[d].some(x=>pos(x)>=pos(d)))){
+    assert.throws(()=>pressure(text),/还没有/)
+    continue
+  }
+  const rows=[...order,13]
+  const counts=Array.from({length:7},(_,i)=>{
+    const future=rows.slice(i).flatMap(x=>needs[x])
+    return [2,6,7,...order.slice(0,i)].filter(x=>future.includes(x)).length
+  })
+  const end=pressure(text).steps.at(-1)
+  assert.ok(end.title.endsWith('峰值 '+Math.max(...counts)))
+  assert.ok(end.note.includes(counts.reverse().join(' → ')))
+}
+
+expect('48-fold',[/都返回 9/,/都返回 9/,/都返回 8/,/漏掉了一次加法/,/计数却少了一次/])
+const fold=get('48-fold').custom.run
+for(const x of [0,8,99])for(const a of [0,1])for(const b of [0,1]){
+  const note=fold([x,a,b].join(' ')).steps.at(-1).note
+  assert.ok(note.includes('都返回 '+(x+(a||b))+'，计数都是 0'))
+}
+const slots=get('48-slots').custom.run
+for(let i=0;i<=8;i++)for(let j=0;j<=8;j++){
+  const end=slots(i+' '+j).steps.at(-1).note
+  const off=0x60+i*8,delta=6+i+j
+  const bytes=Buffer.alloc(2)
+  bytes.writeInt16LE(delta)
+  const field=bytes.toString('hex').match(/../g).join(' ')
+  assert.ok(end.includes('位移 '+delta+' 槽（'+field+'），目标槽 '+(8+delta)+'。'))
+  assert.ok(end.includes('调用槽 '+(off/8)+'，节内 0x'+off.toString(16)+'，文件 0x'+(off+64).toString(16)+'。'))
+}
+assert.throws(()=>slots('9 0'))
+
+const stackTrace=get('47-last').custom.run
+for(let n=-9;n<=9;n++){
+  const c=stackTrace(String(n)), rounds=Math.max(1,n)
+  assert.equal(c.steps.at(-1).title,'返回 '+(rounds-1)+'，sp 恢复到 4096')
+  assert.equal(c.steps.filter(f=>f.title.includes('小于成立')).length,rounds-1)
+  for(let i=0;i<rounds;i++){
+    assert.ok(c.steps.some(f=>f.title==='先给回边留下 '+(i+1)))
+    assert.ok(c.steps.some(f=>f.title==='再给出口留下 '+i))
+  }
+  assert.equal(c.steps.at(-3).title,'从 4084 读出 '+(rounds-1))
+}
+assert.throws(()=>stackTrace('-10'))

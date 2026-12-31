@@ -16,6 +16,7 @@
 <script defer src="assets/labs/narrow.js"></script>
 <script defer src="assets/demo-art.js"></script>
 <script defer src="assets/demos/42.js"></script>
+<script defer src="assets/demos/42-chain.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -30,9 +31,9 @@
     <div class="reading-body">
     <div class="chapter-head"><a href="index.html#p7"><i data-i="back" aria-hidden="true"></i>第七篇　从中间表示到机器指令</a>
     <h1><span>第 42 章</span>DAG、合法化与现代指令选择</h1>
-    <p>多处使用同一结果时如何选择指令？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a class="lab-link" href="#narrow"><i data-i="list" aria-hidden="true"></i>动手练习</a><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>交互演示</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
+    <p>多处使用同一结果时如何选择指令？</p><div class="actions" id="demos"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a class="lab-link" href="#narrow"><i data-i="list" aria-hidden="true"></i>动手练习</a><a href="#demo" class="demo-link"><i data-i="play" aria-hidden="true"></i>追踪越过字节边界的进位</a><a href="#demo-chain" class="demo-link"><i data-i="play" aria-hidden="true"></i>先后有序，就能插空吗</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
     <script id="walk-data" type="application/json">[{"id":"42-deep-share","title":"比较得到真，还缺哪一个数","steps":[["准备比较","局部代价为 2 和 3","左边用一条融合指令完成读取和判断。右边读一次再比较一次，暂时多花一。"],["检查剩下什么","左边只有真假","选数时即使已知道五大于零，也还要知道交给加法的是五。右边保留的读数能继续用。"],["补缺的读数","左边再付 2","左边重新取得 v。右边直接取已有结果，省去一次重读。这里假定内存允许重读。"],["选择并累加","各再付 2","比较与读数已经备齐。每边都需要再做一次选择和一次累加。"],["连起来结账","全图代价为 6 和 5","若右边为了留住 v 还要付一，恰好打平。局部省下一的方案未必节省整个图的代价。"]],"frames":[[["line",200,12,200,324,false,true],["text",100,22,"融合比较",16],["box",100,66,162,41,"读并比较 2",true],["text",300,22,"共享读数",16],["box",300,66,162,41,"读 2，比较 1",true]],[["line",200,12,200,324,false,true],["text",100,22,"融合比较",16],["box",100,66,162,41,"读并比较 2",false],["text",100,117,"真，v 待取",17,"accent"],["text",300,22,"共享读数",16],["box",300,66,162,41,"读 2，比较 1",false],["text",300,117,"真，v = 5",17,"accent"]],[["line",200,12,200,324,false,true],["text",100,22,"融合比较",16],["box",100,66,162,41,"读并比较 2",false],["text",100,117,"真，v 待取",17,"ink"],["box",100,165,162,39,"再读 v   2",true],["text",300,22,"共享读数",16],["box",300,66,162,41,"读 2，比较 1",false],["text",300,117,"真，v = 5",17,"ink"],["box",300,165,162,39,"沿用 v   0",true]],[["line",200,12,200,324,false,true],["text",100,22,"融合比较",16],["box",100,66,162,41,"读并比较 2",false],["text",100,117,"真，v 待取",17,"ink"],["box",100,165,162,39,"再读 v   2",false],["arrow",100,187,100,207,true],["box",100,230,162,40,"选择 1，加 1",true],["text",300,22,"共享读数",16],["box",300,66,162,41,"读 2，比较 1",false],["text",300,117,"真，v = 5",17,"ink"],["box",300,165,162,39,"沿用 v   0",false],["arrow",300,187,300,207,true],["box",300,230,162,40,"选择 1，加 1",true]],[["line",200,12,200,324,false,true],["text",100,22,"融合比较",16],["box",100,66,162,41,"读并比较 2",false],["text",100,117,"真，v 待取",17,"ink"],["box",100,165,162,39,"再读 v   2",false],["arrow",100,187,100,207,false],["box",100,230,162,40,"选择 1，加 1",false],["box",100,296,162,42,"2 + 2 + 2 = 6",true,17],["text",300,22,"共享读数",16],["box",300,66,162,41,"读 2，比较 1",false],["text",300,117,"真，v = 5",17,"ink"],["box",300,165,162,39,"沿用 v   0",false],["arrow",300,187,300,207,false],["box",300,230,162,40,"选择 1，加 1",false],["box",300,296,162,42,"3 + 0 + 2 = 5",true,17]]]},{"id":"42-2","title":"同一个地址，先写还是先读","steps":[["先标明两个名字","p 和 q 指向同一格","箭头指向同一格，表示沿 p 改动的那份内容，稍后也可以沿 q 读到。先记住格子里的 4。"],["左右各做第一步","左写 7，右读 4","按原顺序先沿 p 写进去 7。另一份实验交换了次序，沿 q 抄走的还是没改过的 4。"],["再完成第二步","两份内存都是 7","左边读到刚写入的 7。右边现在才写 7，先前已经抄给 x 的那一份不会跟着改变。"],["检查读数去向","左 x = 7，右 x = 4","若后面还要用 x，这次换序就改变了程序。只有确认这对访问互不干扰，才能撤掉先写后读的限制。"]],"frames":[[["text",102,21,"原来次序",17,"muted"],["dot",52,67,21,"p",false],["arrow",52,90,74,126,false],["dot",152,67,21,"q",false],["arrow",152,90,130,126,false],["box",102,151,149,44,"内存   4",false],["box",102,241,149,50,"x 尚未读取",false,17],["text",298,21,"交换次序",17,"muted"],["dot",248,67,21,"p",false],["arrow",248,90,270,126,false],["dot",348,67,21,"q",false],["arrow",348,90,326,126,false],["box",298,151,149,44,"内存   4",false],["box",298,241,149,50,"x 尚未读取",false,17],["line",200,10,200,273,false,true],["text",200,313,"初值相同，各自实验",16,"teal"]],[["text",102,21,"原来次序",17,"muted"],["dot",52,67,21,"p",true],["arrow",52,90,74,126,true],["dot",152,67,21,"q",false],["arrow",152,90,130,126,false],["box",102,151,149,44,"内存   7",true],["box",102,241,149,50,"x 尚未读取",false,17],["text",298,21,"交换次序",17,"muted"],["dot",248,67,21,"p",false],["arrow",248,90,270,126,false],["dot",348,67,21,"q",true],["arrow",348,90,326,126,true],["box",298,151,149,44,"内存   4",false],["arrow",298,175,298,213,true],["box",298,241,149,50,"x = 4",true,17],["line",200,10,200,273,false,true],["text",200,313,"一边已经写，一边已经读",16,"teal"]],[["text",102,21,"原来次序",17,"muted"],["dot",52,67,21,"p",false],["arrow",52,90,74,126,false],["dot",152,67,21,"q",true],["arrow",152,90,130,126,true],["box",102,151,149,44,"内存   7",false],["arrow",102,175,102,213,true],["box",102,241,149,50,"x = 7",true,17],["text",298,21,"交换次序",17,"muted"],["dot",248,67,21,"p",true],["arrow",248,90,270,126,true],["dot",348,67,21,"q",false],["arrow",348,90,326,126,false],["box",298,151,149,44,"内存   7",true],["text",298,194,"写入前读到",15,"teal"],["box",298,241,149,50,"x = 4",false,17],["line",200,10,200,273,false,true],["text",200,313,"内存相同，读数不同",16,"teal"]],[["text",102,21,"原来次序",17,"muted"],["dot",52,67,21,"p",false],["arrow",52,90,74,126,false],["dot",152,67,21,"q",false],["arrow",152,90,130,126,false],["box",102,151,149,44,"内存   7",false],["text",102,194,"写入后读到",15,"teal"],["box",102,241,149,50,"x = 7",true,17],["text",298,21,"交换次序",17,"muted"],["dot",248,67,21,"p",false],["arrow",248,90,270,126,false],["dot",348,67,21,"q",false],["arrow",348,90,326,126,false],["box",298,151,149,44,"内存   7",false],["text",298,194,"写入前读到",15,"teal"],["box",298,241,149,50,"x = 4",true,17],["line",200,10,200,273,false,true],["text",200,313,"交换会改变 x，须保留顺序",16,"teal"]]]},{"id":"42-deep-chain","title":"两份顺序结果能否只等一份","steps":[["分别读两个数","A 取 4，B 取 5","两条读都从入口获得执行许可。只要没有中间写入造成干扰，这两次读没有固定的相对次序。"],["整数相加","D 要 x 和 y","沿实线把两次数值送到加法。这里加法没有把整数结果交给 C 作地址或数据。"],["合并先后要求","须等两次读完成","虚线只说明顺序。合并两份完成信息，并不需要另一条数值加法。"],["随后写入","C 此时才能写 9","r 可能指向任意一格。若不等 B 就先改掉第二格，B 可能取到错误的九。"],["核对返回","四加五仍为九","加法与写入不必直接相连，返回之前把数和规定的内存效果都交代清楚即可。"]],"frames":[[["box",200,28,127,38,"入口链",false],["path","M167 49V63H92V82",true,true],["path","M233 49V63H308V82",true,true],["box",92,104,138,39,"A    x = 4",true],["box",308,104,138,39,"B    y = 5",true]],[["box",200,28,127,38,"入口链",false],["path","M167 49V63H92V82",false,true],["path","M233 49V63H308V82",false,true],["box",92,104,138,39,"A    x = 4",false],["box",308,104,138,39,"B    y = 5",false],["arrow",62,126,62,213,true],["path","M279 126V151H119V213",true],["box",92,235,149,39,"D    x + y",true]],[["box",200,28,127,38,"入口链",false],["path","M167 49V63H92V82",false,true],["path","M233 49V63H308V82",false,true],["box",92,104,138,39,"A    x = 4",false],["box",308,104,138,39,"B    y = 5",false],["arrow",62,126,62,213,false],["path","M279 126V151H119V213",false],["box",92,235,149,39,"D    x + y",false],["path","M141 126V181H269V213",true,true],["arrow",340,126,340,213,true,true],["box",308,235,149,39,"两次都完成",true]],[["box",200,28,127,38,"入口链",false],["path","M167 49V63H92V82",false,true],["path","M233 49V63H308V82",false,true],["box",92,104,138,39,"A    x = 4",false],["box",308,104,138,39,"B    y = 5",false],["arrow",62,126,62,213,false],["path","M279 126V151H119V213",false],["box",92,235,149,39,"D    x + y",false],["path","M141 126V181H269V213",false,true],["arrow",340,126,340,213,false,true],["box",308,235,149,39,"两次都完成",false],["arrow",308,256,308,278,true,true],["box",308,301,149,41,"C    写 9",true]],[["box",200,28,127,38,"入口链",false],["path","M167 49V63H92V82",false,true],["path","M233 49V63H308V82",false,true],["box",92,104,138,39,"A    x = 4",false],["box",308,104,138,39,"B    y = 5",false],["arrow",62,126,62,213,false],["path","M279 126V151H119V213",false],["box",92,235,149,39,"D    x + y",false],["path","M141 126V181H269V213",false,true],["arrow",340,126,340,213,false,true],["box",308,235,149,39,"两次都完成",false],["arrow",308,256,308,278,false,true],["box",308,301,149,41,"C    写 9",false],["arrow",92,256,92,278,true],["box",92,301,149,41,"交回 9",true]]]},{"id":"42-deep-high","title":"跟住那一个价值 256 的进位","steps":[["写下宽和","263 的第八号位为 1","250 加 13 的低八位是 7。把多出的那一位单独圈住，它决定两种写法是否有差别。"],["按题意先截","进位清零，只留 7","字节以外的那一位不再有用，先变成零。右边的八位暂时没有移动。"],["再向右移","低字节为 3","最低位掉出去，原来编号一与二的两个 1 各向右移动一格。第七号位只能得到零。"],["重从宽和移","第七号位出现 1","这次移位时仍保留进位。价值 256 的位向右一格变成 128，已经进入字节。"],["最后截八位","误得 131","清掉第八号位碰不到已经进来的 128。只截七位才能把这个外来的 1 再去掉。"]],"frames":[[["text",111,24,8,16,"muted"],["text",144,24,7,16,"muted"],["text",177,24,6,16,"muted"],["text",210,24,5,16,"muted"],["text",243,24,4,16,"muted"],["text",276,24,3,16,"muted"],["text",309,24,2,16,"muted"],["text",342,24,1,16,"muted"],["text",375,24,0,16,"muted"],["line",127.5,8,127.5,320,false,true],["text",46,69,"宽和",16,"accent"],["box",111,69,26,34,"1",true,17],["text",144,69,"0",18],["text",177,69,"0",18],["text",210,69,"0",18],["text",243,69,"0",18],["text",276,69,"0",18],["text",309,69,"1",18],["text",342,69,"1",18],["text",375,69,"1",18]],[["text",111,24,8,16,"muted"],["text",144,24,7,16,"muted"],["text",177,24,6,16,"muted"],["text",210,24,5,16,"muted"],["text",243,24,4,16,"muted"],["text",276,24,3,16,"muted"],["text",309,24,2,16,"muted"],["text",342,24,1,16,"muted"],["text",375,24,0,16,"muted"],["line",127.5,8,127.5,320,false,true],["text",46,69,"宽和",16,"ink"],["box",111,69,26,34,"1",false,17],["text",144,69,"0",18],["text",177,69,"0",18],["text",210,69,"0",18],["text",243,69,"0",18],["text",276,69,"0",18],["text",309,69,"1",18],["text",342,69,"1",18],["text",375,69,"1",18],["text",46,126,"先截",16,"accent"],["box",111,126,26,34,"0",true,17],["text",144,126,"0",18],["text",177,126,"0",18],["text",210,126,"0",18],["text",243,126,"0",18],["text",276,126,"0",18],["text",309,126,"1",18],["text",342,126,"1",18],["text",375,126,"1",18]],[["text",111,24,8,16,"muted"],["text",144,24,7,16,"muted"],["text",177,24,6,16,"muted"],["text",210,24,5,16,"muted"],["text",243,24,4,16,"muted"],["text",276,24,3,16,"muted"],["text",309,24,2,16,"muted"],["text",342,24,1,16,"muted"],["text",375,24,0,16,"muted"],["line",127.5,8,127.5,320,false,true],["text",46,69,"宽和",16,"ink"],["box",111,69,26,34,"1",false,17],["text",144,69,"0",18],["text",177,69,"0",18],["text",210,69,"0",18],["text",243,69,"0",18],["text",276,69,"0",18],["text",309,69,"1",18],["text",342,69,"1",18],["text",375,69,"1",18],["text",46,126,"先截",16,"ink"],["box",111,126,26,34,"0",false,17],["text",144,126,"0",18],["text",177,126,"0",18],["text",210,126,"0",18],["text",243,126,"0",18],["text",276,126,"0",18],["text",309,126,"1",18],["text",342,126,"1",18],["text",375,126,"1",18],["text",46,183,"再移",16,"accent"],["text",111,183,"0",18],["box",144,183,26,34,"0",true,17],["text",177,183,"0",18],["text",210,183,"0",18],["text",243,183,"0",18],["text",276,183,"0",18],["text",309,183,"0",18],["text",342,183,"1",18],["text",375,183,"1",18]],[["text",111,24,8,16,"muted"],["text",144,24,7,16,"muted"],["text",177,24,6,16,"muted"],["text",210,24,5,16,"muted"],["text",243,24,4,16,"muted"],["text",276,24,3,16,"muted"],["text",309,24,2,16,"muted"],["text",342,24,1,16,"muted"],["text",375,24,0,16,"muted"],["line",127.5,8,127.5,320,false,true],["text",46,69,"宽和",16,"ink"],["box",111,69,26,34,"1",false,17],["text",144,69,"0",18],["text",177,69,"0",18],["text",210,69,"0",18],["text",243,69,"0",18],["text",276,69,"0",18],["text",309,69,"1",18],["text",342,69,"1",18],["text",375,69,"1",18],["text",46,126,"先截",16,"ink"],["box",111,126,26,34,"0",false,17],["text",144,126,"0",18],["text",177,126,"0",18],["text",210,126,"0",18],["text",243,126,"0",18],["text",276,126,"0",18],["text",309,126,"1",18],["text",342,126,"1",18],["text",375,126,"1",18],["text",46,183,"再移",16,"ink"],["text",111,183,"0",18],["box",144,183,26,34,"0",false,17],["text",177,183,"0",18],["text",210,183,"0",18],["text",243,183,"0",18],["text",276,183,"0",18],["text",309,183,"0",18],["text",342,183,"1",18],["text",375,183,"1",18],["text",46,240,"宽移",16,"accent"],["line",10,211,389,211,false,true],["text",111,240,"0",18],["box",144,240,26,34,"1",true,17],["text",177,240,"0",18],["text",210,240,"0",18],["text",243,240,"0",18],["text",276,240,"0",18],["text",309,240,"0",18],["text",342,240,"1",18],["text",375,240,"1",18]],[["text",111,24,8,16,"muted"],["text",144,24,7,16,"muted"],["text",177,24,6,16,"muted"],["text",210,24,5,16,"muted"],["text",243,24,4,16,"muted"],["text",276,24,3,16,"muted"],["text",309,24,2,16,"muted"],["text",342,24,1,16,"muted"],["text",375,24,0,16,"muted"],["line",127.5,8,127.5,320,false,true],["text",46,69,"宽和",16,"ink"],["box",111,69,26,34,"1",false,17],["text",144,69,"0",18],["text",177,69,"0",18],["text",210,69,"0",18],["text",243,69,"0",18],["text",276,69,"0",18],["text",309,69,"1",18],["text",342,69,"1",18],["text",375,69,"1",18],["text",46,126,"先截",16,"ink"],["box",111,126,26,34,"0",false,17],["text",144,126,"0",18],["text",177,126,"0",18],["text",210,126,"0",18],["text",243,126,"0",18],["text",276,126,"0",18],["text",309,126,"1",18],["text",342,126,"1",18],["text",375,126,"1",18],["text",46,183,"再移",16,"ink"],["text",111,183,"0",18],["box",144,183,26,34,"0",false,17],["text",177,183,"0",18],["text",210,183,"0",18],["text",243,183,"0",18],["text",276,183,"0",18],["text",309,183,"0",18],["text",342,183,"1",18],["text",375,183,"1",18],["text",46,240,"宽移",16,"ink"],["line",10,211,389,211,false,true],["text",111,240,"0",18],["box",144,240,26,34,"1",false,17],["text",177,240,"0",18],["text",210,240,"0",18],["text",243,240,"0",18],["text",276,240,"0",18],["text",309,240,"0",18],["text",342,240,"1",18],["text",375,240,"1",18],["text",46,297,"再截",16,"accent"],["text",111,297,"0",18],["box",144,297,26,34,"1",true,17],["text",177,297,"0",18],["text",210,297,"0",18],["text",243,297,"0",18],["text",276,297,"0",18],["text",309,297,"0",18],["text",342,297,"1",18],["text",375,297,"1",18]]]},{"id":"42-deep-stage","title":"宽加法之后，七个结果位怎样留下","steps":[["刚翻译","先做八位加法","窄加法只交出七，窄的逻辑右移取得三，随后把结果扩成返回宽度。"],["合法化以后","先掩住高位再移","加法已经加宽，若寄存器里是 263，用 255 按位与得到七。右移读取的是这个新值。"],["查寄存器组","gpr 中提取七位","在这份快照中已能看见从编号一开始取七位的通用操作，效果与上一行一致。"],["选择目标指令","结果限制到 gpr32","这时可以认出目标指令名字。虚拟编号和类别仍然没有决定最终写到哪只物理寄存器。"],["查实际汇编","从 w8 取出 3","本次加法把宽结果交给 w8，位段提取把三交给 w0，作为返回。"]],"frames":[[["text",70,41,"八位标量",16,"accent"],["box",265,41,238,43,"7 右移得 3",true,17]],[["text",70,41,"八位标量",16,"ink"],["box",265,41,238,43,"7 右移得 3",false,17],["arrow",255,65,255,82,true],["text",70,106,"宽度合法化",16,"accent"],["box",265,106,238,43,"263 与 255，再右移",true,17]],[["text",70,41,"八位标量",16,"ink"],["box",265,41,238,43,"7 右移得 3",false,17],["arrow",255,65,255,82,false],["text",70,106,"宽度合法化",16,"ink"],["box",265,106,238,43,"263 与 255，再右移",false,17],["arrow",255,130,255,147,true],["text",70,171,"寄存器组",16,"accent"],["box",265,171,238,43,"G_UBFX",true,17]],[["text",70,41,"八位标量",16,"ink"],["box",265,41,238,43,"7 右移得 3",false,17],["arrow",255,65,255,82,false],["text",70,106,"宽度合法化",16,"ink"],["box",265,106,238,43,"263 与 255，再右移",false,17],["arrow",255,130,255,147,false],["text",70,171,"寄存器组",16,"ink"],["box",265,171,238,43,"G_UBFX",false,17],["arrow",255,195,255,212,true],["text",70,236,"寄存器类",16,"accent"],["box",265,236,238,43,"UBFMWri",true,17]],[["text",70,41,"八位标量",16,"ink"],["box",265,41,238,43,"7 右移得 3",false,17],["arrow",255,65,255,82,false],["text",70,106,"宽度合法化",16,"ink"],["box",265,106,238,43,"263 与 255，再右移",false,17],["arrow",255,130,255,147,false],["text",70,171,"寄存器组",16,"ink"],["box",265,171,238,43,"G_UBFX",false,17],["arrow",255,195,255,212,false],["text",70,236,"寄存器类",16,"ink"],["box",265,236,238,43,"UBFMWri",false,17],["arrow",255,260,255,277,true],["text",70,301,"具体寄存器",16,"accent"],["box",265,301,238,43,"ubfx  w0, w8, #1, #7",true,17]]]},{"id":"42-5","title":"常量 128 为什么要多走一步","steps":[["列出候选","add32(x, 128)","先按两个宽度、两种第二操作数排成四格。rr 要两只输入寄存器，ri 可以直接带一个常量。"],["先查运算宽度","留下 ADD32rr、ADD32ri","需求是三十二位加法。先排除宽度不符的两项，不要因为另一个名字也叫加法就直接选它。"],["再查立即数范围","128 超过上限 127","教学机用带符号八位数。若只保留 128 的低八位，读回就成了负 128，相差整整 256。"],["换成寄存器形式","装入 128，再加 x","先用一条能装下原值的指令准备寄存器，再发出寄存器加法。若常量是 127，立即数形式就有机会。"]],"frames":[[["text",113,26,"寄存器 rr",16,"muted"],["text",284,26,"立即数 ri",16,"muted"],["box",113,73,154,44,"ADD32rr",false],["box",284,73,154,44,"ADD32ri",false],["box",113,133,154,44,"ADD64rr",false],["box",284,133,154,44,"ADD64ri",false],["line",12,173,388,173,false,true],["text",200,313,"先按两项要求列出四个候选",16,"teal"]],[["text",113,26,"寄存器 rr",16,"muted"],["text",284,26,"立即数 ri",16,"muted"],["box",113,73,154,44,"ADD32rr",true],["box",284,73,154,44,"ADD32ri",true],["box",113,133,154,44,"宽度不符",false],["box",284,133,154,44,"宽度不符",false],["line",12,173,388,173,false,true],["text",200,313,"只剩三十二位这一行",16,"teal"]],[["text",113,26,"寄存器 rr",16,"muted"],["text",284,26,"立即数 ri",16,"muted"],["box",113,73,154,44,"ADD32rr",true],["box",284,73,154,44,"超出范围",false],["box",113,133,154,44,"宽度不符",false],["box",284,133,154,44,"宽度不符",false],["line",12,173,388,173,false,true],["line",34,222,359,222],["line",46,215,46,229,false],["line",268,215,268,229,false],["line",345,215,345,229,true],["text",46,198,"−128",16,"muted"],["text",268,198,"127",16,"muted"],["text",345,198,"128",16,"muted"],["text",154,245,"立即数可用范围",15,"teal"],["text",200,313,"128 不能直接写进该字段",16,"teal"]],[["text",113,26,"寄存器 rr",16,"muted"],["text",284,26,"立即数 ri",16,"muted"],["box",113,73,154,44,"ADD32rr",true],["box",284,73,154,44,"超出范围",false],["box",113,133,154,44,"宽度不符",false],["box",284,133,154,44,"宽度不符",false],["line",12,173,388,173,false,true],["line",34,222,359,222],["line",46,215,46,229,false],["line",268,215,268,229,false],["line",345,215,345,229,true],["text",46,198,"−128",16,"muted"],["text",268,198,"127",16,"muted"],["text",345,198,"128",16,"muted"],["text",154,245,"立即数可用范围",15,"teal"],["box",89,297,145,44,"R ← 128",true],["arrow",164,297,204,297,true],["box",292,297,168,44,"ADD32rr  x, R",true]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-42-deep-share"><i data-i="list" aria-hidden="true"></i>比较得到真，还缺哪一个数</a><a href="#walk-42-2"><i data-i="list" aria-hidden="true"></i>同一个地址，先写还是先读</a><a href="#walk-42-deep-chain"><i data-i="list" aria-hidden="true"></i>两份顺序结果能否只等一份</a><a href="#walk-42-deep-high"><i data-i="list" aria-hidden="true"></i>跟住那一个价值 256 的进位</a><a href="#walk-42-deep-stage"><i data-i="list" aria-hidden="true"></i>宽加法之后，七个结果位怎样留下</a><a href="#walk-42-5"><i data-i="list" aria-hidden="true"></i>常量 128 为什么要多走一步</a></details>
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">42.1 共享后，成本究竟算几次</a><a href="#s2" class="">42.2 没有数值相连，能不能交换</a><a href="#s3" class="">42.3 合法化首先要保住哪几位</a><a href="#narrow" class="">试一试 · 先截断和先比较，能得出同一结论吗？</a><a href="#demo" class="demo-link">演示 · 追踪越过字节边界的进位</a><a href="#s4" class="">42.4 同一个加法如何走过不同选择器</a><a href="#s5" class="">42.5 怎样把手册里的一组指令交给选择器</a><a href="#s6" class="">42.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">42.1 共享后，成本究竟算几次</a><a href="#s2" class="">42.2 没有数值相连，能不能交换</a><a href="#s3" class="">42.3 合法化首先要保住哪几位</a><a href="#narrow" class="">试一试 · 先截断和先比较，能得出同一结论吗？</a><a href="#demo" class="demo-link">演示 · 追踪越过字节边界的进位</a><a href="#s4" class="">42.4 同一个加法如何走过不同选择器</a><a href="#demo-chain" class="demo-link">演示 · 先后有序，就能插空吗</a><a href="#s5" class="">42.5 怎样把手册里的一组指令交给选择器</a><a href="#s6" class="">42.6 练习</a><a href="#s7" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p>上一章把 <code>s + a[i]</code> 单独拿出来，得到两条指令。把它放回 <code>if (a[i] &gt; 0) s += a[i]</code>，情况变了。比较也要读这个数。若给比较和加法各画一棵独立的树，就容易生成两次读。先在草稿上画一个加载节点，让比较和加法都指向同一个结果，便从树走到了有向无环图（DAG）。</p>
 </section>
@@ -274,6 +275,41 @@
 <h3>寄存器里的扩展不能扩大内存中的许可</h3>
 <p>假设一个正好有三个字节的数组，首地址记为 4096，允许读的地址只有 4096、4097、4098。现要把末项作为无符号整数交给三十二位加法。读一次字节再在寄存器里补零，只接触 4098。若想从 4098 起读一个四字节字，再掩掉多余的位，先要碰到 4098 到 4101，后三个字节已经不在约定之内。哪怕某台机器碰巧不会报错，这个替换仍缺少依据。</p>
 <p>把地址向下对齐到 4096 再读四字节也未必能救回来，最后一个地址 4099 仍在数组外。若另有证据保证整个四字节都可读，仍要核对对齐、目标字节次序、并发访问和是否有易变效果。对于普通字节加载，若机器正好支持读一个字节并把寄存器其余位清成零，一条指令就可以同时满足内存与数值两个要求。下面会在真正的目标指令中看到它。</p>
+<h3>四个字节装得下，为什么还要请另一个函数做加法</h3>
+<p>把整数加法换成 <code>float join(float a, float b) { return a + b; }</code>。给它两个 1.0，答案显然是 2.0。假设只有普通整数寄存器可用，能否先把两个数的四个字节搬进去，直接做整数加法？</p>
+<p>拿单精度浮点的这两个数试一次。它们的符号位都是 0，尾数部分全是 0，只要看中间的八位指数。指数栏存的是实际指数加 127。这是为了让负指数也能放进无符号的栏位。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>数</th>
+<th>写成 1 乘二的幂</th>
+<th style="text-align:right">存下来的指数</th>
+<th>完整的 32 位，按十六进制写</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0</td>
+<td>1 × 2⁰</td>
+<td style="text-align:right">127</td>
+<td><code>0x3f800000</code></td>
+</tr>
+<tr>
+<td>2.0</td>
+<td>1 × 2¹</td>
+<td style="text-align:right">128</td>
+<td><code>0x40000000</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>若把两个 <code>0x3f800000</code> 当作整数相加，会得到 <code>0x7f000000</code>。这会把指数栏加到 254。真正的浮点加法在此例中要把两份 1 相加，得到二进制的 <code>10.0</code>，把小数点向左移一位变成 <code>1.0</code>，指数才由 0 变成 1。原封不动地运送四个字节是可行的，改成整数加法却会改变运算的意义。</p>
+<p>用支持 Arm 目标的 Clang 试一次。<code>-mfloat-abi=soft</code> 在本实验中选择软件浮点的调用约定。只请工具产生文本，既不用准备目标系统的头文件，也不用在本机执行 Arm 程序。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>work=$(<span class="hljs-built_in">mktemp</span> -d)
+<span class="hljs-built_in">echo</span> <span class="hljs-string">&#x27;float join(float a, float b) { return a+b; }&#x27;</span> &gt; <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/soft.c&quot;</span>
+clang -target armv6m-none-eabi -mfloat-abi=soft -O1 -S -emit-llvm <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/soft.c&quot;</span> -o <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/soft.ll&quot;</span>
+clang -target armv6m-none-eabi -mfloat-abi=soft -O1 -S <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/soft.c&quot;</span> -o <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/soft.s&quot;</span>
+<span class="hljs-built_in">cat</span> <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/soft.ll&quot;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/soft.s&quot;</span></code></pre></div>
+<p>本机 Apple Clang 17.0.0 生成的 IR 仍有 <code>fadd float %0, %1</code>。汇编里 <code>bl __aeabi_fadd</code> 把这项工作交给运行库。再用相同目标和参数，在生成汇编的命令里加上 <code>-mllvm -stop-after=finalize-isel</code>，把输出改名为 <code>soft.mir</code>。这份机器表示把 r0、r1 列作入口实参，调用读它们，返回后从 r0 取结果。读图时可以给两个输入各画一条 32 位传送线，在两线相遇处写“按浮点规则相加”，再把结果送回去。连上整数寄存器，只决定这条线怎样传位型。线上承载的数要怎样算，还得看中央的操作。真正链接时还需要目标运行库提供这个函数。</p>
 <div id="demo" class="demo" data-script="42"></div></section><div class="trial practice workbench" id="narrow" role="group" aria-labelledby="narrow-heading" hidden>
   <h3 id="narrow-heading">先截断和先比较，能得出同一结论吗？</h3>
   <div class="bench-setup"></div>
@@ -418,7 +454,207 @@ lli check.ll
     ret</code></pre></div>
 <p>给 w0 和 w1 的低字节分别放 250 和 13。early 可以先不问它们更高位是什么，低八位的和必为 7，ubfx 提取原和的第 1 至 7 位并补零，得到 3。late 先对 w0 留下八位，又通过加法里的 uxtb 取 w1 的低字节并零扩展，确保宽和恰为 263。接着把整个非负数右移得到 131。dag.s 中 late 的两份输入恰好交换了谁先被掩码、谁在加法里扩展，算出来相同。两条路径在 early 和 read1 的这几行一致。</p>
 <p>read1 的形式很短，可以回到 legalizer.mir 核实它究竟读多宽。该处的 <code>G_ZEXTLOAD</code> 结果为 s32，行尾的访存说明却是 <code>load (s8)</code>。对应到 ldrb，地址来自 x0，内存只读一字节，写到 w0 时高位补零。若只看结果用 w 寄存器就猜它从内存搬了四个字节，会把本来正确的最后一个字节访问读错。</p>
-</section>
+<h3>把上限计数器的一轮画成选择图</h3>
+<p>还记得<a href="33.html">第 33 章</a>的 <code>last_c(3)</code> 吗？现在把镜头停在选指令的时候。这里的纸面图只画 loop 块。来自上一块或上轮的 i 与上限 limit 先作为本块入口的两个值。跨块的 φ 仍要靠来边交代，不能把下一轮直接接回当前块，给这张有向无环图画出一个环。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>用笔添一笔</th>
+<th>为什么这样画</th>
+<th>在<a href="examples/analysis/last.arm64.s">本机的 arm64 汇编</a>里找什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>i 和常量 1 连到加法</td>
+<td>产生 next</td>
+<td><code>add w9, w8, #1</code></td>
+</tr>
+<tr>
+<td>next 连到比较，还分一支给回边的读者</td>
+<td>两处要同一个结果</td>
+<td>w9 既供 <code>subs</code> 读取，又被写入栈槽</td>
+</tr>
+<tr>
+<td>limit 连到比较，比较连到条件跳转</td>
+<td>判断有符号的 next 是否较小</td>
+<td><code>subs</code> 留下标志，<code>b.lt</code> 读取标志</td>
+</tr>
+<tr>
+<td>i 另连到出口的读者</td>
+<td>最后一次要返回加一之前的数</td>
+<td>w8 还要交给出口用的槽</td>
+</tr>
+</tbody>
+</table></div>
+<p>逐一做合法性检查。这里的两个变量都能用 32 位寄存器表示，1 能直接写进加法，比较的真假只供这一条分支使用。因而可以让条件标志充当连接，不用另外造出一只仅装 0 或 1 的通用寄存器。假如 C 还要把真假写入数组，单有跳转就没有满足第二个读者，还得想办法把布尔值送到内存。</p>
+<p>这张图说明需要保留的关系。栈槽和具体寄存器号是从最终汇编回头追认的，选指令时还不能据此指定某个值必然放到 w9。等读到<a href="47.html">第 47 章</a>，可以把四条关系分别落实到一次运行中的数上。</p>
+<h3>回调明明返回一个整数，图里为什么还要画另外两种边</h3>
+<p>再看一个不能只靠算术验收的例子。翻到<a href="examples/visit.c">随书的 visit.c</a>，用手盖住最后一行，先想一想，回调刚算出的数要在什么地方等着，才能等到下一层递归回来？</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>here = action-&gt;run(action-&gt;env, delta);
+<span class="hljs-comment">/* 离开 if 之后 */</span>
+<span class="hljs-type">int</span> rest = visit(a, i + <span class="hljs-number">1</span>, n, action);
+<span class="hljs-keyword">return</span> here + rest;</code></pre></div>
+<p><a href="examples/check_visit.c">测试程序</a>把 <code>run</code> 设成 <code>deposit</code>。它给同一个计数器增加一次调用记录，加上本次的 <code>delta</code>，交回<strong>刚更新的余额</strong>。从零开始，四件物品中只有第一件和第四件通过条件。第一次存入 16，交回 16。第二次存入 36，交回 52。最外层要做的加法是 16 加 52。若只验证计数器的最终余额，哪怕把第一次的返回值弄丢了，测试也可能通过。</p>
+<p>现在只画第一次回调所在的基本块。<code>action</code> 像一张写着两项信息的纸条，一项是去哪个函数，另一项是带给它哪个对象的地址。带去的数额还得用第一件物品的值 3 现算。把这些准备工作写在纸上，每读到一个新的输入，就问它来自谁。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>补图的次序</th>
+<th>新添的点</th>
+<th>沿线能拿到什么</th>
+<th>只画到这里，还有什么说不清</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步</td>
+<td>读 <code>run</code>，读 <code>env</code>，算 <code>(3+1)×(3+1)</code></td>
+<td>函数地址、对象地址、数额 16</td>
+<td>还没有人执行存款</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>调用 K</td>
+<td>三项输入都交给 K，返回时计数器已更新</td>
+<td>只看到调用做完，还没说从哪里取走整数</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>收尾 E、取回 R</td>
+<td>E 标记调用方收尾完毕，R 从约定的位置取出整数 16</td>
+<td>把取回推迟到另一次调用之后，还能拿到 16 吗</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>把 R 的整数送到本块出口</td>
+<td>离开本块时交出 <code>here</code> 的候选值 16</td>
+<td>走另一条路时根本没有调用，出口外还要按来路选值</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里用 K、E、R 三张卡片拆开描写一次普通调用。若调用方临时在栈上给参数留了位置，收尾时可能需要把栈指针调回来。本例的两个参数都能放进寄存器，E 可以只是一道标记，R 也可能和接下来使用整数的操作合在一起。三张卡片并不要求最后打印三行汇编。</p>
+<p>先按下表画线。箭头都从提供者指向使用者。看到一个点伸出两条线时，先认清每条线运送什么，再决定它能接到哪里。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>画法</th>
+<th>写在边上的名字</th>
+<th>沿线检查的问题</th>
+<th>本例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实线</td>
+<td>值</td>
+<td>用的是谁算出的哪个数或地址</td>
+<td><code>delta</code> 把 16 交给 K，R 把取出的整数交给后面的使用者</td>
+</tr>
+<tr>
+<td>虚线</td>
+<td>顺序链，chain</td>
+<td>到这一步时，哪些动作必须已经完成</td>
+<td>K 做完才能收尾，E 之后才能取回</td>
+</tr>
+<tr>
+<td>双线</td>
+<td>紧邻约束，glue</td>
+<td>在这一次局部调度中，哪些点必须作为一组安排</td>
+<td>在本题中把 K、E、R 连成一组</td>
+</tr>
+</tbody>
+</table></div>
+<p>回到 42.2 的两次读，拿起 A 的结果时就能体会差别。A 读出的 4 交给加法，A 已经读完这件事交给等待写入的那一端。把 4 换成 40，先后要求丝毫不变。把两次读的顺序结果汇合，得到的仍是一份完成信息，不能拿去做加法。到了回调，K 已经做完也不能代替 R 取出的 16。若下一项工作必须紧跟，又要单独把这一要求标出来。</p>
+<h3>手算一次调度，哪两处空隙能放下第四张卡片</h3>
+<p><strong>先试一试。</strong> 只看 K、E、R，三者已有 <code>K → E → R</code> 的先后要求。再给一张 Q，表示一项与本次调用无关的计算。为隔开别的问题，题设保证移动 Q 不会引发异常，不会读写计数器，不会改动调用用到的寄存器，Q 的结果也能安全保存。先按顺序链列出全部排法。再把 K、E、R 用双线连成一组，逐一划掉不合格的排法。最后想想，若 Q 本身无害，为什么还要划掉？</p>
+<p><strong>第一步，先确定三张卡片内部的顺序。</strong> 开头若放 R，就会在还没返回时去取结果。把 E 移到 K 前面则连调用都没有开始。留下 K、E、R，从左往右在它们之间和两端各画一个空格，得到 <code>□ K □ E □ R □</code>。把 Q 放进任一空格，都不会颠倒三者的先后。</p>
+<p><strong>第二步，把三张卡片捏在一起。</strong> 手里现在只拿着两件东西，一件是整组 KER，另一件是 Q。试着交换左右，只有两种摆法。把它们和刚才的四种排法逐项核对。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>从左到右的次序</th>
+<th>顺序链</th>
+<th>整组调度</th>
+<th>具体检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q K E R</td>
+<td>通过</td>
+<td>通过</td>
+<td>Q 在整组前</td>
+</tr>
+<tr>
+<td>K Q E R</td>
+<td>通过</td>
+<td>不通过</td>
+<td>K 后面的第一张已经不是 E</td>
+</tr>
+<tr>
+<td>K E Q R</td>
+<td>通过</td>
+<td>不通过</td>
+<td>E 后面的第一张已经不是 R</td>
+</tr>
+<tr>
+<td>K E R Q</td>
+<td>通过</td>
+<td>通过</td>
+<td>Q 在整组后</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>第三步，分开看两种错误。</strong> 在本题假设下，把 Q 插在中间未必改变算出的整数。它违反的是给这次调度规定的分组。这样分组以后，调度器移动整组就能保住内部的紧邻关系，代价是放弃两个可插空的位置。若把 42.2 的 A、B、C 也照此捆住，会连本来可交换的两次读取都固定下来。分组越多，可用来填补等待时间的工作就越少。</p>
+<p>再故意犯一个<strong>会算错</strong>的错误。假定第一次回调返回以后不把 16 接到安全的位置，一直等最外层的递归调用也返回了，才从整数返回寄存器读 <code>here</code>。此时那里已经是 <code>rest</code> 的 52。把同一寄存器读两次会交出 104，正确结果是 68。单把 K、E、R 捆好只能解决眼前这一小段的安排，接出的 16 在后面还得活过另一次调用。这就是<a href="44.html">第 44 章</a>需要问一个值能活到哪一步的原因。</p>
+<p>检查一份更长的候选次序也可以照这个办法做。给每张卡片记下位置。每条先后边只要比较起点位置是否更小，每对要求紧邻的点再查终点位置是否恰好大一。若每张卡片都恰好出现一次，所有边都通过，那么这份次序就满足图中写下的全部要求。记位置需要走一遍所有点，核对需要走一遍所有边。若有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">V</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span></span></span></span> 个点和 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi></mrow><annotation encoding="application/x-tex">E</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span></span></span></span> 条边，时间为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>V</mi><mo>+</mo><mi>E</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(V+E)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.22222em;">V</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mclose">)</span></span></span></span>。这只回答<strong>给定的次序是否合格</strong>，要找出跑得快的一种，还得加上<a href="43.html">第 43 章</a>的机器条件。</p>
+<h3>把手画的线和随书的 IR、汇编对起来</h3>
+<p>打开 <a href="examples/aarch64/visit.ll">visit.ll</a>，在 <code>if.then6</code> 里只找一行。<code>%2</code> 是刚读出的函数地址，<code>%3</code> 是对象地址，<code>%mul</code> 是数额。等号左边的 <code>%call</code> 给回调的整数结果起了一个名字。</p>
+<div class="listing"><div><span>LLVM IR</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>  <span class="hljs-variable">%call</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">call</span> <span class="hljs-type">i32</span> <span class="hljs-variable">%2</span>(<span class="hljs-type">ptr</span> noundef <span class="hljs-variable">%3</span><span class="hljs-punctuation">,</span> <span class="hljs-type">i32</span> noundef <span class="hljs-variable">%mul</span>) <span class="hljs-variable">#1</span></code></pre></div>
+<p>沿着 <code>%call</code> 往下找，会在另一个基本块 <code>if.end14</code> 的 <code>phi</code> 里看见它。从回调所在的块进来选 <code>%call</code>，从两条跳过回调的路进来都选 0。接下来 <code>%call16</code> 接住递归返回的整数，<code>%add17</code> 把两份数相加。这里 <code>%call16</code> 名字末尾的 16 只是名字的一部分。本轮它代表的数恰好是 52。纸上的 K、E、R 画到本块出口便可以停笔，后面的递归和加法属于另一块。</p>
+<p>现在对照 <a href="examples/aarch64/visit.s">visit.s</a>。先回忆<a href="40.html">第 40 章</a>的寄存器名字。x0 能装下 64 位地址，w0 是这只寄存器的低 32 位。调用前用 x0 传对象地址，返回时用 w0 交出整数，同一个位置已经换了用途。用手指按住第一处取用返回值的 w0，向下找到第二次调用，再看第一次接到的值搬去了哪里。下表按出现顺序摘录，省略行中还有准备参数等工作。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>AArch64 指令</th>
+<th>这一行以后能确认的事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mul w1, w8, w8</code></td>
+<td>第二个参数已准备好，本轮是 16</td>
+</tr>
+<tr>
+<td><code>ldr x8, [x9]</code> 和 <code>ldr x0, [x9, #8]</code></td>
+<td>x8 取得函数地址，x0 取得对象地址</td>
+</tr>
+<tr>
+<td><code>blr x8</code></td>
+<td>经函数地址调用，返回时 w0 装着第一份余额 16</td>
+</tr>
+<tr>
+<td><code>str w0, [sp, #32]</code></td>
+<td>本轮保住 16。另两条跳过回调的路会给同一位置放 0</td>
+</tr>
+<tr>
+<td><code>ldr w9, [sp, #32]</code> 和 <code>str w9, [sp, #12]</code></td>
+<td>汇合之后再搬一次，仍是同一份 16</td>
+</tr>
+<tr>
+<td><code>bl visit</code></td>
+<td>递归返回后 w0 装着 52，先前的 16 仍在本层栈中</td>
+</tr>
+<tr>
+<td><code>ldr w8, [sp, #12]</code> 和 <code>add w8, w8, w0</code></td>
+<td>取回 16，加上 52，得到 68</td>
+</tr>
+</tbody>
+</table></div>
+<p>纸上分组是用来理解 SelectionDAG 局部调度的简化模型。随书汇编由 <code>llc -O0</code> 生成，没有专门指定选择器。从这里能查证寄存器被重复使用、第一次结果得到保存，单靠相邻两行汇编无法反推出当时用过哪种边。换一档优化，保住 16 的办法也可以变。读另一份输出时，试着从最后的加法倒着查，两份数各能追到哪一次调用？</p>
+<p>在 <code>llvm/fusion/</code> 下运行 <code>sh scripts/check_visit.sh</code> 可以做一次独立的数值检查。脚本让本机 C 编译器分别用 <code>-O0</code> 和 <code>-O2</code> 运行测试。起始余额换成 10 后，第一次交回 26，第二次交回 62，最终应返回 88。若误把两次返回都当成最后的 62，就会得到 124。这个检查能发现算错的钱数，判定卡片能否插空仍要用刚才的图。</p>
+<div id="demo-chain" class="demo" data-script="42-chain"></div></section>
 <section id="s5" data-label="42.5 怎样把手册里的一组指令交给选择器"><h2>42.5 怎样把手册里的一组指令交给选择器</h2>
 <p>假设指令手册有 32 位加、64 位加，每种都有“寄存器加寄存器”和“寄存器加立即数”两种形式。若分别抄四次操作数、编码、汇编打印和选择条件，很容易漏改一处。LLVM 用 TableGen 组织带类型的记录，多种生成器再从这些记录提取自己需要的表。先不看任何实现，只用一张手填的记录表模拟展开。</p>
 <p>把共同字段写成一个模板。参数为宽度 W 和第二操作数种类 F。第一输入和输出必须属于 W 位寄存器类。F 若为寄存器，第二输入也属于该类，若为立即数，本例规定只能是带符号 8 位。再用一个成组模板同时生成两种 F，各给一次 W，得到下面四条记录。名称和位域是教学用的。</p>
@@ -514,7 +750,7 @@ lli check.ll
 </section></article>
     <nav class="pager"><a href="41.html"><small>上一章 · 第 41 章</small><strong>树模式匹配与指令选择</strong></a><a href="43.html"><small>下一章 · 第 43 章</small><strong>指令流水线、数据依赖与指令调度</strong></a></nav>
     </div>
-    <aside><b>本章目录</b><nav><a href="#s1" class="">42.1 共享后，成本究竟算几次</a><a href="#s2" class="">42.2 没有数值相连，能不能交换</a><a href="#s3" class="">42.3 合法化首先要保住哪几位</a><a href="#narrow" class="">试一试 · 先截断和先比较，能得出同一结论吗？</a><a href="#demo" class="demo-link">演示 · 追踪越过字节边界的进位</a><a href="#s4" class="">42.4 同一个加法如何走过不同选择器</a><a href="#s5" class="">42.5 怎样把手册里的一组指令交给选择器</a><a href="#s6" class="">42.6 练习</a><a href="#s7" class="">延伸阅读</a></nav>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">42.1 共享后，成本究竟算几次</a><a href="#s2" class="">42.2 没有数值相连，能不能交换</a><a href="#s3" class="">42.3 合法化首先要保住哪几位</a><a href="#narrow" class="">试一试 · 先截断和先比较，能得出同一结论吗？</a><a href="#demo" class="demo-link">演示 · 追踪越过字节边界的进位</a><a href="#s4" class="">42.4 同一个加法如何走过不同选择器</a><a href="#demo-chain" class="demo-link">演示 · 先后有序，就能插空吗</a><a href="#s5" class="">42.5 怎样把手册里的一组指令交给选择器</a><a href="#s6" class="">42.6 练习</a><a href="#s7" class="">延伸阅读</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/07-code-generation/42.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>

@@ -259,3 +259,17 @@ sh scripts/check_rules.sh --llvm
 | SVG | 新增 38 个演示的 1,144 个预设步骤各画横竖两版。Chrome 检查 2,288 张画面的文字边界与重叠，另核对 SVG 标题、说明和无障碍引用 |
 | [窗口检查](../../fusion-html/tools/responsive.cjs) | Chrome 用 17 种窗口检查页面与代表性放映入口，另在手机竖屏遍历所有预设步骤。WebKit 26.0 在 9 种窗口逐一打开放映并移到第 2 步，58 × 9 共 522 组。未使用实体手机或平板 |
 | [第 3 章](../../fusion-html/03.html#play) | Clang 和 LLVM 18.1.8。对 s 取 −999、−7、0、3、999，对 x 取 −999、−2、0、5、999，宿主分别运行随书 C 和 IR 的编译产物，25 组返回值与网页一致。另对 AArch64 Linux 目标比较两个对象文件的 .text，12 字节与图示相符。[复核命令](../../fusion-html/README.md) |
+
+## 2026 年 12 月 31 日 · 后端五个问题与本机编译对照
+
+本轮扩写第 33 章和第 42 至 48 章，保留各章原有段落和题目。可以从[学习路线](../LEARNING-PATH.md#拿同一个-2-走过后端的五个问题)进入。原有 LLVM 18.1.8 的快照仍按生成时的条件引用，本轮本机观察单独使用 Apple Clang 17.0.0（clang-1700.6.4.2），默认目标为 arm64-apple-darwin24.6.0。
+
+| 检查对象 | 操作与结果 |
+|---|---|
+| [消除 φ 前后](../05-program-analysis/33.md) | 从 last.ll 导出机器 PHI 消除前后的表示，核对 %11 带回下一轮，%12 留给出口。运行 `python3 scripts/check_analysis.py --clang clang`，两档优化各通过计数器 522 例及第 32 章 19,534 例。期望值另算 |
+| [合法化与回调](../07-code-generation/42.md) | 本机编译到 armv6m-none-eabi 软件浮点目标，核对 IR 的 fadd、机器表示的两只实参寄存器与汇编的辅助调用。未链接或执行该交叉目标的产物。宿主运行 `sh scripts/check_visit.sh`，两档各通过 22,222 例，另查初值 0、10 的计数和返回值 |
+| [调度](../07-code-generation/43.md) | 保留原 RV32IM 实验的顺序。另用本机默认 arm64 目标生成调度前后两份 MIR，观察乘加和提前加载。`python3 scripts/check_backend.py` 复算两份顺序的逐步活跃数与峰值 5、6。格数采用教材的等宽假设 |
+| [分配与换位](../07-code-generation/44.md) | 对照本机 sum.c 在虚拟寄存器改写前后的 MIR，核实 w10 的复用及 w8 到 w0 的返回复制。枚举第 46 章模拟机的 49 组固定占用边界，逐格检查 A、B、x 和栈槽 |
+| [栈帧与目标文件](../07-code-generation/47.md) | 在 arm64 macOS 上从 [last.ll](../examples/analysis/last.ll) 用 `-O0` 生成[汇编](../examples/analysis/last.arm64.s)和[转储](../examples/analysis/last.arm64.dump)。用 `otool -t`、`otool -tv` 依次输出指令字与反汇编。检查脚本从指令字解出 0x2c 到 0x14 的回跳及两条加载的位置。演示的入口 SP 取 4096，便于手算 |
+| [七项新增演示](../../fusion-html/tools/check-models.cjs) | 新增 24 个预设、249 步。覆盖上限 −9 到 9、两组四张卡片的 48 种次序、两种算式各 120 种排法、错误跳转与漏写反例、两处插槽的 81 种组合。BPF 按随书布局推演 |
+| 两版一致性 | [校验器](../scripts/check_book.py)检查章序、题目、链接、表格和公式。KaTeX 与 MathJax 分别通过 1,504 段，Mermaid 可渲染。HTML 内有 1,440 段公式。Chrome 测试 66 个离线页面、65 项演示共 231 例 2,014 步、17 种窗口。另对七个新入口各测六种窗口下的正文和放映画面。窗口测试未使用实体手机或平板 |

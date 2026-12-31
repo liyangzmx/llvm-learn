@@ -49,13 +49,6 @@
 |---|---|---|---|---|---|
 | [虎14-003](../../../../TigerBook-Chinese/images/369e89bbdae2633ef4115c335a39e8ca1b4641178dd745b99d2f4c453ba26ad5.jpg) [L309](../../../../TigerBook-Chinese/02-高级主题/第14章-面向对象的语言.md#L309) | 图 | 缺口 | 多继承时给共现字段分配固定槽，D容纳a至e，B和C为保持b、c、d的位置各留空洞。 | 多基类子对象调址未回答如何对字段冲突图着色。宜补空槽布局，再比较固定偏移换来的空间损耗。 | — |
 
-## LLVM CodeGen 第 7 章
-
-| 原图与原文 | 类别 | 判定 | 原图表达的关系 | 对照结果 | 《指南》证据 |
-|---|---|---|---|---|---|
-| [码07-014](../../../../inside-llvm-codegen/origin/assets/figures/p119-7-14.png) [L400](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch7.md#L400) | 图 | 缺口 | 调用结束节点交出链和 glue，随后才能读取返回寄存器。 | 可补一张拆开数值、顺序与紧邻约束的最小调用图。 | — |
-| [码07-019](../../../../inside-llvm-codegen/origin/assets/figures/p124-7-19.png) [L491](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch7.md#L491) | 图 | 缺口 | 不支持的浮点类型改用整数承载位型，浮点加法交给辅助函数。 | 宜补一个软浮点例子，区分搬运原位型和做整数数值加法。 | — |
-
 ## LLVM CodeGen 第 8 章
 
 | 原图与原文 | 类别 | 判定 | 原图表达的关系 | 对照结果 | 《指南》证据 |
@@ -66,8 +59,6 @@
 | [码08-018](../../../../inside-llvm-codegen/origin/assets/figures/p174-8-16.png) [L391](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch8.md#L391) | 图 | 缺口 | 保存与恢复节点还需彼此的依赖，避免恢复先于保存。 | 在副本图补上排序边，删边后试排一次错误顺序。 | — |
 | [码08-025](../../../../inside-llvm-codegen/origin/assets/figures/p177-table-8-8.png) [L511](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch8.md#L511) | 表 | 缺口 | SU4 的克隆占据可选位和寄存器定义槽，SU11 仍暂缓。 | 建议接码08-024 的依赖图，逐栏更新克隆引起的定义者变化。 | — |
 | [码08-041](../../../../inside-llvm-codegen/origin/assets/figures/p184-table-8-17.png) [L867](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch8.md#L867) | 表 | 缺口 | 复制 SU4 后先排副本、11、12，而原 4 仍与 10 同在候选中。 | 需保留原件和克隆各自的依赖计数，说明为何副本入序列后仍可选原件。 | — |
-| [码08-053](../../../../inside-llvm-codegen/origin/assets/figures/p193-table-8-26.png) [L1300](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch8.md#L1300) | 表 | 缺口 | SU10 的局部 PDiff 为 1，重复使用的 %8 已经活跃，当前和峰值均保持 4。 | 应补反例说明静态使用数减定义数不能直接累加成实际活跃数。 | — |
-| [码08-054](../../../../inside-llvm-codegen/origin/assets/figures/p193-table-8-27.png) [L1322](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch8.md#L1322) | 表 | 缺口 | SU9 读一个写一个，PDiff 为零，当前从 4 降至 3，峰值仍为 4。 | 与上一行配套画出已活跃的 %2 和退出的 %9，解释为何三个数字能同时不同。 | — |
 
 ## LLVM CodeGen 第 9 章
 
@@ -88,8 +79,7 @@
 
 | 原图与原文 | 类别 | 判定 | 原图表达的关系 | 对照结果 | 《指南》证据 |
 |---|---|---|---|---|---|
-| [码11-012](../../../../inside-llvm-codegen/origin/assets/figures/p353-11-11.png) [L346](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch11.md#L346) | 图 | 待核 | B 反转条件跳 D，顺序进入 AB 执行 ### 后抵达 CurBB。A 的箭头指 AB，块内却仍写 jmp CurBB。 | 按文字执行 A 会跳过 ###。现有反转示例不能裁决这处矛盾，需查原图跳转目标以及 D 路径能否略去公共指令。 | [逐步图 真出口排在下一行，跳转应当去哪里](../../../assets/21-walk-deep-fall.svg)、[§48.2](../../../07-code-generation/48.md#L69) |
-| [码11-019](../../../../inside-llvm-codegen/origin/assets/figures/p356-11-18.png) [L418](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch11.md#L418) | 图 | 缺口 | prevBB 的 jcc 经只含 jmp bar 的 CurBB 到 bar，折叠后条件跳转直接瞄准 bar。 | 未见这组连续机器跳转的折叠。宜画两种出口及其他入边，分清改写条件目标和确认中转块可删这两步。 | — |
+| [码11-012](../../../../inside-llvm-codegen/origin/assets/figures/p353-11-11.png) [L346](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch11.md#L346) | 图 | 待核 | B 反转条件跳 D，顺序进入 AB 执行 ### 后抵达 CurBB。A 的箭头指 AB，块内却仍写 jmp CurBB。 | 按文字执行 A 会跳过 ###。现有反转示例不能裁决这处矛盾，需查原图跳转目标以及 D 路径能否略去公共指令。 | [逐步图 真出口排在下一行，跳转应当去哪里](../../../assets/21-walk-deep-fall.svg)、[§48.2](../../../07-code-generation/48.md#L75) |
 | [码11-031](../../../../inside-llvm-codegen/origin/assets/figures/p366-11-30.png) [L656](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch11.md#L656) | 图 | 缺口 | 固定 B0、B1、B2，交换 B3 与 B4 不改相邻边得分，却改变频次 500 的目标是否落在首条缓存行。 | 未见用同分布局讨论指令缓存行的反例。按首块对齐、每块 16 字节、一行 64 字节复算，B4 排第四时与 B0 同行，勿照搬原文末句的命中率方向。 | — |
 | [码11-033](../../../../inside-llvm-codegen/origin/assets/figures/p367-math-1.png) [L713](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch11.md#L713) | 公式 | 缺口 | ExtTSP 对直落给满权，非零距离按方向采用 1024 或 640 的上限，乘以从 0.1 线性递减至零的系数。 | 未见按前后方向和距离折算非相邻边的模型。可用两条等频但方向相反的短跳对照，并标明参数属于该评分方案。 | — |
 | [码11-040](../../../../inside-llvm-codegen/origin/assets/figures/p374-11-36.png) [L924](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch11.md#L924) | 图 | 缺口 | MFS 把两个函数的热段相接放进 text.hot，把 5、E 合放 text.unlikely，跨区跳转仍回到各自函数的汇合处。 | 未见跨函数冷热分区图。宜标明 2→5→4 和 B→E→D，说明改分区后仍按原函数控制流执行。 | — |

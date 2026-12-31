@@ -300,6 +300,46 @@ clang -target aarch64-unknown-linux-gnu -std=c11 -O1 -S -emit-llvm examples/bind
 <li><a href="45.html">第 45 章</a>拿掉一只寄存器，试着给三个相互冲突的值找位置。记下多出的一次写和一次读。</li>
 <li><a href="46.html">第 46 章</a>换成按时间分配，先看到 46.2。把 c 的终点从 6 移到 12，自己判断该把谁放进栈。到<a href="47.html">第 47 章</a>再看这个位置如何换算成地址。</li>
 </ol>
+<h3>拿同一个 2 走过后端的五个问题</h3>
+<p>这条短路线适合把第 33 章和第 42 至 48 章串起来。先看<a href="examples/analysis/last.c">八行 C</a>，输入 3。每轮算出下一个数，若已经到达上限，就返回当前的数。请在纸上画两列，分别写“准备交给下一轮”和“现在退出要交还”。最后一行应当有两个不同的数。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>去哪里找</th>
+<th>先遮住答案，自己做</th>
+<th>核对的证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="33.html">33.5 消除 φ</a></td>
+<td>最后一轮若先把 i 改成 next，返回什么</td>
+<td><a href="examples/analysis/last.ll">手写 IR</a> 的 exit 读 i。提前改写会把 2 变成 3</td>
+</tr>
+<tr>
+<td><a href="42.html">42.4 选择指令</a></td>
+<td>圈出加法的两个读者</td>
+<td>next 交给比较，也留给回边。算出它时仍须保住旧 i</td>
+</tr>
+<tr>
+<td><a href="43.html">43.5 调度</a></td>
+<td>从比较向后画一条线，找出跳转依赖的东西</td>
+<td><a href="examples/analysis/last.arm64.s">实际汇编</a> 中两条 str 夹在 subs 与 b.lt 之间，都没有改写条件标志</td>
+</tr>
+<tr>
+<td><a href="44.html">44.5</a> 至 <a href="46.html">46.4 分配位置</a></td>
+<td>在加法后暂停。w8 能否立刻换成新数</td>
+<td>w8 里的旧 i 尚未保存，仍要用。先让 w9 放 next，分别保存两份数</td>
+</tr>
+<tr>
+<td><a href="47.html">47.4 栈帧</a> 与 <a href="48.html">48.5 目标文件</a></td>
+<td>从 0x2c 处的跳转向两边各走一次</td>
+<td><a href="examples/analysis/last.arm64.dump">目标文件转储</a> 的 0x14 从 SP 加 12 取下一轮的值，0x34 从 SP 加 4 取本轮的 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里按学习问题排次序。第 33 章先在 IR 里讲 φ 的含义，所对照的机器 PHI 消除记录中已经出现了选好的机器指令。不要把这五行误读成编译器必须采用的五遍固定顺序。</p>
+<p><strong>合上表再改一个条件。</strong> 让上限为 1。第一轮算出 1，条件不成立。SP 加 12 已有 1，却没有下一轮来读它。出口仍从 SP 加 4 取 0。若你能预测这个从未走过回边的例子，就可以打开<a href="lab.html">本机实验</a>，把 C、手写 IR 和期望值一起检查。这个例子在 arm64 macOS 上用 Apple Clang 17.0.0 观察，地址和寄存器编号只用于读这份输出。</p>
 </section>
 <section id="s5" data-label="系统学习"><h2>系统学习</h2>
 <div class="table-wrap" tabindex="0"><table>

@@ -32,6 +32,17 @@ def check_selection():
 
 
 def check_scheduling():
+    # Live values at every cut in the two arm64 instruction orders (43.5).
+    uses = {3: [1], 5: [2], 6: [3,0,5], 7: [1], 8: [6,7], 9: [2],
+            11: [8,6], 12: [8,9,11], "store": [12,2]}
+    for order in ([3,5,6,7,8,9,11,12], [3,7,5,9,6,8,11,12]):
+        live, counts = set(), [0]
+        for dest in reversed([*order, "store"]):
+            live.discard(dest)
+            live.update(uses[dest])
+            counts.append(len(live))
+        assert live == {0,1,2}
+        assert "、".join(map(str, reversed(counts))) in TEXT[43]
     # Every feasible single-issue schedule orders the five operations. For a fixed
     # order issue at the earliest legal time, including the load initiation interval.
     parents = dict(A='', B='A', C='', D='C', E='BD')
@@ -107,6 +118,22 @@ def check_pbqp():
 
 
 def check_objects():
+    # Decode the conditional branch from the raw otool data, not its printed target.
+    dump = (ROOT / "examples/analysis/last.arm64.dump").read_text()
+    words = [int(w, 16) for row in dump.splitlines()
+             if re.match(r"^[0-9a-f]{16} ", row) for w in row.split()[1:]]
+    assert len(words) == 16
+    branch = words[0x2c // 4]
+    assert branch & 0xff00001f == 0x5400000b and f"{branch:08x}" in TEXT[48]
+    offset = (branch >> 5) & 0x7ffff
+    if offset >= 1 << 18:
+        offset -= 1 << 19
+    target = 0x2c + 4 * offset
+    assert target == 0x14
+    # LDR Wt, [SP, #imm12 * 4] on each path. Verify opcode, base, destination and offset.
+    for pc, register, disp in [(target, 8, 12), (0x34, 0, 4)]:
+        assert words[pc // 4] == (0xb9400000 | (disp // 4) << 10 | 31 << 5 | register)
+    assert (0x1054 - 0x1024) // 4 | 0x94000000 == 0x9400000c
     layout, cursor = [], 0
     for size, align in [(8,8), (8,8), (4,4), (8,8)]:
         cursor = ceil(cursor/align)*align
