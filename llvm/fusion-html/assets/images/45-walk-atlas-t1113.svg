@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v45-atlas-t1113p-title v45-atlas-t1113p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v45-atlas-t1113p-title">同一只简化栈，先弹出的成功，后弹出的失败</title>
+<desc id="v45-atlas-t1113p-desc">列出三种颜色，r₁ 已含 a、e。先弹 d，只有 r₃ 可用。再弹 c，第三种也被 d 挡住。核对这一轮，四个点两两冲突。</desc>
+<defs><marker id="v45-atlas-t1113p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v45-atlas-t1113p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="400">同一只简化栈，先弹出的成功，后弹出的失败</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><rect x="10" y="11" width="124" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="72" y="29" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">r₁</text>
+<rect x="138" y="11" width="124" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="200" y="29" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">r₂</text>
+<rect x="266" y="11" width="124" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="328" y="29" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">r₃</text>
+<rect x="10" y="55" width="124" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="72" y="73" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">a、e</text>
+<rect x="138" y="55" width="124" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="200" y="73" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">b</text>
+<rect x="266" y="55" width="124" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="328" y="73" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">d</text>
+<text x="200" y="120" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">弹出 d</text>
+<rect x="10" y="142" width="124" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="72" y="160" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">× a</text>
+<rect x="138" y="142" width="124" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="200" y="160" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">× b</text>
+<rect x="266" y="142" width="124" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="328" y="160" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">可用</text>
+<text x="200" y="209" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">弹出 c</text>
+<rect x="10" y="231" width="124" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="72" y="249" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">× a</text>
+<rect x="138" y="231" width="124" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="200" y="249" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">× b</text>
+<rect x="266" y="231" width="124" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="328" y="249" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">× d</text>
+<path d="M12 284L388 284" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="200" y="311" dy=".34em" style="fill:#146d66" font-size="17" text-anchor="middle" font-weight="400">a、b、c、d 之间共 6 条边</text>
+</g>
+<path d="M466 107v234" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="107" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="107" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="96" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">列出三种颜色</text>
+<text x="495" y="118" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">r₁ 已含 a、e</text>
+<circle cx="466" cy="185" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="185" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="174" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">先弹 d</text>
+<text x="495" y="196" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">只有 r₃ 可用</text>
+<circle cx="466" cy="263" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="263" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="252" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">再弹 c</text>
+<text x="495" y="274" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">第三种也被 d 挡住</text>
+<rect x="443" y="304" width="303" height="74" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="341" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="341" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="330" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">核对这一轮</text>
+<text x="495" y="352" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">四个点两两冲突</text>
+</svg>

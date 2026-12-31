@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v08-atlas-d0341p-title v08-atlas-d0341p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v08-atlas-d0341p-title">规则变成表以后，何时运行词法动作</title>
+<desc id="v08-atlas-d0341p-desc">生成期准备两样东西，转移表和动作表。查表走过三次，起点 0，前探 3。试读加号再退回，只交出 abc。</desc>
+<defs><marker id="v08-atlas-d0341p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v08-atlas-d0341p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="400">规则变成表以后，何时运行词法动作</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><rect x="10" y="15" width="132" height="42" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="76" y="36" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">规则与动作</text>
+<path d="M142 36L192 36" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v08-atlas-d0341p-0)"/>
+<rect x="192" y="15" width="192" height="42" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="288" y="36" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">转移表　动作表</text>
+<path d="M288 57L288 103" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v08-atlas-d0341p-0)"/>
+<rect x="37" y="103" width="326" height="46" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="200" y="126" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">扫描器　字母 → 接受态 ID</text>
+<rect x="50" y="218" width="72" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="86" y="236" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">a</text>
+<rect x="126" y="218" width="72" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="162" y="236" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">b</text>
+<rect x="202" y="218" width="72" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="238" y="236" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">c</text>
+<rect x="278" y="218" width="72" height="36" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="314" y="236" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">+</text>
+<path d="M48 199L48 216" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v08-atlas-d0341p-0)"/>
+<text x="48" y="180" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">起点</text>
+<path d="M276 199L276 216" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v08-atlas-d0341p-1)"/>
+<text x="276" y="180" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">接受位置 3</text>
+<path d="M352 254V282Q352 290 344 290H276" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#v08-atlas-d0341p-1)"/>
+<text x="310" y="314" dy=".34em" style="fill:#213748" font-size="15" text-anchor="middle" font-weight="400">退一格</text>
+</g>
+<path d="M466 146v156" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="146" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="146" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="135" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">生成期准备两样东西</text>
+<text x="495" y="157" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">转移表和动作表</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">查表走过三次</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">起点 0，前探 3</text>
+<rect x="443" y="265" width="303" height="74" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="302" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="302" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="291" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">试读加号再退回</text>
+<text x="495" y="313" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">只交出 abc</text>
+</svg>

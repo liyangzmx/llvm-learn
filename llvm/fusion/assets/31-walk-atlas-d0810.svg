@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v31-atlas-d0810p-title v31-atlas-d0810p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v31-atlas-d0810p-title">两层循环结束，还要回到哪个起点</title>
+<desc id="v31-atlas-d0810p-desc">每行都重置列号，B₂ 令 j = 0。列走完再换行，B₄ 回 B₂。清零结束重置行号，B₅ 令 i = 0。单独一条自环，B₆ 再写两次。</desc>
+<defs><marker id="v31-atlas-d0810p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v31-atlas-d0810p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="400">两层循环结束，还要回到哪个起点</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><rect x="70" y="9" width="164" height="38" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="152" y="28" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">B₂　j ← 0</text>
+<text x="317" y="28" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">开始一行</text>
+<path d="M152 47L152 77.5" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v31-atlas-d0810p-0)"/>
+<rect x="70" y="77.5" width="164" height="38" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="152" y="96.5" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">B₃　清零，j++</text>
+<text x="317" y="96.5" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">j &lt; 2 回本块</text>
+<path d="M152 115.5L152 146" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v31-atlas-d0810p-0)"/>
+<rect x="70" y="146" width="164" height="38" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="152" y="165" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">B₄　i++</text>
+<text x="317" y="165" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">i &lt; 2 回 B₂</text>
+<path d="M152 184L152 214.5" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v31-atlas-d0810p-0)"/>
+<rect x="70" y="214.5" width="164" height="38" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="152" y="233.5" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">B₅　i ← 0</text>
+<text x="317" y="233.5" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">第二次初始化</text>
+<path d="M152 252.5L152 283" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v31-atlas-d0810p-1)"/>
+<rect x="70" y="283" width="164" height="38" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="152" y="302" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">B₆　写 1，i++</text>
+<text x="317" y="302" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="middle" font-weight="400">i &lt; 2 回本块</text>
+<path d="M70 107.5h-20q-6 0 -6 -6v-10q0 -6 6 -6h20" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#v31-atlas-d0810p-0)"/>
+<path d="M70 313h-20q-6 0 -6 -6v-10q0 -6 6 -6h20" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#v31-atlas-d0810p-1)"/>
+<path d="M70 165H24Q16 165 16 157V36Q16 28 24 28H70" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#v31-atlas-d0810p-0)"/>
+</g>
+<path d="M466 107v234" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="107" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="107" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="96" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">每行都重置列号</text>
+<text x="495" y="118" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">B₂ 令 j = 0</text>
+<circle cx="466" cy="185" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="185" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="174" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">列走完再换行</text>
+<text x="495" y="196" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">B₄ 回 B₂</text>
+<circle cx="466" cy="263" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="263" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="252" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">清零结束重置行号</text>
+<text x="495" y="274" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">B₅ 令 i = 0</text>
+<rect x="443" y="304" width="303" height="74" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="341" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="341" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="330" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">单独一条自环</text>
+<text x="495" y="352" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">B₆ 再写两次</text>
+</svg>

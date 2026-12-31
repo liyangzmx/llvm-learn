@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v13-atlas-t0313p-title v13-atlas-t0313p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v13-atlas-t0313p-title">同一份文法，几种检查谁能通过</title>
+<desc id="v13-atlas-t0313p-desc">自底向上，从 LR(0) 到 LR(1)。自顶向下，LL(1) 也能过 LR(1)。交叉处试一次，能过 LL(1) 仍会卡 SLR。多看一个词，换 k 会改变判断。</desc>
+<defs><marker id="v13-atlas-t0313p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v13-atlas-t0313p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="400">同一份文法，几种检查谁能通过</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="200" y="18" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">向下表示包含　k ≥ 1</text>
+<path d="M292 76L292 96" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v13-atlas-t0313p-0)"/>
+<path d="M292 132L292 152" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v13-atlas-t0313p-0)"/>
+<path d="M292 188L292 208" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v13-atlas-t0313p-0)"/>
+<path d="M104 76L104 152" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v13-atlas-t0313p-0)"/>
+<path d="M104 188L104 208" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v13-atlas-t0313p-1)"/>
+<path d="M165 170H190Q198 170 198 178V218Q198 226 206 226H231" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v13-atlas-t0313p-0)"/>
+<rect x="43" y="40" width="122" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="104" y="58" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">LL(0)</text>
+<rect x="43" y="152" width="122" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="104" y="170" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">LL(1)</text>
+<rect x="43" y="208" width="122" height="36" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="104" y="226" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">LL(k)</text>
+<path d="M165 58L231 58" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v13-atlas-t0313p-0)"/>
+<rect x="231" y="40" width="122" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="292" y="58" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">LR(0)</text>
+<rect x="231" y="96" width="122" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="292" y="114" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">SLR</text>
+<rect x="231" y="152" width="122" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="292" y="170" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">LALR(1)</text>
+<rect x="231" y="208" width="122" height="36" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="292" y="226" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">LR(1)</text>
+<path d="M104 244L104 261" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v13-atlas-t0313p-1)"/>
+<path d="M292 244L292 261" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v13-atlas-t0313p-1)"/>
+<rect x="43" y="261" width="310" height="38" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="198" y="280" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">LR(k)　属于无二义文法</text>
+<text x="200" y="320" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="middle" font-weight="400">看一个 a 不足以决定归约</text>
+</g>
+<path d="M466 107v234" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="107" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="107" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="96" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">自底向上</text>
+<text x="495" y="118" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">从 LR(0) 到 LR(1)</text>
+<circle cx="466" cy="185" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="185" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="174" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">自顶向下</text>
+<text x="495" y="196" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">LL(1) 也能过 LR(1)</text>
+<circle cx="466" cy="263" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="263" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="252" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">交叉处试一次</text>
+<text x="495" y="274" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">能过 LL(1) 仍会卡 SLR</text>
+<rect x="443" y="304" width="303" height="74" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="341" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="341" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="330" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">多看一个词</text>
+<text x="495" y="352" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">换 k 会改变判断</text>
+</svg>

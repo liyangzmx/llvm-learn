@@ -8,7 +8,7 @@
 
 | 原图与原文 | 类别 | 判定 | 原图表达的关系 | 对照结果 | 《指南》证据 |
 |---|---|---|---|---|---|
-| [龙05-025](../../../../compiler-loong/origin/images/f2fafe912e7c50dc769bb44e2cdcaab44aeb67a0ddfcc2ea20caca29f9efd802.jpg) [L1325](../../../../compiler-loong/origin/compiler-loong-ch5.md#L1325) | 图 | 待核 | 加入综合记录后，动作写 top−4 的 S₁ 和 top−5 的综合记录。图中 C.false 为问号，邻文却说展开时已复制 x。 | 《指南》没有此九格栈。按动作只填 true 的约定，false 应已从 S.next 取得，图文差异仍须核原版，不能直接改读。 | [§16.5](../../../03-semantics/16.md#L302)、[§21.4](../../../04-ir-and-runtime/21.md#L370) |
+| [龙05-025](../../../../compiler-loong/origin/images/f2fafe912e7c50dc769bb44e2cdcaab44aeb67a0ddfcc2ea20caca29f9efd802.jpg) [L1325](../../../../compiler-loong/origin/compiler-loong-ch5.md#L1325) | 图 | 待核 | 加入综合记录后，动作写 top−4 的 S₁ 和 top−5 的综合记录。图中 C.false 为问号，邻文却说展开时已复制 x。 | 《指南》没有此九格栈。按动作只填 true 的约定，false 应已从 S.next 取得，图文差异仍须核原版，不能直接改读。 | [§16.5](../../../03-semantics/16.md#L330)、[§21.4](../../../04-ir-and-runtime/21.md#L384) |
 
 ## 龙书 第 10 章
 
@@ -43,5 +43,5 @@
 
 | 原图与原文 | 类别 | 判定 | 原图表达的关系 | 对照结果 | 《指南》证据 |
 |---|---|---|---|---|---|
-| [码11-012](../../../../inside-llvm-codegen/origin/assets/figures/p353-11-11.png) [L346](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch11.md#L346) | 图 | 待核 | B 反转条件跳 D，顺序进入 AB 执行 ### 后抵达 CurBB。A 的箭头指 AB，块内却仍写 jmp CurBB。 | 按文字执行 A 会跳过 ###。现有反转示例不能裁决这处矛盾，需查原图跳转目标以及 D 路径能否略去公共指令。 | [逐步图 真出口排在下一行，跳转应当去哪里](../../../assets/21-walk-deep-fall.svg)、[§48.2](../../../07-code-generation/48.md#L75) |
+| [码11-012](../../../../inside-llvm-codegen/origin/assets/figures/p353-11-11.png) [L346](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch11.md#L346) | 图 | 待核 | B 反转条件跳 D，顺序进入 AB 执行 ### 后抵达 CurBB。A 的箭头指 AB，块内却仍写 jmp CurBB。 | 按文字执行 A 会跳过 ###。现有反转示例不能裁决这处矛盾，需查原图跳转目标以及 D 路径能否略去公共指令。 | [逐步图 真出口排在下一行，跳转应当去哪里](../../../assets/21-walk-deep-fall.svg)、[§48.2](../../../07-code-generation/48.md#L103) |
 | [码11-033](../../../../inside-llvm-codegen/origin/assets/figures/p367-math-1.png) [L713](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch11.md#L713) | 公式 | 缺口 | ExtTSP 对直落给满权，非零距离按方向采用 1024 或 640 的上限，乘以从 0.1 线性递减至零的系数。 | 未见按前后方向和距离折算非相邻边的模型。可用两条等频但方向相反的短跳对照，并标明参数属于该评分方案。 | — |

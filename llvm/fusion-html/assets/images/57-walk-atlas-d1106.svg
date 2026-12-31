@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v57-atlas-d1106p-title v57-atlas-d1106p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v57-atlas-d1106p-title">下标和处理器号是两种映射</title>
+<desc id="v57-atlas-d1106p-desc">从迭代号找读写位置，第 0 轮读 0，写 10。从迭代号找执行位置，第 1 轮由 P₁ 执行。把范围扩大到第 10 轮，第 10 轮要读第 0 轮的结果。</desc>
+<defs><marker id="v57-atlas-d1106p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v57-atlas-d1106p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="400">下标和处理器号是两种映射</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="44" y="35" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">读 A</text>
+<text x="44" y="112" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">迭代</text>
+<text x="44" y="189" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">写 A</text>
+<text x="44" y="266" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">分给</text>
+<rect x="87" y="18" width="70" height="34" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="122" y="35" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">0</text>
+<rect x="87" y="95" width="70" height="34" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="122" y="112" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">0</text>
+<rect x="87" y="172" width="70" height="34" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="122" y="189" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">10</text>
+<rect x="87" y="249" width="70" height="34" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="122" y="266" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">P0</text>
+<path d="M122 52L122 95" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v57-atlas-d1106p-1)"/>
+<path d="M122 129L122 172" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v57-atlas-d1106p-1)"/>
+<path d="M157 112h9v154h-9" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#v57-atlas-d1106p-1)"/>
+<rect x="189" y="18" width="70" height="34" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="224" y="35" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">1</text>
+<rect x="189" y="95" width="70" height="34" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="224" y="112" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">1</text>
+<rect x="189" y="172" width="70" height="34" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="224" y="189" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">11</text>
+<rect x="189" y="249" width="70" height="34" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="224" y="266" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">P1</text>
+<path d="M224 52L224 95" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v57-atlas-d1106p-0)"/>
+<path d="M224 129L224 172" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v57-atlas-d1106p-0)"/>
+<path d="M259 112h9v154h-9" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#v57-atlas-d1106p-0)"/>
+<rect x="291" y="18" width="70" height="34" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="326" y="35" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">10</text>
+<rect x="291" y="95" width="70" height="34" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="326" y="112" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">10</text>
+<rect x="291" y="172" width="70" height="34" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="326" y="189" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">20</text>
+<rect x="291" y="249" width="70" height="34" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="326" y="266" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">P10</text>
+<path d="M326 52L326 95" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v57-atlas-d1106p-1)"/>
+<path d="M326 129L326 172" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v57-atlas-d1106p-1)"/>
+<path d="M361 112h9v154h-9" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#v57-atlas-d1106p-1)"/>
+<text x="200" y="315" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">第 3 列改看第 10 轮，追踪 A[10]</text>
+</g>
+<path d="M466 146v156" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="146" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="146" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="135" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">从迭代号找读写位置</text>
+<text x="495" y="157" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">第 0 轮读 0，写 10</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">从迭代号找执行位置</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">第 1 轮由 P₁ 执行</text>
+<rect x="443" y="265" width="303" height="74" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="302" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="302" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="291" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">把范围扩大到第 10 轮</text>
+<text x="495" y="313" dy=".34em" style="fill:#b84314" font-size="17" text-anchor="start" font-weight="400">第 10 轮要读第 0 轮的结果</text>
+</svg>

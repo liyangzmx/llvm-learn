@@ -141,7 +141,7 @@ llc -verify-machineinstrs -stop-after=virtregrewriter examples/aarch64/sum.ll -o
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-87" class="plate" type="button" data-zoom aria-label="放大插图 · 正负两个输入如何经过移位、取反和与运算"><img width="880" height="336" src="assets/images/lab-mask.svg" alt="正负两个输入如何经过移位、取反和与运算"><span><b>图 459</b>用算术右移生成符号掩码<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-87" class="plate" type="button" data-zoom aria-label="放大插图 · 正负两个输入如何经过移位、取反和与运算"><img width="880" height="336" src="assets/images/lab-mask.svg" alt="正负两个输入如何经过移位、取反和与运算"><span><b>图 681</b>用算术右移生成符号掩码<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>位型以十六进制表示。符号位为零，掩码全一，保留 x。符号位为一，掩码全零，清掉 x。两类穷尽全部 32 位取值。这里直接按机器指令解释，不依赖 C 对负数右移的实现选择。<a href="examples/aarch64/sum.dump">目标文件反汇编</a>中，偏移 0x1c 的指令字为 <code>0aaa7d4a</code>。后面的 <code>b.ne</code> 从 0x24 回到 0x14，回退 16 字节，即四个指令间隔。</p>
 </section>
 <section id="s4" data-label="4　复现与核验"><h2>4　复现与核验</h2>

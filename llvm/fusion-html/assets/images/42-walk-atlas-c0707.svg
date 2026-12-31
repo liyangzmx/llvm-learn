@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v42-atlas-c0707p-title v42-atlas-c0707p-desc" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v42-atlas-c0707p-title">写栈槽的节点为什么有四个入口</title>
+<desc id="v42-atlas-c0707p-desc">先找数和地址，7 与帧对象 3。再看顺序入口，等前一次相关访问。找未使用的偏移，本例不更新基址。检查输出，沿顺序链继续。</desc>
+<defs><marker id="v42-atlas-c0707p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v42-atlas-c0707p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="400">写栈槽的节点为什么有四个入口</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="400">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><rect x="11" y="32" width="90" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="56" y="52" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">顺序链</text>
+<path d="M56 72L56 134" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#v42-atlas-c0707p-0)"/>
+<text x="56" y="158" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">口 0</text>
+<rect x="107" y="32" width="90" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="152" y="52" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">i32 的 7</text>
+<path d="M152 72L152 134" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v42-atlas-c0707p-0)"/>
+<text x="152" y="158" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">口 1</text>
+<rect x="203" y="32" width="90" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="248" y="52" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">帧对象 3</text>
+<path d="M248 72L248 134" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v42-atlas-c0707p-0)"/>
+<text x="248" y="158" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">口 2</text>
+<rect x="299" y="32" width="90" height="40" rx="6" fill="#f0f5f4" stroke="#4f6372" stroke-width="1.4"/>
+<text x="344" y="52" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">偏移 —</text>
+<path d="M344 72L344 134" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="344" y="158" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="400">口 3</text>
+<path d="M12 134L388 134" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 180L388 180" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="183" width="376" height="48" rx="6" fill="#fff0e3" stroke="#b84314" stroke-width="2.6"/>
+<text x="200" y="207" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="400">STORE　向帧槽写 4 字节</text>
+<path d="M200 231L200 269" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#v42-atlas-c0707p-1)"/>
+<text x="200" y="291" dy=".34em" style="fill:#213748" font-size="17" text-anchor="middle" font-weight="400">新的顺序链</text>
+<text x="200" y="318" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="middle" font-weight="400">虚线传顺序　右端的短横代表未用</text>
+</g>
+<path d="M466 107v234" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="107" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="107" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">1</text>
+<text x="495" y="96" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">先找数和地址</text>
+<text x="495" y="118" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">7 与帧对象 3</text>
+<circle cx="466" cy="185" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="185" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">2</text>
+<text x="495" y="174" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">再看顺序入口</text>
+<text x="495" y="196" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">等前一次相关访问</text>
+<circle cx="466" cy="263" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="263" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="400">3</text>
+<text x="495" y="252" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="400">找未使用的偏移</text>
+<text x="495" y="274" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="400">本例不更新基址</text>
+<rect x="443" y="304" width="303" height="74" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="341" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="341" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="400">4</text>
+<text x="495" y="330" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="400">检查输出</text>
+<text x="495" y="352" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="400">沿顺序链继续</text>
+</svg>
