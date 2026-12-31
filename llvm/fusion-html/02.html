@@ -84,7 +84,7 @@
 <div class="walk" id="walk-02-1">
 <h3>同一个名字在两处做什么</h3>
 <p>把一句赋值拆成一层一层的结构。先找紧挨着方括号的两个名字，再向上连到加法和赋值。两处 sum 的拼写相同，沿着树却有两条不同的路。</p>
-<p><button id="map-02-1" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个名字在两处做什么"><img width="760" height="404" src="assets/images/02-walk-1.svg" alt="同一个名字在两处做什么"><span><b>图 04</b>同一个名字在两处做什么<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-02-1" class="plate" type="button" data-zoom aria-label="放大插图 · 同一个名字在两处做什么"><img width="760" height="404" src="assets/images/02-walk-1.svg" alt="同一个名字在两处做什么"><span><b>图 07</b>同一个名字在两处做什么<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="02-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-02-1">收起讲解</button></div><ol id="notes-02-1">
 <li><strong>认出四次用名</strong>　把运算符和括号暂时遮住。还看得到四次名字出现，只看这四个名字却判断不了谁是要写回的对象。</li>
 <li><strong>先组合下标</strong>　方括号告诉我们，i 用来选出数组里的一个元素。下标访问形成一个整体，交给上一层使用。</li>
@@ -94,7 +94,7 @@
 </div></section>
 <section id="s2" data-label="2.2 为什么费力造一个中间层"><h2>2.2 为什么费力造一个中间层</h2>
 <p>设两种语言都能写整数加法，目标有三种处理器。若每个组合分别处理整条翻译链，要维护六种组合。若能同意一门公共表示，就有两套生成接口和三套消费接口。推广到 m 种语言和 n 类机器，组合数量从乘积走向和。</p>
-<p><button id="fig-02" class="plate" type="button" data-zoom aria-label="放大插图 · 两个前端产生公共表示，三套后端可以分别读取它"><img width="880" height="384" src="assets/images/02-interfaces.svg" alt="两个前端产生公共表示，三套后端可以分别读取它"><span><b>图 05</b>公共接口怎样减少重复实现<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-02" class="plate" type="button" data-zoom aria-label="放大插图 · 两个前端产生公共表示，三套后端可以分别读取它"><img width="880" height="384" src="assets/images/02-interfaces.svg" alt="两个前端产生公共表示，三套后端可以分别读取它"><span><b>图 08</b>公共接口怎样减少重复实现<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>这笔账只计算接口，不能拿它估工期。假想语言 A 规定整数溢出时截断，语言 B 规定抛出异常。把二者都无条件翻译成一条只保留低位的加法会丢掉 B 的异常。前端可以给 B 生成“求和并检测溢出，若溢出则转入异常处理”的结构。后端若有现成指令，可以合起来实现。<strong>公共接口的价值在于让后面看不见源语言的阶段仍有足够信息做对事。</strong></p>
 <p>再看反方向。已知整数下标还不足以确定元素地址，目标数据布局决定类型大小和对齐。即使还在中端，也可能要查询目标属性。把三段画成边界，方便分工，但不能推断信息只沿一条直线流动。</p>
 </section>
@@ -129,7 +129,7 @@
 <div class="walk" id="walk-02-3">
 <h3>删一条边以后，哪些块还能到达</h3>
 <p>把入口 E 当成起点，只能沿箭头方向走。先找出所有能到的块，然后把条件改成恒真，再从入口走一遍。留意 F 还有一条出去的边。</p>
-<p><button id="map-02-3" class="plate" type="button" data-zoom aria-label="放大插图 · 删一条边以后，哪些块还能到达"><img width="760" height="404" src="assets/images/02-walk-3.svg" alt="删一条边以后，哪些块还能到达"><span><b>图 06</b>删一条边以后，哪些块还能到达<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-02-3" class="plate" type="button" data-zoom aria-label="放大插图 · 删一条边以后，哪些块还能到达"><img width="760" height="404" src="assets/images/02-walk-3.svg" alt="删一条边以后，哪些块还能到达"><span><b>图 09</b>删一条边以后，哪些块还能到达<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="02-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-02-3">收起讲解</button></div><ol id="notes-02-3">
 <li><strong>标记入口</strong>　先给入口打上记号。接下来只从已经到达的地方出发，顺着箭头去找新的位置。</li>
 <li><strong>检查两个分支</strong>　条件的值还不知道，两条路都要考虑。把两边都记下来，表示两种可能，并不表示一次运行会同时走两边。</li>

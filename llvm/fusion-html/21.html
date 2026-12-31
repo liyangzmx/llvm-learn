@@ -105,7 +105,7 @@ Join   继续使用 ok</code></pre></div>
 <div class="walk" id="walk-21-1">
 <h3>真假两条路怎样交回一个整数</h3>
 <p>让指针 p 分别为空、指向负二和指向八。每次只沿一条路走。遇到写入 ok 的方框先记下结果，再看能否不经过另一处写入就抵达汇合点。</p>
-<p><button id="map-21-1" class="plate" type="button" data-zoom aria-label="放大插图 · 真假两条路怎样交回一个整数"><img width="760" height="404" src="assets/images/21-walk-1.svg" alt="真假两条路怎样交回一个整数"><span><b>图 85</b>真假两条路怎样交回一个整数<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-21-1" class="plate" type="button" data-zoom aria-label="放大插图 · 真假两条路怎样交回一个整数"><img width="760" height="404" src="assets/images/21-walk-1.svg" alt="真假两条路怎样交回一个整数"><span><b>图 88</b>真假两条路怎样交回一个整数<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="21-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-21-1">收起讲解</button></div><ol id="notes-21-1">
 <li><strong>先判空</strong>　空指针不允许拿来读整数。第一道判断失败就能确定整个条件为假，直接跳到写零的地方。</li>
 <li><strong>再试一个负数</strong>　指针有效才进入第二次判断。读到负二，仍然要写零。与上次抵达同一个位置，这次却真的读了内存。</li>
@@ -171,7 +171,7 @@ branch(!A,T,F)     = branch(A,F,T)</code></pre></div>
 </table></div>
 <p>先只盯表里的一对大括号。第二行的 {1,4} 表示第 1 号和第 4 号指令上各有一个空格，两个空格都在等「左边整个与运算失败后去哪儿」。读到逻辑或，才知道失败时应当接着问 force。检查 force 的第一条恰在位置 5，于是把数字 5 分别写进这两个空格。填完后，正在等待最终假出口的就只剩第 6 号了。</p>
 <p><a href="16.html">第 16 章的综合属性</a>可以用来保存这些编号。左子树交出两张表，父节点填掉一部分缺口，再把其余编号往上交一层。每填一处就从待办表划掉相应编号，可以防止同一个空格被重复填写。</p>
-<p><button id="fig-29" class="plate" type="button" data-zoom aria-label="放大插图 · 越界时先转到 force 判断，取数处只能经下标检查进入"><img width="880" height="496" src="assets/images/21-short.svg" alt="越界时先转到 force 判断，取数处只能经下标检查进入"><span><b>图 86</b>短路逻辑的三道判断<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-29" class="plate" type="button" data-zoom aria-label="放大插图 · 越界时先转到 force 判断，取数处只能经下标检查进入"><img width="880" height="496" src="assets/images/21-short.svg" alt="越界时先转到 force 判断，取数处只能经下标检查进入"><span><b>图 89</b>短路逻辑的三道判断<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>取 i=n、force=1，访问的编号为 0、1、5、7、8。没有执行 2。若把 1 填到 8，就把整个左侧为假误当成整个表达式为假，丢掉了一次必要判断。每次合并列表前，先说出“这一批空位究竟在等待哪条路”。</p>
 <div id="demo" class="demo"></div></section>
 <section id="s4" data-label="21.4 从循环到多路分支"><h2>21.4 从循环到多路分支</h2>
@@ -180,7 +180,7 @@ branch(!A,T,F)     = branch(A,F,T)</code></pre></div>
 <div class="walk" id="walk-21-4">
 <h3>continue 之后先到哪里</h3>
 <p>在四项数组的第二项停住。假设把非正数的分支写成 continue，试着沿 for 的循环边走一次。留意回到测试之前，下标有没有机会改变。</p>
-<p><button id="map-21-4" class="plate" type="button" data-zoom aria-label="放大插图 · continue 之后先到哪里"><img width="760" height="404" src="assets/images/21-walk-4.svg" alt="continue 之后先到哪里"><span><b>图 87</b>continue 之后先到哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-21-4" class="plate" type="button" data-zoom aria-label="放大插图 · continue 之后先到哪里"><img width="760" height="404" src="assets/images/21-walk-4.svg" alt="continue 之后先到哪里"><span><b>图 90</b>continue 之后先到哪里<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="21-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-21-4">收起讲解</button></div><ol id="notes-21-4">
 <li><strong>来到第二项</strong>　第一项的 3 已经加进 sum。现在下标为 1，长度检查通过，可以安全地去读第二个元素。</li>
 <li><strong>这次跳过加法</strong>　负数不需要累加，执行 continue。它只跳过本轮余下的循环体，仍然要完成这次循环的步进。</li>

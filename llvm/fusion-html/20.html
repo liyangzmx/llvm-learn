@@ -32,7 +32,7 @@
 <p>假设每次加法都要花一枚筹码。计算 <code>(a+b)*(a+b)</code> 需要几枚加法筹码？沿着表达式树从左到右发，会花两枚。若第一次算完后把结果留在手边，就只花一枚。这个小问题同时揭示了两件事，重复计算可以共享，保存共享值也会占用空间。</p>
 </section>
 <section id="s1" data-label="20.1 从树到有向无环图"><h2>20.1 从树到有向无环图</h2>
-<p><button id="fig-28" class="plate" type="button" data-zoom aria-label="放大插图 · 左边两棵加法子树各算一次，右边的乘法两次使用同一加法结果"><img width="880" height="440" src="assets/images/20-sharing.svg" alt="左边两棵加法子树各算一次，右边的乘法两次使用同一加法结果"><span><b>图 82</b>从表达式树到共享节点<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-28" class="plate" type="button" data-zoom aria-label="放大插图 · 左边两棵加法子树各算一次，右边的乘法两次使用同一加法结果"><img width="880" height="440" src="assets/images/20-sharing.svg" alt="左边两棵加法子树各算一次，右边的乘法两次使用同一加法结果"><span><b>图 85</b>从表达式树到共享节点<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>先约定 a、b 是普通整数，两次读取之间值不变，计算在范围内。树上每个非根节点只有一个父节点。把两个加法节点合并，乘法的左右操作数位置都指向这个加法。我们仍能沿“先算操作数，再算使用者”的顺序执行，因为依赖中没有环。带方向而无环的图称为 DAG。</p>
 <p>可以把这张图还原成一张计算单。把加法记作甲，乘法记作乙。给乙留两个空格，都填「取甲的结果」。在甲完成之前，乙的两个空格都没有数。取 a=2、b=3。甲交出 5，乙的两个空格同时变成 5。这样既能数出只做了一次加法，又能看出乘法为什么得到 25。</p>
 <p>现在把乙的第二格改成「取乙的结果」。若没有任何旧值，做乘法之前就得先有这次乘法的结果，怎么挑下一步都无从下手。沿着“还在等谁”一路查回自己，便找到了环。反过来，一张只有有限个节点的图，只要这样查不会绕回自己，沿途总能找到一个前提已经齐备的节点。先算它，划去别人对它的等待，再从剩下的节点里找下一个。这种让每个来源都排在使用者前面的排列叫拓扑序。<a href="43.html">第 43 章安排机器指令</a>时，还会在几个同时就绪的候选之间比较哪一个值得先做。</p>
@@ -78,7 +78,7 @@ z  = t3</code></pre></div>
 <div class="walk" id="walk-20-2">
 <h3>插入一行，谁还在读旧行号</h3>
 <p>三元式把括号里的行号当作结果的名字。取 a 为 2、b 为 3，在最前面插入 1 加 2。顺着连接线检查旧运算的新位置，再看看乘法和赋值各要读哪一行。</p>
-<p><button id="map-20-2" class="plate" type="button" data-zoom aria-label="放大插图 · 插入一行，谁还在读旧行号"><img width="760" height="404" src="assets/images/20-walk-2.svg" alt="插入一行，谁还在读旧行号"><span><b>图 83</b>插入一行，谁还在读旧行号<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-20-2" class="plate" type="button" data-zoom aria-label="放大插图 · 插入一行，谁还在读旧行号"><img width="760" height="404" src="assets/images/20-walk-2.svg" alt="插入一行，谁还在读旧行号"><span><b>图 86</b>插入一行，谁还在读旧行号<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="20-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-20-2">收起讲解</button></div><ol id="notes-20-2">
 <li><strong>读旧记录</strong>　原来的乘法用两次第 0 行的结果。两个括号都写 0，表示拿同一个 5 做乘法的两个输入。</li>
 <li><strong>插入新的第 0 行</strong>　新的加法得 3。原来那条得到 5 的加法挪到第 1 行，记录本身的含义没有发生变化。</li>
@@ -103,7 +103,7 @@ answer = saved + x</code></pre></div>
 <div class="walk" id="walk-20-4">
 <h3>把写入提前，为什么多了 5</h3>
 <p>这棵教学树约定先读左边，再执行右边的写入和读取。沿两列分别走一遍，每次读数就记下当时的 x，看看同一次写入挪了位置后，哪一个加数变了。</p>
-<p><button id="map-20-4" class="plate" type="button" data-zoom aria-label="放大插图 · 把写入提前，为什么多了 5"><img width="760" height="404" src="assets/images/20-walk-4.svg" alt="把写入提前，为什么多了 5"><span><b>图 84</b>把写入提前，为什么多了 5<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-20-4" class="plate" type="button" data-zoom aria-label="放大插图 · 把写入提前，为什么多了 5"><img width="760" height="404" src="assets/images/20-walk-4.svg" alt="把写入提前，为什么多了 5"><span><b>图 87</b>把写入提前，为什么多了 5<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="20-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-20-4">收起讲解</button></div><ol id="notes-20-4">
 <li><strong>准备两次试验</strong>　左列按树的次序执行，右列试着把写入提前。每列有自己的一份 x，起初手中都没有加数。</li>
 <li><strong>比较第一步</strong>　左列先把读到的 4 留在临时量里。右列先写入 9，旧的 4 已经丢掉，后面再读也找不回来了。</li>

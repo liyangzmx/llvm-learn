@@ -86,7 +86,7 @@
 <div class="walk" id="walk-13-1">
 <h3>从一个项目补到五个</h3>
 <p>先写起点，再用圆点后面的字母决定要补哪些规则。上面的框里画闭包，下面画沿 T 前进后留下的项目。注意补项目和移圆点发生在不同的时刻。</p>
-<p><button id="map-13-1" class="plate" type="button" data-zoom aria-label="放大插图 · 从一个项目补到五个"><img width="760" height="404" src="assets/images/13-walk-1.svg" alt="从一个项目补到五个"><span><b>图 57</b>从一个项目补到五个<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-13-1" class="plate" type="button" data-zoom aria-label="放大插图 · 从一个项目补到五个"><img width="760" height="404" src="assets/images/13-walk-1.svg" alt="从一个项目补到五个"><span><b>图 60</b>从一个项目补到五个<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="13-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-13-1">收起讲解</button></div><ol id="notes-13-1">
 <li><strong>写起始项目</strong>　还没读入符号，圆点在 E 前面。要知道怎样认出 E，得把所有可以开始 E 的规则一并列出来。</li>
 <li><strong>加入两条 E 规则</strong>　E 能从 E 减 T 开始，也能直接取 T。第一条又要求补 E 的规则，但它们已经列过，不必重复抄写。</li>
@@ -110,7 +110,7 @@ I5  T → T * · v               I6  E → E - T ·
 I7  T → T * v ·</code></pre></div>
 <p>I1 经减号到 I4。I4 的点后需要 T，闭包添了两个项目。沿 T 前进得到 I6，沿 v 前进却回到已经存在的 I3。I2 与 I6 都可以经乘号到 I5，再经 v 到 I7。到此已列完所有点后有符号的项目，构造闭合。项目总数有限，集合也有限。和第 7 章相似，可以按集合去重，但这里边上还允许出现非终结符，归约后会用到这些边。</p>
 <p>沿图从 I0 分别走 <code>T</code> 和 <code>E - T</code>，两次都会到达既能结束一条规则、又有乘号出边的状态。再沿乘号走一步，两条路线就汇合了。</p>
-<p><button id="fig-17" class="plate" type="button" data-zoom aria-label="放大插图 · 八个 LR 项目集的转移。I2、I6 都能移进乘号进入 I5，随后读 v 到 I7。"><img width="880" height="526" src="assets/images/13-items.svg" alt="八个 LR 项目集的转移。I2、I6 都能移进乘号进入 I5，随后读 v 到 I7。"><span><b>图 58</b>八个 LR 项目集之间的全部非空转移<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-17" class="plate" type="button" data-zoom aria-label="放大插图 · 八个 LR 项目集的转移。I2、I6 都能移进乘号进入 I5，随后读 v 到 I7。"><img width="880" height="526" src="assets/images/13-items.svg" alt="八个 LR 项目集的转移。I2、I6 都能移进乘号进入 I5，随后读 v 到 I7。"><span><b>图 61</b>八个 LR 项目集之间的全部非空转移<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>LR(0) 若看见完成项目就对所有输入列要求归约，I2 的乘号列同时又要求移进。I6 也一样。问题可以问得更准确些。若此时把 T 当成整个 E，文法里真的有紧跟在 E 后面的乘号吗？</p>
 </section>
 <section id="s3" data-label="13.3 SLR 用全局 FOLLOW 过滤"><h2>13.3 SLR 用全局 FOLLOW 过滤</h2>
@@ -309,7 +309,7 @@ I7  T → T * v ·</code></pre></div>
 <p>第一次认出的项在表达式开头，下一步也许能把它当成整个 E。第二次认出的项在减号之后，前面还带着一个 E 和减号。两条路径末尾都是 v，都曾走到 3，只有压在下面的状态还记得来路。若每次移进只覆盖一个记录当前状态的变量，走到这里就找不回区别了。</p>
 <p>再回到本节开头的手算表，看栈顶为 7、动作是 r3 的那一行。规则 3 的右部是 <code>T * v</code>，弹掉三对符号与状态，恢复到状态 4。现在沿 T 查 GOTO(4,T)，得到 6。若从原栈顶 7 查 T，表格是空的。归约替换了路径的最后一段，必须先回到那一段的<strong>起点</strong>，才有资格沿缩成的左部重新走一条边。空产生式恰好弹零对。实际只存状态号也能完成控制，另用平行的值栈保存语义结果。</p>
 <p>同一件事也能沿自动机的路径来读。先用手挡住图中上排路径里状态 4 右边的部分，再从状态 4 沿 T 走一步，核对得到的下排路径。</p>
-<p><button id="fig-18" class="plate" type="button" data-zoom aria-label="放大插图 · 归约前的状态序列为 0、1、4、6、5、7。去掉三对符号和状态，从 4 沿 T 到 6，保留前缀 0、1、4。"><img width="880" height="424" src="assets/images/13-pop.svg" alt="归约前的状态序列为 0、1、4、6、5、7。去掉三对符号和状态，从 4 沿 T 到 6，保留前缀 0、1、4。"><span><b>图 59</b>归约要从旧路径的起点查 GOTO<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-18" class="plate" type="button" data-zoom aria-label="放大插图 · 归约前的状态序列为 0、1、4、6、5、7。去掉三对符号和状态，从 4 沿 T 到 6，保留前缀 0、1、4。"><img width="880" height="424" src="assets/images/13-pop.svg" alt="归约前的状态序列为 0、1、4、6、5、7。去掉三对符号和状态，从 4 沿 T 到 6，保留前缀 0、1、4。"><span><b>图 62</b>归约要从旧路径的起点查 GOTO<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若把状态栈旁边的树也画出来，弹出乘法的三对符号和状态时，原来 T 和 v 代表的两棵子树还得留下。它们将成为新乘法节点的两个孩子。到<a href="15.html">第 15 章构造抽象语法树</a>时，可以用这个例子检查归约前后是否弄反了左右操作数。</p>
 <div id="demo" class="demo"></div></section>
 <section id="s5" data-label="13.5 SLR 看得太宽时"><h2>13.5 SLR 看得太宽时</h2>
@@ -333,7 +333,7 @@ R → L ·</code></pre></div>
 <div class="walk" id="walk-13-5">
 <h3>同一枚等号来自哪条路</h3>
 <p>把 id=id 和 *id=id 同时停在等号前。两条路径都认出了一个名字，为什么其中一条还得把 L 归约成 R？沿箭头把星号等候的部分圈出来。</p>
-<p><button id="map-13-5" class="plate" type="button" data-zoom aria-label="放大插图 · 同一枚等号来自哪条路"><img width="760" height="404" src="assets/images/13-walk-5.svg" alt="同一枚等号来自哪条路"><span><b>图 60</b>同一枚等号来自哪条路<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-13-5" class="plate" type="button" data-zoom aria-label="放大插图 · 同一枚等号来自哪条路"><img width="760" height="404" src="assets/images/13-walk-5.svg" alt="同一枚等号来自哪条路"><span><b>图 63</b>同一枚等号来自哪条路<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="13-5"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-13-5">收起讲解</button></div><ol id="notes-13-5">
 <li><strong>读到第一个名字</strong>　左边直接读到名字，右边先移进了一个星号。先按同一条规则把名字变成 L，等号暂时留在输入中。</li>
 <li><strong>左边可以接等号</strong>　左边从起点认出了 L，赋值规则已经在等号前面。另一种把这个 L 当成整个右值的读法只允许在末尾完成。</li>
@@ -377,7 +377,7 @@ B → c</code></pre></div>
 <p>不妨暂时只保留表中的 d 列，把问题改成“下一项是 d，刚才的 c 该还原成谁”。读过 ac 时，若还原成 A，就能按 <code>a A d</code> 收尾。读过 bc 时，只有还原成 B 才能按 <code>b B d</code> 收尾。把两行压在一起，知道 A、B 都可能出现，却不知道这一次究竟从哪一行来。和前面的 SLR 例子相比，这里精度损失发生得更晚，单独建好两个状态时答案原本是清楚的。</p>
 <p>第一行是因为 a 后若选 A，必须再看见 d。若选 B，则必须再看见 e。第二行恰好反过来。两行的无向前看项目都是 <code>A → c ·</code> 与 <code>B → c ·</code>。分别保存时，下一字符唯一确定归约。合并以后，在 d 和 e 上各有两个归约。四个句子 <code>acd</code>、<code>ace</code>、<code>bce</code>、<code>bcd</code> 原本都只有一种选择。冲突来自合并丢掉了“前缀与后继的对应关系”。</p>
 <p>在合并图上，只盯着逗号右边的 d。左上它属于 A，右上它属于 B。汇到下方以后，状态里已经找不到它曾经跟哪个前缀配对的证据。</p>
-<p><button id="fig-19" class="plate" type="button" data-zoom aria-label="放大插图 · 前缀 ac 与 bc 各自只在一条完成项目中带 d，合并后 A 和 B 在 d、e 两列都要求归约。"><img width="880" height="435" src="assets/images/13-merge.svg" alt="前缀 ac 与 bc 各自只在一条完成项目中带 d，合并后 A 和 B 在 d、e 两列都要求归约。"><span><b>图 61</b>相同核心的两个 LR 状态为何不能在此合并<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-19" class="plate" type="button" data-zoom aria-label="放大插图 · 前缀 ac 与 bc 各自只在一条完成项目中带 d，合并后 A 和 B 在 d、e 两列都要求归约。"><img width="880" height="435" src="assets/images/13-merge.svg" alt="前缀 ac 与 bc 各自只在一条完成项目中带 d，合并后 A 和 B 在 d、e 两列都要求归约。"><span><b>图 64</b>相同核心的两个 LR 状态为何不能在此合并<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若规范 LR(1) 表本来无冲突，这样的同核合并为何不会新造移进／归约冲突？决定能否移进某符号的点后位置在同核状态中相同。合并后若某列同时有移进和归约，提供那个归约的原状态中也早已有同一移进，违背前提。归约／归约就没有这个保证，两项可分别从不同原状态带入同一后继。</p>
 <p>归纳起来，LR(0) 在完成时不分后继，SLR 用非终结符的全局后继，规范 LR(1) 在各项目中保留具体后继，LALR 对相同核心重新合并。遇到冲突，先把格子中的两条要求分别追溯到项目和后继来源，再判断是文法本身、方法的精度，还是有意交给优先级声明的选择。</p>
 </section>

@@ -17,18 +17,26 @@ for(const group of chosen){
     const source=fs.readFileSync(file,'utf8')
     const block=new RegExp('<!-- walk:'+group+':[^ ]+ -->\\n[\\s\\S]*?<!-- /walk -->\\n\\n','g')
     const original=source.replace(block,'')
-    let md=original
+    // Subsequent additions may follow an existing illustration in the same
+    // section. Preserve its position unless the lesson explicitly moves it.
+    const slot=id=>'<!-- keep-walk:'+id+' -->\n'
+    let md=source.replace(block,blockText=>{
+      const id=blockText.split(' ')[1].split(':').pop()
+      const item=lessons.find(l=>l.id===id)
+      return item&&!item.anchor?slot(id):''
+    })
     for(const item of lessons.filter(f=>f.ch===ch)){
       const {id,title,lead,steps,sec,anchor}=item
       const name=ch+'-walk-'+id.slice(3)+'.svg'
       const start=md.search(new RegExp('^## '+Number(ch)+'\\.'+sec+' ','m'))
       assert.ok(start>=0,'Missing section '+id)
       const next=md.indexOf('\n## ',start)+1
-      const at=anchor?md.indexOf(anchor,start):next
+      const previous=md.indexOf(slot(id))
+      const at=anchor?md.indexOf(anchor,start):previous<0?next:previous
       assert.ok(at>start&&at<=next&&md[at-1]==='\n','Missing insertion point '+id)
       const lines=steps.map(([label,value,note],i)=>(i+1)+'. **'+plain(label)+'**　'+plain(note)).join('\n')
       const addition='<!-- walk:'+group+':'+id+' -->\n\n### '+plain(title)+'\n\n'+plain(lead)+'\n\n!['+title+'](../assets/'+name+')\n\n'+lines+'\n\n<!-- /walk -->\n\n'
-      md=md.slice(0,at)+addition+md.slice(at)
+      md=md.slice(0,at)+addition+md.slice(at+(previous<0?0:slot(id).length))
       save(path.join(root,'assets',name),render(item,steps.length-1,false,true)+'\n')
     }
     assert.equal(md.replace(block,''),original)

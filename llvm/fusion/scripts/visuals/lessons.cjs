@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict')
 const path=require('node:path')
 const fs=require('node:fs')
-const groups=['front','automata','middle','back']
+const groups=['front','automata','middle','back','depth']
 const coordinates={box:4,text:2,dot:3,line:4,arrow:4,path:0,rect:4}
 const methods=Object.keys(coordinates)
 const two=n=>String(n).padStart(2,'0')

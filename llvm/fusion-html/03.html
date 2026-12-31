@@ -52,7 +52,7 @@
 <div class="walk" id="walk-03-1">
 <h3>return 在条件里面吗</h3>
 <p>假如把这段程序排成一行，只看词和标点，怎样判断 if 管到哪里？先找到第一个分号，再试着把 return 接到树上，用一个负数检验。</p>
-<p><button id="map-03-1" class="plate" type="button" data-zoom aria-label="放大插图 · return 在条件里面吗"><img width="760" height="404" src="assets/images/03-walk-1.svg" alt="return 在条件里面吗"><span><b>图 07</b>return 在条件里面吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-03-1" class="plate" type="button" data-zoom aria-label="放大插图 · return 在条件里面吗"><img width="760" height="404" src="assets/images/03-walk-1.svg" alt="return 在条件里面吗"><span><b>图 10</b>return 在条件里面吗<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="03-1"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-03-1">收起讲解</button></div><ol id="notes-03-1">
 <li><strong>先看词的边界</strong>　条件到右圆括号结束。接下来要读的是一条语句，这里它从赋值左边的 s 开始。</li>
 <li><strong>找出条件的动作</strong>　分号结束了赋值语句。它已经满足 if 对一条动作语句的要求，没有花括号把下一条也包进来。</li>
@@ -109,7 +109,7 @@ join:  返回 s</code></pre></div>
 </tr>
 </tbody>
 </table></div>
-<p><button id="fig-03" class="plate" type="button" data-zoom aria-label="放大插图 · 沿 entry 或 add 两条来路进入 join，取 s 或 y"><img width="880" height="432" src="assets/images/03-phi.svg" alt="沿 entry 或 add 两条来路进入 join，取 s 或 y"><span><b>图 08</b>同一个汇合块如何选择值<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-03" class="plate" type="button" data-zoom aria-label="放大插图 · 沿 entry 或 add 两条来路进入 join，取 s 或 y"><img width="880" height="432" src="assets/images/03-phi.svg" alt="沿 entry 或 add 两条来路进入 join，取 s 或 y"><span><b>图 11</b>同一个汇合块如何选择值<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>负数这一行里，%y 从来没有产生过，照样能返回。在第 32 章理解 SSA 时请回到这里，用手指按住进入 join 的那条边，再去读 φ。</p>
 <p>再把正数这一行倒着读一次。返回指令要取 <code>%r</code>。要知道它的值，先问刚才从哪儿来。前一段是 add，于是找到带 <code>%add</code> 的那一对，取 <code>%y</code>。沿着 <code>%y</code> 找回定义，才看见实际做的加法。这个倒查过程中没有问“两个候选里哪个数大”。<a href="32.html">第 32 章的 SSA</a>会把这种沿定义追溯的办法用到更多分支上。</p>
 </section>
@@ -126,7 +126,7 @@ done:
 <div class="walk" id="walk-03-3">
 <h3>两条路怎样共用返回寄存器</h3>
 <p>在这台教学机器上，R0 既装着第一个参数，又要交出结果。把正数和负数两次调用放在一起，追踪同一个位置何时被改写、何时保留旧值。</p>
-<p><button id="map-03-3" class="plate" type="button" data-zoom aria-label="放大插图 · 两条路怎样共用返回寄存器"><img width="760" height="404" src="assets/images/03-walk-3.svg" alt="两条路怎样共用返回寄存器"><span><b>图 09</b>两条路怎样共用返回寄存器<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-03-3" class="plate" type="button" data-zoom aria-label="放大插图 · 两条路怎样共用返回寄存器"><img width="760" height="404" src="assets/images/03-walk-3.svg" alt="两条路怎样共用返回寄存器"><span><b>图 12</b>两条路怎样共用返回寄存器<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="03-3"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-03-3">收起讲解</button></div><ol id="notes-03-3">
 <li><strong>把参数放好</strong>　两次的累计值都是 3，放到 R0。第二个参数分别为 5 和负二，放进各自的 R1。</li>
 <li><strong>比较但不改写</strong>　比较检查的是 R1，R0 中的原数都还在。条件决定下一条是执行加法，还是跳到返回处。</li>
