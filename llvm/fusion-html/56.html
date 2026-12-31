@@ -29,7 +29,7 @@
     <div class="chapter-head"><a href="index.html#p10"><i data-i="back" aria-hidden="true"></i>第十篇　现代编译器的进阶优化</a>
     <h1><span>第 56 章</span>指令级并行与软件流水</h1>
     <p>不同轮次的操作能否同时在途？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><a class="lab-link" href="#pipeline"><i data-i="list" aria-hidden="true"></i>动手练习</a><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
-    <script id="walk-data" type="application/json">[{"id":"56-2","title":"为什么每隔一周期启动一轮会太早","steps":[["圈出第一次相加","4 + 2 = 6","加法发射以后还要两个周期才能给出结果。在周期 4 和 5 的开头，下一轮都不能使用这份新和。"],["试着每周期启动","下一次在 5，差一周期","如果把每轮原封不动向后挪一个周期，第二次加法就要在 5 读取新和。此时还差一个周期。"],["把间隔放宽到二","下一次在 6，恰好赶上","改为每两周期开始一轮，累加分别排在 4、6、8。每个后继读取时，前一轮恰好交出结果。"],["再看算术端口","每轮要两个发射位置","每轮还有一次取正，也要占用算术端口。每周期只收一项，至少得给两周期。两个下界都指向 2。"]],"frames":[[["text",120,28,"4",16,"muted"],["text",181,28,"5",16,"muted"],["text",242,28,"6",16,"muted"],["text",303,28,"7",16,"muted"],["text",364,28,"8",16,"muted"],["text",51,28,"周期",16,"muted"],["line",120,58,364,58],["line",120,51,120,66],["line",181,51,181,66],["line",242,51,242,66],["line",303,51,303,66],["line",364,51,364,66],["arrow",120,85,242,85,true],["text",181,105,"等两周期",15,"muted"],["text",51,148,"间隔 1",16,"muted"],["box",120,148,54,41,"加₀"],["text",200,313,"周期 6 才有第一次的和",16,"teal"]],[["text",120,28,"4",16,"muted"],["text",181,28,"5",16,"muted"],["text",242,28,"6",16,"muted"],["text",303,28,"7",16,"muted"],["text",364,28,"8",16,"muted"],["text",51,28,"周期",16,"muted"],["line",120,58,364,58],["line",120,51,120,66],["line",181,51,181,66],["line",242,51,242,66],["line",303,51,303,66],["line",364,51,364,66],["arrow",120,85,242,85,true],["text",181,105,"等两周期",15,"muted"],["text",51,148,"间隔 1",16,"muted"],["box",120,148,54,41,"加₀"],["box",181,148,54,41,"过早",true],["text",200,313,"在周期 5 还不能读",16,"teal"]],[["text",120,28,"4",16,"muted"],["text",181,28,"5",16,"muted"],["text",242,28,"6",16,"muted"],["text",303,28,"7",16,"muted"],["text",364,28,"8",16,"muted"],["text",51,28,"周期",16,"muted"],["line",120,58,364,58],["line",120,51,120,66],["line",181,51,181,66],["line",242,51,242,66],["line",303,51,303,66],["line",364,51,364,66],["arrow",120,85,242,85,true],["text",181,105,"等两周期",15,"muted"],["text",51,148,"间隔 1",16,"muted"],["box",120,148,54,41,"加₀"],["box",181,148,54,41,"过早",true],["text",51,207,"间隔 2",16,"muted"],["box",120,207,54,41,"加₀",true],["box",242,207,54,41,"加₁",true],["box",364,207,54,41,"加₂",true],["text",200,313,"把相邻加法隔开两周期",16,"teal"]],[["text",120,28,"4",16,"muted"],["text",181,28,"5",16,"muted"],["text",242,28,"6",16,"muted"],["text",303,28,"7",16,"muted"],["text",364,28,"8",16,"muted"],["text",51,28,"周期",16,"muted"],["line",120,58,364,58],["line",120,51,120,66],["line",181,51,181,66],["line",242,51,242,66],["line",303,51,303,66],["line",364,51,364,66],["arrow",120,85,242,85,true],["text",181,105,"等两周期",15,"muted"],["text",51,148,"间隔 1",16,"muted"],["box",120,148,54,41,"加₀"],["box",181,148,54,41,"过早",true],["text",51,207,"间隔 2",16,"muted"],["box",120,207,54,41,"加₀",false],["box",242,207,54,41,"加₁",false],["box",364,207,54,41,"加₂",false],["text",51,263,"算术",16,"muted"],["box",120,263,54,41,"累加",false],["box",181,263,54,41,"取正",true],["box",242,263,54,41,"累加",false],["box",303,263,54,41,"取正",true],["box",364,263,54,41,"累加",false],["text",200,313,"依赖与端口都要求间隔至少 2",16,"teal"]]]},{"id":"56-4","title":"让两只寄存器轮流接住四次加载","steps":[["先给第零轮留位置","占周期 0 至 3","第零轮从周期 0 发射，到周期 3 才读出这份值。按题设连读的那个周期也算在占用时间里。"],["第二次加载提前进来","周期 2 和 3 有重叠","第一轮从周期 2 就得保留位置，可 X0 还不能让出来。给这次加载换用另一只 X1。"],["再次使用 X0","周期 4 已能复用","第二轮从周期 4 开始，第零轮已经读完。X1 虽然仍被占用，先前那只 X0 已经能接新值。"],["继续交替","偶数轮 X0，奇数轮 X1","第三轮从周期 6 开始，正好轮到 X1。每次最多重叠两份，这两只只负责加载结果，别的值另算。"]],"frames":[[["text",45,25,"周期",15,"muted"],["text",96,25,"0",15],["line",96,43,96,273,false,true],["text",126,25,"1",15],["line",126,43,126,273,false,true],["text",156,25,"2",15],["line",156,43,156,273,false,true],["text",186,25,"3",15],["line",186,43,186,273,false,true],["text",216,25,"4",15],["line",216,43,216,273,false,true],["text",246,25,"5",15],["line",246,43,246,273,false,true],["text",276,25,"6",15],["line",276,43,276,273,false,true],["text",306,25,"7",15],["line",306,43,306,273,false,true],["text",336,25,"8",15],["line",336,43,336,273,false,true],["text",366,25,"9",15],["line",366,43,366,273,false,true],["text",44,74,"第 0 轮",16],["box",141,74,118,41,"X0 · 0 到 3",true,16],["text",200,313,"占满四格才归还",16,"teal"]],[["text",45,25,"周期",15,"muted"],["text",96,25,"0",15],["line",96,43,96,273,false,true],["text",126,25,"1",15],["line",126,43,126,273,false,true],["text",156,25,"2",15],["line",156,43,156,273,false,true],["text",186,25,"3",15],["line",186,43,186,273,false,true],["text",216,25,"4",15],["line",216,43,216,273,false,true],["text",246,25,"5",15],["line",246,43,246,273,false,true],["text",276,25,"6",15],["line",276,43,276,273,false,true],["text",306,25,"7",15],["line",306,43,306,273,false,true],["text",336,25,"8",15],["line",336,43,336,273,false,true],["text",366,25,"9",15],["line",366,43,366,273,false,true],["text",44,74,"第 0 轮",16],["box",141,74,118,41,"X0 · 0 到 3",false,16],["text",44,132,"第 1 轮",16],["box",201,132,118,41,"X1 · 2 到 5",true,16],["text",200,313,"第 1 轮不能覆盖第 0 轮",16,"teal"]],[["text",45,25,"周期",15,"muted"],["text",96,25,"0",15],["line",96,43,96,273,false,true],["text",126,25,"1",15],["line",126,43,126,273,false,true],["text",156,25,"2",15],["line",156,43,156,273,false,true],["text",186,25,"3",15],["line",186,43,186,273,false,true],["text",216,25,"4",15],["line",216,43,216,273,false,true],["text",246,25,"5",15],["line",246,43,246,273,false,true],["text",276,25,"6",15],["line",276,43,276,273,false,true],["text",306,25,"7",15],["line",306,43,306,273,false,true],["text",336,25,"8",15],["line",336,43,336,273,false,true],["text",366,25,"9",15],["line",366,43,366,273,false,true],["text",44,74,"第 0 轮",16],["box",141,74,118,41,"X0 · 0 到 3",false,16],["text",44,132,"第 1 轮",16],["box",201,132,118,41,"X1 · 2 到 5",false,16],["text",44,190,"第 2 轮",16],["box",261,190,118,41,"X0 · 4 到 7",true,16],["text",200,313,"第 0 轮与第 2 轮错开",16,"teal"]],[["text",45,25,"周期",15,"muted"],["text",96,25,"0",15],["line",96,43,96,273,false,true],["text",126,25,"1",15],["line",126,43,126,273,false,true],["text",156,25,"2",15],["line",156,43,156,273,false,true],["text",186,25,"3",15],["line",186,43,186,273,false,true],["text",216,25,"4",15],["line",216,43,216,273,false,true],["text",246,25,"5",15],["line",246,43,246,273,false,true],["text",276,25,"6",15],["line",276,43,276,273,false,true],["text",306,25,"7",15],["line",306,43,306,273,false,true],["text",336,25,"8",15],["line",336,43,336,273,false,true],["text",366,25,"9",15],["line",366,43,366,273,false,true],["text",44,74,"第 0 轮",16],["box",141,74,118,41,"X0 · 0 到 3",false,16],["text",44,132,"第 1 轮",16],["box",201,132,118,41,"X1 · 2 到 5",false,16],["text",44,190,"第 2 轮",16],["box",261,190,118,41,"X0 · 4 到 7",false,16],["text",44,248,"第 3 轮",16],["box",321,248,118,41,"X1 · 6 到 9",true,16],["text",200,313,"两只交替，无须每轮都加位置",16,"teal"]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-56-2"><i data-i="list" aria-hidden="true"></i>为什么每隔一周期启动一轮会太早</a><a href="#walk-56-4"><i data-i="list" aria-hidden="true"></i>让两只寄存器轮流接住四次加载</a></details>
+    <script id="walk-data" type="application/json">[{"id":"56-deep-move","title":"第二次读取提前，累加能跟到哪一拍","steps":[["先排第一项","在 0、3、4 发射","读取以后等满三拍才取正，再过一拍做加法。累加结果还要到六的开头才可用。"],["先动下一次加载","提前到 2","下一项的地址已经准备好。加载端口可以继续工作，并不需要前一项的累加结果。"],["等到下一次取正","在 5 发射","第二份加载从二等到五，算术端口在五也已经有空。这个时刻还没取得上一轮的部分和。"],["两路输入会合","加法可在 6 发射","第二份贡献与第一份部分和都在六的开头准备好。提前到五会同时违反两条等待约束。"],["核对完成时刻","第二个和到 8 才有","第二次加法仍须等两拍。新的安排提前了发射，没缩短加法本身的等待时间。"]],"frames":[[["text",67,27,0,15,"muted"],["text",104,27,1,15,"muted"],["text",141,27,2,15,"muted"],["text",178,27,3,15,"muted"],["text",215,27,4,15,"muted"],["text",252,27,5,15,"muted"],["text",289,27,6,15,"muted"],["text",326,27,7,15,"muted"],["text",363,27,8,15,"muted"],["text",26,95,"首",16],["box",67,95,27,39,"L",true,16],["arrow",81,95,164,95,true],["box",178,95,27,39,"M",true,16],["arrow",192,95,201,95,true],["box",215,95,27,39,"A",true,16],["arrow",229,95,275,95,true],["box",289,95,27,39,"和",true,16],["text",26,223,"次",16],["box",200,300,321,42,"第一份和等到 6",true]],[["text",67,27,0,15,"muted"],["text",104,27,1,15,"muted"],["text",141,27,2,15,"muted"],["text",178,27,3,15,"muted"],["text",215,27,4,15,"muted"],["text",252,27,5,15,"muted"],["text",289,27,6,15,"muted"],["text",326,27,7,15,"muted"],["text",363,27,8,15,"muted"],["text",26,95,"首",16],["box",67,95,27,39,"L",false,16],["arrow",81,95,164,95,false],["box",178,95,27,39,"M",false,16],["arrow",192,95,201,95,false],["box",215,95,27,39,"A",false,16],["arrow",229,95,275,95,false],["box",289,95,27,39,"和",false,16],["text",26,223,"次",16],["box",141,223,27,39,"L",true,16],["box",200,300,321,42,"第二次读取不等前一份和",true]],[["text",67,27,0,15,"muted"],["text",104,27,1,15,"muted"],["text",141,27,2,15,"muted"],["text",178,27,3,15,"muted"],["text",215,27,4,15,"muted"],["text",252,27,5,15,"muted"],["text",289,27,6,15,"muted"],["text",326,27,7,15,"muted"],["text",363,27,8,15,"muted"],["text",26,95,"首",16],["box",67,95,27,39,"L",false,16],["arrow",81,95,164,95,false],["box",178,95,27,39,"M",false,16],["arrow",192,95,201,95,false],["box",215,95,27,39,"A",false,16],["arrow",229,95,275,95,false],["box",289,95,27,39,"和",false,16],["text",26,223,"次",16],["box",141,223,27,39,"L",false,16],["arrow",155,223,238,223,true],["box",252,223,27,39,"M",true,16],["box",200,300,321,42,"到 5 才有第二个数",true]],[["text",67,27,0,15,"muted"],["text",104,27,1,15,"muted"],["text",141,27,2,15,"muted"],["text",178,27,3,15,"muted"],["text",215,27,4,15,"muted"],["text",252,27,5,15,"muted"],["text",289,27,6,15,"muted"],["text",326,27,7,15,"muted"],["text",363,27,8,15,"muted"],["text",26,95,"首",16],["box",67,95,27,39,"L",false,16],["arrow",81,95,164,95,false],["box",178,95,27,39,"M",false,16],["arrow",192,95,201,95,false],["box",215,95,27,39,"A",false,16],["arrow",229,95,275,95,false],["box",289,95,27,39,"和",false,16],["text",26,223,"次",16],["box",141,223,27,39,"L",false,16],["arrow",155,223,238,223,false],["box",252,223,27,39,"M",false,16],["arrow",266,223,275,223,true],["box",289,223,27,39,"A",true,16],["arrow",289,117,289,200,true,true],["box",200,300,321,42,"到 6 才有两份输入",true]],[["text",67,27,0,15,"muted"],["text",104,27,1,15,"muted"],["text",141,27,2,15,"muted"],["text",178,27,3,15,"muted"],["text",215,27,4,15,"muted"],["text",252,27,5,15,"muted"],["text",289,27,6,15,"muted"],["text",326,27,7,15,"muted"],["text",363,27,8,15,"muted"],["text",26,95,"首",16],["box",67,95,27,39,"L",false,16],["arrow",81,95,164,95,false],["box",178,95,27,39,"M",false,16],["arrow",192,95,201,95,false],["box",215,95,27,39,"A",false,16],["arrow",229,95,275,95,false],["box",289,95,27,39,"和",false,16],["text",26,223,"次",16],["box",141,223,27,39,"L",false,16],["arrow",155,223,238,223,false],["box",252,223,27,39,"M",false,16],["arrow",266,223,275,223,false],["box",289,223,27,39,"A",false,16],["arrow",303,223,349,223,true],["box",363,223,27,39,"和",true,16],["arrow",289,117,289,200,false,true],["box",200,300,321,42,"从 6 到 8 再等两拍",true]]]},{"id":"56-2","title":"为什么每隔一周期启动一轮会太早","steps":[["圈出第一次相加","4 + 2 = 6","加法发射以后还要两个周期才能给出结果。在周期 4 和 5 的开头，下一轮都不能使用这份新和。"],["试着每周期启动","下一次在 5，差一周期","如果把每轮原封不动向后挪一个周期，第二次加法就要在 5 读取新和。此时还差一个周期。"],["把间隔放宽到二","下一次在 6，恰好赶上","改为每两周期开始一轮，累加分别排在 4、6、8。每个后继读取时，前一轮恰好交出结果。"],["再看算术端口","每轮要两个发射位置","每轮还有一次取正，也要占用算术端口。每周期只收一项，至少得给两周期。两个下界都指向 2。"]],"frames":[[["text",120,28,"4",16,"muted"],["text",181,28,"5",16,"muted"],["text",242,28,"6",16,"muted"],["text",303,28,"7",16,"muted"],["text",364,28,"8",16,"muted"],["text",51,28,"周期",16,"muted"],["line",120,58,364,58],["line",120,51,120,66],["line",181,51,181,66],["line",242,51,242,66],["line",303,51,303,66],["line",364,51,364,66],["arrow",120,85,242,85,true],["text",181,105,"等两周期",15,"muted"],["text",51,148,"间隔 1",16,"muted"],["box",120,148,54,41,"加₀"],["text",200,313,"周期 6 才有第一次的和",16,"teal"]],[["text",120,28,"4",16,"muted"],["text",181,28,"5",16,"muted"],["text",242,28,"6",16,"muted"],["text",303,28,"7",16,"muted"],["text",364,28,"8",16,"muted"],["text",51,28,"周期",16,"muted"],["line",120,58,364,58],["line",120,51,120,66],["line",181,51,181,66],["line",242,51,242,66],["line",303,51,303,66],["line",364,51,364,66],["arrow",120,85,242,85,true],["text",181,105,"等两周期",15,"muted"],["text",51,148,"间隔 1",16,"muted"],["box",120,148,54,41,"加₀"],["box",181,148,54,41,"过早",true],["text",200,313,"在周期 5 还不能读",16,"teal"]],[["text",120,28,"4",16,"muted"],["text",181,28,"5",16,"muted"],["text",242,28,"6",16,"muted"],["text",303,28,"7",16,"muted"],["text",364,28,"8",16,"muted"],["text",51,28,"周期",16,"muted"],["line",120,58,364,58],["line",120,51,120,66],["line",181,51,181,66],["line",242,51,242,66],["line",303,51,303,66],["line",364,51,364,66],["arrow",120,85,242,85,true],["text",181,105,"等两周期",15,"muted"],["text",51,148,"间隔 1",16,"muted"],["box",120,148,54,41,"加₀"],["box",181,148,54,41,"过早",true],["text",51,207,"间隔 2",16,"muted"],["box",120,207,54,41,"加₀",true],["box",242,207,54,41,"加₁",true],["box",364,207,54,41,"加₂",true],["text",200,313,"把相邻加法隔开两周期",16,"teal"]],[["text",120,28,"4",16,"muted"],["text",181,28,"5",16,"muted"],["text",242,28,"6",16,"muted"],["text",303,28,"7",16,"muted"],["text",364,28,"8",16,"muted"],["text",51,28,"周期",16,"muted"],["line",120,58,364,58],["line",120,51,120,66],["line",181,51,181,66],["line",242,51,242,66],["line",303,51,303,66],["line",364,51,364,66],["arrow",120,85,242,85,true],["text",181,105,"等两周期",15,"muted"],["text",51,148,"间隔 1",16,"muted"],["box",120,148,54,41,"加₀"],["box",181,148,54,41,"过早",true],["text",51,207,"间隔 2",16,"muted"],["box",120,207,54,41,"加₀",false],["box",242,207,54,41,"加₁",false],["box",364,207,54,41,"加₂",false],["text",51,263,"算术",16,"muted"],["box",120,263,54,41,"累加",false],["box",181,263,54,41,"取正",true],["box",242,263,54,41,"累加",false],["box",303,263,54,41,"取正",true],["box",364,263,54,41,"累加",false],["text",200,313,"依赖与端口都要求间隔至少 2",16,"teal"]]]},{"id":"56-deep-force","title":"两拍必撞，三拍就能错开","steps":[["先放三次 P","第零、二、四拍","间隔二时每两拍发一次，整体平移不会改变它们之间的相对距离。"],["从两侧夹住 Q","至少在 2，至多在 2","同轮 P 到 Q 至少等两拍，Q 到后两轮 P 也至少等两拍。两项一起只给出一个整数时刻。"],["查看同拍的 P","下一轮也在 2 发射","第零轮 Q 与第一轮 P 同时占用端口。没有别的差值可选，间隔二被彻底排除。"],["改间隔为三","三次 P 排在 0、3、6","新的后两轮 P 到了第六拍。Q 的允许范围从二到四，有三个整数候选。"],["让 Q 仍在 2","错开 P，后面还剩四拍","从二到六间隔足够。P 和 Q 各在余数零、二，同一端口也能顺利反复发射。"]],"frames":[[["text",54,23,0,16,"muted"],["text",103,23,1,16,"muted"],["text",152,23,2,16,"muted"],["text",201,23,3,16,"muted"],["text",250,23,4,16,"muted"],["text",299,23,5,16,"muted"],["text",348,23,6,16,"muted"],["box",54,65,40,35,"P0",true,16],["box",152,65,40,35,"P1",true,16],["box",250,65,40,35,"P2",true,16],["line",16,169,384,169,false,true],["text",200,319,"间隔 2",16,"accent"]],[["text",54,23,0,16,"muted"],["text",103,23,1,16,"muted"],["text",152,23,2,16,"muted"],["text",201,23,3,16,"muted"],["text",250,23,4,16,"muted"],["text",299,23,5,16,"muted"],["text",348,23,6,16,"muted"],["box",54,65,40,35,"P0",false,16],["box",152,65,40,35,"P1",false,16],["box",250,65,40,35,"P2",false,16],["box",152,131,40,35,"Q0",true],["arrow",67,84,129,124,true],["arrow",175,124,240,84,true,true],["line",16,169,384,169,false,true],["text",200,319,"差值只能是 2",16,"accent"]],[["text",54,23,0,16,"muted"],["text",103,23,1,16,"muted"],["text",152,23,2,16,"muted"],["text",201,23,3,16,"muted"],["text",250,23,4,16,"muted"],["text",299,23,5,16,"muted"],["text",348,23,6,16,"muted"],["box",54,65,40,35,"P0",false,16],["box",152,65,40,35,"P1",true,16],["box",250,65,40,35,"P2",false,16],["box",152,131,40,35,"Q0",true],["arrow",67,84,129,124,false],["arrow",175,124,240,84,false,true],["line",152,85,152,111,true],["line",16,169,384,169,false,true],["text",200,319,"同在周期 2",16,"accent"]],[["text",54,23,0,16,"muted"],["text",103,23,1,16,"muted"],["text",152,23,2,16,"muted"],["text",201,23,3,16,"muted"],["text",250,23,4,16,"muted"],["text",299,23,5,16,"muted"],["text",348,23,6,16,"muted"],["box",54,65,40,35,"P0",false,16],["box",152,65,40,35,"P1",false,16],["box",250,65,40,35,"P2",false,16],["box",152,131,40,35,"Q0",false],["arrow",67,84,129,124,false],["arrow",175,124,240,84,false,true],["line",152,85,152,111,false],["box",54,210,40,35,"P0",true,16],["box",201,210,40,35,"P1",true,16],["box",348,210,40,35,"P2",true,16],["line",16,169,384,169,false,true],["text",200,319,"间隔 3",16,"accent"]],[["text",54,23,0,16,"muted"],["text",103,23,1,16,"muted"],["text",152,23,2,16,"muted"],["text",201,23,3,16,"muted"],["text",250,23,4,16,"muted"],["text",299,23,5,16,"muted"],["text",348,23,6,16,"muted"],["box",54,65,40,35,"P0",false,16],["box",152,65,40,35,"P1",false,16],["box",250,65,40,35,"P2",false,16],["box",152,131,40,35,"Q0",false],["arrow",67,84,129,124,false],["arrow",175,124,240,84,false,true],["line",152,85,152,111,false],["box",54,210,40,35,"P0",false,16],["box",201,210,40,35,"P1",false,16],["box",348,210,40,35,"P2",false,16],["box",152,276,40,35,"Q0",true],["arrow",67,229,129,269,true],["arrow",175,269,338,229,true,true],["line",16,169,384,169,false,true],["text",200,319,"差值取 2，预约不重叠",16,"accent"]]]},{"id":"56-deep-bound","title":"到周期八，必须停掉的是哪一条","steps":[["周期 4","加载 2，累加 0","读到的是第零轮的已备贡献，加载端口同时为将来的第二轮工作。两个轮号不能混用。"],["周期 6","加载 3，累加 1","这是最后一个合法的加载下标。第一轮的贡献却才刚要加到部分和中。"],["周期 8","停加载，累加 2","左边想访问四，已经越界，必须关掉。右边从八减四再除二得到二，仍须工作。"],["周期 10","只剩累加 3","最后一项已读完，也已取正。现在可以启动末次加法，却还不能拿走结果。"],["周期 12","最终结果才可见","两个端口都不再发新的动作。第四次加法的两拍等待结束，才可以交付和八。"]],"frames":[[["text",47,23,"时刻",16],["text",160,23,"加载",16],["text",311,23,"累加",16],["line",83,11,83,326,false,true],["text",47,69,4,17,"accent"],["box",160,69,129,42,"下标 2",true],["box",311,69,133,42,"第 0 轮",true]],[["text",47,23,"时刻",16],["text",160,23,"加载",16],["text",311,23,"累加",16],["line",83,11,83,326,false,true],["text",47,69,4,17,"ink"],["box",160,69,129,42,"下标 2",false],["box",311,69,133,42,"第 0 轮",false],["text",47,128,6,17,"accent"],["box",160,128,129,42,"下标 3",true],["box",311,128,133,42,"第 1 轮",true]],[["text",47,23,"时刻",16],["text",160,23,"加载",16],["text",311,23,"累加",16],["line",83,11,83,326,false,true],["text",47,69,4,17,"ink"],["box",160,69,129,42,"下标 2",false],["box",311,69,133,42,"第 0 轮",false],["text",47,128,6,17,"ink"],["box",160,128,129,42,"下标 3",false],["box",311,128,133,42,"第 1 轮",false],["text",47,187,8,17,"accent"],["box",160,187,129,42,"4 越界",true],["box",311,187,133,42,"第 2 轮",true]],[["text",47,23,"时刻",16],["text",160,23,"加载",16],["text",311,23,"累加",16],["line",83,11,83,326,false,true],["text",47,69,4,17,"ink"],["box",160,69,129,42,"下标 2",false],["box",311,69,133,42,"第 0 轮",false],["text",47,128,6,17,"ink"],["box",160,128,129,42,"下标 3",false],["box",311,128,133,42,"第 1 轮",false],["text",47,187,8,17,"ink"],["box",160,187,129,42,"4 越界",false],["box",311,187,133,42,"第 2 轮",false],["text",47,246,10,17,"accent"],["box",160,246,129,42,"不发",false],["box",311,246,133,42,"第 3 轮",true]],[["text",47,23,"时刻",16],["text",160,23,"加载",16],["text",311,23,"累加",16],["line",83,11,83,326,false,true],["text",47,69,4,17,"ink"],["box",160,69,129,42,"下标 2",false],["box",311,69,133,42,"第 0 轮",false],["text",47,128,6,17,"ink"],["box",160,128,129,42,"下标 3",false],["box",311,128,133,42,"第 1 轮",false],["text",47,187,8,17,"ink"],["box",160,187,129,42,"4 越界",false],["box",311,187,133,42,"第 2 轮",false],["text",47,246,10,17,"ink"],["box",160,246,129,42,"不发",false],["box",311,246,133,42,"第 3 轮",false],["text",47,305,12,17,"accent"],["box",160,305,129,42,"不发",false],["box",311,305,133,42,"结果 8",true]]]},{"id":"56-4","title":"让两只寄存器轮流接住四次加载","steps":[["先给第零轮留位置","占周期 0 至 3","第零轮从周期 0 发射，到周期 3 才读出这份值。按题设连读的那个周期也算在占用时间里。"],["第二次加载提前进来","周期 2 和 3 有重叠","第一轮从周期 2 就得保留位置，可 X0 还不能让出来。给这次加载换用另一只 X1。"],["再次使用 X0","周期 4 已能复用","第二轮从周期 4 开始，第零轮已经读完。X1 虽然仍被占用，先前那只 X0 已经能接新值。"],["继续交替","偶数轮 X0，奇数轮 X1","第三轮从周期 6 开始，正好轮到 X1。每次最多重叠两份，这两只只负责加载结果，别的值另算。"]],"frames":[[["text",45,25,"周期",15,"muted"],["text",96,25,"0",15],["line",96,43,96,273,false,true],["text",126,25,"1",15],["line",126,43,126,273,false,true],["text",156,25,"2",15],["line",156,43,156,273,false,true],["text",186,25,"3",15],["line",186,43,186,273,false,true],["text",216,25,"4",15],["line",216,43,216,273,false,true],["text",246,25,"5",15],["line",246,43,246,273,false,true],["text",276,25,"6",15],["line",276,43,276,273,false,true],["text",306,25,"7",15],["line",306,43,306,273,false,true],["text",336,25,"8",15],["line",336,43,336,273,false,true],["text",366,25,"9",15],["line",366,43,366,273,false,true],["text",44,74,"第 0 轮",16],["box",141,74,118,41,"X0 · 0 到 3",true,16],["text",200,313,"占满四格才归还",16,"teal"]],[["text",45,25,"周期",15,"muted"],["text",96,25,"0",15],["line",96,43,96,273,false,true],["text",126,25,"1",15],["line",126,43,126,273,false,true],["text",156,25,"2",15],["line",156,43,156,273,false,true],["text",186,25,"3",15],["line",186,43,186,273,false,true],["text",216,25,"4",15],["line",216,43,216,273,false,true],["text",246,25,"5",15],["line",246,43,246,273,false,true],["text",276,25,"6",15],["line",276,43,276,273,false,true],["text",306,25,"7",15],["line",306,43,306,273,false,true],["text",336,25,"8",15],["line",336,43,336,273,false,true],["text",366,25,"9",15],["line",366,43,366,273,false,true],["text",44,74,"第 0 轮",16],["box",141,74,118,41,"X0 · 0 到 3",false,16],["text",44,132,"第 1 轮",16],["box",201,132,118,41,"X1 · 2 到 5",true,16],["text",200,313,"第 1 轮不能覆盖第 0 轮",16,"teal"]],[["text",45,25,"周期",15,"muted"],["text",96,25,"0",15],["line",96,43,96,273,false,true],["text",126,25,"1",15],["line",126,43,126,273,false,true],["text",156,25,"2",15],["line",156,43,156,273,false,true],["text",186,25,"3",15],["line",186,43,186,273,false,true],["text",216,25,"4",15],["line",216,43,216,273,false,true],["text",246,25,"5",15],["line",246,43,246,273,false,true],["text",276,25,"6",15],["line",276,43,276,273,false,true],["text",306,25,"7",15],["line",306,43,306,273,false,true],["text",336,25,"8",15],["line",336,43,336,273,false,true],["text",366,25,"9",15],["line",366,43,366,273,false,true],["text",44,74,"第 0 轮",16],["box",141,74,118,41,"X0 · 0 到 3",false,16],["text",44,132,"第 1 轮",16],["box",201,132,118,41,"X1 · 2 到 5",false,16],["text",44,190,"第 2 轮",16],["box",261,190,118,41,"X0 · 4 到 7",true,16],["text",200,313,"第 0 轮与第 2 轮错开",16,"teal"]],[["text",45,25,"周期",15,"muted"],["text",96,25,"0",15],["line",96,43,96,273,false,true],["text",126,25,"1",15],["line",126,43,126,273,false,true],["text",156,25,"2",15],["line",156,43,156,273,false,true],["text",186,25,"3",15],["line",186,43,186,273,false,true],["text",216,25,"4",15],["line",216,43,216,273,false,true],["text",246,25,"5",15],["line",246,43,246,273,false,true],["text",276,25,"6",15],["line",276,43,276,273,false,true],["text",306,25,"7",15],["line",306,43,306,273,false,true],["text",336,25,"8",15],["line",336,43,336,273,false,true],["text",366,25,"9",15],["line",366,43,366,273,false,true],["text",44,74,"第 0 轮",16],["box",141,74,118,41,"X0 · 0 到 3",false,16],["text",44,132,"第 1 轮",16],["box",201,132,118,41,"X1 · 2 到 5",false,16],["text",44,190,"第 2 轮",16],["box",261,190,118,41,"X0 · 4 到 7",false,16],["text",44,248,"第 3 轮",16],["box",321,248,118,41,"X1 · 6 到 9",true,16],["text",200,313,"两只交替，无须每轮都加位置",16,"teal"]]]},{"id":"56-deep-five","title":"保留期多一拍，为什么多要一只","steps":[["第一份占五拍","从 0 到 5 之前","按半开区间读端点，零、一、二、三、四都要保留位置，到五才交出。"],["第二份隔两拍","从 2 到 7 之前","第一份这时没有到期。让第二只寄存器接手，暂时保住两份。"],["第三份到来","周期 4 有三份","从四发射的这一份碰到了仍在的前两份。沿虚线检查，最早的一份还差一拍才让位。"],["再过两拍","周期 6 能重用 X0","从六开始发射第四份，最早的区间已经在五结束。现在可以回到第一只，按三份一轮重复。"]],"frames":[[["text",78,22,0,14,"muted"],["text",105,22,1,14,"muted"],["text",132,22,2,14,"muted"],["text",159,22,3,14,"muted"],["text",186,22,4,14,"muted"],["text",213,22,5,14,"muted"],["text",240,22,6,14,"muted"],["text",267,22,7,14,"muted"],["text",294,22,8,14,"muted"],["text",321,22,9,14,"muted"],["text",348,22,10,14,"muted"],["text",375,22,11,14,"muted"],["text",39,72,"X0",16,"accent"],["line",78,72,213,72,true],["line",78,62,78,82,true],["line",213,62,213,82,true],["box",200,298,328,46,"第一份保留到周期 4 结束",true]],[["text",78,22,0,14,"muted"],["text",105,22,1,14,"muted"],["text",132,22,2,14,"muted"],["text",159,22,3,14,"muted"],["text",186,22,4,14,"muted"],["text",213,22,5,14,"muted"],["text",240,22,6,14,"muted"],["text",267,22,7,14,"muted"],["text",294,22,8,14,"muted"],["text",321,22,9,14,"muted"],["text",348,22,10,14,"muted"],["text",375,22,11,14,"muted"],["text",39,72,"X0",16,"ink"],["line",78,72,213,72,false],["line",78,62,78,82,false],["line",213,62,213,82,false],["text",39,127,"X1",16,"accent"],["line",132,127,267,127,true],["line",132,117,132,137,true],["line",267,117,267,137,true],["box",200,298,328,46,"两份重叠",true]],[["text",78,22,0,14,"muted"],["text",105,22,1,14,"muted"],["text",132,22,2,14,"muted"],["text",159,22,3,14,"muted"],["text",186,22,4,14,"muted"],["text",213,22,5,14,"muted"],["text",240,22,6,14,"muted"],["text",267,22,7,14,"muted"],["text",294,22,8,14,"muted"],["text",321,22,9,14,"muted"],["text",348,22,10,14,"muted"],["text",375,22,11,14,"muted"],["text",39,72,"X0",16,"ink"],["line",78,72,213,72,false],["line",78,62,78,82,false],["line",213,62,213,82,false],["text",39,127,"X1",16,"ink"],["line",132,127,267,127,false],["line",132,117,132,137,false],["line",267,117,267,137,false],["text",39,182,"X2",16,"accent"],["line",186,182,321,182,true],["line",186,172,186,192,true],["line",321,172,321,192,true],["line",194,41,194,202,true,true],["box",200,298,328,46,"两只无法容纳三份",true]],[["text",78,22,0,14,"muted"],["text",105,22,1,14,"muted"],["text",132,22,2,14,"muted"],["text",159,22,3,14,"muted"],["text",186,22,4,14,"muted"],["text",213,22,5,14,"muted"],["text",240,22,6,14,"muted"],["text",267,22,7,14,"muted"],["text",294,22,8,14,"muted"],["text",321,22,9,14,"muted"],["text",348,22,10,14,"muted"],["text",375,22,11,14,"muted"],["text",39,72,"X0",16,"ink"],["line",78,72,213,72,false],["line",78,62,78,82,false],["line",213,62,213,82,false],["text",39,127,"X1",16,"ink"],["line",132,127,267,127,false],["line",132,117,132,137,false],["line",267,117,267,137,false],["text",39,182,"X2",16,"ink"],["line",186,182,321,182,false],["line",186,172,186,192,false],["line",321,172,321,192,false],["text",39,237,"X0",16,"accent"],["line",240,237,375,237,true],["line",240,227,240,247,true],["line",375,227,375,247,true],["line",194,41,194,202,false,true],["box",200,298,328,46,"三只轮换足够",true]]]}]</script><details class="walk-index"><summary>逐步图解 · 6 幅</summary><a href="#walk-56-deep-move"><i data-i="list" aria-hidden="true"></i>第二次读取提前，累加能跟到哪一拍</a><a href="#walk-56-2"><i data-i="list" aria-hidden="true"></i>为什么每隔一周期启动一轮会太早</a><a href="#walk-56-deep-force"><i data-i="list" aria-hidden="true"></i>两拍必撞，三拍就能错开</a><a href="#walk-56-deep-bound"><i data-i="list" aria-hidden="true"></i>到周期八，必须停掉的是哪一条</a><a href="#walk-56-4"><i data-i="list" aria-hidden="true"></i>让两只寄存器轮流接住四次加载</a><a href="#walk-56-deep-five"><i data-i="list" aria-hidden="true"></i>保留期多一拍，为什么多要一只</a></details>
     <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">56.1 拆开一次迭代</a><a href="#s2" class="">56.2 从一条依赖边推出整个循环的下界</a><a href="#s3" class="">56.3 模调度要再过一关</a><a href="#pipeline" class="">试一试 · 重叠三轮，端口和部分和来得及吗？</a><a href="#s4" class="">56.4 周期表合法，寄存器就够吗</a><a href="#s5" class="">56.5 练习</a><a href="#s6" class="">延伸阅读</a></details>
     <article><section id="s0" data-label="开篇">
 <p>把工序写在纸上，每轮先读一个整数，三周期后取它和零的较大者，再隔一周期把结果加到总和。最后一次加法的结果要两周期才出来。算完一项要等六周期，四项是否必定用掉二十四周期？在保证次序的前提下，第二次读取能否早于第一次求和完成？</p>
@@ -72,7 +72,72 @@
 <p>同一轮内要有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>i</mi></msub><mo>→</mo><msub><mi>M</mi><mi>i</mi></msub><mo>→</mo><msub><mi>A</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">L_i\to M_i\to A_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">L</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，另外有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>i</mi></msub><mo>→</mo><msub><mi>A</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">A_i\to A_{i+1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8917em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span>。最后这条边最容易漏画。即使输入全是零，按这个计算方案，每轮仍读取上一轮的加法结果。把下次加载提前通常可行，把下次累加随意提前就会丢掉更新。</p>
 <p>如果忘了为什么两轮的加法连着一条边，可以回看<a href="32.html">第 32 章的循环头</a>。从 L 回 H 的边带着上一轮选出的 carry。现在把每项先取正再相加，传到下一轮的仍是这份部分和。至于下一项的数组地址，只要下标和范围已经确定，就能独立算出来。两种操作可以提前到什么程度，要分别看它们等谁。</p>
 <p><strong>指令级并行</strong>（ILP）指利用相互独立的操作同时推进。普通循环展开把若干轮放到同一段代码里，调度器就能跨原迭代边界寻找机会。软件流水进一步追求一种周期性安排，不断启动新迭代，让不同轮次处在不同阶段。</p>
-</section>
+<h3>三种不同的「等一等」</h3>
+<p>让加载端口接连收到三个独立地址。若第一条在 0 开头进去，第二条在 1 开头进去，第三条在 2 开头进去，最早拿到的三份结果分别要到 3、4、5。第一个问题是「已经送进去的这份任务，过多久能用结果」，这里答三周期。第二个问题是「同一个端口，隔多久能再收下一份」，这里答一周期。若把两问挤成一个数字，就很难解释为什么下一轮的加载能跑到上一轮的取正之前。</p>
+<p>再加第三问，「整套循环隔多久可以照样启动一轮」。每轮还要有一次取正、一次累加，累加又要读前一次的结果。即使每个端口都能每周期接受一次，这一轮的全部工作也未必能以一周期的间隔无限重复。第 43 章研究一个基本块排完要多长，这里要把一段有限的安排反复平移，检查的范围还得越过它的左右边界。</p>
+<p>为了摸清三问之间的关系，把加载换成一台很慢的设备，仍要三周期才交结果，但这次交出之前不能接下一个请求。第一次访问的结果没有变慢，后续最早能发的时刻却变为 3、6。四项全部相邻发出时，单看加载，最后一个结果从原来最早的第 6 周期推到了第 12 周期。程序只做一次读取时，换设备前后的差别从这两组数字里完全看不出来。</p>
+<h3>先把四轮真的放在一张纸上</h3>
+<p>按最保守的次序，等每次累加完成才启动下一轮。三类发射时间分别写成下表。s 是每次加法完成后的部分和，输入仍用 3、负二、零、5。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>读</th>
+<th>取正</th>
+<th>加</th>
+<th>加完</th>
+<th>这次交出的 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>3</td>
+<td>4</td>
+<td>6</td>
+<td>3</td>
+</tr>
+<tr>
+<td>1</td>
+<td>6</td>
+<td>9</td>
+<td>10</td>
+<td>12</td>
+<td>3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>12</td>
+<td>15</td>
+<td>16</td>
+<td>18</td>
+<td>3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>18</td>
+<td>21</td>
+<td>22</td>
+<td>24</td>
+<td>8</td>
+</tr>
+</tbody>
+</table></div>
+<p>先只动第二次加载。把它从 6 移到 2，地址据本题假设可以先准备好，长度四也保证这一项存在。结果到 5，可以把第二次取正从 9 移到 5。周期 5 前面的算术端口刚接受过第零轮加法，但现在已经可以接收取正。这一轮的贡献是零，到 6 可用。再试图把第二次加法从 10 移到 5 就失败了。它等的两份数，一份是刚才的零，一份是上一轮的 3，都要到 6 才能看见。放在 6 刚刚好。</p>
+<p>接着把第三、四次加载分别放在 4、6，沿同一套推理安排它们的取正与加法，后面会得到一张十二周期的表。这里能提前读取，除了地址可用，还依赖数组访问已经受边界保证、内容不被中途修改。若循环会在见到第一个负数时立即停止，调用者只给出直到那个停止标志为止的有效元素，就不能照这个办法提前发起后面一项的读取。两份程序的和碰巧相同也无法弥补新引入的非法访问。</p>
+<div class="walk" id="walk-56-deep-move">
+<h3>第二次读取提前，累加能跟到哪一拍</h3>
+<p>横向是周期刻度。左边的一项最先发出，下一项先试着只动加载，再顺着结果就绪的时间把其余两个动作补上。</p>
+<p><button id="map-56-deep-move" class="plate" type="button" data-zoom aria-label="放大插图 · 第二次读取提前，累加能跟到哪一拍"><img width="760" height="404" src="assets/images/56-walk-deep-move.svg" alt="第二次读取提前，累加能跟到哪一拍"><span><b>图 411</b>第二次读取提前，累加能跟到哪一拍<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="56-deep-move"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-56-deep-move">收起讲解</button></div><ol id="notes-56-deep-move">
+<li><strong>先排第一项</strong>　读取以后等满三拍才取正，再过一拍做加法。累加结果还要到六的开头才可用。</li>
+<li><strong>先动下一次加载</strong>　下一项的地址已经准备好。加载端口可以继续工作，并不需要前一项的累加结果。</li>
+<li><strong>等到下一次取正</strong>　第二份加载从二等到五，算术端口在五也已经有空。这个时刻还没取得上一轮的部分和。</li>
+<li><strong>两路输入会合</strong>　第二份贡献与第一份部分和都在六的开头准备好。提前到五会同时违反两条等待约束。</li>
+<li><strong>核对完成时刻</strong>　第二次加法仍须等两拍。新的安排提前了发射，没缩短加法本身的等待时间。</li>
+</ol>
+</div></section>
 <section id="s2" data-label="56.2 从一条依赖边推出整个循环的下界"><h2>56.2 从一条依赖边推出整个循环的下界</h2>
 <p>这里的 II 是英文 initiation interval 的两个首字母。先试着每隔两个周期开始一轮。给同一种操作写出连续三次的发射时刻，对比横向和纵向各读到了什么。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -117,14 +182,23 @@
 <div class="walk" id="walk-56-2">
 <h3>为什么每隔一周期启动一轮会太早</h3>
 <p>先只盯住跨轮传递的部分和。把第一次加法发在周期 4，在轴上找到它交出结果的时刻。再数每轮的算术操作，看看另一项限制在哪里。</p>
-<p><button id="map-56-2" class="plate" type="button" data-zoom aria-label="放大插图 · 为什么每隔一周期启动一轮会太早"><img width="760" height="404" src="assets/images/56-walk-2.svg" alt="为什么每隔一周期启动一轮会太早"><span><b>图 407</b>为什么每隔一周期启动一轮会太早<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-56-2" class="plate" type="button" data-zoom aria-label="放大插图 · 为什么每隔一周期启动一轮会太早"><img width="760" height="404" src="assets/images/56-walk-2.svg" alt="为什么每隔一周期启动一轮会太早"><span><b>图 412</b>为什么每隔一周期启动一轮会太早<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="56-2"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-56-2">收起讲解</button></div><ol id="notes-56-2">
 <li><strong>圈出第一次相加</strong>　加法发射以后还要两个周期才能给出结果。在周期 4 和 5 的开头，下一轮都不能使用这份新和。</li>
 <li><strong>试着每周期启动</strong>　如果把每轮原封不动向后挪一个周期，第二次加法就要在 5 读取新和。此时还差一个周期。</li>
 <li><strong>把间隔放宽到二</strong>　改为每两周期开始一轮，累加分别排在 4、6、8。每个后继读取时，前一轮恰好交出结果。</li>
 <li><strong>再看算术端口</strong>　每轮还有一次取正，也要占用算术端口。每周期只收一项，至少得给两周期。两个下界都指向 2。</li>
 </ol>
-</div></section>
+</div>
+<h3>给距离填数以前，沿箭头数跨了多少轮</h3>
+<p>单写「结果要等三拍」还缺一个量。假定每一轮先做甲再做乙，甲的结果三拍后才能交给本轮乙，乙又在两拍后给下下轮的甲提供输入。把轮号从 7 开始，挑一个具体的启动间隔 3，试 <code>s(甲)=0</code>。甲在第七轮的发射时刻是 21，第九轮是 27。中间的乙最早要到 24，最晚要在 25，才能把结果在 27 以前或恰好在 27 交出去。</p>
+<p>从这串数把轮号去掉。令乙与同轮甲相差 x 拍，第一条边说 x 至少为 3。第二条边从乙出发，还要至少两拍，走到下下轮甲，总共只给了两个间隔，于是 <code>x+2 &lt;= 2×II</code>。若 II 是 3，x 可取 3 或 4。若 II 是 2，x 至少为 3 又至多为 2，无解。这里还没看端口，仅凭时间就已否决间隔二。</p>
+<p>把距离写成 2，指的正是从第七轮到第九轮。即使中间增加许多本轮操作，每条本轮边的轮号差仍是零。若某条反馈边本来指向下一轮，就只能填 1，不能把前面经过的指令数也一起数进来。把每条边的起终轮号写在两个端点下，逐段相减，再加起来，一圈从哪个迭代回到哪个迭代就很清楚了。</p>
+<h3>一圈加起来为什么只剩等待时间</h3>
+<p>用三个时刻分别叫早、中、晚，沿环的三条边依次写出「中减早」「晚减中」「早减晚」。前两个差相加，中被抵消，只剩晚减早。再加最后一项，恰好为零。把每个差换成它必须不小于的量，右边加起来也就不能大于零。每条边给出一份等待时间，并且可以抵扣它跨过的轮数乘启动间隔。把抵扣项移到另一侧，便得到前面的比值。只有跨过的总轮数严格为正才能做这次除法。</p>
+<p>若有人画了两条本轮边，甲要先于乙一拍，乙还得先于甲一拍，沿环相加会得到零至少是二。这不表示该尝试某个很大的启动间隔。两条边都没有跨轮，给下一轮多等一拍对本轮的矛盾没有帮助。先检查有没有漏标某条边上的轮号，或者所列操作本来就不能这样安排。</p>
+<p>再看主例，把算术端口从一个增加到两个。每轮还要做两次算术，可是现在单看总容量，一拍能接两次，资源给出的下界降到一。每次加法沿着自己的反馈边等两拍，这条约束原样保留。若想把间隔真的降下去，必须修改产生部分和的办法，或者改变加法给出结果的时间，单独增加端口没有动到这条边。</p>
+</section>
 <section id="s3" data-label="56.3 模调度要再过一关"><h2>56.3 模调度要再过一关</h2>
 <p>取 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn><mo separator="true">,</mo><mtext> </mtext><mi>s</mi><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">)</mo><mo>=</mo><mn>3</mn><mo separator="true">,</mo><mtext> </mtext><mi>s</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">s(L)=0,\ s(M)=3,\ s(A)=4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal">L</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">s</span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>。先检查值是否到了。3−0 满足加载延迟，4−3 满足取较大值的延迟，加法相隔两周期，也满足递推。再把时间除以 II 看余数。相同端口上余数相同的两种操作，进入稳态后一定会撞在一起。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -149,6 +223,71 @@
 </tbody>
 </table></div>
 <p>这里恰能排开。假如把 A 推迟到 5，所有数据依赖仍然成立，M 与 A 却同在算术端口的奇数周期。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">A_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">M_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 都争周期 5。于是要换时刻或增大 II。平均资源够用只能给出下界，不能代替这张按余数排列的预约表。</p>
+<h3>为何只看余数，竟知道将来哪两轮会相撞</h3>
+<p>把 5 个小圆点画成一排，每隔两格做一个记号。从 3 出发依次落在 3、5、7、9，从 5 出发落在 5、7、9、11。两排的第一个点不同，往后的落点却几乎全部重合。若改成从 4 出发，便落在 4、6、8、10，始终夹在第一排的空格里。这就是试表时用余数的理由。</p>
+<p>写成一般的算术，两个整数除以同一个正整数 II，余数相同，说明前后相差若干个整间隔。设第二个时刻比第一个晚 k 个间隔，那么第二种操作的第零轮与第一种操作的第 k 轮恰好一起发射。反过来，若有两次发射恰好重合，把它们各自加过的整数个间隔移到同一侧，两个基准时刻之差就必为 II 的整数倍。因此在同一条每拍只能接一项的端口上，两个余数不同足以排除这样的一拍冲突。</p>
+<p>这里有两处限定。第一，长度很短时，第 k 轮可能根本不存在。一份只执行一轮的代码把 M、A 放在 3、5，当然不会碰到下一轮 M。但它不能直接拿去当作可无限重复的内核。第二，若有两只完全等价的算术端口，同一余数能容纳两次单拍预约，不能看见相同的数就一概划掉。若一项工作连续占用多拍，要把它占用的每一拍都放进表。</p>
+<h3>多占一拍时要勾几个格子</h3>
+<p>再给预约表换一个条件。某种指令每次发射后要连续占用同一个端口两拍，另一种只占一拍。启动间隔先取三。若前者从余数二开始，第二拍是下一组的余数零。现在已经占了两格，只给另一种留下余数一。若只登记发射那一格，就会误放一条指令到余数零。把头两组摊开，第一份长操作占周期二、三，第二组的短操作在周期三发，两者正好撞在一起。</p>
+<p>若一项独占四拍却希望每三拍重复一次，甚至只放它自己也有问题。第一份从零到三都在用端口，下一份已经要在三开始。预约表上要给余数零记两次，不能把「已经打过勾」的重复项忽略。一个布尔格适合表示发射前还有没有空，若需要统计某个方案总共申请了几次，就要用计数。</p>
+<h3>这一次，怎样证明间隔二无论如何都排不下</h3>
+<p>另造一个只有一个端口的循环。每轮各发射一次 P 和 Q，两者都只占一拍。P 到同轮 Q 至少等两拍，Q 到后两轮 P 也至少等两拍。前两轮 P 所需的初值由入口提供。要为任意多轮安排固定的整数时刻。先把下界算出来，再问能否安排。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>下界来自</th>
+<th>逐项计算</th>
+<th>给出的限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>端口总量</td>
+<td>每轮两次，每拍一次</td>
+<td>II 至少为 2</td>
+</tr>
+<tr>
+<td>反馈环</td>
+<td>两段各等 2，跨两轮</td>
+<td>II 至少为 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>一开始不用猜 P 该放在哪一拍。设同轮 Q 比 P 晚 x，任意整体平移都不会改变这个差。由先后关系得到两条要求。</p>
+<div class="equation" tabindex="0"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>x</mi><mo>≥</mo><mn>2</mn><mo separator="true">,</mo><mspace width="2em"/><mi>x</mi><mo>+</mo><mn>2</mn><mo>≤</mo><mn>2</mn><mtext> </mtext><mi>I</mi><mi>I</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">x\ge 2,\qquad x+2\le 2\,II.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">II</span><span class="mord">.</span></span></span></span></span></div>
+<p>代入二，左边要求 x 至少是二，右边又要求它至多是二。因此<strong>所有可能满足依赖的排法都必须恰好差两拍</strong>。而每隔两拍就发下一次 P，同轮的 Q 一定会与下一轮的 P 同拍。把两者同时向右挪、换一个更晚的起点、先安排 Q 再反求 P，都不会改变这个结论。若将 P 固定在 0，冲突第一次就发生在 2，此后是 4、6。两个下界都达到了，却没有一张合法的单端口表。</p>
+<p>把 II 增至 3。此时有 <code>2 &lt;= x &lt;= 4</code>。x 等于 3 又会撞同一余数，选 2 就够。令 P 在 0，Q 在 2，下一轮 P 在 3，再下一轮 P 在 6。核对第二条依赖要对准 6，从 2 等到 6 有四拍，满足要求。有人把 2 到 3 的一拍误当作违反依赖，这是把后两轮看成了下一轮。只看端口，P 的余数是 0，Q 是 2，还有余数 1 空着。于是既有排除更小间隔的理由，又给出了间隔三的完整证据，它就是这道题在固定间隔模型下的最小值。</p>
+<div class="walk" id="walk-56-deep-force">
+<h3>两拍必撞，三拍就能错开</h3>
+<p>先画出间隔二时前两次 P 的发射和被迫落入同一拍的 Q，再把间隔放宽到三。虚线向右找到的都是后两轮 P。</p>
+<p><button id="map-56-deep-force" class="plate" type="button" data-zoom aria-label="放大插图 · 两拍必撞，三拍就能错开"><img width="760" height="404" src="assets/images/56-walk-deep-force.svg" alt="两拍必撞，三拍就能错开"><span><b>图 413</b>两拍必撞，三拍就能错开<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="56-deep-force"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-56-deep-force">收起讲解</button></div><ol id="notes-56-deep-force">
+<li><strong>先放三次 P</strong>　间隔二时每两拍发一次，整体平移不会改变它们之间的相对距离。</li>
+<li><strong>从两侧夹住 Q</strong>　同轮 P 到 Q 至少等两拍，Q 到后两轮 P 也至少等两拍。两项一起只给出一个整数时刻。</li>
+<li><strong>查看同拍的 P</strong>　第零轮 Q 与第一轮 P 同时占用端口。没有别的差值可选，间隔二被彻底排除。</li>
+<li><strong>改间隔为三</strong>　新的后两轮 P 到了第六拍。Q 的允许范围从二到四，有三个整数候选。</li>
+<li><strong>让 Q 仍在 2</strong>　从二到六间隔足够。P 和 Q 各在余数零、二，同一端口也能顺利反复发射。</li>
+</ol>
+</div>
+<h3>用十来行 C 重查有没有漏掉一个差值</h3>
+<p>对这个只含 P 和 Q 的问题，试排尤其适合用一个小程序核对。先把 P 的时刻减到零，Q 的相对时刻就是 x。对每个 II 穷举所有满足依赖的 x，余数相同的标成冲突。把程序单独保存为 <code>pairs.c</code>，用 <code>clang pairs.c -o pairs</code> 编译后运行。所有数都很小，运算不会溢出。</p>
+<div class="listing"><div><span>C</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;stdio.h&gt;</span></span>
+<span class="hljs-type">int</span> <span class="hljs-title function_">main</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> {
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> gap = <span class="hljs-number">2</span>; gap &lt;= <span class="hljs-number">4</span>; ++gap) {
+        <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> x = <span class="hljs-number">2</span>; x + <span class="hljs-number">2</span> &lt;= <span class="hljs-number">2</span> * gap; ++x) {
+            <span class="hljs-type">int</span> slot = x % gap;
+            <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;%d %d %d %s\n&quot;</span>, gap, x, slot,
+                   slot == <span class="hljs-number">0</span> ? <span class="hljs-string">&quot;busy&quot;</span> : <span class="hljs-string">&quot;free&quot;</span>);
+        }
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre></div>
+<p>第一列是间隔，第二列是相对时刻，第三列只看端口上落到哪一格。间隔二应只打印一行 <code>2 2 0 busy</code>。间隔三给三行，x 取二、三、四，余数分别为二、零、一，两头可行，中间冲突。间隔四时 x 可以从二走到六，只有四这一项冲突。若急着在读到第一个 busy 时就否决本间隔，换一种枚举次序，把间隔三的 x 从三开始试，就会误判。</p>
+<p>这次枚举为何有资格说「只有」？我们先利用两条约束求出完整的整数区间，没有漏掉任何同轮相对位置。给每轮所有时刻同时减去同一个起点，只改变余数的编号，不改变两个余数是否相等。每个合法方案总能写成表中某一对间隔和差值。反过来，凡标为 free 的差值，都能让 P 在零、Q 在 x，逐轮各平移一个 gap，所有相邻关系都已核过。程序之所以能解决这道小题，靠的是之前已经证明了这个范围。</p>
+<h3>试排失败以后怎样决定下一步</h3>
+<p>把上面的结论与主例中 <code>s(A)=5</code> 的失败放在一起。主例只要求 A 在 M 发射以后至少一拍，固定 M 在 3，A 仍然能选择 4、5、6 等时刻。A 相邻两轮的间隔也不会因为整行向前一拍而改变。试到 5 撞在一起，只要把它放回 4，就得到合法表。P、Q 的题目却是先用两条相反方向的约束把差值夹到唯一的数，才有资格否定整个间隔。</p>
+<p>有许多操作时，可以先把每个操作可发射的最早、最晚时刻写出来。假定前驱已经固定，用它的时间加等待、减跨轮可抵扣的时间，给当前操作一个下限。若某个必须接收结果的后继已经固定，倒推又会给当前操作一个上限。所有下限中取最大，所有上限中取最小，再从剩余整数中划掉会超过端口容量的位置。若某个操作一个位置也没有，有时应先改动之前已经固定的选择。特别是两个可选位置中只有一个还能留给别人时，贪心地挑最早一个可能把余下的工作堵住。</p>
+<p>假定人为给每个操作只留 w 个候选整数时刻，一共有 m 个操作，逐项尝试所有组合，最坏会面对 w 的 m 次方种方案。只要本次选择已经违反一条确定的边，或已经让某个余数超额，就可以提前放弃这一支。检查给定的一份完整方案容易许多。在本章每次只占一拍的模型里，每条依赖验一次，每条指令查一次端口和余数的计数，加上初始化预约表的工作就够了。若限制了搜索窗口，只在这个窗口里试遍，并不能据此否定窗口外的时刻。</p>
 <h3>一段四轮循环，从启动到排空</h3>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
@@ -241,9 +380,62 @@
 </tbody>
 </table></div>
 <p>把上表改画成每轮一行，空白处就容易解释了。横线跨过的周期包括等待时间，竖箭头则把一次加法交给下一轮的结果标出来。</p>
-<p><button id="fig-81" class="plate" type="button" data-zoom aria-label="放大插图 · 四轮循环按两周期间隔启动，累加结果依次传到下一轮"><img width="880" height="494" src="assets/images/56-kernel.svg" alt="四轮循环按两周期间隔启动，累加结果依次传到下一轮"><span><b>图 408</b>四轮求和的软件流水<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-81" class="plate" type="button" data-zoom aria-label="放大插图 · 四轮循环按两周期间隔启动，累加结果依次传到下一轮"><img width="880" height="494" src="assets/images/56-kernel.svg" alt="四轮循环按两周期间隔启动，累加结果依次传到下一轮"><span><b>图 414</b>四轮求和的软件流水<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>第 4 周期就说明了“跨轮”二字。正在读取第 2 项时，第 0 项才开始加。若连续启动 N 轮，最后一轮的加载在 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">2(N-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span>，再等 6 周期完成，故 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>+</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">T(N)=2(N-1)+6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span>，适用于 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N\gt 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7224em;vertical-align:-0.0391em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>。四轮要 12 周期，离稳态每项 2 周期还有差距。零轮直接返回，不能把 0 代入这个公式。</p>
 <p>生成真实控制流时，开头负责把已有工作送进流水的部分称为前导段，稳定重复的部分叫内核，停止发新任务后完成剩下动作的部分叫收尾段。这三段属于循环，和第 47 章为整个函数保存寄存器的序言尾声是不同概念。短数组可能连稳定重复部分都进不去，必须专门验证长度 0、1、2。</p>
+<h3>从周期号反求正在处理的数组下标</h3>
+<p>照着上表给每次加载记上地址，假定数组起点为 4096，每项四字节。周期 0、2、4、6 分别去 4096、4100、4104、4108。每次加载发出的时刻是下标乘二，因此任何偶数时刻 t 要发加载，先拿 t 除以二，就知道它想读哪一项。若所得下标已经不小于 N，这次加载必须删掉。再把此办法分别用于 M 和 A，它们的起点各自不同。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>端口上的动作</th>
+<th>先看时刻</th>
+<th>求出轮号</th>
+<th>还要检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加载</td>
+<td>偶数拍</td>
+<td><code>t/2</code></td>
+<td>在 0 到 N 减一之间</td>
+</tr>
+<tr>
+<td>取正</td>
+<td>从 3 起的奇数拍</td>
+<td><code>(t−3)/2</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td>累加</td>
+<td>从 4 起的偶数拍</td>
+<td><code>(t−4)/2</code></td>
+<td>同上</td>
+</tr>
+</tbody>
+</table></div>
+<p>查周期 6。加载的轮号为 3，累加的却是 1。如果有人把同一拍刚发出的读取当作本拍加法的输入，它既还没有到，也属于另一项。查周期 8，加载想读下标 4，必须制止，累加的轮号却是 2，必须保留。查周期 10，最后一个加法要做。即使这一拍之后再也没有要发的指令，结果也到 12 才能交还。</p>
+<p>倒过来看，这张表给出一种生成有限执行的办法。先按无限重复的模式列出每拍可能做的所有动作，再按轮号剔除还未开始或已经超界的部分。若生成真实程序，可以针对开头和末尾单独生成短序列，不必在每拍反复除二作检查。手算时保留这一步，能够直接抓住前导段多读数组和收尾段漏做累加的错误。</p>
+<div class="walk" id="walk-56-deep-bound">
+<h3>到周期八，必须停掉的是哪一条</h3>
+<p>沿偶数拍检查四项数组的加载和累加。每格单独求下标，右列比左列晚两轮，最后还要等两拍才能交还结果。</p>
+<p><button id="map-56-deep-bound" class="plate" type="button" data-zoom aria-label="放大插图 · 到周期八，必须停掉的是哪一条"><img width="760" height="404" src="assets/images/56-walk-deep-bound.svg" alt="到周期八，必须停掉的是哪一条"><span><b>图 415</b>到周期八，必须停掉的是哪一条<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="56-deep-bound"><i data-i="play" aria-hidden="true"></i>一步步看<span>5 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-56-deep-bound">收起讲解</button></div><ol id="notes-56-deep-bound">
+<li><strong>周期 4</strong>　读到的是第零轮的已备贡献，加载端口同时为将来的第二轮工作。两个轮号不能混用。</li>
+<li><strong>周期 6</strong>　这是最后一个合法的加载下标。第一轮的贡献却才刚要加到部分和中。</li>
+<li><strong>周期 8</strong>　左边想访问四，已经越界，必须关掉。右边从八减四再除二得到二，仍须工作。</li>
+<li><strong>周期 10</strong>　最后一项已读完，也已取正。现在可以启动末次加法，却还不能拿走结果。</li>
+<li><strong>周期 12</strong>　两个端口都不再发新的动作。第四次加法的两拍等待结束，才可以交付和八。</li>
+</ol>
+</div>
+<h3>专拿短数组来检查内核以外的部分</h3>
+<p>N 为零，三行都没有合法轮号，连 L 的第一次也不能发。N 为一，只有 L 在 0、M 在 3、A 在 4，结果到 6。即使观察到周期 2 的加载端口没人使用，也不能把数组尾后的地址拿去试读。N 为二，第二次 L 在 2，第二次 M 在 5，第二次 A 在 6，结果到 8。此时还没有一次合法的加载与一次累加碰在同一拍。直到 N 为三，才第一次看到周期 4 同时做 L 和 A。</p>
+<p>现在可以给总时间的式子另一种解释。第一项从冷启动到完成要六拍。每多一项，最后一次加法向后移两拍，最后一次结果可用的时刻也只向后移两拍。于是 N 为正时也能写成 <code>2N+4</code>。除以项数，平均每项 <code>2+4/N</code> 拍。四项平均三拍，一百项平均二点零四拍。一味拿稳态的二乘以四，会把第一项需要的额外四拍抹掉。</p>
+<p>原来的顺序安排需要 <code>6N</code>。八项时顺序为四十八，改排为二十，比值是二点四。N 越大，这个比值越接近三。若实际生成前导和收尾还要额外做八拍控制工作，而原版没有这项开销，改排会变成 <code>2N+12</code>。与 <code>6N</code> 相等时是 N 为三，长度更短反而吃亏。这八拍只是换一个假设来做判断，不能当作某个处理器的固定开销。</p>
+<h3>证明每一轮仍然交出同一份和</h3>
+<p>假定发射时刻已经符合资源安排，加载取到正确元素，各轮临时数也没有被提前覆盖。固定一个合法下标 i，其加载最早在 <code>2i+3</code> 交出，正是取正发出的时刻。取正到 <code>2i+4</code> 给出贡献，这时加法所需的另一份输入从哪里来？第零轮用 0。若 i 大于零，上一轮加法从 <code>2(i−1)+4</code> 开始，过两拍到 <code>2i+4</code> 刚好能用。</p>
+<p>假设上一份和已经包含所有下标小于 i 的正项，按语句定义加入本次贡献，就得到包含第 i 项的正确部分和。第一轮从零出发，随后每轮都按同一个关系交接，最后一轮给出的就是全部正数之和。由于我们还按轮号限制了加载，既不缺项，也没有读取最后一项后面的元素。这个证明没有利用下个数组元素是否为正，因而同样适用于全部非正、正负交替和所有元素都为正的情况。</p>
 </section><div class="trial practice workbench" id="pipeline" role="group" aria-labelledby="pipeline-heading" hidden>
   <h3 id="pipeline-heading">重叠三轮，端口和部分和来得及吗？</h3>
   <div class="bench-setup"></div>
@@ -268,19 +460,85 @@
 <div class="walk" id="walk-56-4">
 <h3>让两只寄存器轮流接住四次加载</h3>
 <p>约定加载一发出就占用目的寄存器，一直占到消费者读完的那个周期。把每一轮的四格涂出来，再竖着看看同一周期究竟要几只。</p>
-<p><button id="map-56-4" class="plate" type="button" data-zoom aria-label="放大插图 · 让两只寄存器轮流接住四次加载"><img width="760" height="404" src="assets/images/56-walk-4.svg" alt="让两只寄存器轮流接住四次加载"><span><b>图 409</b>让两只寄存器轮流接住四次加载<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="map-56-4" class="plate" type="button" data-zoom aria-label="放大插图 · 让两只寄存器轮流接住四次加载"><img width="760" height="404" src="assets/images/56-walk-4.svg" alt="让两只寄存器轮流接住四次加载"><span><b>图 416</b>让两只寄存器轮流接住四次加载<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <div class="walk-bar"><button type="button" data-watch="56-4"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-56-4">收起讲解</button></div><ol id="notes-56-4">
 <li><strong>先给第零轮留位置</strong>　第零轮从周期 0 发射，到周期 3 才读出这份值。按题设连读的那个周期也算在占用时间里。</li>
 <li><strong>第二次加载提前进来</strong>　第一轮从周期 2 就得保留位置，可 X0 还不能让出来。给这次加载换用另一只 X1。</li>
 <li><strong>再次使用 X0</strong>　第二轮从周期 4 开始，第零轮已经读完。X1 虽然仍被占用，先前那只 X0 已经能接新值。</li>
 <li><strong>继续交替</strong>　第三轮从周期 6 开始，正好轮到 X1。每次最多重叠两份，这两只只负责加载结果，别的值另算。</li>
 </ol>
-</div></section>
+</div>
+<h3>为什么把保留长度除以启动间隔要向上取整</h3>
+<p>想把相隔 k 轮的结果放进同一只寄存器。第零轮从时刻零占到 D 之前，第 k 轮从 <code>k×II</code> 开始。要让两段不交叠，必须有 <code>k×II &gt;= D</code>。整除时恰好能在边界上一手交出、一手接走。若除不尽，向下取整就会在第一份尚未用完时发出第二次写入，最小可行的整数 k 就是向上取整的商。</p>
+<p>还得证明更巧妙的轮换也没有办法用更少的格。取上面这个最小 k。第 k 减一轮发射时，<code>(k−1)×II</code> 仍小于 D，最早的那份还没有走，之后发的各份当然也没走。此刻已经同时有 k 个不同的结果位置被占用。若循环够长、每份都必须单独保管，根本没有机会只用 k 减一只。若 N 只有一项，却不能用无限重复的这个上界声称必有两次加载重叠。</p>
+<p>拿 D 为 5、II 为 2 试一次。第零轮占 [0,5)，第一轮 [2,7)，第二轮 [4,9)，在周期 4 三份同时在。到第六拍才要发第三轮，此时第一只已经空闲。依次选 X0、X1、X2、X0 就行。若加载仍是三拍到达，只因把取正从 3 推迟到 4 而令保留期多一拍，寄存器需求就能从二变三。即使没有违反数据边，也得重新检查端口和可用位置。</p>
+<div class="walk" id="walk-56-deep-five">
+<h3>保留期多一拍，为什么多要一只</h3>
+<p>在同一根周期轴上依次摆好长度为五的占用区间。点在周期四的虚线同时经过三行，因此两只轮换已经不够。</p>
+<p><button id="map-56-deep-five" class="plate" type="button" data-zoom aria-label="放大插图 · 保留期多一拍，为什么多要一只"><img width="760" height="404" src="assets/images/56-walk-deep-five.svg" alt="保留期多一拍，为什么多要一只"><span><b>图 417</b>保留期多一拍，为什么多要一只<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<div class="walk-bar"><button type="button" data-watch="56-deep-five"><i data-i="play" aria-hidden="true"></i>一步步看<span>4 步</span></button><button type="button" data-notes aria-expanded="true" aria-controls="notes-56-deep-five">收起讲解</button></div><ol id="notes-56-deep-five">
+<li><strong>第一份占五拍</strong>　按半开区间读端点，零、一、二、三、四都要保留位置，到五才交出。</li>
+<li><strong>第二份隔两拍</strong>　第一份这时没有到期。让第二只寄存器接手，暂时保住两份。</li>
+<li><strong>第三份到来</strong>　从四发射的这一份碰到了仍在的前两份。沿虚线检查，最早的一份还差一拍才让位。</li>
+<li><strong>再过两拍</strong>　从六开始发射第四份，最早的区间已经在五结束。现在可以回到第一只，按三份一轮重复。</li>
+</ol>
+</div>
+<h3>用 LLVM 18.1.8 的模型读一份不同的周期表</h3>
+<p>把随书 <a href="examples/aarch64/sum.s">AArch64 汇编</a> 中循环里的四条指令单独存成 <code>body.s</code>。这次先不放回跳，只让工具连续重复这段直线代码。加载还负责前移地址，subs 维护剩余次数，bic 实现本轮的取正，add 更新部分和。实际执行语义可对照<a href="lab.html">清位实验</a>。</p>
+<div class="listing"><div><span>AArch64</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code><span class="hljs-keyword">ldr</span> <span class="hljs-built_in">w10</span>, [<span class="hljs-built_in">x8</span>], <span class="hljs-number">#4</span>
+<span class="hljs-keyword">subs</span> <span class="hljs-built_in">x9</span>, <span class="hljs-built_in">x9</span>, <span class="hljs-number">#1</span>
+<span class="hljs-keyword">bic</span> <span class="hljs-built_in">w10</span>, <span class="hljs-built_in">w10</span>, <span class="hljs-built_in">w10</span>, <span class="hljs-keyword">asr</span> <span class="hljs-number">#31</span>
+<span class="hljs-keyword">add</span> <span class="hljs-built_in">w0</span>, <span class="hljs-built_in">w10</span>, <span class="hljs-built_in">w0</span></code></pre></div>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>llvm-mca -mtriple=aarch64-linux-gnu -mcpu=cortex-a57 \
+  -iterations=4 -timeline body.s
+llvm-mca -mtriple=aarch64-linux-gnu -mcpu=neoverse-n1 \
+  -iterations=4 -timeline body.s</code></pre></div>
+<p>这里用 llvm-mca 对指定目标的机器模型做分析。以下摘录本次结果，Latency 列按上面四行的次序记。微操作是模型里用于执行和资源核算的更小单位，一条汇编指令可能占用多份工作。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>目标模型</th>
+<th>四行的 Latency</th>
+<th>四遍指令数</th>
+<th>四遍微操作数</th>
+<th>Total Cycles</th>
+<th>Block RThroughput</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cortex-a57</td>
+<td>4、1、2、1</td>
+<td>16</td>
+<td>20</td>
+<td>16</td>
+<td>1.7</td>
+</tr>
+<tr>
+<td>neoverse-n1</td>
+<td>4、1、1、1</td>
+<td>16</td>
+<td>20</td>
+<td>12</td>
+<td>1.3</td>
+</tr>
+</tbody>
+</table></div>
+<p>按第一份输出读 Instruction Info。ldr 的微操作数为二，其他三条各为一，一遍是五，四遍二十。加载的 Latency 标四，RThroughput 标一点零。后一列是吞吐率的倒数，用来描述资源允许的平均间隔，不能拿它当成取数以后只等一拍就能使用。后索引加载还同时写回基址，不要把一个汇总的延迟数字硬套到所有不同的使用边上。再翻到时间线，找到 <code>[0,0]</code> 的读取、<code>[0,2]</code> 的清位和 <code>[0,3]</code> 的累加，顺着同一轮读。下一轮 <code>[1,0]</code> 的加载已经能在上一轮累加完成以前启动。</p>
+<p>块的倒吞吐量估计偏重稳定重复时的资源约束，四遍的总周期还受到实际依赖、启动、排空等影响。若把 1.7 乘以四再取整，得不到这次报告的 16。第二个模型的总周期恰好与本章手算的十二相等，逐行一对，却看得出加载、加法的延迟和端口假设都不相同。工具也没接收本书的数组数据去算 8。由此既不能说真实芯片测得的时间就是这些周期，也不能据此声称编译器生成了本章手排的模调度循环。</p>
+</section>
 <section id="s5" data-label="56.5 练习"><h2>56.5 练习</h2>
 <ol>
 <li><strong>计算。</strong> 延续表中的模型，长度为 1、2、8 时各需多少周期？</li>
 <li><strong>约束。</strong> 算术端口扩成两条，加载仍一条，其余不变。启动间隔能否降到 1？</li>
 <li><strong>设计。</strong> 用奇偶两个部分和，偶数轮更新一个，奇数轮更新另一个。若算术端口有两条，分析稳态 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>I</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">II=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">II</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 是否可行，还欠哪些收尾工作？</li>
+<li><strong>辨认轮次。</strong> 设长度为七。按主例的排法，周期 8 两个端口分别发哪一轮？周期 14 还发加载吗？哪次结果最后可见？</li>
+<li><strong>下界。</strong> 一条环三段延迟为 2、3、2，距离为 0、0、3。另一条环延迟合计 4，距离合计 1。只看这两条环，II 至少为几？</li>
+<li><strong>判冲突。</strong> 单端口同一轮的两条指令基准时刻为 2、11，间隔三。最早哪两轮相撞？只执行三轮时会见到吗？</li>
+<li><strong>排空。</strong> 长度为二，若发完第二次加载就立即停止所有后续工作，漏了哪些动作？若等到第二次加法发射就返回呢？</li>
+<li><strong>证明。</strong> 将 P、Q 单端口题两条延迟改成 1、3，跨轮距离仍为零、二。II 为二能否排下？给出差值的上下界。</li>
+<li><strong>寄存器。</strong> 加载从发射到消费者读完占六拍，间隔二，长度足够。要几只轮换？若只多占一拍呢？</li>
+<li><strong>成本。</strong> 顺序耗时 <code>6N</code>，改排为 <code>2N+4</code>，另有仅改排者需要的十二拍准备工作。长度为四、五、二十时各应如何选择？这能否直接决定实际机器上的阈值？</li>
 </ol>
 <details>
 <summary>看清循环携带的依赖</summary>
@@ -288,6 +546,13 @@
 <li>分别为 6、8、20。长度越大，固定的启动与收尾开销分摊得越薄。</li>
 <li>不能。资源界下降至 1，累加自环却仍是距离 1、延迟 2。</li>
 <li>距离变成 2，延迟仍 2，递归界降至 1。保持 L、M、A 为 0、3、4，每周期可容纳一个加载和两个算术发射。要为更多在途值准备位置，零初始化两份部分和，妥善处理不足轮数，在两份最终值到达后合并。主例的非负贡献和总和界允许这样重组，普通浮点加法需要另查舍入约束。</li>
+<li>周期 8 发下标 4 的 L 与第 2 轮的 A。周期 14 想发下标 7，已经超界，只发第 5 轮 A。最后第 6 轮的加载在 12，加法在 16，结果到 18 可见。</li>
+<li>第一条环总等待 7，跨三轮，七除三向上取整得三。第二条环四除一得四。两条都要满足，所以至少四。这个数字还没有替端口排过位置。</li>
+<li>差是 9，恰好三个间隔。第一种操作的第 3 轮在 <code>2+3×3=11</code>，与第二种的第零轮相撞。只有三轮时下标到 2 就结束，这次冲突不会发生，却仍不能把这份表无限重复。</li>
+<li>第二次加载在周期 2，两个取正都还没做，分别应在 3、5。两个加法也都没做，分别应在 4、6。等到 6 开头虽然能发出最后加法，仍须等到 8 才有最终结果。</li>
+<li>要求 x 至少为一，且 x 加三不超过四，因此恰好为一。P 从零发，Q 从一发，分居偶数、奇数。第零轮 Q 到第二轮 P 从一到四恰等三拍。两段等待合计仍为四，却因相位不同而能排下。</li>
+<li>六除二恰为三，最早三份从 0、2、4 启动，到 6 时第一份已退出。若 D 为七，从 6 开始的第四份仍然碰到 [0,7)，要四只。用第零只接从 8 开始的下一份就来得及。</li>
+<li>改排合计 <code>2N+16</code>。四项时两者都是 24，五项时 30 对 26，二十项时 120 对 56，后二者均选改排。真实机器的端口、控制开销和访存都可能不同，应按实际合法方案另估并验证。</li>
 </ol>
 </details></section>
 <section id="s6" data-label="延伸阅读"><h2>延伸阅读</h2>
