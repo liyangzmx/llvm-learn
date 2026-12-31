@@ -74,3 +74,31 @@ for(const n of [2,3])for(let end=3;end<=12;end++)for(const policy of ['最晚','
 }
 assert.throws(()=>allocate('1 6'))
 assert.throws(()=>allocate('3 13'))
+
+// The return reads the current iteration. Only the back edge consumes its successor.
+const edge=get('33-edge').custom.run
+for(let n=-9;n<=9;n++){
+  const c=edge(String(n)), expected=Math.max(0,n-1)
+  assert.equal(c.steps.at(-1).title,'返回 '+expected+'，提前覆盖误得 '+(expected+1))
+  assert.equal(c.steps.filter(f=>f.title.startsWith('经过 Q')).length,expected)
+}
+assert.throws(()=>edge('10'))
+const split=get('46-split').custom.run
+for(let a=1;a<8;a++)for(let b=1;b<8;b++){
+  const c=split(a+' '+b),end=finalFrame(c)
+  assert.match(end,/第 7 格从 R0 读到 37/)
+  assert.match(end,a<=b?/1 次复制，0 次访存/:/0 次寄存器间复制，2 次访存/)
+  assert.equal(c.steps[3].title,a<=b?'找到 '+(b-a+1)+' 个换位边界':'没有直接换位的边界')
+  // Reconstruct the three rows from the final time line and check every slot.
+  const rows=c.steps.at(-1).html.split('>R0</text>')[1].split('>· 空位')[0]
+  const matrix=[...rows.matchAll(/>([ABx·])<\/text>/g)].map(m=>m[1])
+  assert.equal(matrix.length,24)
+  for(let t=0;t<8;t++){
+    const column=[matrix[t],matrix[t+8],matrix[t+16]]
+    assert.equal(column.filter(v=>v==='x').length,1)
+    assert.equal(column[0]==='A',t<a)
+    assert.equal(column[1]==='B',t>=b)
+    assert.equal(column[2]==='x',t<a&&t>=b)
+  }
+}
+assert.throws(()=>split('0 7'))

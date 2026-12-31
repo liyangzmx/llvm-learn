@@ -465,6 +465,85 @@ z ← t + u</code></pre></div>
 <p>在三只寄存器的例子里，若只允许 R2 的内容在一次调用后保持，p 和 t 同时活跃跨调用时，只有一个受保护的位置。让 R2 留给 p，调用前把 t 写到为本次活动预留的栈槽，调用后再读到一只可用的寄存器。若调用恰好还要经 R0 返回一个有用的值，不能刚回来就把 t 读进 R0，得选 R1 或等返回值另有去处。纸上多画的两条搬运，一次存一次读，在循环内每执行一次调用就要再付一次。栈槽的偏移和宽度由<a href="47.html">第 47 章</a>另算。</p>
 <p>估一下建图本身的工作。设整段 n 条单结果指令，最多同时保留 k 个值，总计有 m 个待分配的名字。若活跃名单能直接枚举，每次写入至多考察 k 个邻居，合计至多 nk 次候选检查。若每次都从头扫描 m 位的表找勾，得另计扫描费用。片段起点有 b 个独立的参数要两两连边时，还要额外检查 <code>b(b−1)/2</code> 对。全函数的分支和循环先要按第 29 章的办法求稳定的块间需求，不能把它的花费算成一趟逆扫。</p>
 <p>存图时，m 行 m 列的表容易检查两个编号是否相邻，空间却按 m 的平方增长。逐点列邻居，若有 e 条无向边，共有 2e 个邻居条目，再加 m 张名单的入口。图稀疏时，后一种往往省下许多空位，代价是还要设计查重办法。若附加了每个发生活跃冲突的具体位置，记录量又会增加，却能回答「这条边是谁画的」这种调试问题。</p>
+<h3>一条长寄存器，为什么只把半条算进来</h3>
+<p>先把机器简化成两格并排的抽屉。左格画高半 sub1，右格画低半 sub0，各能装一个独立的小整数。假定有指令能只写一格，另一格保持不变。把两格都需要记成 <code>11</code>，只要高格记成 <code>10</code>，只要低格记成 <code>01</code>。每一位上的 1 只表示选中了这一格。</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>动作</th>
+<th>高格 sub1</th>
+<th>低格 sub0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>%0 得到 6，%1 得到 9</td>
+<td>%1 持有 9</td>
+<td>%0 持有 6</td>
+</tr>
+<tr>
+<td>REG_SEQUENCE 拼成 %2</td>
+<td>9</td>
+<td>6</td>
+</tr>
+<tr>
+<td>EXTRACT_SUBREG 从 %2 的 sub1 取出 %3</td>
+<td>交给 %3</td>
+<td>未取</td>
+</tr>
+<tr>
+<td>返回 %3</td>
+<td>返回 9</td>
+<td>未取</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>倒着问谁被需要。</strong> 返回要整个 %3。往上穿过抽取，需求落在 %2 的高格，掩码是 <code>10</code>。到拼接处分别和两个输入的位置做按位与。<code>10 &amp; 10 = 10</code>，得保留 %1 的值。<code>10 &amp; 01 = 00</code>，这条路径不要求 %0 的值。如果 %0 没有别的使用，产生 6 的纯计算就有机会删掉。若它来自有副作用的操作，还要另查能否删掉那个操作。</p>
+<p><strong>顺着问谁有定义。</strong> 保持抽取位置不动，把 %1 的来源换成 <code>IMPLICIT_DEF</code>，这里表示没有给它提供确定的内容。拼出来的 %2 只有低格有确定来源，定义掩码为 <code>01</code>。抽取需要的 <code>10</code> 与它相与得到 <code>00</code>，因此无法许诺 %3 返回 9，也不能擅自填零。低格有数却没被用，高格被读取却没得到确定的数。需求和定义回答的是两个独立问题。</p>
+<p><strong>反过来做一次。</strong> 仍让高格没有确定内容，改抽 sub0。需求改成 <code>01</code>，和定义掩码相与仍为 <code>01</code>，覆盖了全部所需位置，所以返回 6。若要把这张表搬到真实机器，第一件事是查清写操作会动到哪些位。例如 AArch64 写 w8 会清零 x8 的高 32 位，高半有用时不能把它当成独立抽屉留给别的值。</p>
+<h3>在另一台机器上寻找同一份和</h3>
+<p>可以直接用本机 Clang 观察 <code>sumPositive</code>。下面从 <code>llvm/fusion/</code> 运行，两条命令只改变停下的位置。若发行版不提供这个内部停点，就使用 44.2 的随书文件。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>work=$(<span class="hljs-built_in">mktemp</span> -d)
+clang -O1 -fno-vectorize -fno-unroll-loops -S -mllvm -stop-before=virtregrewriter examples/sum.c -o <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/in.mir&quot;</span>
+clang -O1 -fno-vectorize -fno-unroll-loops -S -mllvm -stop-after=virtregrewriter examples/sum.c -o <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/out.mir&quot;</span>
+<span class="hljs-keyword">for</span> f <span class="hljs-keyword">in</span> <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/in.mir&quot;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/out.mir&quot;</span>; <span class="hljs-keyword">do</span> sed -n <span class="hljs-string">&#x27;/^body:/,$p&#x27;</span> <span class="hljs-string">&quot;<span class="hljs-variable">$f</span>&quot;</span>; <span class="hljs-keyword">done</span></code></pre></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>按操作认出值</th>
+<th>随书 LLVM 18.1.8，AArch64 Linux 目标</th>
+<th>本次 Apple Clang 17.0.0，arm64 macOS 目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加载用的地址</td>
+<td>%22 → x8</td>
+<td>%23 → x0</td>
+</tr>
+<tr>
+<td>读到的整数和清位后的整数</td>
+<td>%17、%18 → w10</td>
+<td>%17、%18 → w10</td>
+</tr>
+<tr>
+<td>还剩几个元素</td>
+<td>%23 → x9</td>
+<td>%22 → x9</td>
+</tr>
+<tr>
+<td>部分和</td>
+<td>%24 → w0</td>
+<td>%24 → w8</td>
+</tr>
+<tr>
+<td>返回前</td>
+<td>和已经在 w0</td>
+<td><code>$w0 = COPY killed renamable $w8</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>先遮住最后一行。若要从 w0 返回，第二列不用搬运，第三列必须把结果送到约定的位置。能否早在循环里就用 w0 保存这份和？本次地址用 x0，还要留给下一轮，写 w0 会破坏地址。直到最后一次读完地址，原来的冲突才解除。这个例子也把<a href="33.html">第 33 章</a>的疑问落到了实处，边上交来的值最终要占什么位置，决定了哪些复制能消失。两次实验改变了多个条件，单凭这张表无法把差异归因于某一个版本或平台。</p>
 </section>
 <section id="s6" data-label="44.6 练习"><h2>44.6 练习</h2>
 <ol>

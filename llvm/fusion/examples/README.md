@@ -98,3 +98,28 @@ python3 scripts/check_analysis.py --opt opt --clang clang
 逻辑右移后得到 1，取反为 fffffffe，与原值相与仍为 fffffffe。第二轮会把 3 加成 1。这个反例说明保留符号位恰好是替换成立的关键。
 
 </details>
+
+## 5　电脑上只有 Clang，能做哪些实验
+
+先运行 `clang --version` 记下版本和目标。在 `llvm/fusion/` 或离线版的 `llvm/fusion-html/` 下运行。这里用系统默认的目标，不需要下载 LLVM 源码，也不依赖单独安装的 opt 和 llc。
+
+```sh
+work=$(mktemp -d)
+clang -O1 -fno-vectorize -fno-unroll-loops -S -emit-llvm examples/sum.c -o "$work/sum.ll"
+clang -O1 -fno-vectorize -fno-unroll-loops -S examples/sum.c -o "$work/sum.s"
+cat "$work/sum.ll"
+```
+
+先在 `sum.ll` 找循环头，再按两条来路读 `phi`，最后找加载和加法。Apple Clang 17.0.0 在 arm64 macOS 上把取正数的条件写成了 `llvm.smax.i32`，与零取较大值就能把负数变为零。若看到 `select`，可以用 5、0、−2 分别试两边，核对它们送给加法的数。[第 44 章](../07-code-generation/44.md)还可以继续对照改写前后的寄存器。
+
+[第 33 章](../05-program-analysis/33.md)的计数器另有一个小实验。把[原始 C](analysis/last.c)、[手写 IR](analysis/last.ll)与[检查程序](analysis/check_last.c)编到同一份可执行文件。两个函数名不同，可以拿同一个输入分别调用。
+
+```sh
+work=$(mktemp -d)
+for n in 0 2; do
+    clang -O"$n" examples/analysis/last.c examples/analysis/last.ll examples/analysis/check_last.c -o "$work/last$n" &&
+    "$work/last$n"
+done
+```
+
+上限至多为 1 时，第一次就返回 0。其余情况在 next 恰好等于上限时返回上限减一。检查程序用这条独立规则验算 `INT_MIN` 和从 −8 到 512 的整数，两档各应报告 522 例通过。手写 IR 没有指定目标，Clang 可能提示采用本机目标三元组。这个实验需要能编译并运行普通 C 程序的宿主环境，假设 int 为 32 位。观察具体寄存器时请保留版本与架构，避免拿不同环境里的编号逐字比较。

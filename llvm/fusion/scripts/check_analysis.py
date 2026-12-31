@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recompute selected examples from chapters 25–39; optionally compile ch. 32 IR."""
+"""Recompute selected examples from chapters 25–39; optionally compile ch. 32–33 IR."""
 import argparse
 from collections import deque
 from itertools import permutations, product
@@ -343,6 +343,11 @@ int main(void) {
             subprocess.run([cc, opt, "-Wno-override-module", ROOT / "examples/sum.c",
                             tmp / "driver.c", tmp / "sum.ll", "-o", tmp / "run"], check=True)
             subprocess.run([tmp / "run"], check=True)
+            examples = ROOT / "examples/analysis"
+            subprocess.run([cc, opt, "-Wno-override-module", examples / "last.c",
+                            examples / "last.ll", examples / "check_last.c",
+                            "-o", tmp / "last"], check=True)
+            subprocess.run([tmp / "last"], check=True)
 
 
 if __name__ == "__main__":

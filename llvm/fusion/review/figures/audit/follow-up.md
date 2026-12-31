@@ -49,13 +49,6 @@
 |---|---|---|---|---|---|
 | [虎14-003](../../../../TigerBook-Chinese/images/369e89bbdae2633ef4115c335a39e8ca1b4641178dd745b99d2f4c453ba26ad5.jpg) [L309](../../../../TigerBook-Chinese/02-高级主题/第14章-面向对象的语言.md#L309) | 图 | 缺口 | 多继承时给共现字段分配固定槽，D容纳a至e，B和C为保持b、c、d的位置各留空洞。 | 多基类子对象调址未回答如何对字段冲突图着色。宜补空槽布局，再比较固定偏移换来的空间损耗。 | — |
 
-## LLVM CodeGen 第 2 章
-
-| 原图与原文 | 类别 | 判定 | 原图表达的关系 | 对照结果 | 《指南》证据 |
-|---|---|---|---|---|---|
-| [码02-012](../../../../inside-llvm-codegen/origin/assets/figures/p038-2-12.png) [L902](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch2.md#L902) | 图 | 缺口 | 分支复制传播后，φ 同族名字可能仍相互干扰，区分 C-SSA 与 T-SSA。 | 宜在第 33 章加保留旧值到汇合点的反例，展示删除一次复制何时改变干扰。 | — |
-| [码02-014](../../../../inside-llvm-codegen/origin/assets/figures/p040-2-14.png) [L1006](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch2.md#L1006) | 图 | 缺口 | Sreedhar 先查 φ 相关活跃区间是否冲突，再引入新名隔开。 | 宜补选择在哪一侧插入复制的判据及改名后的区间。 | — |
-
 ## LLVM CodeGen 第 7 章
 
 | 原图与原文 | 类别 | 判定 | 原图表达的关系 | 对照结果 | 《指南》证据 |
@@ -86,9 +79,6 @@
 
 | 原图与原文 | 类别 | 判定 | 原图表达的关系 | 对照结果 | 《指南》证据 |
 |---|---|---|---|---|---|
-| [码10-004](../../../../inside-llvm-codegen/origin/assets/figures/p255-10-4.png) [L355](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch10.md#L355) | 图 | 缺口 | 从使用%3逆查EXTRACT&#95;SUBREG，只需%2的sub1，沿REG&#95;SEQUENCE追到%1，供sub0的%0未被用到。 | 未见逐子寄存器反推使用掩码的实例。宜从抽取位置倒推哪一份输入死亡，区分整寄存器仍活跃的情况。 | — |
-| [码10-005](../../../../inside-llvm-codegen/origin/assets/figures/p255-10-5.png) [L357](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch10.md#L357) | 图 | 缺口 | 从定义向下追踪，%1来自IMPLICIT&#95;DEF，因此拼出的%2只有sub0有实值，从sub1抽取的%3仍未定义。 | 缺正向传播定义掩码的对照。应标明为什么被读到的片段仍可未定义，并与未使用的已定义片段分开。 | — |
-| [码10-011](../../../../inside-llvm-codegen/origin/assets/figures/p274-10-11.png) [L1023](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch10.md#L1023) | 图 | 缺口 | 以全1的Mass为起点，把头块份额按LoopLocal与LoopExit的31比1分给循环体和退出块，两份相加还原父份额。 | 未见机器基本块频率分析的份额分配过程。宜先在单环演算分流与守恒，明确31比1来自启发式。 | — |
 | [码10-028](../../../../inside-llvm-codegen/origin/assets/figures/p305-10-26.png) [L1896](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch10.md#L1896) | 图 | 缺口 | 一次定义三次使用形成三段，R1先后容纳V1、V2，中段空闲可并入Gap1，另将Gap3与V2比权重。 | 未见块内按相邻使用点分段、按冲突者权重扩展候选的演算。宜演示同一物理寄存器两个阻挡者。 | — |
 | [码10-038](../../../../inside-llvm-codegen/origin/assets/figures/p310-10-29.png) [L2139](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch10.md#L2139) | 图 | 缺口 | 四块入口和出口先编号0到7，1、2、7同属一束，3、4、6同属另一束，0与5各自独立。 | 缺以相连的块出口与后继入口构造等价类的步骤，需展示回边怎样合并到循环入口并从边束映回块。 | — |
 | [码10-039](../../../../inside-llvm-codegen/origin/assets/figures/p311-10-30.png) [L2169](../../../../inside-llvm-codegen/origin/inside-llvm-codegen-ch10.md#L2169) | 图 | 缺口 | 将占用冲突段与块内活跃段叠放，得到两端都用栈、仅出口用栈、两端用寄存器和仅入口用栈四种组合。 | 未见由冲突起止位置推导边界偏好的四例。宜另标块内短冲突仍可能增加费用。 | — |

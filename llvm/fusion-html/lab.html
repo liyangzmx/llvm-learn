@@ -26,7 +26,7 @@
     <h1>从 C 的一个 if 追到 AArch64 的一条 bic</h1>
     </div>
 
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">1　先固定含义</a><a href="#s2" class="">2　把三个文件并排看</a><a href="#s3" class="">3　手算清位指令</a><a href="#s4" class="">4　复现与核验</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">1　先固定含义</a><a href="#s2" class="">2　把三个文件并排看</a><a href="#s3" class="">3　手算清位指令</a><a href="#s4" class="">4　复现与核验</a><a href="#s5" class="">5　电脑上只有 Clang，能做哪些实验</a></details>
     <article><section id="s0" data-label="开篇">
 <p>给 <a href="examples/sum.c">sumPositive</a> 输入 3、−2、0、5。只看 4 次循环，问题就很明确。怎样跳过第二个数？翻开<a href="examples/aarch64/sum.s">实测汇编</a>，循环里只有一次决定是否继续循环的跳转。判断正负的跳转去了哪里？</p>
 </section>
@@ -154,10 +154,25 @@ python3 scripts/check_analysis.py --opt opt --clang clang</code></pre></div>
 <details>
 <summary>用十六进制验算</summary>
 <p>逻辑右移后得到 1，取反为 fffffffe，与原值相与仍为 fffffffe。第二轮会把 3 加成 1。这个反例说明保留符号位恰好是替换成立的关键。</p>
-</details></section></article>
+</details></section>
+<section id="s5" data-label="5　电脑上只有 Clang，能做哪些实验"><h2>5　电脑上只有 Clang，能做哪些实验</h2>
+<p>先运行 <code>clang --version</code> 记下版本和目标。在 <code>llvm/fusion/</code> 或离线版的 <code>llvm/fusion-html/</code> 下运行。这里用系统默认的目标，不需要下载 LLVM 源码，也不依赖单独安装的 opt 和 llc。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>work=$(<span class="hljs-built_in">mktemp</span> -d)
+clang -O1 -fno-vectorize -fno-unroll-loops -S -emit-llvm examples/sum.c -o <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/sum.ll&quot;</span>
+clang -O1 -fno-vectorize -fno-unroll-loops -S examples/sum.c -o <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/sum.s&quot;</span>
+<span class="hljs-built_in">cat</span> <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/sum.ll&quot;</span></code></pre></div>
+<p>先在 <code>sum.ll</code> 找循环头，再按两条来路读 <code>phi</code>，最后找加载和加法。Apple Clang 17.0.0 在 arm64 macOS 上把取正数的条件写成了 <code>llvm.smax.i32</code>，与零取较大值就能把负数变为零。若看到 <code>select</code>，可以用 5、0、−2 分别试两边，核对它们送给加法的数。<a href="44.html">第 44 章</a>还可以继续对照改写前后的寄存器。</p>
+<p><a href="33.html">第 33 章</a>的计数器另有一个小实验。把<a href="examples/analysis/last.c">原始 C</a>、<a href="examples/analysis/last.ll">手写 IR</a>与<a href="examples/analysis/check_last.c">检查程序</a>编到同一份可执行文件。两个函数名不同，可以拿同一个输入分别调用。</p>
+<div class="listing"><div><span>Shell</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>work=$(<span class="hljs-built_in">mktemp</span> -d)
+<span class="hljs-keyword">for</span> n <span class="hljs-keyword">in</span> 0 2; <span class="hljs-keyword">do</span>
+    clang -O<span class="hljs-string">&quot;<span class="hljs-variable">$n</span>&quot;</span> examples/analysis/last.c examples/analysis/last.ll examples/analysis/check_last.c -o <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/last<span class="hljs-variable">$n</span>&quot;</span> &amp;&amp;
+    <span class="hljs-string">&quot;<span class="hljs-variable">$work</span>/last<span class="hljs-variable">$n</span>&quot;</span>
+<span class="hljs-keyword">done</span></code></pre></div>
+<p>上限至多为 1 时，第一次就返回 0。其余情况在 next 恰好等于上限时返回上限减一。检查程序用这条独立规则验算 <code>INT_MIN</code> 和从 −8 到 512 的整数，两档各应报告 522 例通过。手写 IR 没有指定目标，Clang 可能提示采用本机目标三元组。这个实验需要能编译并运行普通 C 程序的宿主环境，假设 int 为 32 位。观察具体寄存器时请保留版本与架构，避免拿不同环境里的编号逐字比较。</p>
+</section></article>
 
     </div>
-    <aside><b>本页目录</b><nav><a href="#s1" class="">1　先固定含义</a><a href="#s2" class="">2　把三个文件并排看</a><a href="#s3" class="">3　手算清位指令</a><a href="#s4" class="">4　复现与核验</a></nav>
+    <aside><b>本页目录</b><nav><a href="#s1" class="">1　先固定含义</a><a href="#s2" class="">2　把三个文件并排看</a><a href="#s3" class="">3　手算清位指令</a><a href="#s4" class="">4　复现与核验</a><a href="#s5" class="">5　电脑上只有 Clang，能做哪些实验</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/examples/README.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
