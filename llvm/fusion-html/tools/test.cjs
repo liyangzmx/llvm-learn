@@ -8,6 +8,7 @@ const totals={pages:pages.length,chapters:chapterFiles.length,math:0,exercises:0
 const failures=[], anchors=new Map(),links=[]
 const pub=file=>pathToFileURL(path.join(root,file)).href
 async function main(){
+  require('./check-models.cjs')
   const browser=await require('puppeteer-core').launch({headless:true,executablePath:process.env.CHROME})
   try{
     const p=await browser.newPage()

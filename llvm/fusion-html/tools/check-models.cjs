@@ -1,0 +1,45 @@
+// Independent answers for the textbook examples. Check the displayed result, not just that SVG exists.
+const assert=require('node:assert/strict')
+const {loadDemo}=require('./demos.cjs')
+const get=k=>loadDemo(k).lesson
+function finalFrame(c){
+  const last=c.steps.at(-1)
+  return last.title+' '+last.note+' '+last.html.replace(/<[^>]+>/g,' ')
+}
+function expect(key,answers){
+  const {cases}=get(key)
+  for(const [i,answer] of answers.entries())assert.match(finalFrame(cases[i]),answer,key+' / '+cases[i].label)
+}
+const scan=get('05').custom.run
+assert.match(finalFrame(scan('sumPositive(')),/sumPositive/)
+assert.match(finalFrame(scan('four')),/EOF/)
+assert.doesNotMatch(finalFrame(scan('if(')),/交出 ID/)
+const regex=get('06').custom.run
+assert.match(finalFrame(regex('ab*')),/整棵树不可空/)
+assert.match(finalFrame(regex('(ab)*')),/整棵树可空/)
+assert.doesNotMatch(regex('((a))').steps.at(-1).html,/stroke-dasharray/)
+assert.throws(()=>regex('a|'))
+const build=get('07-sets').custom.run
+for(const word of ['a','b','ab','aa','aaa','aba','abb','bab','bbb']){
+  assert.match(finalFrame(build(word)),new RegExp('填完 '+(word.length+1)+' 行'))
+}
+assert.throws(()=>build('ε 环'))
+expect('07-min',[/→ 3 个/,/→ 4 个/,/→ 4 个/])
+expect('08-thompson',[/双圈，接受/,/双圈，接受/,/双圈，接受/,/双圈，接受/,/双圈，拒绝/])
+expect('10',[/结果为 8/,/结果为 -1/,/结果为 2/,/无法继续/])
+expect('11-table',[/填表完成/,/填表完成/,/冲突格 A,a/])
+expect('13-items',[/8 个项目集，9 条边/,/5 个项目集，6 条边/,/5 个项目集，4 条边/])
+expect('16',[/R0.out = 2/,/R0.out = 6/,/R0.out = -6/])
+expect('18',[/合一成功/,/合一成功/,/构造冲突/,/出现检查/])
+expect('24',[/返回 3/,/返回 2/,/不能安全调用/])
+expect('25',[/全图共 7 条边/,/全图共 6 条边/,/全图共 6 条边/])
+expect('30',[/父亲是 T/,/父亲是 P/,/父亲是 E/])
+expect('31',[/4 个成员/,/4 个成员/,/停止逆向收集/])
+expect('33',[/2 个 φ/,/2 个 φ/,/1 个 φ/])
+expect('33-copies',[/8、3、5/,/8、8、3/,/8、5、3/])
+const write=get('38').custom.run
+for(let s=0;s<8;s++)for(let n=1;s+n<=8;n++){
+  const shared=[0,1,2,3].filter(i=>i>=s&&i<s+n)
+  assert.match(finalFrame(write(s+' '+n)),new RegExp('重叠 '+shared.length+' 字节'))
+}
+assert.throws(()=>write('7 2'))

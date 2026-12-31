@@ -5,13 +5,15 @@ const sections={
   '01':2, '05':4, '06':2, '07':3, '07-sets':5, '07-min':6, '08-thompson':1, '08':4,
   '10':1, '11':3, '11-table':4, '12':4, '13-items':2, '13':4,
   '15':4,'16':3,'17':3,'18':5,'19':1,'20':3,'21':3,'22':3,'23':2,'24':3,
-  '27':4,'28':2,'32':4,'36':3,'40':2,'43':3,'44':2,'45':4,
+  '25':2,'26':2,'27':4,'28':2,'29':2,'30':3,'31':1,'32':4,'33':3,'33-copies':5,
+  '34':3,'35':3,'36':3,'37':1,'38':1,'40':2,'43':3,'44':2,'45':4,
   '46':2,'49':2,'51':3,'55':2,'57':3
 }
 function loadDemo(key){
   const file='demos/'+key+'.js'
   const scripts=['demo-art.js']
   if(key.startsWith('11'))scripts.push('predict.js')
+  if(['25','30','31','33'].includes(key))scripts.push('sum-graph.js')
   scripts.push(file)
   let lesson
   const scope=vm.createContext({window:{lessonDemo(data){assert.ok(!lesson,key);lesson=data}}})
