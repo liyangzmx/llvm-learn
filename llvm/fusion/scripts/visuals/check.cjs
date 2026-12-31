@@ -8,6 +8,8 @@ const lessons=load(process.argv.length>2?process.argv.slice(2):undefined)
  try{
   const page=await browser.newPage()
   const warnings=new Set()
+  page.on('console',msg=>{if(msg.type()==='error')warnings.add(msg.text())})
+  page.on('pageerror',err=>warnings.add(String(err)))
   let count=0
   for(const lesson of lessons){
     const frames=lesson.steps.flatMap((s,i)=>[render(lesson,i),render(lesson,i,true)])

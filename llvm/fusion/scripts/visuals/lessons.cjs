@@ -3,7 +3,8 @@ const assert=require('node:assert/strict')
 const path=require('node:path')
 const fs=require('node:fs')
 const groups=['front','automata','middle','back']
-const methods=['box','text','dot','line','arrow','path','rect']
+const coordinates={box:4,text:2,dot:3,line:4,arrow:4,path:0,rect:4}
+const methods=Object.keys(coordinates)
 const two=n=>String(n).padStart(2,'0')
 function load(names=groups.filter(n=>fs.existsSync(path.join(__dirname,n+'.cjs')))){
   const lessons=[]
@@ -22,7 +23,11 @@ function load(names=groups.filter(n=>fs.existsSync(path.join(__dirname,n+'.cjs')
         const ops=[]
         const g=Object.fromEntries(methods.map(method=>[method,(...args)=>{
           while(args.length&&args.at(-1)===undefined)args.pop()
-          assert.ok(args.every(v=>typeof v!=='number'||Number.isFinite(v)),id)
+          const n=coordinates[method],where=id+' step '+(i+1)+' '+method+' '+args.join(' ')
+          assert.ok(args.length>=n&&args.slice(0,n).every(Number.isFinite),where)
+          assert.ok(args.every(v=>typeof v!=='number'||Number.isFinite(v)),where)
+          if(method==='path')assert.ok(typeof args[0]==='string'&&!/undefined|NaN|null|true|false/.test(args[0]),where)
+          if(['text','box','dot'].includes(method))assert.ok(args[n]!=null,where)
           ops.push([method,...args])
         }]))
         draw(i,g)

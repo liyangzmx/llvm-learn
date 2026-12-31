@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="v07-3p-title v07-3p-desc" font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="v07-3p-title">把走不通的分支划掉</title>
+<desc id="v07-3p-desc">还没有输入，只在状态 0。第一个 a 分岔，0 或 1。第二个 a 淘汰旧路，旧 1 停止，新 1 出现。第一个 b，0 或 2。读完整串，0 或 3，接受。</desc>
+<defs><marker id="v07-3p-0" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#213748"/></marker><marker id="v07-3p-1" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b84314"/></marker></defs>
+<rect x="1" y="1" width="758" height="402" rx="12" fill="#fffefa" stroke="#cddbd9" stroke-width="1.4"/>
+<rect x="19" y="17" width="4" height="22" rx="2" fill="#b84314" stroke="#b84314" stroke-width="0"/>
+<text x="35" y="28" dy=".34em" style="fill:#213748" font-size="20" text-anchor="start" font-weight="720">把走不通的分支划掉</text>
+<text x="738" y="28" dy=".34em" style="fill:#146d66" font-size="16" text-anchor="end" font-weight="640">读图顺序 ↓</text>
+<path d="M18 52H742 M430 67V385" stroke="#cddbd9"/><g data-plot="" transform="translate(14 57)"><text x="40" y="33" dy=".34em" style="fill:#4f6372" font-size="19" text-anchor="middle" font-weight="540">起点</text>
+<circle cx="40" cy="97" r="19" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="40" y="97" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">0</text>
+<text x="120" y="33" dy=".34em" style="fill:#4f6372" font-size="19" text-anchor="middle" font-weight="540">a</text>
+<circle cx="120" cy="97" r="19" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="120" y="97" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">0</text>
+<path d="M60 97L100 97" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v07-3p-0)"/>
+<circle cx="120" cy="219" r="19" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="120" y="219" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">1</text>
+<path d="M50.96713924440482 113.72488734771734L109.03286075559518 202.27511265228264" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v07-3p-0)"/>
+<text x="200" y="33" dy=".34em" style="fill:#4f6372" font-size="19" text-anchor="middle" font-weight="540">a</text>
+<circle cx="200" cy="97" r="19" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="200" y="97" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">0</text>
+<path d="M140 97L180 97" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v07-3p-0)"/>
+<circle cx="200" cy="219" r="19" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="200" y="219" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">1</text>
+<path d="M130.96713924440482 113.72488734771734L189.03286075559518 202.27511265228264" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v07-3p-0)"/>
+<text x="280" y="33" dy=".34em" style="fill:#4f6372" font-size="19" text-anchor="middle" font-weight="540">b</text>
+<circle cx="280" cy="97" r="19" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="280" y="97" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">0</text>
+<path d="M220 97L260 97" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v07-3p-0)"/>
+<circle cx="280" cy="219" r="19" fill="#fffefa" stroke="#213748" stroke-width="1.7"/><text x="280" y="219" dy=".34em" style="fill:#213748" font-size="16" text-anchor="middle" font-weight="700">2</text>
+<path d="M220 219L260 219" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v07-3p-0)"/>
+<text x="360" y="33" dy=".34em" style="fill:#b84314" font-size="19" text-anchor="middle" font-weight="540">b</text>
+<circle cx="360" cy="97" r="19" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><text x="360" y="97" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="700">0</text>
+<path d="M300 97L340 97" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v07-3p-1)"/>
+<circle cx="360" cy="219" r="19" fill="#fff0e3" stroke="#b84314" stroke-width="3"/><circle cx="360" cy="219" r="15" fill="none" stroke="#b84314" stroke-width="1.4"/><text x="360" y="219" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="middle" font-weight="700">3</text>
+<path d="M300 219L340 219" stroke="#b84314" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#v07-3p-1)"/>
+<path d="M120 239L120 258" stroke="#213748" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<text x="120" y="273" dy=".34em" style="fill:#b84314" font-size="21" text-anchor="middle" font-weight="540">×</text>
+<text x="200" y="311" dy=".34em" style="fill:#146d66" font-size="17" text-anchor="middle" font-weight="540">0 → 0 → 1 → 2 → 3</text>
+</g>
+<path d="M466 91.19999999999999v265.6" stroke="#cddbd9" stroke-width="2"/><circle cx="466" cy="91.19999999999999" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="91.19999999999999" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">1</text>
+<text x="495" y="80.19999999999999" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">还没有输入</text>
+<text x="495" y="102.19999999999999" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">只在状态 0</text>
+<circle cx="466" cy="157.6" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="157.6" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">2</text>
+<text x="495" y="146.6" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">第一个 a 分岔</text>
+<text x="495" y="168.6" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">0 或 1</text>
+<circle cx="466" cy="224" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="224" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">3</text>
+<text x="495" y="213" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">第二个 a 淘汰旧路</text>
+<text x="495" y="235" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">旧 1 停止，新 1 出现</text>
+<circle cx="466" cy="290.4" r="13" stroke="#146d66" fill="#fffefa" stroke-width="1.6"/><text x="466" y="290.4" dy=".34em" style="fill:#146d66" font-size="15" text-anchor="middle" font-weight="700">4</text>
+<text x="495" y="279.4" dy=".34em" style="fill:#4f6372" font-size="16" text-anchor="start" font-weight="600">第一个 b</text>
+<text x="495" y="301.4" dy=".34em" style="fill:#213748" font-size="18" text-anchor="start" font-weight="710">0 或 2</text>
+<rect x="443" y="325.6" width="303" height="62.400000000000006" rx="9" fill="#fff0e3" stroke="#b84314" stroke-width="1.3"/>
+<circle cx="466" cy="356.8" r="13" stroke="#b84314" fill="#b84314" stroke-width="1.6"/><text x="466" y="356.8" dy=".34em" style="fill:#fffefa" font-size="15" text-anchor="middle" font-weight="700">5</text>
+<text x="495" y="345.8" dy=".34em" style="fill:#b84314" font-size="16" text-anchor="start" font-weight="600">读完整串</text>
+<text x="495" y="367.8" dy=".34em" style="fill:#b84314" font-size="18" text-anchor="start" font-weight="710">0 或 3，接受</text>
+</svg>

@@ -78,7 +78,7 @@
 <section id="s2" data-label="33.2 为什么要迭代边界"><h2>33.2 为什么要迭代边界</h2>
 <p>原程序中的 sum 只在 E、P 赋值。E 支配其余各点，所以边界为空。P 的边界包含 L，先在那里创建 <code>carry=φ(...)</code>。现在 L <strong>也成为一个定义点</strong>，它的边界有 H，故 H 还要创建 <code>s=φ(...)</code>。H 的边界又有 H，已经放过就停。若只处理一次初始定义集合，就会漏掉 H。</p>
 <p>把每次新生成的 φ 重新交给同一套边界规则。图中最后一个虚线请求已经处理过，不必再创建新名字。</p>
-<p><button id="fig-47" class="plate" type="button" data-zoom aria-label="放大插图 · 从 P 的 sum 定义走到边界 L，在这里引入 carry。L 作为新的定义点再引出 H 的 s，H 的边界回到自身，不重复插入。"><img width="880" height="420" src="assets/images/33-frontier.svg" alt="从 P 的 sum 定义走到边界 L，在这里引入 carry。L 作为新的定义点再引出 H 的 s，H 的边界回到自身，不重复插入。"><span><b>图 51</b>新放入的 φ 也是一个定义<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-47" class="plate" type="button" data-zoom aria-label="放大插图 · 从 P 的 sum 定义走到边界 L，在这里引入 carry。L 作为新的定义点再引出 H 的 s，H 的边界回到自身，不重复插入。"><img width="880" height="420" src="assets/images/33-frontier.svg" alt="从 P 的 sum 定义走到边界 L，在这里引入 carry。L 作为新的定义点再引出 H 的 s，H 的边界回到自身，不重复插入。"><span><b>图 58</b>新放入的 φ 也是一个定义<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>对 i 的原定义点为 E、L，只需在 H 放一个 φ。对 T 的临时值 v，边界也包含 H，但 H 入口不需要旧 v，下次 T 在读取 v 之前会自己重新定义。若在放置前查询活跃性，就能避免这条无用 φ。</p>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>对变量 x
     W = 原来定义 x 的块
@@ -163,7 +163,7 @@
 <p>假设一个初步方案让 R0 保存 s，R1 保存 v，分支读完 v 后仍把它留在 R1。进 P 时加法可以把结果写回 R1，进 L 时则希望 R1 装着 carry。取 s=3、v=5。若在 T 离开前就无条件做 <code>R1 ← R0</code>，本来该进 P 加 5，现在只剩两个 3 可加，得到 6。即使假定跳转方向已另行保存，结果仍然错了。</p>
 <p>拆边后，正数路径去 P，R1 得到 8，可以直接带进 L。若换成 v=−2，走新增的 Q，把 R0 中的 3 复制到 R1，再去 L。两条路径到达 L 时终于遵守同一个位置约定。<a href="45.html">第 45 章的复制合并</a>会进一步追问，哪些值从一开始就能放在同一只寄存器里，连这次搬运也省掉。</p>
 <p>右图只显示与复制有关的动作，P 原有的加法仍在复制之前执行。沿左右两条路各走一遍，每条来路应该只执行一次给 carry 的赋值。</p>
-<p><button id="fig-48" class="plate" type="button" data-zoom aria-label="放大插图 · T 有两个后继，L 有两个前驱。拆开 T 到 L 的临界边，新增 Q，仅在这条边上执行从 s 到 carry 的复制。"><img width="880" height="494" src="assets/images/33-critical.svg" alt="T 有两个后继，L 有两个前驱。拆开 T 到 L 的临界边，新增 Q，仅在这条边上执行从 s 到 carry 的复制。"><span><b>图 52</b>把复制放到它所属的控制边<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-48" class="plate" type="button" data-zoom aria-label="放大插图 · T 有两个后继，L 有两个前驱。拆开 T 到 L 的临界边，新增 Q，仅在这条边上执行从 s 到 carry 的复制。"><img width="880" height="494" src="assets/images/33-critical.svg" alt="T 有两个后继，L 有两个前驱。拆开 T 到 L 的临界边，新增 Q，仅在这条边上执行从 s 到 carry 的复制。"><span><b>图 59</b>把复制放到它所属的控制边<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>同一条边若有多个 φ，右边要读的都是写入前的旧值。假设两份复制为 <code>r1←r2</code>、<code>r2←r1</code>，初态 (3,8)。</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>

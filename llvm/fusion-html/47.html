@@ -154,7 +154,7 @@
 </tbody>
 </table></div>
 <p>沿用入口 SP 为 4096 的假设。这次预留 32 字节，新 SP 在 4064。先在图左找到偏移 20，再向高地址移动到下一条 8 字节对齐边界。</p>
-<p><button id="fig-67" class="plate" type="button" data-zoom aria-label="放大插图 · 从调整后的栈指针向上量出保存区、临时槽、填充和数组"><img width="880" height="488" src="assets/images/47-frame.svg" alt="从调整后的栈指针向上量出保存区、临时槽、填充和数组"><span><b>图 71</b>按字节对齐的三十二字节栈帧<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-67" class="plate" type="button" data-zoom aria-label="放大插图 · 从调整后的栈指针向上量出保存区、临时槽、填充和数组"><img width="880" height="488" src="assets/images/47-frame.svg" alt="从调整后的栈指针向上量出保存区、临时槽、填充和数组"><span><b>图 78</b>按字节对齐的三十二字节栈帧<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>20 除以 8 是 2.5，向上取整得 3，数组要从 24 开始。空出的 20–23 是填充。最后把总尺寸再向上取到调用对齐 16 的倍数，仍为 32。若先排数组，溢出槽紧跟在 24，总末尾为 28，尾部仍要补 4 字节。局部空隙变少未必改变总帧长。</p>
 <p>开始选择指令时，最终要保存哪些寄存器、多少临时量会溢出往往还未确定。可以先写“读帧对象 2”，等分配结束再换成具体基址和偏移。若该偏移超出指令编码范围，可能还要临时借寄存器计算地址。预留临时位置与在需要时找空位各有成本。</p>
 </section>

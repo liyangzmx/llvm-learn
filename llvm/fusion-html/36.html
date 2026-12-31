@@ -135,7 +135,7 @@ S: return 0</code></pre></div>
 </tbody>
 </table></div>
 <p>图上左侧是这一次推导留下的路线。沿着实线向下走，留意两个分支是怎样先后确定的。</p>
-<p><button id="fig-51" class="plate" type="button" data-zoom aria-label="放大插图 · k 等于 2，只走 A。J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。"><img width="880" height="596" src="assets/images/36-sccp.svg" alt="k 等于 2，只走 A。J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。"><span><b>图 55</b>沿已证实可执行的边传播常量<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-51" class="plate" type="button" data-zoom aria-label="放大插图 · k 等于 2，只走 A。J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。"><img width="880" height="596" src="assets/images/36-sccp.svg" alt="k 等于 2，只走 A。J 的 φ 只考虑 x 等于 7，因此判断小于 8 成立，最终走 R 并返回 8。"><span><b>图 62</b>沿已证实可执行的边传播常量<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>若只把基本块标为可达，两个块各自可达不代表连接它们的每条边都可达。φ 必须按边选取证据。这里 B 的 y 从未参与运算。如果一开始把它的 9 加进来，t 会立刻升到顶，第二次分支的答案也丢了。</p>
 <p>这种方法叫<strong>稀疏条件常量传播</strong>（SCCP）。稀疏来自只沿定义到使用的关系通知受影响的指令。条件来自同时更新可执行的控制边。可以维护两个工作表，一个装新出现的边，一个装值变化后要重算的用户。条件为已知真或假时只标记对应边，为顶时两条都标，为底时先等待证据。未知外部实参应按可能变化的值处理，不能因工作表暂空就把合法路径当作死路。</p>
 <p>若一条新来路使某个值从常量变成顶，需要通知所有以前利用它的分支和运算，补上先前没有考虑的边。等求解稳定后再永久改写代码，避免拿中间状态当结论。</p>

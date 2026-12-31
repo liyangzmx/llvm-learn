@@ -124,7 +124,7 @@
 </tbody>
 </table></div>
 <p>先假定循环条件是 i 小于 12。图中每一列是一轮测试，最右边专门留给不执行循环体的那一次。读完一行，再从上到下抽查一列。</p>
-<p><button id="fig-52" class="plate" type="button" data-zoom aria-label="放大插图 · 下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><img width="880" height="480" src="assets/images/37-stride.svg" alt="下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><span><b>图 56</b>循环每走一步，两条数列如何同时前进<i data-i="expand" aria-hidden="true"></i></span></button></p>
+<p><button id="fig-52" class="plate" type="button" data-zoom aria-label="放大插图 · 下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><img width="880" height="480" src="assets/images/37-stride.svg" alt="下标 i 从 2 起每轮增加 3。偏移 j 等于 4i 加 8，从 16 起每轮增加 12。第五次测试时 i 已等于 14，不再访存。"><span><b>图 63</b>循环每走一步，两条数列如何同时前进<i data-i="expand" aria-hidden="true"></i></span></button></p>
 <p>证明转换正确还要核对更新发生在读取之前还是之后。若第一轮先加 12 再使用，就会漏掉偏移 16。若存在 continue，所有回到循环头的路径都要恰好更新一次。</p>
 </section>
 <section id="s3" data-label="37.3 进阶　从符号摘要推到边界条件"><h2>37.3 进阶　从符号摘要推到边界条件</h2>
