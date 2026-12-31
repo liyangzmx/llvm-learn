@@ -496,6 +496,18 @@ function openDeck(){
       })
       return
     }
+    // Keep the exercise number when a long set of questions or answers is projected.
+    if(el.matches('ol')&&el.children.length>1&&el.textContent.length>215){
+      if(!(buf.length===1&&buf[0].startsWith('<h3')))flush()
+      for(const [i,item] of Array.from(el.children).entries()){
+        const list=el.cloneNode(false)
+        list.start=el.start+i
+        list.append(item.cloneNode(true))
+        buf.push(list.outerHTML)
+        flush()
+      }
+      return
+    }
     if(el.matches('details')){
       flush()
       const prev=section;section=$('summary',el)?.textContent||'练习解答'

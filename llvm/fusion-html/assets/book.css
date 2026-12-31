@@ -248,6 +248,30 @@ mark{background:var(--tint);color:var(--accent)}
 /* Try the register choices against changing live-out requirements. */
 .trial{border:1px solid var(--rule);border-radius:12px;padding:clamp(12px,3vw,24px);font:16px/1.65 var(--sans)}
 .trial h3{margin:0 0 6px}
+#read-order{margin:2em 0}
+.order-tape,.order-traces,.order-actions{display:flex;gap:6px}
+.order-tape{margin:18px 0 6px}
+.order-tape div{flex:1;min-width:0;text-align:center;font-weight:680;border:2px solid var(--rule);border-radius:6px;padding:5px 0;position:relative}
+.order-tape small{display:block;font:13px/1.4 var(--mono)}
+.order-tape div:last-child{border-style:dashed}
+.order-tape .current{color:var(--accent);border-color:currentColor;background:var(--tint)}
+.order-tape .current::before{content:"▼";position:absolute;bottom:100%;left:0;right:0;font-size:12px}
+.order-state{font:600 15px/2.4 var(--mono);text-align:center}
+.order-traces div{flex:1;min-width:0;padding:10px;background:var(--panel);border-top:3px solid var(--teal);border-radius:3px}
+.order-traces code,.order-traces span{display:block}
+.order-traces code{font-size:clamp(12px,3.5vw,15px);margin:5px 0}
+.order-traces span{min-height:3.3em;font-size:15px}
+.order-traces .unsafe{background:var(--tint);border-top:3px dashed var(--accent)}
+.order-traces .unsafe span{color:var(--accent);font-weight:650}
+#read-order [role=status]{margin:12px 0;min-height:3.3em}
+.order-actions{justify-content:end}
+.order-actions button{min-height:44px;border-radius:7px;padding:0 clamp(7px,2.4vw,14px);border:1px solid var(--rule)}
+.order-actions button:first-child{margin-right:auto}
+.order-actions button:last-child{background:var(--teal);color:var(--paper)}
+@media(max-width:470px){
+ .order-traces div{padding:7px}
+ #read-order [role=status]{min-height:4.95em}
+}
 .trial-options,.trial-options label{display:flex;align-items:center;flex-wrap:wrap}
 .trial-options{gap:0 14px;color:var(--muted)}
 .trial-options label{min-height:44px;gap:6px;color:var(--ink);cursor:pointer}

@@ -166,6 +166,10 @@ function article(item){
       return `<div class="walk" id="walk-${key}">${inside.replace('<ol>',control+'<ol id="notes-'+key+'">')}</div>`
     })
     let trial=''
+    if(id==='01'&&key==='s4'){
+      trial=fs.readFileSync(path.join(__dirname,'read-order.html'),'utf8')
+      meta.push(['read-order','试一试 · 先查还是先读'])
+    }
     if(id==='44'&&key==='s0'){
       trial=fs.readFileSync(path.join(__dirname,'register.html'),'utf8')
       meta.push(['assign','试一试 · 自己分配寄存器'])
@@ -197,6 +201,7 @@ function article(item){
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="${github+file}">原稿 ↗</a></div></aside>
     </div>`
   const scripts=local.length?['assets/draw.js']:[]
+  if(id==='01')scripts.push('assets/read-order.js')
   if(demo)scripts.push('assets/demos/'+id+'.js')
   write(href,frame((chapter?`第 ${+id} 章　`:'')+title,body,chapter?'book':id,scripts))
 }

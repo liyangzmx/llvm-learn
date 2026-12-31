@@ -1,0 +1,20 @@
+<div id="read-order" class="trial" role="group" aria-labelledby="order-title" hidden>
+  <h3 id="order-title">先查长度，还是先读一项？</h3>
+  <div class="trial-options">
+    <label><input type="radio" name="sample" value="0">空指针</label>
+    <label><input type="radio" name="sample" value="1" checked>一项</label>
+    <label><input type="radio" name="sample" value="4">四项</label>
+  </div>
+  <div class="order-tape"></div>
+  <div class="order-state"></div>
+  <div class="order-traces">
+    <div><strong>甲 · 先查</strong><code>i &lt; n → a[i]</code><span></span></div>
+    <div><strong>乙 · 先读</strong><code>a[i] → i &lt; n</code><span></span></div>
+  </div>
+  <div role="status" aria-atomic="true"></div>
+  <div class="order-actions">
+    <button type="button" data-order="reset">重来</button>
+    <button type="button" data-order="prev">上一步</button>
+    <button type="button" data-order="next">下一步 →</button>
+  </div>
+</div>

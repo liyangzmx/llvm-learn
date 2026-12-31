@@ -157,6 +157,42 @@ async function main(){
       if(u.hash&&!(u.hash==='#play'&&anchors.get(file)?.has('demo'))&&!anchors.get(file)?.has(u.hash.slice(1)))
         failures.push('missing anchor '+l)
     }
+    for(const width of [320,390,744,834,1194,1440]){
+      await view(width,844);await open('01.html')
+      await p.evaluate(()=>{
+        const root=document.querySelector('#read-order')
+        const find=s=>root.querySelector(s)
+        const next=find('[data-order=next]'),prev=find('[data-order=prev]')
+        for(const [n,sum,address] of [[0,0,'空指针'],[1,7,'4100'],[4,8,'4112']]){
+          find('input[value="'+n+'"]').click()
+          if(root.hidden||!prev.disabled||next.disabled)throw Error('Trace start')
+          for(let i=0;i<3*n+1;i++){
+            if(next.disabled||find('.unsafe'))throw Error('Trace stopped early')
+            next.click()
+            if(root.scrollWidth>root.clientWidth+1)throw Error('Trace overflow '+innerWidth)
+          }
+          if(!next.disabled||!find('.unsafe span')?.textContent.includes(address)
+            ||!find('.order-traces span').textContent.includes('返回 '+sum))throw Error('Trace end '+n)
+          prev.click()
+          if(next.disabled||find('.unsafe'))throw Error('Trace rewind')
+          find('[data-order=reset]').click()
+          if(!prev.disabled)throw Error('Trace reset')
+        }
+      })
+    }
+    const numbers=await p.evaluate(()=>{
+      document.querySelector('[data-deck]').click()
+      const range=document.querySelector('#stage [data-pick]'),out=[]
+      for(let i=Math.max(1,range.max-23);i<=+range.max;i++){
+        range.value=i
+        range.dispatchEvent(new Event('input'))
+        const list=document.querySelector('.slide ol')
+        if(list?.children.length===1)out.push(list.start)
+      }
+      document.querySelector('#stage [data-quit]').click()
+      return out
+    })
+    assert.deepEqual(numbers,Array.from({length:20},(_,i)=>i%10+1))
     await view(390,844);await open('44.html')
     const outcomes=await p.evaluate(()=>{
       const task=document.querySelector('#assign')
