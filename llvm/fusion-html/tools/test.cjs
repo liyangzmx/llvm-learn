@@ -469,6 +469,7 @@ async function main(){
         }
       })
     }
+    await require('./test-workbench.cjs')(p)
     await view(390,844);await open('44.html')
     const outcomes=await p.evaluate(()=>{
       const task=document.querySelector('#assign')

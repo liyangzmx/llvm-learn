@@ -395,6 +395,34 @@ mark{background:var(--tint);color:var(--accent)}
  #unify select{max-width:100%}
  #unify .practice-choices button{font-size:14px;padding:6px 8px}
 }
+/* Guided problems in Part IV. Keep the current register or address visible
+   while choices change. Dashed outlines denote cells not yet filled. */
+.workbench .bench-setup,.workbench label,.bench-question,.bench-strip{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.workbench .bench-setup{margin:14px 0}
+.workbench label{gap:6px;font-size:15px;max-width:100%}
+.workbench select{font:16px var(--sans);max-width:100%;padding:5px 8px;color:var(--ink)}
+.bench-index{font:600 14px/1.7 var(--mono);color:var(--teal);white-space:nowrap}
+.bench-question{align-items:baseline;gap:0 10px;margin:6px 0}
+.bench-question .practice-task{flex:1 1 178px}
+.workbench .practice-note{color:var(--ink);background:var(--panel);border-left:3px solid var(--teal);padding:8px 10px;min-height:calc(3.3em + 16px)}
+.workbench .practice-note[data-state=wrong]{background:var(--tint);border-left:3px dashed var(--accent)}
+.workbench .practice-note[data-state=hint]{border-left-style:dotted}
+.workbench .order-actions{flex-wrap:wrap}
+.bench-strip{justify-content:space-between;color:var(--muted);font-size:15px;gap:4px 8px}
+.bench-grid{display:grid;gap:5px;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));margin:8px 0}
+.bench-cell,.bench-row{min-width:0;border-radius:6px;padding:6px;border:1px solid var(--rule);font:15px/1.55 var(--mono);font-variant-numeric:tabular-nums}
+.bench-cell{text-align:center;background:var(--panel);padding-inline:2px}
+.bench-cell small,.bench-row small{display:block;font:14px/1.5 var(--sans);color:var(--muted)}
+.bench-row{margin:4px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 8px}
+.bench-picture [data-now]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent);background:var(--tint)}
+.bench-picture [data-blank]{border-style:dashed;background:var(--paper);color:var(--muted)}
+.bench-picture [data-past]{color:var(--teal);background:var(--panel)}
+.bench-picture strong{font-weight:650}
+.workbench .practice-choices button{min-width:44px}
+@media(max-width:420px){
+ .workbench .order-actions button,.workbench .practice-choices button{font-size:14px;padding:6px 7px}
+ .bench-cell,.bench-row,.bench-strip{font-size:14px}
+}
 .trial-options,.trial-options label{display:flex;align-items:center;flex-wrap:wrap}
 .trial-options{gap:0 14px;color:var(--muted)}
 .trial-options label{min-height:44px;gap:6px;color:var(--ink);cursor:pointer}

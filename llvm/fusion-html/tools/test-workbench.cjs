@@ -1,0 +1,87 @@
+// Replay each puzzle using expected results independent of the browser code.
+// This also runs by itself to make changes to a single chapter quick to test.
+const {pathToFileURL}=require('node:url')
+const path=require('node:path')
+async function exercise(page,chapter,run){
+  await page.goto(pathToFileURL(path.join(__dirname,'..',chapter+'.html')).href)
+  for(const width of [320,390,744,834,1194,1440]){
+    await page.setViewport({width,height:844})
+    await page.evaluate(async()=>{
+      await document.fonts.ready
+      const lab=document.querySelector('.workbench'),get=s=>lab.querySelector(s)
+      const fields=Array.from(lab.querySelectorAll('select'))
+      const pick=k=>get('[data-pick="'+k+'"]'),action=k=>get('[data-trial="'+k+'"]')
+      const note=get('.practice-note'),panel=get('.bench-picture')
+      const state=()=>note.dataset.state
+      const check=(v,m)=>{if(!v)throw Error(location.pathname+' '+innerWidth+' '+m+' '+lab.innerText)}
+      function fits(){
+        check(!lab.hidden&&lab.scrollWidth<=lab.clientWidth+1,'layout')
+        for(const el of lab.querySelectorAll('button,.bench-cell,.bench-row,.bench-picture')){
+          check(el.scrollWidth<=el.clientWidth+1,'overflow')
+        }
+      }
+      function setup(...values){
+        values.forEach((v,i)=>{
+          fields[i].value=String(v)
+          check(fields[i].selectedIndex>=0,'option '+v)
+          fields[i].dispatchEvent(new Event('change'))
+        })
+        check(action('prev').disabled&&state()==='ready','reset')
+        action('hint').click()
+        check(state()==='hint'&&note.textContent,'hint')
+        fits()
+      }
+      function go(k){
+        const before=panel.innerHTML
+        const wrong=Array.from(lab.querySelectorAll('[data-pick]')).find(b=>b.dataset.pick!==String(k))
+        if(wrong){
+          wrong.click()
+          check(state()==='wrong'&&note.textContent&&panel.innerHTML===before,'wrong '+k)
+        }
+        check(pick(k),'missing '+k)
+        pick(k).click()
+        check(state()!=='wrong','answer '+k)
+        fits()
+      }
+      function finish(text){
+        check(state()==='ok'&&lab.innerText.includes(text)&&action('hint').disabled,'expected '+text)
+        check(!action('prev').disabled,'back')
+        action('prev').click()
+        check(state()==='ready','undo')
+        action('reset').click()
+        check(action('prev').disabled,'restart')
+      }
+      window.labTest={setup,go,finish,check,lab,get}
+    })
+    await page.evaluate(run)
+  }
+}
+async function test(page){
+  await exercise(page,19,()=>{
+    const {setup,go,finish,check,lab}=window.labTest
+    for(const i of [0,1,2,3,4])for(const j of [-1,2,3]){
+      setup(i,j);go('test');go(i===4?-1:4096+4*i)
+      if(i<4)go(i===0||i===3)
+      if(i===0||i===3)go(i===j?'address':'both')
+      check(lab.innerText.includes('原写法已读 '+[2,1,1,2,0][i]+' 次'),'reads')
+      finish('sum = '+(i===0?6:i===3?(j===3?12:8):3))
+    }
+  })
+  await exercise(page,20,()=>{
+    const {setup,go,finish}=window.labTest
+    for(const a of [2,3])for(const [mode,answers] of Object.entries({
+      same:[3,3,4],inc:[3,4,5,6,7],copy:[3,2,4,5],back:[3,4,5,6,7,8]
+    })){
+      setup(mode,a)
+      answers.forEach(go)
+      const u=a+3,v=mode==='inc'?a+4:mode==='copy'?6:u
+      finish('z = '+u+' × '+v+' = '+u*v)
+    }
+  })
+}
+module.exports=test
+if(require.main===module)(async()=>{
+  const browser=await require('puppeteer-core').launch({executablePath:process.env.CHROME})
+  try{await test(await browser.newPage());console.log('Part IV exercises passed at six widths')}
+  finally{await browser.close()}
+})()

@@ -154,6 +154,8 @@ const labs={
   '16':{section:'s2',id:'attributes',short:'属性求值顺序',label:'排出属性求值顺序'},
   '17':{section:'s3',id:'versions',short:'复制符号表',label:'复制符号表路径'},
   '18':{section:'s5',id:'unify',short:'解类型等式',label:'动手解类型等式'},
+  '19':{section:'s1',id:'reuse',short:'能否复用读数',label:'哪些读取可以省掉？',template:'steps'},
+  '20':{section:'s3',id:'numbers',short:'填写值号',label:'给每个结果找值号',template:'steps'},
   '44':{section:'s0',id:'assign',short:'分配寄存器',label:'自己分配寄存器',template:'register'}
 }
 function article(item){
@@ -178,6 +180,7 @@ function article(item){
     let trial=''
     if(lab&&key===lab.section){
       trial=fs.readFileSync(path.join(__dirname,(lab.template||lab.id)+'.html'),'utf8')
+      if(lab.template==='steps')trial=trial.replaceAll('{{id}}',lab.id).replace('{{title}}',esc(lab.label))
       meta.push([lab.id,'试一试 · '+lab.label])
     }
     let demoBlock=''
@@ -209,7 +212,8 @@ function article(item){
   const scripts=local.length?['assets/draw.js']:[]
   if(lab){
     assert.ok(blocks.includes('id="'+lab.id+'"'),file+' lab')
-    if(!lab.template)scripts.push('assets/'+lab.id+'.js')
+    if(lab.template==='steps')scripts.push('assets/steps.js')
+    if(!lab.template||lab.template==='steps')scripts.push('assets/'+lab.id+'.js')
   }
   if(demo)scripts.push('assets/demos/'+id+'.js')
   write(href,frame((chapter?`第 ${+id} 章　`:'')+title,body,chapter?'book':id,scripts))

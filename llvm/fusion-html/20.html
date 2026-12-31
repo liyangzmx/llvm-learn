@@ -11,6 +11,8 @@
 <script defer src="assets/search.js"></script>
 <script defer src="assets/book.js"></script>
 <script defer src="assets/draw.js"></script>
+<script defer src="assets/steps.js"></script>
+<script defer src="assets/numbers.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -27,7 +29,7 @@
     <h1><span>第 20 章</span>三地址代码、树与 DAG</h1>
     <p>重复子树何时可以只算一次？</p><div class="actions"><button data-deck><i data-i="screen" aria-hidden="true"></i>逐页放映</button><button data-size aria-label="调节字号">字号 <b>A</b></button></div></div>
     <script id="walk-data" type="application/json">[{"id":"20-2","title":"插入一行，谁还在读旧行号","steps":[["读旧记录","第 0 行得 5","原来的乘法用两次第 0 行的结果。两个括号都写 0，表示拿同一个 5 做乘法的两个输入。"],["插入新的第 0 行","第 0 行改为 1 + 2","新的加法得 3。原来那条得到 5 的加法挪到第 1 行，记录本身的含义没有发生变化。"],["故意照抄乘法","旧引用算出 3 × 3 = 9","若两个括号都照抄 0，乘法就会找刚插进来的那条记录。结果从 25 变成 9，暴露了旧引用。"],["修正两个来源","第 2 行得 5 × 5 = 25","沿着上面那条加法的连线，旧第 0 行已经搬到第 1 行，所以乘法的两个来源都要换成 1。"],["修正最终赋值","z 取第 2 行，得到 25","最后的赋值需要乘积。沿乘法的连线找到新第 2 行，再把它的结果交给 z，这样两处引用都已修好。"]],"frames":[[["text",89,24,"插入前",17],["text",311,24,"插入并改行号",17],["box",89,94,154,46,"0.  a + b = 5",true],["box",89,169,154,46,"1.  (0) × (0)",true],["box",89,244,154,46,"2.  z ← (1)",true],["text",200,307,"括号内是来源行号",16,"teal"]],[["text",89,24,"插入前",17],["text",311,24,"插入并改行号",17],["box",89,94,154,46,"0.  a + b = 5",false],["box",89,169,154,46,"1.  (0) × (0)",false],["box",89,244,154,46,"2.  z ← (1)",false],["box",311,65,154,44,"0.  1 + 2 = 3",true],["arrow",167,94,233,126,true],["box",311,126,154,46,"1.  a + b = 5",true],["text",200,307,"新第 0 行留下的是 3",16,"teal"]],[["text",89,24,"插入前",17],["text",311,24,"插入并改行号",17],["box",89,94,154,46,"0.  a + b = 5",false],["box",89,169,154,46,"1.  (0) × (0)",false],["box",89,244,154,46,"2.  z ← (1)",false],["box",311,65,154,44,"0.  1 + 2 = 3",false],["arrow",167,94,233,126,false],["box",311,126,154,46,"1.  a + b = 5",false],["arrow",167,169,233,191,false],["box",311,191,154,46,"2.  (0) × (0)",true],["text",200,307,"照抄 (0) 会得到 9",16,"accent"]],[["text",89,24,"插入前",17],["text",311,24,"插入并改行号",17],["box",89,94,154,46,"0.  a + b = 5",false],["box",89,169,154,46,"1.  (0) × (0)",false],["box",89,244,154,46,"2.  z ← (1)",false],["box",311,65,154,44,"0.  1 + 2 = 3",false],["arrow",167,94,233,126,false],["box",311,126,154,46,"1.  a + b = 5",false],["arrow",167,169,233,191,true],["box",311,191,154,46,"2.  (1) × (1)",true],["text",200,307,"改读 (1) 才得到 25",16,"teal"]],[["text",89,24,"插入前",17],["text",311,24,"插入并改行号",17],["box",89,94,154,46,"0.  a + b = 5",false],["box",89,169,154,46,"1.  (0) × (0)",false],["box",89,244,154,46,"2.  z ← (1)",false],["box",311,65,154,44,"0.  1 + 2 = 3",false],["arrow",167,94,233,126,false],["box",311,126,154,46,"1.  a + b = 5",false],["arrow",167,169,233,191,false],["box",311,191,154,46,"2.  (1) × (1)",false],["arrow",167,244,233,256,true],["box",311,256,154,46,"3.  z ← (2)",true],["text",200,307,"乘积移到第 2 行，z 仍为 25",16,"teal"]]]},{"id":"20-4","title":"把写入提前，为什么多了 5","steps":[["准备两次试验","两边开始时 x = 4","左列按树的次序执行，右列试着把写入提前。每列有自己的一份 x，起初手中都没有加数。"],["比较第一步","左列保存 4，右列写 9","左列先把读到的 4 留在临时量里。右列先写入 9，旧的 4 已经丢掉，后面再读也找不回来了。"],["各做第二步","两边的 x 现在都是 9","左列现在才修改 x，留下的临时量仍是 4。右列此刻去取左加数，只能从 x 里取到新值 9。"],["取右加数","右加数同为 9","两列这时都完成了写入，最后一次读取都拿到 9。只看这次读取或者只看最终的 x 都看不出问题。"],["比较两个和","4 + 9 = 13，9 + 9 = 18","左列保住了左加数，右列把它也换成 9。移动一条写入前，要先查它跨过的那些读取是否会受影响。"]],"frames":[[["text",104,20,"先保留旧值",17,"teal"],["box",104,57,162,39,"x = 4",true],["text",296,20,"先做写入",17,"accent"],["box",296,57,162,39,"x = 4",true]],[["text",104,20,"先保留旧值",17,"teal"],["box",104,57,162,39,"x = 4",false],["arrow",104,77,104,98,true],["box",104,119,162,39,"左边读到 4",true],["text",296,20,"先做写入",17,"accent"],["box",296,57,162,39,"x = 4",false],["arrow",296,77,296,98,true],["box",296,119,162,39,"把 x 写成 9",true]],[["text",104,20,"先保留旧值",17,"teal"],["box",104,57,162,39,"x = 4",false],["arrow",104,77,104,98,false],["box",104,119,162,39,"左边读到 4",false],["arrow",104,139,104,160,true],["box",104,181,162,39,"把 x 写成 9",true],["text",296,20,"先做写入",17,"accent"],["box",296,57,162,39,"x = 4",false],["arrow",296,77,296,98,false],["box",296,119,162,39,"把 x 写成 9",false],["arrow",296,139,296,160,true],["box",296,181,162,39,"左边读到 9",true]],[["text",104,20,"先保留旧值",17,"teal"],["box",104,57,162,39,"x = 4",false],["arrow",104,77,104,98,false],["box",104,119,162,39,"左边读到 4",false],["arrow",104,139,104,160,false],["box",104,181,162,39,"把 x 写成 9",false],["arrow",104,201,104,222,true],["box",104,243,162,39,"右边读到 9",true],["text",296,20,"先做写入",17,"accent"],["box",296,57,162,39,"x = 4",false],["arrow",296,77,296,98,false],["box",296,119,162,39,"把 x 写成 9",false],["arrow",296,139,296,160,false],["box",296,181,162,39,"左边读到 9",false],["arrow",296,201,296,222,true],["box",296,243,162,39,"右边读到 9",true]],[["text",104,20,"先保留旧值",17,"teal"],["box",104,57,162,39,"x = 4",false],["arrow",104,77,104,98,false],["box",104,119,162,39,"左边读到 4",false],["arrow",104,139,104,160,false],["box",104,181,162,39,"把 x 写成 9",false],["arrow",104,201,104,222,false],["box",104,243,162,39,"右边读到 9",false],["arrow",104,263,104,284,true],["box",104,305,162,39,"4 + 9 = 13",true],["text",296,20,"先做写入",17,"accent"],["box",296,57,162,39,"x = 4",false],["arrow",296,77,296,98,false],["box",296,119,162,39,"把 x 写成 9",false],["arrow",296,139,296,160,false],["box",296,181,162,39,"左边读到 9",false],["arrow",296,201,296,222,false],["box",296,243,162,39,"右边读到 9",false],["arrow",296,263,296,284,true],["box",296,305,162,39,"9 + 9 = 18",true]]]}]</script><details class="walk-index"><summary>逐步图解 · 2 幅</summary><a href="#walk-20-2"><i data-i="list" aria-hidden="true"></i>插入一行，谁还在读旧行号</a><a href="#walk-20-4"><i data-i="list" aria-hidden="true"></i>把写入提前，为什么多了 5</a></details>
-    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">20.1 从树到有向无环图</a><a href="#s2" class="">20.2 把中间结果命名</a><a href="#s3" class="">20.3 怎样知道两个节点能合并</a><a href="#s4" class="">20.4 为什么要先整理副作用</a><a href="#s5" class="">练习</a></details>
+    <details class="local-mobile"><summary>本页目录</summary><a href="#s1" class="">20.1 从树到有向无环图</a><a href="#s2" class="">20.2 把中间结果命名</a><a href="#s3" class="">20.3 怎样知道两个节点能合并</a><a href="#numbers" class="">试一试 · 给每个结果找值号</a><a href="#s4" class="">20.4 为什么要先整理副作用</a><a href="#s5" class="">练习</a></details>
     <article><section id="s0" data-label="开篇">
 <p>假设每次加法都要花一枚筹码。计算 <code>(a+b)*(a+b)</code> 需要几枚加法筹码？沿着表达式树从左到右发，会花两枚。若第一次算完后把结果留在手边，就只花一枚。这个小问题同时揭示了两件事，重复计算可以共享，保存共享值也会占用空间。</p>
 </section>
@@ -91,7 +93,22 @@ z  = t3</code></pre></div>
 <p>做一个小字典。给 a、b 的当前值分别编号 1、2，给每个表达式建立“操作、类型、孩子编号”的键。第一次遇到 <code>(add,int,1,2)</code> 时，分配编号 3 并登记。第二次遇到同一键就取回 3。乘法的键是 <code>(mul,int,3,3)</code>，分配 4。值编号关心的是现在能证明相同的值，不要求操作写在相邻两行。</p>
 <p>若中途有 <code>a = a + 1</code>，新的 a 得到另一个编号。即使下一行又写了 <code>a+b</code>，查找键也不同。若读的是 <code>*p</code>，还须考虑哪些写操作可能改变那个位置。第 35 和 38 章会补全字典里的这些条件。</p>
 <p>还有一种看似奇怪的情况。a、b 这一次都输入 3，字典仍可分别给它们编号 1 和 2。编译器若想把所有对 a 的读取都换成 b，就得保证换成任何一组允许的输入时两者仍相等。<a href="35.html">第 35 章的值编号表</a>会专门区分一次运行里碰巧相同的数和对所有允许输入都成立的关系。</p>
-</section>
+</section><div class="trial practice workbench" id="numbers" role="group" aria-labelledby="numbers-heading" hidden>
+  <h3 id="numbers-heading">给每个结果找值号</h3>
+  <div class="bench-setup"></div>
+  <div class="bench-picture"></div>
+  <div class="bench-question" aria-live="polite" aria-atomic="true">
+    <span class="bench-index"></span><span class="practice-task"></span>
+  </div>
+  <div class="practice-choices"></div>
+  <div class="practice-note" role="status"></div>
+  <div class="order-actions">
+    <button type="button" data-trial="reset">重来</button>
+    <button type="button" data-trial="prev">上一步</button>
+    <button type="button" data-trial="hint">提示</button>
+  </div>
+</div>
+
 <section id="s4" data-label="20.4 为什么要先整理副作用"><h2>20.4 为什么要先整理副作用</h2>
 <p>虎书的树形语言允许“先做语句，再产生值”的组合，可记为 <code>ESEQ(语句, 表达式)</code>。考虑规定从左到右求值的教学树，初始 x=4。</p>
 <div class="listing"><div><span>推演</span><button type="button" data-copy><i data-i="copy" aria-hidden="true"></i>复制</button></div><pre tabindex="0"><code>ADD(READ(x), ESEQ(WRITE(x,9), READ(x)))</code></pre></div>
@@ -130,7 +147,7 @@ answer = saved + x</code></pre></div>
 </section></article>
     <nav class="pager"><a href="19.html"><small>上一章 · 第 19 章</small><strong>为什么需要中间表示</strong></a><a href="21.html"><small>下一章 · 第 21 章</small><strong>表达式、条件与控制语句的翻译</strong></a></nav>
     </div>
-    <aside><b>本章目录</b><nav><a href="#s1" class="">20.1 从树到有向无环图</a><a href="#s2" class="">20.2 把中间结果命名</a><a href="#s3" class="">20.3 怎样知道两个节点能合并</a><a href="#s4" class="">20.4 为什么要先整理副作用</a><a href="#s5" class="">练习</a></nav>
+    <aside><b>本章目录</b><nav><a href="#s1" class="">20.1 从树到有向无环图</a><a href="#s2" class="">20.2 把中间结果命名</a><a href="#s3" class="">20.3 怎样知道两个节点能合并</a><a href="#numbers" class="">试一试 · 给每个结果找值号</a><a href="#s4" class="">20.4 为什么要先整理副作用</a><a href="#s5" class="">练习</a></nav>
     <div class="tools-foot"><a href="symbols.html">数学记号</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/04-ir-and-runtime/20.md">原稿 ↗</a></div></aside>
     </div></main>
 <footer class="wrap"><a href="index.html">杨的编译原理学习指南</a><a href="guide.html">学习路线</a><a href="symbols.html">记号表</a><a href="https://github.com/liyangzmx/llvm-learn/blob/main/llvm/fusion/review/README.md">校勘记录 ↗</a><a href="#main">回到页首 ↑</a></footer>
